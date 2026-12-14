@@ -4,18 +4,19 @@ Tide is a private workspace for the X accounts you track. Pair the [extension](e
 
 ## Build from source
 
-Use Node 26.15.0, pnpm 12.29.0 and Docker. Until the EnvoyOS packages are published, prepare a separate EnvoyOS checkout at the commit in [the build workflow](.github/workflows/verify.yml). Run `pnpm install --frozen-lockfile` and `pnpm build` in that checkout. From Tide, set `HOST_SOURCE` to its absolute path.
+Use Node 26.15.0, pnpm 12.29.0 and Docker. Use the signed EnvoyOS CLI matching the exact SDK version in [package.json](package.json).
+
+Until the first npm adoption, the lockfile uses local archives. For this checkout, clone [EnvoyOS](https://github.com/envoyos/envoyos) separately at the exact SHA in [the build workflow](.github/workflows/verify.yml). Run `pnpm install --frozen-lockfile` and `pnpm build` there. Set `HOST_SOURCE` to its absolute path and run `bash scripts/pack-sdk.sh "$HOST_SOURCE"` from Tide. Substitute `node "$HOST_SOURCE/scripts/dist/envoyos.mjs"` for `envoyos` below. After adoption, builds use the npm lockfile alone.
 
 ```sh
-bash scripts/pack-sdk.sh "$HOST_SOURCE"
 pnpm install --frozen-lockfile
-node "$HOST_SOURCE/scripts/dist/envoyos.mjs" app release --dry-run
+envoyos app release --dry-run
 pnpm test:database
 docker build -t tide:local .
 bash scripts/test-image.sh tide:local
 ```
 
-The lockfile verifies the three archive digests. The image uses Tide sources and these archives only. The dry run checks the code, runs unit tests and builds the server, web app and extension. The image test migrates twice, restores a separate database and checks access with outbound networking blocked. For sample data run `pnpm preview` and open the [web preview](web/README.md).
+The dry run checks the code, runs unit tests and builds the server, web app and extension. The image test migrates twice, restores a separate database and checks access with outbound networking blocked. For sample data run `pnpm preview` and open the [web preview](web/README.md).
 
 ## Install a signed release
 
@@ -37,14 +38,20 @@ Open Tide and sign in through Home. In Settings, open Extension and follow the [
 
 ## Release
 
-Set the repository variable `ENVOYOS_REPOSITORY` if the pinned host commit lives in a different public repository. Dispatch the workflow on the reviewed commit with its full SHA and the exact app version. Download the resulting archive. Load the image with `docker load -i image.tar.gz`, tag it and push it to your registry. Use the registry digest for signing. Keep the Ed25519 private key outside both checkouts.
+1. After the SDK, React bindings, runtime and matching CLI have been released, allow 24 hours for the package age policy. Run `bash scripts/use-platform.sh "$PLATFORM_VERSION"` with an exact version such as `0.1.0-beta.0`. The command requires jq. It replaces all three dependency pins and removes the initial archive overrides. Review and commit the manifests, workspace file and lockfile. Never use the npm bootstrap version.
+2. In `envoyos/tide`, set the Actions variable `ENVOYOS_PUBLIC_KEY` to the independently verified EnvoyOS public PEM. Limit the `release` environment to main and require approval. Generate a separate Tide key once with `envoyos app keygen "$HOME/tide-publisher.pem"`. Back it up offline and store its private PEM as the environment secret `TIDE_SIGNING_KEY`. Give Actions write access to repository releases and GHCR.
+3. Set the same Tide version in [package.json](package.json) and [TideRelease](domain/src/Contract.ts). Dispatch **Tide** on main with the full reviewed commit SHA and that version. Leave **Publish** off for rehearsal. Download the two artifacts and review the declarations. Pull requests and main pushes only run verification.
+4. To publish, dispatch again with **Publish** on and approve the reviewed commit. The job compares the native manifests, pushes the tested AMD64 and ARM64 images to `ghcr.io/envoyos/tide` and signs the image index digest. It attaches `release.json`, the extension ZIP and signed checksums to the GitHub release. Make the GHCR package public for anonymous installs. Distribute the Tide publisher fingerprint independently.
+
+Verify the extension and release with OpenSSL 3 or later. Check the SHA-256 of the DER public key against the trusted Tide fingerprint before using the downloaded key.
 
 ```sh
-envoyos app keygen "$HOME/tide-publisher.pem"
-envoyos app sign --key "$HOME/tide-publisher.pem" --image "$IMAGE_AT_SHA256" --output release.json
+openssl pkey -pubin -in publisher.pem -outform DER | openssl dgst -sha256
+openssl pkeyutl -verify -pubin -inkey publisher.pem -rawin -in checksums.txt -sigfile checksums.sig
+sha256sum -c checksums.txt
 envoyos app inspect release.json
 ```
 
-Generate the key once. Run signing alongside the matching `dist/manifest.json`. Distribute the signed file and extension archive. Use `envoyos app update` with the same review steps and publisher for later versions. Core upgrades leave Tide pinned.
+Use `envoyos app update` with the same review steps and publisher for later versions. Core upgrades leave Tide pinned.
 
 See [contributor conventions](AGENTS.md), [server configuration](server/README.md) and the [Apache license](LICENSE).

@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# Only the protected release job runs this script. Images come from the two cold restore tests.
+set -euo pipefail
+[[ "$PUBLISH" == true && "$GITHUB_EVENT_NAME" == workflow_dispatch && "$GITHUB_REPOSITORY" == envoyos/tide ]] || exit 1
+[[ "$GITHUB_REF" == refs/heads/main && "$REVISION" == "$GITHUB_SHA" ]] || exit 1
+[[ "$VERSION" == "$(jq -er '.version' dist/manifest.json)" && "$VERSION" == "$(jq -er .version package.json)" ]] || exit 1
+test "$REVISION" = "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)"
+gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/v$VERSION" |
+  jq -e --arg tag "refs/tags/v$VERSION" 'all(.[]; .ref != $tag)' >/dev/null
+
+umask 077
+key=$(mktemp "${RUNNER_TEMP:?}/publisher.XXXXXX")
+trap 'rm -f "$key"' EXIT
+printf '%s\n' "${TIDE_SIGNING_KEY:?Set the Tide Ed25519 key in the release environment}" > "$key"
+unset TIDE_SIGNING_KEY
+openssl pkey -in "$key" -pubout -out publisher.pem
+openssl pkey -pubin -in publisher.pem -text -noout | grep -qi ed25519
+
+image="ghcr.io/$GITHUB_REPOSITORY"
+echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+sources=()
+for arch in amd64 arm64; do
+  docker load -i "artifacts/$arch/image.tar.gz"
+  docker inspect "tide:$arch" | jq -e --arg arch "$arch" --arg revision "$REVISION" '
+    .[0] | .Architecture == $arch and .Os == "linux" and .Config.Labels["org.opencontainers.image.revision"] == $revision'
+  ref="$image:$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$arch"
+  docker tag "tide:$arch" "$ref"
+  docker push "$ref"
+  digest=$(docker buildx imagetools inspect "$ref" --format '{{.Manifest.Digest}}')
+  [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]] || exit 1
+  sources+=("$image@$digest")
+done
+
+docker buildx imagetools create --tag "$image:$VERSION" --metadata-file "$RUNNER_TEMP/index.json" "${sources[@]}"
+digest=$(jq -er '."containerimage.descriptor".digest' "$RUNNER_TEMP/index.json")
+docker buildx imagetools inspect "$image@$digest" --raw |
+  jq -e '[.manifests[].platform | select(.os == "linux") | .architecture] | sort == ["amd64", "arm64"]'
+
+envoyos app sign --key "$key" --image "$image@$digest" --output release.json
+envoyos app inspect release.json | jq -e --arg image "$image@$digest" --arg version "$VERSION" '
+  .release | .image == $image and .version == $version and .manifest.id == "tide"'
+sha256sum release.json extension.zip > checksums.txt
+openssl pkeyutl -sign -rawin -inkey "$key" -in checksums.txt -out checksums.sig
+openssl pkeyutl -verify -rawin -pubin -inkey publisher.pem -in checksums.txt -sigfile checksums.sig
+
+flags=(--latest)
+if [[ "$VERSION" == *-* ]]; then flags=(--prerelease --latest=false); fi
+gh release create "v$VERSION" --target "$REVISION" --title "Tide $VERSION" --generate-notes "${flags[@]}" \
+  release.json extension.zip publisher.pem checksums.txt checksums.sig
