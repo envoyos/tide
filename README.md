@@ -6,8 +6,6 @@ Tide is a private workspace for the X accounts you track. Pair the [extension](e
 
 Use Node 26.15.0, pnpm 12.29.0 and Docker. Use the signed EnvoyOS CLI matching the exact SDK version in [package.json](package.json).
 
-Until the first npm adoption, the lockfile uses local archives. For this checkout, clone [EnvoyOS](https://github.com/envoyos/envoyos) separately at the exact SHA in [the build workflow](.github/workflows/verify.yml). Run `pnpm install --frozen-lockfile` and `pnpm build` there. Set `HOST_SOURCE` to its absolute path and run `bash scripts/pack-sdk.sh "$HOST_SOURCE"` from Tide. Substitute `node "$HOST_SOURCE/scripts/dist/envoyos.mjs"` for `envoyos` below. After adoption, builds use the npm lockfile alone.
-
 ```sh
 pnpm install --frozen-lockfile
 envoyos app release --dry-run
@@ -38,10 +36,11 @@ Open Tide and sign in through Home. In Settings, open Extension and follow the [
 
 ## Release
 
-1. Once the SDK, React bindings, runtime and matching CLI are published, Tide can adopt them immediately. The `@envoyos/*` scope is exempt from the 24-hour package age rule. Run `bash scripts/use-platform.sh "$PLATFORM_VERSION"` with an exact version such as `0.1.0-beta.0`. The command requires jq. It replaces all three dependency pins and removes the initial archive overrides. Review and commit the manifests, workspace file and lockfile. Never use the npm bootstrap version.
+1. Once the SDK, React bindings, runtime and matching CLI are published, Tide can adopt them immediately. The `@envoyos/*` scope is exempt from the 24-hour package age rule. Run `bash scripts/use-platform.sh "$PLATFORM_VERSION"` with an exact version such as `0.1.0-beta.0`. The command requires jq. It replaces all three dependency pins. Review and commit the manifests, workspace file and lockfile. Never use the npm bootstrap version.
 2. In `envoyos/tide`, set the Actions variable `ENVOYOS_PUBLIC_KEY` to the independently verified EnvoyOS public PEM. Restrict the `release` environment to main and leave required reviewers empty. Generate a separate Tide key once with `envoyos app keygen "$HOME/tide-publisher.pem"`. Back it up offline and store its private PEM as the environment secret `TIDE_SIGNING_KEY`. Give Actions write access to repository releases and GHCR.
-3. Set the same Tide version in [package.json](package.json) and [TideRelease](domain/src/Contract.ts). Dispatch **Tide** on main with the full reviewed commit SHA and that version. Leave **Publish** off for rehearsal. Download the two artifacts and review the declarations. Pull requests and main pushes only run verification.
-4. To publish, dispatch the reviewed commit again with **Publish** on. No further approval is required. The job compares the native manifests, pushes the tested AMD64 and ARM64 images to `ghcr.io/envoyos/tide` and signs the image index digest. It attaches `release.json`, the extension ZIP and signed checksums to the GitHub release. Make the GHCR package public for anonymous installs. Distribute the Tide publisher fingerprint independently.
+3. Set the repository variable `RELEASE_ENABLED=true` to enable version PRs and publication. Add a changeset with `pnpm exec changeset` for a user-facing change. The [version workflow](.github/workflows/version.yml) keeps the workspace on one Tide version. Merging its PR changes `tide-release.json` and starts [Release](.github/workflows/release.yml).
+4. To rehearse, dispatch **Release** on main with **dry_run** enabled. To publish an unreleased version from main manually, clear **dry_run**. Both paths run [CI](.github/workflows/ci.yml), test cold recovery on AMD64 and ARM64 and compare the manifests. A live run publishes the tested images to `ghcr.io/envoyos/tide` and signs the image index digest without further approval.
+5. Make the GHCR package public for anonymous installs. Distribute the Tide publisher fingerprint independently. Use [Release smoke](.github/workflows/release-smoke.yml) to verify a published version.
 
 Verify the extension and release with OpenSSL 3 or later. Check the SHA-256 of the DER public key against the trusted Tide fingerprint before using the downloaded key.
 

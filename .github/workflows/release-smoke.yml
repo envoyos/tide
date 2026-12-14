@@ -1,0 +1,36 @@
+name: Release smoke
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Published Tide version without the v prefix
+        type: string
+        required: true
+      publisher:
+        description: Trusted Tide publisher fingerprint (SHA-256 hex of the DER public key)
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    if: github.repository == 'envoyos/tide' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify the signed EnvoyOS CLI
+        env:
+          ENVOYOS_PUBLIC_KEY: ${{ vars.ENVOYOS_PUBLIC_KEY }}
+        run: bash scripts/fetch-cli.sh "$(jq -er '.dependencies["@envoyos/sdk"]' package.json)"
+      - name: Verify the signed Tide release, extension and public container
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+          PUBLISHER: ${{ inputs.publisher }}
+        run: bash scripts/release-smoke.sh

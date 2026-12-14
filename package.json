@@ -1,6 +1,6 @@
 {
   "name": "tide",
-  "version": "0.0.1",
+  "version": "0.1.0-beta.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -14,16 +14,19 @@
     "migrate": "node dist/server/Migrate.js",
     "start": "node dist/server/Main.js",
     "preview": "pnpm --filter @envoyos/tide-web dev",
+    "release:check": "node scripts/Version.ts",
+    "release:version": "pnpm release:check && pnpm_config_verify_deps_before_run=false changeset version && pnpm install --no-frozen-lockfile --ignore-scripts && node scripts/Version.ts --write && dprint fmt",
     "format": "dprint fmt"
   },
   "dependencies": {
     "@effect/platform-node": "catalog:",
-    "@envoyos/runtime": "0.0.1",
-    "@envoyos/sdk": "0.0.1",
+    "@envoyos/runtime": "0.1.0-beta.0",
+    "@envoyos/sdk": "0.1.0-beta.0",
     "@envoyos/tide-server": "workspace:*",
     "effect": "catalog:"
   },
   "devDependencies": {
+    "@changesets/cli": "3.2.0",
     "@effect-kit/oxc": "0.1.0",
     "@effect/tsgo": "0.77.1",
     "@effect/vitest": "4.2.1",

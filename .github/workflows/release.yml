@@ -1,0 +1,75 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+    paths: [tide-release.json]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Test both native images and compare manifests without publishing
+        type: boolean
+        default: true
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-tide
+  cancel-in-progress: false
+
+jobs:
+  checks:
+    if: github.repository == 'envoyos/tide' && github.ref == 'refs/heads/main' && (inputs.dry_run || vars.RELEASE_ENABLED == 'true')
+    uses: ./.github/workflows/ci.yml
+    with:
+      release: true
+
+  rehearsal:
+    needs: checks
+    if: inputs.dry_run
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          path: artifacts
+      - run: cmp artifacts/{amd64,arm64}/manifest.json
+
+  publish:
+    needs: checks
+    if: ${{ !inputs.dry_run }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: release
+    permissions:
+      packages: write
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          path: artifacts
+      - name: Verify platform CLI and compare declarations
+        env:
+          ENVOYOS_PUBLIC_KEY: ${{ vars.ENVOYOS_PUBLIC_KEY }}
+        run: |
+          bash scripts/fetch-cli.sh "$(jq -er '.dependencies["@envoyos/sdk"]' package.json)"
+          cmp artifacts/{amd64,arm64}/manifest.json
+          mkdir dist
+          cp artifacts/amd64/manifest.json dist/
+          cp artifacts/amd64/extension.zip .
+      - name: Publish reviewed images and signed descriptor
+        env:
+          PUBLISH: "true"
+          GH_TOKEN: ${{ github.token }}
+          TIDE_SIGNING_KEY: ${{ secrets.TIDE_SIGNING_KEY }}
+          REVISION: ${{ github.sha }}
+        run: |
+          export VERSION
+          VERSION=$(jq -er .version package.json)
+          bash scripts/publish.sh

@@ -1,9 +1,15 @@
 #!/usr/bin/env bash
 # Only the protected release job runs this script. Images come from the two cold restore tests.
 set -euo pipefail
-[[ "$PUBLISH" == true && "$GITHUB_EVENT_NAME" == workflow_dispatch && "$GITHUB_REPOSITORY" == envoyos/tide ]] || exit 1
+[[ "$PUBLISH" == true && ( "$GITHUB_EVENT_NAME" == workflow_dispatch || "$GITHUB_EVENT_NAME" == push ) && "$GITHUB_REPOSITORY" == envoyos/tide ]] || exit 1
 [[ "$GITHUB_REF" == refs/heads/main && "$REVISION" == "$GITHUB_SHA" ]] || exit 1
 [[ "$VERSION" == "$(jq -er '.version' dist/manifest.json)" && "$VERSION" == "$(jq -er .version package.json)" ]] || exit 1
+if [[ -f tide-release.json ]]; then
+  jq -er --arg version "$VERSION" 'select(.version == $version) | .notes | strings | select(length > 0)' \
+    tide-release.json > "$RUNNER_TEMP/notes.md"
+elif [[ "$GITHUB_EVENT_NAME" == push ]]; then
+  exit 1
+fi
 test "$REVISION" = "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)"
 gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/v$VERSION" |
   jq -e --arg tag "refs/tags/v$VERSION" 'all(.[]; .ref != $tag)' >/dev/null
@@ -45,5 +51,10 @@ openssl pkeyutl -verify -rawin -pubin -inkey publisher.pem -in checksums.txt -si
 
 flags=(--latest)
 if [[ "$VERSION" == *-* ]]; then flags=(--prerelease --latest=false); fi
-gh release create "v$VERSION" --target "$REVISION" --title "Tide $VERSION" --generate-notes "${flags[@]}" \
+if [[ -f tide-release.json ]]; then
+  flags+=(--notes-file "$RUNNER_TEMP/notes.md")
+else
+  flags+=(--generate-notes)
+fi
+gh release create "v$VERSION" --target "$REVISION" --title "Tide $VERSION" "${flags[@]}" \
   release.json extension.zip publisher.pem checksums.txt checksums.sig

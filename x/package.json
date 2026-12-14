@@ -1,6 +1,6 @@
 {
   "name": "@envoyos/tide-x",
-  "version": "0.0.1",
+  "version": "0.1.0-beta.0",
   "private": true,
   "description": "X's web API responses, read into tide's domain: posts, people, feeds, and which operations tide keeps.",
   "license": "Apache-2.0",

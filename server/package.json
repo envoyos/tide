@@ -1,6 +1,6 @@
 {
   "name": "@envoyos/tide-server",
-  "version": "0.0.1",
+  "version": "0.1.0-beta.0",
   "private": true,
   "description": "tide API server.",
   "license": "Apache-2.0",
@@ -16,8 +16,8 @@
   "dependencies": {
     "@effect/platform-node": "catalog:",
     "@effect/sql-pg": "catalog:",
-    "@envoyos/runtime": "0.0.1",
-    "@envoyos/sdk": "0.0.1",
+    "@envoyos/runtime": "0.1.0-beta.0",
+    "@envoyos/sdk": "0.1.0-beta.0",
     "@envoyos/tide-domain": "workspace:*",
     "@envoyos/tide-x": "workspace:*",
     "drizzle-orm": "catalog:",

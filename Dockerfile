@@ -2,7 +2,6 @@ FROM node:26.15.0-bookworm-slim AS dependencies
 WORKDIR /app
 RUN npm install -g pnpm@12.29.0
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-COPY vendor*/ vendor/
 COPY domain/package.json domain/
 COPY x/package.json x/
 COPY server/package.json server/
@@ -17,7 +16,7 @@ COPY . .
 RUN pnpm build
 
 FROM dependencies AS production
-RUN pnpm --filter 'tide...' install --prod --frozen-lockfile && rm -rf vendor
+RUN pnpm --filter 'tide...' install --prod --frozen-lockfile
 
 FROM node:26.15.0-bookworm-slim
 WORKDIR /app

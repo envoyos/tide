@@ -1,11 +1,6 @@
 packages:
   - '*'
 
-overrides:
-  "@envoyos/sdk": file:vendor/envoyos-sdk-0.0.1.tgz
-  "@envoyos/react": file:vendor/envoyos-react-0.0.1.tgz
-  "@envoyos/runtime": file:vendor/envoyos-runtime-0.0.1.tgz
-
 # Versions referenced by more than one package.json. A dependency only one package uses is pinned
 # in that package.json instead.
 catalog:

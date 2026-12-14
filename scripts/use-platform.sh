@@ -13,7 +13,7 @@ for library in sdk runtime react; do
 done
 
 manifests=(package.json server/package.json web/package.json)
-files=("${manifests[@]}" pnpm-workspace.yaml pnpm-lock.yaml)
+files=("${manifests[@]}" pnpm-lock.yaml)
 mkdir -p research/scratchpad
 backup=$(mktemp -d research/scratchpad/adopt.XXXXXX)
 tar -cf "$backup/original.tar" "${files[@]}"
@@ -25,15 +25,5 @@ for file in "${manifests[@]}"; do
   ' "$file" > "$backup/manifest"
   mv "$backup/manifest" "$file"
 done
-if grep -q 'file:vendor/envoyos-' pnpm-workspace.yaml; then
-  awk '
-    /^overrides:$/ { block = 1; next }
-    block && /file:vendor\/envoyos-/ { next }
-    block && /^$/ { block = 0; next }
-    block { print "overrides:"; block = 0 }
-    { print }
-  ' pnpm-workspace.yaml > "$backup/workspace"
-  mv "$backup/workspace" pnpm-workspace.yaml
-fi
 pnpm install --lockfile-only --no-frozen-lockfile
 pnpm install --frozen-lockfile

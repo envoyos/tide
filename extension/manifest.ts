@@ -6,7 +6,9 @@ const X = ["https://x.com/*", "https://twitter.com/*", "https://mobile.x.com/*"]
 export const manifest = (version: string) => ({
   manifest_version: 3,
   name: "tide",
-  version,
+  // Chromium accepts only numeric components in version.
+  version: version.split("-")[0],
+  version_name: version,
   description:
     "Keeps what you see and do on X for tide. It reads what X already loaded, and never posts, likes or follows.",
   // `cookies` reads X's `twid` cookie only: the id of the account signed in. `alarms` wakes the uploader.
