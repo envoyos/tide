@@ -40,7 +40,7 @@ export const suggestionOf = (fields: Partial<Suggestion> = {}): Suggestion =>
     ...fields
   })
 
-/** A captured post by @kentcdodds with `text` and nothing else. */
+/** A captured post by @mira_builds with `text` and nothing else. */
 export const postCardOf = (id: string, text: string): PostCard =>
   new PostCard({
     post: XPost.make({
@@ -67,8 +67,8 @@ export const postCardOf = (id: string, text: string): PostCard =>
     }),
     author: XUser.make({
       id: "2" as XUserId,
-      handle: "kentcdodds",
-      name: "Kent C. Dodds",
+      handle: "mira_builds",
+      name: "Mira Okafor",
       bio: null,
       location: null,
       website: null,

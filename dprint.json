@@ -17,6 +17,7 @@
   "excludes": [
     "**/routeTree.gen.ts",
     "**/dist",
+    "uikit/public/media/*.ts",
     "apps/server/drizzle*/**/snapshot.json",
     "**/build",
     "**/coverage",

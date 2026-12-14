@@ -30,8 +30,10 @@ describe("sourceWords", () => {
     assert.strictEqual(sourceWords(entry, new Set([SUNDAY_CYCLE])), "From the Sunday review")
   })
 
-  it("words an entry from Ask with its day", () => {
+  it("words an entry from Ask with its local day", () => {
     const entry = memoryEntry({
+      // Local noon, so the day is 11 December in whatever zone runs the test.
+      createdAt: DateTime.makeUnsafe(new Date(2026, 11, 11, 12)),
       source: "chat",
       author: { kind: "ask", conversationId: "conversation_01jf8zq3m27ab8c4d5e6f7g8h1" as ConversationId, model: "m" }
     })

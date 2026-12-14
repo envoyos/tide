@@ -321,6 +321,7 @@ export function DataTable<TData extends RowData>({
   const root = useRef<HTMLElement>(null)
   const search = useRef<HTMLInputElement>(null)
   const scroller = useRef<HTMLDivElement>(null)
+  const bar = useRef<HTMLDivElement>(null)
   const [query, setQuery] = useState("")
   const [debounced, debouncer] = useDebouncedValue(query, { wait: 180 }, (state) => ({
     isPending: state.isPending
@@ -464,6 +465,13 @@ export function DataTable<TData extends RowData>({
     search.current?.focus()
   }, [])
   const clearSelection = useCallback(() => table.resetRowSelection(), [table])
+  // The bar unmounts once nothing is selected; keep keyboard focus in the table instead of dropping it on the page.
+  const selectedCount = selected.length
+  useEffect(() => {
+    if (selectedCount === 0 && bar.current?.contains(document.activeElement)) {
+      root.current?.focus()
+    }
+  }, [selectedCount])
   const onPageChange = useCallback((next: number) => table.setPageIndex(next - 1), [table])
   const onColumnToggle = useCallback(
     (checked: boolean, details: { readonly value: string }) =>
@@ -542,7 +550,8 @@ export function DataTable<TData extends RowData>({
         <section
           aria-label={label}
           ref={root}
-          className={cn("relative flex w-full flex-col gap-3", className)}
+          tabIndex={-1}
+          className={cn("relative flex w-full flex-col gap-3 outline-none", className)}
         >
           {!searchable && toolbar === undefined && hideable.length === 0 ?
             null :
@@ -551,17 +560,18 @@ export function DataTable<TData extends RowData>({
                 {searchable ?
                   (
                     <>
-                      <label className="flex h-10 min-w-0 basis-full items-center gap-2 rounded-md bg-field px-3 sm:flex-1 transition-[background-color,box-shadow] duration-150 focus-within:bg-bg focus-within:shadow-[inset_0_0_0_1px_var(--color-hairline),0_0_0_2px_var(--color-bg),0_0_0_4px_var(--color-accent)] sm:max-w-[320px]">
+                      <label className="flex h-10 min-w-0 basis-full items-center gap-2 rounded-md bg-field px-3 sm:flex-1 transition-[background-color,box-shadow] duration-150 focus-within:bg-bg focus-within:shadow-[inset_0_0_0_1px_var(--color-hairline),var(--shadow-focus)] sm:max-w-[320px]">
                         {debouncer.state.isPending ?
                           <Spinner size={16} className="text-icon" /> :
                           <SearchIcon aria-hidden="true" className="size-4 shrink-0 text-icon" />}
                         <input
                           ref={search}
+                          data-table-search={active ? "" : undefined}
                           value={query}
                           onChange={onQuery}
                           placeholder={searchPlaceholder}
                           aria-label={searchPlaceholder}
-                          className="min-w-0 flex-1 bg-transparent text-[15px] outline-none placeholder:text-fg-faint"
+                          className="min-w-0 flex-1 bg-transparent text-[15px] outline-none placeholder:text-fg-subtle"
                         />
                         {query ?
                           (
@@ -755,6 +765,7 @@ export function DataTable<TData extends RowData>({
                 (
                   <motion.div
                     key="bulk"
+                    ref={bar}
                     {...BAR}
                     className="absolute inset-x-0 bottom-4 z-20 mx-auto flex w-fit max-w-[calc(100%-2rem)] items-center gap-1 rounded-full bg-overlay p-1.5 pl-4 text-white shadow-menu"
                   >

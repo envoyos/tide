@@ -1,17 +1,16 @@
 import { afterEach, assert, describe, it, vi } from "@effect/vitest"
 import type { Angle } from "@envoyos/tide-domain/ask/Angles"
 import { act, useCallback, useState } from "react"
-import { createRoot, type Root } from "react-dom/client"
 import { userEvent } from "vitest/browser"
 
 import { AngleCard } from "../../../../src/tide/ask/angle-card.tsx"
 import { ACCOUNT } from "../../../fixtures/suggestions.ts"
+import { mount, unmountAll } from "../../mount.ts"
 
 // React flushes renders inside `act` only when told it runs under a test
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 
-const roots: Array<Root> = []
-afterEach(() => act(() => roots.splice(0).forEach((root) => root.unmount())))
+afterEach(unmountAll)
 
 const ANGLE: Angle = {
   id: "call_1:0",
@@ -25,9 +24,8 @@ const onUse = vi.fn()
 
 describe("AngleCard", () => {
   it("Use passes the angle", async () => {
-    const host = document.body.appendChild(document.createElement("div"))
-    const root = createRoot(host)
-    roots.push(root)
+    const host = document.createElement("div")
+    const root = mount(host)
     await act(async () =>
       root.render(
         <AngleCard
@@ -60,9 +58,8 @@ describe("AngleCard", () => {
         />
       )
     }
-    const host = document.body.appendChild(document.createElement("div"))
-    const root = createRoot(host)
-    roots.push(root)
+    const host = document.createElement("div")
+    const root = mount(host)
     await act(async () => root.render(<Kept />))
 
     await userEvent.click([...host.querySelectorAll("button")].find((button) => button.textContent === "Keep")!)
@@ -71,9 +68,8 @@ describe("AngleCard", () => {
     assert.deepStrictEqual([keep?.textContent, keep?.disabled], ["Kept", true])
   })
   it("offers no Keep without onKeep, and says why", async () => {
-    const host = document.body.appendChild(document.createElement("div"))
-    const root = createRoot(host)
-    roots.push(root)
+    const host = document.createElement("div")
+    const root = mount(host)
     await act(async () =>
       root.render(
         <AngleCard angle={ANGLE} account={ACCOUNT} onUse={NOTHING} onEdit={NOTHING} keepNote="Keep needs the post." />

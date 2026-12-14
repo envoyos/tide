@@ -106,7 +106,7 @@ export type DonutChartProps = {
   readonly size?: number
   readonly thickness?: number
   readonly format?: (value: number) => string
-  /** A legend beside the ring; hovering either side highlights both. */
+  /** A legend beside the ring; hovering either side highlights both, and pressing a row keeps its highlight. */
   readonly legend?: boolean
   readonly className?: string
 }
@@ -125,8 +125,12 @@ export function DonutChart({
   legend = true,
   className
 }: DonutChartProps) {
-  const [active, setActive] = useState<string | null>(null)
+  const [hovered, setActive] = useState<string | null>(null)
+  const [pinned, setPinned] = useState<string | null>(null)
   const clear = useCallback(() => setActive(null), [])
+  const pin = useCallback((key: string) => setPinned((current) => (current === key ? null : key)), [])
+  // A pressed legend row keeps its segment highlighted after the pointer or focus leaves.
+  const active = hovered ?? pinned
   const total = segments.reduce((sum, segment) => sum + segment.value, 0)
   const current = segments.find((segment) => segment.key === active)
   const box = useMemo(() => ({ width: size, height: size }), [size])
@@ -221,10 +225,12 @@ export function DonutChart({
                 segment={segment}
                 share={total > 0 ? segment.value / total : 0}
                 active={active === segment.key}
+                pinned={pinned === segment.key}
                 muted={active !== null && active !== segment.key}
                 format={format}
                 onActive={setActive}
                 onLeave={clear}
+                onPin={pin}
               />
             ))}
           </ul>
@@ -238,20 +244,25 @@ function LegendRow({
   segment,
   share,
   active,
+  pinned,
   muted,
   format,
   onActive,
-  onLeave
+  onLeave,
+  onPin
 }: {
   readonly segment: DonutSegment
   readonly share: number
   readonly active: boolean
+  readonly pinned: boolean
   readonly muted: boolean
   readonly format: (value: number) => string
   readonly onActive: (key: string) => void
   readonly onLeave: () => void
+  readonly onPin: (key: string) => void
 }) {
   const enter = useCallback(() => onActive(segment.key), [onActive, segment.key])
+  const press = useCallback(() => onPin(segment.key), [onPin, segment.key])
   return (
     <li className="[&+&]:shadow-[inset_0_1px_0_var(--color-hairline)]">
       <button
@@ -260,7 +271,8 @@ function LegendRow({
         onPointerLeave={onLeave}
         onFocus={enter}
         onBlur={onLeave}
-        aria-pressed={active}
+        onClick={press}
+        aria-pressed={pinned}
         className={cn(
           "flex h-12 w-full items-center gap-3 rounded-md px-2 text-left transition-[opacity,background-color] duration-150 focus-ring",
           active && "bg-hover",

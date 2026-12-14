@@ -1,20 +1,22 @@
-import { assert, describe, expect, it, vi } from "@effect/vitest"
+import { afterEach, assert, describe, expect, it, vi } from "@effect/vitest"
 import { MediaId } from "@envoyos/tide-domain/Ids"
 import { act } from "react"
-import { createRoot } from "react-dom/client"
 import { userEvent } from "vitest/browser"
 
 import { SuggestionEditor, type SuggestionEditorProps } from "../../../../src/tide/suggestions/suggestion-editor.tsx"
+import { mount, unmountAll } from "../../mount.ts"
 
 // React flushes renders inside `act` only when told it runs under a test
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
+afterEach(unmountAll)
 
 const THREAD = { kind: "thread", parts: [{ text: "First." }, { text: "Second." }, { text: "Third." }] } as const
 
 const render = async (props: Partial<SuggestionEditorProps>) => {
-  const host = document.body.appendChild(document.createElement("div"))
+  const host = document.createElement("div")
+  const root = mount(host)
   await act(async () =>
-    createRoot(host).render(
+    root.render(
       <SuggestionEditor kind="thread" draft={THREAD} limit={280} onSave={vi.fn()} onCancel={vi.fn()} {...props} />
     )
   )

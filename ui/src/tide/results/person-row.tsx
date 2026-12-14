@@ -1,4 +1,5 @@
 import type { XUser } from "@envoyos/tide-domain/x/XUser"
+import { renderElement, type RenderProp } from "@ui-sdk/react/primitive"
 import { type ReactNode, useMemo } from "react"
 
 import { Avatar } from "../../avatar.tsx"
@@ -27,12 +28,14 @@ export function PersonRow({
   person,
   trailing,
   href,
+  link,
   className
 }: {
   readonly person: XUser
   /** At the end: "Liked, 2h in", "14 interactions". */
   readonly trailing?: ReactNode
   readonly href?: string
+  readonly link?: RenderProp
   readonly className?: string
 }) {
   const body = (
@@ -51,19 +54,10 @@ export function PersonRow({
     </>
   )
   const row = cn("flex items-center gap-3 rounded-md px-2 py-2", className)
-  return href === undefined ?
-    <div className={row}>{body}</div> :
-    (
-      <a
-        href={href}
-        target="_blank"
-        rel="noreferrer"
-        className={cn(
-          row,
-          "transition-[background-color,scale] duration-100 hover:bg-hover focus-ring active:scale-[.99]"
-        )}
-      >
-        {body}
-      </a>
-    )
+  if (href === undefined && link === undefined) return <div className={row}>{body}</div>
+  return renderElement("a", {
+    ...(href === undefined ? {} : { href, target: "_blank", rel: "noreferrer" }),
+    className: cn(row, "transition-[background-color,scale] duration-100 hover:bg-hover focus-ring active:scale-[.99]"),
+    children: body
+  }, link)
 }

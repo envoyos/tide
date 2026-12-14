@@ -23,7 +23,7 @@ export const typography = {
   code:
     "rounded-[6px] bg-field px-[0.35em] py-[0.15em] font-mono text-[0.875em] font-medium text-fg [overflow-wrap:anywhere]",
   link:
-    "font-medium text-accent underline decoration-accent/35 underline-offset-[3px] transition-[text-decoration-color] hover:decoration-accent focus-ring rounded-[3px]"
+    "font-medium text-accent-700 dark:text-accent underline decoration-accent/35 underline-offset-[3px] transition-[text-decoration-color] hover:decoration-accent focus-ring rounded-[3px]"
 } as const
 
 export function TypographyH1({ className, children, ...props }: ComponentProps<"h1">) {
@@ -118,7 +118,7 @@ export function Prose({ className, ...props }: ComponentProps<"div">) {
         "[&_h3]:font-display [&_h3]:text-[22px] [&_h3]:leading-[28px] [&_h3]:font-semibold [&_h3]:tracking-[-0.02em] [&_h3]:text-ink [&>h3]:mt-9",
         "[&_h4]:text-[17px] [&_h4]:leading-6 [&_h4]:font-semibold [&_h4]:tracking-[-0.014em] [&_h4]:text-ink [&>h4]:mt-7",
         "[&_p]:text-pretty [&_strong]:font-semibold [&_strong]:text-ink",
-        "[&_a]:font-medium [&_a]:text-accent [&_a]:underline [&_a]:decoration-accent/35 [&_a]:underline-offset-[3px] [&_a:hover]:decoration-accent",
+        "[&_a]:rounded-[3px] [&_a]:font-medium [&_a]:text-accent-700 dark:[&_a]:text-accent [&_a]:underline [&_a]:decoration-accent/35 [&_a]:underline-offset-[3px] [&_a:hover]:decoration-accent [&_a:focus-visible]:shadow-focus",
         "[&_ul]:list-disc [&_ol]:list-decimal [&_:is(ul,ol)]:flex [&_:is(ul,ol)]:flex-col [&_:is(ul,ol)]:gap-2 [&_:is(ul,ol)]:ps-6 [&_li]:marker:text-fg-subtle [&_li>:is(ul,ol)]:mt-2",
         "[&_blockquote]:border-s-2 [&_blockquote]:border-border-strong [&_blockquote]:ps-5 [&_blockquote]:text-[17px] [&_blockquote]:leading-[27px] [&_blockquote]:text-fg-muted [&_blockquote]:italic",
         "[&_:not(pre)>code]:rounded-[6px] [&_:not(pre)>code]:bg-field [&_:not(pre)>code]:px-[0.35em] [&_:not(pre)>code]:py-[0.15em] [&_:not(pre)>code]:font-mono [&_:not(pre)>code]:text-[0.875em] [&_:not(pre)>code]:font-medium [&_:not(pre)>code]:[overflow-wrap:anywhere]",

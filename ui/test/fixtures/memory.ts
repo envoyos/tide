@@ -1,5 +1,5 @@
 // Memory for the UI's tests: one fact the owner wrote on 11 December 2026 at noon UTC, changed field by field where a
-// test needs it. Noon keeps its day the same in every time zone a test machine may run in.
+// test needs it. Noon UTC is still 11 December from UTC-11 to UTC+11 only; a test of a local day sets its own time.
 import type { MemoryId } from "@envoyos/tide-domain/Ids"
 import { MemoryEntry } from "@envoyos/tide-domain/memory/Memory"
 import * as DateTime from "effect/DateTime"

@@ -1,21 +1,19 @@
 import { afterEach, assert, describe, it, vi } from "@effect/vitest"
 import { act } from "react"
-import { createRoot, type Root } from "react-dom/client"
 import { userEvent } from "vitest/browser"
 
 import { MemoryRow } from "../../../../src/tide/memory/memory-row.tsx"
 import { memoryEntry } from "../../../fixtures/memory.ts"
+import { mount, unmountAll } from "../../mount.ts"
 
 // React flushes renders inside `act` only when told it runs under a test
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 
-const roots: Array<Root> = []
-afterEach(() => act(() => roots.splice(0).forEach((root) => root.unmount())))
+afterEach(unmountAll)
 
 const render = async (row: Parameters<typeof MemoryRow>[0]) => {
-  const host = document.body.appendChild(document.createElement("div"))
-  const root = createRoot(host)
-  roots.push(root)
+  const host = document.createElement("div")
+  const root = mount(host)
   await act(async () => root.render(<MemoryRow {...row} />))
   return host
 }

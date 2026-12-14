@@ -26,7 +26,10 @@ export function Timeline({
   )
 }
 
-/** Each event rises in a beat after the one above it, using the item's own index. */
+/**
+ * Each event rises in a beat after the one above it, by its own index. The delay stops growing at the ninth item, so
+ * long lists never sit blank.
+ */
 export function TimelineItem({
   className,
   ...props
@@ -36,7 +39,7 @@ export function TimelineItem({
       {...props}
       className={cn(
         "group/timeline relative grid grid-cols-[28px_1fr_auto] gap-x-3 pb-6 outline-none last:pb-0 focus-visible:rounded-md focus-visible:shadow-focus",
-        "animate-[timeline-rise_0.5s_var(--ease-snappy)_both] [animation-delay:calc(var(--timeline-index,0)*60ms)] motion-reduce:animate-none",
+        "animate-[timeline-rise_0.5s_var(--ease-snappy)_both] [animation-delay:calc(min(var(--timeline-index,0),8)*60ms)] motion-reduce:animate-none",
         className
       )}
     />

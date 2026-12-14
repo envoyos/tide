@@ -15,6 +15,7 @@
     "**/.data",
     "tmp/**",
     "**/research/**",
+    "uikit/public/media/*.ts",
     "**/.next/**",
     "**/.output/**",
     "**/routeTree.gen.ts"

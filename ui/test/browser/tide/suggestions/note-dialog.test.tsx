@@ -1,20 +1,18 @@
 import { afterEach, assert, describe, it, vi } from "@effect/vitest"
 import { act } from "react"
-import { createRoot, type Root } from "react-dom/client"
 import { userEvent } from "vitest/browser"
 
 import { NoteDialog } from "../../../../src/tide/suggestions/note-dialog.tsx"
+import { mount, unmountAll } from "../../mount.ts"
 
 // React flushes renders inside `act` only when told it runs under a test
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 
-const roots: Array<Root> = []
-afterEach(() => act(() => roots.splice(0).forEach((root) => root.unmount())))
+afterEach(unmountAll)
 
 const render = async (onSave: (text: string) => void) => {
-  const anchor = document.body.appendChild(document.createElement("button"))
-  const root = createRoot(anchor)
-  roots.push(root)
+  const anchor = document.createElement("button")
+  const root = mount(anchor)
   await act(async () =>
     root.render(<NoteDialog anchor={anchor} open onOpenChange={vi.fn()} previous={null} onSave={onSave} />)
   )

@@ -1,15 +1,14 @@
 import { afterEach, assert, describe, it, vi } from "@effect/vitest"
 import { act } from "react"
-import { createRoot, type Root } from "react-dom/client"
 import { userEvent } from "vitest/browser"
 
 import { ScheduleDialog, type ScheduleSlot } from "../../../../src/tide/suggestions/schedule-dialog.tsx"
+import { mount, unmountAll } from "../../mount.ts"
 
 // React flushes renders inside `act` only when told it runs under a test
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 
-const roots: Array<Root> = []
-afterEach(() => act(() => roots.splice(0).forEach((root) => root.unmount())))
+afterEach(unmountAll)
 
 const HOUR = 3_600_000
 // Whole hours a day and two days ahead, so the dialog, which reads the clock as it opens, finds them still to come.
@@ -21,8 +20,7 @@ const SLOTS = [SOONER, LATER]
 
 const render = async (until: Date | null) => {
   const onSchedule = vi.fn()
-  const root = createRoot(document.body.appendChild(document.createElement("div")))
-  roots.push(root)
+  const root = mount(document.createElement("div"))
   await act(async () =>
     root.render(
       <ScheduleDialog

@@ -99,6 +99,7 @@ function BestTimes({
   chosen,
   today,
   timeZone,
+  hourCycle,
   isOpen,
   onChoose
 }: {
@@ -106,6 +107,7 @@ function BestTimes({
   readonly chosen: Date | null
   readonly today: Date
   readonly timeZone: string | undefined
+  readonly hourCycle: 12 | 24
   readonly isOpen: (at: Date) => boolean
   readonly onChoose: (at: Date) => void
 }) {
@@ -123,7 +125,7 @@ function BestTimes({
         <SlotOption
           key={slot.at.getTime()}
           slot={slot}
-          label={whenWords(toWallClock(slot.at, timeZone), today)}
+          label={whenWords(toWallClock(slot.at, timeZone), today, hourCycle)}
           best={slot === best && busiest > 0}
           busiest={busiest}
           chosen={chosen?.getTime() === slot.at.getTime()}
@@ -146,6 +148,8 @@ export interface ScheduleDialogProps {
   readonly slots: ReadonlyArray<ScheduleSlot> | undefined
   /** The user's time zone, named in the dialog; the browser's without it. */
   readonly timeZone?: string
+  /** The clock times are named on, the calendar's: 24 by default. */
+  readonly hourCycle?: 12 | 24
   /** Current expiry. Scheduling beyond it keeps the suggestion through the scheduled day. */
   readonly until?: Date | null
   /** When it is scheduled now, to move it or take it off the calendar. */
@@ -181,6 +185,7 @@ export function ScheduleDialog({ open, onOpenChange, ...props }: ScheduleDialogP
 function ScheduleBody({
   slots,
   timeZone,
+  hourCycle = 24,
   until = null,
   scheduledAt = null,
   onSchedule,
@@ -254,11 +259,12 @@ function ScheduleBody({
         chosen={ready ? chosen : null}
         today={today}
         timeZone={timeZone}
+        hourCycle={hourCycle}
         isOpen={isOpen}
         onChoose={chooseSlot}
       />
     ),
-    [chooseSlot, chosen, isOpen, ready, timeZone, today]
+    [chooseSlot, chosen, hourCycle, isOpen, ready, timeZone, today]
   )
 
   return (
@@ -290,6 +296,7 @@ function ScheduleBody({
               value={choice?.minutes ?? null}
               onValueChange={chooseTime}
               isDisabled={timeClosed}
+              hourCycle={hourCycle}
               {...(shadeOf === undefined ? {} : { shading: shadeOf })}
               placeholder="Pick a time"
               aria-label="Time"
@@ -303,7 +310,8 @@ function ScheduleBody({
           (
             <p className="mt-4 flex items-start gap-2 text-[13px] leading-[18px] text-fg-muted">
               <HourglassIcon aria-hidden="true" className="mt-px size-3.5 shrink-0" />
-              This extends the suggestion past its original expiry {whenPhrase(toWallClock(until, timeZone), today)}.
+              This extends the suggestion past its original expiry{" "}
+              {whenPhrase(toWallClock(until, timeZone), today, hourCycle)}.
             </p>
           )}
       </div>
@@ -317,7 +325,7 @@ function ScheduleBody({
           {ready ?
             (
               <span className="truncate font-semibold text-fg tabular">
-                {whenWords(toWallClock(chosen, timeZone), today)}
+                {whenWords(toWallClock(chosen, timeZone), today, hourCycle)}
               </span>
             ) :
             <span className="truncate">Pick a time</span>}

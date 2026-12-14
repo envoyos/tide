@@ -36,12 +36,13 @@ export function PostSightings({
 }) {
   return (
     <ul data-slot="post-sightings" className={cn("flex flex-col", className)}>
-      {sightings.map((sighting) => {
+      {sightings.map((sighting, index) => {
         const account = accounts.get(sighting.accountId)
         const at = DateTime.toDate(sighting.at)
         return (
           <li
-            key={`${sighting.accountId}-${sighting.at.epochMilliseconds}`}
+            // One capture can show an account the post twice at the same moment (in For You and on a profile, say).
+            key={`${sighting.accountId}-${sighting.at.epochMilliseconds}-${sighting.surface}-${index}`}
             className="grid grid-cols-[28px_minmax(0,1fr)_auto] items-center gap-x-3 py-2.5 [&+li]:shadow-[inset_0_1px_0_var(--color-hairline)]"
           >
             {account === undefined ? <span /> : <AccountAvatar account={account} size="sm" />}

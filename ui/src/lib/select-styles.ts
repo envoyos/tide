@@ -20,11 +20,12 @@ export const listPopup = [
  * Selected rows sit on the pressed layer; the highlighted row adds the hover layer on top, as a
  * gradient so it stacks over the pressed colour instead of replacing it. Like a menu, the highlight
  * shows on the row itself rather than gliding between rows. A 2px gap between rows keeps a selected
- * and a highlighted row from merging.
+ * and a highlighted row from merging. While the popup is driven from the keyboard, the highlight also draws an
+ * accent ring, since the 5% layer alone is too faint to track.
  */
 export const listItem = [
   "relative flex not-first:mt-0.5 min-h-10 cursor-pointer items-center gap-2.5 rounded-[10px] px-3 py-2 text-[15px] outline-none select-none pointer-coarse:min-h-11",
-  "data-selected:bg-pressed data-highlighted:bg-[linear-gradient(var(--color-hover),var(--color-hover))]",
+  "data-selected:bg-pressed data-highlighted:bg-[linear-gradient(var(--color-hover),var(--color-hover))] in-data-[modality=keyboard]:data-highlighted:shadow-[inset_0_0_0_2px_var(--color-accent-600)]",
   "data-disabled:opacity-40 [&_svg]:shrink-0"
 ].join(" ")
 
