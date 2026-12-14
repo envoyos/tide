@@ -4,7 +4,7 @@ import * as Schema from "effect/Schema"
 
 // A made-up profile as kept before affiliations were read: no `affiliate` key.
 const kept = {
-  id: "1000000000000000002",
+  id: "1000000000000000042",
   handle: "sample_show",
   name: "Sample Show",
   bio: null,

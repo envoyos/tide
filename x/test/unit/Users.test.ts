@@ -9,7 +9,7 @@ import { responseFixture } from "../utils/Fixtures.ts"
 
 // A made-up person: every id, name and link here is synthetic.
 const person = {
-  rest_id: "1000000000000000002",
+  rest_id: "1000000000000000042",
   core: { screen_name: "sample_show", name: "Sample Show", created_at: "Thu Jun 18 09:40:15 +0000 2026" },
   avatar: { image_url: "https://pbs.twimg.com/profile_images/1/sample_normal.jpg" },
   profile_bio: {
@@ -55,7 +55,7 @@ describe("parseUser", () => {
     const parsed = Result.getOrThrow(parseUser(decode(person)))
 
     assert.deepStrictEqual(parsed && { ...parsed.user, relationship: parsed.relationship }, {
-      id: "1000000000000000002" as XUserId,
+      id: "1000000000000000042" as XUserId,
       handle: "sample_show",
       name: "Sample Show",
       bio: "Talks with people who build things.",
@@ -79,7 +79,7 @@ describe("parseUser", () => {
 
   it("X's older shape (legacy): read the same way", () => {
     const parsed = Result.getOrThrow(parseUser(decode({
-      rest_id: "1000000000000000003",
+      rest_id: "1000000000000000043",
       legacy: {
         screen_name: "older",
         name: "Older",
@@ -99,7 +99,7 @@ describe("parseUser", () => {
   })
 
   it("a reference without a profile: nothing", () => {
-    assert.deepStrictEqual(parseUser(decode({ rest_id: "1000000000000000003" })), Result.succeed(undefined))
+    assert.deepStrictEqual(parseUser(decode({ rest_id: "1000000000000000043" })), Result.succeed(undefined))
   })
 
   it("without perspectives: no relationship", () => {
