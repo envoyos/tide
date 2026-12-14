@@ -30,6 +30,8 @@ minimumReleaseAgeExclude:
   - effect
   - "@effect/*"
   - "@effect-kit/*"
+  # Tide pins the platform packages to the exact version of the signed CLI.
+  - "@envoyos/*"
 
 # Dependency install scripts are denied unless listed as true.
 allowBuilds:
