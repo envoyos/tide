@@ -4,16 +4,17 @@ import type { Subject } from "@envoyos/tide-domain/ask/Conversation"
 import type { AccountId, ConversationId } from "@envoyos/tide-domain/Ids"
 import type { Draft } from "@envoyos/tide-domain/suggestions/Draft"
 import type * as AgUiSchema from "effect/ai/AgUiSchema"
-import * as Data from "effect/Data"
 import * as Effect from "effect/Effect"
 import * as Atom from "effect/reactivity/Atom"
 import * as Stream from "effect/Stream"
 import {
   liveReactivityKey,
   modelsReactivityKey,
+  storageReactivityKey,
   suggestionsReactivityKey,
   TideApiClient
 } from "../../../lib/api/client.ts"
+import { uploadImage } from "../../../lib/api/imageUpload.ts"
 import { pageOfKey, pagesFamily } from "../../../lib/paging.ts"
 
 /** Conversations: the list of past asks, which every turn renames or moves up. */
@@ -97,30 +98,15 @@ export const runAtom = TideApiClient.runtime.fn(
   { reactivityKeys: [askReactivityKey, modelsReactivityKey] }
 )
 
-/** The storage refused a screenshot, or the connection dropped while it went. */
-export class UploadFailed extends Data.TaggedError("UploadFailed")<{ readonly status: number }> {}
-
 /** Uploads a screenshot for a subject: a signed URL from the server, the file straight to storage, then confirmed. */
 export const uploadScreenshotAtom = TideApiClient.runtime.fn(
   Effect.fnUntraced(function*(file: File) {
     const client = yield* TideApiClient
     const contentType = file.type as "image/png" | "image/jpeg" | "image/webp"
     const upload = yield* client.ask.uploadScreenshot({ payload: { contentType, bytes: file.size } })
-    yield* Effect.callback<void, UploadFailed>((resume) => {
-      const request = new XMLHttpRequest()
-      request.open("PUT", upload.url)
-      request.setRequestHeader("Content-Type", contentType)
-      request.onload = () =>
-        resume(
-          request.status >= 200 && request.status < 300
-            ? Effect.void
-            : Effect.fail(new UploadFailed({ status: request.status }))
-        )
-      request.onerror = () => resume(Effect.fail(new UploadFailed({ status: 0 })))
-      request.send(file)
-      return Effect.sync(() => request.abort())
-    })
+    yield* uploadImage(upload.url, file)
     yield* client.ask.confirmScreenshot({ params: { mediaId: upload.mediaId } })
     return upload.mediaId
-  })
+  }),
+  { reactivityKeys: [storageReactivityKey] }
 )

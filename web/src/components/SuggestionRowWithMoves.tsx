@@ -14,6 +14,7 @@ import { SkipDialog, type SkipFeedback } from "@envoyos/tide-ui/tide/suggestions
 import { editsInline, SuggestionEditor } from "@envoyos/tide-ui/tide/suggestions/suggestion-editor"
 import type { DraftImage } from "@envoyos/tide-ui/tide/suggestions/suggestion-images"
 import { type RowOutcome, SuggestionRow } from "@envoyos/tide-ui/tide/suggestions/suggestion-row"
+import { toast } from "@envoyos/tide-ui/toast"
 import * as DateTime from "effect/DateTime"
 import * as Effect from "effect/Effect"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
@@ -27,6 +28,7 @@ import { targetOfAtom } from "../atoms/posts.ts"
 import { useAccountRef } from "../hooks/useAccountRef.ts"
 import { useScheduleSlots } from "../hooks/useScheduleSlots.ts"
 import { useSuggestionMoves } from "../hooks/useSuggestionMoves.ts"
+import { uploadProblem } from "../lib/api/imageUpload.ts"
 
 const NO_IMAGES = Atom.make(AsyncResult.success<Array<DraftImage>>([]))
 
@@ -76,7 +78,13 @@ export function SuggestionRowWithMoves(
         const atom = uploadImageAtom(crypto.randomUUID())
         const release = registry.mount(atom)
         registry.set(atom, { id, part, file, onProgress })
-        return Effect.runPromise(AtomRegistry.getResult(registry, atom, { suspendOnWaiting: true })).finally(release)
+        return Effect.runPromise(
+          AtomRegistry.getResult(registry, atom, { suspendOnWaiting: true }).pipe(
+            Effect.tapError((error) =>
+              Effect.sync(() => toast.error({ title: "Image upload failed", description: uploadProblem(error) }))
+            )
+          )
+        ).finally(release)
       },
       remove: (mediaId) => removeImage({ id, mediaId })
     }, [id, images, registry, removeImage, suggestion.kind])
@@ -119,9 +127,8 @@ export function SuggestionRowWithMoves(
     away("skipped")
     return skip(feedback)
   }, [away, skip])
-  const save = useCallback((draft: Draft) => {
-    setOpen(null)
-    return edit(draft)
+  const save = useCallback(async (draft: Draft) => {
+    if (await edit(draft)) setOpen((current) => current === "edit" ? null : current)
   }, [edit])
   const toggle = useCallback((next: boolean) => setOpen((current) => next ? current : null), [])
 

@@ -18,6 +18,8 @@ export const sessionReactivityKey = "session"
 /** Queries tagged with this key refetch after the live stream reconnects, so missed events never leave stale data. */
 export const liveReactivityKey = "live"
 
+export const storageReactivityKey = "storage"
+
 export const devicesReactivityKey = "devices"
 
 /** The accounts and their overviews (followers, last capture). */

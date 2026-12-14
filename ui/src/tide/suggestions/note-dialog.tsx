@@ -41,11 +41,16 @@ function NoteBody({ previous, onSave, onClose }: Omit<NoteDialogProps, keyof Fee
   useEffect(() => field.current?.focus(), [])
   const trimmed = text.trim()
   const write = useCallback((event: ChangeEvent<HTMLTextAreaElement>) => setText(event.target.value), [])
-  const save = useCallback(() => {
-    if (trimmed === "") return
-    onClose()
-    onSave(trimmed)
-  }, [onClose, onSave, trimmed])
+  const [saving, setSaving] = useState(false)
+  const save = useCallback(async () => {
+    if (trimmed === "" || saving) return
+    setSaving(true)
+    try {
+      if (await onSave(trimmed) !== false) onClose()
+    } finally {
+      setSaving(false)
+    }
+  }, [onClose, onSave, saving, trimmed])
   const keys = useCallback((event: KeyboardEvent<HTMLTextAreaElement>) => {
     if (event.key !== "Enter" || !(event.metaKey || event.ctrlKey)) return
     event.preventDefault()
@@ -69,6 +74,7 @@ function NoteBody({ previous, onSave, onClose }: Omit<NoteDialogProps, keyof Fee
         <Textarea
           ref={field}
           id={fieldId}
+          readOnly={saving}
           value={text}
           onChange={write}
           onKeyDown={keys}
@@ -78,7 +84,9 @@ function NoteBody({ previous, onSave, onClose }: Omit<NoteDialogProps, keyof Fee
         />
       </div>
       <div className="flex justify-end">
-        <Button variant="primary" shape="pill" size="sm" disabled={trimmed === ""} onClick={save}>Save note</Button>
+        <Button variant="primary" shape="pill" size="sm" loading={saving} disabled={trimmed === ""} onClick={save}>
+          Save note
+        </Button>
       </div>
     </>
   )

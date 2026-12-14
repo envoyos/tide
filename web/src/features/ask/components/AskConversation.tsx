@@ -10,6 +10,7 @@ import { AskThread, type AskTurnView } from "@envoyos/tide-ui/tide/ask/ask-threa
 import { LoadProblem } from "@envoyos/tide-ui/tide/load-problem"
 import { toast } from "@envoyos/tide-ui/toast"
 import { Link } from "@tanstack/react-router"
+import * as Cause from "effect/Cause"
 import * as Exit from "effect/Exit"
 import * as Option from "effect/Option"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
@@ -19,6 +20,7 @@ import { useEventListener, useInterval } from "usehooks-ts"
 import type { AskOpening } from "../../../atoms/askSheet.ts"
 import { modelsStatusAtom } from "../../../atoms/models.ts"
 import { AccountPicker } from "../../../components/AccountPicker.tsx"
+import { uploadProblem } from "../../../lib/api/imageUpload.ts"
 import { budgetsUrl, setupUrl } from "../../../lib/api/origins.ts"
 import { appName } from "../../../lib/identity.ts"
 import { askRestriction } from "../../settings/model/ai.ts"
@@ -109,7 +111,10 @@ export function AskConversation({ opening, accounts, defaultAccount, page = fals
       void upload(file).then((exit) => {
         setUploading(false)
         if (Exit.isSuccess(exit)) return chooseSubject({ _tag: "Screenshot", mediaId: exit.value })
-        toast.error({ title: "That screenshot didn't upload", description: "Try pasting it again." })
+        toast.error({
+          title: "That screenshot didn't upload",
+          description: uploadProblem(Option.getOrUndefined(Cause.findErrorOption(exit.cause)))
+        })
       })
       return
     }

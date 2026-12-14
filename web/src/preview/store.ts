@@ -48,6 +48,7 @@ export interface Settings {
   live: LiveMode
   /** Every suggestion move is refused with a conflict, so the screens' rollback shows. */
   refuseMoves: boolean
+  storageFull: boolean
   /** A new suggestion arrives on its own every half minute. */
   drip: boolean
   /** The server's models used the day's budget: Ask answers with the budget's words, and Home shows the meter. */
@@ -61,6 +62,7 @@ export interface Settings {
 
 const DEFAULT_SETTINGS: Omit<Settings, "network"> = {
   live: "connected",
+  storageFull: false,
   refuseMoves: false,
   drip: false,
   outOfBudget: false,

@@ -212,6 +212,7 @@ export const AskGroupLive = HttpApiBuilder.group(
         }),
       uploadScreenshot: ({ payload }) =>
         Effect.gen(function*() {
+          if (preview.settings.storageFull) return yield* new Conflict({ reason: "storageFull" })
           if (payload.bytes > SCREENSHOT_BYTES) {
             return yield* new InvalidRequest({ field: "bytes", problem: "outOfRange" })
           }

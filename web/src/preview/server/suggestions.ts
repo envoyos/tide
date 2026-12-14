@@ -213,6 +213,7 @@ export const SuggestionsGroupLive = HttpApiBuilder.group(
         Effect.gen(function*() {
           const suggestion = yield* find(params.id)
           if (!isOpen(suggestion.status)) return yield* new Conflict({ reason: "statusNotAllowed" })
+          if (preview.settings.storageFull) return yield* new Conflict({ reason: "storageFull" })
           if (payload.bytes > DRAFT_MEDIA[payload.contentType]) {
             return yield* new InvalidRequest({ field: "bytes", problem: "outOfRange" })
           }

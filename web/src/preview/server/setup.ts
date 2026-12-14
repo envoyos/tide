@@ -54,7 +54,7 @@ const MeHandlers = HttpApiBuilder.group(
             setPhoto(payload.image === null ? null : Schema.encodeSync(Schema.Uint8ArrayFromBase64)(payload.image))
           )
         }),
-      storage: () => Effect.sync(() => storageOf(preview.world)),
+      storage: () => Effect.sync(() => storageOf(preview.world, preview.settings.storageFull)),
       rename: ({ payload }) =>
         Effect.sync(() => {
           preview.act(renameProfile(payload.name))

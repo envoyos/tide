@@ -37,14 +37,20 @@ function renderUsage(usage: StorageUsage) {
 }
 
 function Usage({ usage }: { readonly usage: StorageUsage }) {
+  const other = usage.usedBytes - usage.drafts.bytes - usage.posts.bytes
   const parts = useMemo<ReadonlyArray<UsagePart>>(() => [
     { key: "drafts", label: "Draft images", value: usage.drafts.bytes, colour: "var(--color-chart-1)" },
-    { key: "posts", label: "Your posts' images", value: usage.posts.bytes, colour: "var(--color-chart-2)" }
-  ], [usage])
+    { key: "posts", label: "Your posts' images", value: usage.posts.bytes, colour: "var(--color-chart-2)" },
+    ...(other > 0 ? [{ key: "other", label: "Other and reserved", value: other, colour: "var(--color-chart-3)" }] : [])
+  ], [usage, other])
   return (
     <>
       <div className="py-4 shadow-[inset_0_-1px_0_var(--color-hairline)]">
-        <UsageBar parts={parts} limit={usage.limitBytes} />
+        {usage.limitBytes > 0 && <UsageBar parts={parts} limit={usage.limitBytes} />}
+        <p className="mt-2 text-sm text-fg-muted">
+          {formatBytes(Math.max(0, usage.limitBytes - usage.usedBytes))} available.
+          {other > 0 && " Other usage can include screenshots, previous versions and pending uploads."}
+        </p>
       </div>
       <SettingsRow
         icon={DRAFTS}
@@ -60,7 +66,8 @@ function Usage({ usage }: { readonly usage: StorageUsage }) {
         null :
         (
           <output className="mb-3.5 block rounded-[10px] bg-danger-tint px-3 py-2.5 text-[13px] leading-[18px] text-danger-fg">
-            Storage is full. New draft images and copies wait until there's room.
+            Storage is full. Remove unused draft images or increase the application quota in Console, then retry your
+            upload.
           </output>
         )}
     </>

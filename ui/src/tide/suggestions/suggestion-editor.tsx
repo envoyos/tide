@@ -49,15 +49,22 @@ interface FrameProps {
 /** The fields' box: Esc cancels and ⌘↩ saves from any field; Save waits for a change with nothing required empty. */
 function Frame({ next, draft, onSave, onCancel, children, counter }: FrameProps) {
   const box = useRef<HTMLFieldSetElement>(null)
-  const ready = next !== null && !sameDraft(next, draft)
+  const [saving, setSaving] = useState(false)
+  const ready = !saving && next !== null && !sameDraft(next, draft)
 
   // The first field takes focus as the editor opens, so typing starts at once.
   useEffect(() => {
     box.current?.querySelector<HTMLElement>("input, textarea")?.focus()
   }, [])
 
-  const save = useCallback(() => {
-    if (ready) onSave(next)
+  const save = useCallback(async () => {
+    if (!ready) return
+    setSaving(true)
+    try {
+      await onSave(next)
+    } finally {
+      setSaving(false)
+    }
   }, [next, onSave, ready])
   const keys = useCallback((event: KeyboardEvent<HTMLElement>) => {
     if (event.key === "Escape") {
@@ -74,7 +81,7 @@ function Frame({ next, draft, onSave, onCancel, children, counter }: FrameProps)
 
   return (
     <EditorKeys value={keys}>
-      <fieldset ref={box} className={cn("flex min-w-0 flex-col", counter ? "gap-2" : "gap-4")}>
+      <fieldset ref={box} disabled={saving} className={cn("flex min-w-0 flex-col", counter ? "gap-2" : "gap-4")}>
         <legend className="sr-only">Edit the draft</legend>
         {children}
         <div className="flex flex-wrap items-center gap-2">
@@ -87,7 +94,9 @@ function Frame({ next, draft, onSave, onCancel, children, counter }: FrameProps)
             )}
           <div className="ms-auto flex gap-2">
             <Button variant="ghost" shape="pill" size="sm" onClick={onCancel}>Cancel</Button>
-            <Button variant="primary" shape="pill" size="sm" disabled={!ready} onClick={save}>Save</Button>
+            <Button variant="primary" shape="pill" size="sm" loading={saving} disabled={!ready} onClick={save}>
+              Save
+            </Button>
           </div>
         </div>
       </fieldset>

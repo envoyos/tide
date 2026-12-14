@@ -58,13 +58,18 @@ export const securityLogOf = (cast: Cast, now: number): ReadonlyArray<AuditEvent
 }
 
 /** What the person keeps in storage: their draft images and copies of their own posts' images. */
-export const storageOf = (world: World): StorageUsage => {
+export const storageOf = (world: World, full = false): StorageUsage => {
   const drafts = { count: world.media.size, bytes: world.media.size * Math.round(0.42 * MB) }
   const ownImages = [...world.posts.values()]
     .filter((record) => record.own !== null)
     .reduce((sum, record) => sum + record.card.post.media.length, 0)
   const posts = { count: ownImages, bytes: ownImages * Math.round(1.6 * MB) }
-  return new StorageUsage({ usedBytes: drafts.bytes + posts.bytes, limitBytes: 1024 * MB, drafts, posts })
+  return new StorageUsage({
+    usedBytes: full ? 1024 * MB : drafts.bytes + posts.bytes,
+    limitBytes: 1024 * MB,
+    drafts,
+    posts
+  })
 }
 
 const failing = (operation: string, responses: number, failures: number, firstFailure: string): OperationHealth => ({

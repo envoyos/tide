@@ -5,6 +5,7 @@ import {
   devicesReactivityKey,
   liveReactivityKey,
   modelsReactivityKey,
+  storageReactivityKey,
   TideApiClient
 } from "../../../lib/api/client.ts"
 
@@ -54,7 +55,9 @@ export const captureHealthAtom = TideApiClient.query("captures", "health", {
 /** The user's rebuilds from stored captures, newest first. */
 export const rebuildsAtom = TideApiClient.query("captures", "rebuilds", { reactivityKeys: [liveReactivityKey] })
 
-export const storageAtom = TideApiClient.query("me", "storage", { reactivityKeys: [liveReactivityKey] })
+export const storageAtom = TideApiClient.query("me", "storage", {
+  reactivityKeys: [storageReactivityKey, liveReactivityKey]
+})
 
 /** The archived accounts, newest change last. */
 export const archivedAccountsAtom = TideApiClient.query("accounts", "list", {

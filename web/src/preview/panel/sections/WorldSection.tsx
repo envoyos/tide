@@ -70,6 +70,10 @@ export function WorldSection() {
     store.set("draftingOff", on)
     store.bounce()
   }, [store])
+  const fillStorage = useCallback((on: boolean) => {
+    store.set("storageFull", on)
+    store.bounce()
+  }, [store])
   const turnOff = useCallback((on: boolean) => {
     store.set("modelsOff", on)
     store.bounce()
@@ -122,6 +126,7 @@ export function WorldSection() {
         <Choice<CaptureState> label="Last capture" value={capture} options={CAPTURE_STATES} onChange={changeCapture} />
       </Group>
       <Group title="Moves" hint="Refused moves fail after a moment with a conflict, so the screens roll back.">
+        <Toggle checked={store.settings.storageFull} onChange={fillStorage}>Fill image storage</Toggle>
         <Toggle checked={store.settings.refuseMoves} onChange={refuse}>Refuse every move</Toggle>
       </Group>
       <Group title="Suggestions, plan and accounts">

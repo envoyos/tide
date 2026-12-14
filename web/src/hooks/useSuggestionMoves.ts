@@ -32,8 +32,8 @@ const FAILED: Readonly<Record<SuggestionMove["_tag"], string>> = {
 
 // What stays where it was when a move fails: the draft and note for an edit or note, the suggestion otherwise.
 const KEPT_AS_IT_WAS: Readonly<Partial<Record<SuggestionMove["_tag"], string>>> = {
-  Edit: "The draft is as it was.",
-  Note: "The note is as it was."
+  Edit: "Your edits are still here.",
+  Note: "Your note is still here."
 }
 
 /** Every move on a suggestion, as a row, the calendar, a person's page or Ask offers them. */
@@ -50,8 +50,8 @@ export interface SuggestionMoves {
   readonly skip: (feedback: SkipFeedback) => Promise<void>
   /** Undoes a skip, within the week it can be. */
   readonly restore: () => Promise<void>
-  readonly edit: (draft: Draft) => Promise<void>
-  readonly note: (text: string) => Promise<void>
+  readonly edit: (draft: Draft) => Promise<boolean>
+  readonly note: (text: string) => Promise<boolean>
 }
 
 /**
@@ -137,10 +137,14 @@ export function useSuggestionMoves(suggestion: Suggestion, account: Account, tim
       },
       restore,
       edit: async (draft: Draft) => {
-        if (await run({ _tag: "Edit", id, draft }) !== undefined) toast.success({ title: "Your version is saved" })
+        if (await run({ _tag: "Edit", id, draft }) === undefined) return false
+        toast.success({ title: "Your version is saved" })
+        return true
       },
       note: async (text: string) => {
-        if (await run({ _tag: "Note", id, text }) !== undefined) toast.success({ title: "Note saved for your agent" })
+        if (await run({ _tag: "Note", id, text }) === undefined) return false
+        toast.success({ title: "Note saved for your agent" })
+        return true
       }
     }
   }, [id, run, suggestion.kind, suggestion.postedPostId, timeZone])
