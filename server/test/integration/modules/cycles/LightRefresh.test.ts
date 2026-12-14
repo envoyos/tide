@@ -109,6 +109,55 @@ layer(TestFeatures)("LightRefresh", (it) => {
         assert.deepStrictEqual([written, asked], [1, 1])
       }))
 
+    it.effect("runs once after the agent's last cycle: a new mention waits for the agent", () =>
+      Effect.gen(function*() {
+        const user = yield* withFallback
+        const account = yield* mentioned(user.id, "sample123", "11", "905")
+        const recorded = yield* RecordedModel
+        yield* recorded.answer({
+          job: "lightRefresh",
+          subject: account.id,
+          value: { angles: [{ mentionPostId: "905", ...ANGLE }] }
+        })
+        yield* (yield* LightRefresh).run(user.id)
+        yield* savePosts(user.id, [
+          plainPost({
+            id: "906" as XPostId,
+            authorId: "2" as XUserId,
+            text: "And the timeouts?",
+            createdAt: DateTime.makeUnsafe(0),
+            replyTo: { postId: "1" as XPostId, userId: "11" as XUserId, handle: "sample123" }
+          })
+        ])
+
+        const again = yield* (yield* LightRefresh).run(user.id)
+        const asked = yield* recorded.jobPrompts("lightRefresh", account.id)
+
+        assert.deepStrictEqual([again, asked.length], [0, 1])
+      }))
+
+    it.effect("a run that dies midway still finishes its cycle, so the agent can start", () =>
+      Effect.gen(function*() {
+        const user = yield* withFallback
+        // No recorded answer: the recorded model dies.
+        yield* mentioned(user.id, "sample123", "11", "907")
+
+        const exit = yield* Effect.exit((yield* LightRefresh).run(user.id))
+        const [cycle] = yield* (yield* Cycles).list(user.id, 1)
+        const next = yield* (yield* Cycles).start(user.id, { deviceId: null, client: "T3 Code 1.0" }, "automation")
+
+        assert.isTrue(exit._tag === "Failure")
+        assert.deepStrictEqual(
+          [cycle?.trigger, cycle?.status, cycle?.summary, next.abandoned],
+          [
+            "fallback",
+            "finished",
+            "A light refresh while the agent's cycle was missed.\nNo mention needed a reply.\nIt stopped early.",
+            null
+          ]
+        )
+      }))
+
     it.effect("does nothing with the fallback off", () =>
       Effect.gen(function*() {
         const { user } = yield* ownerFixture

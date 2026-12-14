@@ -1,4 +1,4 @@
-// Capture batches for tests, from @envoyos/tide-x's fixtures (real X responses and browsing records), as the extension
+// Capture batches for tests, from @envoyos/tide-x's fixtures (synthetic X responses and browsing records), as the extension
 // uploads them.
 import type { CaptureBatch } from "@envoyos/tide-domain/capture/Capture"
 import type { CaptureId } from "@envoyos/tide-domain/Ids"
@@ -51,8 +51,8 @@ export const responseRecord = (operation: string, options: {
   } as CaptureRecord
 }
 
-/** The real browsing records of `kind` from @envoyos/tide-x's fixtures, signed in as `viewer`. */
-export const browsingRecords = (kind: "seen" | "ui" | "nav", viewer = VIEWER): ReadonlyArray<CaptureRecord> =>
+/** The synthetic browsing records of `kind` from @envoyos/tide-x's fixtures, signed in as `viewer`. */
+export const browsingRecords = (kind: "seen" | "ui", viewer = VIEWER): ReadonlyArray<CaptureRecord> =>
   (JSON.parse(readFileSync(Path.join(xFixtures, "records", `${kind}.json`), "utf8")) as Array<Record<string, unknown>>)
     .map((record) => ({ ...record, viewerId: viewer.id }) as CaptureRecord)
 

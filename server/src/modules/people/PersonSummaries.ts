@@ -1,4 +1,5 @@
 import type { MemoryId, UserId, XUserId } from "@envoyos/tide-domain/Ids"
+import type { MemoryEntry } from "@envoyos/tide-domain/memory/Memory"
 import type { XUser } from "@envoyos/tide-domain/x/XUser"
 import { isNull } from "drizzle-orm"
 import type * as Prompt from "effect/ai/Prompt"
@@ -10,9 +11,9 @@ import * as Duration from "effect/Duration"
 import * as Effect from "effect/Effect"
 import * as Layer from "effect/Layer"
 import * as Schema from "effect/Schema"
+import { createHash } from "node:crypto"
 import { Database } from "../../platform/db/Database.ts"
 import { measuredCron } from "../../platform/engine/Measured.ts"
-import { Models } from "../../platform/models/Models.ts"
 import { Accounts } from "../accounts/Accounts.ts"
 import { accounts } from "../accounts/tables.ts"
 import { ModelJobs } from "../ai/ModelJobs.ts"
@@ -28,6 +29,26 @@ const PER_RUN = 200
 const WAITING = Duration.days(14)
 /** The stable key in a summary's evidence, by the day it was written. */
 const KEY = "personSummary:"
+/** The key of the profile a summary read, in its evidence: a new profile is worth a new summary. */
+const PROFILE = "personProfile:"
+/** A summary the owner turned down is not asked again this soon, unless the profile changed. */
+const DECLINED_FOR = Duration.days(90)
+
+const profileKey = (person: XUser) =>
+  PROFILE + createHash("sha256").update(`${person.name}\n${person.bio ?? ""}`).digest("hex").slice(0, 16)
+
+const evidenceKey = (entry: MemoryEntry, prefix: string) =>
+  entry.evidence.find((each) => each.type === "stat" && each.id?.startsWith(prefix) === true)?.id
+
+// Whether `person` needs a summary, given their last one: none yet, a proposal still waiting (the new one replaces
+// it), or a decided one about a profile that has changed since. A declined one is asked again after `DECLINED_FOR`.
+const isDue = (last: MemoryEntry | undefined, person: XUser, now: DateTime.Utc) => {
+  if (last === undefined || last.status === "proposed") return true
+  const read = evidenceKey(last, PROFILE)
+  if (read !== undefined && read !== profileKey(person)) return true
+  return last.status === "retired" && last.decidedAt !== null &&
+    DateTime.isLessThan(DateTime.addDuration(last.decidedAt, DECLINED_FOR), now)
+}
 
 /**
  * What `personSummary` answers.
@@ -71,7 +92,8 @@ export const summaryPrompt = (people: ReadonlyArray<XUser>): Prompt.RawInput => 
 /**
  * Proposes who people are on Haiku (`personSummary`), weekly: everyone in a circle, and everyone with a mention left
  * unanswered in 14 days, `PER_REQUEST` to a request. Each gets one proposed person fact; a new one supersedes the last
- * proposal, which is closed. The summary reads the bio, text from X, so its evidence is marked untrusted and it is
+ * proposal, which is closed. A person whose summary the owner accepted, or declined in the last 90 days, is skipped
+ * until their profile changes. The summary reads the bio, text from X, so its evidence is marked untrusted and it is
  * never active without the owner or the cycle.
  *
  * @stability unstable
@@ -89,12 +111,10 @@ export class PersonSummaries extends Context.Service<PersonSummaries, {
     Effect.gen(function*() {
       const db = yield* Database
       const jobs = yield* ModelJobs
-      const models = yield* Models
       const memory = yield* Memory
       const mentions = yield* Mentions
       const accountList = yield* Accounts
       const cards = yield* PostCards
-      const by = { kind: "model", job: "personSummary", model: models.smallModel } as const
 
       const circled = Effect.fnUntraced(function*(userId: UserId) {
         const found: Array<string> = []
@@ -126,27 +146,33 @@ export class PersonSummaries extends Context.Service<PersonSummaries, {
         return pages.flatMap((page) => page.items.map((mention) => mention.card.post.authorId as string))
       })
 
-      const lastProposed = Effect.fnUntraced(function*(userId: UserId, person: string) {
+      // The person's latest summary, whatever became of it.
+      const lastSummary = Effect.fnUntraced(function*(userId: UserId, person: string) {
         const page = yield* memory.list(userId, {
           scope: "person",
           person: person as XUserId,
           kind: "fact",
-          statuses: ["proposed"],
+          statuses: ["proposed", "active", "retired"],
           pageSize: 100
         }).pipe(Effect.orDie)
-        return page.items.find((entry) =>
-          entry.evidence.some((each) => each.type === "stat" && each.id?.startsWith(KEY) === true)
-        )
+        return page.items.find((entry) => evidenceKey(entry, KEY) !== undefined)
       })
 
       const run = Effect.fn("PersonSummaries.run")(function*(userId: UserId) {
         const ids = Array.dedupe([...yield* circled(userId), ...yield* waiting(userId)]).slice(0, PER_RUN)
         const profiles = yield* cards.people(userId, ids)
-        const people = ids.flatMap((id) => {
+        const now = yield* DateTime.now
+        const lasts = new Map<string, MemoryEntry | undefined>()
+        const people: Array<XUser> = []
+        for (const id of ids) {
           const profile = profiles.get(id)
-          return profile === undefined ? [] : [profile]
-        })
-        const day = DateTime.formatIsoDateUtc(yield* DateTime.now)
+          if (profile === undefined) continue
+          const last = yield* lastSummary(userId, id)
+          if (!isDue(last, profile, now)) continue
+          lasts.set(id, last)
+          people.push(profile)
+        }
+        const day = DateTime.formatIsoDateUtc(now)
 
         let proposed = 0
         for (const batch of Array.chunksOf(people, PER_REQUEST)) {
@@ -161,24 +187,30 @@ export class PersonSummaries extends Context.Service<PersonSummaries, {
           )
           if (outcome === null) continue
           if (outcome._tag === "Skipped") break
+          const by = { kind: "model", job: "personSummary", model: outcome.model } as const
 
-          const asked = new Set(batch.map((person) => person.id as string))
+          const asked = new Map(batch.map((person) => [person.id as string, person]))
           for (const summary of outcome.value.people) {
             const text = summary.text.trim().slice(0, 500).trim()
-            if (!asked.has(summary.xUserId) || text.length === 0) continue
+            const person = asked.get(summary.xUserId)
+            if (person === undefined || text.length === 0) continue
             asked.delete(summary.xUserId)
-            const last = yield* lastProposed(userId, summary.xUserId)
+            const last = lasts.get(summary.xUserId)
+            const replaces = last !== undefined && last.status !== "retired" ? last : undefined
             yield* memory.write(userId, by, {
               scope: "person",
               person: summary.xUserId as XUserId,
               kind: "fact",
               text,
               source: "agent",
-              evidence: [{ type: "stat", id: `${KEY}${day}`, untrusted: true }],
-              ...(last === undefined ? {} : { supersedes: last.id as MemoryId })
+              evidence: [
+                { type: "stat", id: `${KEY}${day}`, untrusted: true },
+                { type: "stat", id: profileKey(person) }
+              ],
+              ...(replaces === undefined ? {} : { supersedes: replaces.id as MemoryId })
             }).pipe(Effect.orDie)
             // One proposal per person waits for the owner: the newer replaces the older.
-            if (last !== undefined) {
+            if (last?.status === "proposed") {
               yield* memory.reject(userId, by, last.id as MemoryId, "A newer summary replaces it.").pipe(Effect.ignore)
             }
             proposed++

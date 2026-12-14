@@ -7,13 +7,16 @@ import * as Result from "effect/Result"
 import * as Schema from "effect/Schema"
 import { responseFixture } from "../utils/Fixtures.ts"
 
-const merak = {
-  rest_id: "2067542529097007104",
-  core: { screen_name: "merak_fm", name: "merak.fm", created_at: "Thu Jun 18 09:40:15 +0000 2026" },
-  avatar: { image_url: "https://pbs.twimg.com/profile_images/2102406648174141440/PMFDLkob_normal.jpg" },
+// A made-up person: every id, name and link here is synthetic.
+const person = {
+  rest_id: "1000000000000000002",
+  core: { screen_name: "sample_show", name: "Sample Show", created_at: "Thu Jun 18 09:40:15 +0000 2026" },
+  avatar: { image_url: "https://pbs.twimg.com/profile_images/1/sample_normal.jpg" },
   profile_bio: {
-    description: "Talks with people who build, think, wonder, enjoy life, and go places.",
-    entities: { url: { urls: [{ url: "https://t.co/abc", expanded_url: "https://www.merak.fm/", indices: [0, 23] }] } }
+    description: "Talks with people who build things.",
+    entities: {
+      url: { urls: [{ url: "https://t.co/abc", expanded_url: "https://example.com/show", indices: [0, 23] }] }
+    }
   },
   location: { location: "" },
   relationship_counts: { followers: 27, following: 76 },
@@ -38,27 +41,27 @@ describe("parseUser", () => {
       parsed && { verified: parsed.user.verified, joinedAt: parsed.user.joinedAt, affiliate: parsed.user.affiliate },
       {
         verified: true,
-        joinedAt: DateTime.makeUnsafe("2009-04-27T14:11:13.000Z"),
+        joinedAt: DateTime.makeUnsafe("2009-04-27T00:00:00.000Z"),
         affiliate: {
-          label: "Ripple",
-          imageUrl: "https://pbs.twimg.com/profile_images/1890459435207913472/MyH2IKhR_bigger.jpg",
-          url: "https://x.com/Ripple"
+          label: "Otorap",
+          imageUrl: "https://pbs.twimg.com/profile_images/1890459435009044645/Zz3IdB9O_bigger.jpg",
+          url: "https://x.com/Azedik"
         }
       }
     )
   })
 
   it("X's current shape: profile, counts and how they stand towards the account", () => {
-    const parsed = Result.getOrThrow(parseUser(decode(merak)))
+    const parsed = Result.getOrThrow(parseUser(decode(person)))
 
     assert.deepStrictEqual(parsed && { ...parsed.user, relationship: parsed.relationship }, {
-      id: "2067542529097007104" as XUserId,
-      handle: "merak_fm",
-      name: "merak.fm",
-      bio: "Talks with people who build, think, wonder, enjoy life, and go places.",
+      id: "1000000000000000002" as XUserId,
+      handle: "sample_show",
+      name: "Sample Show",
+      bio: "Talks with people who build things.",
       location: null,
-      website: "https://www.merak.fm/",
-      avatarUrl: "https://pbs.twimg.com/profile_images/2102406648174141440/PMFDLkob_normal.jpg",
+      website: "https://example.com/show",
+      avatarUrl: "https://pbs.twimg.com/profile_images/1/sample_normal.jpg",
       bannerUrl: null,
       verified: false,
       verifiedType: null,
@@ -76,7 +79,7 @@ describe("parseUser", () => {
 
   it("X's older shape (legacy): read the same way", () => {
     const parsed = Result.getOrThrow(parseUser(decode({
-      rest_id: "587384800",
+      rest_id: "1000000000000000003",
       legacy: {
         screen_name: "older",
         name: "Older",
@@ -96,23 +99,23 @@ describe("parseUser", () => {
   })
 
   it("a reference without a profile: nothing", () => {
-    assert.deepStrictEqual(parseUser(decode({ rest_id: "587384800" })), Result.succeed(undefined))
+    assert.deepStrictEqual(parseUser(decode({ rest_id: "1000000000000000003" })), Result.succeed(undefined))
   })
 
   it("without perspectives: no relationship", () => {
-    const { relationship_perspectives: _, ...rest } = merak
+    const { relationship_perspectives: _, ...rest } = person
 
     assert.strictEqual(Result.getOrThrow(parseUser(decode(rest)))?.relationship, null)
   })
 
   it("an affiliation: the organisation's name, badge and profile on x.com", () => {
     const parsed = Result.getOrThrow(parseUser(decode({
-      ...merak,
+      ...person,
       affiliates_highlighted_label: {
         label: {
-          badge: { url: "https://pbs.twimg.com/profile_images/2110452337764413440/6WKZL9q3_bigger.jpg" },
-          description: "Cloudflare",
-          url: { url: "https://twitter.com/Cloudflare", urlType: "DeepLink" },
+          badge: { url: "https://pbs.twimg.com/profile_images/2/sample_bigger.jpg" },
+          description: "Sample Labs",
+          url: { url: "https://twitter.com/samplelabs", urlType: "DeepLink" },
           userLabelDisplayType: "Badge",
           userLabelType: "BusinessLabel"
         }
@@ -120,14 +123,14 @@ describe("parseUser", () => {
     })))
 
     assert.deepStrictEqual(parsed?.user.affiliate, {
-      label: "Cloudflare",
-      imageUrl: "https://pbs.twimg.com/profile_images/2110452337764413440/6WKZL9q3_bigger.jpg",
-      url: "https://x.com/Cloudflare"
+      label: "Sample Labs",
+      imageUrl: "https://pbs.twimg.com/profile_images/2/sample_bigger.jpg",
+      url: "https://x.com/samplelabs"
     })
   })
 
   it("X's empty label: no affiliation", () => {
-    const parsed = Result.getOrThrow(parseUser(decode({ ...merak, affiliates_highlighted_label: {} })))
+    const parsed = Result.getOrThrow(parseUser(decode({ ...person, affiliates_highlighted_label: {} })))
 
     assert.strictEqual(parsed?.user.affiliate, null)
   })

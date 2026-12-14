@@ -1,5 +1,6 @@
 import { assert, describe, layer } from "@effect/vitest"
 import type { UserId, XPostId } from "@envoyos/tide-domain/Ids"
+import { PARSER_VERSION } from "@envoyos/tide-x/ParserVersion"
 import { and, eq } from "drizzle-orm"
 import * as DateTime from "effect/DateTime"
 import * as Effect from "effect/Effect"
@@ -39,7 +40,7 @@ layer(TestFeatures)("Posts", (it) => {
 
         assert.deepStrictEqual(
           [row?.post.text, row?.post.isLong, row?.post.conversationId, row?.post.counts.likes, row?.parserVersion],
-          ["a long post, every word of it", true, "1", 9, 2]
+          ["a long post, every word of it", true, "1", 9, PARSER_VERSION]
         )
       }))
 
@@ -71,6 +72,27 @@ layer(TestFeatures)("Posts", (it) => {
           .where(eq(postMetrics.userId, user.id as `user_${string}`)).orderBy(postMetrics.capturedAt)
 
         assert.deepStrictEqual([row?.post.counts.quotes, history.map((point) => point.quotes)], [4, [4, 4]])
+      }))
+
+    it.effect("an analytics page's sighting saved before an older capture with quotes: the same as in time order", () =>
+      Effect.gen(function*() {
+        const db = yield* Database
+        const { user } = yield* ownerFixture
+        const quoted = plainPost({ counts: { views: 100, likes: 1, replies: 0, reposts: 0, quotes: 4, bookmarks: 0 } })
+        const analytics = plainPost({
+          counts: { views: 150, likes: 2, replies: 0, reposts: 0, quotes: 0, bookmarks: 0 }
+        })
+
+        yield* (yield* Posts).save(db, user.id, [{ post: analytics, seenAt: eleven, unknownCounts: ["quotes"] }])
+        yield* (yield* Posts).save(db, user.id, [{ post: quoted, seenAt: ten }])
+        const row = yield* stored(user.id, "1")
+        const history = yield* db.select({ quotes: postMetrics.quotes, unknown: postMetrics.unknownCounts })
+          .from(postMetrics).where(eq(postMetrics.userId, user.id as `user_${string}`)).orderBy(postMetrics.capturedAt)
+
+        assert.deepStrictEqual(
+          [row?.post.counts.quotes, history],
+          [4, [{ quotes: 4, unknown: [] }, { quotes: 4, unknown: ["quotes"] }]]
+        )
       }))
 
     it.effect("a repost of a post: the original keeps its own counts", () =>

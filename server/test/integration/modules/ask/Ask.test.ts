@@ -1,0 +1,62 @@
+import { assert, layer } from "@effect/vitest"
+import type { ConversationId, UserId, XPostId, XUserId } from "@envoyos/tide-domain/Ids"
+import * as Effect from "effect/Effect"
+import * as Stream from "effect/Stream"
+import { Ask, SAY } from "../../../../src/modules/ask/Ask.ts"
+import { Conversations } from "../../../../src/modules/ask/Conversations.ts"
+import { UserSettings } from "../../../../src/modules/settings/UserSettings.ts"
+import { plainPost } from "../../../fixtures/Posts.ts"
+import { ownerFixture } from "../../../fixtures/Users.ts"
+import { RecordedModel } from "../../../utils/RecordedModel.ts"
+import { savePosts } from "../../../utils/TestCaptures.ts"
+import { TestFeatures } from "../../../utils/TestFeatures.ts"
+
+const turn = Effect.fnUntraced(function*(userId: UserId, threadId: ConversationId, runId: string, content: string) {
+  const events = yield* Stream.runCollect(
+    yield* (yield* Ask).run(userId, {
+      threadId,
+      runId,
+      messages: [{ id: runId, role: "user", content }],
+      tools: [],
+      context: []
+    })
+  )
+  return events.flatMap((event) => event.type === "TEXT_MESSAGE_CONTENT" ? [event.delta] : [])
+})
+
+layer(TestFeatures)("Ask", (it) => {
+  it.effect("a turn answered in words leaves the post to the next turn, which reads it and names the conversation", () =>
+    Effect.gen(function*() {
+      const { user } = yield* ownerFixture
+      const settings = yield* UserSettings
+      const conversations = yield* Conversations
+      yield* savePosts(user.id, [
+        plainPost({ id: "501" as XPostId, authorId: "7" as XUserId, text: "Retries hide outages." })
+      ])
+      const conversation = yield* conversations.start(user.id, {
+        surface: "web",
+        subject: { _tag: "Post", postId: "501" as XPostId }
+      })
+      yield* (yield* RecordedModel).record({
+        to: "Do you agree?",
+        rounds: [[{ text: "Partly." }]],
+        title: "Retries and outages"
+      })
+
+      yield* settings.update(user.id, { models: { on: false, off: [] } })
+      const off = yield* turn(user.id, conversation.id, "run-off", "Do you agree?")
+      yield* settings.update(user.id, { models: { on: true, off: [] } })
+      const on = yield* turn(user.id, conversation.id, "run-on", "Do you agree?")
+      const thread = yield* conversations.thread(user.id, conversation.id)
+      const named = yield* conversations.get(user.id, conversation.id)
+
+      assert.deepStrictEqual([off, on], [[SAY.off], ["Partly."]])
+      const asked = thread.messages.filter((message) => message.role === "user")
+      assert.deepStrictEqual(asked.map((message) => message.parts.map((part) => part.type)), [
+        ["text"],
+        ["xPost", "text"]
+      ])
+      assert.include(asked[1]?.parts[0]?.type === "xPost" ? asked[1].parts[0].text : "", "Retries hide outages.")
+      assert.strictEqual(named.title, "Retries and outages")
+    }))
+})

@@ -90,4 +90,21 @@ describe("feedbackOf", () => {
       bestAndWorst: { best: [], worst: [] }
     })
   })
+
+  it("leaves out a match the owner rejected", () => {
+    // Matched, then rejected: the suggestion is open again, without the post or the match.
+    const rejected = proposedPost({ id: id(7) })
+    const feedback = feedbackOf(SINCE, [
+      eventOf(
+        rejected,
+        1,
+        "2026-12-11T12:00:00Z",
+        { kind: "posted", postId: POST, match: { by: "text", similarity: 0.9, confidence: "sure" } },
+        { kind: "server", reason: "match" }
+      )
+    ])
+
+    assert.strictEqual(feedback.counts.posted, 0)
+    assert.deepStrictEqual(feedback.posted, [])
+  })
 })

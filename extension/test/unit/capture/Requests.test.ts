@@ -81,6 +81,10 @@ describe("requestOf", () => {
     assert.strictEqual(requestOf("https://pbs.twimg.com/media/a.jpg", PAGE), undefined)
   })
 
+  it("on a private page (messages): not read, whatever the operation", () => {
+    assert.isUndefined(requestOf(HOME, "https://x.com/messages/111-222"))
+  })
+
   it("a URL that isn't one: not read", () => {
     assert.strictEqual(requestOf("http://[", PAGE), undefined)
   })

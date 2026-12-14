@@ -1,9 +1,18 @@
 import { assert, describe, layer } from "@effect/vitest"
 import { Conflict, NotFound } from "@envoyos/tide-domain/Errors"
 import type { AccountId, XUserId } from "@envoyos/tide-domain/Ids"
+import { and, eq } from "drizzle-orm"
 import * as Effect from "effect/Effect"
 import { Accounts } from "../../../../src/modules/accounts/Accounts.ts"
+import { Conversations } from "../../../../src/modules/ask/Conversations.ts"
 import { AuditLog } from "../../../../src/modules/audit/AuditLog.ts"
+import { Experiments } from "../../../../src/modules/experiments/Experiments.ts"
+import { experiments } from "../../../../src/modules/experiments/tables.ts"
+import { Memory } from "../../../../src/modules/memory/Memory.ts"
+import { memory } from "../../../../src/modules/memory/tables.ts"
+import { Suggestions } from "../../../../src/modules/suggestions/Suggestions.ts"
+import { suggestions } from "../../../../src/modules/suggestions/tables.ts"
+import { Database } from "../../../../src/platform/db/Database.ts"
 import { accountInput } from "../../../fixtures/Accounts.ts"
 import { ownerFixture, testClient } from "../../../fixtures/Users.ts"
 import { TestFeatures } from "../../../utils/TestFeatures.ts"
@@ -107,7 +116,7 @@ layer(TestFeatures)("Accounts", (it) => {
         const accounts = yield* Accounts
         const { user } = yield* ownerFixture
         yield* accounts.create(user.id, accountInput("sample123"))
-        const other = yield* accounts.create(user.id, accountInput("namera_ai"))
+        const other = yield* accounts.create(user.id, accountInput("overip_zu"))
 
         const error = yield* accounts.update(user.id, other.id, { handle: "SAMPLE123" }).pipe(Effect.flip)
 
@@ -190,6 +199,62 @@ layer(TestFeatures)("Accounts", (it) => {
         )
       }))
 
+    it.effect("rows of other accounts linked to its conversation and memory: kept, without the link", () =>
+      Effect.gen(function*() {
+        const accounts = yield* Accounts
+        const db = yield* Database
+        const owner = { kind: "owner" } as const
+        const { user } = yield* ownerFixture
+        const kept = yield* accounts.create(user.id, accountInput("sample123"))
+        const removed = yield* accounts.create(user.id, accountInput("sample456"))
+        const conversation = yield* (yield* Conversations).start(user.id, { surface: "web", account: removed.id })
+        const { suggestion } = yield* (yield* Suggestions).create(
+          user.id,
+          { kind: "ask", conversationId: conversation.id, model: "claude-sonnet-5-5" },
+          { account: kept.id, kind: "post", draft: { kind: "post", text: "Kept from another account's chat." } },
+          { dryRun: false }
+        )
+        const memories = yield* Memory
+        const old = yield* memories.write(user.id, owner, {
+          scope: "account",
+          account: removed.id,
+          kind: "fact",
+          text: "Posts about tools.",
+          source: "owner"
+        })
+        const newer = yield* memories.write(user.id, owner, {
+          scope: "you",
+          kind: "fact",
+          text: "I post about tools.",
+          source: "owner",
+          supersedes: old.id
+        })
+        const experiment = yield* (yield* Experiments).start(user.id, {
+          account: kept.id,
+          question: "Do question hooks beat statements?",
+          variable: "hook",
+          arms: [{ name: "question", value: "question" }, { name: "statement", value: "statement" }]
+        }, owner)
+        yield* (yield* Experiments).finish(user.id, experiment.id, {
+          verdict: "Questions won.",
+          lesson: { scope: "account", account: removed.id, kind: "lesson", text: "Ask.", source: "outcome" }
+        }, owner)
+
+        yield* accounts.remove(user.id, removed.id, testClient)
+
+        const userId = user.id as `user_${string}`
+        const [suggestionRow] = yield* db.select({ conversationId: suggestions.conversationId }).from(suggestions)
+          .where(and(eq(suggestions.userId, userId), eq(suggestions.id, suggestion.id as `suggestion_${string}`)))
+        const [memoryRow] = yield* db.select({ supersedes: memory.supersedes }).from(memory)
+          .where(and(eq(memory.userId, userId), eq(memory.id, newer.id as `memory_${string}`)))
+        const [experimentRow] = yield* db.select({ lessonId: experiments.lessonId }).from(experiments)
+          .where(and(eq(experiments.userId, userId), eq(experiments.id, experiment.id as `experiment_${string}`)))
+        assert.deepStrictEqual(
+          [suggestionRow, memoryRow, experimentRow],
+          [{ conversationId: null }, { supersedes: null }, { lessonId: null }]
+        )
+      }))
+
     it.effect("an account nobody has: NotFound", () =>
       Effect.gen(function*() {
         const accounts = yield* Accounts
@@ -209,9 +274,9 @@ layer(TestFeatures)("Accounts", (it) => {
         const { user } = yield* ownerFixture
         yield* accounts.create(user.id, accountInput("sample123"))
 
-        const account = yield* accounts.identify(user.id, "Sample123", "1491820092677832706" as XUserId)
+        const account = yield* accounts.identify(user.id, "Sample123", "1491562556425236645" as XUserId)
 
-        assert.strictEqual(account?.xUserId, "1491820092677832706")
+        assert.strictEqual(account?.xUserId, "1491562556425236645")
       }))
 
     it.effect("keeps an id already known", () =>
@@ -219,12 +284,12 @@ layer(TestFeatures)("Accounts", (it) => {
         const accounts = yield* Accounts
         const { user } = yield* ownerFixture
         yield* accounts.create(user.id, accountInput("sample123"))
-        yield* accounts.identify(user.id, "sample123", "1491820092677832706" as XUserId)
+        yield* accounts.identify(user.id, "sample123", "1491562556425236645" as XUserId)
 
         const again = yield* accounts.identify(user.id, "sample123", "999" as XUserId)
 
         assert.strictEqual(again, undefined)
-        assert.strictEqual((yield* accounts.list(user.id))[0]?.xUserId, "1491820092677832706")
+        assert.strictEqual((yield* accounts.list(user.id))[0]?.xUserId, "1491562556425236645")
       }))
   })
 
@@ -234,10 +299,10 @@ layer(TestFeatures)("Accounts", (it) => {
         const accounts = yield* Accounts
         const { user } = yield* ownerFixture
         yield* accounts.create(user.id, accountInput("sample123"))
-        yield* accounts.identify(user.id, "sample123", "1491820092677832706" as XUserId)
+        yield* accounts.identify(user.id, "sample123", "1491562556425236645" as XUserId)
 
-        const first = yield* accounts.verify(user.id, "1491820092677832706" as XUserId, testClient)
-        const second = yield* accounts.verify(user.id, "1491820092677832706" as XUserId, testClient)
+        const first = yield* accounts.verify(user.id, "1491562556425236645" as XUserId, testClient)
+        const second = yield* accounts.verify(user.id, "1491562556425236645" as XUserId, testClient)
 
         assert.isNotNull(first?.verifiedAt)
         assert.deepStrictEqual(second?.verifiedAt, first?.verifiedAt)
@@ -255,7 +320,7 @@ layer(TestFeatures)("Accounts", (it) => {
         const accounts = yield* Accounts
         const { user } = yield* ownerFixture
 
-        assert.strictEqual(yield* accounts.verify(user.id, "1491820092677832706" as XUserId, testClient), undefined)
+        assert.strictEqual(yield* accounts.verify(user.id, "1491562556425236645" as XUserId, testClient), undefined)
       }))
   })
 })

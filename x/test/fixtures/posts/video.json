@@ -10,22 +10,22 @@
         },
         "affiliates_highlighted_label": {},
         "avatar": {
-          "image_url": "https://pbs.twimg.com/profile_images/2069440039612719104/m-UOfXvz_normal.png"
+          "image_url": "https://pbs.twimg.com/profile_images/2069440037782548645/s-Zz6tiD_normal.png"
         },
         "banner": {
-          "image_url": "https://pbs.twimg.com/profile_banners/574032254/1795169608"
+          "image_url": "https://pbs.twimg.com/profile_banners/100659365/0250210908"
         },
         "core": {
-          "created_at": "Mon May 07 23:06:31 +0000 2012",
-          "name": "Coinbase 🛡️",
-          "screen_name": "coinbase"
+          "created_at": "Mon May 07 00:00:00 +0000 2012",
+          "name": "Osaladus 🛡️",
+          "screen_name": "bufabeno"
         },
         "follow_request_sent": false,
         "has_graduated_access": true,
-        "id": "VXNlcjo1NzQwMzIyNTQ=",
+        "id": "VXNlcjoxMDA2NTkzNjU=",
         "is_blue_verified": true,
         "location": {
-          "location": "Onchain"
+          "location": "Tinunun"
         },
         "media_permissions": {
           "can_media_tag": true
@@ -36,7 +36,7 @@
         "parody_commentary_fan_label": "None",
         "pinned_items": {
           "tweet_ids_str": [
-            "2130032404538474548"
+            "2130032400401428645"
           ]
         },
         "possibly_sensitive": false,
@@ -44,19 +44,19 @@
           "protected": false
         },
         "profile_bio": {
-          "description": "Building the future of finance for you and your agents. For support: @CoinbaseSupport",
+          "description": "Ukinugum avi uligil if fimegib faf muv tut akad ebalot. Afo okamoni: @MonifonoLavadaz",
           "entities": {
             "description": {},
             "url": {
               "urls": [
                 {
-                  "display_url": "coinbase.com",
-                  "expanded_url": "http://coinbase.com",
+                  "display_url": "toba.example.com",
+                  "expanded_url": "http://toba.example.com",
                   "indices": [
                     0,
                     23
                   ],
-                  "url": "https://t.co/tjmQziFXEZ"
+                  "url": "https://t.co/Zz0EfUHCX2"
                 }
               ]
             }
@@ -82,7 +82,7 @@
           "live_following": false,
           "muting": false
         },
-        "rest_id": "574032254",
+        "rest_id": "100659365",
         "super_follow_eligible": false,
         "super_followed_by": false,
         "super_following": false,
@@ -96,14 +96,14 @@
         },
         "verified_phone_status": false,
         "website": {
-          "url": "https://t.co/tjmQziFXEZ"
+          "url": "https://t.co/Zz0EfUHCX2"
         }
       }
     }
   },
   "edit_control": {
     "edit_tweet_ids": [
-      "2130354020388888774"
+      "2130354019632148645"
     ],
     "editable_until_msecs": "1796754553000",
     "edits_remaining": "5",
@@ -120,7 +120,7 @@
   "legacy": {
     "bookmark_count": 16,
     "bookmarked": false,
-    "conversation_id_str": "2130354020388888774",
+    "conversation_id_str": "2130354019632148645",
     "created_at": "Tue Dec 08 17:29:13 +0000 2026",
     "display_text_range": [
       0,
@@ -132,23 +132,23 @@
           "additional_media_info": {
             "monetizable": false
           },
-          "display_url": "pic.x.com/Gr6RCXtDzx",
-          "expanded_url": "https://x.com/coinbase/status/2130354020388888774/video/1",
+          "display_url": "x.com/bufabeno/status/2130354019632148645/video/1",
+          "expanded_url": "https://x.com/bufabeno/status/2130354019632148645/video/1",
           "ext_media_availability": {
             "status": "Available"
           },
-          "id_str": "2130353612706447360",
+          "id_str": "2130353608590356645",
           "indices": [
             129,
             152
           ],
-          "media_key": "13_2130353612706447360",
+          "media_key": "13_2130353608590356645",
           "media_results": {
             "result": {
-              "media_key": "13_2130353612706447360"
+              "media_key": "13_2130353608590356645"
             }
           },
-          "media_url_https": "https://pbs.twimg.com/amplify_video_thumb/2130353612706447360/img/sALyNbkfonwGpqC9.jpg",
+          "media_url_https": "https://pbs.twimg.com/amplify_video_thumb/2130353608590356645/img/Zz8abAQVY6DTtRVX.jpg",
           "original_info": {
             "focus_rects": [],
             "height": 1280,
@@ -177,7 +177,7 @@
             }
           },
           "type": "video",
-          "url": "https://t.co/Gr6RCXtDzx",
+          "url": "https://t.co/Zz8KRK8GEl",
           "video_info": {
             "aspect_ratio": [
               1,
@@ -187,27 +187,27 @@
             "variants": [
               {
                 "content_type": "application/x-mpegURL",
-                "url": "https://video.twimg.com/amplify_video/2130353612706447360/pl/JJULzclLvzgTR2zn.m3u8?tag=29"
+                "url": "https://video.twimg.com/amplify_video/2130353608590356645/pl/Zz4jcHMXhxCXfSPK.m3u8?tag=29"
               },
               {
                 "bitrate": 432000,
                 "content_type": "video/mp4",
-                "url": "https://video.twimg.com/amplify_video/2130353612706447360/vid/avc1/320x320/U-8kTQr1q4I3V1hl.mp4?tag=29"
+                "url": "https://video.twimg.com/amplify_video/2130353608590356645/vid/avc1/320x320/R-Zz23xJKEuxju9I.mp4?tag=29"
               },
               {
                 "bitrate": 832000,
                 "content_type": "video/mp4",
-                "url": "https://video.twimg.com/amplify_video/2130353612706447360/vid/avc1/540x540/9TKF_7AHbpjWiIUv.mp4?tag=29"
+                "url": "https://video.twimg.com/amplify_video/2130353608590356645/vid/avc1/540x540/Zz3RBKhdjSFCHIuD.mp4?tag=29"
               },
               {
                 "bitrate": 1280000,
                 "content_type": "video/mp4",
-                "url": "https://video.twimg.com/amplify_video/2130353612706447360/vid/avc1/720x720/0XPWzgY4hF5XSL5N.mp4?tag=29"
+                "url": "https://video.twimg.com/amplify_video/2130353608590356645/vid/avc1/720x720/Zz4ttAgZwLmX5nRt.mp4?tag=29"
               },
               {
                 "bitrate": 8768000,
                 "content_type": "video/mp4",
-                "url": "https://video.twimg.com/amplify_video/2130353612706447360/vid/avc1/1280x1280/jQ1OGwPRH7MmSlQX.mp4?tag=29"
+                "url": "https://video.twimg.com/amplify_video/2130353608590356645/vid/avc1/1280x1280/Zz1tYZ6jEAHnhaW6.mp4?tag=29"
               }
             ]
           }
@@ -220,23 +220,23 @@
           "additional_media_info": {
             "monetizable": false
           },
-          "display_url": "pic.x.com/Gr6RCXtDzx",
-          "expanded_url": "https://x.com/coinbase/status/2130354020388888774/video/1",
+          "display_url": "x.com/bufabeno/status/2130354019632148645/video/1",
+          "expanded_url": "https://x.com/bufabeno/status/2130354019632148645/video/1",
           "ext_media_availability": {
             "status": "Available"
           },
-          "id_str": "2130353612706447360",
+          "id_str": "2130353608590356645",
           "indices": [
             129,
             152
           ],
-          "media_key": "13_2130353612706447360",
+          "media_key": "13_2130353608590356645",
           "media_results": {
             "result": {
-              "media_key": "13_2130353612706447360"
+              "media_key": "13_2130353608590356645"
             }
           },
-          "media_url_https": "https://pbs.twimg.com/amplify_video_thumb/2130353612706447360/img/sALyNbkfonwGpqC9.jpg",
+          "media_url_https": "https://pbs.twimg.com/amplify_video_thumb/2130353608590356645/img/Zz8abAQVY6DTtRVX.jpg",
           "original_info": {
             "focus_rects": [],
             "height": 1280,
@@ -265,7 +265,7 @@
             }
           },
           "type": "video",
-          "url": "https://t.co/Gr6RCXtDzx",
+          "url": "https://t.co/Zz8KRK8GEl",
           "video_info": {
             "aspect_ratio": [
               1,
@@ -275,27 +275,27 @@
             "variants": [
               {
                 "content_type": "application/x-mpegURL",
-                "url": "https://video.twimg.com/amplify_video/2130353612706447360/pl/JJULzclLvzgTR2zn.m3u8?tag=29"
+                "url": "https://video.twimg.com/amplify_video/2130353608590356645/pl/Zz4jcHMXhxCXfSPK.m3u8?tag=29"
               },
               {
                 "bitrate": 432000,
                 "content_type": "video/mp4",
-                "url": "https://video.twimg.com/amplify_video/2130353612706447360/vid/avc1/320x320/U-8kTQr1q4I3V1hl.mp4?tag=29"
+                "url": "https://video.twimg.com/amplify_video/2130353608590356645/vid/avc1/320x320/R-Zz23xJKEuxju9I.mp4?tag=29"
               },
               {
                 "bitrate": 832000,
                 "content_type": "video/mp4",
-                "url": "https://video.twimg.com/amplify_video/2130353612706447360/vid/avc1/540x540/9TKF_7AHbpjWiIUv.mp4?tag=29"
+                "url": "https://video.twimg.com/amplify_video/2130353608590356645/vid/avc1/540x540/Zz3RBKhdjSFCHIuD.mp4?tag=29"
               },
               {
                 "bitrate": 1280000,
                 "content_type": "video/mp4",
-                "url": "https://video.twimg.com/amplify_video/2130353612706447360/vid/avc1/720x720/0XPWzgY4hF5XSL5N.mp4?tag=29"
+                "url": "https://video.twimg.com/amplify_video/2130353608590356645/vid/avc1/720x720/Zz4ttAgZwLmX5nRt.mp4?tag=29"
               },
               {
                 "bitrate": 8768000,
                 "content_type": "video/mp4",
-                "url": "https://video.twimg.com/amplify_video/2130353612706447360/vid/avc1/1280x1280/jQ1OGwPRH7MmSlQX.mp4?tag=29"
+                "url": "https://video.twimg.com/amplify_video/2130353608590356645/vid/avc1/1280x1280/Zz1tYZ6jEAHnhaW6.mp4?tag=29"
               }
             ]
           }
@@ -304,8 +304,8 @@
     },
     "favorite_count": 180,
     "favorited": false,
-    "full_text": "December checklist for Coinbase One members:\n\n☑️ Opt in for a chance to win $25,000 in bitcoin.\n\nNo trade or purchase necessary. https://t.co/Gr6RCXtDzx",
-    "id_str": "2130354020388888774",
+    "full_text": "Danevigo arapuvepi viz Iropizel Tot mubusin:\n\n☑️ Osa am sib k vazaso su rap $25,000 ig olekizu.\n\nOd fovur te orokikin avarumara. https://t.co/Zz8KRK8GEl",
+    "id_str": "2130354019632148645",
     "is_quote_status": false,
     "lang": "en",
     "possibly_sensitive": false,
@@ -314,9 +314,9 @@
     "reply_count": 22,
     "retweet_count": 28,
     "retweeted": false,
-    "user_id_str": "574032254"
+    "user_id_str": "100659365"
   },
-  "rest_id": "2130354020388888774",
+  "rest_id": "2130354019632148645",
   "unmention_data": {},
   "views": {
     "count": "72738",

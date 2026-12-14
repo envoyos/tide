@@ -5,11 +5,11 @@
     "__typename": "BirdwatchPivot",
     "call_to_action": {
       "__typename": "BirdwatchPivotCallToAction",
-      "destination_url": "https://twitter.com/i/birdwatch/n/2131198027649991110",
-      "prompt": "Do you find this helpful?",
+      "destination_url": "https://twitter.com/i/birdwatch/n/2131198026843156645",
+      "prompt": "Ba fav esas goke dokomer?",
       "title": "Rate"
     },
-    "destination_url": "https://twitter.com/i/birdwatch/n/2131198027649991110",
+    "destination_url": "https://twitter.com/i/birdwatch/n/2131198026843156645",
     "footer": {
       "entities": [],
       "text": "Still gathering ratings"
@@ -24,9 +24,9 @@
             {
               "from_index": "33",
               "ref": {
-                "display_url": "tivollem.com",
+                "display_url": "omutukak.zif",
                 "type": "TimelineUrl",
-                "url": "https://t.co/4ausvd6jSI",
+                "url": "https://t.co/Zz3gSnAYIt",
                 "url_type": "ExternalUrl"
               },
               "to_index": "56"
@@ -34,9 +34,9 @@
             {
               "from_index": "170",
               "ref": {
-                "display_url": "github.com/bilalgursen/li…",
+                "display_url": "Zz9ohAAzhe/inenisasaro/ef…",
                 "type": "TimelineUrl",
-                "url": "https://t.co/bqrxdCJTLp",
+                "url": "https://t.co/Zz7utmdfEW",
                 "url_type": "ExternalUrl"
               },
               "to_index": "193"
@@ -44,9 +44,9 @@
             {
               "from_index": "224",
               "ref": {
-                "display_url": "liquidglass.onemorethink.dev",
+                "display_url": "osabefusimo.upazadokofek.ezo",
                 "type": "TimelineUrl",
-                "url": "https://t.co/dpGG99imP7",
+                "url": "https://t.co/Zz8SwIdYEI",
                 "url_type": "ExternalUrl"
               },
               "to_index": "247"
@@ -54,9 +54,9 @@
             {
               "from_index": "248",
               "ref": {
-                "display_url": "github.com/bilalgursen/li…",
+                "display_url": "Zz9ohAAzhe/inenisasaro/ef…",
                 "type": "TimelineUrl",
-                "url": "https://t.co/bqrxdCJTLp",
+                "url": "https://t.co/Zz7utmdfEW",
                 "url_type": "ExternalUrl"
               },
               "to_index": "271"
@@ -64,9 +64,9 @@
             {
               "from_index": "281",
               "ref": {
-                "display_url": "tivollem.com",
+                "display_url": "omutukak.zif",
                 "type": "TimelineUrl",
-                "url": "https://t.co/4ausvd6jSI",
+                "url": "https://t.co/Zz3gSnAYIt",
                 "url_type": "ExternalUrl"
               },
               "to_index": "304"
@@ -74,22 +74,22 @@
             {
               "from_index": "333",
               "ref": {
-                "display_url": "help.x.com/en/rules-and-p…",
+                "display_url": "Zz9tuYExoQ/al/ufoba-zar-d…",
                 "type": "TimelineUrl",
-                "url": "https://t.co/gyBcig5k7i",
+                "url": "https://t.co/Zz11LJjBwu",
                 "url_type": "ExternalUrl"
               },
               "to_index": "356"
             }
           ],
           "source_language": "fr",
-          "translation": "The \"direct link\" first leads to https://t.co/4ausvd6jSI (which then reveals the project) and not to the actual content. Video and resources from the open-source project https://t.co/bqrxdCJTLp (not created by the author).\n\nhttps://t.co/dpGG99imP7\nhttps://t.co/bqrxdCJTLp/\nhttps://https://t.co/4ausvd6jSI/res/prggufq?src=xc&p=px2296\nhttps://t.co/gyBcig5k7i"
+          "translation": "Rul \"upakug biva\" kolos dezaz ka https://t.co/Zz3gSnAYIt (uniba ruka ikosibo zod ikamuba) var ete es dum izifol bomular. Apega kut polegazek mito rav elop-umukep ziludat https://t.co/Zz7utmdfEW (udi ovuduka bi ole efinik).\n\nhttps://t.co/Zz8SwIdYEI\nhttps://t.co/Zz7utmdfEW/\nhttps://dutisiv.example.com//r.um/4unuga6vIV/omi/umulofu\nhttps://t.co/Zz11LJjBwu"
         },
         "is_available": true
       },
-      "id": "QmlyZHdhdGNoTm90ZToyMTMxMTk4MDI3NjQ5OTkxMTEw",
+      "id": "QmlyZHdhdGNoTm90ZToyMTMxMTk4MDI2ODQzMTU2NjQ1",
       "language": "fr",
-      "rest_id": "2131198027649991110",
+      "rest_id": "2131198026843156645",
       "summary": {
         "__typename": "TimelineRichText",
         "entities": [
@@ -97,7 +97,7 @@
             "from_index": 32,
             "ref": {
               "__typename": "TimelineUrl",
-              "url": "https://t.co/9Uz70FIIOQ"
+              "url": "https://t.co/Zz09vTJAnw"
             },
             "to_index": 44
           },
@@ -105,7 +105,7 @@
             "from_index": 149,
             "ref": {
               "__typename": "TimelineUrl",
-              "url": "https://t.co/SjRy4yECOi"
+              "url": "https://t.co/Zz2xtMSlgd"
             },
             "to_index": 192
           },
@@ -113,7 +113,7 @@
             "from_index": 219,
             "ref": {
               "__typename": "TimelineUrl",
-              "url": "https://t.co/fv9Q0HavPc"
+              "url": "https://t.co/Zz1vXMQjMV"
             },
             "to_index": 256
           },
@@ -121,7 +121,7 @@
             "from_index": 257,
             "ref": {
               "__typename": "TimelineUrl",
-              "url": "https://t.co/2WVBXv7GDe"
+              "url": "https://t.co/Zz3KcLFeQ0"
             },
             "to_index": 301
           },
@@ -129,7 +129,7 @@
             "from_index": 302,
             "ref": {
               "__typename": "TimelineUrl",
-              "url": "https://t.co/yB4nZvylBt"
+              "url": "https://t.co/Zz6UvHzTCH"
             },
             "to_index": 350
           },
@@ -137,12 +137,12 @@
             "from_index": 351,
             "ref": {
               "__typename": "TimelineUrl",
-              "url": "https://t.co/SAaf1oZ1t4"
+              "url": "https://t.co/Zz2RGhCCKF"
             },
             "to_index": 404
           }
         ],
-        "text": "Le \"lien direct\" mène d'abord à tivollem.com (qui révèle ensuite le projet) et non au contenu réel. Vidéo et ressources issues du projet open source https://github.com/bilalgursen/liquid-glass (non créé par l'auteur).\n\nhttps://liquidglass.onemorethink.dev/\nhttps://github.com/bilalgursen/liquid-glass/\nhttps://tivollem.com/res/prggufq?src=xc&p=px2296\nhttps://help.x.com/en/rules-and-policies/authenticity"
+        "text": "Ov \"ilim umotum\" geze o'efigo n lagunugi.uzi (sut tasume amakusa un sokipe) ip miz lo zumefog inov. Mekis lu darodumute tinofe di korudu fefi timome https://zafida.example.com/inenisasaro/ovorun-efale (ima oder evi o'latife).\n\nhttps://agodum.example.com/\nhttps://zafida.example.com/inenisasaro/ovorun-efale/\nhttps://izidemiz.example.com/omi/umulofu\nhttps://help.x.com/en/ufoba-zar-omidenav/authenticity"
       }
     },
     "shorttitle": "Readers proposed context",
@@ -153,7 +153,7 @@
           "from_index": 32,
           "ref": {
             "__typename": "TimelineUrl",
-            "url": "https://t.co/9Uz70FIIOQ"
+            "url": "https://t.co/Zz09vTJAnw"
           },
           "to_index": 44
         },
@@ -161,7 +161,7 @@
           "from_index": 149,
           "ref": {
             "__typename": "TimelineUrl",
-            "url": "https://t.co/SjRy4yECOi"
+            "url": "https://t.co/Zz2xtMSlgd"
           },
           "to_index": 175
         },
@@ -169,7 +169,7 @@
           "from_index": 202,
           "ref": {
             "__typename": "TimelineUrl",
-            "url": "https://t.co/fv9Q0HavPc"
+            "url": "https://t.co/Zz1vXMQjMV"
           },
           "to_index": 230
         },
@@ -177,7 +177,7 @@
           "from_index": 231,
           "ref": {
             "__typename": "TimelineUrl",
-            "url": "https://t.co/2WVBXv7GDe"
+            "url": "https://t.co/Zz3KcLFeQ0"
           },
           "to_index": 257
         },
@@ -185,7 +185,7 @@
           "from_index": 258,
           "ref": {
             "__typename": "TimelineUrl",
-            "url": "https://t.co/yB4nZvylBt"
+            "url": "https://t.co/Zz6UvHzTCH"
           },
           "to_index": 286
         },
@@ -193,12 +193,12 @@
           "from_index": 287,
           "ref": {
             "__typename": "TimelineUrl",
-            "url": "https://t.co/SAaf1oZ1t4"
+            "url": "https://t.co/Zz2RGhCCKF"
           },
           "to_index": 313
         }
       ],
-      "text": "Le \"lien direct\" mène d'abord à tivollem.com (qui révèle ensuite le projet) et non au contenu réel. Vidéo et ressources issues du projet open source github.com/bilalgursen/li… (non créé par l'auteur).\n\nliquidglass.onemorethink.dev\ngithub.com/bilalgursen/li…\ntivollem.com/res/prggufq?sr…\nhelp.x.com/en/rules-and-p…"
+      "text": "Ep \"mona ominoz\" tore u'edule t latosisi.lim (otu faleba iketiva em bogude) gu fat uv erudadu nero. Erega uf pidumupoko unosen ra enatev sebu vulubo efupak.med/volelelipav/ko… (agi gefu ite g'otenil).\n\navesareneni.uvinekavimup.mok\npefeto.tab/ofobidukefo/di…\niseroluz.usa/bat/ruzamel?at…\noten.t.bak/ot/agopi-oga-o…"
     },
     "title": "Readers proposed context",
     "visual_style": "Tentative"
@@ -207,34 +207,34 @@
   "conversation_muted": false,
   "core": {
     "user_results": {
-      "id": "VXNlclJlc3VsdHM6MTI0MjQ1OTU4MTU5MjI4MTA5NA==",
+      "id": "VXNlclJlc3VsdHM6MTI0MjIzOTcwNDg5MjQzNjY0NQ==",
       "result": {
         "__typename": "User",
         "avatar": {
-          "image_url": "https://pbs.twimg.com/profile_images/2073043539240366080/HbbDiYaU_normal.jpg"
+          "image_url": "https://pbs.twimg.com/profile_images/2073043536315412645/Zz0iScVh_normal.jpg"
         },
         "core": {
-          "name": "Tiv",
-          "screen_name": "tivollem"
+          "name": "Opu",
+          "screen_name": "gozutamu"
         },
         "follow_request_sent": false,
-        "id": "VXNlcjoxMjQyNDU5NTgxNTkyMjgxMDk0",
+        "id": "VXNlcjoxMjQyMjM5NzA0ODkyNDM2NjQ1",
         "identity_profile_labels_highlighted_label": {},
         "is_following": false,
         "location": {
-          "location": "World"
+          "location": "Ozego"
         },
         "parody_commentary_fan_label": "None",
         "pinned_items": {
           "tweet_ids_str": [
-            "2131222469470032255"
+            "2131222467052564645"
           ]
         },
         "privacy": {
           "protected": false
         },
         "profile_bio": {
-          "description": "content dealer | https://t.co/yDgde7cJcj"
+          "description": "asofuva pidulu | https://t.co/Zz3UNAKton"
         },
         "profile_image_shape": "Circle",
         "relationship_counts": {
@@ -247,7 +247,7 @@
           "following": false,
           "muting": false
         },
-        "rest_id": "1242459581592281094",
+        "rest_id": "1242239704892436645",
         "super_follow_eligible": false,
         "super_followed_by": false,
         "super_following": false,
@@ -274,14 +274,14 @@
       0,
       124
     ],
-    "full_text": "Ptn c'est mieux que le liquid glass d'Apple 😭\n\nGratuit et open source\n\nJe te mets le lien direct ici\nhttps://t.co/YOr6nQCBPo https://t.co/srMbOfYav4",
+    "full_text": "Sar s'ver osune ivu vo uvilof akoda u'Isoma 😭\n\nUkivoto as asam uzodin\n\nKa iz tuzi ga zeni iroban kam\nhttps://t.co/Zz7tEdbcgE https://t.co/Zz6fCUAvGq",
     "hashtag_entities": [],
     "smarttags": []
   },
   "edit_control": {
     "__typename": "EditControlInitial",
     "edit_tweet_ids": [
-      "2131116752956514374"
+      "2131116749620244645"
     ],
     "editable_until_msecs": "1796936402000",
     "edits_remaining": "5",
@@ -301,34 +301,34 @@
         "timestamps": [],
         "urls": [
           {
-            "display_url": "tivollem.com/res/prggufq?sr…",
-            "expanded_url": "https://tivollem.com/res/prggufq?src=xc&p=px2296",
+            "display_url": "izidemiz.example.com/omi/um…",
+            "expanded_url": "https://izidemiz.example.com/omi/umulofu",
             "indices": [
               103,
               126
             ],
-            "url": "https://t.co/YOr6nQCBPo"
+            "url": "https://t.co/Zz7tEdbcgE"
           }
         ],
         "user_mentions": []
       },
       "source_language": "fr",
-      "translation": "Fuck, this is better than Apple's liquid glass 😭\n\nFree and open source\n\nI'll drop the direct link here\nhttps://t.co/YOr6nQCBPo"
+      "translation": "Emoz, loke or kozebo bizo Fenim'i edobun irefa 😭\n\nSora uba luta opebis\n\nB'up fava efi tikatu mare daka\nhttps://t.co/Zz7tEdbcgE"
     },
     "is_available": true
   },
-  "id": "VHdlZXQ6MjEzMTExNjc1Mjk1NjUxNDM3NA==",
+  "id": "VHdlZXQ6MjEzMTExNjc0OTYyMDI0NDY0NQ==",
   "legacy": {
-    "conversation_id_str": "2131116752956514374",
+    "conversation_id_str": "2131116749620244645",
     "entities": {
       "media": [
         {
-          "expanded_url": "https://x.com/tivollem/status/2131116752956514374/video/1"
+          "expanded_url": "https://x.com/gozutamu/status/2131116749620244645/video/1"
         }
       ],
       "urls": [
         {
-          "expanded_url": "https://tivollem.com/res/prggufq?src=xc&p=px2296"
+          "expanded_url": "https://izidemiz.example.com/omi/umulofu"
         }
       ]
     },
@@ -344,17 +344,17 @@
       "allow_download_status": {
         "allow_download": true
       },
-      "expanded_url": "https://x.com/tivollem/status/2131116752956514374/video/1",
+      "expanded_url": "https://x.com/gozutamu/status/2131116749620244645/video/1",
       "ext_media_availability": {
         "status": "Available"
       },
       "ext_playlists": [],
-      "id_str": "2131038352602222592",
+      "id_str": "2131038349689876645",
       "indices": [
         125,
         148
       ],
-      "media_url_https": "https://pbs.twimg.com/amplify_video_thumb/2131038352602222592/img/aIreMBjiyHxvxgmP.jpg",
+      "media_url_https": "https://pbs.twimg.com/amplify_video_thumb/2131038349689876645/img/Zz0mQUppKksqvOg8.jpg",
       "original_info": {
         "height": 1080,
         "width": 1080
@@ -365,27 +365,27 @@
         "variants": [
           {
             "content_type": "application/x-mpegURL",
-            "url": "https://video.twimg.com/amplify_video/2131038352602222592/pl/Ai266u38hkN7nhbq.m3u8?tag=29"
+            "url": "https://video.twimg.com/amplify_video/2131038349689876645/pl/Zz1WFAQaLUYtBvIe.m3u8?tag=29"
           },
           {
             "bitrate": 432000,
             "content_type": "video/mp4",
-            "url": "https://video.twimg.com/amplify_video/2131038352602222592/vid/avc1/320x320/NtFY_Qb1pNyWH7o0.mp4?tag=29"
+            "url": "https://video.twimg.com/amplify_video/2131038349689876645/vid/avc1/320x320/Zz2zupTyRfmgezoM.mp4?tag=29"
           },
           {
             "bitrate": 832000,
             "content_type": "video/mp4",
-            "url": "https://video.twimg.com/amplify_video/2131038352602222592/vid/avc1/540x540/6lzP-c3fTWJOGAAi.mp4?tag=29"
+            "url": "https://video.twimg.com/amplify_video/2131038349689876645/vid/avc1/540x540/Zz8T-Zz1fHhYXBHQ.mp4?tag=29"
           },
           {
             "bitrate": 1280000,
             "content_type": "video/mp4",
-            "url": "https://video.twimg.com/amplify_video/2131038352602222592/vid/avc1/720x720/Qm4GeWAFeZynMmGg.mp4?tag=29"
+            "url": "https://video.twimg.com/amplify_video/2131038349689876645/vid/avc1/720x720/Zz8vEoXoAokMIZHe.mp4?tag=29"
           },
           {
             "bitrate": 8768000,
             "content_type": "video/mp4",
-            "url": "https://video.twimg.com/amplify_video/2131038352602222592/vid/avc1/1080x1080/IeLq_BG_kFMukttj.mp4?tag=29"
+            "url": "https://video.twimg.com/amplify_video/2131038349689876645/vid/avc1/1080x1080/Zz2SlzXVOmIGDDxd.mp4?tag=29"
           }
         ]
       }
@@ -399,20 +399,20 @@
   "quick_promote_eligibility": {
     "eligibility": "IneligibleTweet"
   },
-  "rest_id": "2131116752956514374",
+  "rest_id": "2131116749620244645",
   "unmention_data": {
-    "id": "VW5tZW50aW9uczoKAAEdkz9lSttgRg8AAgoAAAAAAA=="
+    "id": "Zz1vkSfwHuHEHcJVtnJmhcRZueAsvKHztQcT2ITpVq=="
   },
   "url_entities": [
     {
       "__typename": "UrlsEntity",
-      "display_url": "tivollem.com/res/prggufq?sr…",
-      "expanded_url": "https://tivollem.com/res/prggufq?src=xc&p=px2296",
+      "display_url": "izidemiz.example.com/omi/um…",
+      "expanded_url": "https://izidemiz.example.com/omi/umulofu",
       "indices": [
         101,
         124
       ],
-      "url": "https://t.co/YOr6nQCBPo"
+      "url": "https://t.co/Zz7tEdbcgE"
     }
   ],
   "views": {

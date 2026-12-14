@@ -72,12 +72,17 @@ const isRunningTaken = (error: unknown) => {
  * @since 0.0.1
  */
 export class Cycles extends Context.Service<Cycles, {
-  /** Opens a cycle: abandons one running for 3 hours or more, refuses a younger one. */
+  /** Opens the agent's cycle: abandons one running for 3 hours or more, refuses a younger one. */
   readonly start: (
     userId: UserId,
     by: { readonly deviceId: DeviceId | null; readonly client: string },
-    trigger: CycleTrigger
+    trigger: Exclude<CycleTrigger, "fallback">
   ) => Effect.Effect<CycleStarted, CycleRunning>
+  /**
+   * Opens the server's fallback cycle: at most one after each of the agent's own finished cycles. Null when one already
+   * started since, or a cycle runs.
+   */
+  readonly startFallback: (userId: UserId) => Effect.Effect<CycleStarted | null>
   /** Records the summary and the counts of what was written with this cycle, and tells Telegram. */
   readonly finish: (
     userId: UserId,
@@ -91,8 +96,11 @@ export class Cycles extends Context.Service<Cycles, {
   readonly list: (userId: UserId, limit: number) => Effect.Effect<ReadonlyArray<Cycle>>
   /** The latest finished cycle. */
   readonly lastFinished: (userId: UserId) => Effect.Effect<Cycle | null>
-  /** Sends the missed-cycle alert when it is due. Returns 1 when sent, else 0. */
-  readonly missed: (userId: UserId) => Effect.Effect<number>
+  /**
+   * Whether the agent missed its cycle and no fallback started since its last one. A missed cycle also sends the
+   * missed-cycle alert, once per last cycle; its delivery never changes the answer.
+   */
+  readonly missed: (userId: UserId) => Effect.Effect<boolean>
 }>()("@envoyos/tide-server/Cycles") {
   static readonly layer = Layer.effect(
     Cycles,
@@ -113,6 +121,18 @@ export class Cycles extends Context.Service<Cycles, {
       const lastFinishedRow = (userId: UserId) =>
         db.select().from(cycles).where(and(mine(userId), eq(cycles.status, "finished")))
           .orderBy(desc(cycles.finishedAt)).limit(1).pipe(Effect.map(([row]) => row), Effect.orDie)
+
+      // The agent's own cycles: a fallback refresh never stands in for one.
+      const ownFinished = (userId: UserId) =>
+        and(mine(userId), eq(cycles.status, "finished"), ne(cycles.trigger, "fallback"))
+
+      // A fallback cycle in any state since the agent's last finished cycle, or since ever when it has none.
+      const fallbackSince = (userId: UserId, last: { readonly finishedAt: DateTime.Utc | null } | undefined) =>
+        and(
+          mine(userId),
+          eq(cycles.trigger, "fallback"),
+          last?.finishedAt == null ? undefined : gte(cycles.startedAt, last.finishedAt)
+        )
 
       const newsOf = Effect.fnUntraced(function*(userId: UserId, account: Account, since: DateTime.Utc) {
         const owner = userId as `user_${string}`
@@ -224,7 +244,7 @@ export class Cycles extends Context.Service<Cycles, {
         } satisfies AccountNews
       })
 
-      const start = Effect.fn("Cycles.start")(function*(
+      const open = Effect.fnUntraced(function*(
         userId: UserId,
         by: { readonly deviceId: DeviceId | null; readonly client: string },
         trigger: CycleTrigger
@@ -235,14 +255,19 @@ export class Cycles extends Context.Service<Cycles, {
             .for("update")
           const decision = startDecision(current ?? null, now)
           if (decision === "busy") return { busy: current! } as const
+          // A fallback refresh only drafts mention replies: the agent's next cycle still reads from the last one of its own.
+          const [last] = yield* tx.select({ startedAt: cycles.startedAt, finishedAt: cycles.finishedAt }).from(cycles)
+            .where(ownFinished(userId)).orderBy(desc(cycles.finishedAt)).limit(1)
+          // One fallback per missed stretch: a second would pay for the same mentions again. Two at once meet on the
+          // running index below.
+          if (trigger === "fallback") {
+            const [ran] = yield* tx.select({ id: cycles.id }).from(cycles).where(fallbackSince(userId, last)).limit(1)
+            if (ran !== undefined) return { ran: true } as const
+          }
           // An abandoned cycle keeps what it wrote, labelled with its id.
           if (decision === "abandonAndStart") {
             yield* tx.update(cycles).set({ status: "abandoned" }).where(and(mine(userId), eq(cycles.id, current!.id)))
           }
-          // A fallback refresh only drafts mention replies: the agent's next cycle still reads from the last one of its own.
-          const [last] = yield* tx.select({ startedAt: cycles.startedAt }).from(cycles)
-            .where(and(mine(userId), eq(cycles.status, "finished"), ne(cycles.trigger, "fallback")))
-            .orderBy(desc(cycles.finishedAt)).limit(1)
           const [row] = yield* tx.insert(cycles).values({
             userId: userId as `user_${string}`,
             id: typeid("cycle").toString() as `cycle_${string}`,
@@ -268,6 +293,7 @@ export class Cycles extends Context.Service<Cycles, {
               : Effect.die(error)
           )
         )
+        if ("ran" in opened) return null
         if ("busy" in opened) {
           return yield* new CycleRunning({ cycleId: opened.busy.id, startedAt: opened.busy.startedAt })
         }
@@ -283,6 +309,24 @@ export class Cycles extends Context.Service<Cycles, {
           accounts: news,
           experimentsDue: news.some((each) => each.experiment?.due === true)
         })
+      })
+
+      const start = Effect.fn("Cycles.start")(function*(
+        userId: UserId,
+        by: { readonly deviceId: DeviceId | null; readonly client: string },
+        trigger: Exclude<CycleTrigger, "fallback">
+      ) {
+        const started = yield* open(userId, by, trigger)
+        // Invariant: `open` refuses only a repeated fallback, and this trigger never is one.
+        if (started === null) return yield* Effect.die("The agent's cycle was refused as a repeated fallback")
+        return started
+      })
+
+      const startFallback = Effect.fn("Cycles.startFallback")(function*(userId: UserId) {
+        return yield* open(userId, { deviceId: null, client: "server" }, "fallback").pipe(
+          // The owner's agent is at work after all.
+          Effect.catchTag("CycleRunning", () => Effect.succeed(null))
+        )
       })
 
       // What a cycle wrote, from the events labelled with its id, per account.
@@ -428,13 +472,15 @@ export class Cycles extends Context.Service<Cycles, {
       const missed = Effect.fn("Cycles.missed")(function*(userId: UserId) {
         const now = yield* DateTime.now
         const { agent, timeZone } = yield* settings.get(userId)
-        const last = yield* lastFinishedRow(userId)
-        if (last?.finishedAt == null || !isMissed(last.finishedAt, now, agent.missedCycleAlertHours)) return 0
+        const [last] = yield* db.select().from(cycles).where(ownFinished(userId)).orderBy(desc(cycles.finishedAt))
+          .limit(1).pipe(Effect.orDie)
+        if (last?.finishedAt == null || !isMissed(last.finishedAt, now, agent.missedCycleAlertHours)) return false
         // A cycle at work now will finish soon; one left running for hours is as good as missed.
         const working = yield* running(userId)
-        if (startDecision(working ?? null, now) === "busy") return 0
+        if (startDecision(working ?? null, now) === "busy") return false
 
-        const outcome = yield* notifications.send(userId, {
+        // The alert is a side effect: quiet hours, a muted kind or an unreachable chat never hold back the fallback.
+        yield* notifications.send(userId, {
           kind: "missedCycle",
           key: `missedCycle:${last.id}`,
           accountId: null,
@@ -444,11 +490,14 @@ export class Cycles extends Context.Service<Cycles, {
             now,
             timeZone
           })
-        })
-        return outcome._tag === "Sent" ? 1 : 0
-      }, Effect.catchTag("Unavailable", () => Effect.succeed(0)))
+        }).pipe(Effect.catchTag("Unavailable", (error) => Effect.logWarning("A missed-cycle alert wasn't sent", error)))
 
-      return Cycles.of({ start, finish, current, list, lastFinished, missed })
+        const [ran] = yield* db.select({ id: cycles.id }).from(cycles).where(fallbackSince(userId, last)).limit(1)
+          .pipe(Effect.orDie)
+        return ran === undefined
+      })
+
+      return Cycles.of({ start, startFallback, finish, current, list, lastFinished, missed })
     })
   )
 }

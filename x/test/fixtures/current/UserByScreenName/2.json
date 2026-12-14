@@ -1,6 +1,6 @@
 {
   "variables": {
-    "screenName": "JoelKatz",
+    "screenName": "DugeGuki",
     "withIdentity": true,
     "__relay_internal__pv__xclientsfeaturesappviewercansendmoneyrelayprovider": false,
     "__relay_internal__pv__xclientsfeaturesappviewerisloggedinrelayprovider": true
@@ -8,26 +8,26 @@
   "body": {
     "data": {
       "user_result_by_screen_name": {
-        "id": "VXNlclJlc3VsdHM6MzU3NDk5NDk=",
+        "id": "VXNlclJlc3VsdHM6NjI5MTA2Mjk=",
         "result": {
           "__typename": "User",
           "affiliates_highlighted_label": {
             "label": {
-              "description": "Ripple"
+              "description": "Otorap"
             }
           },
           "avatar": {
-            "image_url": "https://pbs.twimg.com/profile_images/2123497772229996544/uD75i0MQ_normal.jpg"
+            "image_url": "https://pbs.twimg.com/profile_images/2123497771238420645/Zz2hJJTm_normal.jpg"
           },
           "banner": {
-            "image_url": "https://pbs.twimg.com/profile_banners/35749949/1677030610"
+            "image_url": "https://pbs.twimg.com/profile_banners/62910629/0925044312"
           },
           "business_account": {},
           "can_view_expanded_profile": false,
           "core": {
-            "created_at_ms": 1240841473000,
-            "name": "David 'JoelKatz' Schwartz",
-            "screen_name": "JoelKatz"
+            "created_at_ms": 1240790400000,
+            "name": "Tumaf 'NosoGatu' Ezavekoz",
+            "screen_name": "DugeGuki"
           },
           "creator_subscriptions_count": 0,
           "follow_request_sent": false,
@@ -39,15 +39,15 @@
             "can_highlight_tweets": true,
             "highlighted_tweets": "7"
           },
-          "id": "VXNlcjozNTc0OTk0OQ==",
+          "id": "VXNlcjo2MjkxMDYyOQ==",
           "identity_profile_labels_highlighted_label": {
             "label": {
               "badge": {
-                "url": "https://pbs.twimg.com/profile_images/1890459435207913472/MyH2IKhR_bigger.jpg"
+                "url": "https://pbs.twimg.com/profile_images/1890459435009044645/Zz3IdB9O_bigger.jpg"
               },
-              "description": "Ripple",
+              "description": "Otorap",
               "url": {
-                "url": "https://twitter.com/Ripple"
+                "url": "https://twitter.com/Azedik"
               },
               "user_label_display_type": "Badge",
               "user_label_type": "BusinessLabel"
@@ -70,7 +70,7 @@
             }
           },
           "location": {
-            "location": "San Francisco, CA"
+            "location": "Lal Edukavopo, NU"
           },
           "parody_commentary_fan_label": "None",
           "possibly_sensitive": false,
@@ -78,15 +78,15 @@
             "protected": false
           },
           "profile_bio": {
-            "description": "Replacing TradFi with decentralized, censorship-resistant blockchain tech. CTO Emeritus at Ripple; one of the original architects of the XRP ledger.",
+            "description": "Itivabola UgibEv opur obasuzukabeno, olelerurut-dolegetis nokupukuzo luno. OFO Okuzegus ef Apidod; abe ak bat olakesab risekedive pi nid SIL mizopo.",
             "entities": {
               "description": {},
               "url": {
                 "urls": [
                   {
-                    "display_url": "distributedagreement.com",
-                    "expanded_url": "https://distributedagreement.com",
-                    "url": "https://t.co/5smWKlh42F"
+                    "display_url": "iperebi.example.com",
+                    "expanded_url": "https://iperebi.example.com",
+                    "url": "https://t.co/Zz0HuRigFh"
                   }
                 ]
               }
@@ -111,7 +111,7 @@
             "following": false,
             "muting": false
           },
-          "rest_id": "35749949",
+          "rest_id": "62910629",
           "subscribers_count": 898,
           "super_follow_eligible": true,
           "super_followed_by": false,
@@ -125,7 +125,7 @@
             "is_blue_verified": true
           },
           "verification_info": {
-            "id": "VXNlclZlcmlmaWNhdGlvbkluZm86MzU3NDk5NDk=",
+            "id": "VXNlclZlcmlmaWNhdGlvbkluZm86NjI5MTA2Mjk=",
             "reason": {
               "description": {
                 "entities": [
@@ -133,7 +133,7 @@
                     "from_index": 54,
                     "ref": {
                       "__typename": "TimelineUrl",
-                      "url": "https://twitter.com/Ripple"
+                      "url": "https://twitter.com/Azedik"
                     },
                     "to_index": 61
                   },
@@ -141,14 +141,14 @@
                     "from_index": 68,
                     "ref": {
                       "__typename": "TimelineUrl",
-                      "url": "https://help.twitter.com/en/rules-and-policies/profile-labels"
+                      "url": "https://help.twitter.com/en/ufoba-zar-omidenav/tufegiz-neluso"
                     },
                     "to_index": 78
                   }
                 ],
-                "text": "This account is verified because it's an affiliate of @Ripple on X. Learn more"
+                "text": "This account is verified because it's an affiliate of @Azedik on X. Learn more"
               },
-              "verified_since_msec": "1624294390392"
+              "verified_since_msec": "1624233600000"
             }
           },
           "verified_phone_status": false,

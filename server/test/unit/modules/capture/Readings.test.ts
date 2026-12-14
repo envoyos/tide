@@ -16,15 +16,15 @@ describe("readCapture", () => {
     const read = readOf([responseRecord("CreateTweet")])
 
     assert.deepStrictEqual(read.posts.map(({ post }) => [post.id, post.text]), [[
-      "2130565057625067812",
-      "@mhenrixon doing this now"
+      "2130565056037908645",
+      "@loguroneb ozesi boko lab"
     ]])
   })
 
   it("an \"About this account\": read for the person it is about", () => {
     const read = readOf([responseRecord("AboutAccountQuery")])
 
-    assert.deepStrictEqual(read.abouts.map(({ xUserId }) => xUserId), ["2033236859179159552"])
+    assert.deepStrictEqual(read.abouts.map(({ xUserId }) => xUserId), ["2032970027631636645"])
   })
 
   it("a response that isn't JSON: a failure of its operation", () => {
@@ -97,10 +97,10 @@ describe("accountRows", () => {
       captureId: CAPTURE,
       record: 0,
       kind: "reply",
-      xPostId: "2130361566247735634",
+      xPostId: "2130361565185044645",
       xUserId: null,
-      text: "doing this now",
-      madePostId: "2130565057625067812",
+      text: "ogutu umin vam",
+      madePostId: "2130565056037908645",
       at: AT
     }])
   })
@@ -116,10 +116,10 @@ describe("accountRows", () => {
     assert.deepStrictEqual(
       [rows.activity.actions.map((action) => [action.kind, action.xUserId]), rows.relationships],
       [
-        [["unfollow", "1518667546370756609"]],
+        [["unfollow", "1518379258483830949"]],
         [{
           accountId: ACCOUNT,
-          xUserId: "1518667546370756609",
+          xUserId: "1518379258483830949",
           relationship: { following: false, followedBy: false },
           seenAt: AT
         }]
@@ -134,7 +134,7 @@ describe("accountRows", () => {
       accountId: ACCOUNT,
       captureId: CAPTURE,
       record: 0,
-      query: "design guide",
+      query: "onorog etena",
       product: "Top",
       at: AT
     }])
@@ -147,11 +147,11 @@ describe("accountRows", () => {
       [rows.engagement.notifications.length, rows.engagement.interactions],
       [
         4,
-        ["1561924896766443520", "1720696217817284608"].map((xUserId) => ({
+        ["1561865802351636645", "1720591687484436645"].map((xUserId) => ({
           accountId: ACCOUNT,
           xUserId,
           kind: "liked",
-          xPostId: "2129918212540129564",
+          xPostId: "2129918210475028645",
           at: DateTime.makeUnsafe("2026-12-07T17:24:32.267Z")
         }))
       ]
@@ -163,7 +163,7 @@ describe("accountRows", () => {
 
     assert.deepStrictEqual(
       rows.activity.actions.map((action) => [action.kind, action.xPostId, action.record]),
-      [["notInterested", "2130343887927423275", 39]]
+      [["notInterested", "2130343886193684645", 39]]
     )
   })
 
@@ -179,8 +179,8 @@ describe("accountRows", () => {
         ended
       })),
       [
-        { xPostId: "2130192243747365325", plays: 1, furthestS: 4, durationS: 30, ended: false },
-        { xPostId: "2130362911436734521", plays: 1, furthestS: 1, durationS: 147, ended: false }
+        { xPostId: "2130192241132564645", plays: 1, furthestS: 4, durationS: 30, ended: false },
+        { xPostId: "2130362907362324645", plays: 1, furthestS: 1, durationS: 147, ended: false }
       ]
     )
   })
@@ -256,63 +256,63 @@ describe("accountRows", () => {
   })
 
   it("replies to one of the user's accounts by others: who replied, to which post", () => {
-    const austin = [{ id: ACCOUNT, xUserId: "2024211", verified: false }]
+    const threadAuthor = [{ id: ACCOUNT, xUserId: "25161893", verified: false }]
 
-    const rows = accountRows(readOf([responseRecord("TweetDetail")]), CAPTURE, new Map(), austin)
+    const rows = accountRows(readOf([responseRecord("TweetDetail")]), CAPTURE, new Map(), threadAuthor)
 
     assert.deepStrictEqual(
       rows.engagement.interactions.map(({ kind, xPostId, xUserId }) => [kind, xUserId, xPostId]),
       [
-        ["replied", "956670268596015105", "2130484734442811571"],
-        ["replied", "1488216283074027522", "2130484734442811571"]
+        ["replied", "956315678934036645", "2130484730922004645"],
+        ["replied", "1487938677769236645", "2130484730922004645"]
       ]
     )
   })
 
   it("posts mentioning one of the user's accounts: who mentioned it, in which post", () => {
-    const mentioned = [{ id: ACCOUNT, xUserId: "1492959484314112004", verified: false }]
+    const mentioned = [{ id: ACCOUNT, xUserId: "1492649720022036645", verified: false }]
 
     const rows = accountRows(readOf([responseRecord("TweetDetail")]), CAPTURE, new Map(), mentioned)
 
     assert.deepStrictEqual(
       rows.engagement.interactions.map(({ kind, xPostId, xUserId }) => [kind, xUserId, xPostId]),
       [
-        ["mentioned", "2024211", "2130484734442811571"],
-        ["mentioned", "956670268596015105", "2130496177485603226"],
-        ["mentioned", "2024211", "2130497188560326931"],
-        ["mentioned", "1488216283074027522", "2130535344361865600"]
+        ["mentioned", "25161893", "2130484730922004645"],
+        ["mentioned", "956315678934036645", "2130496177177620645"],
+        ["mentioned", "25161893", "2130497188004884645"],
+        ["mentioned", "1487938677769236645", "2130535343588372645"]
       ]
     )
   })
 
   it("a post quoting one of the user's accounts' posts: who quoted it", () => {
-    const quoted = [{ id: ACCOUNT, xUserId: "1974950610832437249", verified: false }]
+    const quoted = [{ id: ACCOUNT, xUserId: "1974625581270036645", verified: false }]
 
     const rows = accountRows(readOf([responseRecord("HomeTimeline")]), CAPTURE, new Map(), quoted)
 
     assert.deepStrictEqual(
       rows.engagement.interactions.map(({ kind, xPostId, xUserId }) => [kind, xUserId, xPostId]),
-      [["quoted", "1206286717071831042", "2130349892216475852"]]
+      [["quoted", "1206000918332436645", "2130349888242708645"]]
     )
   })
 
   it("a verified account's own posts with images: their images to copy", () => {
-    const austin = [{ id: ACCOUNT, xUserId: "2024211", verified: true }]
+    const threadAuthor = [{ id: ACCOUNT, xUserId: "25161893", verified: true }]
 
-    const rows = accountRows(readOf([responseRecord("TweetDetail")]), CAPTURE, new Map(), austin)
+    const rows = accountRows(readOf([responseRecord("TweetDetail")]), CAPTURE, new Map(), threadAuthor)
 
     assert.deepStrictEqual(rows.ownMedia.map((post) => post.id), [
-      "2130484734442811571",
-      "2130484736355393771",
-      "2130484738318270935",
-      "2130484740696539553"
+      "2130484730922004645",
+      "2130484735116308645",
+      "2130484735120502949",
+      "2130484739310612645"
     ])
   })
 
   it("an unverified account's posts with images: none copied", () => {
-    const austin = [{ id: ACCOUNT, xUserId: "2024211", verified: false }]
+    const threadAuthor = [{ id: ACCOUNT, xUserId: "25161893", verified: false }]
 
-    const rows = accountRows(readOf([responseRecord("TweetDetail")]), CAPTURE, new Map(), austin)
+    const rows = accountRows(readOf([responseRecord("TweetDetail")]), CAPTURE, new Map(), threadAuthor)
 
     assert.deepStrictEqual(rows.ownMedia, [])
   })

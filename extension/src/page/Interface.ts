@@ -1,7 +1,7 @@
 // What is done in X's interface: clicks on buttons, links, menu items and tabs (with the post they were on), keyboard
 // shortcuts, video playing, and the tab gaining or losing focus. Never on private pages (messages, settings, sign-in
-// flows), never what is typed, and never what is copied.
-import { isPrivatePage } from "@envoyos/tide-x/Pages"
+// flows), never a click on a link to one, never what is typed, and never what is copied.
+import { isPrivatePage, isPrivateUrl } from "@envoyos/tide-x/Pages"
 import type { PageRecord } from "../capture/PageRecord.ts"
 import { authorOf, POST, postIdOf } from "../shared/PostDom.ts"
 
@@ -71,7 +71,7 @@ export const watchInterface = (document: Document, emit: (record: UiRecord) => v
   document.addEventListener("click", (event) => {
     if (isPrivate() || !(event.target instanceof Element)) return
     const target = targetOf(event.target, location)
-    if (target === undefined) return
+    if (target === undefined || (target.href !== undefined && isPrivateUrl(target.href))) return
     const inMenu = event.target.closest("[role='menu'], [data-testid='Dropdown']") !== null
     const post = postOf(event.target) ?? (inMenu ? menuPost : undefined)
     if (target.testId === "caret" || target.testId === "share" || /share/i.test(target.label ?? "")) menuPost = post
@@ -101,7 +101,9 @@ export const watchInterface = (document: Document, emit: (record: UiRecord) => v
     }, { capture: true, ...options })
   }
 
-  const focus = (state: string) => record({ action: `tab:${state}` })
+  const focus = (state: string) => {
+    if (!isPrivate()) record({ action: `tab:${state}` })
+  }
   document.addEventListener("visibilitychange", () => focus(document.visibilityState), options)
   document.defaultView?.addEventListener("focus", () => focus("focus"), options)
   document.defaultView?.addEventListener("blur", () => focus("blur"), options)

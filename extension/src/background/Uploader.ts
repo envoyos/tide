@@ -91,7 +91,8 @@ export class Uploader extends Context.Service<Uploader, {
       const queue = yield* Queue
       const tide = yield* Tide
       const syncing = yield* Semaphore.make(1)
-      const version = chrome.runtime.getManifest().version
+      const manifest = chrome.runtime.getManifest()
+      const version = manifest.version_name ?? manifest.version
 
       const test = Effect.fn("Uploader.test")(function*(connection: Connection) {
         const client = yield* tide.client(connection)
@@ -216,6 +217,8 @@ export class Uploader extends Context.Service<Uploader, {
             Unauthenticated: () => refuse(batch.connection, "tide refused this device. Pair it again with a new code."),
             Forbidden: () =>
               refuse(batch.connection, "This device can't upload captures. Pair it again with a new code."),
+            Conflict: () =>
+              Effect.as(fail("Free space in Tide and try uploading again.", state.failures + 1, "storageFull"), false),
             InvalidRequest: (error) =>
               // Too much in one batch: sent again in halves, as for a 413.
               error.problem === "outOfRange" && batch.records.length > 1
@@ -243,16 +246,18 @@ export class Uploader extends Context.Service<Uploader, {
         yield* writeState({ ...latest, batchRecords: Math.max(1, Math.floor(batch.records.length / 2)) })
       })
 
-      const fail = Effect.fnUntraced(function*(message: string, failures: number) {
-        const now = Date.now()
-        yield* writeState({
-          ...(yield* readState),
-          failures,
-          retryAt: failures === 0 ? null : now + retryDelay(failures, Math.random()),
-          lastError: { at: now, message },
-          ...(failures === 0 ? {} : { connection: "unreachable" as const })
-        })
-      })
+      const fail = Effect.fnUntraced(
+        function*(message: string, failures: number, connection: "unreachable" | "storageFull" = "unreachable") {
+          const now = Date.now()
+          yield* writeState({
+            ...(yield* readState),
+            failures,
+            retryAt: failures === 0 ? null : now + retryDelay(failures, Math.random()),
+            lastError: { at: now, message },
+            ...(failures === 0 ? {} : { connection })
+          })
+        }
+      )
 
       const refuse = Effect.fnUntraced(function*(connection: string, message: string) {
         const state = yield* readState

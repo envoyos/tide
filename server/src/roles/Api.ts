@@ -78,9 +78,17 @@ const ApiHandlers = Layer.mergeAll(
  * @category operations
  * @since 0.0.1
  */
-export const ApiRoutes = HttpApiBuilder.layer(TideApi).pipe(
-  Layer.provide(ApiHandlers),
-  Layer.provide(IdempotencyMiddleware),
-  Layer.provide(RateLimitMiddleware),
-  Layer.provide(BodyLimitMiddleware)
-)
+export const ApiRoutes = HttpApiBuilder.layer(TideApi).pipe(Layer.provide(ApiHandlers), withRequestLimits)
+
+/**
+ * Body limit, then rate limit, then idempotent replay, outermost first: a rate limited request never claims its key.
+ *
+ * @internal
+ */
+export function withRequestLimits<A, E, R>(routes: Layer.Layer<A, E, R>) {
+  return routes.pipe(
+    Layer.provide(IdempotencyMiddleware),
+    Layer.provide(RateLimitMiddleware),
+    Layer.provide(BodyLimitMiddleware)
+  )
+}

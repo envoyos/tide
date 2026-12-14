@@ -11,11 +11,11 @@
         "affiliates_highlighted_label": {
           "label": {
             "badge": {
-              "url": "https://pbs.twimg.com/profile_images/2110452337764413440/6WKZL9q3_bigger.jpg"
+              "url": "https://pbs.twimg.com/profile_images/2110452336559124645/Zz9jcJTm_bigger.jpg"
             },
-            "description": "Cloudflare",
+            "description": "Ribobiroro",
             "url": {
-              "url": "https://twitter.com/Cloudflare",
+              "url": "https://twitter.com/Bagunalana",
               "urlType": "DeepLink"
             },
             "userLabelDisplayType": "Badge",
@@ -23,22 +23,22 @@
           }
         },
         "avatar": {
-          "image_url": "https://pbs.twimg.com/profile_images/2332322635/zhx7hflmmcxdaj0tk9f8_normal.jpeg"
+          "image_url": "https://pbs.twimg.com/profile_images/0311456773/zhx7hflmmcxdaj0tk9f8_normal.jpeg"
         },
         "banner": {
-          "image_url": "https://pbs.twimg.com/profile_banners/23275456/1449210443"
+          "image_url": "https://pbs.twimg.com/profile_banners/50327717/0554340612"
         },
         "core": {
-          "created_at": "Sun Mar 08 04:21:35 +0000 2009",
-          "name": "Matthew Prince 🌥",
-          "screen_name": "eastdakota"
+          "created_at": "Sun Mar 08 00:00:00 +0000 2009",
+          "name": "Evivibu Ikipok 🌥",
+          "screen_name": "vereduzobu"
         },
         "follow_request_sent": false,
         "has_graduated_access": true,
-        "id": "VXNlcjoyMzI3NTQ1Ng==",
+        "id": "VXNlcjo1MDMyNzcxNw==",
         "is_blue_verified": true,
         "location": {
-          "location": "New York City, NY"
+          "location": "Oga Desa Ebaf, ZE"
         },
         "media_permissions": {
           "can_media_tag": false
@@ -53,19 +53,19 @@
           "protected": false
         },
         "profile_bio": {
-          "description": "A little bit geek, wonk, and nerd. Repeat entrepreneur, recovering lawyer, and former ski instructor. Co-founder & CEO of Cloudflare (NYSE: NET).",
+          "description": "V nupudu emu utit, kiza, nem egok. Zoligu abolupafotop, anolumanup gefugi, upo olekul kas lederanuma. So-ezulepe & OBO zo Imepabonon (OZUF: IFE).",
           "entities": {
             "description": {},
             "url": {
               "urls": [
                 {
-                  "display_url": "cloudflare.com",
-                  "expanded_url": "http://www.cloudflare.com",
+                  "display_url": "emerul.example.com",
+                  "expanded_url": "http://emerul.example.com",
                   "indices": [
                     0,
                     23
                   ],
-                  "url": "https://t.co/aAUkad7vYg"
+                  "url": "https://t.co/Zz30aNSnH2"
                 }
               ]
             }
@@ -91,7 +91,7 @@
           "live_following": false,
           "muting": false
         },
-        "rest_id": "23275456",
+        "rest_id": "50327717",
         "super_follow_eligible": false,
         "super_followed_by": false,
         "super_following": false,
@@ -104,14 +104,14 @@
         },
         "verified_phone_status": false,
         "website": {
-          "url": "https://t.co/aAUkad7vYg"
+          "url": "https://t.co/Zz30aNSnH2"
         }
       }
     }
   },
   "edit_control": {
     "edit_tweet_ids": [
-      "2130542264661561735"
+      "2130542264189972645"
     ],
     "editable_until_msecs": "1796799434000",
     "edits_remaining": "5",
@@ -125,7 +125,7 @@
   "legacy": {
     "bookmark_count": 0,
     "bookmarked": false,
-    "conversation_id_str": "2130514687779639790",
+    "conversation_id_str": "2130514686641172645",
     "created_at": "Wed Dec 09 05:57:14 +0000 2026",
     "display_text_range": [
       12,
@@ -134,32 +134,32 @@
     "entities": {
       "user_mentions": [
         {
-          "id_str": "1319144790345371648",
+          "id_str": "1319065932399636645",
           "indices": [
             0,
             11
           ],
-          "name": "TGG",
-          "screen_name": "tg_cryptos"
+          "name": "RIT",
+          "screen_name": "ke_upezeli"
         }
       ]
     },
     "favorite_count": 6,
     "favorited": false,
-    "full_text": "@tg_cryptos Yes. And we, Google, and others racing to get PQ certs stood up ASAP. Think Feb/Mar is realistic timeframe.",
-    "id_str": "2130542264661561735",
-    "in_reply_to_screen_name": "tg_cryptos",
-    "in_reply_to_status_id_str": "2130516088366739643",
-    "in_reply_to_user_id_str": "1319144790345371648",
+    "full_text": "@ke_upezeli Mib. Let ob, Kobozu, sut abired elabip ma avu RE ugolo vivil ak NEPE. Asano Non/Son ri gefatuson akepukumi.",
+    "id_str": "2130542264189972645",
+    "in_reply_to_screen_name": "ke_upezeli",
+    "in_reply_to_status_id_str": "2130516087538708645",
+    "in_reply_to_user_id_str": "1319065932399636645",
     "is_quote_status": false,
     "lang": "en",
     "quote_count": 0,
     "reply_count": 5,
     "retweet_count": 1,
     "retweeted": false,
-    "user_id_str": "23275456"
+    "user_id_str": "50327717"
   },
-  "rest_id": "2130542264661561735",
+  "rest_id": "2130542264189972645",
   "unmention_data": {},
   "views": {
     "count": "2214",

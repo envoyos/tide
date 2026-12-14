@@ -1,7 +1,7 @@
 {
   "variables": {
     "cursor": null,
-    "focalTweetId": "2131076929403109449",
+    "focalTweetId": "2131076928898068645",
     "rankingMode": null,
     "referrer": null,
     "withFocalTweet": true,
@@ -19,7 +19,7 @@
   "body": {
     "data": {
       "threaded_conversation_with_injections_v2": {
-        "id": "RankedRepliesProduct-Timeline",
+        "id": "AnorunEsokobuKolibap-Abonizig",
         "instructions": [
           {
             "__typename": "TimelineClearCache"
@@ -39,8 +39,8 @@
                     "__typename": "TimelineTweet",
                     "display_type": "SelfThread",
                     "tweet_results": {
-                      "id": "VHdlZXRSZXN1bHRzOjIxMzEwNzY5Mjk0MDMxMDk0NDk=",
-                      "rest_id": "2131076929403109449",
+                      "id": "VHdlZXRSZXN1bHRzOjIxMzEwNzY5Mjg4OTgwNjg2NDU=",
+                      "rest_id": "2131076928898068645",
                       "result": {
                         "__isTweetResult": "Tweet",
                         "__typename": "Tweet",
@@ -48,18 +48,18 @@
                         "conversation_muted": false,
                         "core": {
                           "user_results": {
-                            "id": "VXNlclJlc3VsdHM6ODgzNDc2MDkyODMyNjgxOTg0",
+                            "id": "VXNlclJlc3VsdHM6ODgzNDc1NzE3OTQ4NDM2NjQ1",
                             "result": {
                               "__typename": "User",
                               "avatar": {
-                                "image_url": "https://pbs.twimg.com/profile_images/2094455453724119040/vzpgo4Pp_normal.jpg"
+                                "image_url": "https://pbs.twimg.com/profile_images/2094455449846804645/Zz2WYZBw_normal.jpg"
                               },
                               "core": {
-                                "name": "ETHGlobal",
-                                "screen_name": "ETHGlobal"
+                                "name": "APIFipoda",
+                                "screen_name": "ROPUginef"
                               },
                               "follow_request_sent": false,
-                              "id": "VXNlcjo4ODM0NzYwOTI4MzI2ODE5ODQ=",
+                              "id": "VXNlcjo4ODM0NzU3MTc5NDg0MzY2NDU=",
                               "identity_profile_labels_highlighted_label": {},
                               "is_followed_by": false,
                               "is_following": true,
@@ -67,23 +67,23 @@
                                 "notifications": false
                               },
                               "location": {
-                                "location": "Decentralized"
+                                "location": "Akokumulaguki"
                               },
                               "parody_commentary_fan_label": "None",
                               "pinned_items": {
                                 "tweet_ids_str": [
-                                  "2131076929403109449"
+                                  "2131076928898068645"
                                 ]
                               },
                               "privacy": {
                                 "protected": false
                               },
                               "professional": {
-                                "id": "UHJvZmVzc2lvbmFsOjE0NzMzNDIzMDM0MjcyNTIyMjQ=",
-                                "rest_id": "1473342303427252224"
+                                "id": "UHJvZmVzc2lvbmFsOjE0NzMzNDIzMDI3MTY5NDg2NDU=",
+                                "rest_id": "1473342302716948645"
                               },
                               "profile_bio": {
-                                "description": "We help builders bring the vision of Ethereum to life. \nHosting @ETHConf in NYC, June 14-16, 2027.",
+                                "description": "Fa gefe fovumeto zazak ore turema uk Bupurafe ok uvem. \nGilalop @FUNOfal bi EGO, Onig 14-16, 2027.",
                                 "entities": {
                                   "description": {
                                     "user_mentions": [
@@ -93,7 +93,7 @@
                                           72
                                         ],
                                         "is_unmentioned": false,
-                                        "screen_name": "ETHConf"
+                                        "screen_name": "FUNOfal"
                                       }
                                     ]
                                   }
@@ -113,7 +113,7 @@
                                 "following": true,
                                 "muting": false
                               },
-                              "rest_id": "883476092832681984",
+                              "rest_id": "883475717948436645",
                               "super_follow_eligible": false,
                               "super_followed_by": false,
                               "super_following": false,
@@ -141,14 +141,14 @@
                             0,
                             238
                           ],
-                          "full_text": "900 hackers. 595 projects. 7 standouts. 🦾\n\nMeet your Agentic Markets finalists:\n\n🤖 Pinsbot\n🥷 https://t.co/ssLgNAhAgv\n🛡️ Insurable\n🔥 AgentFlare\n🚈 NanoFetch\n👽 0xGeez\n💰 onchAIn\n\nCongrats to these standout teams! Learn more about each below ↓ https://t.co/GvWQzkUU0C",
+                          "full_text": "900 bulipus. 595 obotelik. 7 rodamulop. 🦾\n\nAvig dige Aboputo Uluniti odokalomi:\n\n🤖 Petadak\n🥷 https://t.co/Zz9YERZeXR\n🛡️ Abofapono\n🔥 OvoraMorur\n🚈 OronAfoba\n👽 0oMina\n💰 nuliMAk\n\nRegeline il tolan losoziza iremi! Ufiko fatu iseve lasu bavav ↓ https://t.co/Zz7BGhXdbq",
                           "hashtag_entities": [],
                           "smarttags": []
                         },
                         "edit_control": {
                           "__typename": "EditControlInitial",
                           "edit_tweet_ids": [
-                            "2131076929403109449"
+                            "2131076928898068645"
                           ],
                           "editable_until_msecs": "1796926908000",
                           "edits_remaining": "5",
@@ -162,46 +162,46 @@
                           "__typename": "ApiGrokTranslateResponse",
                           "is_available": false
                         },
-                        "id": "VHdlZXQ6MjEzMTA3NjkyOTQwMzEwOTQ0OQ==",
+                        "id": "VHdlZXQ6MjEzMTA3NjkyODg5ODA2ODY0NQ==",
                         "is_translatable": false,
                         "legacy": {
-                          "conversation_id_str": "2131076929403109449",
+                          "conversation_id_str": "2131076928898068645",
                           "entities": {
                             "media": [
                               {
-                                "expanded_url": "https://x.com/ETHGlobal/status/2131076929403109449/video/1"
+                                "expanded_url": "https://x.com/ROPUginef/status/2131076928898068645/video/1"
                               },
                               {
-                                "expanded_url": "https://x.com/ETHGlobal/status/2131076929403109449/photo/2"
+                                "expanded_url": "https://x.com/ROPUginef/status/2131076928898068645/photo/2"
                               },
                               {
-                                "expanded_url": "https://x.com/ETHGlobal/status/2131076929403109449/photo/3"
+                                "expanded_url": "https://x.com/ROPUginef/status/2131076928898068645/photo/3"
                               },
                               {
-                                "expanded_url": "https://x.com/ETHGlobal/status/2131076929403109449/photo/4"
+                                "expanded_url": "https://x.com/ROPUginef/status/2131076928898068645/photo/4"
                               },
                               {
-                                "expanded_url": "https://x.com/ETHGlobal/status/2131076929403109449/photo/5"
+                                "expanded_url": "https://x.com/ROPUginef/status/2131076928898068645/photo/5"
                               },
                               {
-                                "expanded_url": "https://x.com/ETHGlobal/status/2131076929403109449/photo/6"
+                                "expanded_url": "https://x.com/ROPUginef/status/2131076928898068645/photo/6"
                               },
                               {
-                                "expanded_url": "https://x.com/ETHGlobal/status/2131076929403109449/photo/7"
+                                "expanded_url": "https://x.com/ROPUginef/status/2131076928898068645/photo/7"
                               },
                               {
-                                "expanded_url": "https://x.com/ETHGlobal/status/2131076929403109449/photo/8"
+                                "expanded_url": "https://x.com/ROPUginef/status/2131076928898068645/photo/8"
                               },
                               {
-                                "expanded_url": "https://x.com/ETHGlobal/status/2131076929403109449/photo/9"
+                                "expanded_url": "https://x.com/ROPUginef/status/2131076928898068645/photo/9"
                               },
                               {
-                                "expanded_url": "https://x.com/ETHGlobal/status/2131076929403109449/video/10"
+                                "expanded_url": "https://x.com/ROPUginef/status/2131076928898068645/video/10"
                               }
                             ],
                             "urls": [
                               {
-                                "expanded_url": "https://trenches.sh"
+                                "expanded_url": "https://enodub.example.com"
                               }
                             ]
                           },
@@ -211,18 +211,18 @@
                         "media_entities2": [
                           {
                             "__typename": "ApiMediaEntity",
-                            "expanded_url": "https://x.com/ETHGlobal/status/2131076929403109449/video/1",
+                            "expanded_url": "https://x.com/ROPUginef/status/2131076928898068645/video/1",
                             "ext_media_availability": {
                               "status": "Available"
                             },
                             "ext_playlists": [],
                             "features": {},
-                            "id_str": "2131076872243220481",
+                            "id_str": "2131076870177812645",
                             "indices": [
                               239,
                               262
                             ],
-                            "media_url_https": "https://pbs.twimg.com/media/HZMbH9cbkAEJvWP.jpg",
+                            "media_url_https": "https://pbs.twimg.com/media/Zz7dOTqmW0Yi6QT.jpg",
                             "original_info": {
                               "height": 1350,
                               "width": 1080
@@ -231,18 +231,18 @@
                           },
                           {
                             "__typename": "ApiMediaEntity",
-                            "expanded_url": "https://x.com/ETHGlobal/status/2131076929403109449/photo/2",
+                            "expanded_url": "https://x.com/ROPUginef/status/2131076928898068645/photo/2",
                             "ext_media_availability": {
                               "status": "Available"
                             },
                             "ext_playlists": [],
                             "features": {},
-                            "id_str": "2131076875246325760",
+                            "id_str": "2131076874372116645",
                             "indices": [
                               239,
                               262
                             ],
-                            "media_url_https": "https://pbs.twimg.com/media/HZMbIIobUAA67-p.jpg",
+                            "media_url_https": "https://pbs.twimg.com/media/Zz3iAc6UVNfkc-t.jpg",
                             "original_info": {
                               "height": 1350,
                               "width": 1080
@@ -251,18 +251,18 @@
                           },
                           {
                             "__typename": "ApiMediaEntity",
-                            "expanded_url": "https://x.com/ETHGlobal/status/2131076929403109449/photo/3",
+                            "expanded_url": "https://x.com/ROPUginef/status/2131076928898068645/photo/3",
                             "ext_media_availability": {
                               "status": "Available"
                             },
                             "ext_playlists": [],
                             "features": {},
-                            "id_str": "2131076878144614400",
+                            "id_str": "2131076874376310949",
                             "indices": [
                               239,
                               262
                             ],
-                            "media_url_https": "https://pbs.twimg.com/media/HZMbITbbsAAOTWa.jpg",
+                            "media_url_https": "https://pbs.twimg.com/media/Zz0quknbjXzGTAM.jpg",
                             "original_info": {
                               "height": 1350,
                               "width": 1080
@@ -271,18 +271,18 @@
                           },
                           {
                             "__typename": "ApiMediaEntity",
-                            "expanded_url": "https://x.com/ETHGlobal/status/2131076929403109449/photo/4",
+                            "expanded_url": "https://x.com/ROPUginef/status/2131076928898068645/photo/4",
                             "ext_media_availability": {
                               "status": "Available"
                             },
                             "ext_playlists": [],
                             "features": {},
-                            "id_str": "2131076880954736641",
+                            "id_str": "2131076878566420645",
                             "indices": [
                               239,
                               262
                             ],
-                            "media_url_https": "https://pbs.twimg.com/media/HZMbId5awAEC-Ua.png",
+                            "media_url_https": "https://pbs.twimg.com/media/Zz8ajzkdjnLu-Az.png",
                             "original_info": {
                               "height": 1350,
                               "width": 1080
@@ -291,18 +291,18 @@
                           },
                           {
                             "__typename": "ApiMediaEntity",
-                            "expanded_url": "https://x.com/ETHGlobal/status/2131076929403109449/photo/5",
+                            "expanded_url": "https://x.com/ROPUginef/status/2131076928898068645/photo/5",
                             "ext_media_availability": {
                               "status": "Available"
                             },
                             "ext_playlists": [],
                             "features": {},
-                            "id_str": "2131076883861405696",
+                            "id_str": "2131076882760724645",
                             "indices": [
                               239,
                               262
                             ],
-                            "media_url_https": "https://pbs.twimg.com/media/HZMbIoubAAAX2xd.png",
+                            "media_url_https": "https://pbs.twimg.com/media/Zz76DuSyoSGAQkt.png",
                             "original_info": {
                               "height": 1350,
                               "width": 1080
@@ -311,18 +311,18 @@
                           },
                           {
                             "__typename": "ApiMediaEntity",
-                            "expanded_url": "https://x.com/ETHGlobal/status/2131076929403109449/photo/6",
+                            "expanded_url": "https://x.com/ROPUginef/status/2131076928898068645/photo/6",
                             "ext_media_availability": {
                               "status": "Available"
                             },
                             "ext_playlists": [],
                             "features": {},
-                            "id_str": "2131076886570860545",
+                            "id_str": "2131076882764918949",
                             "indices": [
                               239,
                               262
                             ],
-                            "media_url_https": "https://pbs.twimg.com/media/HZMbIy0aAAESLmA.jpg",
+                            "media_url_https": "https://pbs.twimg.com/media/Zz4jkuMNyCaNeHD.jpg",
                             "original_info": {
                               "height": 1350,
                               "width": 1080
@@ -331,18 +331,18 @@
                           },
                           {
                             "__typename": "ApiMediaEntity",
-                            "expanded_url": "https://x.com/ETHGlobal/status/2131076929403109449/photo/7",
+                            "expanded_url": "https://x.com/ROPUginef/status/2131076928898068645/photo/7",
                             "ext_media_availability": {
                               "status": "Available"
                             },
                             "ext_playlists": [],
                             "features": {},
-                            "id_str": "2131076889125253120",
+                            "id_str": "2131076886955028645",
                             "indices": [
                               239,
                               262
                             ],
-                            "media_url_https": "https://pbs.twimg.com/media/HZMbI8Va8AAhqmh.jpg",
+                            "media_url_https": "https://pbs.twimg.com/media/Zz9tsNKVQDBtliQ.jpg",
                             "original_info": {
                               "height": 1350,
                               "width": 1080
@@ -351,18 +351,18 @@
                           },
                           {
                             "__typename": "ApiMediaEntity",
-                            "expanded_url": "https://x.com/ETHGlobal/status/2131076929403109449/photo/8",
+                            "expanded_url": "https://x.com/ROPUginef/status/2131076928898068645/photo/8",
                             "ext_media_availability": {
                               "status": "Available"
                             },
                             "ext_playlists": [],
                             "features": {},
-                            "id_str": "2131076891822129153",
+                            "id_str": "2131076891149332645",
                             "indices": [
                               239,
                               262
                             ],
-                            "media_url_https": "https://pbs.twimg.com/media/HZMbJGYaAAEZICs.png",
+                            "media_url_https": "https://pbs.twimg.com/media/Zz0ahOvvMVsvPPR.png",
                             "original_info": {
                               "height": 1350,
                               "width": 1080
@@ -371,18 +371,18 @@
                           },
                           {
                             "__typename": "ApiMediaEntity",
-                            "expanded_url": "https://x.com/ETHGlobal/status/2131076929403109449/photo/9",
+                            "expanded_url": "https://x.com/ROPUginef/status/2131076928898068645/photo/9",
                             "ext_media_availability": {
                               "status": "Available"
                             },
                             "ext_playlists": [],
                             "features": {},
-                            "id_str": "2131076894603001856",
+                            "id_str": "2131076891153526949",
                             "indices": [
                               239,
                               262
                             ],
-                            "media_url_https": "https://pbs.twimg.com/media/HZMbJQvawAAGufD.png",
+                            "media_url_https": "https://pbs.twimg.com/media/Zz8bxL7JWsbU3oh.png",
                             "original_info": {
                               "height": 1350,
                               "width": 1080
@@ -394,17 +394,17 @@
                             "additional_media_info": {
                               "monetizable": false
                             },
-                            "expanded_url": "https://x.com/ETHGlobal/status/2131076929403109449/video/10",
+                            "expanded_url": "https://x.com/ROPUginef/status/2131076928898068645/video/10",
                             "ext_media_availability": {
                               "status": "Available"
                             },
                             "ext_playlists": [],
-                            "id_str": "2131076897950044161",
+                            "id_str": "2131076895343636645",
                             "indices": [
                               239,
                               262
                             ],
-                            "media_url_https": "https://pbs.twimg.com/amplify_video_thumb/2131076897950044161/img/Xc4f_4QvTND6YVV1.jpg",
+                            "media_url_https": "https://pbs.twimg.com/amplify_video_thumb/2131076895343636645/img/Zz8SsadvbeGidDw3.jpg",
                             "original_info": {
                               "height": 1350,
                               "width": 1080
@@ -415,27 +415,27 @@
                               "variants": [
                                 {
                                   "content_type": "application/x-mpegURL",
-                                  "url": "https://video.twimg.com/amplify_video/2131076897950044161/pl/HORsYKuNlXC6Dhg2.m3u8?tag=16"
+                                  "url": "https://video.twimg.com/amplify_video/2131076895343636645/pl/Zz1BhAHCxsAKlUO5.m3u8?tag=16"
                                 },
                                 {
                                   "bitrate": 632000,
                                   "content_type": "video/mp4",
-                                  "url": "https://video.twimg.com/amplify_video/2131076897950044161/vid/avc1/320x400/ewRA-L1JSk6srZNH.mp4?tag=16"
+                                  "url": "https://video.twimg.com/amplify_video/2131076895343636645/vid/avc1/320x400/Zz9z-Zz7LKMumfOZ.mp4?tag=16"
                                 },
                                 {
                                   "bitrate": 950000,
                                   "content_type": "video/mp4",
-                                  "url": "https://video.twimg.com/amplify_video/2131076897950044161/vid/avc1/480x600/k0vQhQuuhr-Tp5jN.mp4?tag=16"
+                                  "url": "https://video.twimg.com/amplify_video/2131076895343636645/vid/avc1/480x600/Zz8Piscuov-Zz3KO.mp4?tag=16"
                                 },
                                 {
                                   "bitrate": 2176000,
                                   "content_type": "video/mp4",
-                                  "url": "https://video.twimg.com/amplify_video/2131076897950044161/vid/avc1/720x900/cbstRkdLNt5KIIjV.mp4?tag=16"
+                                  "url": "https://video.twimg.com/amplify_video/2131076895343636645/vid/avc1/720x900/Zz9qqEhhEvmoxOxv.mp4?tag=16"
                                 },
                                 {
                                   "bitrate": 10368000,
                                   "content_type": "video/mp4",
-                                  "url": "https://video.twimg.com/amplify_video/2131076897950044161/vid/avc1/1080x1350/bUUuSW0kiGdo2Nz4.mp4?tag=16"
+                                  "url": "https://video.twimg.com/amplify_video/2131076895343636645/vid/avc1/1080x1350/Zz91mdUivCbokwxT.mp4?tag=16"
                                 }
                               ]
                             }
@@ -449,20 +449,20 @@
                         "quick_promote_eligibility": {
                           "eligibility": "IneligibleTweet"
                         },
-                        "rest_id": "2131076929403109449",
+                        "rest_id": "2131076928898068645",
                         "unmention_data": {
-                          "id": "VW5tZW50aW9uczoKAAEdkxstJhpASQ8AAgoAAAAAAA=="
+                          "id": "Zz0KJf2wzuPT8izujspzscVArcWOGP9eMyfldRneYK=="
                         },
                         "url_entities": [
                           {
                             "__typename": "UrlsEntity",
-                            "display_url": "trenches.sh",
-                            "expanded_url": "https://trenches.sh",
+                            "display_url": "enodub.example.com",
+                            "expanded_url": "https://enodub.example.com",
                             "indices": [
                               93,
                               116
                             ],
-                            "url": "https://t.co/ssLgNAhAgv"
+                            "url": "https://t.co/Zz9YERZeXR"
                           }
                         ],
                         "views": {
@@ -472,8 +472,8 @@
                     }
                   }
                 },
-                "entry_id": "tweet-2131076929403109449",
-                "sort_index": "2131292419117809664"
+                "entry_id": "tweet-2131076928898068645",
+                "sort_index": "2131292415481344165"
               },
               {
                 "content": {
@@ -485,14 +485,14 @@
                         "conversation_section": "HighQuality"
                       },
                       "timelines_details": {
-                        "controller_data": "DAACDAAEDAABCgABAAAAAAAAAAEKAAIAAAAAAAAAAAoAAwAAAaJkCapeAAAAAA=="
+                        "controller_data": "Zz3LhMcepisSdAuOvDXUpIEmGDpJte0Yykja8KmSnkVIj1HTLwROqK0yTqrAnM=="
                       }
                     }
                   },
                   "display_type": "VerticalConversation",
                   "items": [
                     {
-                      "entry_id": "conversationthread-2131076948583760226-tweet-2131076948583760226",
+                      "entry_id": "conversationthread-2131076945675284645-tweet-2131076945675284645",
                       "item": {
                         "__typename": "TimelineTimelineItem",
                         "client_event_info": {
@@ -502,7 +502,7 @@
                               "conversation_section": "HighQuality"
                             },
                             "timelines_details": {
-                              "controller_data": "DAACDAAEDAABCgABAAAAAAAAAAEKAAIAAAAAAAAAAAoAAwAAAaJkCapeAAAAAA=="
+                              "controller_data": "Zz3LhMcepisSdAuOvDXUpIEmGDpJte0Yykja8KmSnkVIj1HTLwROqK0yTqrAnM=="
                             }
                           },
                           "element": "tweet"
@@ -512,8 +512,8 @@
                           "__typename": "TimelineTweet",
                           "display_type": "SelfThread",
                           "tweet_results": {
-                            "id": "VHdlZXRSZXN1bHRzOjIxMzEwNzY5NDg1ODM3NjAyMjY=",
-                            "rest_id": "2131076948583760226",
+                            "id": "VHdlZXRSZXN1bHRzOjIxMzEwNzY5NDU2NzUyODQ2NDU=",
+                            "rest_id": "2131076945675284645",
                             "result": {
                               "__isTweetResult": "Tweet",
                               "__typename": "Tweet",
@@ -521,18 +521,18 @@
                               "conversation_muted": false,
                               "core": {
                                 "user_results": {
-                                  "id": "VXNlclJlc3VsdHM6ODgzNDc2MDkyODMyNjgxOTg0",
+                                  "id": "VXNlclJlc3VsdHM6ODgzNDc1NzE3OTQ4NDM2NjQ1",
                                   "result": {
                                     "__typename": "User",
                                     "avatar": {
-                                      "image_url": "https://pbs.twimg.com/profile_images/2094455453724119040/vzpgo4Pp_normal.jpg"
+                                      "image_url": "https://pbs.twimg.com/profile_images/2094455449846804645/Zz2WYZBw_normal.jpg"
                                     },
                                     "core": {
-                                      "name": "ETHGlobal",
-                                      "screen_name": "ETHGlobal"
+                                      "name": "APIFipoda",
+                                      "screen_name": "ROPUginef"
                                     },
                                     "follow_request_sent": false,
-                                    "id": "VXNlcjo4ODM0NzYwOTI4MzI2ODE5ODQ=",
+                                    "id": "VXNlcjo4ODM0NzU3MTc5NDg0MzY2NDU=",
                                     "identity_profile_labels_highlighted_label": {},
                                     "is_followed_by": false,
                                     "is_following": true,
@@ -540,23 +540,23 @@
                                       "notifications": false
                                     },
                                     "location": {
-                                      "location": "Decentralized"
+                                      "location": "Akokumulaguki"
                                     },
                                     "parody_commentary_fan_label": "None",
                                     "pinned_items": {
                                       "tweet_ids_str": [
-                                        "2131076929403109449"
+                                        "2131076928898068645"
                                       ]
                                     },
                                     "privacy": {
                                       "protected": false
                                     },
                                     "professional": {
-                                      "id": "UHJvZmVzc2lvbmFsOjE0NzMzNDIzMDM0MjcyNTIyMjQ=",
-                                      "rest_id": "1473342303427252224"
+                                      "id": "UHJvZmVzc2lvbmFsOjE0NzMzNDIzMDI3MTY5NDg2NDU=",
+                                      "rest_id": "1473342302716948645"
                                     },
                                     "profile_bio": {
-                                      "description": "We help builders bring the vision of Ethereum to life. \nHosting @ETHConf in NYC, June 14-16, 2027.",
+                                      "description": "Fa gefe fovumeto zazak ore turema uk Bupurafe ok uvem. \nGilalop @FUNOfal bi EGO, Onig 14-16, 2027.",
                                       "entities": {
                                         "description": {
                                           "user_mentions": [
@@ -566,7 +566,7 @@
                                                 72
                                               ],
                                               "is_unmentioned": false,
-                                              "screen_name": "ETHConf"
+                                              "screen_name": "FUNOfal"
                                             }
                                           ]
                                         }
@@ -586,7 +586,7 @@
                                       "following": true,
                                       "muting": false
                                     },
-                                    "rest_id": "883476092832681984",
+                                    "rest_id": "883475717948436645",
                                     "super_follow_eligible": false,
                                     "super_followed_by": false,
                                     "super_following": false,
@@ -614,14 +614,14 @@
                                   0,
                                   225
                                 ],
-                                "full_text": "🤖 Agentic Markets Finalist | 🤖 Pinsbot\n\nDemocratizing Market Making and Trading The Tweet Via a speed-first X agent for decentralized perps.\n\nBuilt by @eferbarn, @ZacPrater\n\n🔗 https://t.co/YPM7acdElm\n🏆 https://t.co/HaAhGGTs16 https://t.co/YJQUomaCa1",
+                                "full_text": "🤖 Namovom Rutazas Kupakele | 🤖 Nosupoz\n\nZidozikelezis Betuzi Unevom ine Ipemeba Fan Firip Nav a osuza-ageza K umosu toz noputoberunob imiru.\n\nKipur ga @zetuvona, @GifEpurod\n\n🔗 https://t.co/Zz5bOkCdrM\n🏆 https://t.co/Zz16qIpDng https://t.co/Zz28TLrNzo",
                                 "hashtag_entities": [],
                                 "smarttags": []
                               },
                               "edit_control": {
                                 "__typename": "EditControlInitial",
                                 "edit_tweet_ids": [
-                                  "2131076948583760226"
+                                  "2131076945675284645"
                                 ],
                                 "editable_until_msecs": "1796926912000",
                                 "edits_remaining": "5",
@@ -633,22 +633,22 @@
                                 "__typename": "ApiGrokTranslateResponse",
                                 "is_available": false
                               },
-                              "id": "VHdlZXQ6MjEzMTA3Njk0ODU4Mzc2MDIyNg==",
+                              "id": "VHdlZXQ6MjEzMTA3Njk0NTY3NTI4NDY0NQ==",
                               "is_translatable": false,
                               "legacy": {
-                                "conversation_id_str": "2131076929403109449",
+                                "conversation_id_str": "2131076928898068645",
                                 "entities": {
                                   "media": [
                                     {
-                                      "expanded_url": "https://x.com/ETHGlobal/status/2131076948583760226/photo/1"
+                                      "expanded_url": "https://x.com/ROPUginef/status/2131076945675284645/photo/1"
                                     }
                                   ],
                                   "urls": [
                                     {
-                                      "expanded_url": "https://pinsider.bot/"
+                                      "expanded_url": "https://isomu.example.com/"
                                     },
                                     {
-                                      "expanded_url": "https://ethglobal.com/showcase/pinsbot-gjfsu"
+                                      "expanded_url": "https://fuzig.example.com/rigoviga/tuputuf-abali"
                                     }
                                   ]
                                 },
@@ -658,18 +658,18 @@
                               "media_entities2": [
                                 {
                                   "__typename": "ApiMediaEntity",
-                                  "expanded_url": "https://x.com/ETHGlobal/status/2131076948583760226/photo/1",
+                                  "expanded_url": "https://x.com/ROPUginef/status/2131076945675284645/photo/1",
                                   "ext_media_availability": {
                                     "status": "Available"
                                   },
                                   "ext_playlists": [],
                                   "features": {},
-                                  "id_str": "2131076944653692928",
+                                  "id_str": "2131076941480980645",
                                   "indices": [
                                     226,
                                     249
                                   ],
-                                  "media_url_https": "https://pbs.twimg.com/media/HZMbMLMbsAATZnF.jpg",
+                                  "media_url_https": "https://pbs.twimg.com/media/Zz00uy3ASxOApDG.jpg",
                                   "original_info": {
                                     "height": 2700,
                                     "width": 2160
@@ -679,20 +679,20 @@
                               ],
                               "mention_entities": [
                                 {
-                                  "id_str": "4774800913",
+                                  "id_str": "167768229",
                                   "indices": [
                                     151,
                                     160
                                   ],
-                                  "screen_name": "eferbarn"
+                                  "screen_name": "zetuvona"
                                 },
                                 {
-                                  "id_str": "1436765585891856386",
+                                  "id_str": "1436479600854036645",
                                   "indices": [
                                     162,
                                     172
                                   ],
-                                  "screen_name": "ZacPrater"
+                                  "screen_name": "GifEpurod"
                                 }
                               ],
                               "perspective": {
@@ -704,45 +704,45 @@
                               },
                               "reply_to_results": {
                                 "__typename": "TweetResults",
-                                "id": "VHdlZXRSZXN1bHRzOjIxMzEwNzY5Mjk0MDMxMDk0NDk=",
-                                "rest_id": "2131076929403109449"
+                                "id": "VHdlZXRSZXN1bHRzOjIxMzEwNzY5Mjg4OTgwNjg2NDU=",
+                                "rest_id": "2131076928898068645"
                               },
                               "reply_to_user_results": {
-                                "id": "VXNlclJlc3VsdHM6ODgzNDc2MDkyODMyNjgxOTg0",
-                                "rest_id": "883476092832681984",
+                                "id": "VXNlclJlc3VsdHM6ODgzNDc1NzE3OTQ4NDM2NjQ1",
+                                "rest_id": "883475717948436645",
                                 "result": {
                                   "__typename": "User",
                                   "core": {
-                                    "screen_name": "ETHGlobal"
+                                    "screen_name": "ROPUginef"
                                   },
-                                  "id": "VXNlcjo4ODM0NzYwOTI4MzI2ODE5ODQ=",
-                                  "rest_id": "883476092832681984"
+                                  "id": "VXNlcjo4ODM0NzU3MTc5NDg0MzY2NDU=",
+                                  "rest_id": "883475717948436645"
                                 }
                               },
-                              "rest_id": "2131076948583760226",
+                              "rest_id": "2131076945675284645",
                               "unmention_data": {
-                                "id": "VW5tZW50aW9uczoKAAEdkxstJhpASQ8AAgoAAAACAAAAARyZrhET8GqwJJcQAgA="
+                                "id": "Zz6BfPeHv0OPVBZCVwXozjXCSbvsWFWrRLhAKeKJaginTCzEtcCGAfJzmyVESvu="
                               },
                               "url_entities": [
                                 {
                                   "__typename": "UrlsEntity",
-                                  "display_url": "pinsider.bot",
-                                  "expanded_url": "https://pinsider.bot/",
+                                  "display_url": "isomu.example.com/",
+                                  "expanded_url": "https://isomu.example.com/",
                                   "indices": [
                                     176,
                                     199
                                   ],
-                                  "url": "https://t.co/YPM7acdElm"
+                                  "url": "https://t.co/Zz5bOkCdrM"
                                 },
                                 {
                                   "__typename": "UrlsEntity",
-                                  "display_url": "ethglobal.com/showcase/pinsb…",
-                                  "expanded_url": "https://ethglobal.com/showcase/pinsbot-gjfsu",
+                                  "display_url": "fuzig.example.com/rigoviga/t…",
+                                  "expanded_url": "https://fuzig.example.com/rigoviga/tuputuf-abali",
                                   "indices": [
                                     202,
                                     225
                                   ],
-                                  "url": "https://t.co/HaAhGGTs16"
+                                  "url": "https://t.co/Zz16qIpDng"
                                 }
                               ],
                               "views": {
@@ -754,7 +754,7 @@
                       }
                     },
                     {
-                      "entry_id": "conversationthread-2131076948583760226-tweet-2131076966526881998",
+                      "entry_id": "conversationthread-2131076945675284645-tweet-2131076962452500645",
                       "item": {
                         "__typename": "TimelineTimelineItem",
                         "client_event_info": {
@@ -764,7 +764,7 @@
                               "conversation_section": "HighQuality"
                             },
                             "timelines_details": {
-                              "controller_data": "DAACDAAEDAABCgABAAAAAAAAAAEKAAIAAAAAAAAAAAoAAwAAAaJkCapeAAAAAA=="
+                              "controller_data": "Zz3LhMcepisSdAuOvDXUpIEmGDpJte0Yykja8KmSnkVIj1HTLwROqK0yTqrAnM=="
                             }
                           },
                           "element": "tweet"
@@ -774,8 +774,8 @@
                           "__typename": "TimelineTweet",
                           "display_type": "SelfThread",
                           "tweet_results": {
-                            "id": "VHdlZXRSZXN1bHRzOjIxMzEwNzY5NjY1MjY4ODE5OTg=",
-                            "rest_id": "2131076966526881998",
+                            "id": "VHdlZXRSZXN1bHRzOjIxMzEwNzY5NjI0NTI1MDA2NDU=",
+                            "rest_id": "2131076962452500645",
                             "result": {
                               "__isTweetResult": "Tweet",
                               "__typename": "Tweet",
@@ -783,18 +783,18 @@
                               "conversation_muted": false,
                               "core": {
                                 "user_results": {
-                                  "id": "VXNlclJlc3VsdHM6ODgzNDc2MDkyODMyNjgxOTg0",
+                                  "id": "VXNlclJlc3VsdHM6ODgzNDc1NzE3OTQ4NDM2NjQ1",
                                   "result": {
                                     "__typename": "User",
                                     "avatar": {
-                                      "image_url": "https://pbs.twimg.com/profile_images/2094455453724119040/vzpgo4Pp_normal.jpg"
+                                      "image_url": "https://pbs.twimg.com/profile_images/2094455449846804645/Zz2WYZBw_normal.jpg"
                                     },
                                     "core": {
-                                      "name": "ETHGlobal",
-                                      "screen_name": "ETHGlobal"
+                                      "name": "APIFipoda",
+                                      "screen_name": "ROPUginef"
                                     },
                                     "follow_request_sent": false,
-                                    "id": "VXNlcjo4ODM0NzYwOTI4MzI2ODE5ODQ=",
+                                    "id": "VXNlcjo4ODM0NzU3MTc5NDg0MzY2NDU=",
                                     "identity_profile_labels_highlighted_label": {},
                                     "is_followed_by": false,
                                     "is_following": true,
@@ -802,23 +802,23 @@
                                       "notifications": false
                                     },
                                     "location": {
-                                      "location": "Decentralized"
+                                      "location": "Akokumulaguki"
                                     },
                                     "parody_commentary_fan_label": "None",
                                     "pinned_items": {
                                       "tweet_ids_str": [
-                                        "2131076929403109449"
+                                        "2131076928898068645"
                                       ]
                                     },
                                     "privacy": {
                                       "protected": false
                                     },
                                     "professional": {
-                                      "id": "UHJvZmVzc2lvbmFsOjE0NzMzNDIzMDM0MjcyNTIyMjQ=",
-                                      "rest_id": "1473342303427252224"
+                                      "id": "UHJvZmVzc2lvbmFsOjE0NzMzNDIzMDI3MTY5NDg2NDU=",
+                                      "rest_id": "1473342302716948645"
                                     },
                                     "profile_bio": {
-                                      "description": "We help builders bring the vision of Ethereum to life. \nHosting @ETHConf in NYC, June 14-16, 2027.",
+                                      "description": "Fa gefe fovumeto zazak ore turema uk Bupurafe ok uvem. \nGilalop @FUNOfal bi EGO, Onig 14-16, 2027.",
                                       "entities": {
                                         "description": {
                                           "user_mentions": [
@@ -828,7 +828,7 @@
                                                 72
                                               ],
                                               "is_unmentioned": false,
-                                              "screen_name": "ETHConf"
+                                              "screen_name": "FUNOfal"
                                             }
                                           ]
                                         }
@@ -848,7 +848,7 @@
                                       "following": true,
                                       "muting": false
                                     },
-                                    "rest_id": "883476092832681984",
+                                    "rest_id": "883475717948436645",
                                     "super_follow_eligible": false,
                                     "super_followed_by": false,
                                     "super_following": false,
@@ -876,14 +876,14 @@
                                   0,
                                   223
                                 ],
-                                "full_text": "🤖 Agentic Markets Finalist | 🥷 https://t.co/ssLgNAhAgv\n\nTrenches is a trading bot you can use to place trades yourself, or let your AI agent help you.\n\nBuilt by @msakiart\n\n🔗 https://t.co/ssLgNAhAgv\n🏆 https://t.co/wZkvMWf33I https://t.co/mN4M66JEUz",
+                                "full_text": "🤖 Luguguz Alovuko Izapozas | 🥷 https://t.co/Zz9YERZeXR\n\nEloverek ez f raduned ile age tos dos na epuza abukis alorifir, iz lir oduk BI migas unud gar.\n\nBomin it @metufuma\n\n🔗 https://t.co/Zz9YERZeXR\n🏆 https://t.co/Zz6yoxlzDW https://t.co/Zz1lzGNLYj",
                                 "hashtag_entities": [],
                                 "smarttags": []
                               },
                               "edit_control": {
                                 "__typename": "EditControlInitial",
                                 "edit_tweet_ids": [
-                                  "2131076966526881998"
+                                  "2131076962452500645"
                                 ],
                                 "editable_until_msecs": "1796926916000",
                                 "edits_remaining": "5",
@@ -895,25 +895,25 @@
                                 "__typename": "ApiGrokTranslateResponse",
                                 "is_available": false
                               },
-                              "id": "VHdlZXQ6MjEzMTA3Njk2NjUyNjg4MTk5OA==",
+                              "id": "VHdlZXQ6MjEzMTA3Njk2MjQ1MjUwMDY0NQ==",
                               "is_translatable": false,
                               "legacy": {
-                                "conversation_id_str": "2131076929403109449",
+                                "conversation_id_str": "2131076928898068645",
                                 "entities": {
                                   "media": [
                                     {
-                                      "expanded_url": "https://x.com/ETHGlobal/status/2131076966526881998/photo/1"
+                                      "expanded_url": "https://x.com/ROPUginef/status/2131076962452500645/photo/1"
                                     }
                                   ],
                                   "urls": [
                                     {
-                                      "expanded_url": "https://trenches.sh"
+                                      "expanded_url": "https://enodub.example.com"
                                     },
                                     {
-                                      "expanded_url": "https://trenches.sh"
+                                      "expanded_url": "https://enodub.example.com"
                                     },
                                     {
-                                      "expanded_url": "https://ethglobal.com/showcase/trenches-sh-1x9pu"
+                                      "expanded_url": "https://fuzig.example.com/rigoviga/babetita-va-1r9un"
                                     }
                                   ]
                                 },
@@ -923,18 +923,18 @@
                               "media_entities2": [
                                 {
                                   "__typename": "ApiMediaEntity",
-                                  "expanded_url": "https://x.com/ETHGlobal/status/2131076966526881998/photo/1",
+                                  "expanded_url": "https://x.com/ROPUginef/status/2131076962452500645/photo/1",
                                   "ext_media_availability": {
                                     "status": "Available"
                                   },
                                   "ext_playlists": [],
                                   "features": {},
-                                  "id_str": "2131076962122907648",
+                                  "id_str": "2131076958258196645",
                                   "indices": [
                                     224,
                                     247
                                   ],
-                                  "media_url_https": "https://pbs.twimg.com/media/HZMbNMRawAA7RAG.png",
+                                  "media_url_https": "https://pbs.twimg.com/media/Zz6VJh6cV3EW2bY.png",
                                   "original_info": {
                                     "height": 2700,
                                     "width": 2160
@@ -944,12 +944,12 @@
                               ],
                               "mention_entities": [
                                 {
-                                  "id_str": "1095394074838925312",
+                                  "id_str": "1095110231458836645",
                                   "indices": [
                                     161,
                                     170
                                   ],
-                                  "screen_name": "msakiart"
+                                  "screen_name": "metufuma"
                                 }
                               ],
                               "perspective": {
@@ -961,55 +961,55 @@
                               },
                               "reply_to_results": {
                                 "__typename": "TweetResults",
-                                "id": "VHdlZXRSZXN1bHRzOjIxMzEwNzY5NDg1ODM3NjAyMjY=",
-                                "rest_id": "2131076948583760226"
+                                "id": "VHdlZXRSZXN1bHRzOjIxMzEwNzY5NDU2NzUyODQ2NDU=",
+                                "rest_id": "2131076945675284645"
                               },
                               "reply_to_user_results": {
-                                "id": "VXNlclJlc3VsdHM6ODgzNDc2MDkyODMyNjgxOTg0",
-                                "rest_id": "883476092832681984",
+                                "id": "VXNlclJlc3VsdHM6ODgzNDc1NzE3OTQ4NDM2NjQ1",
+                                "rest_id": "883475717948436645",
                                 "result": {
                                   "__typename": "User",
                                   "core": {
-                                    "screen_name": "ETHGlobal"
+                                    "screen_name": "ROPUginef"
                                   },
-                                  "id": "VXNlcjo4ODM0NzYwOTI4MzI2ODE5ODQ=",
-                                  "rest_id": "883476092832681984"
+                                  "id": "VXNlcjo4ODM0NzU3MTc5NDg0MzY2NDU=",
+                                  "rest_id": "883475717948436645"
                                 }
                               },
-                              "rest_id": "2131076966526881998",
+                              "rest_id": "2131076962452500645",
                               "unmention_data": {
-                                "id": "VW5tZW50aW9uczoKAAEdkxstJhpASQ8AAgoAAAABDzOfG3/XgAAA"
+                                "id": "Zz27ms9qhwWHQVlNDwPmRrqNbNkhHlCalFlidrATzr8UJ7/Zz4lg"
                               },
                               "url_entities": [
                                 {
                                   "__typename": "UrlsEntity",
-                                  "display_url": "trenches.sh",
-                                  "expanded_url": "https://trenches.sh",
+                                  "display_url": "enodub.example.com",
+                                  "expanded_url": "https://enodub.example.com",
                                   "indices": [
                                     31,
                                     54
                                   ],
-                                  "url": "https://t.co/ssLgNAhAgv"
+                                  "url": "https://t.co/Zz9YERZeXR"
                                 },
                                 {
                                   "__typename": "UrlsEntity",
-                                  "display_url": "trenches.sh",
-                                  "expanded_url": "https://trenches.sh",
+                                  "display_url": "enodub.example.com",
+                                  "expanded_url": "https://enodub.example.com",
                                   "indices": [
                                     174,
                                     197
                                   ],
-                                  "url": "https://t.co/ssLgNAhAgv"
+                                  "url": "https://t.co/Zz9YERZeXR"
                                 },
                                 {
                                   "__typename": "UrlsEntity",
-                                  "display_url": "ethglobal.com/showcase/trenc…",
-                                  "expanded_url": "https://ethglobal.com/showcase/trenches-sh-1x9pu",
+                                  "display_url": "fuzig.example.com/rigoviga/b…",
+                                  "expanded_url": "https://fuzig.example.com/rigoviga/babetita-va-1r9un",
                                   "indices": [
                                     200,
                                     223
                                   ],
-                                  "url": "https://t.co/wZkvMWf33I"
+                                  "url": "https://t.co/Zz6yoxlzDW"
                                 }
                               ],
                               "views": {
@@ -1021,7 +1021,7 @@
                       }
                     },
                     {
-                      "entry_id": "conversationthread-2131076948583760226-tweet-2131076985124422011",
+                      "entry_id": "conversationthread-2131076945675284645-tweet-2131076983424020645",
                       "item": {
                         "__typename": "TimelineTimelineItem",
                         "client_event_info": {
@@ -1031,7 +1031,7 @@
                               "conversation_section": "HighQuality"
                             },
                             "timelines_details": {
-                              "controller_data": "DAACDAAEDAABCgABAAAAAAAAAAEKAAIAAAAAAAAAAAoAAwAAAaJkCapeAAAAAA=="
+                              "controller_data": "Zz3LhMcepisSdAuOvDXUpIEmGDpJte0Yykja8KmSnkVIj1HTLwROqK0yTqrAnM=="
                             }
                           },
                           "element": "tweet"
@@ -1041,8 +1041,8 @@
                           "__typename": "TimelineTweet",
                           "display_type": "SelfThread",
                           "tweet_results": {
-                            "id": "VHdlZXRSZXN1bHRzOjIxMzEwNzY5ODUxMjQ0MjIwMTE=",
-                            "rest_id": "2131076985124422011",
+                            "id": "VHdlZXRSZXN1bHRzOjIxMzEwNzY5ODM0MjQwMjA2NDU=",
+                            "rest_id": "2131076983424020645",
                             "result": {
                               "__isTweetResult": "Tweet",
                               "__typename": "Tweet",
@@ -1050,18 +1050,18 @@
                               "conversation_muted": false,
                               "core": {
                                 "user_results": {
-                                  "id": "VXNlclJlc3VsdHM6ODgzNDc2MDkyODMyNjgxOTg0",
+                                  "id": "VXNlclJlc3VsdHM6ODgzNDc1NzE3OTQ4NDM2NjQ1",
                                   "result": {
                                     "__typename": "User",
                                     "avatar": {
-                                      "image_url": "https://pbs.twimg.com/profile_images/2094455453724119040/vzpgo4Pp_normal.jpg"
+                                      "image_url": "https://pbs.twimg.com/profile_images/2094455449846804645/Zz2WYZBw_normal.jpg"
                                     },
                                     "core": {
-                                      "name": "ETHGlobal",
-                                      "screen_name": "ETHGlobal"
+                                      "name": "APIFipoda",
+                                      "screen_name": "ROPUginef"
                                     },
                                     "follow_request_sent": false,
-                                    "id": "VXNlcjo4ODM0NzYwOTI4MzI2ODE5ODQ=",
+                                    "id": "VXNlcjo4ODM0NzU3MTc5NDg0MzY2NDU=",
                                     "identity_profile_labels_highlighted_label": {},
                                     "is_followed_by": false,
                                     "is_following": true,
@@ -1069,23 +1069,23 @@
                                       "notifications": false
                                     },
                                     "location": {
-                                      "location": "Decentralized"
+                                      "location": "Akokumulaguki"
                                     },
                                     "parody_commentary_fan_label": "None",
                                     "pinned_items": {
                                       "tweet_ids_str": [
-                                        "2131076929403109449"
+                                        "2131076928898068645"
                                       ]
                                     },
                                     "privacy": {
                                       "protected": false
                                     },
                                     "professional": {
-                                      "id": "UHJvZmVzc2lvbmFsOjE0NzMzNDIzMDM0MjcyNTIyMjQ=",
-                                      "rest_id": "1473342303427252224"
+                                      "id": "UHJvZmVzc2lvbmFsOjE0NzMzNDIzMDI3MTY5NDg2NDU=",
+                                      "rest_id": "1473342302716948645"
                                     },
                                     "profile_bio": {
-                                      "description": "We help builders bring the vision of Ethereum to life. \nHosting @ETHConf in NYC, June 14-16, 2027.",
+                                      "description": "Fa gefe fovumeto zazak ore turema uk Bupurafe ok uvem. \nGilalop @FUNOfal bi EGO, Onig 14-16, 2027.",
                                       "entities": {
                                         "description": {
                                           "user_mentions": [
@@ -1095,7 +1095,7 @@
                                                 72
                                               ],
                                               "is_unmentioned": false,
-                                              "screen_name": "ETHConf"
+                                              "screen_name": "FUNOfal"
                                             }
                                           ]
                                         }
@@ -1115,7 +1115,7 @@
                                       "following": true,
                                       "muting": false
                                     },
-                                    "rest_id": "883476092832681984",
+                                    "rest_id": "883475717948436645",
                                     "super_follow_eligible": false,
                                     "super_followed_by": false,
                                     "super_following": false,
@@ -1143,14 +1143,14 @@
                                   0,
                                   211
                                 ],
-                                "full_text": "🤖 Agentic Markets Finalist | 🛡️ Insurable\n\nAgents and people say what they fear losing. Insurable answers with a price, or with a reason.\n\nBuilt by @raouf2ouf\n\n🔗 https://t.co/XLfExefMrv\n🏆 https://t.co/BSbVBD5eB1 https://t.co/38jwPrrbUU",
+                                "full_text": "🤖 Otomade Bolifes Epekitek | 🛡️ Buduketon\n\nLosete ame ulosen ozu akav gago ulag tafuri. Delusifib gerubis onib u retav, ku uvok d nemebu.\n\nNamib ga @ofeka6zov\n\n🔗 https://t.co/Zz6DxH9fh1\n🏆 https://t.co/Zz63JpPyG1 https://t.co/Zz0fGikjju",
                                 "hashtag_entities": [],
                                 "smarttags": []
                               },
                               "edit_control": {
                                 "__typename": "EditControlInitial",
                                 "edit_tweet_ids": [
-                                  "2131076985124422011"
+                                  "2131076983424020645"
                                 ],
                                 "editable_until_msecs": "1796926921000",
                                 "edits_remaining": "5",
@@ -1162,22 +1162,22 @@
                                 "__typename": "ApiGrokTranslateResponse",
                                 "is_available": false
                               },
-                              "id": "VHdlZXQ6MjEzMTA3Njk4NTEyNDQyMjAxMQ==",
+                              "id": "VHdlZXQ6MjEzMTA3Njk4MzQyNDAyMDY0NQ==",
                               "is_translatable": false,
                               "legacy": {
-                                "conversation_id_str": "2131076929403109449",
+                                "conversation_id_str": "2131076928898068645",
                                 "entities": {
                                   "media": [
                                     {
-                                      "expanded_url": "https://x.com/ETHGlobal/status/2131076985124422011/photo/1"
+                                      "expanded_url": "https://x.com/ROPUginef/status/2131076983424020645/photo/1"
                                     }
                                   ],
                                   "urls": [
                                     {
-                                      "expanded_url": "https://insurable.ifys.fun"
+                                      "expanded_url": "https://oganer.example.com"
                                     },
                                     {
-                                      "expanded_url": "https://ethglobal.com/showcase/insurable-vhsiv"
+                                      "expanded_url": "https://fuzig.example.com/rigoviga/zukubarur-ubulo"
                                     }
                                   ]
                                 },
@@ -1187,18 +1187,18 @@
                               "media_entities2": [
                                 {
                                   "__typename": "ApiMediaEntity",
-                                  "expanded_url": "https://x.com/ETHGlobal/status/2131076985124422011/photo/1",
+                                  "expanded_url": "https://x.com/ROPUginef/status/2131076983424020645/photo/1",
                                   "ext_media_availability": {
                                     "status": "Available"
                                   },
                                   "ext_playlists": [],
                                   "features": {},
-                                  "id_str": "2131076980716228609",
+                                  "id_str": "2131076979229716645",
                                   "indices": [
                                     212,
                                     235
                                   ],
-                                  "media_url_https": "https://pbs.twimg.com/media/HZMbORiaUAEskcY.png",
+                                  "media_url_https": "https://pbs.twimg.com/media/Zz4ElrhkfsQQxRS.png",
                                   "original_info": {
                                     "height": 2700,
                                     "width": 2160
@@ -1208,12 +1208,12 @@
                               ],
                               "mention_entities": [
                                 {
-                                  "id_str": "2168432106",
+                                  "id_str": "125825189",
                                   "indices": [
                                     148,
                                     158
                                   ],
-                                  "screen_name": "raouf2ouf"
+                                  "screen_name": "ofeka6zov"
                                 }
                               ],
                               "perspective": {
@@ -1225,45 +1225,45 @@
                               },
                               "reply_to_results": {
                                 "__typename": "TweetResults",
-                                "id": "VHdlZXRSZXN1bHRzOjIxMzEwNzY5NjY1MjY4ODE5OTg=",
-                                "rest_id": "2131076966526881998"
+                                "id": "VHdlZXRSZXN1bHRzOjIxMzEwNzY5NjI0NTI1MDA2NDU=",
+                                "rest_id": "2131076962452500645"
                               },
                               "reply_to_user_results": {
-                                "id": "VXNlclJlc3VsdHM6ODgzNDc2MDkyODMyNjgxOTg0",
-                                "rest_id": "883476092832681984",
+                                "id": "VXNlclJlc3VsdHM6ODgzNDc1NzE3OTQ4NDM2NjQ1",
+                                "rest_id": "883475717948436645",
                                 "result": {
                                   "__typename": "User",
                                   "core": {
-                                    "screen_name": "ETHGlobal"
+                                    "screen_name": "ROPUginef"
                                   },
-                                  "id": "VXNlcjo4ODM0NzYwOTI4MzI2ODE5ODQ=",
-                                  "rest_id": "883476092832681984"
+                                  "id": "VXNlcjo4ODM0NzU3MTc5NDg0MzY2NDU=",
+                                  "rest_id": "883475717948436645"
                                 }
                               },
-                              "rest_id": "2131076985124422011",
+                              "rest_id": "2131076983424020645",
                               "unmention_data": {
-                                "id": "VW5tZW50aW9uczoKAAEdkxstJhpASQ8AAgoAAAABAAAAAIE/peoA"
+                                "id": "Zz66AfpAkbmBCYHvhmIEFqvtxVHtmNNKO3BFBaPUDGGmM7B/Zz83"
                               },
                               "url_entities": [
                                 {
                                   "__typename": "UrlsEntity",
-                                  "display_url": "insurable.ifys.fun",
-                                  "expanded_url": "https://insurable.ifys.fun",
+                                  "display_url": "oganer.example.com",
+                                  "expanded_url": "https://oganer.example.com",
                                   "indices": [
                                     162,
                                     185
                                   ],
-                                  "url": "https://t.co/XLfExefMrv"
+                                  "url": "https://t.co/Zz6DxH9fh1"
                                 },
                                 {
                                   "__typename": "UrlsEntity",
-                                  "display_url": "ethglobal.com/showcase/insur…",
-                                  "expanded_url": "https://ethglobal.com/showcase/insurable-vhsiv",
+                                  "display_url": "fuzig.example.com/rigoviga/z…",
+                                  "expanded_url": "https://fuzig.example.com/rigoviga/zukubarur-ubulo",
                                   "indices": [
                                     188,
                                     211
                                   ],
-                                  "url": "https://t.co/BSbVBD5eB1"
+                                  "url": "https://t.co/Zz63JpPyG1"
                                 }
                               ],
                               "views": {
@@ -1278,13 +1278,13 @@
                   "metadata": {
                     "conversation_metadata": {
                       "all_tweet_ids": [
-                        "2131076985124422011"
+                        "2131076983424020645"
                       ]
                     }
                   }
                 },
-                "entry_id": "conversationthread-2131076948583760226",
-                "sort_index": "2131292419117809654"
+                "entry_id": "conversationthread-2131076945675284645",
+                "sort_index": "2131292415477149861"
               },
               {
                 "content": {
@@ -1296,14 +1296,14 @@
                         "conversation_section": "HighQuality"
                       },
                       "timelines_details": {
-                        "controller_data": "DAACDAAEDAABCgABAAAAAAAAAAEKAAIAAAAAAAAAAAoAAwAAAaJkCaqbAAAAAA=="
+                        "controller_data": "Zz9FensZiGPmxTDbzy7JJ9ccpcMCNpPPvZeRBnuDjlwxcKhU1IHSopdedIOYFj=="
                       }
                     }
                   },
                   "display_type": "VerticalConversation",
                   "items": [
                     {
-                      "entry_id": "conversationthread-2079014981585232045-promoted-tweet-2079014981585232045-320472a97878c31a",
+                      "entry_id": "conversationthread-2079014979503124645-promoted-tweet-2079014979503124645-Zz6DZPEWGDLEkXj0",
                       "item": {
                         "__typename": "TimelineTimelineItem",
                         "client_event_info": {
@@ -1313,7 +1313,7 @@
                               "conversation_section": "HighQuality"
                             },
                             "timelines_details": {
-                              "controller_data": "DAACDAAEDAABCgABAAAAAAAAAAEKAAIAAAAAAAAAAAoAAwAAAaJkCaqbAAAAAA=="
+                              "controller_data": "Zz9FensZiGPmxTDbzy7JJ9ccpcMCNpPPvZeRBnuDjlwxcKhU1IHSopdedIOYFj=="
                             }
                           },
                           "element": "tweet"
@@ -1331,43 +1331,43 @@
                               "show_overlay_on_first_card": true
                             },
                             "advertiser_results": {
-                              "id": "VXNlclJlc3VsdHM6OTYxODI3NTY3NzQwMjM5ODcy",
+                              "id": "VXNlclJlc3VsdHM6OTYxNzUxNDk2OTE4MDM2NjQ1",
                               "result": {
                                 "__typename": "User",
                                 "core": {
-                                  "name": "Travala",
-                                  "screen_name": "travalacom"
+                                  "name": "Tulufin",
+                                  "screen_name": "imosubezil"
                                 },
-                                "id": "VXNlcjo5NjE4Mjc1Njc3NDAyMzk4NzI=",
-                                "rest_id": "961827567740239872"
+                                "id": "VXNlcjo5NjE3NTE0OTY5MTgwMzY2NDU=",
+                                "rest_id": "961751496918036645"
                               }
                             },
                             "click_tracking_info": {
                               "url_params": [
                                 {
                                   "key": "twclid",
-                                  "value": "29uaoavqypjnyn0kkhcvbee4xx"
+                                  "value": "Zz4KUYRdD8osjZuJuXpeJTyGKH"
                                 }
                               ]
                             },
-                            "impression_id": "320472a97878c31a"
+                            "impression_id": "Zz6DZPEWGDLEkXj0"
                           },
                           "tweet_results": {
-                            "id": "VHdlZXRSZXN1bHRzOjIwNzkwMTQ5ODE1ODUyMzIwNDU=",
-                            "rest_id": "2079014981585232045",
+                            "id": "VHdlZXRSZXN1bHRzOjIwNzkwMTQ5Nzk1MDMxMjQ2NDU=",
+                            "rest_id": "2079014979503124645",
                             "result": {
                               "__isTweetResult": "Tweet",
                               "__typename": "Tweet",
                               "card": {
                                 "__typename": "Card",
-                                "id": "Q2FyZDpjYXJkOi8vMjA3OTAxNDk3OTM1Mzk0ODE2MA==",
+                                "id": "Zz1ngLXgArGlxfLNrriOwGAcnCZjOM8YU0sj9xrphm==",
                                 "legacy": {
                                   "__typename": "LegacyCard",
                                   "binding_values": [
                                     {
                                       "key": "unified_card",
                                       "value": {
-                                        "string_value": "{\"type\":\"image_website\",\"component_objects\":{\"details_1\":{\"type\":\"details\",\"data\":{\"title\":{\"content\":\"Crypto Travel Freedom\",\"is_rtl\":false},\"subtitle\":{\"content\":\"travala.com\",\"is_rtl\":false},\"destination\":\"browser_1\"}},\"media_1\":{\"type\":\"media\",\"data\":{\"id\":\"3_2077589009845661696\",\"destination\":\"browser_1\"}}},\"destination_objects\":{\"browser_1\":{\"type\":\"browser\",\"data\":{\"url_data\":{\"url\":\"https://www.travala.com/cars\",\"vanity\":\"travala.com\"}}}},\"components\":[\"media_1\",\"details_1\"],\"media_entities\":{\"3_2077589009845661696\":{\"id\":2077589009845661696,\"id_str\":\"2077589009845661696\",\"indices\":[0,0],\"media_url\":\"\",\"media_url_https\":\"https://pbs.twimg.com/media/HNUUMmkbMAAhq1U.jpg\",\"url\":\"\",\"display_url\":\"\",\"expanded_url\":\"\",\"type\":\"photo\",\"original_info\":{\"width\":1080,\"height\":1080,\"focus_rects\":[{\"x\":0,\"y\":211,\"h\":605,\"w\":1080},{\"x\":0,\"y\":0,\"h\":1080,\"w\":1080},{\"x\":0,\"y\":0,\"h\":1080,\"w\":947},{\"x\":0,\"y\":0,\"h\":1080,\"w\":540},{\"x\":0,\"y\":0,\"h\":1080,\"w\":1080}]},\"sizes\":{\"small\":{\"w\":680,\"h\":680,\"resize\":\"fit\"},\"medium\":{\"w\":1080,\"h\":1080,\"resize\":\"fit\"},\"thumb\":{\"w\":150,\"h\":150,\"resize\":\"crop\"},\"large\":{\"w\":1080,\"h\":1080,\"resize\":\"fit\"}},\"source_user_id\":961827567740239872,\"source_user_id_str\":\"961827567740239872\",\"media_key\":\"3_2077589009845661696\",\"ext\":{\"mediaColor\":{\"r\":{\"ok\":{\"palette\":[{\"rgb\":{\"red\":59,\"green\":52,\"blue\":83},\"percentage\":31.54},{\"rgb\":{\"red\":154,\"green\":126,\"blue\":122},\"percentage\":22.17},{\"rgb\":{\"red\":85,\"green\":62,\"blue\":69},\"percentage\":7.65},{\"rgb\":{\"red\":89,\"green\":61,\"blue\":105},\"percentage\":5.69},{\"rgb\":{\"red\":11,\"green\":39,\"blue\":54},\"percentage\":3.69}]}},\"ttl\":-1}}}}}",
+                                        "string_value": "{\"type\":\"image_website\",\"component_objects\":{\"details_1\":{\"type\":\"details\",\"data\":{\"title\":{\"content\":\"Inomuz Ugubov Itevire\",\"is_rtl\":false},\"subtitle\":{\"content\":\"pofetin.vuf\",\"is_rtl\":false},\"destination\":\"Zz6mPMVoW\"}},\"media_1\":{\"type\":\"media\",\"data\":{\"id\":\"3_2077589008417812645\",\"destination\":\"Zz6mPMVoW\"}}},\"destination_objects\":{\"browser_1\":{\"type\":\"browser\",\"data\":{\"url_data\":{\"url\":\"https://saluv.example.com/afeg\",\"vanity\":\"pofetin.vuf\"}}}},\"components\":[\"orine_1\",\"Zz9Pxcmiy\"],\"media_entities\":{\"3_2077589008417812645\":{\"id\":2077589008417812645,\"id_str\":\"2077589008417812645\",\"indices\":[0,0],\"media_url\":\"\",\"media_url_https\":\"https://pbs.twimg.com/media/Zz05ZkJGvjKPnLA.jpg\",\"url\":\"\",\"display_url\":\"\",\"expanded_url\":\"\",\"type\":\"photo\",\"original_info\":{\"width\":1080,\"height\":1080,\"focus_rects\":[{\"x\":0,\"y\":211,\"h\":605,\"w\":1080},{\"x\":0,\"y\":0,\"h\":1080,\"w\":1080},{\"x\":0,\"y\":0,\"h\":1080,\"w\":947},{\"x\":0,\"y\":0,\"h\":1080,\"w\":540},{\"x\":0,\"y\":0,\"h\":1080,\"w\":1080}]},\"sizes\":{\"small\":{\"w\":680,\"h\":680,\"resize\":\"fit\"},\"medium\":{\"w\":1080,\"h\":1080,\"resize\":\"fit\"},\"thumb\":{\"w\":150,\"h\":150,\"resize\":\"crop\"},\"large\":{\"w\":1080,\"h\":1080,\"resize\":\"fit\"}},\"source_user_id\":961751496918036645,\"source_user_id_str\":\"961751496918036645\",\"media_key\":\"3_2077589008417812645\",\"ext\":{\"mediaColor\":{\"r\":{\"ok\":{\"palette\":[{\"rgb\":{\"red\":59,\"green\":52,\"blue\":83},\"percentage\":31.54},{\"rgb\":{\"red\":154,\"green\":126,\"blue\":122},\"percentage\":22.17},{\"rgb\":{\"red\":85,\"green\":62,\"blue\":69},\"percentage\":7.65},{\"rgb\":{\"red\":89,\"green\":61,\"blue\":105},\"percentage\":5.69},{\"rgb\":{\"red\":11,\"green\":39,\"blue\":54},\"percentage\":3.69}]}},\"ttl\":-1}}}}}",
                                         "type": "STRING"
                                       }
                                     },
@@ -1380,25 +1380,25 @@
                                     }
                                   ],
                                   "name": "unified_card",
-                                  "url": "card://2079014979353948160"
+                                  "url": "card://nazuti.example.com"
                                 }
                               },
                               "cashtag_attachments": [],
                               "conversation_muted": false,
                               "core": {
                                 "user_results": {
-                                  "id": "VXNlclJlc3VsdHM6OTYxODI3NTY3NzQwMjM5ODcy",
+                                  "id": "VXNlclJlc3VsdHM6OTYxNzUxNDk2OTE4MDM2NjQ1",
                                   "result": {
                                     "__typename": "User",
                                     "avatar": {
-                                      "image_url": "https://pbs.twimg.com/profile_images/2031956885600157700/4iWsUjas_normal.jpg"
+                                      "image_url": "https://pbs.twimg.com/profile_images/2031956885111828645/Zz1SVjhz_normal.jpg"
                                     },
                                     "core": {
-                                      "name": "Travala",
-                                      "screen_name": "travalacom"
+                                      "name": "Tulufin",
+                                      "screen_name": "imosubezil"
                                     },
                                     "follow_request_sent": false,
-                                    "id": "VXNlcjo5NjE4Mjc1Njc3NDAyMzk4NzI=",
+                                    "id": "VXNlcjo5NjE3NTE0OTY5MTgwMzY2NDU=",
                                     "identity_profile_labels_highlighted_label": {},
                                     "is_followed_by": false,
                                     "is_following": false,
@@ -1411,14 +1411,14 @@
                                     "parody_commentary_fan_label": "None",
                                     "pinned_items": {
                                       "tweet_ids_str": [
-                                        "2128112034629750988"
+                                        "2128112034120724645"
                                       ]
                                     },
                                     "privacy": {
                                       "protected": false
                                     },
                                     "profile_bio": {
-                                      "description": "World's leading crypto travel platform. Book 3M+ hotels, flights, cars & activities with 100+ cryptos. Save up to 13% via @AVAFoundation with AVA & $BTC rewards",
+                                      "description": "Opogo'i opalafa ofofus efubek buzavubi. Buti 3U+ utagis, ibidiku, ofug & ebagibufol dido 100+ oraduza. Fare fi ov 13% oze @LEMInegozifun befu BEM & $ONA osafofe",
                                       "entities": {
                                         "description": {
                                           "symbols": [
@@ -1427,7 +1427,7 @@
                                                 148,
                                                 152
                                               ],
-                                              "text": "BTC"
+                                              "text": "ONA"
                                             }
                                           ],
                                           "user_mentions": [
@@ -1437,7 +1437,7 @@
                                                 136
                                               ],
                                               "is_unmentioned": false,
-                                              "screen_name": "AVAFoundation"
+                                              "screen_name": "LEMInegozifun"
                                             }
                                           ]
                                         }
@@ -1457,7 +1457,7 @@
                                       "following": false,
                                       "muting": false
                                     },
-                                    "rest_id": "961827567740239872",
+                                    "rest_id": "961751496918036645",
                                     "super_follow_eligible": false,
                                     "super_followed_by": false,
                                     "super_following": false,
@@ -1485,14 +1485,14 @@
                                   0,
                                   75
                                 ],
-                                "full_text": "Book from 50,000+ car rental locations with 100+ crypto options on Travala!",
+                                "full_text": "Riso efak 50,000+ rud edizun uladudoto esar 100+ keposi erurato ze Ifenezu!",
                                 "hashtag_entities": [],
                                 "smarttags": []
                               },
                               "edit_control": {
                                 "__typename": "EditControlInitial",
                                 "edit_tweet_ids": [
-                                  "2079014981585232045"
+                                  "2079014979503124645"
                                 ],
                                 "editable_until_msecs": "1784514372000",
                                 "edits_remaining": "5",
@@ -1506,10 +1506,10 @@
                                 "__typename": "ApiGrokTranslateResponse",
                                 "is_available": false
                               },
-                              "id": "VHdlZXQ6MjA3OTAxNDk4MTU4NTIzMjA0NQ==",
+                              "id": "VHdlZXQ6MjA3OTAxNDk3OTUwMzEyNDY0NQ==",
                               "is_translatable": false,
                               "legacy": {
-                                "conversation_id_str": "2079014981585232045",
+                                "conversation_id_str": "2079014979503124645",
                                 "entities": {},
                                 "lang": "en"
                               },
@@ -1522,9 +1522,9 @@
                               "quick_promote_eligibility": {
                                 "eligibility": "IneligibleTweet"
                               },
-                              "rest_id": "2079014981585232045",
+                              "rest_id": "2079014979503124645",
                               "unmention_data": {
-                                "id": "VW5tZW50aW9uczoKAAEc2iUcVBpgrQ8AAgoAAAAAAA=="
+                                "id": "Zz5zOy8YYjuHTRuIUEeBrxRioTrQdbTMQzPMpEivjx=="
                               },
                               "url_entities": [],
                               "views": {
@@ -1537,8 +1537,8 @@
                     }
                   ]
                 },
-                "entry_id": "conversationthread-2079014981585232045",
-                "sort_index": "2131292419117809644"
+                "entry_id": "conversationthread-2079014979503124645",
+                "sort_index": "2131292415472955557"
               },
               {
                 "content": {
@@ -1550,14 +1550,14 @@
                         "conversation_section": "HighQuality"
                       },
                       "timelines_details": {
-                        "controller_data": "DAACDAAEDAABCgABAAAAAAAAAAEKAAIAAAAAAAAAAAoAAwAAAaJkCapeAAAAAA=="
+                        "controller_data": "Zz3LhMcepisSdAuOvDXUpIEmGDpJte0Yykja8KmSnkVIj1HTLwROqK0yTqrAnM=="
                       }
                     }
                   },
                   "display_type": "VerticalConversation",
                   "items": [
                     {
-                      "entry_id": "conversationthread-2131090867725451363-tweet-2131090867725451363",
+                      "entry_id": "conversationthread-2131090866570260645-tweet-2131090866570260645",
                       "item": {
                         "__typename": "TimelineTimelineItem",
                         "client_event_info": {
@@ -1567,7 +1567,7 @@
                               "conversation_section": "HighQuality"
                             },
                             "timelines_details": {
-                              "controller_data": "DAACDAAEDAABCgABAAAAAAAAAAEKAAIAAAAAAAAAAAoAAwAAAaJkCapeAAAAAA=="
+                              "controller_data": "Zz3LhMcepisSdAuOvDXUpIEmGDpJte0Yykja8KmSnkVIj1HTLwROqK0yTqrAnM=="
                             }
                           },
                           "element": "tweet"
@@ -1577,8 +1577,8 @@
                           "__typename": "TimelineTweet",
                           "display_type": "Tweet",
                           "tweet_results": {
-                            "id": "VHdlZXRSZXN1bHRzOjIxMzEwOTA4Njc3MjU0NTEzNjM=",
-                            "rest_id": "2131090867725451363",
+                            "id": "VHdlZXRSZXN1bHRzOjIxMzEwOTA4NjY1NzAyNjA2NDU=",
+                            "rest_id": "2131090866570260645",
                             "result": {
                               "__isTweetResult": "Tweet",
                               "__typename": "Tweet",
@@ -1586,18 +1586,18 @@
                               "conversation_muted": false,
                               "core": {
                                 "user_results": {
-                                  "id": "VXNlclJlc3VsdHM6ODcwODYwNTAwNzA3NDMwNDAw",
+                                  "id": "VXNlclJlc3VsdHM6ODcwNzkyMTQyNjUyNDM2NjQ1",
                                   "result": {
                                     "__typename": "User",
                                     "avatar": {
-                                      "image_url": "https://pbs.twimg.com/profile_images/871686334347268096/Q4Se__mF_normal.jpg"
+                                      "image_url": "https://pbs.twimg.com/profile_images/871686330516500645/Zz1ltcxw_normal.jpg"
                                     },
                                     "core": {
-                                      "name": "Nizar Syahmi",
-                                      "screen_name": "nizarsyahmi37"
+                                      "name": "Netoz Erulip",
+                                      "screen_name": "tasefabotuf99"
                                     },
                                     "follow_request_sent": false,
-                                    "id": "VXNlcjo4NzA4NjA1MDA3MDc0MzA0MDA=",
+                                    "id": "VXNlcjo4NzA3OTIxNDI2NTI0MzY2NDU=",
                                     "identity_profile_labels_highlighted_label": {},
                                     "is_followed_by": false,
                                     "is_following": false,
@@ -1610,18 +1610,18 @@
                                     "parody_commentary_fan_label": "None",
                                     "pinned_items": {
                                       "tweet_ids_str": [
-                                        "2006397858954789298"
+                                        "2006397857694740645"
                                       ]
                                     },
                                     "privacy": {
                                       "protected": false
                                     },
                                     "professional": {
-                                      "id": "UHJvZmVzc2lvbmFsOjE0Njk5MTU5OTY3MTg2NTM0NTU=",
-                                      "rest_id": "1469915996718653455"
+                                      "id": "UHJvZmVzc2lvbmFsOjE0Njk5MTU5OTI1NTY1NjQ2NDU=",
+                                      "rest_id": "1469915992556564645"
                                     },
                                     "profile_bio": {
-                                      "description": "Building @fractionaxapp ; Multidisciplinary Builder | Developer of Scalable Tech | Creative Force in Design & Strategy\n#KnowledgeIsPower",
+                                      "description": "Soropume @biguzamutiter ; Foripidefidezutun Lazusag | Katupirez oz Lalezemi Epab | Repusina Azase ud Gazive & Tabesote\n#UtizogozeTaPekoz",
                                       "entities": {
                                         "description": {
                                           "hashtags": [
@@ -1630,7 +1630,7 @@
                                                 119,
                                                 136
                                               ],
-                                              "text": "KnowledgeIsPower"
+                                              "text": "UtizogozeTaPekoz"
                                             }
                                           ],
                                           "user_mentions": [
@@ -1640,7 +1640,7 @@
                                                 23
                                               ],
                                               "is_unmentioned": false,
-                                              "screen_name": "fractionaxapp"
+                                              "screen_name": "biguzamutiter"
                                             }
                                           ]
                                         }
@@ -1660,7 +1660,7 @@
                                       "following": false,
                                       "muting": false
                                     },
-                                    "rest_id": "870860500707430400",
+                                    "rest_id": "870792142652436645",
                                     "super_follow_eligible": false,
                                     "super_followed_by": false,
                                     "super_following": false,
@@ -1687,14 +1687,14 @@
                                   11,
                                   72
                                 ],
-                                "full_text": "@ETHGlobal Congratulations to all the finalists 🎉🎉🎉\n\nA toast to you guys https://t.co/WMVvMqy96H",
+                                "full_text": "@ROPUginef Omoforomuponufo lo opa nab edipupetu 🎉🎉🎉\n\nU pomol ok gir idof https://t.co/Zz7ZMNops9",
                                 "hashtag_entities": [],
                                 "smarttags": []
                               },
                               "edit_control": {
                                 "__typename": "EditControlInitial",
                                 "edit_tweet_ids": [
-                                  "2131090867725451363"
+                                  "2131090866570260645"
                                 ],
                                 "editable_until_msecs": "1796930231000",
                                 "edits_remaining": "5",
@@ -1706,14 +1706,14 @@
                                 "__typename": "ApiGrokTranslateResponse",
                                 "is_available": false
                               },
-                              "id": "VHdlZXQ6MjEzMTA5MDg2NzcyNTQ1MTM2Mw==",
+                              "id": "VHdlZXQ6MjEzMTA5MDg2NjU3MDI2MDY0NQ==",
                               "is_translatable": false,
                               "legacy": {
-                                "conversation_id_str": "2131076929403109449",
+                                "conversation_id_str": "2131076928898068645",
                                 "entities": {
                                   "media": [
                                     {
-                                      "expanded_url": "https://x.com/nizarsyahmi37/status/2131090867725451363/photo/1"
+                                      "expanded_url": "https://x.com/tasefabotuf99/status/2131090866570260645/photo/1"
                                     }
                                   ]
                                 },
@@ -1723,17 +1723,17 @@
                               "media_entities2": [
                                 {
                                   "__typename": "ApiMediaEntity",
-                                  "expanded_url": "https://x.com/nizarsyahmi37/status/2131090867725451363/photo/1",
+                                  "expanded_url": "https://x.com/tasefabotuf99/status/2131090866570260645/photo/1",
                                   "ext_media_availability": {
                                     "status": "Available"
                                   },
                                   "ext_playlists": [],
-                                  "id_str": "2131090795629608960",
+                                  "id_str": "2131090795267092645",
                                   "indices": [
                                     73,
                                     96
                                   ],
-                                  "media_url_https": "https://pbs.twimg.com/tweet_video_thumb/HZMnyaGbgAAl7Rp.jpg",
+                                  "media_url_https": "https://pbs.twimg.com/tweet_video_thumb/Zz2qGK1LhpViUpB.jpg",
                                   "original_info": {
                                     "height": 270,
                                     "width": 480
@@ -1744,7 +1744,7 @@
                                       {
                                         "bitrate": 0,
                                         "content_type": "video/mp4",
-                                        "url": "https://video.twimg.com/tweet_video/HZMnyaGbgAAl7Rp.mp4"
+                                        "url": "https://video.twimg.com/tweet_video/Zz2qGK1LhpViUpB.mp4"
                                       }
                                     ]
                                   }
@@ -1752,12 +1752,12 @@
                               ],
                               "mention_entities": [
                                 {
-                                  "id_str": "883476092832681984",
+                                  "id_str": "883475717948436645",
                                   "indices": [
                                     0,
                                     10
                                   ],
-                                  "screen_name": "ETHGlobal"
+                                  "screen_name": "ROPUginef"
                                 }
                               ],
                               "perspective": {
@@ -1769,24 +1769,24 @@
                               },
                               "reply_to_results": {
                                 "__typename": "TweetResults",
-                                "id": "VHdlZXRSZXN1bHRzOjIxMzEwNzY5Mjk0MDMxMDk0NDk=",
-                                "rest_id": "2131076929403109449"
+                                "id": "VHdlZXRSZXN1bHRzOjIxMzEwNzY5Mjg4OTgwNjg2NDU=",
+                                "rest_id": "2131076928898068645"
                               },
                               "reply_to_user_results": {
-                                "id": "VXNlclJlc3VsdHM6ODgzNDc2MDkyODMyNjgxOTg0",
-                                "rest_id": "883476092832681984",
+                                "id": "VXNlclJlc3VsdHM6ODgzNDc1NzE3OTQ4NDM2NjQ1",
+                                "rest_id": "883475717948436645",
                                 "result": {
                                   "__typename": "User",
                                   "core": {
-                                    "screen_name": "ETHGlobal"
+                                    "screen_name": "ROPUginef"
                                   },
-                                  "id": "VXNlcjo4ODM0NzYwOTI4MzI2ODE5ODQ=",
-                                  "rest_id": "883476092832681984"
+                                  "id": "VXNlcjo4ODM0NzU3MTc5NDg0MzY2NDU=",
+                                  "rest_id": "883475717948436645"
                                 }
                               },
-                              "rest_id": "2131090867725451363",
+                              "rest_id": "2131090866570260645",
                               "unmention_data": {
-                                "id": "VW5tZW50aW9uczoKAAEdkxstJhpASQ8AAgoAAAABDEK801jXkAAA"
+                                "id": "Zz1JlBFCR6GjzuHEpfYrd0vjPOLxeCAguAAOxIbQXFXkGYkj5Yua"
                               },
                               "url_entities": [],
                               "views": {
@@ -1801,13 +1801,13 @@
                   "metadata": {
                     "conversation_metadata": {
                       "all_tweet_ids": [
-                        "2131090867725451363"
+                        "2131090866570260645"
                       ]
                     }
                   }
                 },
-                "entry_id": "conversationthread-2131090867725451363",
-                "sort_index": "2131292419117809634"
+                "entry_id": "conversationthread-2131090866570260645",
+                "sort_index": "2131292415468761253"
               },
               {
                 "content": {
@@ -1819,14 +1819,14 @@
                         "conversation_section": "HighQuality"
                       },
                       "timelines_details": {
-                        "controller_data": "DAACDAAEDAABCgABAAAAAAAAAAEKAAIAAAAAAAAAAAoAAwAAAaJkCapeAAAAAA=="
+                        "controller_data": "Zz3LhMcepisSdAuOvDXUpIEmGDpJte0Yykja8KmSnkVIj1HTLwROqK0yTqrAnM=="
                       }
                     }
                   },
                   "display_type": "VerticalConversation",
                   "items": [
                     {
-                      "entry_id": "conversationthread-2131104204207030442-tweet-2131104204207030442",
+                      "entry_id": "conversationthread-2131104200262676645-tweet-2131104200262676645",
                       "item": {
                         "__typename": "TimelineTimelineItem",
                         "client_event_info": {
@@ -1836,7 +1836,7 @@
                               "conversation_section": "HighQuality"
                             },
                             "timelines_details": {
-                              "controller_data": "DAACDAAEDAABCgABAAAAAAAAAAEKAAIAAAAAAAAAAAoAAwAAAaJkCapeAAAAAA=="
+                              "controller_data": "Zz3LhMcepisSdAuOvDXUpIEmGDpJte0Yykja8KmSnkVIj1HTLwROqK0yTqrAnM=="
                             }
                           },
                           "element": "tweet"
@@ -1846,8 +1846,8 @@
                           "__typename": "TimelineTweet",
                           "display_type": "Tweet",
                           "tweet_results": {
-                            "id": "VHdlZXRSZXN1bHRzOjIxMzExMDQyMDQyMDcwMzA0NDI=",
-                            "rest_id": "2131104204207030442",
+                            "id": "VHdlZXRSZXN1bHRzOjIxMzExMDQyMDAyNjI2NzY2NDU=",
+                            "rest_id": "2131104200262676645",
                             "result": {
                               "__isTweetResult": "Tweet",
                               "__typename": "Tweet",
@@ -1855,18 +1855,18 @@
                               "conversation_muted": false,
                               "core": {
                                 "user_results": {
-                                  "id": "VXNlclJlc3VsdHM6MTUwMTU3NzUyNjAzMjA5MzE4Nw==",
+                                  "id": "VXNlclJlc3VsdHM6MTUwMTM0NzAyODc5NjQzNjY0NQ==",
                                   "result": {
                                     "__typename": "User",
                                     "avatar": {
-                                      "image_url": "https://pbs.twimg.com/profile_images/2092337885106307072/qEItS1Mi_normal.jpg"
+                                      "image_url": "https://pbs.twimg.com/profile_images/2092337884169236645/Zz63RmdJ_normal.jpg"
                                     },
                                     "core": {
-                                      "name": "Wajiha Kulsum",
-                                      "screen_name": "KulsumWajiha"
+                                      "name": "Bisife Redevo",
+                                      "screen_name": "OlopezUvisuz"
                                     },
                                     "follow_request_sent": false,
-                                    "id": "VXNlcjoxNTAxNTc3NTI2MDMyMDkzMTg3",
+                                    "id": "VXNlcjoxNTAxMzQ3MDI4Nzk2NDM2NjQ1",
                                     "identity_profile_labels_highlighted_label": {},
                                     "is_followed_by": false,
                                     "is_following": false,
@@ -1874,19 +1874,19 @@
                                       "notifications": false
                                     },
                                     "location": {
-                                      "location": "Mumbai"
+                                      "location": "Azapof"
                                     },
                                     "parody_commentary_fan_label": "None",
                                     "pinned_items": {
                                       "tweet_ids_str": [
-                                        "2129581853170606220"
+                                        "2129581852460052645"
                                       ]
                                     },
                                     "privacy": {
                                       "protected": false
                                     },
                                     "profile_bio": {
-                                      "description": "Product designer who ships the code. Figma → React for AI & web3 products. 🏆 ETHMumbai '26 winner · @shefiorg S15 · Open to projects ↓",
+                                      "description": "Akafuka usufezib imo isoti ipe ibof. Oneti → Ofefu uvi PU & zar3 usoveder. 🏆 ZITIgavaf '26 popofa · @opolifis S15 · Atog ar ipafaduv ↓",
                                       "entities": {
                                         "description": {
                                           "user_mentions": [
@@ -1896,7 +1896,7 @@
                                                 109
                                               ],
                                               "is_unmentioned": false,
-                                              "screen_name": "shefiorg"
+                                              "screen_name": "opolifis"
                                             }
                                           ]
                                         }
@@ -1916,7 +1916,7 @@
                                       "following": false,
                                       "muting": false
                                     },
-                                    "rest_id": "1501577526032093187",
+                                    "rest_id": "1501347028796436645",
                                     "super_follow_eligible": false,
                                     "super_followed_by": false,
                                     "super_following": false,
@@ -1943,14 +1943,14 @@
                                   11,
                                   63
                                 ],
-                                "full_text": "@ETHGlobal congrats to all the finalists 🦾 595 projects is wild",
+                                "full_text": "@ROPUginef adamolit bi kik ivo osizitire 🦾 595 erelerut uv omif",
                                 "hashtag_entities": [],
                                 "smarttags": []
                               },
                               "edit_control": {
                                 "__typename": "EditControlInitial",
                                 "edit_tweet_ids": [
-                                  "2131104204207030442"
+                                  "2131104200262676645"
                                 ],
                                 "editable_until_msecs": "1796933410000",
                                 "edits_remaining": "5",
@@ -1962,22 +1962,22 @@
                                 "__typename": "ApiGrokTranslateResponse",
                                 "is_available": false
                               },
-                              "id": "VHdlZXQ6MjEzMTEwNDIwNDIwNzAzMDQ0Mg==",
+                              "id": "VHdlZXQ6MjEzMTEwNDIwMDI2MjY3NjY0NQ==",
                               "is_translatable": false,
                               "legacy": {
-                                "conversation_id_str": "2131076929403109449",
+                                "conversation_id_str": "2131076928898068645",
                                 "entities": {},
                                 "lang": "en"
                               },
                               "media_entities2": [],
                               "mention_entities": [
                                 {
-                                  "id_str": "883476092832681984",
+                                  "id_str": "883475717948436645",
                                   "indices": [
                                     0,
                                     10
                                   ],
-                                  "screen_name": "ETHGlobal"
+                                  "screen_name": "ROPUginef"
                                 }
                               ],
                               "perspective": {
@@ -1989,24 +1989,24 @@
                               },
                               "reply_to_results": {
                                 "__typename": "TweetResults",
-                                "id": "VHdlZXRSZXN1bHRzOjIxMzEwNzY5Mjk0MDMxMDk0NDk=",
-                                "rest_id": "2131076929403109449"
+                                "id": "VHdlZXRSZXN1bHRzOjIxMzEwNzY5Mjg4OTgwNjg2NDU=",
+                                "rest_id": "2131076928898068645"
                               },
                               "reply_to_user_results": {
-                                "id": "VXNlclJlc3VsdHM6ODgzNDc2MDkyODMyNjgxOTg0",
-                                "rest_id": "883476092832681984",
+                                "id": "VXNlclJlc3VsdHM6ODgzNDc1NzE3OTQ4NDM2NjQ1",
+                                "rest_id": "883475717948436645",
                                 "result": {
                                   "__typename": "User",
                                   "core": {
-                                    "screen_name": "ETHGlobal"
+                                    "screen_name": "ROPUginef"
                                   },
-                                  "id": "VXNlcjo4ODM0NzYwOTI4MzI2ODE5ODQ=",
-                                  "rest_id": "883476092832681984"
+                                  "id": "VXNlcjo4ODM0NzU3MTc5NDg0MzY2NDU=",
+                                  "rest_id": "883475717948436645"
                                 }
                               },
-                              "rest_id": "2131104204207030442",
+                              "rest_id": "2131104200262676645",
                               "unmention_data": {
-                                "id": "VW5tZW50aW9uczoKAAEdkxstJhpASQ8AAgoAAAABDEK801jXkAAA"
+                                "id": "Zz1JlBFCR6GjzuHEpfYrd0vjPOLxeCAguAAOxIbQXFXkGYkj5Yua"
                               },
                               "url_entities": [],
                               "views": {
@@ -2021,13 +2021,13 @@
                   "metadata": {
                     "conversation_metadata": {
                       "all_tweet_ids": [
-                        "2131104204207030442"
+                        "2131104200262676645"
                       ]
                     }
                   }
                 },
-                "entry_id": "conversationthread-2131104204207030442",
-                "sort_index": "2131292419117809624"
+                "entry_id": "conversationthread-2131104200262676645",
+                "sort_index": "2131292415464566949"
               },
               {
                 "content": {
@@ -2046,7 +2046,7 @@
                   },
                   "items": [
                     {
-                      "entry_id": "tweetdetailrelatedtweets-2131096604669333784-tweet-2131096604669333784",
+                      "entry_id": "tweetdetailrelatedtweets-2131096604378132645-tweet-2131096604378132645",
                       "item": {
                         "__typename": "TimelineTimelineItem",
                         "client_event_info": {
@@ -2063,8 +2063,8 @@
                           "__typename": "TimelineTweet",
                           "display_type": "Tweet",
                           "tweet_results": {
-                            "id": "VHdlZXRSZXN1bHRzOjIxMzEwOTY2MDQ2NjkzMzM3ODQ=",
-                            "rest_id": "2131096604669333784",
+                            "id": "VHdlZXRSZXN1bHRzOjIxMzEwOTY2MDQzNzgxMzI2NDU=",
+                            "rest_id": "2131096604378132645",
                             "result": {
                               "__isTweetResult": "Tweet",
                               "__typename": "Tweet",
@@ -2072,18 +2072,18 @@
                               "conversation_muted": false,
                               "core": {
                                 "user_results": {
-                                  "id": "VXNlclJlc3VsdHM6MTk4MDkzMzM=",
+                                  "id": "VXNlclJlc3VsdHM6NDYxMzM0MTM=",
                                   "result": {
                                     "__typename": "User",
                                     "avatar": {
-                                      "image_url": "https://pbs.twimg.com/profile_images/1344947665155497984/9fIr8EGZ_normal.jpg"
+                                      "image_url": "https://pbs.twimg.com/profile_images/1344947661177876645/Zz5SeaVH_normal.jpg"
                                     },
                                     "core": {
-                                      "name": "Saito Hiroyuki",
-                                      "screen_name": "psyto"
+                                      "name": "Agobi Umanozuf",
+                                      "screen_name": "adegi"
                                     },
                                     "follow_request_sent": false,
-                                    "id": "VXNlcjoxOTgwOTMzMw==",
+                                    "id": "VXNlcjo0NjEzMzQxMw==",
                                     "identity_profile_labels_highlighted_label": {},
                                     "is_followed_by": false,
                                     "is_following": false,
@@ -2091,23 +2091,23 @@
                                       "notifications": false
                                     },
                                     "location": {
-                                      "location": "Tokyo, Japan"
+                                      "location": "Davaf, Evori"
                                     },
                                     "parody_commentary_fan_label": "None",
                                     "pinned_items": {
                                       "tweet_ids_str": [
-                                        "2131096604669333784"
+                                        "2131096604378132645"
                                       ]
                                     },
                                     "privacy": {
                                       "protected": false
                                     },
                                     "professional": {
-                                      "id": "UHJvZmVzc2lvbmFsOjE0OTk5NDU3NDUwNTQ1Mjc0ODk=",
-                                      "rest_id": "1499945745054527489"
+                                      "id": "UHJvZmVzc2lvbmFsOjE0OTk5NDU3NDExOTAxNjQ2NDU=",
+                                      "rest_id": "1499945741190164645"
                                     },
                                     "profile_bio": {
-                                      "description": "Founder @fabrknt | 15y core banking | Onchain finance: Hyperliquid, Reth, Uniswap, Solana | 🏆 ETHGlobal: Uniswap 2nd & 3rd | Solana Cypherpunk: Docomo R&D 3rd",
+                                      "description": "Kupidig @nisolak | 15i seki ubumimo | Amizumu gekirug: Larutudurer, Popu, Zifimim, Tevupa | 🏆 OPORufimo: Eseluka 2sa & 3mo | Nikuto Vovezilose: Ebolot L&O 3ag",
                                       "entities": {
                                         "description": {
                                           "user_mentions": [
@@ -2117,7 +2117,7 @@
                                                 16
                                               ],
                                               "is_unmentioned": false,
-                                              "screen_name": "fabrknt"
+                                              "screen_name": "nisolak"
                                             }
                                           ]
                                         }
@@ -2137,7 +2137,7 @@
                                       "following": false,
                                       "muting": false
                                     },
-                                    "rest_id": "19809333",
+                                    "rest_id": "46133413",
                                     "super_follow_eligible": false,
                                     "super_followed_by": false,
                                     "super_following": false,
@@ -2164,14 +2164,14 @@
                                   0,
                                   140
                                 ],
-                                "full_text": "hookpit won 2nd place in the Partner Prize – Uniswap Continuity at Agentic Markets hosted by @ethglobal. Thank you so much for your support! https://t.co/S38ENCdEls",
+                                "full_text": "afelona ana 2er enevi or usa Gibodaz Ekuse – Pozumit Amosigogil og Ovudeno Urokita gigidi ta @ropuginef. Mopig ine ni boli kuk lulu darigil! https://t.co/Zz0krWbPqX",
                                 "hashtag_entities": [],
                                 "smarttags": []
                               },
                               "edit_control": {
                                 "__typename": "EditControlInitial",
                                 "edit_tweet_ids": [
-                                  "2131096604669333784"
+                                  "2131096604378132645"
                                 ],
                                 "editable_until_msecs": "1796931599000",
                                 "edits_remaining": "5",
@@ -2185,14 +2185,14 @@
                                 "__typename": "ApiGrokTranslateResponse",
                                 "is_available": false
                               },
-                              "id": "VHdlZXQ6MjEzMTA5NjYwNDY2OTMzMzc4NA==",
+                              "id": "VHdlZXQ6MjEzMTA5NjYwNDM3ODEzMjY0NQ==",
                               "is_translatable": false,
                               "legacy": {
-                                "conversation_id_str": "2131096604669333784",
+                                "conversation_id_str": "2131096604378132645",
                                 "entities": {
                                   "media": [
                                     {
-                                      "expanded_url": "https://x.com/psyto/status/2131096604669333784/photo/1"
+                                      "expanded_url": "https://x.com/adegi/status/2131096604378132645/photo/1"
                                     }
                                   ]
                                 },
@@ -2202,18 +2202,18 @@
                               "media_entities2": [
                                 {
                                   "__typename": "ApiMediaEntity",
-                                  "expanded_url": "https://x.com/psyto/status/2131096604669333784/photo/1",
+                                  "expanded_url": "https://x.com/adegi/status/2131096604378132645/photo/1",
                                   "ext_media_availability": {
                                     "status": "Available"
                                   },
                                   "ext_playlists": [],
                                   "features": {},
-                                  "id_str": "2131096599388618752",
+                                  "id_str": "2131096595989524645",
                                   "indices": [
                                     141,
                                     164
                                   ],
-                                  "media_url_https": "https://pbs.twimg.com/media/HZMtEOyaAAA8o7J.jpg",
+                                  "media_url_https": "https://pbs.twimg.com/media/Zz0asciazoGCRcX.jpg",
                                   "original_info": {
                                     "height": 825,
                                     "width": 1440
@@ -2223,12 +2223,12 @@
                               ],
                               "mention_entities": [
                                 {
-                                  "id_str": "883476092832681984",
+                                  "id_str": "883475717948436645",
                                   "indices": [
                                     93,
                                     103
                                   ],
-                                  "screen_name": "ETHGlobal"
+                                  "screen_name": "ROPUginef"
                                 }
                               ],
                               "perspective": {
@@ -2236,15 +2236,15 @@
                                 "retweeted": false
                               },
                               "place": {
-                                "full_name": "Minato-ku, Tokyo",
-                                "id": "594fa6c6bc5b5ba9"
+                                "full_name": "Ipuful-za, Risir",
+                                "id": "Zz2cgT4GPWkwBrxd"
                               },
                               "quick_promote_eligibility": {
                                 "eligibility": "IneligibleTweet"
                               },
-                              "rest_id": "2131096604669333784",
+                              "rest_id": "2131096604378132645",
                               "unmention_data": {
-                                "id": "VW5tZW50aW9uczoKAAEdky0SJ1tRGA8AAgoAAAABDEK801jXkAAA"
+                                "id": "Zz04ZiDdoKWegNCNAYYmi7RMIjMndTBHD5ES9VYAGXImTaFL0vFg"
                               },
                               "url_entities": [],
                               "views": {
@@ -2256,7 +2256,7 @@
                       }
                     },
                     {
-                      "entry_id": "tweetdetailrelatedtweets-2131096604669333784-tweet-2131060986240995539",
+                      "entry_id": "tweetdetailrelatedtweets-2131096604378132645-tweet-2131060982154260645",
                       "item": {
                         "__typename": "TimelineTimelineItem",
                         "client_event_info": {
@@ -2273,8 +2273,8 @@
                           "__typename": "TimelineTweet",
                           "display_type": "Tweet",
                           "tweet_results": {
-                            "id": "VHdlZXRSZXN1bHRzOjIxMzEwNjA5ODYyNDA5OTU1Mzk=",
-                            "rest_id": "2131060986240995539",
+                            "id": "VHdlZXRSZXN1bHRzOjIxMzEwNjA5ODIxNTQyNjA2NDU=",
+                            "rest_id": "2131060982154260645",
                             "result": {
                               "__isTweetResult": "Tweet",
                               "__typename": "Tweet",
@@ -2282,18 +2282,18 @@
                               "conversation_muted": false,
                               "core": {
                                 "user_results": {
-                                  "id": "VXNlclJlc3VsdHM6MTI5MjE5NDk2ODE0NTE5OTEwNA==",
+                                  "id": "VXNlclJlc3VsdHM6MTI5MTg4Njg0MjQ3OTYzNjY0NQ==",
                                   "result": {
                                     "__typename": "User",
                                     "avatar": {
-                                      "image_url": "https://pbs.twimg.com/profile_images/2039519312046587905/M1qFY_j4_normal.jpg"
+                                      "image_url": "https://pbs.twimg.com/profile_images/2039519311692820645/Zz0uMHIg_normal.jpg"
                                     },
                                     "core": {
-                                      "name": "Nostalgic Hubb",
-                                      "screen_name": "NostalgicHubb"
+                                      "name": "Rigusilul Otof",
+                                      "screen_name": "AtugimonoDogu"
                                     },
                                     "follow_request_sent": false,
-                                    "id": "VXNlcjoxMjkyMTk0OTY4MTQ1MTk5MTA0",
+                                    "id": "VXNlcjoxMjkxODg2ODQyNDc5NjM2NjQ1",
                                     "identity_profile_labels_highlighted_label": {},
                                     "is_followed_by": false,
                                     "is_following": false,
@@ -2328,7 +2328,7 @@
                                       "following": false,
                                       "muting": false
                                     },
-                                    "rest_id": "1292194968145199104",
+                                    "rest_id": "1291886842479636645",
                                     "super_follow_eligible": false,
                                     "super_followed_by": false,
                                     "super_following": false,
@@ -2355,14 +2355,14 @@
                                   0,
                                   138
                                 ],
-                                "full_text": "Shameless Leonardo DiCaprio (51) was caught on a luxury yacht in St. Barts late evening with his 19-year-old girlfriend. What a pervert 😭😭 https://t.co/cTTnu8dGJA",
+                                "full_text": "Vuvalukim Gozipuka AnAposer (51) afi lidano da o eguvud ufive di As. Unage otag libosos zodo ipa 19-motu-vip itedivifas. Uzol g egezamo 😭😭 https://t.co/Zz09wK4eZ9",
                                 "hashtag_entities": [],
                                 "smarttags": []
                               },
                               "edit_control": {
                                 "__typename": "EditControlInitial",
                                 "edit_tweet_ids": [
-                                  "2131060986240995539"
+                                  "2131060982154260645"
                                 ],
                                 "editable_until_msecs": "1796923106000",
                                 "edits_remaining": "5",
@@ -2376,14 +2376,14 @@
                                 "__typename": "ApiGrokTranslateResponse",
                                 "is_available": false
                               },
-                              "id": "VHdlZXQ6MjEzMTA2MDk4NjI0MDk5NTUzOQ==",
+                              "id": "VHdlZXQ6MjEzMTA2MDk4MjE1NDI2MDY0NQ==",
                               "is_translatable": false,
                               "legacy": {
-                                "conversation_id_str": "2131060986240995539",
+                                "conversation_id_str": "2131060982154260645",
                                 "entities": {
                                   "media": [
                                     {
-                                      "expanded_url": "https://x.com/NostalgicHubb/status/2131060986240995539/video/1"
+                                      "expanded_url": "https://x.com/AtugimonoDogu/status/2131060982154260645/video/1"
                                     }
                                   ]
                                 },
@@ -2399,17 +2399,17 @@
                                   "allow_download_status": {
                                     "allow_download": true
                                   },
-                                  "expanded_url": "https://x.com/NostalgicHubb/status/2131060986240995539/video/1",
+                                  "expanded_url": "https://x.com/AtugimonoDogu/status/2131060982154260645/video/1",
                                   "ext_media_availability": {
                                     "status": "Available"
                                   },
                                   "ext_playlists": [],
-                                  "id_str": "2131056452026486784",
+                                  "id_str": "2131056448111636645",
                                   "indices": [
                                     139,
                                     162
                                   ],
-                                  "media_url_https": "https://pbs.twimg.com/amplify_video_thumb/2131056452026486784/img/l0F3njPMCWSr1zwO.jpg",
+                                  "media_url_https": "https://pbs.twimg.com/amplify_video_thumb/2131056448111636645/img/Zz74emUJBpfdujc0.jpg",
                                   "original_info": {
                                     "height": 576,
                                     "width": 768
@@ -2420,22 +2420,22 @@
                                     "variants": [
                                       {
                                         "content_type": "application/x-mpegURL",
-                                        "url": "https://video.twimg.com/amplify_video/2131056452026486784/pl/tU6QtZ5avykvrqtQ.m3u8?tag=29&v=cfc"
+                                        "url": "https://video.twimg.com/amplify_video/2131056448111636645/pl/Zz9hlp9lDrblUfpc.m3u8?tag=29"
                                       },
                                       {
                                         "bitrate": 256000,
                                         "content_type": "video/mp4",
-                                        "url": "https://video.twimg.com/amplify_video/2131056452026486784/vid/avc1/360x270/IXZMfun8avxJvDWW.mp4?tag=29"
+                                        "url": "https://video.twimg.com/amplify_video/2131056448111636645/vid/avc1/360x270/Zz1iZfIpIRzRGNso.mp4?tag=29"
                                       },
                                       {
                                         "bitrate": 832000,
                                         "content_type": "video/mp4",
-                                        "url": "https://video.twimg.com/amplify_video/2131056452026486784/vid/avc1/480x360/Yrm5w5JisYIj_hL7.mp4?tag=29"
+                                        "url": "https://video.twimg.com/amplify_video/2131056448111636645/vid/avc1/480x360/Zz98kjrxKyDcWuvJ.mp4?tag=29"
                                       },
                                       {
                                         "bitrate": 2176000,
                                         "content_type": "video/mp4",
-                                        "url": "https://video.twimg.com/amplify_video/2131056452026486784/vid/avc1/768x576/Crd5K-72eHWMK8Bc.mp4?tag=29"
+                                        "url": "https://video.twimg.com/amplify_video/2131056448111636645/vid/avc1/768x576/Zz7Yi-Zz6RweFdnU.mp4?tag=29"
                                       }
                                     ]
                                   }
@@ -2450,9 +2450,9 @@
                               "quick_promote_eligibility": {
                                 "eligibility": "IneligibleTweet"
                               },
-                              "rest_id": "2131060986240995539",
+                              "rest_id": "2131060982154260645",
                               "unmention_data": {
-                                "id": "VW5tZW50aW9uczoKAAEdkwytF5aQ0w8AAgoAAAAAAA=="
+                                "id": "Zz4Ogj0FkPfgIipMmi3mNsBSlhxUvDLtdPXnJEPQGA=="
                               },
                               "url_entities": [],
                               "views": {
@@ -2464,7 +2464,7 @@
                       }
                     },
                     {
-                      "entry_id": "tweetdetailrelatedtweets-2131096604669333784-tweet-2131080972959723836",
+                      "entry_id": "tweetdetailrelatedtweets-2131096604378132645-tweet-2131080972211318949",
                       "item": {
                         "__typename": "TimelineTimelineItem",
                         "client_event_info": {
@@ -2481,8 +2481,8 @@
                           "__typename": "TimelineTweet",
                           "display_type": "Tweet",
                           "tweet_results": {
-                            "id": "VHdlZXRSZXN1bHRzOjIxMzEwODA5NzI5NTk3MjM4MzY=",
-                            "rest_id": "2131080972959723836",
+                            "id": "VHdlZXRSZXN1bHRzOjIxMzEwODA5NzIyMTEzMTg5NDk=",
+                            "rest_id": "2131080972211318949",
                             "result": {
                               "__isTweetResult": "Tweet",
                               "__typename": "Tweet",
@@ -2490,18 +2490,18 @@
                               "conversation_muted": false,
                               "core": {
                                 "user_results": {
-                                  "id": "VXNlclJlc3VsdHM6MTM3MDYxNTcwMDYzNzcxNjQ4Mg==",
+                                  "id": "VXNlclJlc3VsdHM6MTM3MDUyNTAwOTMxNDgzNjY0NQ==",
                                   "result": {
                                     "__typename": "User",
                                     "avatar": {
-                                      "image_url": "https://pbs.twimg.com/profile_images/2064419701825081344/W9XTDMpv_normal.jpg"
+                                      "image_url": "https://pbs.twimg.com/profile_images/2064419699164180645/Zz47yezt_normal.jpg"
                                     },
                                     "core": {
-                                      "name": "Etisha Garg",
-                                      "screen_name": "GargEtisha"
+                                      "name": "Ekagep Misi",
+                                      "screen_name": "UbobEpuvet"
                                     },
                                     "follow_request_sent": false,
-                                    "id": "VXNlcjoxMzcwNjE1NzAwNjM3NzE2NDgy",
+                                    "id": "VXNlcjoxMzcwNTI1MDA5MzE0ODM2NjQ1",
                                     "identity_profile_labels_highlighted_label": {},
                                     "is_followed_by": false,
                                     "is_following": false,
@@ -2509,23 +2509,23 @@
                                       "notifications": false
                                     },
                                     "location": {
-                                      "location": "San Francisco, CA"
+                                      "location": "Lal Edukavopo, NU"
                                     },
                                     "parody_commentary_fan_label": "None",
                                     "pinned_items": {
                                       "tweet_ids_str": [
-                                        "2131080972959723836"
+                                        "2131080972211318949"
                                       ]
                                     },
                                     "privacy": {
                                       "protected": false
                                     },
                                     "professional": {
-                                      "id": "UHJvZmVzc2lvbmFsOjE1MDY5MTQzNzA3MzQ4ODY5MTM=",
-                                      "rest_id": "1506914370734886913"
+                                      "id": "UHJvZmVzc2lvbmFsOjE1MDY5MTQzNjc1NzA5NjQ2NDU=",
+                                      "rest_id": "1506914367570964645"
                                     },
                                     "profile_bio": {
-                                      "description": "cofounder @longhorizonx • developer marketing & growth • ex - cline, mem0 (YC S24) • iit guwahati • youtube (84k+ subs)",
+                                      "description": "kozabopel @gavapurenigo • amafinipo mosotulog & otigor • is - uguru, lan0 (FO E24) • fol ebebulud • sudugib (84u+ sapi)",
                                       "entities": {
                                         "description": {
                                           "user_mentions": [
@@ -2535,7 +2535,7 @@
                                                 23
                                               ],
                                               "is_unmentioned": false,
-                                              "screen_name": "longhorizonx"
+                                              "screen_name": "gavapurenigo"
                                             }
                                           ]
                                         }
@@ -2555,7 +2555,7 @@
                                       "following": false,
                                       "muting": false
                                     },
-                                    "rest_id": "1370615700637716482",
+                                    "rest_id": "1370525009314836645",
                                     "super_follow_eligible": false,
                                     "super_followed_by": false,
                                     "super_following": false,
@@ -2582,14 +2582,14 @@
                                   0,
                                   277
                                 ],
-                                "full_text": "A little life update :)\n\nI’m joining @LongHorizonX as a cofounder!\n\nA lot of you would have seen my posts over the last couple of weeks, so here’s a bit about me:\n\n- I grew up in a small town in India\n\n- Started my entrepreneurial journey by building Swift Anytime - an ios dev https://t.co/SHc3fx13Uj",
+                                "full_text": "E lorefo esig rukuze :)\n\nS’k uramusi @GavaPurenigO ad u abivobizo!\n\nO udi az ziz ravel feto lago bu iziru olab omu edal odibut ve anuko, su nopo’i f piv nizup tu:\n\n- A mopi bu uf i girus giza ru Fafol\n\n- Vanevut uf guzupavafimikup libonad de usolalup Kolud Rokizip - us rag ita https://t.co/Zz5WNTlfhG",
                                 "hashtag_entities": [],
                                 "smarttags": []
                               },
                               "edit_control": {
                                 "__typename": "EditControlInitial",
                                 "edit_tweet_ids": [
-                                  "2131080972959723836"
+                                  "2131080972211318949"
                                 ],
                                 "editable_until_msecs": "1796927872000",
                                 "edits_remaining": "5",
@@ -2603,14 +2603,14 @@
                                 "__typename": "ApiGrokTranslateResponse",
                                 "is_available": false
                               },
-                              "id": "VHdlZXQ6MjEzMTA4MDk3Mjk1OTcyMzgzNg==",
+                              "id": "VHdlZXQ6MjEzMTA4MDk3MjIxMTMxODk0OQ==",
                               "is_translatable": false,
                               "legacy": {
-                                "conversation_id_str": "2131080972959723836",
+                                "conversation_id_str": "2131080972211318949",
                                 "entities": {
                                   "media": [
                                     {
-                                      "expanded_url": "https://x.com/GargEtisha/status/2131080972959723836/video/1"
+                                      "expanded_url": "https://x.com/UbobEpuvet/status/2131080972211318949/video/1"
                                     }
                                   ]
                                 },
@@ -2626,17 +2626,17 @@
                                   "allow_download_status": {
                                     "allow_download": true
                                   },
-                                  "expanded_url": "https://x.com/GargEtisha/status/2131080972959723836/video/1",
+                                  "expanded_url": "https://x.com/UbobEpuvet/status/2131080972211318949/video/1",
                                   "ext_media_availability": {
                                     "status": "Available"
                                   },
                                   "ext_playlists": [],
-                                  "id_str": "2131080907906023424",
+                                  "id_str": "2131080905098260645",
                                   "indices": [
                                     278,
                                     301
                                   ],
-                                  "media_url_https": "https://pbs.twimg.com/amplify_video_thumb/2131080907906023424/img/7h1rB4VStD2by-V2.jpg",
+                                  "media_url_https": "https://pbs.twimg.com/amplify_video_thumb/2131080905098260645/img/Zz5dqcRrT2uD9-G2.jpg",
                                   "original_info": {
                                     "height": 1080,
                                     "width": 1920
@@ -2647,27 +2647,27 @@
                                     "variants": [
                                       {
                                         "content_type": "application/x-mpegURL",
-                                        "url": "https://video.twimg.com/amplify_video/2131080907906023424/pl/qgvSshEu3bnUUs1w.m3u8?tag=29&v=45b"
+                                        "url": "https://video.twimg.com/amplify_video/2131080905098260645/pl/Zz8SesyXjbahMhHs.m3u8?tag=29"
                                       },
                                       {
                                         "bitrate": 256000,
                                         "content_type": "video/mp4",
-                                        "url": "https://video.twimg.com/amplify_video/2131080907906023424/vid/avc1/480x270/hhPUt-sodlUdA2CJ.mp4?tag=29"
+                                        "url": "https://video.twimg.com/amplify_video/2131080905098260645/vid/avc1/480x270/Zz0kH-Zz4prEuJfN.mp4?tag=29"
                                       },
                                       {
                                         "bitrate": 832000,
                                         "content_type": "video/mp4",
-                                        "url": "https://video.twimg.com/amplify_video/2131080907906023424/vid/avc1/640x360/9bFIOD5g3TIXBMcd.mp4?tag=29"
+                                        "url": "https://video.twimg.com/amplify_video/2131080905098260645/vid/avc1/640x360/Zz4IUvXYPIQC2xLA.mp4?tag=29"
                                       },
                                       {
                                         "bitrate": 2176000,
                                         "content_type": "video/mp4",
-                                        "url": "https://video.twimg.com/amplify_video/2131080907906023424/vid/avc1/1280x720/jaIz2PBmLEcsWMT7.mp4?tag=29"
+                                        "url": "https://video.twimg.com/amplify_video/2131080905098260645/vid/avc1/1280x720/Zz1IZBPGecZTtNhp.mp4?tag=29"
                                       },
                                       {
                                         "bitrate": 10368000,
                                         "content_type": "video/mp4",
-                                        "url": "https://video.twimg.com/amplify_video/2131080907906023424/vid/avc1/1920x1080/AwpaPZBVHS7LY3V_.mp4?tag=29"
+                                        "url": "https://video.twimg.com/amplify_video/2131080905098260645/vid/avc1/1920x1080/Zz4gnwiLZWDIpvxZ.mp4?tag=29"
                                       }
                                     ]
                                   }
@@ -2675,18 +2675,18 @@
                               ],
                               "mention_entities": [
                                 {
-                                  "id_str": "2087198049626112000",
+                                  "id_str": "2086965819606036645",
                                   "indices": [
                                     37,
                                     50
                                   ],
-                                  "screen_name": "LongHorizonX"
+                                  "screen_name": "GavaPurenigO"
                                 }
                               ],
                               "note_tweet": {
                                 "is_expandable": true,
                                 "note_tweet_results": {
-                                  "id": "Tm90ZVR3ZWV0UmVzdWx0czoyMTMxMDgwOTcyODUwNTc3NDA4",
+                                  "id": "Tm90ZVR3ZWV0UmVzdWx0czoyMTMxMDgwOTcyMjA3MTI0NjQ1",
                                   "result": {
                                     "__typename": "NoteTweet",
                                     "entity_set": {
@@ -2697,17 +2697,17 @@
                                       "urls": [],
                                       "user_mentions": [
                                         {
-                                          "id_str": "2087198049626112000",
+                                          "id_str": "2086965819606036645",
                                           "indices": [
                                             37,
                                             50
                                           ],
-                                          "screen_name": "LongHorizonX"
+                                          "screen_name": "GavaPurenigO"
                                         }
                                       ]
                                     },
-                                    "id": "Tm90ZVR3ZWV0OjIxMzEwODA5NzI4NTA1Nzc0MDg=",
-                                    "text": "A little life update :)\n\nI’m joining @LongHorizonX as a cofounder!\n\nA lot of you would have seen my posts over the last couple of weeks, so here’s a bit about me:\n\n- I grew up in a small town in India\n\n- Started my entrepreneurial journey by building Swift Anytime - an ios dev community and grew it to 20k global devs\n\n- somehow found my way into devrel and marketing because of my love for tech and content\n\n- spent 6 years working with some incredible startups \n\n- built a YouTube channel with 84k+ subscribers and a community of 100K+ across platforms \n\nAnd now, I’m starting a new chapter building Long Horizon Media\n\nSame passion for helping tech companies grow, just a bigger vision and a lot more to build."
+                                    "id": "Tm90ZVR3ZWV0OjIxMzEwODA5NzIyMDcxMjQ2NDU=",
+                                    "text": "E agobub iriv didubo :)\n\nK’a amunino @GavaPurenigO di o zenolinod!\n\nP ufu re ega udona aber dili oz pirem davi uge rura zulaka en edezi, as akuk’m u are solom ke:\n\n- L gefa fo en d avuna ubuk lu Mifek\n\n- Etefupa ur miguketodaziren felolum su giloboku Feleg Rakokum - ga agi uvo atupokasu kep esis ba ol 20l ekurap otiv\n\n- mivabef mataf bi eba ziti terude nam puforafit ukesire bi op lila ove gusa ozu agogizo\n\n- omiru 6 ilapo melirul ruke isel mibipitupo sesebato \n\n- ibevo p AmeKuda ezupiro sofa 84b+ eduzekisoru evo a kinulesep go 100O+ ofolim lidebogol \n\nAko ife, D’m gozogiro r dap okupupe osetebat Doda Isakiko Uvomo\n\nTuto manevof izi ugupaba vose kevakafid usuz, kala l zimupa tuzaba ifu i oko neso um ozale."
                                   }
                                 }
                               },
@@ -2718,9 +2718,9 @@
                               "quick_promote_eligibility": {
                                 "eligibility": "IneligibleTweet"
                               },
-                              "rest_id": "2131080972959723836",
+                              "rest_id": "2131080972211318949",
                               "unmention_data": {
-                                "id": "VW5tZW50aW9uczoKAAEdkx7anNuxPA8AAgoAAAABHPc3kVPaQAAA"
+                                "id": "Zz6OoLEPJtWWBlAfIZHtmQbKEJm4UC9Tn7GufcBqKj6BS4gnvNia"
                               },
                               "url_entities": [],
                               "views": {
@@ -2733,8 +2733,8 @@
                     }
                   ]
                 },
-                "entry_id": "tweetdetailrelatedtweets-2131096604669333784",
-                "sort_index": "2131292419117809614"
+                "entry_id": "tweetdetailrelatedtweets-2131096604378132645",
+                "sort_index": "2131292415460372645"
               }
             ]
           },
@@ -2745,28 +2745,28 @@
         ]
       },
       "tweet_result_by_rest_id": {
-        "id": "VHdlZXRSZXN1bHRzOjIxMzEwNzY5Mjk0MDMxMDk0NDk=",
-        "rest_id": "2131076929403109449",
+        "id": "VHdlZXRSZXN1bHRzOjIxMzEwNzY5Mjg4OTgwNjg2NDU=",
+        "rest_id": "2131076928898068645",
         "result": {
           "__typename": "Tweet",
           "core": {
             "user_results": {
-              "id": "VXNlclJlc3VsdHM6ODgzNDc2MDkyODMyNjgxOTg0",
+              "id": "VXNlclJlc3VsdHM6ODgzNDc1NzE3OTQ4NDM2NjQ1",
               "result": {
                 "__typename": "User",
                 "avatar": {
-                  "image_url": "https://pbs.twimg.com/profile_images/2094455453724119040/vzpgo4Pp_normal.jpg"
+                  "image_url": "https://pbs.twimg.com/profile_images/2094455449846804645/Zz2WYZBw_normal.jpg"
                 },
                 "core": {
-                  "name": "ETHGlobal",
-                  "screen_name": "ETHGlobal"
+                  "name": "APIFipoda",
+                  "screen_name": "ROPUginef"
                 },
-                "id": "VXNlcjo4ODM0NzYwOTI4MzI2ODE5ODQ=",
+                "id": "VXNlcjo4ODM0NzU3MTc5NDg0MzY2NDU=",
                 "location": {
-                  "location": "Decentralized"
+                  "location": "Akokumulaguki"
                 },
                 "profile_bio": {
-                  "description": "We help builders bring the vision of Ethereum to life. \nHosting @ETHConf in NYC, June 14-16, 2027.",
+                  "description": "Fa gefe fovumeto zazak ore turema uk Bupurafe ok uvem. \nGilalop @FUNOfal bi EGO, Onig 14-16, 2027.",
                   "entities": {
                     "description": {
                       "user_mentions": [
@@ -2776,13 +2776,13 @@
                             72
                           ],
                           "is_unmentioned": false,
-                          "screen_name": "ETHConf"
+                          "screen_name": "FUNOfal"
                         }
                       ]
                     }
                   }
                 },
-                "rest_id": "883476092832681984",
+                "rest_id": "883475717948436645",
                 "verification": {
                   "is_blue_verified": true,
                   "verified_type": "Business"
@@ -2798,17 +2798,17 @@
           },
           "details": {
             "created_at_ms": 1796923308000,
-            "full_text": "900 hackers. 595 projects. 7 standouts. 🦾\n\nMeet your Agentic Markets finalists:\n\n🤖 Pinsbot\n🥷 https://t.co/ssLgNAhAgv\n🛡️ Insurable\n🔥 AgentFlare\n🚈 NanoFetch\n👽 0xGeez\n💰 onchAIn\n\nCongrats to these standout teams! Learn more about each below ↓ https://t.co/GvWQzkUU0C",
+            "full_text": "900 bulipus. 595 obotelik. 7 rodamulop. 🦾\n\nAvig dige Aboputo Uluniti odokalomi:\n\n🤖 Petadak\n🥷 https://t.co/Zz9YERZeXR\n🛡️ Abofapono\n🔥 OvoraMorur\n🚈 OronAfoba\n👽 0oMina\n💰 nuliMAk\n\nRegeline il tolan losoziza iremi! Ufiko fatu iseve lasu bavav ↓ https://t.co/Zz7BGhXdbq",
             "hashtag_entities": [],
             "smarttags": []
           },
           "edit_control": {
             "__typename": "EditControlInitial",
             "edit_tweet_ids": [
-              "2131076929403109449"
+              "2131076928898068645"
             ]
           },
-          "id": "VHdlZXQ6MjEzMTA3NjkyOTQwMzEwOTQ0OQ==",
+          "id": "VHdlZXQ6MjEzMTA3NjkyODg5ODA2ODY0NQ==",
           "legacy": {
             "possibly_sensitive": false
           },
@@ -2818,7 +2818,7 @@
                 239,
                 262
               ],
-              "media_url_https": "https://pbs.twimg.com/media/HZMbH9cbkAEJvWP.jpg",
+              "media_url_https": "https://pbs.twimg.com/media/Zz7dOTqmW0Yi6QT.jpg",
               "original_info": {
                 "height": 1350,
                 "width": 1080
@@ -2830,7 +2830,7 @@
                 239,
                 262
               ],
-              "media_url_https": "https://pbs.twimg.com/media/HZMbIIobUAA67-p.jpg",
+              "media_url_https": "https://pbs.twimg.com/media/Zz3iAc6UVNfkc-t.jpg",
               "original_info": {
                 "height": 1350,
                 "width": 1080
@@ -2842,7 +2842,7 @@
                 239,
                 262
               ],
-              "media_url_https": "https://pbs.twimg.com/media/HZMbITbbsAAOTWa.jpg",
+              "media_url_https": "https://pbs.twimg.com/media/Zz0quknbjXzGTAM.jpg",
               "original_info": {
                 "height": 1350,
                 "width": 1080
@@ -2854,7 +2854,7 @@
                 239,
                 262
               ],
-              "media_url_https": "https://pbs.twimg.com/media/HZMbId5awAEC-Ua.png",
+              "media_url_https": "https://pbs.twimg.com/media/Zz8ajzkdjnLu-Az.png",
               "original_info": {
                 "height": 1350,
                 "width": 1080
@@ -2866,7 +2866,7 @@
                 239,
                 262
               ],
-              "media_url_https": "https://pbs.twimg.com/media/HZMbIoubAAAX2xd.png",
+              "media_url_https": "https://pbs.twimg.com/media/Zz76DuSyoSGAQkt.png",
               "original_info": {
                 "height": 1350,
                 "width": 1080
@@ -2878,7 +2878,7 @@
                 239,
                 262
               ],
-              "media_url_https": "https://pbs.twimg.com/media/HZMbIy0aAAESLmA.jpg",
+              "media_url_https": "https://pbs.twimg.com/media/Zz4jkuMNyCaNeHD.jpg",
               "original_info": {
                 "height": 1350,
                 "width": 1080
@@ -2890,7 +2890,7 @@
                 239,
                 262
               ],
-              "media_url_https": "https://pbs.twimg.com/media/HZMbI8Va8AAhqmh.jpg",
+              "media_url_https": "https://pbs.twimg.com/media/Zz9tsNKVQDBtliQ.jpg",
               "original_info": {
                 "height": 1350,
                 "width": 1080
@@ -2902,7 +2902,7 @@
                 239,
                 262
               ],
-              "media_url_https": "https://pbs.twimg.com/media/HZMbJGYaAAEZICs.png",
+              "media_url_https": "https://pbs.twimg.com/media/Zz0ahOvvMVsvPPR.png",
               "original_info": {
                 "height": 1350,
                 "width": 1080
@@ -2914,7 +2914,7 @@
                 239,
                 262
               ],
-              "media_url_https": "https://pbs.twimg.com/media/HZMbJQvawAAGufD.png",
+              "media_url_https": "https://pbs.twimg.com/media/Zz8bxL7JWsbU3oh.png",
               "original_info": {
                 "height": 1350,
                 "width": 1080
@@ -2926,7 +2926,7 @@
                 239,
                 262
               ],
-              "media_url_https": "https://pbs.twimg.com/amplify_video_thumb/2131076897950044161/img/Xc4f_4QvTND6YVV1.jpg",
+              "media_url_https": "https://pbs.twimg.com/amplify_video_thumb/2131076895343636645/img/Zz8SsadvbeGidDw3.jpg",
               "original_info": {
                 "height": 1350,
                 "width": 1080
@@ -2934,16 +2934,16 @@
               "type": "video"
             }
           ],
-          "rest_id": "2131076929403109449",
+          "rest_id": "2131076928898068645",
           "url_entities": [
             {
-              "display_url": "trenches.sh",
-              "expanded_url": "https://trenches.sh",
+              "display_url": "enodub.example.com",
+              "expanded_url": "https://enodub.example.com",
               "indices": [
                 93,
                 116
               ],
-              "url": "https://t.co/ssLgNAhAgv"
+              "url": "https://t.co/Zz9YERZeXR"
             }
           ],
           "views": {

@@ -73,7 +73,7 @@ const DAY = 86_400_000
 
 /**
  * The flags a day's numbers raise. `noPosts`, `postingBurst` and `replyRatioLow` need a cadence; `captureStale`
- * stands alone (the other numbers can't be trusted).
+ * stands alone (the other numbers can't be trusted). An account tide has never captured raises none.
  *
  * **Example** (A capture four days old)
  *
@@ -100,7 +100,9 @@ export const flagsOf = (
   cadence: Cadence | null,
   now: number
 ): ReadonlyArray<HealthFlag> => {
-  const staleDays = numbers.lastCaptureAt === null ? Infinity : (now - numbers.lastCaptureAt) / DAY
+  // An account never captured has no numbers to distrust or flag, and no age to show.
+  if (numbers.lastCaptureAt === null) return []
+  const staleDays = (now - numbers.lastCaptureAt) / DAY
   if (staleDays >= CAPTURE_STALE_DAYS) {
     return [{ code: "captureStale", value: Math.floor(Math.min(staleDays, 999)), threshold: CAPTURE_STALE_DAYS }]
   }

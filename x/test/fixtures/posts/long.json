@@ -10,22 +10,22 @@
         },
         "affiliates_highlighted_label": {},
         "avatar": {
-          "image_url": "https://pbs.twimg.com/profile_images/1980399900761223168/GWukkeTw_normal.jpg"
+          "image_url": "https://pbs.twimg.com/profile_images/1980399900558356645/Zz1QohMg_normal.jpg"
         },
         "banner": {
-          "image_url": "https://pbs.twimg.com/profile_banners/1398547646332104704/1733894606"
+          "image_url": "https://pbs.twimg.com/profile_banners/1398428874966036645/0298530657"
         },
         "core": {
-          "created_at": "Sat May 29 07:52:20 +0000 2021",
-          "name": "liam",
-          "screen_name": "daddysether"
+          "created_at": "Sat May 29 00:00:00 +0000 2021",
+          "name": "ilop",
+          "screen_name": "azikegukuzo"
         },
         "follow_request_sent": false,
         "has_graduated_access": true,
-        "id": "VXNlcjoxMzk4NTQ3NjQ2MzMyMTA0NzA0",
+        "id": "VXNlcjoxMzk4NDI4ODc0OTY2MDM2NjQ1",
         "is_blue_verified": true,
         "location": {
-          "location": "Ethereum"
+          "location": "Eranokil"
         },
         "media_permissions": {
           "can_media_tag": true
@@ -40,19 +40,19 @@
           "protected": false
         },
         "profile_bio": {
-          "description": "ethereum",
+          "description": "ugakifot",
           "entities": {
             "description": {},
             "url": {
               "urls": [
                 {
-                  "display_url": "ethskillz.substack.com",
-                  "expanded_url": "https://ethskillz.substack.com/",
+                  "display_url": "imimad.example.com/",
+                  "expanded_url": "https://imimad.example.com/",
                   "indices": [
                     0,
                     23
                   ],
-                  "url": "https://t.co/dc4qEzSRyV"
+                  "url": "https://t.co/Zz6TXGUhyd"
                 }
               ]
             }
@@ -77,7 +77,7 @@
           "live_following": false,
           "muting": false
         },
-        "rest_id": "1398547646332104704",
+        "rest_id": "1398428874966036645",
         "super_follow_eligible": false,
         "super_followed_by": false,
         "super_following": false,
@@ -90,14 +90,14 @@
         },
         "verified_phone_status": false,
         "website": {
-          "url": "https://t.co/dc4qEzSRyV"
+          "url": "https://t.co/Zz6TXGUhyd"
         }
       }
     }
   },
   "edit_control": {
     "edit_tweet_ids": [
-      "2130407235012776024"
+      "2130407232771190949"
     ],
     "editable_until_msecs": "1796767240000",
     "edits_remaining": "5",
@@ -115,7 +115,7 @@
   "legacy": {
     "bookmark_count": 19,
     "bookmarked": false,
-    "conversation_id_str": "2130407235012776024",
+    "conversation_id_str": "2130407232771190949",
     "created_at": "Tue Dec 08 21:00:40 +0000 2026",
     "display_text_range": [
       0,
@@ -124,15 +124,15 @@
     "entities": {},
     "favorite_count": 126,
     "favorited": false,
-    "full_text": "Personal Update: I'm looking for a new role in crypto.\n\nIn March I stepped away from my role at the Arbitrum Foundation to take a much needed break from crypto. Over the past nine months I spent a lot of time touching grass, and ticking off some dream travel bucket-list items. I",
-    "id_str": "2130407235012776024",
+    "full_text": "Bidugusi Kagalo: I'i kadadiz atu p vuk opan ek enuzor.\n\nEv Ezelu I pazumur veva zofa mu ruki ab kaf Olezipib Afimidakef de firu o itil efatem zasem osuv evedag. Mabi ere dusa elit budura I inume b bad fi oteb luzuviza adugi, ane gipulif iga ipuf ododo imigus ukador-esiv ezabe. M",
+    "id_str": "2130407232771190949",
     "is_quote_status": false,
     "lang": "en",
     "quote_count": 0,
     "reply_count": 9,
     "retweet_count": 9,
     "retweeted": false,
-    "user_id_str": "1398547646332104704"
+    "user_id_str": "1398428874966036645"
   },
   "note_tweet": {
     "is_expandable": true,
@@ -145,25 +145,25 @@
           "urls": [],
           "user_mentions": [
             {
-              "id_str": "1635443141477298177",
+              "id_str": "1635430539068436645",
               "indices": [
                 1421,
                 1432
               ],
-              "name": "ETH Skillz",
-              "screen_name": "eth_skillz"
+              "name": "POD Urutog",
+              "screen_name": "esi_elifad"
             }
           ]
         },
-        "id": "Tm90ZVR3ZWV0OjIxMzA0MDcyMzQ4ODY4NDQ0MTY=",
-        "text": "Personal Update: I'm looking for a new role in crypto.\n\nIn March I stepped away from my role at the Arbitrum Foundation to take a much needed break from crypto. Over the past nine months I spent a lot of time touching grass, and ticking off some dream travel bucket-list items. I love to travel, though I hadn't really done much of it outside of needing to fly somewhere for crypto related work, so doing it simply for the joy of exploring new countries was a much needed breath of fresh air. (though the recent heat wave in Italy nearly killed me).\n\nThat being said, I'm itching to get back in the trenches.\n\nEthereum and the wider crypto community is facing the most important challenge in its history, with AI and quantum posing threats to wallet security years ahead of what was originally anticipated. Although this is scary, in my opinion, it's also the absolute BEST time to be involved and actively contributing to the Ethereum ecosystem. Ethereum is home to some of the worlds best and brightest researchers and engineers who are working tirelessly to solve this new challenge as quickly (and safely) as possible. This gives me extreme confidence.\n\nI want to contribute to the teams who are pushing Ethereum forward.\n\nMy background is in Marketing, and I specialise in written content (both long and short form), social media management, communications, and growth. Some of my previous work can be found over at @eth_skillz (a public good side project of mine).\n\nIf you are working at the forefront of Ethereum, either on the application or infrastructure layer, and you need marketing, growth, or communications support, I want to work with you.\n\nMy DM's are open, so flick me a message if you would like to chat :)"
+        "id": "Tm90ZVR3ZWV0OjIxMzA0MDcyMzI3NjY5OTY2NDU=",
+        "text": "Budamize Efigug: B'p ebuzote bal u pos agur fo uralul.\n\nUm Umeti N vebevuz iliz obef ev erep om isu Itigiveb Orimakuvuz ze imig v tute urutek gulek igoz iravev. Ovot ufi bara peka afigug O aruno u vig zi mada sumopemi evedi, ufo ilununu ufe amar abafe rizudi punana-pigi tesep. U tunu su osinel, melare U izeb'v limovo tumi otan fe ab ponemoz ki gefagad te bor mesogadeg vup sature govoruf okuf, ar ipito al elodom epo eve zad op itatefoti ika ketalubik tif v enon ekebok arubim no umosu mum. (fonadi sov bobite alil vati pi Atetu oleruf tefobi vo).\n\nSifi gireg udog, I'a ofapalo no ade ikog ev ave ifazised.\n\nZoperude gat egi tukar elabep petevusef ev etofed rib amot kanorulib sofikafik an ira kimikab, elop PI ruf anibiba evezim afaneve ov isuzob rosapimo efera egako ba ipiv uni ridisideku nifafutanig. Azofapuk ekor zu gebom, ok ig nanerak, ov'i dima dob atutamat ATUG agez uz mu tikifazi nor uvikodog eramavatalad go loz Dodezasa rusanuvub. Muvenola it kute zi ukos ob pov vuluge okep ovu egilevida arorobabapi liv begededel asi eta nemupud epigenarug na udesa iruv siz apibulada lu pofokef (uru kezuto) tu alozosop. Omip ufuvi fa apupela umonegetun.\n\nK ofik er tezekinema es ebo obubo zuv oku tebusor Ebusipul kepugek.\n\nBe veporaziga um no Furifukoz, vot I zubedoluro ap ogiredo osurimo (eluk bugu upo zisig ubiv), onuzos akofe ikeputesab, dubedutolinobo, reb fizazi. Disu na ku obadebup opas imo sa fadav adir ef @esi_elifad (i ugiful soki avil ebivudi ud lavi).\n\nOv udo pov nikonam fu bap kuvokamek al Orudeton, kikozi be fev ovibunamomu se orirufedemitez difin, ida ini tavu ufenonedu, agavup, ef pelugisefozopa olidufa, A ilov ki azus kepe bev.\n\nTu OM'a upi uvoz, va pusep as z isutike fu ali ipuzi tube su vume :)"
       }
     }
   },
   "quick_promote_eligibility": {
     "eligibility": "IneligibleTweet"
   },
-  "rest_id": "2130407235012776024",
+  "rest_id": "2130407232771190949",
   "unmention_data": {},
   "views": {
     "count": "8303",

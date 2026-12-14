@@ -57,14 +57,14 @@ describe("changesOf", () => {
         [{ at: 20, value: { likes: 2, quotes: 0 }, unknown: ["quotes"] }],
         same
       ),
-      { insert: [{ at: 20, value: { likes: 2, quotes: 4 } }], remove: [] }
+      { insert: [{ at: 20, value: { likes: 2, quotes: 4 }, unknown: ["quotes"] }], remove: [] }
     )
   })
 
   it("nothing before a sighting that didn't know a field: stored as read", () => {
     assert.deepStrictEqual(
       changesOf([], [{ at: 10, value: { likes: 2, quotes: 0 }, unknown: ["quotes"] }], same),
-      { insert: [{ at: 10, value: { likes: 2, quotes: 0 } }], remove: [] }
+      { insert: [{ at: 10, value: { likes: 2, quotes: 0 }, unknown: ["quotes"] }], remove: [] }
     )
   })
 
@@ -104,5 +104,50 @@ describe("changesOf", () => {
       [[...first.insert, ...thenB.insert], [...second.insert, ...thenA.insert].sort((x, y) => x.at - y.at)],
       [[a, b], [a, b]]
     )
+  })
+
+  it("an earlier sighting lands before one that didn't know a field: it fills the field again", () => {
+    assert.deepStrictEqual(
+      changesOf(
+        [
+          { at: 10, value: { likes: 1, quotes: 4 } },
+          { at: 30, value: { likes: 2, quotes: 4 }, unknown: ["quotes"] }
+        ],
+        [{ at: 20, value: { likes: 1, quotes: 9 } }],
+        same
+      ),
+      {
+        insert: [
+          { at: 20, value: { likes: 1, quotes: 9 } },
+          { at: 30, value: { likes: 2, quotes: 9 }, unknown: ["quotes"] }
+        ],
+        remove: [30]
+      }
+    )
+  })
+
+  it("sightings that didn't know a field, in any order: the same history", () => {
+    const sightings = [
+      { at: 10, value: { likes: 5, quotes: 7 } },
+      { at: 20, value: { likes: 5, quotes: 0 }, unknown: ["quotes" as const] },
+      { at: 30, value: { likes: 6, quotes: 8 } },
+      { at: 40, value: { likes: 9, quotes: 0 }, unknown: ["quotes" as const] }
+    ]
+    const historyOf = (order: ReadonlyArray<number>) =>
+      order.reduce<ReadonlyArray<{ readonly at: number; readonly value: Counts }>>((history, index) => {
+        const changes = changesOf(history, [sightings[index]!], same)
+        return [...history.filter((point) => !changes.remove.includes(point.at)), ...changes.insert]
+          .sort((a, b) => a.at - b.at)
+      }, []).map(({ at, value }) => ({ at, value }))
+
+    const inOrder = historyOf([0, 1, 2, 3])
+    assert.deepStrictEqual(inOrder, [
+      { at: 10, value: { likes: 5, quotes: 7 } },
+      { at: 30, value: { likes: 6, quotes: 8 } },
+      { at: 40, value: { likes: 9, quotes: 8 } }
+    ])
+    for (const order of [[1, 0, 2, 3], [3, 1, 2, 0], [3, 2, 1, 0], [1, 3, 0, 2]]) {
+      assert.deepStrictEqual(historyOf(order), inOrder)
+    }
   })
 })

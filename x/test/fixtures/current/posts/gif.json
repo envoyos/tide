@@ -5,18 +5,18 @@
   "conversation_muted": false,
   "core": {
     "user_results": {
-      "id": "VXNlclJlc3VsdHM6ODcwODYwNTAwNzA3NDMwNDAw",
+      "id": "VXNlclJlc3VsdHM6ODcwNzkyMTQyNjUyNDM2NjQ1",
       "result": {
         "__typename": "User",
         "avatar": {
-          "image_url": "https://pbs.twimg.com/profile_images/871686334347268096/Q4Se__mF_normal.jpg"
+          "image_url": "https://pbs.twimg.com/profile_images/871686330516500645/Zz1ltcxw_normal.jpg"
         },
         "core": {
-          "name": "Nizar Syahmi",
-          "screen_name": "nizarsyahmi37"
+          "name": "Netoz Erulip",
+          "screen_name": "tasefabotuf99"
         },
         "follow_request_sent": false,
-        "id": "VXNlcjo4NzA4NjA1MDA3MDc0MzA0MDA=",
+        "id": "VXNlcjo4NzA3OTIxNDI2NTI0MzY2NDU=",
         "identity_profile_labels_highlighted_label": {},
         "is_followed_by": false,
         "is_following": false,
@@ -29,18 +29,18 @@
         "parody_commentary_fan_label": "None",
         "pinned_items": {
           "tweet_ids_str": [
-            "2006397858954789298"
+            "2006397857694740645"
           ]
         },
         "privacy": {
           "protected": false
         },
         "professional": {
-          "id": "UHJvZmVzc2lvbmFsOjE0Njk5MTU5OTY3MTg2NTM0NTU=",
-          "rest_id": "1469915996718653455"
+          "id": "UHJvZmVzc2lvbmFsOjE0Njk5MTU5OTI1NTY1NjQ2NDU=",
+          "rest_id": "1469915992556564645"
         },
         "profile_bio": {
-          "description": "Building @fractionaxapp ; Multidisciplinary Builder | Developer of Scalable Tech | Creative Force in Design & Strategy\n#KnowledgeIsPower",
+          "description": "Soropume @biguzamutiter ; Foripidefidezutun Lazusag | Katupirez oz Lalezemi Epab | Repusina Azase ud Gazive & Tabesote\n#UtizogozeTaPekoz",
           "entities": {
             "description": {
               "hashtags": [
@@ -49,7 +49,7 @@
                     119,
                     136
                   ],
-                  "text": "KnowledgeIsPower"
+                  "text": "UtizogozeTaPekoz"
                 }
               ],
               "user_mentions": [
@@ -59,7 +59,7 @@
                     23
                   ],
                   "is_unmentioned": false,
-                  "screen_name": "fractionaxapp"
+                  "screen_name": "biguzamutiter"
                 }
               ]
             }
@@ -79,7 +79,7 @@
           "following": false,
           "muting": false
         },
-        "rest_id": "870860500707430400",
+        "rest_id": "870792142652436645",
         "super_follow_eligible": false,
         "super_followed_by": false,
         "super_following": false,
@@ -106,14 +106,14 @@
       11,
       72
     ],
-    "full_text": "@ETHGlobal Congratulations to all the finalists 🎉🎉🎉\n\nA toast to you guys https://t.co/WMVvMqy96H",
+    "full_text": "@ROPUginef Omoforomuponufo lo opa nab edipupetu 🎉🎉🎉\n\nU pomol ok gir idof https://t.co/Zz7ZMNops9",
     "hashtag_entities": [],
     "smarttags": []
   },
   "edit_control": {
     "__typename": "EditControlInitial",
     "edit_tweet_ids": [
-      "2131090867725451363"
+      "2131090866570260645"
     ],
     "editable_until_msecs": "1796930231000",
     "edits_remaining": "5",
@@ -125,14 +125,14 @@
     "__typename": "ApiGrokTranslateResponse",
     "is_available": false
   },
-  "id": "VHdlZXQ6MjEzMTA5MDg2NzcyNTQ1MTM2Mw==",
+  "id": "VHdlZXQ6MjEzMTA5MDg2NjU3MDI2MDY0NQ==",
   "is_translatable": false,
   "legacy": {
-    "conversation_id_str": "2131076929403109449",
+    "conversation_id_str": "2131076928898068645",
     "entities": {
       "media": [
         {
-          "expanded_url": "https://x.com/nizarsyahmi37/status/2131090867725451363/photo/1"
+          "expanded_url": "https://x.com/tasefabotuf99/status/2131090866570260645/photo/1"
         }
       ]
     },
@@ -142,17 +142,17 @@
   "media_entities2": [
     {
       "__typename": "ApiMediaEntity",
-      "expanded_url": "https://x.com/nizarsyahmi37/status/2131090867725451363/photo/1",
+      "expanded_url": "https://x.com/tasefabotuf99/status/2131090866570260645/photo/1",
       "ext_media_availability": {
         "status": "Available"
       },
       "ext_playlists": [],
-      "id_str": "2131090795629608960",
+      "id_str": "2131090795267092645",
       "indices": [
         73,
         96
       ],
-      "media_url_https": "https://pbs.twimg.com/tweet_video_thumb/HZMnyaGbgAAl7Rp.jpg",
+      "media_url_https": "https://pbs.twimg.com/tweet_video_thumb/Zz2qGK1LhpViUpB.jpg",
       "original_info": {
         "height": 270,
         "width": 480
@@ -163,7 +163,7 @@
           {
             "bitrate": 0,
             "content_type": "video/mp4",
-            "url": "https://video.twimg.com/tweet_video/HZMnyaGbgAAl7Rp.mp4"
+            "url": "https://video.twimg.com/tweet_video/Zz2qGK1LhpViUpB.mp4"
           }
         ]
       }
@@ -171,12 +171,12 @@
   ],
   "mention_entities": [
     {
-      "id_str": "883476092832681984",
+      "id_str": "883475717948436645",
       "indices": [
         0,
         10
       ],
-      "screen_name": "ETHGlobal"
+      "screen_name": "ROPUginef"
     }
   ],
   "perspective": {
@@ -188,24 +188,24 @@
   },
   "reply_to_results": {
     "__typename": "TweetResults",
-    "id": "VHdlZXRSZXN1bHRzOjIxMzEwNzY5Mjk0MDMxMDk0NDk=",
-    "rest_id": "2131076929403109449"
+    "id": "VHdlZXRSZXN1bHRzOjIxMzEwNzY5Mjg4OTgwNjg2NDU=",
+    "rest_id": "2131076928898068645"
   },
   "reply_to_user_results": {
-    "id": "VXNlclJlc3VsdHM6ODgzNDc2MDkyODMyNjgxOTg0",
-    "rest_id": "883476092832681984",
+    "id": "VXNlclJlc3VsdHM6ODgzNDc1NzE3OTQ4NDM2NjQ1",
+    "rest_id": "883475717948436645",
     "result": {
       "__typename": "User",
       "core": {
-        "screen_name": "ETHGlobal"
+        "screen_name": "ROPUginef"
       },
-      "id": "VXNlcjo4ODM0NzYwOTI4MzI2ODE5ODQ=",
-      "rest_id": "883476092832681984"
+      "id": "VXNlcjo4ODM0NzU3MTc5NDg0MzY2NDU=",
+      "rest_id": "883475717948436645"
     }
   },
-  "rest_id": "2131090867725451363",
+  "rest_id": "2131090866570260645",
   "unmention_data": {
-    "id": "VW5tZW50aW9uczoKAAEdkxstJhpASQ8AAgoAAAABDEK801jXkAAA"
+    "id": "Zz1JlBFCR6GjzuHEpfYrd0vjPOLxeCAguAAOxIbQXFXkGYkj5Yua"
   },
   "url_entities": [],
   "views": {

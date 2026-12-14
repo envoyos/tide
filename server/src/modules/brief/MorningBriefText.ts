@@ -1,6 +1,5 @@
 import type { BriefFacts } from "@envoyos/tide-domain/brief/Brief"
 import type { UserId } from "@envoyos/tide-domain/Ids"
-import { JOBS } from "@envoyos/tide-domain/models/Jobs"
 import { hasPassed } from "@envoyos/tide-domain/notifications/Notification"
 import { dayOf } from "@envoyos/tide-domain/plan/Plan"
 import { and, eq, isNull } from "drizzle-orm"
@@ -14,7 +13,6 @@ import * as Layer from "effect/Layer"
 import * as Schema from "effect/Schema"
 import { Database } from "../../platform/db/Database.ts"
 import { measuredCron } from "../../platform/engine/Measured.ts"
-import { Models } from "../../platform/models/Models.ts"
 import { Accounts } from "../accounts/Accounts.ts"
 import { accounts } from "../accounts/tables.ts"
 import { ModelJobs } from "../ai/ModelJobs.ts"
@@ -90,11 +88,9 @@ export class MorningBriefText extends Context.Service<MorningBriefText, {
     Effect.gen(function*() {
       const db = yield* Database
       const jobs = yield* ModelJobs
-      const models = yield* Models
       const brief = yield* MorningBrief
       const accountList = yield* Accounts
       const settings = yield* UserSettings
-      const model = JOBS.morningBrief.role === "small" ? models.smallModel : models.draftModel
 
       const write = Effect.fn("MorningBriefText.write")(function*(userId: UserId) {
         const owner = userId as `user_${string}`
@@ -122,7 +118,7 @@ export class MorningBriefText extends Context.Service<MorningBriefText, {
           userId: owner,
           day,
           text: outcome.value.text.trim(),
-          model,
+          model: outcome.model,
           generatedAt: yield* DateTime.now
         }).onConflictDoNothing().returning({ day: morningBriefs.day }).pipe(Effect.orDie)
         return inserted.length > 0

@@ -10,7 +10,7 @@ import type {
 } from "@envoyos/tide-domain/capture/Capture"
 import type { XAbout } from "@envoyos/tide-domain/x/XUser"
 import { actionFailureOf, actionOf } from "@envoyos/tide-x/Actions"
-import { aboutOf, restUsersOf } from "@envoyos/tide-x/Context"
+import { aboutOf, readRestUsers } from "@envoyos/tide-x/Context"
 import { captureRule } from "@envoyos/tide-x/Operations"
 import { type ParsedResponse, type ParseFailure, parseResponse } from "@envoyos/tide-x/Responses"
 import type { ParsedUser } from "@envoyos/tide-x/Users"
@@ -218,7 +218,7 @@ export const readCapture = (
       const parsed = rule === "parsed" ? parseResponse(record.operation, body.success) : null
       const action = actionOf({ ...record, body: body.success })
       const actionFailure = actionFailureOf({ ...record, body: body.success })
-      const rest = record.operation.startsWith("/1.1/") ? restUsersOf(body.success) : []
+      const rest = record.operation.startsWith("/1.1/") ? readRestUsers(body.success) : { users: [], failures: [] }
       const about = record.operation === "AboutAccountQuery" ? aboutOf(body.success) : undefined
       return { parsed, action, actionFailure, rest, about }
     })
@@ -248,7 +248,8 @@ export const readCapture = (
     if (actionFailure !== undefined) fail([actionFailure])
     if (action?.created) posts.push({ post: action.created.post, seenAt })
     if (action?.person) addPeople([action.person], seenAt)
-    addPeople(rest, seenAt)
+    fail(rest.failures)
+    addPeople(rest.users, seenAt)
     if (about !== undefined) {
       const { userId, ...fields } = about
       abouts.push({ xUserId: userId, about: fields })

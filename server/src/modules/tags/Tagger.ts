@@ -12,7 +12,6 @@ import * as Layer from "effect/Layer"
 import * as Schema from "effect/Schema"
 import { Database } from "../../platform/db/Database.ts"
 import { measuredCron } from "../../platform/engine/Measured.ts"
-import { Models } from "../../platform/models/Models.ts"
 import { accounts } from "../accounts/tables.ts"
 import { ModelJobs } from "../ai/ModelJobs.ts"
 import { posts } from "../posts/tables.ts"
@@ -79,9 +78,7 @@ export class Tagger extends Context.Service<Tagger, {
     Effect.gen(function*() {
       const db = yield* Database
       const jobs = yield* ModelJobs
-      const models = yield* Models
       const suggestionTags = yield* SuggestionTags
-      const by = { kind: "model", job: "tagger", model: models.smallModel } as const
 
       const run = Effect.fn("Tagger.run")(function*(userId: UserId) {
         const owner = userId as `user_${string}`
@@ -114,6 +111,7 @@ export class Tagger extends Context.Service<Tagger, {
           )
           if (outcome === null) continue
           if (outcome._tag === "Skipped") break
+          const by = { kind: "model", job: "tagger", model: outcome.model } as const
 
           const asked = new Set(batch.map((item) => item.id))
           const now = yield* DateTime.now

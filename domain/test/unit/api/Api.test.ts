@@ -78,6 +78,7 @@ describe("TideApi", () => {
       "/tide/people/{handle}",
       "/tide/people/{handle}/history",
       "/tide/people/{xUserId}/done",
+      "/tide/person/{handle}",
       "/tide/plan/timing",
       "/tide/plan/week",
       "/tide/results/audience",
@@ -129,5 +130,29 @@ describe("TideApi", () => {
 
     assert.strictEqual(new Set(names).size, names.length)
     assert.strictEqual(new Set(routes).size, routes.length)
+  })
+
+  it("lets no fixed path take a handle's place", () => {
+    const routes: Array<{ readonly name: string; readonly method: string; readonly segments: Array<string> }> = []
+    HttpApi.reflect(TideApi, {
+      onGroup: () => {},
+      onEndpoint: ({ endpoint, group }) => {
+        routes.push({
+          name: `${group.identifier}.${endpoint.identifier}`,
+          method: endpoint.method,
+          segments: endpoint.path.split("/")
+        })
+      }
+    })
+    // `people.get` predates `people.person`, which replaces it; `/people/waiting` shadows it for the handle `waiting`.
+    const shadowed = routes.filter((route) => route.name !== "people.get").flatMap((route) =>
+      routes.filter((other) =>
+        other !== route && other.method === route.method && other.segments.length === route.segments.length &&
+        route.segments.some((segment, i) => segment === ":handle" && /^[A-Za-z0-9_]{1,15}$/.test(other.segments[i]!)) &&
+        route.segments.every((segment, i) => segment.startsWith(":") || segment === other.segments[i])
+      ).map((other) => `${other.name} shadows ${route.name}`)
+    )
+
+    assert.deepStrictEqual(shadowed, [])
   })
 })

@@ -7,8 +7,10 @@ import * as Context from "effect/Context"
 import * as DateTime from "effect/DateTime"
 import * as Duration from "effect/Duration"
 import * as Effect from "effect/Effect"
+import * as FetchHttpClient from "effect/http/FetchHttpClient"
 import * as HttpClient from "effect/http/HttpClient"
 import * as Layer from "effect/Layer"
+import * as Stream from "effect/Stream"
 import { typeid } from "typeid-js"
 import { Database } from "../../platform/db/Database.ts"
 import { ObjectStorage } from "../../platform/storage/ObjectStorage.ts"
@@ -24,7 +26,12 @@ import { storedMedia } from "./tables.ts"
 export const LINK_TTL = Duration.minutes(5)
 
 // X serves a photo's original with `?name=orig`; a video's poster is a photo of its own.
-const sourceOf = (media: XPost["media"][number]) => media.kind === "photo" ? `${media.url}?name=orig` : media.posterUrl
+const sourceOf = (media: XPost["media"][number]) => {
+  const url = URL.parse(media.kind === "photo" ? media.url : media.posterUrl)
+  if (!url || url.origin !== "https://pbs.twimg.com" || url.username || url.password) return
+  if (media.kind === "photo") url.searchParams.set("name", "orig")
+  return url.href
+}
 
 const extensionOf = (contentType: string) =>
   contentType.includes("png")
@@ -77,13 +84,25 @@ export class StoredMedia extends Context.Service<StoredMedia, {
           if (done.has(n)) continue
 
           const source = sourceOf(media)
+          if (!source) continue
           const fetched = yield* http.get(source).pipe(
-            Effect.flatMap((response) =>
-              Effect.map(response.arrayBuffer, (body) => ({
-                body: new Uint8Array(body),
-                contentType: response.headers["content-type"] ?? "image/jpeg"
-              }))
-            ),
+            Effect.flatMap(Effect.fnUntraced(function*(response) {
+              const contentType = response.headers["content-type"]?.split(";")[0]?.trim().toLowerCase()
+              if (!contentType || !/^image\/(jpeg|png|gif|webp)$/.test(contentType)) {
+                return yield* Effect.fail("Unsupported image")
+              }
+              let size = 0
+              const body = yield* response.stream.pipe(
+                Stream.mapEffect((chunk) => {
+                  size += chunk.byteLength
+                  return size <= 16 * 1024 * 1024 ? Effect.succeed(chunk) : Effect.fail("Image too large")
+                }),
+                Stream.mkArrayBuffer
+              )
+              return { body: new Uint8Array(body), contentType }
+            })),
+            Effect.provideService(FetchHttpClient.RequestInit, { redirect: "error" }),
+            Effect.timeout("15 seconds"),
             Effect.option
           )
           if (fetched._tag === "None") {

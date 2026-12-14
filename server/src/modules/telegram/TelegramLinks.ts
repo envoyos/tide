@@ -35,7 +35,6 @@ export class TelegramLinks extends Context.Service<TelegramLinks, {
   readonly ofUser: (userId: UserId) => Effect.Effect<Address | undefined>
   readonly ofChat: (reference: string) => Effect.Effect<Address | undefined>
   readonly view: (userId: UserId) => Effect.Effect<TelegramLink | null, Unavailable>
-  readonly unlinkChat: (reference: string) => Effect.Effect<void>
 }>()("@envoyos/tide-server/TelegramLinks") {
   static readonly layer = Layer.effect(
     TelegramLinks,
@@ -90,9 +89,7 @@ export class TelegramLinks extends Context.Service<TelegramLinks, {
           link?.userId === id
             ? new TelegramLink({ name: null, linkedAt: DateTime.makeUnsafe(link.linkedAt) })
             : null
-        )),
-        unlinkChat: (id) =>
-          db.delete(telegramThreads).where(eq(telegramThreads.link, id)).pipe(Effect.orDie, Effect.asVoid)
+        ))
       })
     })
   )

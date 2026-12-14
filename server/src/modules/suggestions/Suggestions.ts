@@ -27,14 +27,11 @@ import {
 } from "@envoyos/tide-domain/suggestions/Lifecycle"
 import type { Suggestion, SuggestionChanges, SuggestionInput } from "@envoyos/tide-domain/suggestions/Suggestion"
 import { and, asc, desc, eq, gte, inArray, lt, lte, ne, sql } from "drizzle-orm"
-import { EffectDrizzleQueryError } from "drizzle-orm/effect-core"
-import * as Cause from "effect/Cause"
 import * as Context from "effect/Context"
 import * as DateTime from "effect/DateTime"
 import * as Duration from "effect/Duration"
 import * as Effect from "effect/Effect"
 import * as Layer from "effect/Layer"
-import * as SqlError from "effect/sql/SqlError"
 import * as WorkflowEngine from "effect/workflow/WorkflowEngine"
 import { fromString, toUUID, typeid } from "typeid-js"
 import { Database, type Transaction } from "../../platform/db/Database.ts"
@@ -47,20 +44,11 @@ import { posts } from "../posts/tables.ts"
 import { DeliverReminder } from "../reminders/DeliverReminder.ts"
 import { UserSettings } from "../settings/UserSettings.ts"
 import { Related } from "./Related.ts"
-import { cancelReminders, owned, record, SuggestionMoves } from "./SuggestionMoves.ts"
+import { cancelReminders, isOpenTargetTaken, owned, record, SuggestionMoves } from "./SuggestionMoves.ts"
 import { type Row, toEvent, toSuggestion } from "./SuggestionRows.ts"
 import { suggestionEvents, suggestions } from "./tables.ts"
 
 const EXPIRY: Origin = { kind: "server", reason: "expiry" }
-
-// Two creates for one open target at once: the partial unique index refuses the second. Drizzle wraps the client's
-// failure in a `Cause`.
-const isOpenTargetTaken = (error: unknown) => {
-  if (!(error instanceof EffectDrizzleQueryError) || !Cause.isCause(error.cause)) return false
-  const failure = Cause.squash(error.cause)
-  return SqlError.isSqlError(failure) && failure.reason._tag === "UniqueViolation" &&
-    failure.reason.constraint === "suggestions_user_account_open_target_idx"
-}
 
 /**
  * What `list` filters by; everything when left out.
@@ -166,18 +154,7 @@ export class Suggestions extends Context.Service<Suggestions, {
       const live = yield* LiveEvents
       const related = yield* Related
       const arms = yield* ExperimentArms
-      const { move } = yield* SuggestionMoves
-
-      const openTarget = Effect.fnUntraced(function*(userId: UserId, accountId: AccountId, targetPostId: string) {
-        const [open] = yield* db.select({ id: suggestions.id }).from(suggestions).where(and(
-          eq(suggestions.userId, userId as `user_${string}`),
-          eq(suggestions.accountId, accountId as `account_${string}`),
-          eq(suggestions.targetPostId, targetPostId),
-          inArray(suggestions.status, [...OpenStatus.literals]),
-          inArray(suggestions.kind, ["reply", "mentionReply", "quote"])
-        )).pipe(Effect.orDie)
-        return open === undefined ? undefined : new Conflict({ reason: "openTarget", existingId: open.id })
-      })
+      const { move, openTarget } = yield* SuggestionMoves
 
       const create = Effect.fn("Suggestions.create")(function*(
         userId: UserId,

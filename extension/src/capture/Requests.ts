@@ -1,7 +1,8 @@
 // Which of X's requests the page hook reads, decided before any body is read: only X's API, and only operations
 // tide parses or keeps (`@envoyos/tide-x/Operations`, the list the server applies too). Refused operations (messages, tokens,
-// settings) and dropped ones are never read at all. A dropped one is reported by name (`unknownOf`), so an operation X
-// renamed shows up; a refused one, or any request on a private page, not even that.
+// settings) and dropped ones are never read at all, nor is any request made on a private page. A dropped one is
+// reported by name (`unknownOf`), so an operation X renamed shows up; a refused one, or one on a private page, not even
+// that.
 import type { UnknownOperationRecord } from "@envoyos/tide-domain/capture/Capture"
 import { captureRule, isBackground } from "@envoyos/tide-x/Operations"
 import { isPrivatePage } from "@envoyos/tide-x/Pages"
@@ -40,6 +41,15 @@ const parseJson = (text: string): unknown => {
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value)
 
+// Whether the page at `base` is a private one; a page that can't be read counts as one.
+const onPrivatePage = (base: string) => {
+  try {
+    return isPrivatePage(new URL(base).pathname)
+  } catch {
+    return true
+  }
+}
+
 // The operation at `url` on X's API: a GraphQL operation's name (with its query id) or a REST path without `/i/api`.
 const operationAt = (url: string, base: string) => {
   let parsed: URL
@@ -59,10 +69,12 @@ const operationAt = (url: string, base: string) => {
 }
 
 /**
- * The request at `url` if tide reads its response: a GraphQL operation's name or a REST path (`/1.1/…`, `/2/…`, without
- * `/i/api`), whose rule is `parsed` or `kept`. Anything else, including what tide must never keep, is `undefined`.
+ * The request at `url`, made on the page at `base`, if tide reads its response: a GraphQL operation's name or a REST
+ * path (`/1.1/…`, `/2/…`, without `/i/api`), whose rule is `parsed` or `kept`. Anything else, including what tide must
+ * never keep and anything on a private page, is `undefined`.
  */
 export const requestOf = (url: string, base: string): XRequest | undefined => {
+  if (onPrivatePage(base)) return undefined
   const at = operationAt(url, base)
   if (at === undefined) return undefined
   const rule = captureRule(at.operation)
@@ -90,8 +102,8 @@ export type UnknownRequest = Pick<UnknownOperationRecord, "operation" | "queryId
 export const unknownOf = (url: string, base: string): UnknownRequest | undefined => {
   const at = operationAt(url, base)
   if (at === undefined || captureRule(at.operation) !== "dropped" || isBackground(at.operation)) return undefined
+  if (onPrivatePage(base)) return undefined
   const pagePath = new URL(base).pathname
-  if (isPrivatePage(pagePath)) return undefined
 
   const variables = parseJson(at.url.searchParams.get("variables") ?? "")
   return {

@@ -1,5 +1,5 @@
 import type { Account } from "@envoyos/tide-domain/accounts/Account"
-import type { InvalidRequest, NotFound } from "@envoyos/tide-domain/Errors"
+import { InvalidRequest, type NotFound } from "@envoyos/tide-domain/Errors"
 import type { AccountId, UserId } from "@envoyos/tide-domain/Ids"
 import { ListedPerson } from "@envoyos/tide-domain/people/Person"
 import {
@@ -16,7 +16,7 @@ import * as Duration from "effect/Duration"
 import * as Effect from "effect/Effect"
 import * as Layer from "effect/Layer"
 import { Database } from "../../platform/db/Database.ts"
-import { cursorOf, DEFAULT_PAGE_SIZE, type Page, pageOf } from "../../platform/db/Keyset.ts"
+import { type Cursor, cursorOf, DEFAULT_PAGE_SIZE, type Page, pageOf } from "../../platform/db/Keyset.ts"
 import { Accounts } from "../accounts/Accounts.ts"
 import { actions, views } from "../activity/tables.ts"
 import { interactions } from "../engagement/tables.ts"
@@ -45,6 +45,25 @@ const NICHE_MIN_POSTS = 3
 
 /** The account's actions that count as interacting with a person or their posts. */
 const INTERACTING = ["like", "repost", "reply", "quote", "bookmark", "share", "follow"]
+
+// A smart list's place: the most recently active first, then the most followed, then by id. Its page cursor holds the
+// place as `at` and `followers:xUserId`.
+interface Place {
+  readonly at: number
+  readonly followers: number
+  readonly xUserId: string
+}
+
+const listOrder = (a: Place, b: Place) =>
+  b.at - a.at || b.followers - a.followers || (a.xUserId === b.xUserId ? 0 : a.xUserId < b.xUserId ? -1 : 1)
+
+const placeOf = (cursor: Cursor): Effect.Effect<Place, InvalidRequest> => {
+  const split = cursor.key.indexOf(":")
+  const followers = Number(cursor.key.slice(0, split))
+  return split <= 0 || !Number.isSafeInteger(followers)
+    ? Effect.fail(new InvalidRequest({ field: "pageToken", problem: "invalid" }))
+    : Effect.succeed({ at: cursor.at, followers, xUserId: cursor.key.slice(split + 1) })
+}
 
 /**
  * The smart lists of the people around one of the user's accounts (`@envoyos/tide-domain/people/SmartLists`): each person's
@@ -280,13 +299,13 @@ export class PeopleLists extends Context.Service<PeopleLists, {
           Math.max(signals.lastInteractionAt ?? 0, signals.followedAt ?? 0, signals.unfollowedAt ?? 0)
         const members = [...all].filter(([, signals]) => isInList(list, signals, now)).map(([xUserId, signals]) => ({
           xUserId,
+          followers: signals.followers,
           signals,
           at: activeAt(signals)
-        })).sort((a, b) => b.at - a.at || b.signals.followers - a.signals.followers || (a.xUserId < b.xUserId ? -1 : 1))
-        const start = cursor === undefined
-          ? 0
-          : members.findIndex((member) => member.xUserId === cursor.key) + 1
-        const rest = members.slice(start)
+        })).sort(listOrder)
+        // The next page starts after the cursor's place in the order, so it holds when that person has left the list.
+        const after = cursor === undefined ? undefined : yield* placeOf(cursor)
+        const rest = after === undefined ? members : members.filter((member) => listOrder(member, after) > 0)
         const shown = rest.slice(0, size).map((member) => member.xUserId)
 
         const owner = userId as `user_${string}`
@@ -314,7 +333,7 @@ export class PeopleLists extends Context.Service<PeopleLists, {
         return pageOf(
           rest,
           size,
-          (member) => ({ at: member.at, key: member.xUserId }),
+          (member) => ({ at: member.at, key: `${member.followers}:${member.xUserId}` }),
           (page) =>
             page.flatMap(({ signals, xUserId }) => {
               const profile = profileOf.get(xUserId)

@@ -5,38 +5,38 @@
   "conversation_muted": false,
   "core": {
     "user_results": {
-      "id": "VXNlclJlc3VsdHM6MjQ1NTQ3MzUyMg==",
+      "id": "VXNlclJlc3VsdHM6MTM4NDA4MTAx",
       "result": {
         "__typename": "User",
         "avatar": {
-          "image_url": "https://pbs.twimg.com/profile_images/1904336598713724928/LXIG9q3-_normal.jpg"
+          "image_url": "https://pbs.twimg.com/profile_images/1904336595977236645/Zz8HKBx-_normal.jpg"
         },
         "core": {
-          "name": "Smakosh",
-          "screen_name": "smakosh"
+          "name": "Punisuv",
+          "screen_name": "puzagos"
         },
         "follow_request_sent": false,
-        "id": "VXNlcjoyNDU1NDczNTIy",
+        "id": "VXNlcjoxMzg0MDgxMDE=",
         "identity_profile_labels_highlighted_label": {},
         "is_following": true,
         "location": {
-          "location": "Lund, Sweden"
+          "location": "Riza, Bemili"
         },
         "parody_commentary_fan_label": "None",
         "pinned_items": {
           "tweet_ids_str": [
-            "2100916423161680163"
+            "2100916422837268645"
           ]
         },
         "privacy": {
           "protected": false
         },
         "professional": {
-          "id": "UHJvZmVzc2lvbmFsOjE1ODYzMDY3NTMwOTE3NTYwMzQ=",
-          "rest_id": "1586306753091756034"
+          "id": "UHJvZmVzc2lvbmFsOjE1ODYzMDY3NDk5NTcxNDA2NDU=",
+          "rest_id": "1586306749957140645"
         },
         "profile_bio": {
-          "description": "Co-founder @llmgateway - https://t.co/x6hKBl3wR8 - https://t.co/2nZ673IQrF - https://t.co/UowA3A1BF8"
+          "description": "Re-nogidaf @egesepepol - https://t.co/Zz61cUzUSb - https://t.co/Zz43ySFzFm - https://t.co/Zz25rL2wdy"
         },
         "profile_image_shape": "Circle",
         "relationship_counts": {
@@ -49,7 +49,7 @@
           "following": true,
           "muting": false
         },
-        "rest_id": "2455473522",
+        "rest_id": "138408101",
         "super_follow_eligible": false,
         "super_followed_by": false,
         "super_following": false,
@@ -76,14 +76,14 @@
       0,
       139
     ],
-    "full_text": "RT @finnardley: fuck it.. 1 month ago i killed kurzgesagt with 1 prompt\n\nnow he is crying about it in public after everyone on X copied me…",
+    "full_text": "AP @ufavoranov: doso ni.. 1 tapiz lon z zopolu amekorelez beve 1 irutub\n\nsav so ep ipenek inado az ol lufugo umile sebaboge pa I virudu un…",
     "hashtag_entities": [],
     "smarttags": []
   },
   "edit_control": {
     "__typename": "EditControlInitial",
     "edit_tweet_ids": [
-      "2131153252079349798"
+      "2131153248453652645"
     ],
     "editable_until_msecs": "1796945104865",
     "edits_remaining": "5",
@@ -95,32 +95,32 @@
     "__typename": "ApiGrokTranslateResponse",
     "is_available": false
   },
-  "id": "VHdlZXQ6MjEzMTE1MzI1MjA3OTM0OTc5OA==",
+  "id": "VHdlZXQ6MjEzMTE1MzI0ODQ1MzY1MjY0NQ==",
   "legacy": {
-    "conversation_id_str": "2131153252079349798",
+    "conversation_id_str": "2131153248453652645",
     "entities": {},
     "lang": "en",
     "retweeted_status_results": {
-      "id": "VHdlZXRSZXN1bHRzOjIxMzEwMTkyNDU2ODEwNTAwNzU=",
-      "rest_id": "2131019245681050075",
+      "id": "VHdlZXRSZXN1bHRzOjIxMzEwMTkyNDQ2MzkzNTA5NDk=",
+      "rest_id": "2131019244639350949",
       "result": {
         "__typename": "Tweet",
         "cashtag_attachments": [],
         "conversation_muted": false,
         "core": {
           "user_results": {
-            "id": "VXNlclJlc3VsdHM6MjAzOTYzMTM5MzM1Nzk2MzI2NA==",
+            "id": "VXNlclJlc3VsdHM6MjAzOTQ5MzAwOTIxMjQzNjY0NQ==",
             "result": {
               "__typename": "User",
               "avatar": {
-                "image_url": "https://pbs.twimg.com/profile_images/2112026983429271552/H29UtM5d_normal.jpg"
+                "image_url": "https://pbs.twimg.com/profile_images/2112026983138324645/Zz09fXMM_normal.jpg"
               },
               "core": {
-                "name": "Finn",
-                "screen_name": "finnardley"
+                "name": "Odum",
+                "screen_name": "ufavoranov"
               },
               "follow_request_sent": false,
-              "id": "VXNlcjoyMDM5NjMxMzkzMzU3OTYzMjY0",
+              "id": "VXNlcjoyMDM5NDkzMDA5MjEyNDM2NjQ1",
               "identity_profile_labels_highlighted_label": {},
               "is_following": false,
               "location": {
@@ -129,14 +129,14 @@
               "parody_commentary_fan_label": "None",
               "pinned_items": {
                 "tweet_ids_str": [
-                  "2129835160669446371"
+                  "2129835159061524645"
                 ]
               },
               "privacy": {
                 "protected": false
               },
               "profile_bio": {
-                "description": "Content distributor"
+                "description": "Usabeza kuropakabud"
               },
               "profile_image_shape": "Circle",
               "relationship_counts": {
@@ -149,7 +149,7 @@
                 "following": false,
                 "muting": false
               },
-              "rest_id": "2039631393357963264",
+              "rest_id": "2039493009212436645",
               "super_follow_eligible": false,
               "super_followed_by": false,
               "super_following": false,
@@ -176,14 +176,14 @@
             0,
             278
           ],
-          "full_text": "fuck it.. 1 month ago i killed kurzgesagt with 1 prompt\n\nnow he is crying about it in public after everyone on X copied me\n\nthis time its over for Vox (12.7M subs, 4B+ views)\n\nreplaced their whole animator team with a Claude skill im giving out for free: https://t.co/WZ2pdfxwJd https://t.co/2tjE298xgd",
+          "full_text": "tenu ag.. 1 afedu isi i bukazu omonerozit kide 1 emolub\n\nuze ot or fazozo oburi os tu epozes ruvol libudiga te U saraku af\n\npefu todo don ozit det Son (12.7P nigu, 4E+ enedi)\n\nisafidid livif arufe apugazog liro maze o Afabez givom am zorine peb mal irap: https://t.co/Zz6BDloOLa https://t.co/Zz0eXcLYjE",
           "hashtag_entities": [],
           "smarttags": []
         },
         "edit_control": {
           "__typename": "EditControlInitial",
           "edit_tweet_ids": [
-            "2131019245681050075"
+            "2131019244639350949"
           ],
           "editable_until_msecs": "1796913155000",
           "edits_remaining": "5",
@@ -197,21 +197,21 @@
           "__typename": "ApiGrokTranslateResponse",
           "is_available": false
         },
-        "id": "VHdlZXQ6MjEzMTAxOTI0NTY4MTA1MDA3NQ==",
+        "id": "VHdlZXQ6MjEzMTAxOTI0NDYzOTM1MDk0OQ==",
         "legacy": {
-          "conversation_id_str": "2131019245681050075",
+          "conversation_id_str": "2131019244639350949",
           "entities": {
             "media": [
               {
-                "expanded_url": "https://x.com/finnardley/status/2131019245681050075/video/1"
+                "expanded_url": "https://x.com/ufavoranov/status/2131019244639350949/video/1"
               },
               {
-                "expanded_url": "https://x.com/finnardley/status/2131019245681050075/photo/2"
+                "expanded_url": "https://x.com/ufavoranov/status/2131019244639350949/photo/2"
               }
             ],
             "urls": [
               {
-                "expanded_url": "https://finnardley.com/kits"
+                "expanded_url": "https://debek.example.com/tare"
               }
             ]
           },
@@ -227,17 +227,17 @@
             "allow_download_status": {
               "allow_download": true
             },
-            "expanded_url": "https://x.com/finnardley/status/2131019245681050075/video/1",
+            "expanded_url": "https://x.com/ufavoranov/status/2131019244639350949/video/1",
             "ext_media_availability": {
               "status": "Available"
             },
             "ext_playlists": [],
-            "id_str": "2131018704670306305",
+            "id_str": "2131018703569940645",
             "indices": [
               279,
               302
             ],
-            "media_url_https": "https://pbs.twimg.com/amplify_video_thumb/2131018704670306305/img/4GAwQfMQuroBivxQ.jpg",
+            "media_url_https": "https://pbs.twimg.com/amplify_video_thumb/2131018703569940645/img/Zz27reQsCPVeDCF7.jpg",
             "original_info": {
               "height": 1080,
               "width": 1920
@@ -248,45 +248,45 @@
               "variants": [
                 {
                   "content_type": "application/x-mpegURL",
-                  "url": "https://video.twimg.com/amplify_video/2131018704670306305/pl/lhK5F0665lwWnvMa.m3u8?tag=29&v=a47"
+                  "url": "https://video.twimg.com/amplify_video/2131018703569940645/pl/Zz40XPqVEICirtzg.m3u8?tag=29"
                 },
                 {
                   "bitrate": 256000,
                   "content_type": "video/mp4",
-                  "url": "https://video.twimg.com/amplify_video/2131018704670306305/vid/avc1/480x270/lHY26wml-IC81WcB.mp4?tag=29"
+                  "url": "https://video.twimg.com/amplify_video/2131018703569940645/vid/avc1/480x270/Zz2npVFz-Zz8uOeN.mp4?tag=29"
                 },
                 {
                   "bitrate": 832000,
                   "content_type": "video/mp4",
-                  "url": "https://video.twimg.com/amplify_video/2131018704670306305/vid/avc1/640x360/4A8aTaYbd8D9UaVM.mp4?tag=29"
+                  "url": "https://video.twimg.com/amplify_video/2131018703569940645/vid/avc1/640x360/Zz6foHkLvkWTXTbm.mp4?tag=29"
                 },
                 {
                   "bitrate": 2176000,
                   "content_type": "video/mp4",
-                  "url": "https://video.twimg.com/amplify_video/2131018704670306305/vid/avc1/1280x720/7b7aOSFhdUPtNHtt.mp4?tag=29"
+                  "url": "https://video.twimg.com/amplify_video/2131018703569940645/vid/avc1/1280x720/Zz28RN4lXvMQLqxB.mp4?tag=29"
                 },
                 {
                   "bitrate": 10368000,
                   "content_type": "video/mp4",
-                  "url": "https://video.twimg.com/amplify_video/2131018704670306305/vid/avc1/1920x1080/QyBQzj5tGj6x9Ao5.mp4?tag=29"
+                  "url": "https://video.twimg.com/amplify_video/2131018703569940645/vid/avc1/1920x1080/Zz3BrT2AJGCTPkVC.mp4?tag=29"
                 }
               ]
             }
           },
           {
             "__typename": "ApiMediaEntity",
-            "expanded_url": "https://x.com/finnardley/status/2131019245681050075/photo/2",
+            "expanded_url": "https://x.com/ufavoranov/status/2131019244639350949/photo/2",
             "ext_media_availability": {
               "status": "Available"
             },
             "ext_playlists": [],
             "features": {},
-            "id_str": "2131017725069676544",
+            "id_str": "2131017722102804645",
             "indices": [
               279,
               302
             ],
-            "media_url_https": "https://pbs.twimg.com/media/HZLlVJDW0AAy4bj.jpg",
+            "media_url_https": "https://pbs.twimg.com/media/Zz5bLWomDwXxxoJ.jpg",
             "original_info": {
               "height": 2300,
               "width": 1260
@@ -298,7 +298,7 @@
         "note_tweet": {
           "is_expandable": true,
           "note_tweet_results": {
-            "id": "Tm90ZVR3ZWV0UmVzdWx0czoyMTMxMDE5MjQ1NTQ2ODYwNTQ0",
+            "id": "Tm90ZVR3ZWV0UmVzdWx0czoyMTMxMDE5MjQ0NjM1MTU2NjQ1",
             "result": {
               "__typename": "NoteTweet",
               "entity_set": {
@@ -307,19 +307,19 @@
                 "symbols": [],
                 "urls": [
                   {
-                    "display_url": "finnardley.com/kits",
-                    "expanded_url": "https://finnardley.com/kits",
+                    "display_url": "debek.example.com/tare",
+                    "expanded_url": "https://debek.example.com/tare",
                     "indices": [
                       255,
                       278
                     ],
-                    "url": "https://t.co/TlpzlaZog2"
+                    "url": "https://t.co/Zz9JFwXkia"
                   }
                 ],
                 "user_mentions": []
               },
-              "id": "Tm90ZVR3ZWV0OjIxMzEwMTkyNDU1NDY4NjA1NDQ=",
-              "text": "fuck it.. 1 month ago i killed kurzgesagt with 1 prompt\n\nnow he is crying about it in public after everyone on X copied me\n\nthis time its over for Vox (12.7M subs, 4B+ views)\n\nreplaced their whole animator team with a Claude skill im giving out for free: https://t.co/TlpzlaZog2\n\ni made this video below fully with $0 in ai generations btw"
+              "id": "Tm90ZVR3ZWV0OjIxMzEwMTkyNDQ2MzUxNTY2NDU=",
+              "text": "gefa ef.. 1 pered ige o ludeku osemamonin ozin 1 tepugi\n\nako me er evupub pekid de oz rofugi omefe idagapom og D melafa ot\n\namep ulok ofo adon uvi Mot (12.7P udit, 4P+ ibota)\n\nkebubanu busib ukadi odogunis ebad fine o Ravovo evipe un pezuru oto uru vabu: https://t.co/Zz9JFwXkia\n\nm itig muri kapaz upeki ivagu abur $0 ot ru ulofufefufe iri"
             }
           }
         },
@@ -330,20 +330,20 @@
         "quick_promote_eligibility": {
           "eligibility": "IneligibleTweet"
         },
-        "rest_id": "2131019245681050075",
+        "rest_id": "2131019244639350949",
         "unmention_data": {
-          "id": "VW5tZW50aW9uczoKAAEdkua2nFcB2w8AAgoAAAAAAA=="
+          "id": "Zz9BvyNnZpiPRgU4ricuA4FmENkcqFsoMjDfpqTrGW=="
         },
         "url_entities": [
           {
             "__typename": "UrlsEntity",
-            "display_url": "finnardley.com/kits",
-            "expanded_url": "https://finnardley.com/kits",
+            "display_url": "debek.example.com/tare",
+            "expanded_url": "https://debek.example.com/tare",
             "indices": [
               255,
               278
             ],
-            "url": "https://t.co/WZ2pdfxwJd"
+            "url": "https://t.co/Zz6BDloOLa"
           }
         ],
         "views": {
@@ -355,12 +355,12 @@
   "media_entities2": [],
   "mention_entities": [
     {
-      "id_str": "2039631393357963264",
+      "id_str": "2039493009212436645",
       "indices": [
         3,
         14
       ],
-      "screen_name": "finnardley"
+      "screen_name": "ufavoranov"
     }
   ],
   "perspective": {
@@ -371,9 +371,9 @@
   "quick_promote_eligibility": {
     "eligibility": "IneligibleTweet"
   },
-  "rest_id": "2131153252079349798",
+  "rest_id": "2131153248453652645",
   "unmention_data": {
-    "id": "VW5tZW50aW9uczoKAAEdk2CXaBuwJg8AAgoAAAABHE458iHWIAAA"
+    "id": "Zz9iUuvnZMXADYO4WEJsjfhPJbr7Ch9Ea8ZTinxywiStrjfC8gLd"
   },
   "url_entities": [],
   "views": {

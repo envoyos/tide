@@ -1,22 +1,26 @@
 import { assert, describe, layer } from "@effect/vitest"
 import { NotFound } from "@envoyos/tide-domain/Errors"
+import { and, eq } from "drizzle-orm"
+import * as DateTime from "effect/DateTime"
 import * as Effect from "effect/Effect"
 import { Accounts } from "../../../../src/modules/accounts/Accounts.ts"
+import { posts } from "../../../../src/modules/posts/tables.ts"
 import { Results } from "../../../../src/modules/results/Results.ts"
+import { Database } from "../../../../src/platform/db/Database.ts"
 import { accountInput } from "../../../fixtures/Accounts.ts"
 import { responseRecord, VIEWER } from "../../../fixtures/Captures.ts"
 import { ownerFixture } from "../../../fixtures/Users.ts"
 import { ingest } from "../../../utils/TestCaptures.ts"
 import { TestFeatures } from "../../../utils/TestFeatures.ts"
 
-// @austingriffith's posts in the `TweetDetail` fixture: a thread of four and one reply.
-const AUSTIN = { id: "2024211", handle: "austingriffith" }
+// @pezenabibefefu's posts in the `TweetDetail` fixture: a thread of four and one reply.
+const THREAD_AUTHOR = { id: "25161893", handle: "pezenabibefefu" }
 const OWN = [
-  "2130497188560326931",
-  "2130484740696539553",
-  "2130484738318270935",
-  "2130484736355393771",
-  "2130484734442811571"
+  "2130497188004884645",
+  "2130484739310612645",
+  "2130484735120502949",
+  "2130484735116308645",
+  "2130484730922004645"
 ]
 
 layer(TestFeatures)("Results", (it) => {
@@ -24,8 +28,8 @@ layer(TestFeatures)("Results", (it) => {
     it.effect("a verified account's posts: the newest first, no analytics yet", () =>
       Effect.gen(function*() {
         const { user } = yield* ownerFixture
-        const account = yield* (yield* Accounts).create(user.id, accountInput(AUSTIN.handle))
-        yield* ingest(user.id, [responseRecord("TweetDetail", { viewer: AUSTIN })])
+        const account = yield* (yield* Accounts).create(user.id, accountInput(THREAD_AUTHOR.handle))
+        yield* ingest(user.id, [responseRecord("TweetDetail", { viewer: THREAD_AUTHOR })])
 
         const page = yield* (yield* Results).posts(user.id, { account: account.id })
 
@@ -38,7 +42,7 @@ layer(TestFeatures)("Results", (it) => {
     it.effect("an account never verified: no posts of its own", () =>
       Effect.gen(function*() {
         const { user } = yield* ownerFixture
-        const account = yield* (yield* Accounts).create(user.id, accountInput(AUSTIN.handle))
+        const account = yield* (yield* Accounts).create(user.id, accountInput(THREAD_AUTHOR.handle))
         // Captured signed out: the posts, but nothing verifies the account.
         yield* ingest(user.id, [responseRecord("TweetDetail", { viewer: null })])
 
@@ -64,26 +68,26 @@ layer(TestFeatures)("Results", (it) => {
     it.effect("one of the account's posts: its story", () =>
       Effect.gen(function*() {
         const { user } = yield* ownerFixture
-        yield* (yield* Accounts).create(user.id, accountInput(AUSTIN.handle))
-        yield* ingest(user.id, [responseRecord("TweetDetail", { viewer: AUSTIN })])
+        yield* (yield* Accounts).create(user.id, accountInput(THREAD_AUTHOR.handle))
+        yield* ingest(user.id, [responseRecord("TweetDetail", { viewer: THREAD_AUTHOR })])
 
-        const story = yield* (yield* Results).post(user.id, "2130484734442811571")
+        const story = yield* (yield* Results).post(user.id, "2130484730922004645")
 
         assert.deepStrictEqual(
           [story.card.post.id, story.metrics.length, story.analytics],
-          ["2130484734442811571", 1, []]
+          ["2130484730922004645", 1, []]
         )
       }))
 
     it.effect("someone else's post: NotFound", () =>
       Effect.gen(function*() {
         const { user } = yield* ownerFixture
-        yield* (yield* Accounts).create(user.id, accountInput(AUSTIN.handle))
-        yield* ingest(user.id, [responseRecord("TweetDetail", { viewer: AUSTIN })])
+        yield* (yield* Accounts).create(user.id, accountInput(THREAD_AUTHOR.handle))
+        yield* ingest(user.id, [responseRecord("TweetDetail", { viewer: THREAD_AUTHOR })])
 
-        const error = yield* (yield* Results).post(user.id, "2130535344361865600").pipe(Effect.flip)
+        const error = yield* (yield* Results).post(user.id, "2130535343588372645").pipe(Effect.flip)
 
-        assert.deepStrictEqual(error, new NotFound({ resource: "post", id: "2130535344361865600" }))
+        assert.deepStrictEqual(error, new NotFound({ resource: "post", id: "2130535343588372645" }))
       }))
   })
 
@@ -91,8 +95,8 @@ layer(TestFeatures)("Results", (it) => {
     it.effect("the account's five posts: the account's medians, and the traits shared by three or more", () =>
       Effect.gen(function*() {
         const { user } = yield* ownerFixture
-        const account = yield* (yield* Accounts).create(user.id, accountInput(AUSTIN.handle))
-        yield* ingest(user.id, [responseRecord("TweetDetail", { viewer: AUSTIN })])
+        const account = yield* (yield* Accounts).create(user.id, accountInput(THREAD_AUTHOR.handle))
+        yield* ingest(user.id, [responseRecord("TweetDetail", { viewer: THREAD_AUTHOR })])
 
         const patterns = yield* (yield* Results).patterns(user.id, { account: account.id, days: 365_000 })
 
@@ -102,6 +106,24 @@ layer(TestFeatures)("Results", (it) => {
           "reply",
           4
         ])
+      }))
+
+    it.effect("one of the account's posts deleted on X: left out of its posts and patterns", () =>
+      Effect.gen(function*() {
+        const db = yield* Database
+        const { user } = yield* ownerFixture
+        const account = yield* (yield* Accounts).create(user.id, accountInput(THREAD_AUTHOR.handle))
+        yield* ingest(user.id, [responseRecord("TweetDetail", { viewer: THREAD_AUTHOR })])
+        yield* db.update(posts).set({ deletedAt: DateTime.makeUnsafe(Date.UTC(2026, 0, 1)) })
+          .where(and(eq(posts.userId, user.id as `user_${string}`), eq(posts.xPostId, OWN[0]!)))
+
+        const page = yield* (yield* Results).posts(user.id, { account: account.id })
+        const patterns = yield* (yield* Results).patterns(user.id, { account: account.id, days: 365_000 })
+
+        assert.deepStrictEqual(
+          [page.items.map((result) => result.card.post.id), patterns.overall.posts],
+          [OWN.slice(1), 4]
+        )
       }))
   })
 
@@ -125,8 +147,8 @@ layer(TestFeatures)("Results", (it) => {
     it.effect("the account's own profile captured: its followers that day", () =>
       Effect.gen(function*() {
         const { user } = yield* ownerFixture
-        const account = yield* (yield* Accounts).create(user.id, accountInput(AUSTIN.handle))
-        yield* ingest(user.id, [responseRecord("TweetDetail", { viewer: AUSTIN })])
+        const account = yield* (yield* Accounts).create(user.id, accountInput(THREAD_AUTHOR.handle))
+        yield* ingest(user.id, [responseRecord("TweetDetail", { viewer: THREAD_AUTHOR })])
 
         const growth = yield* (yield* Results).growth(user.id, { account: account.id, days: 365_000 })
 

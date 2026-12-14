@@ -10,22 +10,22 @@
         },
         "affiliates_highlighted_label": {},
         "avatar": {
-          "image_url": "https://pbs.twimg.com/profile_images/1693772441149911040/qxWA0LXi_normal.jpg"
+          "image_url": "https://pbs.twimg.com/profile_images/1693772439487508645/Zz6fFjNZ_normal.jpg"
         },
         "banner": {
-          "image_url": "https://pbs.twimg.com/profile_banners/1206286717071831042/1755564226"
+          "image_url": "https://pbs.twimg.com/profile_banners/1206000918332436645/0172369532"
         },
         "core": {
-          "created_at": "Sun Dec 15 18:55:51 +0000 2019",
-          "name": "zam",
-          "screen_name": "zamdoteth"
+          "created_at": "Sun Dec 15 00:00:00 +0000 2019",
+          "name": "ini",
+          "screen_name": "unifodaru"
         },
         "follow_request_sent": false,
         "has_graduated_access": true,
-        "id": "VXNlcjoxMjA2Mjg2NzE3MDcxODMxMDQy",
+        "id": "VXNlcjoxMjA2MDAwOTE4MzMyNDM2NjQ1",
         "is_blue_verified": true,
         "location": {
-          "location": "Everywhere"
+          "location": "Nizobibonu"
         },
         "media_permissions": {
           "can_media_tag": true
@@ -36,7 +36,7 @@
         "parody_commentary_fan_label": "None",
         "pinned_items": {
           "tweet_ids_str": [
-            "2042621515317838218"
+            "2042621511205908645"
           ]
         },
         "possibly_sensitive": false,
@@ -44,7 +44,7 @@
           "protected": false
         },
         "profile_bio": {
-          "description": "Omnipresent | Angel investment | contributor @ValetTrading",
+          "description": "Elezobofori | Itadi veginideze | odomilizira @EmogoSefozer",
           "entities": {
             "description": {}
           }
@@ -68,7 +68,7 @@
           "live_following": false,
           "muting": false
         },
-        "rest_id": "1206286717071831042",
+        "rest_id": "1206000918332436645",
         "super_follow_eligible": false,
         "super_followed_by": false,
         "super_following": false,
@@ -88,7 +88,7 @@
   },
   "edit_control": {
     "edit_tweet_ids": [
-      "2130431155363107112"
+      "2130431152882708645"
     ],
     "editable_until_msecs": "1796772943000",
     "edits_remaining": "5",
@@ -105,7 +105,7 @@
   "legacy": {
     "bookmark_count": 5,
     "bookmarked": false,
-    "conversation_id_str": "2130431155363107112",
+    "conversation_id_str": "2130431152882708645",
     "created_at": "Tue Dec 08 22:35:43 +0000 2026",
     "display_text_range": [
       0,
@@ -114,21 +114,21 @@
     "entities": {},
     "favorite_count": 18,
     "favorited": false,
-    "full_text": "State of crypto😭😭😭",
-    "id_str": "2130431155363107112",
+    "full_text": "Zenez fi umiroz😭😭😭",
+    "id_str": "2130431152882708645",
     "is_quote_status": true,
     "lang": "en",
     "quote_count": 0,
-    "quoted_status_id_str": "2130349892216475852",
+    "quoted_status_id_str": "2130349888242708645",
     "quoted_status_permalink": {
-      "display": "x.com/mrharry_com/st…",
-      "expanded": "https://twitter.com/mrharry_com/status/2130349892216475852",
-      "url": "https://t.co/inqSIIEFv4"
+      "display": "twitter.com/nekezat_…",
+      "expanded": "https://twitter.com/nekezat_omo/status/2130349888242708645",
+      "url": "https://t.co/Zz83qu7rIu"
     },
     "reply_count": 3,
     "retweet_count": 0,
     "retweeted": false,
-    "user_id_str": "1206286717071831042"
+    "user_id_str": "1206000918332436645"
   },
   "quoted_status_result": {
     "result": {
@@ -142,19 +142,19 @@
             },
             "affiliates_highlighted_label": {},
             "avatar": {
-              "image_url": "https://pbs.twimg.com/profile_images/2039947040281829377/hLgpjC5m_normal.jpg"
+              "image_url": "https://pbs.twimg.com/profile_images/2039947038426132645/Zz6XYZyp_normal.jpg"
             },
             "banner": {
-              "image_url": "https://pbs.twimg.com/profile_banners/1974950610832437249/1786918768"
+              "image_url": "https://pbs.twimg.com/profile_banners/1974625581270036645/0716625381"
             },
             "core": {
-              "created_at": "Sun Oct 05 21:32:55 +0000 2025",
-              "name": "Harry",
-              "screen_name": "MrHarry_Com"
+              "created_at": "Sun Oct 05 00:00:00 +0000 2025",
+              "name": "Gafob",
+              "screen_name": "NeKezat_Omo"
             },
             "follow_request_sent": false,
             "has_graduated_access": true,
-            "id": "VXNlcjoxOTc0OTUwNjEwODMyNDM3MjQ5",
+            "id": "VXNlcjoxOTc0NjI1NTgxMjcwMDM2NjQ1",
             "is_blue_verified": false,
             "location": {
               "location": ""
@@ -173,22 +173,22 @@
             },
             "professional": {
               "professional_type": "Business",
-              "rest_id": "1974952992333066535"
+              "rest_id": "1974952988640276645"
             },
             "profile_bio": {
-              "description": "Marketing BD of Crypto Exchange",
+              "description": "Ozufonino LO op Nadadi Kepinite",
               "entities": {
                 "description": {},
                 "url": {
                   "urls": [
                     {
-                      "display_url": "t.me/onlineincomexxx",
-                      "expanded_url": "https://t.me/onlineincomexxx",
+                      "display_url": "anirezes.example.com/punetobudireliz",
+                      "expanded_url": "https://anirezes.example.com/punetobudireliz",
                       "indices": [
                         0,
                         23
                       ],
-                      "url": "https://t.co/hjI6UAkorz"
+                      "url": "https://t.co/Zz0AQh6NqU"
                     }
                   ]
                 }
@@ -214,7 +214,7 @@
               "live_following": false,
               "muting": false
             },
-            "rest_id": "1974950610832437249",
+            "rest_id": "1974625581270036645",
             "super_follow_eligible": false,
             "super_followed_by": false,
             "super_following": false,
@@ -227,14 +227,14 @@
             },
             "verified_phone_status": false,
             "website": {
-              "url": "https://t.co/hjI6UAkorz"
+              "url": "https://t.co/Zz0AQh6NqU"
             }
           }
         }
       },
       "edit_control": {
         "edit_tweet_ids": [
-          "2130349892216475852"
+          "2130349888242708645"
         ],
         "editable_until_msecs": "1796753568000",
         "edits_remaining": "5",
@@ -248,7 +248,7 @@
       "legacy": {
         "bookmark_count": 9,
         "bookmarked": false,
-        "conversation_id_str": "2130349892216475852",
+        "conversation_id_str": "2130349888242708645",
         "created_at": "Tue Dec 08 17:12:48 +0000 2026",
         "display_text_range": [
           0,
@@ -261,37 +261,37 @@
                 193,
                 204
               ],
-              "text": "CryptoJobs"
+              "text": "UlitefIpef"
             },
             {
               "indices": [
                 205,
                 212
               ],
-              "text": "Hiring"
+              "text": "Finero"
             },
             {
               "indices": [
                 213,
                 218
               ],
-              "text": "Web3"
+              "text": "Lad0"
             }
           ]
         },
         "favorite_count": 37,
         "favorited": false,
-        "full_text": "Hiring: Marketing BD – Crypto Exchange\n\nLooking for experienced BDs who can generate $20M+ monthly trading volume.\n\n💰 Monthly Salary: $500\n\nInterested? Comment \"Interested\" or DM me directly!\n\n#CryptoJobs #Hiring #Web3",
-        "id_str": "2130349892216475852",
+        "full_text": "Egenon: Igiseruba EM – Opukel Ivamanaf\n\nTanufim azi gimupofavim VIs fes bef unifinin $06O+ uzetota epinero emifav.\n\n💰 Uvusuge Demufi: $500\n\nInorukamen? Ubanusu \"Vubupesato\" uv ZE of atapazun!\n\n#UlitefIpef #Finero #Lad0",
+        "id_str": "2130349888242708645",
         "is_quote_status": false,
         "lang": "en",
         "quote_count": 1,
         "reply_count": 26,
         "retweet_count": 1,
         "retweeted": false,
-        "user_id_str": "1974950610832437249"
+        "user_id_str": "1974625581270036645"
       },
-      "rest_id": "2130349892216475852",
+      "rest_id": "2130349888242708645",
       "unmention_data": {},
       "views": {
         "count": "15748",
@@ -299,7 +299,7 @@
       }
     }
   },
-  "rest_id": "2130431155363107112",
+  "rest_id": "2130431152882708645",
   "unmention_data": {},
   "views": {
     "count": "4718",

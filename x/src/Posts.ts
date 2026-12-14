@@ -7,6 +7,7 @@
 import { type XMedia, XPost, type XPostState } from "@envoyos/tide-domain/x/XPost"
 import * as DateTime from "effect/DateTime"
 import * as Base64 from "effect/encoding/Base64"
+import * as Option from "effect/Option"
 import * as Predicate from "effect/Predicate"
 import * as Result from "effect/Result"
 import * as Schema from "effect/Schema"
@@ -25,8 +26,8 @@ export interface ParsedPost {
   /** `null` when the response didn't say (a quoted post, a notification's, an analytics page's). */
   readonly state: XPostState | null
   /**
-   * Counts the response didn't hold, set to 0 in `post`: an analytics page's post has no quotes. A sighting with
-   * unknown counts keeps the ones known before.
+   * Counts the response didn't hold, set to 0 in `post`: an analytics page's post has no quotes, a slim copy no
+   * bookmarks. A sighting with unknown counts keeps the ones known before.
    */
   readonly unknownCounts?: ReadonlyArray<keyof XPost["counts"]> | undefined
 }
@@ -59,6 +60,10 @@ const entitiesOf = (raw: EntityLists) => ({
   hashtags: (raw.hashtags ?? []).map((tag) => ({ text: tag.text, indices: tag.indices })),
   cashtags: (raw.symbols ?? []).map((tag) => ({ text: tag.text, indices: tag.indices }))
 })
+
+// A date X sent that may not be one (a poll's end as text, an epoch out of range): `null` rather than a throw.
+const dateOrNull = (input: string | number): DateTime.Utc | null =>
+  Option.getOrNull(DateTime.make(input).pipe(Option.map(DateTime.toUtc)))
 
 const decodeMedia = Schema.decodeUnknownResult(RawMedia)
 
@@ -128,7 +133,7 @@ const cardOf = (raw: RawTweet, expand: (url: string) => string) => {
       card: null,
       poll: {
         choices,
-        endsAt: endsAt === null ? null : DateTime.makeUnsafe(endsAt),
+        endsAt: endsAt === null ? null : dateOrNull(endsAt),
         final: values.get("counts_are_final")?.boolean_value ?? false
       }
     }
@@ -167,7 +172,7 @@ const articleOf = (raw: RawTweet) => {
     title,
     previewText: preview_text ?? null,
     coverUrl: (cover_media_results?.result ?? cover_media)?.media_info?.original_img_url ?? null,
-    publishedAt: published === undefined ? null : DateTime.makeUnsafe(published * 1000),
+    publishedAt: published === undefined ? null : dateOrNull(published * 1000),
     text: blocks === undefined || blocks.length === 0 ? null : blocks.join("\n\n")
   }
 }
@@ -185,7 +190,7 @@ const validPost = Schema.decodeUnknownResult(Schema.toType(Schema.Struct(XPost.f
 // no date in the current shape; X's dates are whole seconds, so this one is too.
 const snowflakeDate = (id: string) =>
   /^[0-9]{1,20}$/.test(id)
-    ? DateTime.makeUnsafe(Math.floor((Number(BigInt(id) >> BigInt(22)) + 1_288_834_974_657) / 1000) * 1000)
+    ? dateOrNull(Math.floor((Number(BigInt(id) >> BigInt(22)) + 1_288_834_974_657) / 1000) * 1000)
     : null
 
 // An analytics page names a post's author only by X's GraphQL node id: `base64("User:<id>")`.
@@ -253,11 +258,13 @@ export const parsePost = (raw: RawTweet): Result.Result<ParsedPost, string> => {
   }
   const fromAnalytics = counts === organic
   const createdAt = raw.details?.created_at_ms !== undefined
-    ? DateTime.makeUnsafe(raw.details.created_at_ms)
+    ? dateOrNull(raw.details.created_at_ms)
     : legacy.created_at !== undefined
     ? xDate(legacy.created_at)
     : snowflakeDate(raw.rest_id)
-  if (createdAt === null) return Result.fail(`created_at isn't a date: ${legacy.created_at}`)
+  if (createdAt === null) {
+    return Result.fail(`created_at isn't a date: ${raw.details?.created_at_ms ?? legacy.created_at ?? raw.rest_id}`)
+  }
 
   const entities = currentEntities(raw)
   const urls = [...(note?.entity_set?.urls ?? []), ...(entities.urls ?? [])]
@@ -266,6 +273,7 @@ export const parsePost = (raw: RawTweet): Result.Result<ParsedPost, string> => {
   const editIds = raw.edit_control?.edit_tweet_ids ?? raw.edit_control?.edit_control_initial?.edit_tweet_ids ?? []
   const views = raw.views?.count ?? (fromAnalytics ? organic?.views : undefined)
   const perspective = raw.perspective ?? legacy
+  const bookmarks = counts.bookmark_count ?? legacy.bookmark_count
 
   const replyToId = raw.reply_to_results?.rest_id ?? legacy.in_reply_to_status_id_str
   const replyUserId = raw.reply_to_user_results?.rest_id ?? raw.reply_to_user_results?.result?.rest_id ??
@@ -308,13 +316,18 @@ export const parsePost = (raw: RawTweet): Result.Result<ParsedPost, string> => {
       replies: reply_count,
       reposts: retweet_count,
       quotes: quote_count,
-      bookmarks: counts.bookmark_count ?? legacy.bookmark_count ?? 0
+      bookmarks: bookmarks ?? 0
     },
     editIds: editIds.length > 1 ? editIds : [],
     communityNote: raw.birdwatch_pivot?.subtitle?.text ?? null,
     sensitive: legacy.possibly_sensitive ?? false
   })
   if (Result.isFailure(post)) return Result.fail(post.failure.message)
+  // A copy without a bookmark count (TweetDetail's slim focal post) doesn't know it, rather than saying 0.
+  const unknownCounts: Array<keyof XPost["counts"]> = [
+    ...(fromAnalytics ? ["quotes" as const] : []),
+    ...(bookmarks === undefined ? ["bookmarks" as const] : [])
+  ]
   return Result.succeed({
     post: XPost.make(post.success, { disableChecks: true }),
     state: raw.perspective === undefined && legacy.favorited === undefined ? null : {
@@ -322,6 +335,6 @@ export const parsePost = (raw: RawTweet): Result.Result<ParsedPost, string> => {
       bookmarked: perspective.bookmarked ?? false,
       reposted: perspective.retweeted ?? false
     },
-    ...(fromAnalytics ? { unknownCounts: ["quotes"] as const } : {})
+    ...(unknownCounts.length === 0 ? {} : { unknownCounts })
   })
 }

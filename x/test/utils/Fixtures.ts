@@ -1,4 +1,5 @@
-// Reads @envoyos/tide-x's fixtures (made from real captures by `node scripts/bin.ts x-fixtures`).
+// Reads @envoyos/tide-x's fixtures: X's responses as captured, every personal value replaced by a synthetic one
+// (`node x/test/privacy/AnonymizeCaptures.ts`; `FixturePrivacy.test.ts` checks none is left).
 import { RawTweet } from "@envoyos/tide-x/Raw"
 import * as Schema from "effect/Schema"
 import { readFileSync } from "node:fs"
@@ -38,6 +39,6 @@ export const postFixture = (name: string, shape: Shape = "older"): RawTweet =>
     JSON.parse(readFileSync(Path.join(folderOf(shape), "posts", `${name}.json`), "utf8"))
   )
 
-/** The browsing records of `kind` (`seen`, `ui`, `nav`) the fixtures hold, in the order they came. */
-export const recordsFixture = (kind: "seen" | "ui" | "nav"): ReadonlyArray<Record<string, unknown>> =>
+/** The browsing records of `kind` (`seen`, `ui`) the fixtures hold, in the order they came. */
+export const recordsFixture = (kind: "seen" | "ui"): ReadonlyArray<Record<string, unknown>> =>
   JSON.parse(readFileSync(Path.join(fixtures, "records", `${kind}.json`), "utf8"))

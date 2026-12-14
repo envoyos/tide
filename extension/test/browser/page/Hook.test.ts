@@ -64,14 +64,14 @@ describe("installHook", () => {
   it("a like sent with POST: the variables it sent, never its features", async () => {
     await fetch("https://x.com/i/api/graphql/abc/FavoriteTweet", {
       method: "POST",
-      body: JSON.stringify({ variables: { tweet_id: "2130205132935885028" }, features: { a: true }, queryId: "abc" })
+      body: JSON.stringify({ variables: { tweet_id: "2130205130228756645" }, features: { a: true }, queryId: "abc" })
     })
 
     const record = await relay.next("response")
 
     assert.deepStrictEqual(
       [record.operation, record.method, record.variables],
-      ["FavoriteTweet", "POST", { tweet_id: "2130205132935885028" }]
+      ["FavoriteTweet", "POST", { tweet_id: "2130205130228756645" }]
     )
   })
 
@@ -96,7 +96,7 @@ describe("installHook", () => {
   })
 
   it("a link copied by X's \"Copy link\": the post it links to", async () => {
-    await navigator.clipboard.writeText("https://x.com/sample123/status/2130205132935885028?s=20").catch(() =>
+    await navigator.clipboard.writeText("https://x.com/sample123/status/2130205130228756645?s=20").catch(() =>
       undefined
     )
 
@@ -104,8 +104,22 @@ describe("installHook", () => {
 
     assert.deepStrictEqual(
       [record.action, record.post, record.target],
-      ["clipboard", { id: "2130205132935885028" }, { href: "https://x.com/sample123/status/2130205132935885028?s=20" }]
+      ["clipboard", { id: "2130205130228756645" }, { href: "https://x.com/sample123/status/2130205130228756645?s=20" }]
     )
+  })
+
+  it("a private page (messages): nothing recorded on it, not even that it was opened", async () => {
+    const before = location.href
+    history.replaceState(history.state, "", "/messages/111-222")
+    await (await fetch(HOME)).text()
+    await navigator.clipboard.writeText("https://x.com/sample123/status/2130205130228756645").catch(() => undefined)
+    history.replaceState(history.state, "", before)
+    await fetch(HOME)
+
+    const opened = await relay.next("nav")
+    const record = await relay.next("response")
+
+    assert.deepStrictEqual([opened.url, record.pageUrl], [before, before])
   })
 
   it("a page opened in the app: where, and how", async () => {

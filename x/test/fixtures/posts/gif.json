@@ -10,19 +10,19 @@
         },
         "affiliates_highlighted_label": {},
         "avatar": {
-          "image_url": "https://pbs.twimg.com/profile_images/1798110641414443008/XP8gyBaY_normal.jpg"
+          "image_url": "https://pbs.twimg.com/profile_images/1798110637851668645/Zz8KuEiO_normal.jpg"
         },
         "banner": {
-          "image_url": "https://pbs.twimg.com/profile_banners/1353836358901501952/1795106207"
+          "image_url": "https://pbs.twimg.com/profile_banners/1353492779631636645/0901582248"
         },
         "core": {
-          "created_at": "Mon Jan 25 22:45:28 +0000 2021",
-          "name": "Anthropic",
-          "screen_name": "AnthropicAI"
+          "created_at": "Mon Jan 25 00:00:00 +0000 2021",
+          "name": "Oporadevi",
+          "screen_name": "ItafozereLA"
         },
         "follow_request_sent": false,
         "has_graduated_access": true,
-        "id": "VXNlcjoxMzUzODM2MzU4OTAxNTAxOTUy",
+        "id": "VXNlcjoxMzUzNDkyNzc5NjMxNjM2NjQ1",
         "is_blue_verified": true,
         "location": {
           "location": ""
@@ -40,31 +40,31 @@
           "protected": false
         },
         "profile_bio": {
-          "description": "We're an AI safety and research company that builds reliable, interpretable, and steerable AI systems. Talk to our AI assistant @claudeai on https://t.co/FhDI3KQh0n.",
+          "description": "Ud'lo fa TU anulok nug akogitag zutalus gagi izogoz iganipes, opukefotegiku, ona rudavafib UF gizakod. Pibu ed ogi ZO ozepizodi @ogigozap vo https://t.co/Zz7jrTNjRJe",
           "entities": {
             "description": {
               "urls": [
                 {
-                  "display_url": "claude.ai",
-                  "expanded_url": "https://claude.ai",
+                  "display_url": "emel.example.com",
+                  "expanded_url": "https://emel.example.com",
                   "indices": [
                     141,
                     164
                   ],
-                  "url": "https://t.co/FhDI3KQh0n"
+                  "url": "https://t.co/Zz8zMzmIwp"
                 }
               ]
             },
             "url": {
               "urls": [
                 {
-                  "display_url": "anthropic.com",
-                  "expanded_url": "https://anthropic.com",
+                  "display_url": "nozigi.example.com",
+                  "expanded_url": "https://nozigi.example.com",
                   "indices": [
                     0,
                     23
                   ],
-                  "url": "https://t.co/w94SABjAXZ"
+                  "url": "https://t.co/Zz6vlToXy3"
                 }
               ]
             }
@@ -90,7 +90,7 @@
           "live_following": false,
           "muting": false
         },
-        "rest_id": "1353836358901501952",
+        "rest_id": "1353492779631636645",
         "super_follow_eligible": false,
         "super_followed_by": false,
         "super_following": false,
@@ -104,14 +104,14 @@
         },
         "verified_phone_status": false,
         "website": {
-          "url": "https://t.co/w94SABjAXZ"
+          "url": "https://t.co/Zz6vlToXy3"
         }
       }
     }
   },
   "edit_control": {
     "edit_tweet_ids": [
-      "2130380794904317956"
+      "2130380791874580645"
     ],
     "editable_until_msecs": "1796760936000",
     "edits_remaining": "5",
@@ -128,7 +128,7 @@
   "legacy": {
     "bookmark_count": 3473,
     "bookmarked": false,
-    "conversation_id_str": "2130380794904317956",
+    "conversation_id_str": "2130380791874580645",
     "created_at": "Tue Dec 08 19:15:36 +0000 2026",
     "display_text_range": [
       0,
@@ -140,24 +140,24 @@
           "allow_download_status": {
             "allow_download": true
           },
-          "display_url": "pic.x.com/ASABIMxYcz",
-          "expanded_url": "https://x.com/AnthropicAI/status/2130380794904317956/photo/1",
-          "ext_alt_text": "The dwarf planet candidate during a 50-minute period of archival images taken in 2014. The planet moves between images while the bright star to its right stays still.",
+          "display_url": "x.com/ItafozereLA/status/2130380791874580645/photo/1",
+          "expanded_url": "https://x.com/ItafozereLA/status/2130380791874580645/photo/1",
+          "ext_alt_text": "Abu bubop amiguf ofimananu asines e 50-zilomo uvesun eb efikulal nozozi padet go 2014. Uni sufine apita mugafav upatod upiro ogu obizob foki li iva tenit orevi obipi.",
           "ext_media_availability": {
             "status": "Available"
           },
-          "id_str": "2130379906194264064",
+          "id_str": "2130379902682132645",
           "indices": [
             274,
             297
           ],
-          "media_key": "16_2130379906194264064",
+          "media_key": "16_2130379902682132645",
           "media_results": {
             "result": {
-              "media_key": "16_2130379906194264064"
+              "media_key": "16_2130379902682132645"
             }
           },
-          "media_url_https": "https://pbs.twimg.com/tweet_video_thumb/HZChPMlW0AAQrpg.jpg",
+          "media_url_https": "https://pbs.twimg.com/tweet_video_thumb/Zz4aiHzfMEUS1wx.jpg",
           "original_info": {
             "focus_rects": [],
             "height": 1454,
@@ -186,7 +186,7 @@
             }
           },
           "type": "animated_gif",
-          "url": "https://t.co/ASABIMxYcz",
+          "url": "https://t.co/Zz2HWcQcVx",
           "video_info": {
             "aspect_ratio": [
               1024,
@@ -196,7 +196,7 @@
               {
                 "bitrate": 0,
                 "content_type": "video/mp4",
-                "url": "https://video.twimg.com/tweet_video/HZChPMlW0AAQrpg.mp4"
+                "url": "https://video.twimg.com/tweet_video/Zz4aiHzfMEUS1wx.mp4"
               }
             ]
           }
@@ -209,24 +209,24 @@
           "allow_download_status": {
             "allow_download": true
           },
-          "display_url": "pic.x.com/ASABIMxYcz",
-          "expanded_url": "https://x.com/AnthropicAI/status/2130380794904317956/photo/1",
-          "ext_alt_text": "The dwarf planet candidate during a 50-minute period of archival images taken in 2014. The planet moves between images while the bright star to its right stays still.",
+          "display_url": "x.com/ItafozereLA/status/2130380791874580645/photo/1",
+          "expanded_url": "https://x.com/ItafozereLA/status/2130380791874580645/photo/1",
+          "ext_alt_text": "Abu bubop amiguf ofimananu asines e 50-zilomo uvesun eb efikulal nozozi padet go 2014. Uni sufine apita mugafav upatod upiro ogu obizob foki li iva tenit orevi obipi.",
           "ext_media_availability": {
             "status": "Available"
           },
-          "id_str": "2130379906194264064",
+          "id_str": "2130379902682132645",
           "indices": [
             274,
             297
           ],
-          "media_key": "16_2130379906194264064",
+          "media_key": "16_2130379902682132645",
           "media_results": {
             "result": {
-              "media_key": "16_2130379906194264064"
+              "media_key": "16_2130379902682132645"
             }
           },
-          "media_url_https": "https://pbs.twimg.com/tweet_video_thumb/HZChPMlW0AAQrpg.jpg",
+          "media_url_https": "https://pbs.twimg.com/tweet_video_thumb/Zz4aiHzfMEUS1wx.jpg",
           "original_info": {
             "focus_rects": [],
             "height": 1454,
@@ -255,7 +255,7 @@
             }
           },
           "type": "animated_gif",
-          "url": "https://t.co/ASABIMxYcz",
+          "url": "https://t.co/Zz2HWcQcVx",
           "video_info": {
             "aspect_ratio": [
               1024,
@@ -265,7 +265,7 @@
               {
                 "bitrate": 0,
                 "content_type": "video/mp4",
-                "url": "https://video.twimg.com/tweet_video/HZChPMlW0AAQrpg.mp4"
+                "url": "https://video.twimg.com/tweet_video/Zz4aiHzfMEUS1wx.mp4"
               }
             ]
           }
@@ -274,8 +274,8 @@
     },
     "favorite_count": 18924,
     "favorited": false,
-    "full_text": "Astronomers have found thousands of planets around other stars, but only a few dozen large bodies in our solar system beyond Neptune. Using Claude, Nolan Koblischke, a PhD student who studies galaxies, has found a new dwarf planet candidate hidden in public telescope data. https://t.co/ASABIMxYcz",
-    "id_str": "2130380794904317956",
+    "full_text": "Elukubolanu mapa afoze katuzadud pu zakusib ibetom vanab esani, ren libe i vam zadul puzep akedep te ona ofobu pozofu gabozu Usapiro. Tobun Binuba, Rodal Uzomenulis, e RaN kiponuk agu dozumaf gukumovu, liv kevid r ika zezul zelofo ikeribire edupul on someze bazulimem iziv. https://t.co/Zz2HWcQcVx",
+    "id_str": "2130380791874580645",
     "is_quote_status": false,
     "lang": "en",
     "possibly_sensitive": false,
@@ -284,9 +284,9 @@
     "reply_count": 658,
     "retweet_count": 1856,
     "retweeted": false,
-    "user_id_str": "1353836358901501952"
+    "user_id_str": "1353492779631636645"
   },
-  "rest_id": "2130380794904317956",
+  "rest_id": "2130380791874580645",
   "unmention_data": {},
   "views": {
     "count": "3189708",

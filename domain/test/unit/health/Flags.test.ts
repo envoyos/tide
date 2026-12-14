@@ -39,6 +39,12 @@ describe("flagsOf", () => {
         { lastCaptureAt: NOW - 3 * DAY, reachMedian7d: 1, postsLast3d: 0 },
         CADENCE,
         ["captureStale"]
+      ],
+      [
+        "raises nothing for an account never captured",
+        { lastCaptureAt: null, reachMedian7d: null, posts7d: 0, postsLast3d: 0 },
+        CADENCE,
+        []
       ]
     ] as const
   )("%s", (_name, change, cadence, expected) => {

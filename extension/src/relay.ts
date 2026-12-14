@@ -1,6 +1,7 @@
 // The relay's entry: runs in the extension's isolated world on X at document_start. Opens the private channel to the
 // hook, watches what is on screen and done, and hands everything to the background. Responses go at once; the rest
 // every ten seconds and when the tab is hidden or left.
+import { twidOf, viewerIdOf } from "./background/Viewer.ts"
 import type { PageRecord } from "./capture/PageRecord.ts"
 import { CHANNEL_KEY } from "./page/Channel.ts"
 import { viewerHandleOf, watchInterface } from "./page/Interface.ts"
@@ -8,6 +9,10 @@ import { watchSeen } from "./page/Seen.ts"
 import { ask, type Captured } from "./shared/Messages.ts"
 
 const FLUSH_MS = 10_000
+
+// The account this page was opened as: switching accounts in another tab changes the cookie, not what this page shows.
+// Only the account's id is read from the cookie.
+const pageViewerId = viewerIdOf(twidOf(document.cookie))
 
 const lifetime = new AbortController()
 
@@ -22,7 +27,7 @@ const stop = () => {
 const send = (records: ReadonlyArray<PageRecord>) => {
   if (records.length === 0 || lifetime.signal.aborted) return
   if (!chrome.runtime?.id) return stop()
-  const message: Captured = { type: "captured", records, viewerHandle: viewerHandleOf(document) }
+  const message: Captured = { type: "captured", records, viewerHandle: viewerHandleOf(document), pageViewerId }
   // A background restarting (an update, a reload) can drop a message: capturing never interrupts X for it.
   void ask(message).catch(() => {
     if (!chrome.runtime?.id) return stop()

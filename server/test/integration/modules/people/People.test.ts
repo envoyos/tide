@@ -20,8 +20,8 @@ import { ingest } from "../../../utils/TestCaptures.ts"
 import { TestFeatures } from "../../../utils/TestFeatures.ts"
 
 // The person the account follows and unfollows in the fixtures, and one of its followers in `friends/following/list`.
-const FOLLOWED = "1518667546370756609"
-const FOLLOWER = "2024541987765178368"
+const FOLLOWED = "1518379258483830949"
+const FOLLOWER = "2024272718857236645"
 const [ten, eleven, noon] = [10, 11, 12].map((hour) => Date.UTC(2026, 11, 9, hour))
 
 layer(TestFeatures)("People", (it) => {
@@ -135,7 +135,7 @@ layer(TestFeatures)("People", (it) => {
           .where(eq(relationshipChanges.userId, user.id as `user_${string}`)).orderBy(relationshipChanges.xUserId)
 
         assert.deepStrictEqual(changes.map((row) => [row.xUserId, row.change, row.at.epochMilliseconds]), [
-          ["1977005436953088000", "unfollowedBy", noon],
+          ["1976799908463636645", "unfollowedBy", noon],
           [FOLLOWER, "unfollowedBy", noon]
         ])
       }))
@@ -173,7 +173,7 @@ layer(TestFeatures)("People", (it) => {
   })
 
   describe("\"About this account\" from captures", () => {
-    it.effect("@namera_ai's: kept with them", () =>
+    it.effect("@overip_zu's: kept with them", () =>
       Effect.gen(function*() {
         const db = yield* Database
         const { user } = yield* ownerFixture
@@ -181,15 +181,15 @@ layer(TestFeatures)("People", (it) => {
         yield* ingest(user.id, [responseRecord("FollowersYouKnow"), responseRecord("AboutAccountQuery")])
         const [person] = yield* db.select().from(people).where(and(
           eq(people.userId, user.id as `user_${string}`),
-          eq(people.xUserId, "2033236859179159552")
+          eq(people.xUserId, "2032970027631636645")
         ))
 
         assert.deepStrictEqual(person?.about, {
-          basedIn: "France",
-          source: "Serbia App Store",
+          basedIn: "Erulil",
+          source: "Varoli App Store",
           handleChanges: 1,
-          lastHandleChange: DateTime.makeUnsafe("2026-03-15T17:40:41.305Z"),
-          verifiedSince: DateTime.makeUnsafe("2026-04-09T16:51:38.039Z")
+          lastHandleChange: DateTime.makeUnsafe("2026-03-15T00:00:00.000Z"),
+          verifiedSince: DateTime.makeUnsafe("2026-04-09T00:00:00.000Z")
         })
       }))
   })

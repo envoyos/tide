@@ -59,6 +59,12 @@ export const stateOf = (
         label: "Pair again",
         detail: status.lastError?.message ?? "tide refused this device. Pair it again with a new code."
       }
+    case "storageFull":
+      return {
+        tone: "paused",
+        label: "Storage full",
+        detail: status.lastError?.message ?? "Free space in Tide and try uploading again."
+      }
     case "unreachable":
       return { tone: "paused", label: "Can't reach tide", detail: retryWords(status.retryAt, now) }
     case "connected":

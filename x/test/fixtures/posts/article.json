@@ -4,8 +4,8 @@
     "article_results": {
       "result": {
         "cover_media": {
-          "id": "QXBpTWVkaWE6DAAFCgABHXnvoUTXQAAKAAIbMz4LG9tAAAAA",
-          "media_id": "2123992175205629952",
+          "id": "Zz1sIqDOnqCCOYWXaC2PCruhndaXMjahnkFLVkfDpw6mrzcU",
+          "media_id": "2123992174822420645",
           "media_info": {
             "__typename": "ApiImage",
             "color_info": {
@@ -53,26 +53,26 @@
               ]
             },
             "original_img_height": 1200,
-            "original_img_url": "https://pbs.twimg.com/media/HXnvoUTXQAAls9v.jpg",
+            "original_img_url": "https://pbs.twimg.com/media/Zz1rEXNBJCEt2Ta.jpg",
             "original_img_width": 3000
           },
-          "media_key": "3_2123992175205629952"
+          "media_key": "3_2123992174822420645"
         },
-        "id": "QXJ0aWNsZUVudGl0eToyMTIzOTkxNzc3NTg1NjQ3NjE2",
+        "id": "QXJ0aWNsZUVudGl0eToyMTIzOTkxNzc2MzYzNTQwNjQ1",
         "lifecycle_state": {
           "modified_at_secs": 1795300333
         },
         "metadata": {
           "first_published_at_secs": 1795300333
         },
-        "preview_text": "claude can build almost anything now. ask it for a landing page and you have one in a minute.\nthe catch is you get the same landing page every time.\nsame serif headline.\nsame one word in italic, in",
-        "rest_id": "2123991777585647616",
-        "title": "How to Make Claude Design Like a Real Studio"
+        "preview_text": "egukav ado amimu adiris lurozoso fil. vit ru reb b runabog aleb ufe oda ubup gop es u ekagiz.\nazu gomun si utu baz ela ukel kirilin mabi dubon nero.\npanu idiga bizedadu.\nomif odu izem ga satapi, vi",
+        "rest_id": "2123991776363540645",
+        "title": "Ibu in Peva Asorob Agator Esor e Gedi Kavena"
       }
     }
   },
   "card": {
-    "rest_id": "https://t.co/LL7NrOICJl"
+    "rest_id": "https://t.co/Zz75egMJAr"
   },
   "core": {
     "user_results": {
@@ -83,25 +83,25 @@
         },
         "affiliates_highlighted_label": {},
         "avatar": {
-          "image_url": "https://pbs.twimg.com/profile_images/2102052243289554944/2B95fYbk_normal.jpg"
+          "image_url": "https://pbs.twimg.com/profile_images/2102052240360468645/Zz5AZZzP_normal.jpg"
         },
         "banner": {
-          "image_url": "https://pbs.twimg.com/profile_banners/1959978480269213696/1790003848"
+          "image_url": "https://pbs.twimg.com/profile_banners/1959767678780436645/0693152285"
         },
         "core": {
-          "created_at": "Mon Aug 25 13:58:07 +0000 2025",
-          "name": "Tobi",
-          "screen_name": "tobiadonadon_"
+          "created_at": "Mon Aug 25 00:00:00 +0000 2025",
+          "name": "Igop",
+          "screen_name": "putusitebaso_"
         },
         "follow_request_sent": false,
         "grok_translated_bio_with_availability": {
           "is_available": false
         },
         "has_graduated_access": true,
-        "id": "VXNlcjoxOTU5OTc4NDgwMjY5MjEzNjk2",
+        "id": "VXNlcjoxOTU5NzY3Njc4NzgwNDM2NjQ1",
         "is_blue_verified": true,
         "location": {
-          "location": "Boca, FL"
+          "location": "Otuk, IV"
         },
         "media_permissions": {
           "can_media_tag": true
@@ -112,7 +112,7 @@
         "parody_commentary_fan_label": "None",
         "pinned_items": {
           "tweet_ids_str": [
-            "2106430529113301163"
+            "2106430527505428645"
           ]
         },
         "possibly_sensitive": false,
@@ -122,22 +122,22 @@
         "professional": {
           "category": [],
           "professional_type": "Creator",
-          "rest_id": "1959986568199872777"
+          "rest_id": "1959986566923284645"
         },
         "profile_bio": {
-          "description": "Software Architect | Building the Ultimate AI Community",
+          "description": "Lesegega Averinafa | Apuputep odo Isunavem AP Kevirukit",
           "entities": {
             "description": {},
             "url": {
               "urls": [
                 {
-                  "display_url": "tobiadonadon.com/construct",
-                  "expanded_url": "https://www.tobiadonadon.com/construct",
+                  "display_url": "ubufage.example.com/upufubobe",
+                  "expanded_url": "https://ubufage.example.com/upufubobe",
                   "indices": [
                     0,
                     23
                   ],
-                  "url": "https://t.co/iobIbvayff"
+                  "url": "https://t.co/Zz5qJsfuzw"
                 }
               ]
             }
@@ -163,7 +163,7 @@
           "live_following": false,
           "muting": false
         },
-        "rest_id": "1959978480269213696",
+        "rest_id": "1959767678780436645",
         "super_follow_eligible": false,
         "super_followed_by": false,
         "super_following": false,
@@ -176,14 +176,14 @@
         },
         "verified_phone_status": false,
         "website": {
-          "url": "https://t.co/iobIbvayff"
+          "url": "https://t.co/Zz5qJsfuzw"
         }
       }
     }
   },
   "edit_control": {
     "edit_tweet_ids": [
-      "2124269680122638822"
+      "2124269678363668645"
     ],
     "editable_until_msecs": "1795303933000",
     "edits_remaining": "5",
@@ -197,7 +197,7 @@
   "legacy": {
     "bookmark_count": 4159,
     "bookmarked": false,
-    "conversation_id_str": "2124269680122638822",
+    "conversation_id_str": "2124269678363668645",
     "created_at": "Sat Nov 21 22:32:13 +0000 2026",
     "display_text_range": [
       0,
@@ -207,19 +207,19 @@
       "urls": [
         {
           "display_url": "x.com/i/article/2123…",
-          "expanded_url": "https://x.com/i/article/2123991777585647616",
+          "expanded_url": "https://x.com/i/article/2123991776363540645",
           "indices": [
             0,
             23
           ],
-          "url": "https://t.co/LL7NrOICJl"
+          "url": "https://t.co/Zz75egMJAr"
         }
       ]
     },
     "favorite_count": 1328,
     "favorited": false,
-    "full_text": "https://t.co/LL7NrOICJl",
-    "id_str": "2124269680122638822",
+    "full_text": "https://t.co/Zz75egMJAr",
+    "id_str": "2124269678363668645",
     "is_quote_status": false,
     "lang": "zxx",
     "possibly_sensitive": false,
@@ -228,9 +228,9 @@
     "reply_count": 19,
     "retweet_count": 89,
     "retweeted": false,
-    "user_id_str": "1959978480269213696"
+    "user_id_str": "1959767678780436645"
   },
-  "rest_id": "2124269680122638822",
+  "rest_id": "2124269678363668645",
   "unmention_data": {},
   "views": {
     "count": "489537",

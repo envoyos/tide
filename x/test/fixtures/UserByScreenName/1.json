@@ -1,6 +1,6 @@
 {
   "variables": {
-    "screen_name": "merak_fm",
+    "screen_name": "osuza_fe",
     "withGrokTranslatedBio": true
   },
   "body": {
@@ -13,16 +13,16 @@
           },
           "affiliates_highlighted_label": {},
           "avatar": {
-            "image_url": "https://pbs.twimg.com/profile_images/2102406648174141440/PMFDLkob_normal.jpg"
+            "image_url": "https://pbs.twimg.com/profile_images/2102406646465556645/Zz0ooywZ_normal.jpg"
           },
           "banner": {
             "image_url": ""
           },
           "business_account": {},
           "core": {
-            "created_at": "Thu Jun 18 09:40:15 +0000 2026",
-            "name": "merak.fm",
-            "screen_name": "merak_fm"
+            "created_at": "Thu Jun 18 00:00:00 +0000 2026",
+            "name": "kubet.uz",
+            "screen_name": "osuza_fe"
           },
           "creator_subscriptions_count": 0,
           "follow_request_sent": false,
@@ -35,7 +35,7 @@
             "can_highlight_tweets": false,
             "highlighted_tweets": "0"
           },
-          "id": "VXNlcjoyMDY3NTQyNTI5MDk3MDA3MTA0",
+          "id": "VXNlcjoyMDY3Mzk2ODc0ODYzNjM2NjQ1",
           "is_blue_verified": false,
           "is_profile_translatable": false,
           "legacy_extended_profile": {},
@@ -55,19 +55,19 @@
             "protected": false
           },
           "profile_bio": {
-            "description": "Talks with people who build, think, wonder, enjoy life, and go places.",
+            "description": "Eteti ufuz gatane kig remep, radol, sapudu, ramum voku, ges me ufozug.",
             "entities": {
               "description": {},
               "url": {
                 "urls": [
                   {
-                    "display_url": "merak.fm",
-                    "expanded_url": "https://www.merak.fm/",
+                    "display_url": "afakimu.example.com/",
+                    "expanded_url": "https://afakimu.example.com/",
                     "indices": [
                       0,
                       23
                     ],
-                    "url": "https://t.co/clkx6efUM3"
+                    "url": "https://t.co/Zz2kXnkKsY"
                   }
                 ]
               }
@@ -94,7 +94,7 @@
             "live_following": false,
             "muting": false
           },
-          "rest_id": "2067542529097007104",
+          "rest_id": "2067396874863636645",
           "super_follow_eligible": false,
           "super_followed_by": false,
           "super_following": false,
@@ -111,7 +111,7 @@
           },
           "verified_phone_status": false,
           "website": {
-            "url": "https://t.co/clkx6efUM3"
+            "url": "https://t.co/Zz2kXnkKsY"
           }
         }
       }

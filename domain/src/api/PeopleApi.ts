@@ -16,8 +16,9 @@ import { XUser } from "../x/XUser.ts"
 
 /**
  * The people the user's accounts saw: who waits for an answer (closest circle first, then the longest waiting), and the
- * owner's "Done" on one; found by name, handle or bio; each in full with their stats; the interactions with one account
- * both ways; and the smart lists of an account. Reads take a session or a device with `read`, "Done" `write`.
+ * owner's "Done" on one; found by name, handle or bio; each in full with their stats (`person`; `get` is the older path,
+ * which can't reach the handle `waiting`); the interactions with one account both ways; and the smart lists of an
+ * account. Reads take a session or a device with `read`, "Done" `write`.
  *
  * @stability unstable
  * @category groups
@@ -40,7 +41,13 @@ export class PeopleApi extends HttpApiGroup.make("people").add(
     success: Page(XUser),
     error: [Forbidden, InvalidRequest]
   }),
+  // Kept for clients built before `person`: the static `/people/waiting` shadows it for the handle `waiting`.
   HttpApiEndpoint.get("get", "/people/:handle", {
+    params: { handle: Handle },
+    success: PersonDetail,
+    error: [Forbidden, NotFound]
+  }),
+  HttpApiEndpoint.get("person", "/person/:handle", {
     params: { handle: Handle },
     success: PersonDetail,
     error: [Forbidden, NotFound]

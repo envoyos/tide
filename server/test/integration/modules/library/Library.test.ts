@@ -13,13 +13,13 @@ import { ownerFixture } from "../../../fixtures/Users.ts"
 import { ingest } from "../../../utils/TestCaptures.ts"
 import { TestFeatures } from "../../../utils/TestFeatures.ts"
 
-// @austingriffith's thread in the `TweetDetail` fixture, and the photo post in `HomeTimeline`.
-const AUSTIN = { id: "2024211", handle: "austingriffith" }
-const THREAD = "2130484734442811571"
-const PHOTO = XPostId.make("2130205132935885028")
+// @pezenabibefefu's thread in the `TweetDetail` fixture, and the photo post in `HomeTimeline`.
+const THREAD_AUTHOR = { id: "25161893", handle: "pezenabibefefu" }
+const THREAD = "2130484730922004645"
+const PHOTO = XPostId.make("2130205130228756645")
 const TEN = Date.UTC(2026, 11, 9, 10)
 // The one post in the `Bookmarks` fixture.
-const BOOKMARKED = XPostId.make("2100932764933697800")
+const BOOKMARKED = XPostId.make("2100932763845652645")
 const OWNER = { kind: "owner" } as const
 
 layer(TestFeatures)("Library", (it) => {
@@ -29,11 +29,11 @@ layer(TestFeatures)("Library", (it) => {
         const { user } = yield* ownerFixture
         yield* ingest(user.id, [responseRecord("HomeTimeline")])
 
-        const page = yield* (yield* Library).search(user.id, { q: "Ethereum" })
+        const page = yield* (yield* Library).search(user.id, { q: "pagikat" })
 
         assert.deepStrictEqual(page.items.map((card) => card.post.id).sort(), [
-          "2130015447437221971",
-          "2130039728321732963"
+          "2130015447024660645",
+          "2130039727850516645"
         ])
       }))
 
@@ -42,9 +42,9 @@ layer(TestFeatures)("Library", (it) => {
         const { user } = yield* ownerFixture
         yield* ingest(user.id, [responseRecord("HomeTimeline")])
 
-        const page = yield* (yield* Library).search(user.id, { author: "@BINJI_X" })
+        const page = yield* (yield* Library).search(user.id, { author: "@LURIR_T" })
 
-        assert.deepStrictEqual(page.items.map((card) => card.post.id), ["2130015447437221971"])
+        assert.deepStrictEqual(page.items.map((card) => card.post.id), ["2130015447024660645"])
       }))
 
     it.effect("posts with media: the one with a photo", () =>
@@ -65,7 +65,7 @@ layer(TestFeatures)("Library", (it) => {
         const page = yield* (yield* Library).search(user.id, { minLikes: 100 })
 
         assert.deepStrictEqual(page.items.map((card) => [card.post.id, card.post.counts.likes]), [[
-          "2130015447437221971",
+          "2130015447024660645",
           805
         ]])
       }))
@@ -79,12 +79,53 @@ layer(TestFeatures)("Library", (it) => {
         const page = yield* (yield* Library).search(user.id, { account: account.id, surface: "forYou" })
 
         assert.deepStrictEqual(page.items.map((card) => card.post.id).sort(), [
-          "2130039728321732963",
-          "2130205132935885028",
-          "2130386565927223370",
-          "2130431155363107112",
-          "2130550184476344548"
+          "2130039727850516645",
+          "2130205130228756645",
+          "2130386563236884645",
+          "2130431152882708645",
+          "2130550183035924645"
         ])
+      }))
+
+    it.effect("seen by any of several accounts, two a page: every post one of them saw, and none the other's", () =>
+      Effect.gen(function*() {
+        const library = yield* Library
+        const { user } = yield* ownerFixture
+        const viewer = yield* (yield* Accounts).create(user.id, accountInput(VIEWER.handle))
+        const quiet = yield* (yield* Accounts).create(user.id, accountInput("quiet_account"))
+        yield* ingest(user.id, [responseRecord("HomeTimeline", { viewer: VIEWER })])
+
+        const seen = yield* library.search(user.id, { account: viewer.id, pageSize: 100 })
+        const ids: Array<string> = []
+        let token: string | undefined
+        do {
+          const page = yield* library.search(user.id, {
+            accounts: [viewer.id, quiet.id],
+            pageSize: 2,
+            ...(token === undefined ? {} : { pageToken: token })
+          })
+          ids.push(...page.items.map((card) => card.post.id))
+          token = page.nextPageToken ?? undefined
+        } while (token !== undefined)
+        const alone = yield* library.search(user.id, { accounts: [quiet.id] })
+
+        assert.isAbove(seen.items.length, 2)
+        assert.deepStrictEqual(ids, seen.items.map((card) => card.post.id))
+        assert.deepStrictEqual(alone.items, [])
+      }))
+
+    it.effect("another user's account among several: NotFound", () =>
+      Effect.gen(function*() {
+        const owner = yield* ownerFixture
+        const other = yield* ownerFixture
+        const mine = yield* (yield* Accounts).create(owner.user.id, accountInput(VIEWER.handle))
+        const theirs = yield* (yield* Accounts).create(other.user.id, accountInput(VIEWER.handle))
+
+        const error = yield* (yield* Library).search(owner.user.id, { accounts: [mine.id, theirs.id] }).pipe(
+          Effect.flip
+        )
+
+        assert.instanceOf(error, NotFound)
       }))
 
     it.effect("no words, three a page: the newest first, the next page after them", () =>
@@ -107,7 +148,7 @@ layer(TestFeatures)("Library", (it) => {
         const other = yield* ownerFixture
         yield* ingest(owner.user.id, [responseRecord("HomeTimeline")])
 
-        const page = yield* (yield* Library).search(other.user.id, { q: "Ethereum" })
+        const page = yield* (yield* Library).search(other.user.id, { q: "pagikat" })
 
         assert.deepStrictEqual(page.items, [])
       }))
@@ -131,7 +172,7 @@ layer(TestFeatures)("Library", (it) => {
             growth: detail.growth
           },
           {
-            author: "vishnuio",
+            author: "dadinoti",
             likes: [33],
             sightings: [[account.id, "forYou", 5]],
             states: [account.id],
@@ -169,10 +210,10 @@ layer(TestFeatures)("Library", (it) => {
     it.effect("a reply in a thread: the whole conversation, its people, the user's account in it", () =>
       Effect.gen(function*() {
         const { user } = yield* ownerFixture
-        const account = yield* (yield* Accounts).create(user.id, accountInput(AUSTIN.handle))
-        yield* ingest(user.id, [responseRecord("TweetDetail", { viewer: AUSTIN })])
+        const account = yield* (yield* Accounts).create(user.id, accountInput(THREAD_AUTHOR.handle))
+        yield* ingest(user.id, [responseRecord("TweetDetail", { viewer: THREAD_AUTHOR })])
 
-        const thread = yield* (yield* Library).thread(user.id, "2130535344361865600")
+        const thread = yield* (yield* Library).thread(user.id, "2130535343588372645")
 
         assert.deepStrictEqual(
           {
@@ -190,7 +231,7 @@ layer(TestFeatures)("Library", (it) => {
           assert.include(reading.text, `id="${reply.post.id}" role="subject"`)
           assert.include(reading.text, `id="${reply.post.replyTo!.postId}" role="direct parent"`)
         }
-        assert.includeMembers(thread.participants.map((person) => person.handle), ["austingriffith", "DCinvestor"])
+        assert.includeMembers(thread.participants.map((person) => person.handle), ["pezenabibefefu", "OFedopolog"])
       }))
   })
 
@@ -242,7 +283,7 @@ layer(TestFeatures)("Library", (it) => {
       }))
   })
 
-  describe("trending", () => {
+  describe("gomedosa", () => {
     it.effect("a post gaining views and likes between two captures: the fastest growing", () =>
       Effect.gen(function*() {
         const { user } = yield* ownerFixture

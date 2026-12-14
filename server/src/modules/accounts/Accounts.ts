@@ -11,6 +11,9 @@ import { AppConfig } from "../../config/AppConfig.ts"
 import { Database, type Transaction } from "../../platform/db/Database.ts"
 import { conversations } from "../ask/tables.ts"
 import { AuditLog, type Client } from "../audit/AuditLog.ts"
+import { experiments } from "../experiments/tables.ts"
+import { memory } from "../memory/tables.ts"
+import { suggestions } from "../suggestions/tables.ts"
 import { telegramThreads } from "../telegram/tables.ts"
 import { users } from "../users/tables.ts"
 import { accounts } from "./tables.ts"
@@ -188,17 +191,35 @@ export class Accounts extends Context.Service<Accounts, {
 
       const remove = Effect.fn("Accounts.remove")(function*(userId: UserId, id: AccountId, client: Client) {
         const deleted = yield* db.transaction(Effect.fnUntraced(function*(tx) {
-          // Deleting an account cascades to its conversations. Keep the chat linked for the user's other accounts.
+          // Deleting an account cascades to its rows. Other rows of the user may point at its conversations and
+          // memory: a chat, a suggestion kept from its conversation, an entry superseding its entry, an experiment's
+          // lesson. They stay, and lose only the link. Suggestions' experiments and reply windows' suggestions always
+          // share their account, so the cascade takes them together.
           const owner = userId as `user_${string}`
+          const removed = id as `account_${string}`
+          const itsConversations = tx.select({ id: conversations.id }).from(conversations).where(and(
+            eq(conversations.userId, owner),
+            eq(conversations.accountId, removed)
+          ))
+          const itsMemory = tx.select({ id: memory.id }).from(memory).where(and(
+            eq(memory.userId, owner),
+            eq(memory.accountId, removed)
+          ))
           yield* tx.update(telegramThreads).set({ conversationId: null }).where(and(
             eq(telegramThreads.userId, owner),
-            inArray(
-              telegramThreads.conversationId,
-              tx.select({ id: conversations.id }).from(conversations).where(and(
-                eq(conversations.userId, owner),
-                eq(conversations.accountId, id as `account_${string}`)
-              ))
-            )
+            inArray(telegramThreads.conversationId, itsConversations)
+          ))
+          yield* tx.update(suggestions).set({ conversationId: null }).where(and(
+            eq(suggestions.userId, owner),
+            inArray(suggestions.conversationId, itsConversations)
+          ))
+          yield* tx.update(memory).set({ supersedes: null }).where(and(
+            eq(memory.userId, owner),
+            inArray(memory.supersedes, itsMemory)
+          ))
+          yield* tx.update(experiments).set({ lessonId: null }).where(and(
+            eq(experiments.userId, owner),
+            inArray(experiments.lessonId, itsMemory)
           ))
 
           const deleted = yield* tx.delete(accounts).where(owned(userId, id)).returning({ handle: accounts.handle })

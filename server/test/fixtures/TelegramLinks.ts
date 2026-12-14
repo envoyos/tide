@@ -32,11 +32,7 @@ export class BotDirectory extends Context.Service<BotDirectory, Map<string, Pair
           [...directory.values()].some((pair) => pair.userId === user)
             ? new TelegramLink({ name: null, linkedAt: DateTime.makeUnsafe(0) })
             : null
-        ),
-      unlinkChat: (id) =>
-        Effect.sync(() => {
-          directory.delete(id)
-        })
+        )
     }))
   }))
 }

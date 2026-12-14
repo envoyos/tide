@@ -1,8 +1,9 @@
 // Idempotent writes: a mutating request carrying an `Idempotency-Key` header is answered once. Its reply is kept in
 // Postgres for 24 hours with a hash of the request, so a retry (a lost response, an upload sent again) gets the same
 // reply and the work isn't done twice. The same key with another body is refused (422), and one whose first request is
-// still running is refused (409) and retried by the client. Keys are the caller's own (their live device token or session).
-// Streaming replies and credential exchanges are never stored.
+// still running is refused (409) and retried by the client. A 429 or 503 is not kept, so a retry runs again. Keys are
+// the caller's own (their live device token or session). Streaming replies and credential exchanges are never stored.
+// The rate limit runs outside this middleware, so its 429 never claims a key.
 import { and, eq, lt } from "drizzle-orm"
 import * as ByteSize from "effect/ByteSize"
 import * as Context from "effect/Context"
@@ -146,6 +147,10 @@ export const IdempotencySweep = measuredCron({
 
 const MUTATING = new Set(["POST", "PUT", "PATCH", "DELETE"])
 
+// Refusals that ask the client to come back later (`RateLimited`, `Unavailable`). Keeping them would answer every retry
+// with the same refusal for a day.
+const RETRY_LATER = new Set([429, 503])
+
 const refusal = (status: 409 | 422, message: string) =>
   HttpServerResponse.jsonUnsafe({ _tag: "IdempotencyConflict", message }, { status })
 
@@ -207,7 +212,7 @@ export const IdempotencyMiddleware = HttpRouter.middleware(
           : response.body._tag === "Empty"
           ? { contentType: "application/octet-stream", body: new Uint8Array() }
           : undefined
-        if (reply === undefined) yield* idempotency.release(caller, key)
+        if (reply === undefined || RETRY_LATER.has(response.status)) yield* idempotency.release(caller, key)
         else yield* idempotency.keep(caller, key, { status: response.status, ...reply })
         return response
       })

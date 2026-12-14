@@ -7,7 +7,7 @@ import * as HttpApiSchema from "effect/http-api/HttpApiSchema"
 import * as Schema from "effect/Schema"
 import { Authentication } from "../Auth.ts"
 import { IngestReceipt } from "../capture/Capture.ts"
-import { Forbidden, InvalidRequest } from "../Errors.ts"
+import { Conflict, Forbidden, InvalidRequest } from "../Errors.ts"
 
 /**
  * `POST /tide/ingest`: a gzipped `CaptureBatch` (JSON) from the extension, with a device token holding `ingest`. The
@@ -21,6 +21,6 @@ export class IngestApi extends HttpApiGroup.make("ingest").add(
   HttpApiEndpoint.post("upload", "/ingest", {
     payload: Schema.Uint8Array.pipe(HttpApiSchema.asUint8Array({ contentType: "application/gzip" })),
     success: IngestReceipt,
-    error: [Forbidden, InvalidRequest]
+    error: [Forbidden, InvalidRequest, Conflict]
   })
 ).middleware(Authentication) {}

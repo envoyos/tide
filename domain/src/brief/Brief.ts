@@ -43,14 +43,25 @@ export const BriefSection = Schema.Struct({
  */
 export type BriefSection = typeof BriefSection.Type
 
+const isCalendarDay = (day: string): boolean => {
+  const [year, month, date] = day.split("-").map(Number) as [number, number, number]
+  const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0)
+  const length = month === 2 ? (leap ? 29 : 28) : [4, 6, 9, 11].includes(month) ? 30 : 31
+  return year >= 1970 && month >= 1 && month <= 12 && date >= 1 && date <= length
+}
+
 /**
- * A day as `YYYY-MM-DD`, in the user's time zone.
+ * A day as `YYYY-MM-DD`, in the user's time zone: a real calendar day from 1970 on, so `2026-02-30` is refused rather
+ * than read as March 2nd.
  *
  * @stability unstable
  * @category schemas
  * @since 0.0.1
  */
-export const Day = Schema.String.check(Schema.isPattern(/^\d{4}-\d{2}-\d{2}$/))
+export const Day = Schema.String.check(
+  Schema.isPattern(/^\d{4}-\d{2}-\d{2}$/),
+  Schema.makeFilter((day) => isCalendarDay(day) || "a calendar day from 1970 on")
+)
 
 /**
  * An account's day: the sections with something to say (empty ones are left out), and the agent's last finished cycle

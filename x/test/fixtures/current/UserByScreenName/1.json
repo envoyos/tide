@@ -1,6 +1,6 @@
 {
   "variables": {
-    "screenName": "JoelKatz",
+    "screenName": "DugeGuki",
     "withIdentity": false,
     "__relay_internal__pv__xclientsfeaturesappviewercansendmoneyrelayprovider": false,
     "__relay_internal__pv__xclientsfeaturesappviewerisloggedinrelayprovider": true
@@ -8,18 +8,18 @@
   "body": {
     "data": {
       "user_result_by_screen_name": {
-        "id": "VXNlclJlc3VsdHM6MzU3NDk5NDk=",
+        "id": "VXNlclJlc3VsdHM6NjI5MTA2Mjk=",
         "result": {
           "__typename": "User",
           "core": {
-            "screen_name": "JoelKatz"
+            "screen_name": "DugeGuki"
           },
-          "id": "VXNlcjozNTc0OTk0OQ==",
+          "id": "VXNlcjo2MjkxMDYyOQ==",
           "legacy": {
             "withheld_scope": ""
           },
           "profile_bio": {
-            "description": "Replacing TradFi with decentralized, censorship-resistant blockchain tech. CTO Emeritus at Ripple; one of the original architects of the XRP ledger.",
+            "description": "Itivabola UgibEv opur obasuzukabeno, olelerurut-dolegetis nokupukuzo luno. OFO Okuzegus ef Apidod; abe ak bat olakesab risekedive pi nid SIL mizopo.",
             "entities": {
               "description": {}
             }
@@ -28,7 +28,7 @@
           "relationship_perspectives": {
             "muting": false
           },
-          "rest_id": "35749949"
+          "rest_id": "62910629"
         }
       }
     }

@@ -16,6 +16,10 @@ import { Surface } from "../x/Surface.ts"
  * What a search can be narrowed to: the account that saw the post, its author's handle, when it was posted, its
  * media, its likes, what the user did to it, where a feed served it.
  *
+ * `accounts` narrows to posts any of several accounts saw or acted on (a repeated query key; one value is a list of
+ * one). With `account` as well, both must hold. Each named account must belong to the caller, or the search fails
+ * with `NotFound`.
+ *
  * @stability unstable
  * @category schemas
  * @since 0.0.1
@@ -23,6 +27,7 @@ import { Surface } from "../x/Surface.ts"
 export const PostSearch = {
   q: Schema.optionalKey(Schema.String.check(Schema.isMaxLength(200))),
   account: Schema.optionalKey(AccountId),
+  accounts: Schema.optionalKey(Schema.Array(AccountId).check(Schema.isMinLength(1), Schema.isMaxLength(100))),
   author: Schema.optionalKey(Schema.String),
   from: Schema.optionalKey(Schema.DateTimeUtcFromString),
   to: Schema.optionalKey(Schema.DateTimeUtcFromString),

@@ -13,11 +13,15 @@ import type {
 } from "./Overlay.ts"
 import type { PairOutcome, Status } from "./Status.ts"
 
-/** Records a tab captured, with the handle of the X account signed in when the page showed it. */
+/**
+ * Records a tab captured, with the handle of the X account signed in when the page showed it, and the id of the
+ * account the page was opened as (`null` when the page couldn't tell).
+ */
 export interface Captured {
   readonly type: "captured"
   readonly records: ReadonlyArray<PageRecord>
   readonly viewerHandle: string | undefined
+  readonly pageViewerId: string | null
 }
 
 /** Asks the background for the status the popup shows. */

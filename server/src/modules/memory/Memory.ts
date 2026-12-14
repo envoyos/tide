@@ -76,6 +76,9 @@ const isRefusal = (error: unknown): error is Refusal =>
  * kept as an event. A single-valued field (each brief field, a person's reply rule) keeps one active entry: making
  * one active retires the other, and the entry it supersedes, in the same transaction.
  *
+ * An agent never changes what the owner wrote. It edits only its own proposals. An entry it writes that would
+ * replace an owner's entry arrives proposed, and it cannot promote one (`Forbidden { ownerOnly }`).
+ *
  * @stability unstable
  * @category services
  * @since 0.0.1
@@ -89,7 +92,7 @@ export class Memory extends Context.Service<Memory, {
     by: Origin,
     id: MemoryId,
     changes: MemoryChanges
-  ) => Effect.Effect<MemoryEntry, NotFound | Conflict | InvalidRequest>
+  ) => Effect.Effect<MemoryEntry, NotFound | Conflict | InvalidRequest | Forbidden>
   readonly reinforce: (
     userId: UserId,
     by: Origin,
@@ -107,7 +110,10 @@ export class Memory extends Context.Service<Memory, {
     by: Origin,
     id: MemoryId
   ) => Effect.Effect<MemoryEntry, NotFound | Conflict | NotEnoughSignals | Forbidden>
-  /** Returns a promoted entry to proposals unless it has since changed. */
+  /**
+   * Returns a promoted entry to proposals unless it has since changed, and brings back the entries its promotion
+   * replaced.
+   */
   readonly undoPromotion: (userId: UserId, id: MemoryId) => Effect.Effect<MemoryEntry, NotFound | Conflict>
   /** Rejects a proposal (retiring it), or the retire proposal on an active entry (keeping it). */
   readonly reject: (
@@ -158,8 +164,13 @@ export class Memory extends Context.Service<Memory, {
           data
         })
 
+      // Take the owner lock before any row lock. A promotion and a superseding write can touch the same rows in opposite orders.
+      const lockMemory = (tx: Transaction, userId: UserId) =>
+        tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${"memory:" + userId}, 0))`)
+
       // Before `entry` becomes active: the other active entry of its single-valued field and target, and the entry it
-      // supersedes, retired as replaced by it.
+      // supersedes, retired as replaced by it. `undefined`, with nothing retired, when an agent would replace what the
+      // owner wrote.
       const activate = Effect.fnUntraced(function*(
         tx: Transaction,
         userId: UserId,
@@ -171,10 +182,10 @@ export class Memory extends Context.Service<Memory, {
         now: DateTime.Utc
       ) {
         const user = userId as `user_${string}`
-        const replaced = new Set<string>()
+        const replaced = new Map<string, Origin>()
 
         if (isSingleValued(entry.field)) {
-          const rows = yield* tx.select({ id: memory.id }).from(memory).where(and(
+          const rows = yield* tx.select({ id: memory.id, author: memory.author }).from(memory).where(and(
             eq(memory.userId, user),
             eq(memory.status, "active"),
             eq(memory.scope, entry.scope),
@@ -183,15 +194,17 @@ export class Memory extends Context.Service<Memory, {
             entry.accountId === null ? isNull(memory.accountId) : eq(memory.accountId, entry.accountId),
             entry.scope === "person" ? eq(memory.xUserId, entry.xUserId ?? "") : undefined
           )).for("update")
-          for (const row of rows) replaced.add(row.id)
+          for (const row of rows) replaced.set(row.id, row.author)
         }
         if (entry.supersedes !== null) {
-          const [old] = yield* tx.select({ status: memory.status }).from(memory).where(owned(userId, entry.supersedes))
-            .for("update")
-          if (old?.status === "active") replaced.add(entry.supersedes)
+          const [old] = yield* tx.select({ status: memory.status, author: memory.author }).from(memory).where(
+            owned(userId, entry.supersedes)
+          ).for("update")
+          if (old?.status === "active") replaced.set(entry.supersedes, old.author)
         }
+        if (by.kind !== "owner" && [...replaced.values()].some((author) => author.kind === "owner")) return undefined
 
-        for (const id of replaced) {
+        for (const id of replaced.keys()) {
           yield* tx.update(memory).set({ status: "retired", decidedAt: now, updatedAt: now }).where(owned(userId, id))
           yield* record(
             tx,
@@ -202,8 +215,12 @@ export class Memory extends Context.Service<Memory, {
             now
           )
         }
-        return [...replaced]
+        return [...replaced.keys()]
       })
+
+      // An entry made active again keeps no expiry already past: the next sweep would retire it within the hour.
+      const liveExpiry = (row: Pick<Row, "expiresAt">, now: DateTime.Utc) =>
+        row.expiresAt !== null && !DateTime.isGreaterThan(row.expiresAt, now) ? { expiresAt: null } : {}
 
       const settle = <A, E>(effect: Effect.Effect<A, E>): Effect.Effect<A, Extract<E, Refusal> | Conflict> =>
         Effect.catch(effect, (error): Effect.Effect<never, Extract<E, Refusal> | Conflict> =>
@@ -229,24 +246,31 @@ export class Memory extends Context.Service<Memory, {
         by: Origin,
         id: MemoryId,
         step: (tx: Transaction, row: Row, now: DateTime.Utc) => Effect.Effect<
-          | { readonly set: Partial<Row>; readonly event: MemoryEventData; readonly replaced?: ReadonlyArray<string> }
+          | {
+            readonly set: Partial<Row>
+            readonly event: MemoryEventData
+            readonly replaced?: ReadonlyArray<string>
+            readonly restored?: ReadonlyArray<string>
+          }
           | undefined,
           E
         >
       ) {
         const now = yield* DateTime.now
         const changed = yield* settle(db.transaction(Effect.fnUntraced(function*(tx) {
+          yield* lockMemory(tx, userId)
           const [current] = yield* tx.select().from(memory).where(owned(userId, id)).for("update")
           if (current === undefined) return yield* new NotFound({ resource: "memory", id })
           const decided = yield* step(tx, current, now)
-          if (decided === undefined) return { row: current, replaced: [], moved: false }
+          if (decided === undefined) return { row: current, replaced: [], restored: [], moved: false }
           const [next] = yield* tx.update(memory).set({ ...decided.set, updatedAt: now }).where(owned(userId, id))
             .returning()
           yield* record(tx, userId, id, by, decided.event, now)
-          return { row: next!, replaced: decided.replaced ?? [], moved: true }
+          return { row: next!, replaced: decided.replaced ?? [], restored: decided.restored ?? [], moved: true }
         })))
         if (changed.moved) {
           yield* announce(userId, changed.replaced, "retired")
+          yield* announce(userId, changed.restored, "active")
           yield* announce(userId, [id], changed.row.status)
         }
         return { entry: toEntry(changed.row), moved: changed.moved }
@@ -263,7 +287,7 @@ export class Memory extends Context.Service<Memory, {
         yield* checkEvidence(db, userId, input.evidence ?? [])
 
         const now = yield* DateTime.now
-        const status = statusOnArrival(by.kind, input.kind, input.source, 1)
+        const arrival = statusOnArrival(by.kind, input.kind, input.source, 1)
         const id = typeid("memory").toString() as `memory_${string}`
         const target = {
           id,
@@ -276,7 +300,11 @@ export class Memory extends Context.Service<Memory, {
         }
 
         const { replaced, row } = yield* settle(db.transaction(Effect.fnUntraced(function*(tx) {
-          const replaced = status === "active" ? yield* activate(tx, userId, target, by, now) : []
+          yield* lockMemory(tx, userId)
+          // An agent's entry that would replace the owner's waits for the owner instead.
+          const activated = arrival === "active" ? yield* activate(tx, userId, target, by, now) : undefined
+          const status = activated === undefined ? "proposed" : "active"
+          const replaced = activated ?? []
           const [row] = yield* tx.insert(memory).values({
             ...target,
             userId: userId as `user_${string}`,
@@ -303,7 +331,7 @@ export class Memory extends Context.Service<Memory, {
         })))
 
         yield* announce(userId, replaced, "retired")
-        yield* announce(userId, [id], status)
+        yield* announce(userId, [id], row.status)
         return toEntry(row)
       })
 
@@ -354,6 +382,10 @@ export class Memory extends Context.Service<Memory, {
             id,
             Effect.fnUntraced(function*(_tx, row) {
               if (row.status === "retired") return yield* new Conflict({ reason: "statusNotAllowed" })
+              // An agent edits only its own proposal.
+              if (by.kind !== "owner" && (row.author.kind !== by.kind || row.status !== "proposed")) {
+                return yield* new Forbidden({ reason: "ownerOnly" })
+              }
               if (changes.data !== undefined && changes.data._tag !== row.field) {
                 return yield* new InvalidRequest({ field: "data", problem: "invalid" })
               }
@@ -406,8 +438,9 @@ export class Memory extends Context.Service<Memory, {
             }
             if (allowed._tag === "OwnerOnly") return yield* new Forbidden({ reason: "ownerOnly" })
             const replaced = yield* activate(tx, userId, row, by, now)
+            if (replaced === undefined) return yield* new Forbidden({ reason: "ownerOnly" })
             return {
-              set: { status: "active" as const, decidedAt: now },
+              set: { status: "active" as const, decidedAt: now, ...liveExpiry(row, now) },
               event: { kind: "promoted" as const },
               replaced
             }
@@ -421,15 +454,43 @@ export class Memory extends Context.Service<Memory, {
           userId,
           { kind: "owner" },
           id,
-          Effect.fnUntraced(function*(tx, row) {
-            const [latest] = yield* tx.select({ kind: memoryEvents.kind }).from(memoryEvents).where(and(
-              eq(memoryEvents.userId, row.userId),
-              eq(memoryEvents.memoryId, row.id)
-            )).orderBy(desc(memoryEvents.at), desc(memoryEvents.id)).limit(1).pipe(Effect.orDie)
-            if (row.status !== "active" || latest?.kind !== "promoted") {
+          Effect.fnUntraced(function*(tx, row, now) {
+            const latest = (memoryId: string) =>
+              tx.select({ data: memoryEvents.data }).from(memoryEvents).where(and(
+                eq(memoryEvents.userId, row.userId),
+                eq(memoryEvents.memoryId, memoryId as `memory_${string}`)
+              )).orderBy(desc(memoryEvents.at), desc(memoryEvents.id)).limit(1)
+            const [last] = yield* latest(row.id)
+            if (row.status !== "active" || last?.data.kind !== "promoted") {
               return yield* new Conflict({ reason: "statusNotAllowed" })
             }
-            return { set: { status: "proposed" as const, decidedAt: null }, event: { kind: "demoted" as const } }
+
+            // The entries the promotion replaced come back, unless they have changed since. The entry steps down first:
+            // a brief field's unique index allows one active entry at a time.
+            const demoted = { status: "proposed" as const, decidedAt: null }
+            yield* tx.update(memory).set(demoted).where(owned(userId, row.id))
+            const replaced = yield* tx.selectDistinct({ id: memoryEvents.memoryId }).from(memoryEvents).where(and(
+              eq(memoryEvents.userId, row.userId),
+              eq(memoryEvents.kind, "retired"),
+              sql`${memoryEvents.data}->>'supersededBy' = ${row.id}`
+            ))
+            const restored: Array<string> = []
+            for (const { id: replacedId } of replaced) {
+              const [old] = yield* tx.select().from(memory).where(owned(userId, replacedId)).for("update")
+              const [event] = yield* latest(replacedId)
+              const data = event?.data
+              if (old?.status !== "retired" || data?.kind !== "retired" || data.supersededBy !== row.id) continue
+              yield* tx.update(memory).set({
+                status: "active",
+                decidedAt: now,
+                updatedAt: now,
+                ...liveExpiry(old, now)
+              })
+                .where(owned(userId, replacedId))
+              yield* record(tx, userId, replacedId, { kind: "owner" }, { kind: "restored" }, now)
+              restored.push(replacedId)
+            }
+            return { set: demoted, event: { kind: "demoted" as const }, restored }
           })
         )
         return entry
@@ -490,8 +551,9 @@ export class Memory extends Context.Service<Memory, {
           Effect.fnUntraced(function*(tx, row, now) {
             if (row.status !== "retired") return yield* new Conflict({ reason: "statusNotAllowed" })
             const replaced = yield* activate(tx, userId, row, by, now)
+            if (replaced === undefined) return yield* new Forbidden({ reason: "ownerOnly" })
             return {
-              set: { status: "active" as const, decidedAt: now },
+              set: { status: "active" as const, decidedAt: now, ...liveExpiry(row, now) },
               event: { kind: "restored" as const },
               replaced
             }

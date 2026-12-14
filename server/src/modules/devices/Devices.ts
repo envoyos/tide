@@ -169,17 +169,17 @@ export class Devices extends Context.Service<Devices, {
       const pair = Effect.fn("Devices.pair")(function*(code: PairingCode, client: Client) {
         const now = yield* DateTime.now
         const made = yield* db.transaction(Effect.fnUntraced(function*(tx) {
-          // Claimed by the update itself, so a code used twice at once makes one device.
-          const [claimed] = yield* tx.update(devicePairings).set({ usedAt: now }).where(and(
+          // Hold the code until we know a slot is available. A refusal must leave it usable.
+          const [claimed] = yield* tx.select().from(devicePairings).where(and(
             eq(devicePairings.codeHash, digest(code)),
             isNull(devicePairings.usedAt),
             gt(devicePairings.expiresAt, now)
-          )).returning()
+          )).for("update")
           if (claimed === undefined) return "unknown" as const
           const userId = claimed.userId as UserId
           const device = yield* insert(tx, userId, claimed, client, true)
           if (device === undefined) return "limit" as const
-          yield* tx.update(devicePairings).set({ deviceId: device.device.id as `device_${string}` }).where(
+          yield* tx.update(devicePairings).set({ usedAt: now, deviceId: device.device.id as `device_${string}` }).where(
             and(eq(devicePairings.userId, claimed.userId), eq(devicePairings.id, claimed.id))
           )
           return device

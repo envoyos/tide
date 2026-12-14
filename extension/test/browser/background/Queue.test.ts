@@ -1,6 +1,11 @@
-import { assert, describe, it } from "@effect/vitest"
+import { assert, describe, it, vi } from "@effect/vitest"
 import * as Effect from "effect/Effect"
+import { FetchHttpClient } from "effect/http"
+import * as Layer from "effect/Layer"
 import { Queue } from "../../../src/background/Queue.ts"
+import { Tide } from "../../../src/background/Tide.ts"
+import { Uploader } from "../../../src/background/Uploader.ts"
+import { stateOf } from "../../../src/shared/Wording.ts"
 import { opened } from "../../utils/Records.ts"
 import { freshQueue } from "../../utils/TestQueue.ts"
 
@@ -18,6 +23,22 @@ describe("Queue", () => {
         [batch?.connection, batch?.records.map((record) => record.kind === "nav" && record.url)],
         ["a", ["https://x.com/1", "https://x.com/2"]]
       )
+    }).pipe(Effect.provide(freshQueue())))
+
+  it.effect("records an older build queued on a private page: never in a batch, and they leave the queue", () =>
+    Effect.gen(function*() {
+      const queue = yield* Queue
+      yield* queue.add("a", [opened("https://x.com/messages/111-222"), opened("https://x.com/1")])
+      yield* queue.add("a", [opened("https://x.com/settings/account")])
+
+      const batch = yield* queue.next(LIMITS)
+      yield* queue.complete(batch!.batchId)
+
+      assert.deepStrictEqual(
+        [batch?.records.map((record) => record.kind === "nav" && record.url), yield* queue.next(LIMITS)],
+        [["https://x.com/1"], undefined]
+      )
+      assert.strictEqual((yield* queue.totals).records, 0)
     }).pipe(Effect.provide(freshQueue())))
 
   it.effect("a batch formed and not yet uploaded: the same batch, with its id, again", () =>
@@ -113,4 +134,48 @@ describe("Queue", () => {
       assert.strictEqual(dropped, 0)
       assert.deepStrictEqual(yield* queue.next(LIMITS), batch)
     }).pipe(Effect.provide(freshQueue())))
+})
+
+it("a full Tide store keeps the batch and shows how to resume", async () => {
+  const stored = {
+    uploader: {
+      connections: { a: { serverUrl: "https://tide.example.test", token: "tide_extension_test" } },
+      current: "a",
+      connection: "connected"
+    }
+  }
+  vi.stubGlobal("chrome", {
+    runtime: { id: "a".repeat(32), getManifest: () => ({ version: "1.0.0" }) },
+    storage: {
+      local: {
+        get: async () => stored,
+        set: async (next: unknown) => {
+          Object.assign(stored, next)
+        }
+      }
+    }
+  })
+  try {
+    const services = Layer.merge(freshQueue(), Tide.layer.pipe(Layer.provide(FetchHttpClient.layer)))
+    const result = await Effect.runPromise(
+      Effect.gen(function*() {
+        const queue = yield* Queue
+        const uploader = yield* Uploader
+        yield* queue.add("a", [opened("https://x.com/home")])
+        yield* uploader.sync(true)
+        return yield* uploader.status
+      }).pipe(
+        Effect.provide(Uploader.layer.pipe(Layer.provideMerge(services))),
+        Effect.provideService(
+          FetchHttpClient.Fetch,
+          async () => Response.json({ _tag: "Conflict", reason: "storageFull" }, { status: 409 })
+        )
+      )
+    )
+    assert.strictEqual(result.queued.records, 1)
+    assert.isNotNull(result.retryAt)
+    assert.strictEqual(stateOf({ ...result, paused: false, offline: false }, Date.now()).label, "Storage full")
+  } finally {
+    vi.unstubAllGlobals()
+  }
 })

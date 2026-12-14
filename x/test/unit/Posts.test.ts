@@ -13,7 +13,7 @@ describe("parsePost", () => {
 
     assert.deepStrictEqual(
       { isLong: post.isLong, length: [...post.text].length, start: post.text.slice(0, 54), range: post.displayRange },
-      { isLong: true, length: 1725, start: "Personal Update: I'm looking for a new role in crypto.", range: [0, 1725] }
+      { isLong: true, length: 1725, start: "Budamize Efigug: B'p ebuzote bal u pos agur fo uralul.", range: [0, 1725] }
     )
   })
 
@@ -23,10 +23,10 @@ describe("parsePost", () => {
     assert.deepStrictEqual(
       { ...post.article, previewText: post.article?.previewText?.slice(0, 46) },
       {
-        id: "2123991777585647616",
-        title: "How to Make Claude Design Like a Real Studio",
-        previewText: "claude can build almost anything now. ask it f",
-        coverUrl: "https://pbs.twimg.com/media/HXnvoUTXQAAls9v.jpg",
+        id: "2123991776363540645",
+        title: "Ibu in Peva Asorob Agator Esor e Gedi Kavena",
+        previewText: "egukav ado amimu adiris lurozoso fil. vit ru r",
+        coverUrl: "https://pbs.twimg.com/media/Zz1rEXNBJCEt2Ta.jpg",
         publishedAt: DateTime.makeUnsafe("2026-11-21T22:32:13.000Z"),
         text: null
       }
@@ -37,7 +37,7 @@ describe("parsePost", () => {
     const { post } = parse(postFixture("poll"))
 
     assert.deepStrictEqual(post.poll, {
-      choices: [{ label: "Yes", votes: 1101 }, { label: "No", votes: 1435 }],
+      choices: [{ label: "Fer", votes: 1101 }, { label: "Za", votes: 1435 }],
       endsAt: DateTime.makeUnsafe("2026-12-09T04:10:08.000Z"),
       final: true
     })
@@ -48,15 +48,15 @@ describe("parsePost", () => {
 
     assert.deepStrictEqual(post.card, {
       kind: "summary_large_image",
-      url: "https://wedgie.dev",
-      title: "Give yourself a wedgie.",
-      description: "A pocket computer with a crypto chip. Three off-the-shelf parts. MIT everything.",
-      domain: "wedgie.dev",
+      url: "https://giba.example.com",
+      title: "Gagu amubovet r gigume.",
+      description: "U umuser togokodi enik r eposeb azub. Uriso mag-mal-alata bedar. EMU ugusezivin.",
+      domain: "giba.example.com",
       image: {
-        url: "https://pbs.twimg.com/card_img/2128861730038333440/FTCZcbAV?format=jpg&name=800x419",
+        url: "https://pbs.twimg.com/card_img/2128861728211988645/Zz5OEG8J?format=jpg&name=800x419",
         width: 800,
         height: 419,
-        altText: "A wedgie: a white 3D-printed pocket computer asking to sign a Safe transaction that sends 250 USDC."
+        altText: "U megafa: e rufur 3F-suzemub kubufo ezigotop luzazo om itad p Godi eveledugigo olof suzit 250 IMES."
       }
     })
   })
@@ -67,7 +67,7 @@ describe("parsePost", () => {
     assert.deepStrictEqual(
       post.media.map((media) => media.kind === "photo" ? [media.url, media.width, media.height] : []),
       [
-        ["https://pbs.twimg.com/media/HZACRcLbIAAQm3O.jpg", 2400, 1350]
+        ["https://pbs.twimg.com/media/Zz5OnW0LawicZsH.jpg", 2400, 1350]
       ]
     )
   })
@@ -83,7 +83,7 @@ describe("parsePost", () => {
         kinds: video.variants.map((variant) => variant.contentType)
       },
       {
-        posterUrl: "https://pbs.twimg.com/amplify_video_thumb/2130353612706447360/img/sALyNbkfonwGpqC9.jpg",
+        posterUrl: "https://pbs.twimg.com/amplify_video_thumb/2130353608590356645/img/Zz8abAQVY6DTtRVX.jpg",
         durationMs: 14833,
         kinds: ["application/x-mpegURL", "video/mp4", "video/mp4", "video/mp4", "video/mp4"]
       }
@@ -102,12 +102,12 @@ describe("parsePost", () => {
   })
 
   it("a quote, a repost and a reply point at their posts", () => {
-    assert.strictEqual(parse(postFixture("quote")).post.quoteOf, "2130349892216475852")
-    assert.strictEqual(parse(postFixture("repost")).post.repostOf, "2130015447437221971")
+    assert.strictEqual(parse(postFixture("quote")).post.quoteOf, "2130349888242708645")
+    assert.strictEqual(parse(postFixture("repost")).post.repostOf, "2130015447024660645")
     assert.deepStrictEqual(parse(postFixture("reply")).post.replyTo, {
-      postId: "2130516088366739643" as XPostId,
-      userId: "1319144790345371648" as XUserId,
-      handle: "tg_cryptos"
+      postId: "2130516087538708645" as XPostId,
+      userId: "1319065932399636645" as XUserId,
+      handle: "ke_upezeli"
     })
   })
 
@@ -132,9 +132,9 @@ describe("parsePost", () => {
   it("an edited post: every version's id", () => {
     const raw = postFixture("photos")
 
-    const { post } = parse({ ...raw, edit_control: { edit_tweet_ids: ["2130205132935885000", raw.rest_id] } })
+    const { post } = parse({ ...raw, edit_control: { edit_tweet_ids: ["2130205130228756000", raw.rest_id] } })
 
-    assert.deepStrictEqual<ReadonlyArray<string>>(post.editIds, ["2130205132935885000", "2130205132935885028"])
+    assert.deepStrictEqual<ReadonlyArray<string>>(post.editIds, ["2130205130228756000", "2130205130228756645"])
   })
 
   it("a post never edited has no versions", () => {
@@ -199,27 +199,27 @@ describe("parsePost, X's current shape (details, counts, media_entities2)", () =
         state
       },
       {
-        id: "2131046287994724486" as XPostId,
-        authorId: "1500166468851412998" as XUserId,
-        start: "This is one of the largest frozen Bitcoin addresses in history:",
+        id: "2131046285317238949" as XPostId,
+        authorId: "1499897477334036645" as XUserId,
+        start: "Edov ek kib do ika zusevuf babumo Asikada utebugidi ab ifakila:",
         displayRange: [0, 1004],
         createdAt: DateTime.makeUnsafe("2026-12-10T15:20:02.000Z"),
-        conversationId: "2131046287994724486" as XPostId,
+        conversationId: "2131046285317238949" as XPostId,
         lang: "en",
         counts: { views: 45933, likes: 199, replies: 12, reposts: 17, quotes: 0, bookmarks: 69 },
         media: [
           {
             kind: "photo",
-            mediaKey: "3_2131046281816440832",
-            url: "https://pbs.twimg.com/media/HZL_TXOWAAAHGrc.jpg",
+            mediaKey: "3_2131046281122934949",
+            url: "https://pbs.twimg.com/media/Zz2TXRjhaqbCsLN.jpg",
             width: 1320,
             height: 1052,
             altText: null
           },
           {
             kind: "photo",
-            mediaKey: "3_2131046281812267008",
-            url: "https://pbs.twimg.com/media/HZL_TXNWUAA7f3k.jpg",
+            mediaKey: "3_2131046281118740645",
+            url: "https://pbs.twimg.com/media/Zz92sgiTntomKin.jpg",
             width: 1200,
             height: 1200,
             altText: null
@@ -251,8 +251,8 @@ describe("parsePost, X's current shape (details, counts, media_entities2)", () =
         kinds: video.variants.map((variant) => variant.contentType)
       },
       {
-        mediaKey: "13_2131011415334916096",
-        posterUrl: "https://pbs.twimg.com/amplify_video_thumb/2131011415334916096/img/-sNQLSCIRhS9IaOw.jpg",
+        mediaKey: "13_2131011413869588645",
+        posterUrl: "https://pbs.twimg.com/amplify_video_thumb/2131011413869588645/img/-Zz62qELNebqHpkl.jpg",
         size: [2560, 1440],
         durationMs: 94001,
         kinds: ["application/x-mpegURL", "video/mp4", "video/mp4", "video/mp4", "video/mp4"]
@@ -265,17 +265,17 @@ describe("parsePost, X's current shape (details, counts, media_entities2)", () =
 
     assert.deepStrictEqual(
       post.media.map((media) => [media.kind, media.mediaKey, media.kind === "photo" ? null : media.variants.length]),
-      [["gif", "16_2131090795629608960", 1]]
+      [["gif", "16_2131090795267092645", 1]]
     )
   })
 
   it("a quote, a repost and a reply point at their posts", () => {
-    assert.strictEqual(parse(postFixture("quote", "current")).post.quoteOf, "2130967339881361563")
-    assert.strictEqual(parse(postFixture("repost", "current")).post.repostOf, "2131019245681050075")
+    assert.strictEqual(parse(postFixture("quote", "current")).post.quoteOf, "2130967335928852645")
+    assert.strictEqual(parse(postFixture("repost", "current")).post.repostOf, "2131019244639350949")
     assert.deepStrictEqual(parse(postFixture("reply", "current")).post.replyTo, {
-      postId: "2130782963428380987" as XPostId,
-      userId: "1749276256741253120" as XUserId,
-      handle: "First_Ledger"
+      postId: "2130782962713620645" as XPostId,
+      userId: "1749220328866836645" as XUserId,
+      handle: "Nuzid_Irufok"
     })
   })
 
@@ -285,7 +285,7 @@ describe("parsePost, X's current shape (details, counts, media_entities2)", () =
     assert.deepStrictEqual(
       { mentions: post.entities.mentions, displayRange: post.displayRange },
       {
-        mentions: [{ handle: "First_Ledger", xUserId: "1749276256741253120" as XUserId, indices: [0, 13] }],
+        mentions: [{ handle: "Nuzid_Irufok", xUserId: "1749220328866836645" as XUserId, indices: [0, 13] }],
         displayRange: [14, 34]
       }
     )
@@ -296,13 +296,13 @@ describe("parsePost, X's current shape (details, counts, media_entities2)", () =
 
     assert.deepStrictEqual(post.card, {
       kind: "summary_large_image",
-      url: "https://github.com/lgalabru/solana-slh-dsa",
-      title: "GitHub - lgalabru/solana-slh-dsa: ⚠️ Experiment - SLH-DSA (FIPS 205) verifier as a Solana program,...",
+      url: "https://zafida.example.com/pubevodi/mogazi-kun-mat",
+      title: "NigEpu - bonesusi/ubetiz-ata-ube: ⚠️ Lipefenuba - LEZ-VOF (UKIN 205) uvenasek at b Unutob risarol,...",
       description:
-        "⚠️ Experiment - SLH-DSA (FIPS 205) verifier as a Solana program, written in Lean - lgalabru/solana-slh-dsa",
-      domain: "github.com",
+        "⚠️ Agerorarev - TEZ-NAR (UVUD 205) pakuvame ib b Gufema zibadum, anopono iz Arav - ikomoton/onidek-lid-usa",
+      domain: "zafida.example.com",
       image: {
-        url: "https://pbs.twimg.com/card_img/2131137158865960960/hyEaEWDW?format=jpg&name=800x419",
+        url: "https://pbs.twimg.com/card_img/2131137154909204645/Zz1XUoNU?format=jpg&name=800x419",
         width: 800,
         height: 419,
         altText: null
@@ -316,24 +316,24 @@ describe("parsePost, X's current shape (details, counts, media_entities2)", () =
     assert.deepStrictEqual(
       { id: article?.id, title: article?.title, coverUrl: article?.coverUrl },
       {
-        id: "2128891782574571522",
-        title: "I gave an AI agent $50 and four rules. Then I tried to make it break them.",
-        coverUrl: "https://pbs.twimg.com/media/HYtaRqlaAAARvWA.jpg"
+        id: "2128891780400148645",
+        title: "B efam un SI evini $50 far ozun agovu. Etuv L urefo ot pupi ba sagoz vike.",
+        coverUrl: "https://pbs.twimg.com/media/Zz10BWuzvHrN3oY.jpg"
       }
     )
   })
 
   it("an edited post: every version's id", () => {
     assert.deepStrictEqual<ReadonlyArray<string>>(parse(postFixture("edited", "current")).post.editIds, [
-      "2131272053475209359",
-      "2131272890414678199"
+      "2131272052114452645",
+      "2131272886780948645"
     ])
   })
 
   it("a community note's text", () => {
     assert.strictEqual(
       parse(postFixture("note", "current")).post.communityNote?.slice(0, 40),
-      "Le \"lien direct\" mène d'abord à tivollem"
+      "Ep \"mona ominoz\" tore u'edule t latosisi"
     )
   })
 

@@ -5,7 +5,7 @@ import { nextSlots } from "@envoyos/tide-domain/plan/Timing"
 import { textOf } from "@envoyos/tide-domain/suggestions/Draft"
 import { isOriginal, type SuggestionKind } from "@envoyos/tide-domain/suggestions/Kinds"
 import { effectiveDraft } from "@envoyos/tide-domain/suggestions/Lifecycle"
-import { and, eq, gte, lt, sql } from "drizzle-orm"
+import { and, eq, gte, isNull, lt, sql } from "drizzle-orm"
 import * as Context from "effect/Context"
 import * as DateTime from "effect/DateTime"
 import * as Duration from "effect/Duration"
@@ -65,6 +65,7 @@ export class Plans extends Context.Service<Plans, {
         const made = account.xUserId === null ? [] : yield* db.select({ post: posts.post }).from(posts).where(and(
           eq(posts.userId, owner),
           eq(posts.authorXUserId, account.xUserId),
+          isNull(posts.deletedAt),
           gte(posts.createdAt, from),
           lt(posts.createdAt, to)
         )).pipe(Effect.orDie)
@@ -133,6 +134,7 @@ export class Plans extends Context.Service<Plans, {
         const posted = account.xUserId === null ? [] : yield* db.select({ at: posts.createdAt }).from(posts).where(and(
           eq(posts.userId, userId as `user_${string}`),
           eq(posts.authorXUserId, account.xUserId),
+          isNull(posts.deletedAt),
           sql`${posts.post}->'replyTo' = 'null'::jsonb`,
           gte(posts.createdAt, DateTime.subtractDuration(now, Duration.days(1)))
         )).pipe(Effect.orDie)

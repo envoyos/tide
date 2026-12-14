@@ -1,4 +1,6 @@
-// Posts that were actually on screen: a post counts once at least half of it stayed visible for half a second.
+// Posts that were actually on screen: a post counts once at least half of it stayed visible for half a second. Each is
+// kept with the page it became visible on, and none that became visible on a private page (a post shared in messages).
+import { isPrivatePage } from "@envoyos/tide-x/Pages"
 import type { PageRecord } from "../capture/PageRecord.ts"
 import { POST, postIdOf } from "../shared/PostDom.ts"
 
@@ -12,7 +14,8 @@ type SeenPost = Extract<PageRecord, { readonly kind: "seen" }>["posts"][number]
  * page), `leave` finishes every post on screen, when the tab is hidden.
  */
 export const watchSeen = (document: Document) => {
-  const visibleSince = new Map<Element, number>()
+  // When each post on screen became visible, and on which page.
+  const visibleSince = new Map<Element, { readonly at: number; readonly pageUrl: string }>()
   const seen: Array<SeenPost> = []
 
   const finish = (article: Element, now: number) => {
@@ -20,15 +23,18 @@ export const watchSeen = (document: Document) => {
     if (since === undefined) return
     visibleSince.delete(article)
     const postId = postIdOf(article)
-    if (postId === undefined || now - since < MIN_DWELL_MS) return
-    seen.push({ postId, dwellMs: now - since, at: since, pageUrl: document.location.href })
+    if (postId === undefined || now - since.at < MIN_DWELL_MS) return
+    seen.push({ postId, dwellMs: now - since.at, at: since.at, pageUrl: since.pageUrl })
   }
 
   const intersection = new IntersectionObserver((entries) => {
     const now = Date.now()
+    const pageUrl = document.location.href
+    const onPrivate = isPrivatePage(document.location.pathname)
     for (const entry of entries) {
-      if (entry.isIntersecting) visibleSince.set(entry.target, now)
-      else finish(entry.target, now)
+      if (!entry.isIntersecting) finish(entry.target, now)
+      else if (onPrivate) visibleSince.delete(entry.target)
+      else visibleSince.set(entry.target, { at: now, pageUrl })
     }
   }, { threshold: 0.5 })
 

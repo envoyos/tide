@@ -101,7 +101,7 @@ export const notificationsOf = (body: unknown): ReadonlyArray<XNotification> => 
       if (id !== undefined && at !== undefined) {
         found.push({
           id,
-          kind: KINDS[icon] ?? "other",
+          kind: Object.hasOwn(KINDS, icon) ? KINDS[icon]! : "other",
           icon,
           message: textAt(value, "rich_message", "text") ?? "",
           url: textAt(value, "notification_url", "url") ?? textAt(value, "url", "url") ?? null,

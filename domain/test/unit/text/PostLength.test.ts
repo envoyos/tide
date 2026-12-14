@@ -6,7 +6,10 @@ describe("postLength", () => {
     [
       ["empty", "", 0],
       ["plain words", "Ship it today", 13],
-      ["an emoji counts once", "Done 🚀", 6],
+      ["an emoji counts twice", "Done 🚀", 7],
+      ["an emoji sequence counts twice", "👩‍👩‍👧 🇯🇵 1️⃣", 8],
+      ["a CJK character counts twice", "東京へ行く", 10],
+      ["an accented letter counts once, composed or not", "Cafe\u0301 café", 9],
       ["a short link counts as 23", "See https://x.co", 27],
       ["a long link counts as 23", "See https://example.com/a/very/long/path/to/somewhere/far/away", 27],
       ["two links", "https://a.co and https://b.co", 51]

@@ -1,10 +1,17 @@
 import { assert, layer } from "@effect/vitest"
 import { InstalledSession } from "@envoyos/runtime/Installed"
+import type { Alert } from "@envoyos/sdk/Notifications"
+import type { SuggestionId } from "@envoyos/tide-domain/Ids"
+import { PRESSED } from "@envoyos/tide-domain/telegram/Messages"
 import { eq } from "drizzle-orm"
+import * as DateTime from "effect/DateTime"
 import * as Effect from "effect/Effect"
+import * as Layer from "effect/Layer"
 import { fromString, toUUID } from "typeid-js"
 import { Accounts } from "../../../../src/modules/accounts/Accounts.ts"
 import { Conversations } from "../../../../src/modules/ask/Conversations.ts"
+import { Notifications } from "../../../../src/modules/notifications/Notifications.ts"
+import { notificationLog } from "../../../../src/modules/notifications/tables.ts"
 import { UserSettings } from "../../../../src/modules/settings/UserSettings.ts"
 import { AskChat } from "../../../../src/modules/telegram/AskChat.ts"
 import { runCommand } from "../../../../src/modules/telegram/Bot.ts"
@@ -18,6 +25,8 @@ import { ownerFixture, testClient } from "../../../fixtures/Users.ts"
 import { RecordedModel } from "../../../utils/RecordedModel.ts"
 import { TestFeatures } from "../../../utils/TestFeatures.ts"
 import { IMAGE } from "../../../utils/TestHttp.ts"
+
+const SUGGESTION = "suggestion_01h455vb4pex5vsknk084sn02q" as SuggestionId
 
 layer(TestFeatures)("TelegramLinks", (it) => {
   it.effect("a command requires the current owner link, and re-pairing clears the old conversation", () =>
@@ -74,6 +83,97 @@ layer(TestFeatures)("TelegramLinks", (it) => {
             assert.strictEqual(op, "notifications.send")
             assert.strictEqual(resource, "conversation")
             messages.push(payload)
+            return { id: crypto.randomUUID() }
+          }),
+          check: () => Effect.die("unexpected check")
+        })
+      )
+    }))
+
+  it.effect("open posts only the owner's preview in parts, with the buttons on the last; press reaches the button", () =>
+    Effect.gen(function*() {
+      const { user } = yield* ownerFixture
+      const { user: other } = yield* ownerFixture
+      const owner = toUUID(fromString(user.id, "user"))
+      const link = crypto.randomUUID()
+      const sent: Array<typeof Alert.Type> = []
+      yield* (yield* UserSettings).update(user.id, { quietHours: null })
+      yield* (yield* Database).insert(notificationLog).values({
+        userId: other.id as `user_${string}`,
+        key: "brief:other",
+        kind: "brief",
+        accountId: null,
+        day: "1970-01-01",
+        chatId: link,
+        messageId: "receipt",
+        dedupe: "alert.other",
+        preview: { markdown: "Someone else's brief", actions: [] },
+        sentAt: DateTime.makeUnsafe(0)
+      })
+      const assignment = {
+        id: crypto.randomUUID(),
+        generation: 1,
+        owner,
+        job: "telegram.command",
+        version: 1,
+        telegram: { link },
+        traceId: null,
+        parentSpanId: null,
+        deadline: 60000
+      }
+
+      yield* Effect.gen(function*() {
+        const markdown = "a".repeat(1200)
+        const outcome = yield* (yield* Notifications).send(user.id, {
+          kind: "agent",
+          key: "agent:long",
+          accountId: null,
+          markdown,
+          buttons: [{ label: "Skip", action: { _tag: "windowSkip", suggestionId: SUGGESTION } }]
+        })
+        assert.strictEqual(outcome._tag, "Sent")
+        const dedupe = sent[0]!.dedupe
+        assert.deepStrictEqual(sent.map((alert) => alert.interaction), [{ command: "open" }, undefined, undefined])
+
+        const open = (interaction: string) =>
+          runCommand({ ...assignment, input: { command: "open", text: "", interaction } })
+        assert.strictEqual((yield* Effect.flip(open("alert.other")))._tag, "Forbidden")
+        sent.length = 0
+        yield* open(dedupe)
+        const choices = sent.at(-1)?.interaction?.choices ?? []
+        assert.deepStrictEqual(
+          {
+            parts: sent.map((alert) => alert.summary.length),
+            commands: sent.map((alert) => alert.interaction?.command),
+            labels: choices.map((choice) => choice.label)
+          },
+          {
+            parts: [500, 500, 200 + 1 + "Open https://tide.os.localhost/suggestions".length],
+            commands: ["ask", "ask", "press"],
+            labels: ["Skip"]
+          }
+        )
+
+        const press = (interaction: string, text = "") =>
+          runCommand({ ...assignment, input: { command: "press", text, interaction } })
+        assert.strictEqual((yield* Effect.flip(press(choices[0]!.key, "typed")))._tag, "Forbidden")
+        sent.length = 0
+        assert.deepStrictEqual(yield* press(choices[0]!.key), { handled: true })
+        assert.include(sent.map((alert) => alert.summary).join("\n"), PRESSED.skipWhy)
+      }).pipe(
+        Effect.provide(Layer.fresh(Notifications.layer)),
+        Effect.provide(TelegramLinks.layer),
+        Effect.provide(Messenger.layer),
+        Effect.provideService(InstalledSession, {
+          actor: { id: owner, kind: "owner", fresh: false },
+          installation: crypto.randomUUID(),
+          revision: 1,
+          name: "Tide",
+          csrf: "test",
+          invoke: (op, resource, payload) => Effect.sync(() => {
+            if (op === "telegram.commands" && resource === "link") return { link, linkedAt: 0 }
+            assert.strictEqual(op, "notifications.send")
+            sent.push(payload as typeof Alert.Type)
             return { id: crypto.randomUUID() }
           }),
           check: () => Effect.die("unexpected check")

@@ -5,34 +5,34 @@
   "conversation_muted": false,
   "core": {
     "user_results": {
-      "id": "VXNlclJlc3VsdHM6MzEyMzczMDYwNw==",
+      "id": "VXNlclJlc3VsdHM6MTU1MTg1MzE3",
       "result": {
         "__typename": "User",
         "avatar": {
-          "image_url": "https://pbs.twimg.com/profile_images/1672283453193109519/SjocMjXw_normal.jpg"
+          "image_url": "https://pbs.twimg.com/profile_images/1672283451425812645/Zz9XGVBb_normal.jpg"
         },
         "core": {
-          "name": "Bitcoin Gus ⚡️",
-          "screen_name": "BitcoinGustavo"
+          "name": "Fonabeb Eli ⚡️",
+          "screen_name": "TetotubAbofola"
         },
         "follow_request_sent": false,
-        "id": "VXNlcjozMTIzNzMwNjA3",
+        "id": "VXNlcjoxNTUxODUzMTc=",
         "identity_profile_labels_highlighted_label": {},
         "is_following": false,
         "location": {
-          "location": "🇺🇸🇨🇴🇨🇷🇵🇪"
+          "location": "🇺🇳🇺🇳🇺🇳🇺🇳"
         },
         "parody_commentary_fan_label": "None",
         "pinned_items": {
           "tweet_ids_str": [
-            "2124692820045004810"
+            "2124692816528404645"
           ]
         },
         "privacy": {
           "protected": false
         },
         "profile_bio": {
-          "description": "Maximalist on a Path to Live Life as a Minimalist | ALL-IN | Self-Sovereign ₿oomer | 4X Ironman 140.6 | 4X Alcatraz Escapee | ₿ is Life | ¡Viva el bitcóin!"
+          "description": "Iligegegaf ge i Rasu um Igar Unum pu r Akevetikol | OPI-OK | Ziza-Efuzotiva ₿urida | 4A Elodivu 140.6 | 4A Olelefif Batekon | ₿ iz Dupa | ¡Bobo it laseloz!"
         },
         "profile_image_shape": "Circle",
         "relationship_counts": {
@@ -45,7 +45,7 @@
           "following": false,
           "muting": false
         },
-        "rest_id": "3123730607",
+        "rest_id": "155185317",
         "super_follow_eligible": false,
         "super_followed_by": false,
         "super_following": false,
@@ -72,14 +72,14 @@
       0,
       278
     ],
-    "full_text": "Imagine the audacity. The sheer nerve of Satoshi Nakamoto, choosing an elliptic curve for public/private key cryptography without even the courtesy of a backdoor. How dare he!\n\nThe curve on the left secp256k1 was defined by the SECG (Standards for Efficient Cryptography Group),",
+    "full_text": "Akisona ivu odemunem. Zas isosu upaki vo Gagifog Okofoliz, velurabo pi fudalusa isito deg vizese/lubobaf ofe popufikavibu gifenul sizu sul abuvonap ad u sudiniki. Des uven un!\n\nIpu suril od lev mibu pasa256e1 kuk rekebor od mol LOZI (Adilesosu sip Mozesefos Rodilesebide Emuzi),",
     "hashtag_entities": [],
     "smarttags": []
   },
   "edit_control": {
     "__typename": "EditControlInitial",
     "edit_tweet_ids": [
-      "2131010341995778090"
+      "2131010340131958949"
     ],
     "editable_until_msecs": "1796911032000",
     "edits_remaining": "5",
@@ -93,13 +93,13 @@
     "__typename": "ApiGrokTranslateResponse",
     "is_available": false
   },
-  "id": "VHdlZXQ6MjEzMTAxMDM0MTk5NTc3ODA5MA==",
+  "id": "VHdlZXQ6MjEzMTAxMDM0MDEzMTk1ODk0OQ==",
   "legacy": {
-    "conversation_id_str": "2131010341995778090",
+    "conversation_id_str": "2131010340131958949",
     "entities": {},
     "lang": "en",
     "quoted_status_permalink": {
-      "expanded": "https://twitter.com/PiusSprenger/status/2130967339881361563"
+      "expanded": "https://twitter.com/RameSamokaku/status/2130967335928852645"
     }
   },
   "media_entities2": [],
@@ -107,7 +107,7 @@
   "note_tweet": {
     "is_expandable": true,
     "note_tweet_results": {
-      "id": "Tm90ZVR3ZWV0UmVzdWx0czoyMTMxMDEwMzQxOTI4NjA3NzQ2",
+      "id": "Tm90ZVR3ZWV0UmVzdWx0czoyMTMxMDEwMzQwMTI3NzY0NjQ1",
       "result": {
         "__typename": "NoteTweet",
         "entity_set": {
@@ -117,7 +117,7 @@
                 469,
                 477
               ],
-              "text": "Bitcoin"
+              "text": "Dunogom"
             }
           ],
           "smarttags": [],
@@ -125,8 +125,8 @@
           "urls": [],
           "user_mentions": []
         },
-        "id": "Tm90ZVR3ZWV0OjIxMzEwMTAzNDE5Mjg2MDc3NDY=",
-        "text": "Imagine the audacity. The sheer nerve of Satoshi Nakamoto, choosing an elliptic curve for public/private key cryptography without even the courtesy of a backdoor. How dare he!\n\nThe curve on the left secp256k1 was defined by the SECG (Standards for Efficient Cryptography Group), not NIST. Its constants have a simple, predictable structure, so there's little room to hide a weakness in them.  The curve on the right secp256r1, the NIST curve drew (draws) suspicion.  \n\n#Bitcoin"
+        "id": "Tm90ZVR3ZWV0OjIxMzEwMTAzNDAxMjc3NjQ2NDU=",
+        "text": "Ukikuro rol famevabo. Pem ifimi rutef ig Azuduza Bofevere, zusosafe ze itiribob nosen sik erulap/modeson iga gabevimebemu uminoba bara sub onovuzug ol e mibuboli. Uka pedo gi!\n\nIva anura ba vuv ekof adir256o1 ide komimet ok azo MUMA (Urituruze sam Eridivova Osokabelinun Kited), eru DARA. Osi uluvetasi upug g konida, guteruzifoz ropumetuk, id melin'f pasuka buru mu epip u bukusasu be gole.  Ade osega ez era itelu aded256m1, asa MOBO tofug iduv (uvubu) olugovupi.  \n\n#Dunogom"
       }
     }
   },
@@ -139,25 +139,25 @@
   },
   "quoted_tweet_results": {
     "__typename": "TweetResults",
-    "id": "VHdlZXRSZXN1bHRzOjIxMzA5NjczMzk4ODEzNjE1NjM=",
-    "rest_id": "2130967339881361563",
+    "id": "VHdlZXRSZXN1bHRzOjIxMzA5NjczMzU5Mjg4NTI2NDU=",
+    "rest_id": "2130967335928852645",
     "result": {
       "__isTweetResult": "Tweet",
       "__typename": "Tweet",
       "cashtag_attachments": [],
       "core": {
         "user_results": {
-          "id": "VXNlclJlc3VsdHM6MTEwNDc3MjUxNA==",
+          "id": "VXNlclJlc3VsdHM6MTE3NDM2NTgx",
           "result": {
             "__typename": "User",
             "avatar": {
-              "image_url": "https://pbs.twimg.com/profile_images/1761366066951839744/5WydPqIO_normal.jpg"
+              "image_url": "https://pbs.twimg.com/profile_images/1761366064366612645/Zz3GNTgf_normal.jpg"
             },
             "core": {
-              "name": "Pius the Banker",
-              "screen_name": "PiusSprenger"
+              "name": "Izop ola Pirefa",
+              "screen_name": "RameSamokaku"
             },
-            "id": "VXNlcjoxMTA0NzcyNTE0",
+            "id": "VXNlcjoxMTc0MzY1ODE=",
             "identity_profile_labels_highlighted_label": {},
             "location": {
               "location": ""
@@ -167,7 +167,7 @@
               "protected": false
             },
             "profile_bio": {
-              "description": "Ex-Wall St trader | Math PhD | Bitcoin, money & science. Facts central planners hate."
+              "description": "Ur-Opup Id gilezo | Rari GaG | Labufub, vezil & fobipan. Nifub orarudo erodolas tiku."
             },
             "profile_image_shape": "Circle",
             "relationship_counts": {
@@ -178,7 +178,7 @@
               "followed_by": false,
               "following": false
             },
-            "rest_id": "1104772514",
+            "rest_id": "117436581",
             "super_follow_eligible": false,
             "super_followed_by": false,
             "super_following": false,
@@ -204,14 +204,14 @@
           0,
           121
         ],
-        "full_text": "Bitcoin runs on one elliptic curve, governments and banks on another, designed by the NSA. \n\nWhich one do you trust more? https://t.co/TqLgIz6Tgr",
+        "full_text": "Zoduvir luku po kit asasarud apuga, esitibisera obu izulu ot odimeza, usezipuv ne igu IVU. \n\nEvugi gez at kov etozo gufe? https://t.co/Zz5iCvahSE",
         "hashtag_entities": [],
         "smarttags": []
       },
       "edit_control": {
         "__typename": "EditControlInitial",
         "edit_tweet_ids": [
-          "2130967339881361563"
+          "2130967335928852645"
         ]
       },
       "grok_annotations": {
@@ -221,12 +221,12 @@
         "__typename": "ApiGrokTranslateResponse",
         "is_available": false
       },
-      "id": "VHdlZXQ6MjEzMDk2NzMzOTg4MTM2MTU2Mw==",
+      "id": "VHdlZXQ6MjEzMDk2NzMzNTkyODg1MjY0NQ==",
       "legacy": {
         "entities": {
           "media": [
             {
-              "expanded_url": "https://x.com/PiusSprenger/status/2130967339881361563/photo/1"
+              "expanded_url": "https://x.com/RameSamokaku/status/2130967335928852645/photo/1"
             }
           ]
         },
@@ -236,17 +236,17 @@
       "media_entities2": [
         {
           "__typename": "ApiMediaEntity",
-          "expanded_url": "https://x.com/PiusSprenger/status/2130967339881361563/photo/1",
+          "expanded_url": "https://x.com/RameSamokaku/status/2130967335928852645/photo/1",
           "ext_media_availability": {
             "status": "Available"
           },
           "ext_playlists": [],
-          "id_str": "2130967330167328768",
+          "id_str": "2130967327540244645",
           "indices": [
             122,
             145
           ],
-          "media_url_https": "https://pbs.twimg.com/media/HZK3fxaWEAAQ48t.jpg",
+          "media_url_https": "https://pbs.twimg.com/media/Zz3ofrQPL0MytUS.jpg",
           "original_info": {
             "height": 1152,
             "width": 2048
@@ -255,9 +255,9 @@
         }
       ],
       "mention_entities": [],
-      "rest_id": "2130967339881361563",
+      "rest_id": "2130967335928852645",
       "unmention_data": {
-        "id": "VW5tZW50aW9uczoKAAEdkreBWZZwmw8AAgoAAAAAAA=="
+        "id": "Zz5vAW4ghxXsNiQ8AEXqWjFmler7VM5gUVSW0bV4xO=="
       },
       "url_entities": [],
       "views": {
@@ -265,9 +265,9 @@
       }
     }
   },
-  "rest_id": "2131010341995778090",
+  "rest_id": "2131010340131958949",
   "unmention_data": {
-    "id": "VW5tZW50aW9uczoKAAEdkt6dj1eQKg8AAgoAAAAAAA=="
+    "id": "Zz9VAPTysINF6cVkfY5SwEUnKTjgrrLcnyhhEVySUE=="
   },
   "url_entities": [],
   "views": {

@@ -45,9 +45,9 @@ const timeOf = (value: string): number | null => {
   return Number.isNaN(at) ? null : at
 }
 
-type Outcome = { readonly tone: "success" | "neutral"; readonly message: string }
+type Outcome = { readonly tone: "success" | "neutral" | "danger"; readonly message: string }
 
-/** Downloads kept captures as a `.ndjson.gz` file `pnpm preview:record` reads: a range, and one account or all. */
+/** Downloads kept captures as a `.ndjson.gz` file, one record per line: a range, and one account or all. */
 export function Download({ status }: { readonly status: Status }) {
   const [choice, setChoice] = useState<RangeChoice>("today")
   const [from, setFrom] = useState("")
@@ -76,6 +76,10 @@ export function Download({ status }: { readonly status: Status }) {
         tone: "success",
         message: `Saved ${exported.records.toLocaleString()} captures, ${sizeOf(exported.blob.size)}.`
       })
+    } catch {
+      // Reading the archive or compressing it failed (a full disk, a damaged profile): nothing was saved, and the
+      // page says so.
+      setOutcome({ tone: "danger", message: "The download couldn't be prepared. Try again, or a shorter range." })
     } finally {
       setBusy(false)
     }

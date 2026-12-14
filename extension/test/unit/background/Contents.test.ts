@@ -9,7 +9,11 @@ const signedIn = { capturedAt: Date.UTC(2026, 11, 9, 10), viewerId: "42" as XUse
 
 describe("contentsOf", () => {
   it("a search page: its posts, people, articles, media and query, each once", () => {
-    const { counts, ids } = contentsOf(fixtureResponse("SearchTimeline"))
+    const record = fixtureResponse("SearchTimeline")
+    const { counts, ids } = contentsOf(record)
+    if (record.kind === "response") {
+      assert.deepStrictEqual(contentsOf({ ...record, operation: "SearchByRawQuery" }), contentsOf(record))
+    }
 
     assert.deepStrictEqual(
       {
@@ -25,7 +29,7 @@ describe("contentsOf", () => {
         people: 7,
         articles: 2,
         media: 4,
-        searches: ["design guide"],
+        searches: ["onorog etena"],
         counts: { records: 1, seen: 0, timelines: 0, analytics: 0, failures: 0, unknown: 0 }
       }
     )

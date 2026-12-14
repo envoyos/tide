@@ -8,7 +8,6 @@ import * as Layer from "effect/Layer"
 import * as Schema from "effect/Schema"
 import * as Workflow from "effect/workflow/Workflow"
 import { measuredWorkflow } from "../../platform/engine/Measured.ts"
-import { Models } from "../../platform/models/Models.ts"
 import { ModelJobs } from "../ai/ModelJobs.ts"
 import { PostCards } from "../posts/PostCards.ts"
 import { Posting } from "../suggestions/Posting.ts"
@@ -91,7 +90,6 @@ export class MatchJudge extends Context.Service<MatchJudge, {
     MatchJudge,
     Effect.gen(function*() {
       const jobs = yield* ModelJobs
-      const models = yield* Models
       const suggestions = yield* Suggestions
       const posting = yield* Posting
       const cards = yield* PostCards
@@ -119,7 +117,7 @@ export class MatchJudge extends Context.Service<MatchJudge, {
         const candidate = candidates.find((each) => each.postId === verdict.postId)
         if (candidate === undefined || verdict.confidence < SURE) return "left" as const
 
-        const by = { kind: "model", job: "matchJudge", model: models.smallModel } as const
+        const by = { kind: "model", job: "matchJudge", model: outcome.model } as const
         return yield* posting.confirmPost(userId, by, id, candidate.postId as XPostId, verdict.why).pipe(
           Effect.as("confirmed" as const),
           // Settled meanwhile (the owner answered, or another capture matched it).

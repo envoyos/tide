@@ -8,6 +8,13 @@ Follow the [installation instructions](../README.md) for runtime credentials and
 
 Change tables in the owning feature and expose them through [the schema](src/platform/db/schema.ts). Run `pnpm db:generate` and review the new SQL and snapshot. Keep applied migrations immutable. [Migrate.ts](src/Migrate.ts) also prepares the worker journals. Check the result with `pnpm test:database` against disposable PostgreSQL in Docker.
 
+## Settings
+
+The [installation instructions](../README.md) list the main `TIDE_*` settings. Two more affect security:
+
+- `TIDE_TRUSTED_PROXY_HOPS` is the number of proxies that append to `x-forwarded-for` in front of Tide. It defaults to 1, the EnvoyOS edge. Raise it for each extra proxy or CDN, or every client shares the nearest proxy's address and its pairing limit. Set 0 when Tide is exposed directly, or clients can choose their own address.
+- `TIDE_AUDIT_IP_SALT` keys the address hashes in audit events. Without it Tide picks a random salt at each start and logs a warning, so hashes from before a restart no longer match.
+
 ## Model access
 
 Grant `intelligence.use` and assign profiles to Tide in Console. Both profiles must permit confidential inputs and structured output. Drafting also requires text, vision, tools and streaming. Classification handles smaller jobs. Either role can be unavailable independently.
@@ -17,5 +24,6 @@ Grant `intelligence.use` and assign profiles to Tide in Console. Both profiles m
 ## Diagnose missing work
 
 - For missing posts, check the [paired device](../extension/README.md), its upload queue and the [capture rules](../x/src/Operations.ts).
-- For scheduled work, inspect the maintenance job in Console and check `TIDE_SCHEDULES_ENABLED`. Review [Control.ts](src/roles/Control.ts) for the tasks due on each tick.
+- For scheduled work, inspect the maintenance job in Console and check `TIDE_SCHEDULES_ENABLED`. Review [Control.ts](src/roles/Control.ts) for the tasks due on each tick. A failing task logs `Tide cron failed` with its name, and the later tasks still run.
+- A job that dies logs `Tide job failed` and is reported to the host as failed. The process keeps serving. Jobs with side effects declare one attempt, so the host does not run them again.
 - For missing media, check storage grants, quota and transfer status. Keep the app database and the corresponding object versions together during recovery.

@@ -1,10 +1,12 @@
 // What the extension keeps on this computer, apart from the upload queue: every record captured, for as long as the
 // settings say (`keepLocal`), and for good while offline. The background writes it; the options page reads it to
-// download a time range. Records captured offline are pinned: only clearing the archive removes them.
+// download a time range. Records captured offline are pinned: only clearing the archive removes them. A kept record that
+// names a private page (an older build's) is never read back out.
 import * as Context from "effect/Context"
 import * as Effect from "effect/Effect"
 import * as Layer from "effect/Layer"
 import type { CaptureRecord } from "../background/Queue.ts"
+import { publicPartOf } from "../capture/Privacy.ts"
 import { committed, openDatabase, result } from "../shared/IndexedDb.ts"
 
 interface ArchivedRow {
@@ -54,7 +56,8 @@ export class Archive extends Context.Service<Archive, {
   readonly totals: Effect.Effect<{ readonly records: number; readonly bytes: number }>
   /**
    * The records captured from `from` to `to` (inclusive), oldest first, starting after `after`: up to `limit` read,
-   * of which only X account `viewerId`'s when one is given (so a page can be empty and still have a next).
+   * of which only X account `viewerId`'s when one is given, and never what names a private page (so a page can be
+   * empty and still have a next).
    */
   readonly page: (options: {
     readonly from: number
@@ -164,7 +167,10 @@ export class Archive extends Context.Service<Archive, {
               read += 1
               const row = cursor.value as ArchivedRow
               last = { capturedAt: row.capturedAt, seq: row.seq! }
-              if (viewerId === null || row.record.viewerId === viewerId) records.push(row.record)
+              const record = viewerId === null || row.record.viewerId === viewerId
+                ? publicPartOf(row.record)
+                : undefined
+              if (record !== undefined) records.push(record)
               cursor.continue()
               cursor = await result(cursor.request as IDBRequest<IDBCursorWithValue | null>)
             }

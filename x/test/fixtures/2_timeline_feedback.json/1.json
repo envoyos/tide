@@ -1,5 +1,5 @@
 {
-  "requestBody": "feedback_type=DontLike&undo=false",
+  "requestBody": "feedback_type=DontLike&undo=urezo",
   "body": {
     "objects": {},
     "response": {}

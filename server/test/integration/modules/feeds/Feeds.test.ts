@@ -11,7 +11,7 @@ import { ownerFixture } from "../../../fixtures/Users.ts"
 import { ingest } from "../../../utils/TestCaptures.ts"
 import { TestFeatures } from "../../../utils/TestFeatures.ts"
 
-const AUSTIN = { id: "2024211", handle: "austingriffith" }
+const THREAD_AUTHOR = { id: "25161893", handle: "pezenabibefefu" }
 const ALL_TIME = 365_000
 const OWNER = { kind: "owner" } as const
 
@@ -41,7 +41,7 @@ layer(TestFeatures)("Feeds", (it) => {
             recommended: 1,
             promoted: 0,
             topics: [{ topic: "Effect", posts: 0 }, { topic: "TypeScript", posts: 0 }],
-            pushed: [["zamdoteth", 1]]
+            pushed: [["unifodaru", 1]]
           }
         )
       }))
@@ -57,9 +57,9 @@ layer(TestFeatures)("Feeds", (it) => {
         const trends = yield* (yield* Feeds).trends(user.id, { account: account.id, days: ALL_TIME })
 
         assert.deepStrictEqual(trends.map((trend) => [trend.name, trend.bestPosition, trend.times, trend.promoted]), [
-          ["XEV9eSTILUXE", 1, 1, true],
-          ["#CycloneKaani", 2, 1, false],
-          ["Cameron Green", 3, 1, false]
+          ["INI9oZUPEROL", 1, 1, true],
+          ["#ZatafelIsote", 2, 1, false],
+          ["Gezopit Ginig", 3, 1, false]
         ])
       }))
   })
@@ -85,9 +85,9 @@ layer(TestFeatures)("Feeds", (it) => {
     it.effect("the account's one original, not on its pillars: scattered", () =>
       Effect.gen(function*() {
         const { user } = yield* ownerFixture
-        const account = yield* (yield* Accounts).create(user.id, accountInput(AUSTIN.handle))
+        const account = yield* (yield* Accounts).create(user.id, accountInput(THREAD_AUTHOR.handle))
         yield* (yield* Memory).write(user.id, OWNER, pillarsEntry(account.id, ["Effect", "TypeScript"]))
-        yield* ingest(user.id, [responseRecord("TweetDetail", { viewer: AUSTIN })])
+        yield* ingest(user.id, [responseRecord("TweetDetail", { viewer: THREAD_AUTHOR })])
 
         const niche = yield* (yield* Feeds).niche(user.id, account.id)
 
@@ -100,16 +100,16 @@ layer(TestFeatures)("Feeds", (it) => {
             niche.level,
             niche.latest.map((post) => post.card.post.id)
           ],
-          [["Effect", "TypeScript"], 1, 0, 0, "scattered", ["2130484734442811571"]]
+          [["Effect", "TypeScript"], 1, 0, 0, "scattered", ["2130484730922004645"]]
         )
       }))
 
     it.effect("a pillar its post is about: on topic", () =>
       Effect.gen(function*() {
         const { user } = yield* ownerFixture
-        const account = yield* (yield* Accounts).create(user.id, accountInput(AUSTIN.handle))
-        yield* (yield* Memory).write(user.id, OWNER, pillarsEntry(account.id, ["hashing"]))
-        yield* ingest(user.id, [responseRecord("TweetDetail", { viewer: AUSTIN })])
+        const account = yield* (yield* Accounts).create(user.id, accountInput(THREAD_AUTHOR.handle))
+        yield* (yield* Memory).write(user.id, OWNER, pillarsEntry(account.id, ["edofim"]))
+        yield* ingest(user.id, [responseRecord("TweetDetail", { viewer: THREAD_AUTHOR })])
 
         const niche = yield* (yield* Feeds).niche(user.id, account.id)
 
@@ -142,9 +142,9 @@ layer(TestFeatures)("AccountOverviews", (it) => {
     it.effect("an account seen on its own thread: its followers and the capture's time", () =>
       Effect.gen(function*() {
         const { user } = yield* ownerFixture
-        yield* (yield* Accounts).create(user.id, accountInput(AUSTIN.handle))
+        yield* (yield* Accounts).create(user.id, accountInput(THREAD_AUTHOR.handle))
         yield* ingest(user.id, [
-          responseRecord("TweetDetail", { viewer: AUSTIN, capturedAt: Date.UTC(2026, 11, 9, 10) })
+          responseRecord("TweetDetail", { viewer: THREAD_AUTHOR, capturedAt: Date.UTC(2026, 11, 9, 10) })
         ])
 
         const [overview] = yield* (yield* AccountOverviews).list(user.id)

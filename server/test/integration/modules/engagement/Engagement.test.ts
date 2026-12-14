@@ -18,8 +18,8 @@ layer(TestFeatures)("Engagement", (it) => {
         const { user } = yield* ownerFixture
         yield* (yield* Accounts).create(user.id, accountInput(VIEWER.handle))
         const newer = xResponse("NotificationsTimeline").replace(
-          "happysingh.eth and gungroyp liked your repost",
-          "happysingh.eth, gungroyp and 3 others liked your repost"
+          "uvidebumid.keg and evabapak liked your repost",
+          "Sample One, Sample Two and 3 others liked your repost"
         )
 
         yield* ingest(user.id, [
@@ -28,10 +28,10 @@ layer(TestFeatures)("Engagement", (it) => {
         yield* ingest(user.id, [responseRecord("NotificationsTimeline", { capturedAt: Date.UTC(2026, 11, 9, 10) })])
         const rows = yield* db.select({ message: xNotifications.message }).from(xNotifications).where(and(
           eq(xNotifications.userId, user.id as `user_${string}`),
-          like(xNotifications.message, "happysingh.eth%")
+          like(xNotifications.message, "Sample One%")
         ))
 
-        assert.deepStrictEqual(rows, [{ message: "happysingh.eth, gungroyp and 3 others liked your repost" }])
+        assert.deepStrictEqual(rows, [{ message: "Sample One, Sample Two and 3 others liked your repost" }])
       }))
   })
   describe("from captures", () => {
@@ -48,8 +48,8 @@ layer(TestFeatures)("Engagement", (it) => {
         assert.deepStrictEqual(
           liked.map((row) => [row.xUserId, row.kind, row.xPostId, row.at.epochMilliseconds]),
           [
-            ["1561924896766443520", "liked", "2129918212540129564", Date.parse("2026-12-07T17:24:32.267Z")],
-            ["1720696217817284608", "liked", "2129918212540129564", Date.parse("2026-12-07T17:24:32.267Z")]
+            ["1561865802351636645", "liked", "2129918210475028645", Date.parse("2026-12-07T17:24:32.267Z")],
+            ["1720591687484436645", "liked", "2129918210475028645", Date.parse("2026-12-07T17:24:32.267Z")]
           ]
         )
       }))

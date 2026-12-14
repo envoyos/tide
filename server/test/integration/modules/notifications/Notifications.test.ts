@@ -2,18 +2,21 @@ import { assert, describe, layer } from "@effect/vitest"
 import { InstalledSession } from "@envoyos/runtime/Installed"
 import { Unavailable } from "@envoyos/tide-domain/Errors"
 import { DEFAULT_NOTIFICATIONS } from "@envoyos/tide-domain/settings/Settings"
-import { Forbidden, Transport } from "effect/chat/ChatError"
+import { Transport } from "effect/chat/ChatError"
 import * as ChatTest from "effect/chat/ChatTest"
 import * as DateTime from "effect/DateTime"
 import * as Duration from "effect/Duration"
 import * as Effect from "effect/Effect"
+import * as Exit from "effect/Exit"
 import * as Layer from "effect/Layer"
 import { fromString, toUUID } from "typeid-js"
 import { Accounts } from "../../../../src/modules/accounts/Accounts.ts"
 import { Notifications } from "../../../../src/modules/notifications/Notifications.ts"
+import { notificationLog } from "../../../../src/modules/notifications/tables.ts"
 import { UserSettings } from "../../../../src/modules/settings/UserSettings.ts"
 import { Messenger } from "../../../../src/modules/telegram/Messenger.ts"
 import { TelegramLinks } from "../../../../src/modules/telegram/TelegramLinks.ts"
+import { Database } from "../../../../src/platform/db/Database.ts"
 import { accountInput } from "../../../fixtures/Accounts.ts"
 import { linkedUser, withLinkedChat } from "../../../fixtures/Telegram.ts"
 import { ownerFixture } from "../../../fixtures/Users.ts"
@@ -103,6 +106,15 @@ layer(TestFeatures)("Notifications", (it) => {
         const { thread, user } = yield* linkedUser
         const message = { kind: "brief", key: "brief:1970-01-01", accountId: null, markdown: "Hello" } as const
 
+        yield* (yield* Database).insert(notificationLog).values({
+          userId: user.id as `user_${string}`,
+          key: message.key,
+          kind: message.kind,
+          day: "1970-01-01",
+          chatId: thread.id,
+          sentAt: DateTime.subtract(yield* DateTime.now, { minutes: 6 })
+        })
+        assert.isFalse(yield* notifications.wasSent(user.id, message.key))
         const outcomes = [yield* notifications.send(user.id, message), yield* notifications.send(user.id, message)]
 
         assert.deepStrictEqual(outcomes.map((outcome) => outcome._tag), ["Sent", "Duplicate"])
@@ -257,6 +269,27 @@ layer(TestFeatures)("Notifications", (it) => {
         assert.strictEqual(outcome._tag, "Sent")
       }))
 
+    it.effect("tests and reminders leave the daily cap to alerts", () =>
+      Effect.gen(function*() {
+        const notifications = yield* Notifications
+        const { user } = yield* linkedUser
+        yield* (yield* UserSettings).update(user.id, { notifications: { ...DEFAULT_NOTIFICATIONS, dailyCap: 1 } })
+        yield* notifications.send(user.id, { kind: "test", key: "test:1", accountId: null, markdown: "Test" })
+        yield* notifications.send(user.id, { kind: "reminder", key: "reminder:1", accountId: null, markdown: "Post" })
+
+        const outcomes = []
+        for (const n of [1, 2]) {
+          outcomes.push(
+            yield* notifications.send(user.id, { kind: "brief", key: `brief:${n}`, accountId: null, markdown: "Hi" })
+          )
+        }
+
+        assert.deepStrictEqual(outcomes.map((outcome) => outcome._tag === "Held" ? outcome.reason : outcome._tag), [
+          "Sent",
+          "dailyCap"
+        ])
+      }))
+
     it.effect("a fourth milestone in a day: Held kindCap", () =>
       Effect.gen(function*() {
         const notifications = yield* Notifications
@@ -277,25 +310,22 @@ layer(TestFeatures)("Notifications", (it) => {
         ])
       }))
 
-    it.effect("Telegram says the person blocked the bot: NotLinked, the chat is unlinked and the key is free", () =>
+    it.effect("a defect while sending: the key is free for a later send", () =>
       Effect.gen(function*() {
-        const notifications = yield* Notifications
-        const chat = yield* ChatTest.ChatTest
-        const { thread, user } = yield* linkedUser
-        yield* chat.failNext("post", new Forbidden({ detail: "blocked" }))
+        const { user } = yield* linkedUser
+        const message = { kind: "brief", key: "brief:1", accountId: null, markdown: "Hi" } as const
 
-        const outcome = yield* notifications.send(user.id, {
-          kind: "brief",
-          key: "brief:1",
-          accountId: null,
-          markdown: "Hi"
-        })
-
-        assert.deepStrictEqual(outcome, { _tag: "NotLinked" })
-        assert.deepStrictEqual(
-          [yield* (yield* TelegramLinks).ofChat(thread.id), yield* notifications.wasSent(user.id, "brief:1")],
-          [undefined, false]
+        const exit = yield* Effect.gen(function*() {
+          return yield* (yield* Notifications).send(user.id, message)
+        }).pipe(
+          Effect.provide(Layer.fresh(Notifications.layer)),
+          Effect.provideService(Messenger, { post: () => Effect.die("lost"), edit: () => Effect.die("lost") }),
+          Effect.exit
         )
+
+        assert.isTrue(Exit.hasDies(exit))
+        assert.isFalse(yield* (yield* Notifications).wasSent(user.id, "brief:1"))
+        assert.strictEqual((yield* (yield* Notifications).send(user.id, message))._tag, "Sent")
       }))
 
     it.effect("Telegram refusing for another reason: Unavailable, the link stays and the key is free", () =>

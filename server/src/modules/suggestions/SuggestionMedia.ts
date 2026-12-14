@@ -134,7 +134,7 @@ export class SuggestionMedia extends Context.Service<SuggestionMedia, {
       })
 
       const forget = Effect.fnUntraced(function*(userId: UserId, row: { readonly id: string; readonly key: string }) {
-        yield* storage.delete(row.key).pipe(Effect.orDie)
+        yield* storage.delete(row.key)
         yield* db.delete(storedMedia).where(
           and(eq(storedMedia.userId, owner(userId)), eq(storedMedia.id, row.id as `media_${string}`))
         ).pipe(Effect.orDie)
@@ -161,7 +161,7 @@ export class SuggestionMedia extends Context.Service<SuggestionMedia, {
               Option.isNone(object) || object.value.body.length !== row.bytes || size === undefined ||
               size.contentType !== announced || head.value.bytes > DRAFT_MEDIA[announced]
             ) {
-              yield* forget(userId, row)
+              yield* forget(userId, row).pipe(Effect.orDie)
               return yield* new InvalidRequest({ field: "media", problem: "invalid" })
             }
             yield* storage.confirmUpload(row.key, { body: object.value.body, contentType: announced }).pipe(
@@ -192,7 +192,7 @@ export class SuggestionMedia extends Context.Service<SuggestionMedia, {
 
       const remove = Effect.fn("SuggestionMedia.remove")(function*(userId: UserId, id: SuggestionId, mediaId: MediaId) {
         const suggestion = yield* suggestionOf(userId, id)
-        yield* forget(userId, yield* mediaOf(userId, id, mediaId))
+        yield* forget(userId, yield* mediaOf(userId, id, mediaId)).pipe(Effect.orDie)
         yield* db.update(suggestions).set({
           draft: withoutMedia(suggestion.draft, mediaId),
           yourDraft: suggestion.yourDraft === null ? null : withoutMedia(suggestion.yourDraft, mediaId)
@@ -222,8 +222,15 @@ export class SuggestionMedia extends Context.Service<SuggestionMedia, {
               and(eq(suggestions.status, "posted"), lt(suggestions.updatedAt, ago(KEPT_POSTED)))
             )
           )).pipe(Effect.orDie)
-        for (const row of rows) yield* forget(row.userId as UserId, row)
-        return rows.length
+        let removed = 0
+        for (const row of rows) {
+          const result = yield* Effect.result(forget(row.userId as UserId, row))
+          if (result._tag === "Success") removed++
+          else {
+            yield* Effect.logWarning("Draft cleanup deferred", { mediaId: row.id, operation: result.failure.operation })
+          }
+        }
+        return removed
       }).pipe(Effect.withSpan("SuggestionMedia.sweep"))
 
       return SuggestionMedia.of({ upload, confirm, remove, sweep })

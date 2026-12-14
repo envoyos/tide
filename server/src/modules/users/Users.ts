@@ -1,4 +1,4 @@
-import { NotFound } from "@envoyos/tide-domain/Errors"
+import { type Conflict, NotFound } from "@envoyos/tide-domain/Errors"
 import { UserId } from "@envoyos/tide-domain/Ids"
 import { User } from "@envoyos/tide-domain/users/User"
 import { eq, sql } from "drizzle-orm"
@@ -11,6 +11,7 @@ import * as Option from "effect/Option"
 import { fromUUID } from "typeid-js"
 import { Database } from "../../platform/db/Database.ts"
 import { ObjectStorage } from "../../platform/storage/ObjectStorage.ts"
+import { uploadFailure } from "../../platform/storage/StorageError.ts"
 import { users } from "./tables.ts"
 
 const toUser = (row: typeof users.$inferSelect) =>
@@ -29,7 +30,7 @@ export class Users extends Context.Service<Users, {
   readonly ensure: (owner: string) => Effect.Effect<User>
   readonly get: (id: UserId) => Effect.Effect<User, NotFound>
   readonly photo: (id: UserId) => Effect.Effect<Uint8Array | null>
-  readonly setPhoto: (id: UserId, image: Uint8Array | null) => Effect.Effect<void>
+  readonly setPhoto: (id: UserId, image: Uint8Array | null) => Effect.Effect<void, Conflict>
   readonly rename: (id: UserId, name: string) => Effect.Effect<User, NotFound>
 }>()("@envoyos/tide-server/Users") {
   static readonly layer = Layer.effect(
@@ -74,7 +75,7 @@ export class Users extends Context.Service<Users, {
       const setPhoto = Effect.fn("Users.setPhoto")(function*(id: UserId, image: Uint8Array | null) {
         const key = photoKey(id)
         yield* (image === null ? storage.delete(key) : storage.put(key, { body: image, contentType: "image/jpeg" }))
-          .pipe(Effect.orDie)
+          .pipe(Effect.catch(uploadFailure))
       })
 
       const preferences = Effect.fn("Users.preferences")(function*(id: UserId) {

@@ -88,7 +88,7 @@ layer(TestFeatures)("Captures", (it) => {
         const stored = yield* storage.get(row!.storageKey)
         const kept = JSON.parse(gunzipSync(Option.getOrThrow(stored).body).toString("utf8"))
 
-        assert.deepStrictEqual(kept.records[0].variables, { tweet_id: "2129997003614527921" })
+        assert.deepStrictEqual(kept.records[0].variables, { tweet_id: "2129997000475668645" })
       }))
 
     it.effect("the same batch twice: stored once, the second a duplicate", () =>

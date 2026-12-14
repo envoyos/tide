@@ -1,8 +1,10 @@
 // Runs in X's page, before X's scripts. Wraps `fetch` and `XMLHttpRequest` so a copy of each response tide reads is
 // handed to the relay; X's requests and responses are never changed, delayed or sent again. Request headers (where
 // cookies and tokens live) are never read, and responses tide doesn't read are never opened: of those, only the
-// operation's name, status and declared size are reported, once per page, so an operation X renamed shows up.
+// operation's name, status and declared size are reported, once per page, so an operation X renamed shows up. Nothing
+// is recorded on a private page (messages, settings, sign-in, payments): not its requests, not that it was opened.
 import type { XPostId } from "@envoyos/tide-domain/Ids"
+import { isPrivatePage } from "@envoyos/tide-x/Pages"
 import type { PageRecord } from "../capture/PageRecord.ts"
 import {
   askedOf,
@@ -22,6 +24,8 @@ const WAITING_LIMIT = 500
 export const installHook = (page: Window & typeof globalThis): void => {
   let port: MessagePort | undefined
   const waiting: Array<PageRecord> = []
+
+  const isPrivate = () => isPrivatePage(page.location.pathname)
 
   const emit = (record: PageRecord) => {
     if (port !== undefined) return port.postMessage(record)
@@ -44,6 +48,8 @@ export const installHook = (page: Window & typeof globalThis): void => {
     contentType: string | null,
     body: string
   ) => {
+    // The page may have become a private one while X answered.
+    if (isPrivate()) return
     const record = responseOf({ request, asked, method, status, contentType, body, pageUrl: page.location.href })
     if (record !== undefined) emit(record)
   }
@@ -51,6 +57,7 @@ export const installHook = (page: Window & typeof globalThis): void => {
   // Each unknown operation once per page it was seen on.
   const reported = new Set<string>()
   const unknown = (request: UnknownRequest, method: string, status: number, contentLength: string | null) => {
+    if (isPrivate()) return
     const key = `${request.operation}|${request.pagePath}`
     if (reported.has(key)) return
     reported.add(key)
@@ -156,7 +163,7 @@ export const installHook = (page: Window & typeof globalThis): void => {
       try {
         const value = String(text)
         const postId = value.match(/^https:\/\/(?:x|twitter)\.com\/[^/]+\/status\/(\d+)/)?.[1]
-        if (postId !== undefined) {
+        if (postId !== undefined && !isPrivate()) {
           emit({
             kind: "ui",
             action: "clipboard",
@@ -178,6 +185,7 @@ export const installHook = (page: Window & typeof globalThis): void => {
   const navigated = (how: string) => {
     if (page.location.href === lastUrl) return
     lastUrl = page.location.href
+    if (isPrivate()) return
     const entry = page.performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined
     emit({ kind: "nav", url: page.location.href, how: how === "load" && entry?.type === "reload" ? "reload" : how })
   }

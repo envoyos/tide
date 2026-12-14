@@ -1,6 +1,6 @@
-// A download of kept records: one JSON record per line, gzipped, as `pnpm preview:record` reads it
-// (`apps/server/src/bin/record-preview.ts` gunzips each `*.ndjson.gz`, splits lines and parses each record). Records are
-// encoded and compressed page by page as they are read, so a large range never sits in memory as text.
+// A download of kept records: one JSON record per line, gzipped (`*.ndjson.gz`, read with `gunzip -c` or any NDJSON
+// reader). Records are encoded and compressed page by page as they are read, so a large range never sits in memory as
+// text.
 import type { CaptureRecord } from "../background/Queue.ts"
 
 /** A finished download: the gzipped file, how many records it holds, and when the first and last were captured. */

@@ -1,6 +1,6 @@
 {
   "variables": {
-    "userId": "2067542529097007104",
+    "userId": "2067396874863636645",
     "count": 20,
     "includePromotedContent": true,
     "withQuickPromoteEligibilityTweetFields": true,
@@ -44,19 +44,19 @@
                                     },
                                     "affiliates_highlighted_label": {},
                                     "avatar": {
-                                      "image_url": "https://pbs.twimg.com/profile_images/2102406648174141440/PMFDLkob_normal.jpg"
+                                      "image_url": "https://pbs.twimg.com/profile_images/2102406646465556645/Zz0ooywZ_normal.jpg"
                                     },
                                     "banner": {
                                       "image_url": ""
                                     },
                                     "core": {
-                                      "created_at": "Thu Jun 18 09:40:15 +0000 2026",
-                                      "name": "merak.fm",
-                                      "screen_name": "merak_fm"
+                                      "created_at": "Thu Jun 18 00:00:00 +0000 2026",
+                                      "name": "kubet.uz",
+                                      "screen_name": "osuza_fe"
                                     },
                                     "follow_request_sent": false,
                                     "has_graduated_access": true,
-                                    "id": "VXNlcjoyMDY3NTQyNTI5MDk3MDA3MTA0",
+                                    "id": "VXNlcjoyMDY3Mzk2ODc0ODYzNjM2NjQ1",
                                     "is_blue_verified": false,
                                     "location": {
                                       "location": ""
@@ -74,19 +74,19 @@
                                       "protected": false
                                     },
                                     "profile_bio": {
-                                      "description": "Talks with people who build, think, wonder, enjoy life, and go places.",
+                                      "description": "Eteti ufuz gatane kig remep, radol, sapudu, ramum voku, ges me ufozug.",
                                       "entities": {
                                         "description": {},
                                         "url": {
                                           "urls": [
                                             {
-                                              "display_url": "merak.fm",
-                                              "expanded_url": "https://www.merak.fm/",
+                                              "display_url": "afakimu.example.com/",
+                                              "expanded_url": "https://afakimu.example.com/",
                                               "indices": [
                                                 0,
                                                 23
                                               ],
-                                              "url": "https://t.co/clkx6efUM3"
+                                              "url": "https://t.co/Zz2kXnkKsY"
                                             }
                                           ]
                                         }
@@ -112,7 +112,7 @@
                                       "live_following": false,
                                       "muting": false
                                     },
-                                    "rest_id": "2067542529097007104",
+                                    "rest_id": "2067396874863636645",
                                     "super_follow_eligible": false,
                                     "super_followed_by": false,
                                     "super_following": false,
@@ -125,14 +125,14 @@
                                     },
                                     "verified_phone_status": false,
                                     "website": {
-                                      "url": "https://t.co/clkx6efUM3"
+                                      "url": "https://t.co/Zz2kXnkKsY"
                                     }
                                   }
                                 }
                               },
                               "edit_control": {
                                 "edit_tweet_ids": [
-                                  "2130356820820558108"
+                                  "2130356817232916645"
                                 ],
                                 "editable_until_msecs": "1796755220000",
                                 "edits_remaining": "5",
@@ -147,7 +147,7 @@
                               "legacy": {
                                 "bookmark_count": 0,
                                 "bookmarked": false,
-                                "conversation_id_str": "2130356820820558108",
+                                "conversation_id_str": "2130356817232916645",
                                 "created_at": "Tue Dec 08 17:40:20 +0000 2026",
                                 "display_text_range": [
                                   0,
@@ -159,23 +159,23 @@
                                       "additional_media_info": {
                                         "monetizable": false
                                       },
-                                      "display_url": "pic.x.com/djFSi5WhMV",
-                                      "expanded_url": "https://x.com/merak_fm/status/2130356820820558108/video/1",
+                                      "display_url": "x.com/osuza_fe/status/2130356817232916645/video/1",
+                                      "expanded_url": "https://x.com/osuza_fe/status/2130356817232916645/video/1",
                                       "ext_media_availability": {
                                         "status": "Available"
                                       },
-                                      "id_str": "2130356797890236416",
+                                      "id_str": "2130356796261396645",
                                       "indices": [
                                         240,
                                         263
                                       ],
-                                      "media_key": "7_2130356797890236416",
+                                      "media_key": "7_2130356796261396645",
                                       "media_results": {
                                         "result": {
-                                          "media_key": "7_2130356797890236416"
+                                          "media_key": "7_2130356796261396645"
                                         }
                                       },
-                                      "media_url_https": "https://pbs.twimg.com/ext_tw_video_thumb/2130356797890236416/pu/img/SH6Xjd8VRXq8Fm7g.jpg",
+                                      "media_url_https": "https://pbs.twimg.com/ext_tw_video_thumb/2130356796261396645/pu/img/Zz5iRmbShBqlhKwp.jpg",
                                       "original_info": {
                                         "focus_rects": [],
                                         "height": 1920,
@@ -204,7 +204,7 @@
                                         }
                                       },
                                       "type": "video",
-                                      "url": "https://t.co/djFSi5WhMV",
+                                      "url": "https://t.co/Zz2TBWFRHS",
                                       "video_info": {
                                         "aspect_ratio": [
                                           9,
@@ -214,22 +214,22 @@
                                         "variants": [
                                           {
                                             "content_type": "application/x-mpegURL",
-                                            "url": "https://video.twimg.com/ext_tw_video/2130356797890236416/pu/pl/aX0yiJC4ENbcOsc9.m3u8?tag=12"
+                                            "url": "https://video.twimg.com/ext_tw_video/2130356796261396645/pu/pl/Zz4RczBpsFjj6IEo.m3u8?tag=12"
                                           },
                                           {
                                             "bitrate": 632000,
                                             "content_type": "video/mp4",
-                                            "url": "https://video.twimg.com/ext_tw_video/2130356797890236416/pu/vid/avc1/320x568/YVSJtdA-Y5ebsve_.mp4?tag=12"
+                                            "url": "https://video.twimg.com/ext_tw_video/2130356796261396645/pu/vid/avc1/320x568/Zz1ccqT-Zz5nBYPv.mp4?tag=12"
                                           },
                                           {
                                             "bitrate": 950000,
                                             "content_type": "video/mp4",
-                                            "url": "https://video.twimg.com/ext_tw_video/2130356797890236416/pu/vid/avc1/480x852/HTzg_FcCrjg5akuu.mp4?tag=12"
+                                            "url": "https://video.twimg.com/ext_tw_video/2130356796261396645/pu/vid/avc1/480x852/Zz4dHEqFIwibMnJt.mp4?tag=12"
                                           },
                                           {
                                             "bitrate": 2176000,
                                             "content_type": "video/mp4",
-                                            "url": "https://video.twimg.com/ext_tw_video/2130356797890236416/pu/vid/avc1/720x1280/STirPLxmTsmpzTRR.mp4?tag=12"
+                                            "url": "https://video.twimg.com/ext_tw_video/2130356796261396645/pu/vid/avc1/720x1280/Zz2JvcPoHUYziHio.mp4?tag=12"
                                           }
                                         ]
                                       }
@@ -237,24 +237,24 @@
                                   ],
                                   "urls": [
                                     {
-                                      "display_url": "merak.fm/5-james-beck",
-                                      "expanded_url": "https://merak.fm/5-james-beck",
+                                      "display_url": "afakimu.example.com/5-ribit-azek",
+                                      "expanded_url": "https://afakimu.example.com/5-ribit-azek",
                                       "indices": [
                                         216,
                                         239
                                       ],
-                                      "url": "https://t.co/nyv4IeMiqN"
+                                      "url": "https://t.co/Zz0OHitgxg"
                                     }
                                   ],
                                   "user_mentions": [
                                     {
-                                      "id_str": "501980652",
+                                      "id_str": "96465061",
                                       "indices": [
                                         47,
                                         61
                                       ],
-                                      "name": "jamesbeck.eth",
-                                      "screen_name": "JamesJohnBeck"
+                                      "name": "ranemoped.zev",
+                                      "screen_name": "PilinIdemElep"
                                     }
                                   ]
                                 },
@@ -264,23 +264,23 @@
                                       "additional_media_info": {
                                         "monetizable": false
                                       },
-                                      "display_url": "pic.x.com/djFSi5WhMV",
-                                      "expanded_url": "https://x.com/merak_fm/status/2130356820820558108/video/1",
+                                      "display_url": "x.com/osuza_fe/status/2130356817232916645/video/1",
+                                      "expanded_url": "https://x.com/osuza_fe/status/2130356817232916645/video/1",
                                       "ext_media_availability": {
                                         "status": "Available"
                                       },
-                                      "id_str": "2130356797890236416",
+                                      "id_str": "2130356796261396645",
                                       "indices": [
                                         240,
                                         263
                                       ],
-                                      "media_key": "7_2130356797890236416",
+                                      "media_key": "7_2130356796261396645",
                                       "media_results": {
                                         "result": {
-                                          "media_key": "7_2130356797890236416"
+                                          "media_key": "7_2130356796261396645"
                                         }
                                       },
-                                      "media_url_https": "https://pbs.twimg.com/ext_tw_video_thumb/2130356797890236416/pu/img/SH6Xjd8VRXq8Fm7g.jpg",
+                                      "media_url_https": "https://pbs.twimg.com/ext_tw_video_thumb/2130356796261396645/pu/img/Zz5iRmbShBqlhKwp.jpg",
                                       "original_info": {
                                         "focus_rects": [],
                                         "height": 1920,
@@ -309,7 +309,7 @@
                                         }
                                       },
                                       "type": "video",
-                                      "url": "https://t.co/djFSi5WhMV",
+                                      "url": "https://t.co/Zz2TBWFRHS",
                                       "video_info": {
                                         "aspect_ratio": [
                                           9,
@@ -319,22 +319,22 @@
                                         "variants": [
                                           {
                                             "content_type": "application/x-mpegURL",
-                                            "url": "https://video.twimg.com/ext_tw_video/2130356797890236416/pu/pl/aX0yiJC4ENbcOsc9.m3u8?tag=12"
+                                            "url": "https://video.twimg.com/ext_tw_video/2130356796261396645/pu/pl/Zz4RczBpsFjj6IEo.m3u8?tag=12"
                                           },
                                           {
                                             "bitrate": 632000,
                                             "content_type": "video/mp4",
-                                            "url": "https://video.twimg.com/ext_tw_video/2130356797890236416/pu/vid/avc1/320x568/YVSJtdA-Y5ebsve_.mp4?tag=12"
+                                            "url": "https://video.twimg.com/ext_tw_video/2130356796261396645/pu/vid/avc1/320x568/Zz1ccqT-Zz5nBYPv.mp4?tag=12"
                                           },
                                           {
                                             "bitrate": 950000,
                                             "content_type": "video/mp4",
-                                            "url": "https://video.twimg.com/ext_tw_video/2130356797890236416/pu/vid/avc1/480x852/HTzg_FcCrjg5akuu.mp4?tag=12"
+                                            "url": "https://video.twimg.com/ext_tw_video/2130356796261396645/pu/vid/avc1/480x852/Zz4dHEqFIwibMnJt.mp4?tag=12"
                                           },
                                           {
                                             "bitrate": 2176000,
                                             "content_type": "video/mp4",
-                                            "url": "https://video.twimg.com/ext_tw_video/2130356797890236416/pu/vid/avc1/720x1280/STirPLxmTsmpzTRR.mp4?tag=12"
+                                            "url": "https://video.twimg.com/ext_tw_video/2130356796261396645/pu/vid/avc1/720x1280/Zz2JvcPoHUYziHio.mp4?tag=12"
                                           }
                                         ]
                                       }
@@ -343,8 +343,8 @@
                                 },
                                 "favorite_count": 1,
                                 "favorited": false,
-                                "full_text": "How do you make ENS as undeniable as Ethereum? @JamesJohnBeck: expect a lot of new ENSIPs in the coming months. More chains, new record fields, agent identity, and a team focused only on new use cases. Full episode: https://t.co/nyv4IeMiqN https://t.co/djFSi5WhMV",
-                                "id_str": "2130356820820558108",
+                                "full_text": "Uzu ib uku kose DIK in utuloreped mi Ugevomil? @PilinIdemElep: afapal v lud um zaf ULEMIl ep pof tonetu arimug. Nuge todabi, aro amalub epimab, gesad odisogat, bib a nenu ipafike pite al gig opu zunom. Akat tavagaz: https://t.co/Zz0OHitgxg https://t.co/Zz2TBWFRHS",
+                                "id_str": "2130356817232916645",
                                 "is_quote_status": false,
                                 "lang": "en",
                                 "possibly_sensitive": false,
@@ -353,12 +353,12 @@
                                 "reply_count": 0,
                                 "retweet_count": 1,
                                 "retweeted": false,
-                                "user_id_str": "2067542529097007104"
+                                "user_id_str": "2067396874863636645"
                               },
                               "quick_promote_eligibility": {
                                 "eligibility": "IneligibleTweet"
                               },
-                              "rest_id": "2130356820820558108",
+                              "rest_id": "2130356817232916645",
                               "unmention_data": {},
                               "views": {
                                 "count": "32",
@@ -368,8 +368,8 @@
                           }
                         }
                       },
-                      "entryId": "tweet-2130356820820558108",
-                      "sortIndex": "2130561440061325312"
+                      "entryId": "tweet-2130356817232916645",
+                      "sortIndex": "2130561436374528165"
                     },
                     {
                       "content": {
@@ -396,19 +396,19 @@
                                     },
                                     "affiliates_highlighted_label": {},
                                     "avatar": {
-                                      "image_url": "https://pbs.twimg.com/profile_images/2102406648174141440/PMFDLkob_normal.jpg"
+                                      "image_url": "https://pbs.twimg.com/profile_images/2102406646465556645/Zz0ooywZ_normal.jpg"
                                     },
                                     "banner": {
                                       "image_url": ""
                                     },
                                     "core": {
-                                      "created_at": "Thu Jun 18 09:40:15 +0000 2026",
-                                      "name": "merak.fm",
-                                      "screen_name": "merak_fm"
+                                      "created_at": "Thu Jun 18 00:00:00 +0000 2026",
+                                      "name": "kubet.uz",
+                                      "screen_name": "osuza_fe"
                                     },
                                     "follow_request_sent": false,
                                     "has_graduated_access": true,
-                                    "id": "VXNlcjoyMDY3NTQyNTI5MDk3MDA3MTA0",
+                                    "id": "VXNlcjoyMDY3Mzk2ODc0ODYzNjM2NjQ1",
                                     "is_blue_verified": false,
                                     "location": {
                                       "location": ""
@@ -426,19 +426,19 @@
                                       "protected": false
                                     },
                                     "profile_bio": {
-                                      "description": "Talks with people who build, think, wonder, enjoy life, and go places.",
+                                      "description": "Eteti ufuz gatane kig remep, radol, sapudu, ramum voku, ges me ufozug.",
                                       "entities": {
                                         "description": {},
                                         "url": {
                                           "urls": [
                                             {
-                                              "display_url": "merak.fm",
-                                              "expanded_url": "https://www.merak.fm/",
+                                              "display_url": "afakimu.example.com/",
+                                              "expanded_url": "https://afakimu.example.com/",
                                               "indices": [
                                                 0,
                                                 23
                                               ],
-                                              "url": "https://t.co/clkx6efUM3"
+                                              "url": "https://t.co/Zz2kXnkKsY"
                                             }
                                           ]
                                         }
@@ -464,7 +464,7 @@
                                       "live_following": false,
                                       "muting": false
                                     },
-                                    "rest_id": "2067542529097007104",
+                                    "rest_id": "2067396874863636645",
                                     "super_follow_eligible": false,
                                     "super_followed_by": false,
                                     "super_following": false,
@@ -477,14 +477,14 @@
                                     },
                                     "verified_phone_status": false,
                                     "website": {
-                                      "url": "https://t.co/clkx6efUM3"
+                                      "url": "https://t.co/Zz2kXnkKsY"
                                     }
                                   }
                                 }
                               },
                               "edit_control": {
                                 "edit_tweet_ids": [
-                                  "2129997003614527921"
+                                  "2129997000475668645"
                                 ],
                                 "editable_until_msecs": "1796669433000",
                                 "edits_remaining": "5",
@@ -501,7 +501,7 @@
                               "legacy": {
                                 "bookmark_count": 0,
                                 "bookmarked": false,
-                                "conversation_id_str": "2129997003614527921",
+                                "conversation_id_str": "2129997000475668645",
                                 "created_at": "Mon Dec 07 17:50:33 +0000 2026",
                                 "display_text_range": [
                                   0,
@@ -513,23 +513,23 @@
                                       "additional_media_info": {
                                         "monetizable": false
                                       },
-                                      "display_url": "pic.x.com/DuVM8QPFT1",
-                                      "expanded_url": "https://x.com/merak_fm/status/2129997003614527921/video/1",
+                                      "display_url": "x.com/osuza_fe/status/2129997000475668645/video/1",
+                                      "expanded_url": "https://x.com/osuza_fe/status/2129997000475668645/video/1",
                                       "ext_media_availability": {
                                         "status": "Available"
                                       },
-                                      "id_str": "2129996981640593408",
+                                      "id_str": "2129996979504148645",
                                       "indices": [
                                         239,
                                         262
                                       ],
-                                      "media_key": "7_2129996981640593408",
+                                      "media_key": "7_2129996979504148645",
                                       "media_results": {
                                         "result": {
-                                          "media_key": "7_2129996981640593408"
+                                          "media_key": "7_2129996979504148645"
                                         }
                                       },
-                                      "media_url_https": "https://pbs.twimg.com/ext_tw_video_thumb/2129996981640593408/pu/img/0fccZ5ZA2VyBEt8t.jpg",
+                                      "media_url_https": "https://pbs.twimg.com/ext_tw_video_thumb/2129996979504148645/pu/img/Zz6KZsPUBLltbcvL.jpg",
                                       "original_info": {
                                         "focus_rects": [],
                                         "height": 1920,
@@ -558,7 +558,7 @@
                                         }
                                       },
                                       "type": "video",
-                                      "url": "https://t.co/DuVM8QPFT1",
+                                      "url": "https://t.co/Zz3HIecOmd",
                                       "video_info": {
                                         "aspect_ratio": [
                                           9,
@@ -568,22 +568,22 @@
                                         "variants": [
                                           {
                                             "content_type": "application/x-mpegURL",
-                                            "url": "https://video.twimg.com/ext_tw_video/2129996981640593408/pu/pl/WqYw9I7ud873mRpA.m3u8?tag=12"
+                                            "url": "https://video.twimg.com/ext_tw_video/2129996979504148645/pu/pl/Zz6dkF8ZagfwwlkF.m3u8?tag=12"
                                           },
                                           {
                                             "bitrate": 632000,
                                             "content_type": "video/mp4",
-                                            "url": "https://video.twimg.com/ext_tw_video/2129996981640593408/pu/vid/avc1/320x568/KQGltspMrAKFXrmv.mp4?tag=12"
+                                            "url": "https://video.twimg.com/ext_tw_video/2129996979504148645/pu/vid/avc1/320x568/Zz45DfIUx3YFlUn2.mp4?tag=12"
                                           },
                                           {
                                             "bitrate": 950000,
                                             "content_type": "video/mp4",
-                                            "url": "https://video.twimg.com/ext_tw_video/2129996981640593408/pu/vid/avc1/480x852/ZRVtS2PZCHyxgbQP.mp4?tag=12"
+                                            "url": "https://video.twimg.com/ext_tw_video/2129996979504148645/pu/vid/avc1/480x852/Zz42OxlHOdBsgclx.mp4?tag=12"
                                           },
                                           {
                                             "bitrate": 2176000,
                                             "content_type": "video/mp4",
-                                            "url": "https://video.twimg.com/ext_tw_video/2129996981640593408/pu/vid/avc1/720x1280/8kN1FXvPsIY9sQ4N.mp4?tag=12"
+                                            "url": "https://video.twimg.com/ext_tw_video/2129996979504148645/pu/vid/avc1/720x1280/Zz4tbszWLAavHjM6.mp4?tag=12"
                                           }
                                         ]
                                       }
@@ -591,24 +591,24 @@
                                   ],
                                   "urls": [
                                     {
-                                      "display_url": "merak.fm/5-james-beck",
-                                      "expanded_url": "https://merak.fm/5-james-beck",
+                                      "display_url": "afakimu.example.com/5-ribit-azek",
+                                      "expanded_url": "https://afakimu.example.com/5-ribit-azek",
                                       "indices": [
                                         215,
                                         238
                                       ],
-                                      "url": "https://t.co/nyv4IeMiqN"
+                                      "url": "https://t.co/Zz0OHitgxg"
                                     }
                                   ],
                                   "user_mentions": [
                                     {
-                                      "id_str": "501980652",
+                                      "id_str": "96465061",
                                       "indices": [
                                         61,
                                         75
                                       ],
-                                      "name": "jamesbeck.eth",
-                                      "screen_name": "JamesJohnBeck"
+                                      "name": "ranemoped.zev",
+                                      "screen_name": "PilinIdemElep"
                                     }
                                   ]
                                 },
@@ -618,23 +618,23 @@
                                       "additional_media_info": {
                                         "monetizable": false
                                       },
-                                      "display_url": "pic.x.com/DuVM8QPFT1",
-                                      "expanded_url": "https://x.com/merak_fm/status/2129997003614527921/video/1",
+                                      "display_url": "x.com/osuza_fe/status/2129997000475668645/video/1",
+                                      "expanded_url": "https://x.com/osuza_fe/status/2129997000475668645/video/1",
                                       "ext_media_availability": {
                                         "status": "Available"
                                       },
-                                      "id_str": "2129996981640593408",
+                                      "id_str": "2129996979504148645",
                                       "indices": [
                                         239,
                                         262
                                       ],
-                                      "media_key": "7_2129996981640593408",
+                                      "media_key": "7_2129996979504148645",
                                       "media_results": {
                                         "result": {
-                                          "media_key": "7_2129996981640593408"
+                                          "media_key": "7_2129996979504148645"
                                         }
                                       },
-                                      "media_url_https": "https://pbs.twimg.com/ext_tw_video_thumb/2129996981640593408/pu/img/0fccZ5ZA2VyBEt8t.jpg",
+                                      "media_url_https": "https://pbs.twimg.com/ext_tw_video_thumb/2129996979504148645/pu/img/Zz6KZsPUBLltbcvL.jpg",
                                       "original_info": {
                                         "focus_rects": [],
                                         "height": 1920,
@@ -663,7 +663,7 @@
                                         }
                                       },
                                       "type": "video",
-                                      "url": "https://t.co/DuVM8QPFT1",
+                                      "url": "https://t.co/Zz3HIecOmd",
                                       "video_info": {
                                         "aspect_ratio": [
                                           9,
@@ -673,22 +673,22 @@
                                         "variants": [
                                           {
                                             "content_type": "application/x-mpegURL",
-                                            "url": "https://video.twimg.com/ext_tw_video/2129996981640593408/pu/pl/WqYw9I7ud873mRpA.m3u8?tag=12"
+                                            "url": "https://video.twimg.com/ext_tw_video/2129996979504148645/pu/pl/Zz6dkF8ZagfwwlkF.m3u8?tag=12"
                                           },
                                           {
                                             "bitrate": 632000,
                                             "content_type": "video/mp4",
-                                            "url": "https://video.twimg.com/ext_tw_video/2129996981640593408/pu/vid/avc1/320x568/KQGltspMrAKFXrmv.mp4?tag=12"
+                                            "url": "https://video.twimg.com/ext_tw_video/2129996979504148645/pu/vid/avc1/320x568/Zz45DfIUx3YFlUn2.mp4?tag=12"
                                           },
                                           {
                                             "bitrate": 950000,
                                             "content_type": "video/mp4",
-                                            "url": "https://video.twimg.com/ext_tw_video/2129996981640593408/pu/vid/avc1/480x852/ZRVtS2PZCHyxgbQP.mp4?tag=12"
+                                            "url": "https://video.twimg.com/ext_tw_video/2129996979504148645/pu/vid/avc1/480x852/Zz42OxlHOdBsgclx.mp4?tag=12"
                                           },
                                           {
                                             "bitrate": 2176000,
                                             "content_type": "video/mp4",
-                                            "url": "https://video.twimg.com/ext_tw_video/2129996981640593408/pu/vid/avc1/720x1280/8kN1FXvPsIY9sQ4N.mp4?tag=12"
+                                            "url": "https://video.twimg.com/ext_tw_video/2129996979504148645/pu/vid/avc1/720x1280/Zz4tbszWLAavHjM6.mp4?tag=12"
                                           }
                                         ]
                                       }
@@ -697,8 +697,8 @@
                                 },
                                 "favorite_count": 2,
                                 "favorited": true,
-                                "full_text": "Bankers know FTX was a scam. They still don't deny the tech. @JamesJohnBeck on crypto splitting into a casino and boring infrastructure, and why ENS wants to be the infrastructure nobody thinks about. Full episode: https://t.co/nyv4IeMiqN https://t.co/DuVM8QPFT1",
-                                "id_str": "2129997003614527921",
+                                "full_text": "Egugedi asos OZO taz p ival. Bugu zeguf vob'a arif upo efaz. @PilinIdemElep ve iselep udenadupo ivib d disuro osu inibef fakomebanirida, upe tur OPI ifura ub su obu vitikubavinafa fiviba inubus ivoka. Kiza ranukub: https://t.co/Zz0OHitgxg https://t.co/Zz3HIecOmd",
+                                "id_str": "2129997000475668645",
                                 "is_quote_status": false,
                                 "lang": "en",
                                 "possibly_sensitive": false,
@@ -707,12 +707,12 @@
                                 "reply_count": 0,
                                 "retweet_count": 0,
                                 "retweeted": false,
-                                "user_id_str": "2067542529097007104"
+                                "user_id_str": "2067396874863636645"
                               },
                               "quick_promote_eligibility": {
                                 "eligibility": "IneligibleTweet"
                               },
-                              "rest_id": "2129997003614527921",
+                              "rest_id": "2129997000475668645",
                               "unmention_data": {},
                               "views": {
                                 "count": "58",
@@ -722,8 +722,8 @@
                           }
                         }
                       },
-                      "entryId": "tweet-2129997003614527921",
-                      "sortIndex": "2130561440061325311"
+                      "entryId": "tweet-2129997000475668645",
+                      "sortIndex": "2130561436370333861"
                     },
                     {
                       "content": {
@@ -750,19 +750,19 @@
                                     },
                                     "affiliates_highlighted_label": {},
                                     "avatar": {
-                                      "image_url": "https://pbs.twimg.com/profile_images/2102406648174141440/PMFDLkob_normal.jpg"
+                                      "image_url": "https://pbs.twimg.com/profile_images/2102406646465556645/Zz0ooywZ_normal.jpg"
                                     },
                                     "banner": {
                                       "image_url": ""
                                     },
                                     "core": {
-                                      "created_at": "Thu Jun 18 09:40:15 +0000 2026",
-                                      "name": "merak.fm",
-                                      "screen_name": "merak_fm"
+                                      "created_at": "Thu Jun 18 00:00:00 +0000 2026",
+                                      "name": "kubet.uz",
+                                      "screen_name": "osuza_fe"
                                     },
                                     "follow_request_sent": false,
                                     "has_graduated_access": true,
-                                    "id": "VXNlcjoyMDY3NTQyNTI5MDk3MDA3MTA0",
+                                    "id": "VXNlcjoyMDY3Mzk2ODc0ODYzNjM2NjQ1",
                                     "is_blue_verified": false,
                                     "location": {
                                       "location": ""
@@ -780,19 +780,19 @@
                                       "protected": false
                                     },
                                     "profile_bio": {
-                                      "description": "Talks with people who build, think, wonder, enjoy life, and go places.",
+                                      "description": "Eteti ufuz gatane kig remep, radol, sapudu, ramum voku, ges me ufozug.",
                                       "entities": {
                                         "description": {},
                                         "url": {
                                           "urls": [
                                             {
-                                              "display_url": "merak.fm",
-                                              "expanded_url": "https://www.merak.fm/",
+                                              "display_url": "afakimu.example.com/",
+                                              "expanded_url": "https://afakimu.example.com/",
                                               "indices": [
                                                 0,
                                                 23
                                               ],
-                                              "url": "https://t.co/clkx6efUM3"
+                                              "url": "https://t.co/Zz2kXnkKsY"
                                             }
                                           ]
                                         }
@@ -818,7 +818,7 @@
                                       "live_following": false,
                                       "muting": false
                                     },
-                                    "rest_id": "2067542529097007104",
+                                    "rest_id": "2067396874863636645",
                                     "super_follow_eligible": false,
                                     "super_followed_by": false,
                                     "super_following": false,
@@ -831,14 +831,14 @@
                                     },
                                     "verified_phone_status": false,
                                     "website": {
-                                      "url": "https://t.co/clkx6efUM3"
+                                      "url": "https://t.co/Zz2kXnkKsY"
                                     }
                                   }
                                 }
                               },
                               "edit_control": {
                                 "edit_tweet_ids": [
-                                  "2129616953354379417"
+                                  "2129616950395924645"
                                 ],
                                 "editable_until_msecs": "1796578822000",
                                 "edits_remaining": "5",
@@ -855,7 +855,7 @@
                               "legacy": {
                                 "bookmark_count": 0,
                                 "bookmarked": false,
-                                "conversation_id_str": "2129616953354379417",
+                                "conversation_id_str": "2129616950395924645",
                                 "created_at": "Sun Dec 06 16:40:22 +0000 2026",
                                 "display_text_range": [
                                   0,
@@ -867,23 +867,23 @@
                                       "additional_media_info": {
                                         "monetizable": false
                                       },
-                                      "display_url": "pic.x.com/YXrlH5DJmA",
-                                      "expanded_url": "https://x.com/merak_fm/status/2129616953354379417/video/1",
+                                      "display_url": "x.com/osuza_fe/status/2129616950395924645/video/1",
+                                      "expanded_url": "https://x.com/osuza_fe/status/2129616950395924645/video/1",
                                       "ext_media_availability": {
                                         "status": "Available"
                                       },
-                                      "id_str": "2129616934287056897",
+                                      "id_str": "2129616933618708645",
                                       "indices": [
                                         224,
                                         247
                                       ],
-                                      "media_key": "7_2129616934287056897",
+                                      "media_key": "7_2129616933618708645",
                                       "media_results": {
                                         "result": {
-                                          "media_key": "7_2129616934287056897"
+                                          "media_key": "7_2129616933618708645"
                                         }
                                       },
-                                      "media_url_https": "https://pbs.twimg.com/ext_tw_video_thumb/2129616934287056897/pu/img/6-TazWQ8Um3lPm4J.jpg",
+                                      "media_url_https": "https://pbs.twimg.com/ext_tw_video_thumb/2129616933618708645/pu/img/6-Zz1MvmZcMADfxC.jpg",
                                       "original_info": {
                                         "focus_rects": [],
                                         "height": 1920,
@@ -912,7 +912,7 @@
                                         }
                                       },
                                       "type": "video",
-                                      "url": "https://t.co/YXrlH5DJmA",
+                                      "url": "https://t.co/Zz4ESQVXQl",
                                       "video_info": {
                                         "aspect_ratio": [
                                           9,
@@ -922,22 +922,22 @@
                                         "variants": [
                                           {
                                             "content_type": "application/x-mpegURL",
-                                            "url": "https://video.twimg.com/ext_tw_video/2129616934287056897/pu/pl/0uzwnDFdSPET8TQX.m3u8?tag=12"
+                                            "url": "https://video.twimg.com/ext_tw_video/2129616933618708645/pu/pl/Zz8QWIFGsatEJLL5.m3u8?tag=12"
                                           },
                                           {
                                             "bitrate": 632000,
                                             "content_type": "video/mp4",
-                                            "url": "https://video.twimg.com/ext_tw_video/2129616934287056897/pu/vid/avc1/320x568/ox7iH9y4uNEh2rep.mp4?tag=12"
+                                            "url": "https://video.twimg.com/ext_tw_video/2129616933618708645/pu/vid/avc1/320x568/Zz5gcWasoknnyHRx.mp4?tag=12"
                                           },
                                           {
                                             "bitrate": 950000,
                                             "content_type": "video/mp4",
-                                            "url": "https://video.twimg.com/ext_tw_video/2129616934287056897/pu/vid/avc1/480x852/ANib1qMr3l8A-ESG.mp4?tag=12"
+                                            "url": "https://video.twimg.com/ext_tw_video/2129616933618708645/pu/vid/avc1/480x852/Zz8HWybOlZIG-LOB.mp4?tag=12"
                                           },
                                           {
                                             "bitrate": 2176000,
                                             "content_type": "video/mp4",
-                                            "url": "https://video.twimg.com/ext_tw_video/2129616934287056897/pu/vid/avc1/720x1280/nZAhEu0_WH9B3A49.mp4?tag=12"
+                                            "url": "https://video.twimg.com/ext_tw_video/2129616933618708645/pu/vid/avc1/720x1280/Zz2jJn0uPydkRzMy.mp4?tag=12"
                                           }
                                         ]
                                       }
@@ -945,24 +945,24 @@
                                   ],
                                   "urls": [
                                     {
-                                      "display_url": "merak.fm/5-james-beck",
-                                      "expanded_url": "https://merak.fm/5-james-beck",
+                                      "display_url": "afakimu.example.com/5-ribit-azek",
+                                      "expanded_url": "https://afakimu.example.com/5-ribit-azek",
                                       "indices": [
                                         200,
                                         223
                                       ],
-                                      "url": "https://t.co/nyv4IeMiqN"
+                                      "url": "https://t.co/Zz0OHitgxg"
                                     }
                                   ],
                                   "user_mentions": [
                                     {
-                                      "id_str": "501980652",
+                                      "id_str": "96465061",
                                       "indices": [
                                         102,
                                         116
                                       ],
-                                      "name": "jamesbeck.eth",
-                                      "screen_name": "JamesJohnBeck"
+                                      "name": "ranemoped.zev",
+                                      "screen_name": "PilinIdemElep"
                                     }
                                   ]
                                 },
@@ -972,23 +972,23 @@
                                       "additional_media_info": {
                                         "monetizable": false
                                       },
-                                      "display_url": "pic.x.com/YXrlH5DJmA",
-                                      "expanded_url": "https://x.com/merak_fm/status/2129616953354379417/video/1",
+                                      "display_url": "x.com/osuza_fe/status/2129616950395924645/video/1",
+                                      "expanded_url": "https://x.com/osuza_fe/status/2129616950395924645/video/1",
                                       "ext_media_availability": {
                                         "status": "Available"
                                       },
-                                      "id_str": "2129616934287056897",
+                                      "id_str": "2129616933618708645",
                                       "indices": [
                                         224,
                                         247
                                       ],
-                                      "media_key": "7_2129616934287056897",
+                                      "media_key": "7_2129616933618708645",
                                       "media_results": {
                                         "result": {
-                                          "media_key": "7_2129616934287056897"
+                                          "media_key": "7_2129616933618708645"
                                         }
                                       },
-                                      "media_url_https": "https://pbs.twimg.com/ext_tw_video_thumb/2129616934287056897/pu/img/6-TazWQ8Um3lPm4J.jpg",
+                                      "media_url_https": "https://pbs.twimg.com/ext_tw_video_thumb/2129616933618708645/pu/img/6-Zz1MvmZcMADfxC.jpg",
                                       "original_info": {
                                         "focus_rects": [],
                                         "height": 1920,
@@ -1017,7 +1017,7 @@
                                         }
                                       },
                                       "type": "video",
-                                      "url": "https://t.co/YXrlH5DJmA",
+                                      "url": "https://t.co/Zz4ESQVXQl",
                                       "video_info": {
                                         "aspect_ratio": [
                                           9,
@@ -1027,22 +1027,22 @@
                                         "variants": [
                                           {
                                             "content_type": "application/x-mpegURL",
-                                            "url": "https://video.twimg.com/ext_tw_video/2129616934287056897/pu/pl/0uzwnDFdSPET8TQX.m3u8?tag=12"
+                                            "url": "https://video.twimg.com/ext_tw_video/2129616933618708645/pu/pl/Zz8QWIFGsatEJLL5.m3u8?tag=12"
                                           },
                                           {
                                             "bitrate": 632000,
                                             "content_type": "video/mp4",
-                                            "url": "https://video.twimg.com/ext_tw_video/2129616934287056897/pu/vid/avc1/320x568/ox7iH9y4uNEh2rep.mp4?tag=12"
+                                            "url": "https://video.twimg.com/ext_tw_video/2129616933618708645/pu/vid/avc1/320x568/Zz5gcWasoknnyHRx.mp4?tag=12"
                                           },
                                           {
                                             "bitrate": 950000,
                                             "content_type": "video/mp4",
-                                            "url": "https://video.twimg.com/ext_tw_video/2129616934287056897/pu/vid/avc1/480x852/ANib1qMr3l8A-ESG.mp4?tag=12"
+                                            "url": "https://video.twimg.com/ext_tw_video/2129616933618708645/pu/vid/avc1/480x852/Zz8HWybOlZIG-LOB.mp4?tag=12"
                                           },
                                           {
                                             "bitrate": 2176000,
                                             "content_type": "video/mp4",
-                                            "url": "https://video.twimg.com/ext_tw_video/2129616934287056897/pu/vid/avc1/720x1280/nZAhEu0_WH9B3A49.mp4?tag=12"
+                                            "url": "https://video.twimg.com/ext_tw_video/2129616933618708645/pu/vid/avc1/720x1280/Zz2jJn0uPydkRzMy.mp4?tag=12"
                                           }
                                         ]
                                       }
@@ -1051,8 +1051,8 @@
                                 },
                                 "favorite_count": 4,
                                 "favorited": true,
-                                "full_text": "Your .eth name isn't only for Ethereum. You can add addresses for other chains, or import a DNS name. @JamesJohnBeck on the hardest part of growing ENS: the branding points to Ethereum. Full episode: https://t.co/nyv4IeMiqN https://t.co/YXrlH5DJmA",
-                                "id_str": "2129616953354379417",
+                                "full_text": "Pove .aga zufo ozo's fibo epa Pikugobu. Ezi igo man epabepibe sog kezuf okomub, pu lagole o SOP sezi. @PilinIdemElep po eti adopete bami ud sanudas EPO: epe fumuvifi udovas az Ifikosab. Agug kesazik: https://t.co/Zz0OHitgxg https://t.co/Zz4ESQVXQl",
+                                "id_str": "2129616950395924645",
                                 "is_quote_status": false,
                                 "lang": "en",
                                 "possibly_sensitive": false,
@@ -1061,12 +1061,12 @@
                                 "reply_count": 0,
                                 "retweet_count": 2,
                                 "retweeted": false,
-                                "user_id_str": "2067542529097007104"
+                                "user_id_str": "2067396874863636645"
                               },
                               "quick_promote_eligibility": {
                                 "eligibility": "IneligibleTweet"
                               },
-                              "rest_id": "2129616953354379417",
+                              "rest_id": "2129616950395924645",
                               "unmention_data": {},
                               "views": {
                                 "count": "103",
@@ -1076,8 +1076,8 @@
                           }
                         }
                       },
-                      "entryId": "tweet-2129616953354379417",
-                      "sortIndex": "2130561440061325310"
+                      "entryId": "tweet-2129616950395924645",
+                      "sortIndex": "2130561436366139557"
                     },
                     {
                       "content": {
@@ -1104,19 +1104,19 @@
                                     },
                                     "affiliates_highlighted_label": {},
                                     "avatar": {
-                                      "image_url": "https://pbs.twimg.com/profile_images/2102406648174141440/PMFDLkob_normal.jpg"
+                                      "image_url": "https://pbs.twimg.com/profile_images/2102406646465556645/Zz0ooywZ_normal.jpg"
                                     },
                                     "banner": {
                                       "image_url": ""
                                     },
                                     "core": {
-                                      "created_at": "Thu Jun 18 09:40:15 +0000 2026",
-                                      "name": "merak.fm",
-                                      "screen_name": "merak_fm"
+                                      "created_at": "Thu Jun 18 00:00:00 +0000 2026",
+                                      "name": "kubet.uz",
+                                      "screen_name": "osuza_fe"
                                     },
                                     "follow_request_sent": false,
                                     "has_graduated_access": true,
-                                    "id": "VXNlcjoyMDY3NTQyNTI5MDk3MDA3MTA0",
+                                    "id": "VXNlcjoyMDY3Mzk2ODc0ODYzNjM2NjQ1",
                                     "is_blue_verified": false,
                                     "location": {
                                       "location": ""
@@ -1134,19 +1134,19 @@
                                       "protected": false
                                     },
                                     "profile_bio": {
-                                      "description": "Talks with people who build, think, wonder, enjoy life, and go places.",
+                                      "description": "Eteti ufuz gatane kig remep, radol, sapudu, ramum voku, ges me ufozug.",
                                       "entities": {
                                         "description": {},
                                         "url": {
                                           "urls": [
                                             {
-                                              "display_url": "merak.fm",
-                                              "expanded_url": "https://www.merak.fm/",
+                                              "display_url": "afakimu.example.com/",
+                                              "expanded_url": "https://afakimu.example.com/",
                                               "indices": [
                                                 0,
                                                 23
                                               ],
-                                              "url": "https://t.co/clkx6efUM3"
+                                              "url": "https://t.co/Zz2kXnkKsY"
                                             }
                                           ]
                                         }
@@ -1172,7 +1172,7 @@
                                       "live_following": false,
                                       "muting": false
                                     },
-                                    "rest_id": "2067542529097007104",
+                                    "rest_id": "2067396874863636645",
                                     "super_follow_eligible": false,
                                     "super_followed_by": false,
                                     "super_following": false,
@@ -1185,14 +1185,14 @@
                                     },
                                     "verified_phone_status": false,
                                     "website": {
-                                      "url": "https://t.co/clkx6efUM3"
+                                      "url": "https://t.co/Zz2kXnkKsY"
                                     }
                                   }
                                 }
                               },
                               "edit_control": {
                                 "edit_tweet_ids": [
-                                  "2129269652052132241"
+                                  "2129269649441812645"
                                 ],
                                 "editable_until_msecs": "1796496019000",
                                 "edits_remaining": "5",
@@ -1207,7 +1207,7 @@
                               "legacy": {
                                 "bookmark_count": 0,
                                 "bookmarked": false,
-                                "conversation_id_str": "2129269652052132241",
+                                "conversation_id_str": "2129269649441812645",
                                 "created_at": "Sat Dec 05 17:40:19 +0000 2026",
                                 "display_text_range": [
                                   0,
@@ -1219,23 +1219,23 @@
                                       "additional_media_info": {
                                         "monetizable": false
                                       },
-                                      "display_url": "pic.x.com/GJImA7sP2U",
-                                      "expanded_url": "https://x.com/merak_fm/status/2129269652052132241/video/1",
+                                      "display_url": "x.com/osuza_fe/status/2129269649441812645/video/1",
+                                      "expanded_url": "https://x.com/osuza_fe/status/2129269649441812645/video/1",
                                       "ext_media_availability": {
                                         "status": "Available"
                                       },
-                                      "id_str": "2129269631441362945",
+                                      "id_str": "2129269628470292645",
                                       "indices": [
                                         184,
                                         207
                                       ],
-                                      "media_key": "7_2129269631441362945",
+                                      "media_key": "7_2129269628470292645",
                                       "media_results": {
                                         "result": {
-                                          "media_key": "7_2129269631441362945"
+                                          "media_key": "7_2129269628470292645"
                                         }
                                       },
-                                      "media_url_https": "https://pbs.twimg.com/ext_tw_video_thumb/2129269631441362945/pu/img/Vq1L_x1d6ofdPo2C.jpg",
+                                      "media_url_https": "https://pbs.twimg.com/ext_tw_video_thumb/2129269628470292645/pu/img/Zz5oAzDJfJWzqgsa.jpg",
                                       "original_info": {
                                         "focus_rects": [],
                                         "height": 1920,
@@ -1264,7 +1264,7 @@
                                         }
                                       },
                                       "type": "video",
-                                      "url": "https://t.co/GJImA7sP2U",
+                                      "url": "https://t.co/Zz36mMeyp3",
                                       "video_info": {
                                         "aspect_ratio": [
                                           9,
@@ -1274,22 +1274,22 @@
                                         "variants": [
                                           {
                                             "content_type": "application/x-mpegURL",
-                                            "url": "https://video.twimg.com/ext_tw_video/2129269631441362945/pu/pl/HF7P1PCl_LT2LIIb.m3u8?tag=12"
+                                            "url": "https://video.twimg.com/ext_tw_video/2129269628470292645/pu/pl/Zz5SWeNcO3WAGEuS.m3u8?tag=12"
                                           },
                                           {
                                             "bitrate": 632000,
                                             "content_type": "video/mp4",
-                                            "url": "https://video.twimg.com/ext_tw_video/2129269631441362945/pu/vid/avc1/320x568/XhnD-u4M6Ab8InJf.mp4?tag=12"
+                                            "url": "https://video.twimg.com/ext_tw_video/2129269628470292645/pu/vid/avc1/320x568/Zz0J-Zz79HdFgn7d.mp4?tag=12"
                                           },
                                           {
                                             "bitrate": 950000,
                                             "content_type": "video/mp4",
-                                            "url": "https://video.twimg.com/ext_tw_video/2129269631441362945/pu/vid/avc1/480x852/gYZ4lXPXXTiBMFj-.mp4?tag=12"
+                                            "url": "https://video.twimg.com/ext_tw_video/2129269628470292645/pu/vid/avc1/480x852/Zz2kaVmanQLs6aE-.mp4?tag=12"
                                           },
                                           {
                                             "bitrate": 2176000,
                                             "content_type": "video/mp4",
-                                            "url": "https://video.twimg.com/ext_tw_video/2129269631441362945/pu/vid/avc1/720x1280/oQFBSqg8MV2syrvz.mp4?tag=12"
+                                            "url": "https://video.twimg.com/ext_tw_video/2129269628470292645/pu/vid/avc1/720x1280/Zz3keStoXrkevkEq.mp4?tag=12"
                                           }
                                         ]
                                       }
@@ -1297,24 +1297,24 @@
                                   ],
                                   "urls": [
                                     {
-                                      "display_url": "merak.fm/5-james-beck",
-                                      "expanded_url": "https://merak.fm/5-james-beck",
+                                      "display_url": "afakimu.example.com/5-ribit-azek",
+                                      "expanded_url": "https://afakimu.example.com/5-ribit-azek",
                                       "indices": [
                                         160,
                                         183
                                       ],
-                                      "url": "https://t.co/nyv4IeMiqN"
+                                      "url": "https://t.co/Zz0OHitgxg"
                                     }
                                   ],
                                   "user_mentions": [
                                     {
-                                      "id_str": "501980652",
+                                      "id_str": "96465061",
                                       "indices": [
                                         75,
                                         89
                                       ],
-                                      "name": "jamesbeck.eth",
-                                      "screen_name": "JamesJohnBeck"
+                                      "name": "ranemoped.zev",
+                                      "screen_name": "PilinIdemElep"
                                     }
                                   ]
                                 },
@@ -1324,23 +1324,23 @@
                                       "additional_media_info": {
                                         "monetizable": false
                                       },
-                                      "display_url": "pic.x.com/GJImA7sP2U",
-                                      "expanded_url": "https://x.com/merak_fm/status/2129269652052132241/video/1",
+                                      "display_url": "x.com/osuza_fe/status/2129269649441812645/video/1",
+                                      "expanded_url": "https://x.com/osuza_fe/status/2129269649441812645/video/1",
                                       "ext_media_availability": {
                                         "status": "Available"
                                       },
-                                      "id_str": "2129269631441362945",
+                                      "id_str": "2129269628470292645",
                                       "indices": [
                                         184,
                                         207
                                       ],
-                                      "media_key": "7_2129269631441362945",
+                                      "media_key": "7_2129269628470292645",
                                       "media_results": {
                                         "result": {
-                                          "media_key": "7_2129269631441362945"
+                                          "media_key": "7_2129269628470292645"
                                         }
                                       },
-                                      "media_url_https": "https://pbs.twimg.com/ext_tw_video_thumb/2129269631441362945/pu/img/Vq1L_x1d6ofdPo2C.jpg",
+                                      "media_url_https": "https://pbs.twimg.com/ext_tw_video_thumb/2129269628470292645/pu/img/Zz5oAzDJfJWzqgsa.jpg",
                                       "original_info": {
                                         "focus_rects": [],
                                         "height": 1920,
@@ -1369,7 +1369,7 @@
                                         }
                                       },
                                       "type": "video",
-                                      "url": "https://t.co/GJImA7sP2U",
+                                      "url": "https://t.co/Zz36mMeyp3",
                                       "video_info": {
                                         "aspect_ratio": [
                                           9,
@@ -1379,22 +1379,22 @@
                                         "variants": [
                                           {
                                             "content_type": "application/x-mpegURL",
-                                            "url": "https://video.twimg.com/ext_tw_video/2129269631441362945/pu/pl/HF7P1PCl_LT2LIIb.m3u8?tag=12"
+                                            "url": "https://video.twimg.com/ext_tw_video/2129269628470292645/pu/pl/Zz5SWeNcO3WAGEuS.m3u8?tag=12"
                                           },
                                           {
                                             "bitrate": 632000,
                                             "content_type": "video/mp4",
-                                            "url": "https://video.twimg.com/ext_tw_video/2129269631441362945/pu/vid/avc1/320x568/XhnD-u4M6Ab8InJf.mp4?tag=12"
+                                            "url": "https://video.twimg.com/ext_tw_video/2129269628470292645/pu/vid/avc1/320x568/Zz0J-Zz79HdFgn7d.mp4?tag=12"
                                           },
                                           {
                                             "bitrate": 950000,
                                             "content_type": "video/mp4",
-                                            "url": "https://video.twimg.com/ext_tw_video/2129269631441362945/pu/vid/avc1/480x852/gYZ4lXPXXTiBMFj-.mp4?tag=12"
+                                            "url": "https://video.twimg.com/ext_tw_video/2129269628470292645/pu/vid/avc1/480x852/Zz2kaVmanQLs6aE-.mp4?tag=12"
                                           },
                                           {
                                             "bitrate": 2176000,
                                             "content_type": "video/mp4",
-                                            "url": "https://video.twimg.com/ext_tw_video/2129269631441362945/pu/vid/avc1/720x1280/oQFBSqg8MV2syrvz.mp4?tag=12"
+                                            "url": "https://video.twimg.com/ext_tw_video/2129269628470292645/pu/vid/avc1/720x1280/Zz3keStoXrkevkEq.mp4?tag=12"
                                           }
                                         ]
                                       }
@@ -1403,8 +1403,8 @@
                                 },
                                 "favorite_count": 2,
                                 "favorited": false,
-                                "full_text": "Money that doesn't depend on any nation state. That's the idea that pulled @JamesJohnBeck into Ethereum, and the wave early ConsenSys was riding. Full episode: https://t.co/nyv4IeMiqN https://t.co/GJImA7sP2U",
-                                "id_str": "2129269652052132241",
+                                "full_text": "Rarik vuma otepi'a firobi mi zuk nipuge umova. Safa'r pid utad guli todaze @PilinIdemElep bosi Gaferupu, fef fol nilo asuzu VazezeLav ibo masiva. Dope udotobe: https://t.co/Zz0OHitgxg https://t.co/Zz36mMeyp3",
+                                "id_str": "2129269649441812645",
                                 "is_quote_status": false,
                                 "lang": "en",
                                 "possibly_sensitive": false,
@@ -1413,12 +1413,12 @@
                                 "reply_count": 0,
                                 "retweet_count": 0,
                                 "retweeted": false,
-                                "user_id_str": "2067542529097007104"
+                                "user_id_str": "2067396874863636645"
                               },
                               "quick_promote_eligibility": {
                                 "eligibility": "IneligibleTweet"
                               },
-                              "rest_id": "2129269652052132241",
+                              "rest_id": "2129269649441812645",
                               "unmention_data": {},
                               "views": {
                                 "count": "296",
@@ -1428,8 +1428,8 @@
                           }
                         }
                       },
-                      "entryId": "tweet-2129269652052132241",
-                      "sortIndex": "2130561440061325309"
+                      "entryId": "tweet-2129269649441812645",
+                      "sortIndex": "2130561436361945253"
                     },
                     {
                       "content": {
@@ -1456,19 +1456,19 @@
                                     },
                                     "affiliates_highlighted_label": {},
                                     "avatar": {
-                                      "image_url": "https://pbs.twimg.com/profile_images/2102406648174141440/PMFDLkob_normal.jpg"
+                                      "image_url": "https://pbs.twimg.com/profile_images/2102406646465556645/Zz0ooywZ_normal.jpg"
                                     },
                                     "banner": {
                                       "image_url": ""
                                     },
                                     "core": {
-                                      "created_at": "Thu Jun 18 09:40:15 +0000 2026",
-                                      "name": "merak.fm",
-                                      "screen_name": "merak_fm"
+                                      "created_at": "Thu Jun 18 00:00:00 +0000 2026",
+                                      "name": "kubet.uz",
+                                      "screen_name": "osuza_fe"
                                     },
                                     "follow_request_sent": false,
                                     "has_graduated_access": true,
-                                    "id": "VXNlcjoyMDY3NTQyNTI5MDk3MDA3MTA0",
+                                    "id": "VXNlcjoyMDY3Mzk2ODc0ODYzNjM2NjQ1",
                                     "is_blue_verified": false,
                                     "location": {
                                       "location": ""
@@ -1486,19 +1486,19 @@
                                       "protected": false
                                     },
                                     "profile_bio": {
-                                      "description": "Talks with people who build, think, wonder, enjoy life, and go places.",
+                                      "description": "Eteti ufuz gatane kig remep, radol, sapudu, ramum voku, ges me ufozug.",
                                       "entities": {
                                         "description": {},
                                         "url": {
                                           "urls": [
                                             {
-                                              "display_url": "merak.fm",
-                                              "expanded_url": "https://www.merak.fm/",
+                                              "display_url": "afakimu.example.com/",
+                                              "expanded_url": "https://afakimu.example.com/",
                                               "indices": [
                                                 0,
                                                 23
                                               ],
-                                              "url": "https://t.co/clkx6efUM3"
+                                              "url": "https://t.co/Zz2kXnkKsY"
                                             }
                                           ]
                                         }
@@ -1524,7 +1524,7 @@
                                       "live_following": false,
                                       "muting": false
                                     },
-                                    "rest_id": "2067542529097007104",
+                                    "rest_id": "2067396874863636645",
                                     "super_follow_eligible": false,
                                     "super_followed_by": false,
                                     "super_following": false,
@@ -1537,14 +1537,14 @@
                                     },
                                     "verified_phone_status": false,
                                     "website": {
-                                      "url": "https://t.co/clkx6efUM3"
+                                      "url": "https://t.co/Zz2kXnkKsY"
                                     }
                                   }
                                 }
                               },
                               "edit_control": {
                                 "edit_tweet_ids": [
-                                  "2128890922922287214"
+                                  "2128890920567828645"
                                 ],
                                 "editable_until_msecs": "1796405723000",
                                 "edits_remaining": "5",
@@ -1561,7 +1561,7 @@
                               "legacy": {
                                 "bookmark_count": 1,
                                 "bookmarked": false,
-                                "conversation_id_str": "2128890922922287214",
+                                "conversation_id_str": "2128890920567828645",
                                 "created_at": "Fri Dec 04 16:35:23 +0000 2026",
                                 "display_text_range": [
                                   0,
@@ -1573,23 +1573,23 @@
                                       "additional_media_info": {
                                         "monetizable": false
                                       },
-                                      "display_url": "pic.x.com/q9OVSRMIUN",
-                                      "expanded_url": "https://x.com/merak_fm/status/2128890922922287214/video/1",
+                                      "display_url": "x.com/osuza_fe/status/2128890920567828645/video/1",
+                                      "expanded_url": "https://x.com/osuza_fe/status/2128890920567828645/video/1",
                                       "ext_media_availability": {
                                         "status": "Available"
                                       },
-                                      "id_str": "2128890898784161792",
+                                      "id_str": "2128890895402004645",
                                       "indices": [
                                         224,
                                         247
                                       ],
-                                      "media_key": "7_2128890898784161792",
+                                      "media_key": "7_2128890895402004645",
                                       "media_results": {
                                         "result": {
-                                          "media_key": "7_2128890898784161792"
+                                          "media_key": "7_2128890895402004645"
                                         }
                                       },
-                                      "media_url_https": "https://pbs.twimg.com/ext_tw_video_thumb/2128890898784161792/pu/img/s7rxxS8Ub8-XHc8Q.jpg",
+                                      "media_url_https": "https://pbs.twimg.com/ext_tw_video_thumb/2128890895402004645/pu/img/Zz3OvYzxfu-Zz9cR.jpg",
                                       "original_info": {
                                         "focus_rects": [],
                                         "height": 1920,
@@ -1618,7 +1618,7 @@
                                         }
                                       },
                                       "type": "video",
-                                      "url": "https://t.co/q9OVSRMIUN",
+                                      "url": "https://t.co/Zz1mDh9tab",
                                       "video_info": {
                                         "aspect_ratio": [
                                           9,
@@ -1628,22 +1628,22 @@
                                         "variants": [
                                           {
                                             "content_type": "application/x-mpegURL",
-                                            "url": "https://video.twimg.com/ext_tw_video/2128890898784161792/pu/pl/QRcg0FMMXEZ2TKgX.m3u8?tag=12"
+                                            "url": "https://video.twimg.com/ext_tw_video/2128890895402004645/pu/pl/Zz81eQ0WuTTQYKQD.m3u8?tag=12"
                                           },
                                           {
                                             "bitrate": 632000,
                                             "content_type": "video/mp4",
-                                            "url": "https://video.twimg.com/ext_tw_video/2128890898784161792/pu/vid/avc1/320x568/rhaImi_Y-zu34Y4N.mp4?tag=12"
+                                            "url": "https://video.twimg.com/ext_tw_video/2128890895402004645/pu/vid/avc1/320x568/Zz7NEZXw-Zz3SsSu.mp4?tag=12"
                                           },
                                           {
                                             "bitrate": 950000,
                                             "content_type": "video/mp4",
-                                            "url": "https://video.twimg.com/ext_tw_video/2128890898784161792/pu/vid/avc1/480x852/2TkFcRThhja5hP8z.mp4?tag=12"
+                                            "url": "https://video.twimg.com/ext_tw_video/2128890895402004645/pu/vid/avc1/480x852/Zz8ncElwlGQRCYoV.mp4?tag=12"
                                           },
                                           {
                                             "bitrate": 2176000,
                                             "content_type": "video/mp4",
-                                            "url": "https://video.twimg.com/ext_tw_video/2128890898784161792/pu/vid/avc1/720x1280/X2ZktPtDjsMjIyQ1.mp4?tag=12"
+                                            "url": "https://video.twimg.com/ext_tw_video/2128890895402004645/pu/vid/avc1/720x1280/Zz1FYaUHiNxNPsj6.mp4?tag=12"
                                           }
                                         ]
                                       }
@@ -1651,24 +1651,24 @@
                                   ],
                                   "urls": [
                                     {
-                                      "display_url": "merak.fm/5-james-beck",
-                                      "expanded_url": "https://merak.fm/5-james-beck",
+                                      "display_url": "afakimu.example.com/5-ribit-azek",
+                                      "expanded_url": "https://afakimu.example.com/5-ribit-azek",
                                       "indices": [
                                         200,
                                         223
                                       ],
-                                      "url": "https://t.co/nyv4IeMiqN"
+                                      "url": "https://t.co/Zz0OHitgxg"
                                     }
                                   ],
                                   "user_mentions": [
                                     {
-                                      "id_str": "501980652",
+                                      "id_str": "96465061",
                                       "indices": [
                                         132,
                                         146
                                       ],
-                                      "name": "jamesbeck.eth",
-                                      "screen_name": "JamesJohnBeck"
+                                      "name": "ranemoped.zev",
+                                      "screen_name": "PilinIdemElep"
                                     }
                                   ]
                                 },
@@ -1678,23 +1678,23 @@
                                       "additional_media_info": {
                                         "monetizable": false
                                       },
-                                      "display_url": "pic.x.com/q9OVSRMIUN",
-                                      "expanded_url": "https://x.com/merak_fm/status/2128890922922287214/video/1",
+                                      "display_url": "x.com/osuza_fe/status/2128890920567828645/video/1",
+                                      "expanded_url": "https://x.com/osuza_fe/status/2128890920567828645/video/1",
                                       "ext_media_availability": {
                                         "status": "Available"
                                       },
-                                      "id_str": "2128890898784161792",
+                                      "id_str": "2128890895402004645",
                                       "indices": [
                                         224,
                                         247
                                       ],
-                                      "media_key": "7_2128890898784161792",
+                                      "media_key": "7_2128890895402004645",
                                       "media_results": {
                                         "result": {
-                                          "media_key": "7_2128890898784161792"
+                                          "media_key": "7_2128890895402004645"
                                         }
                                       },
-                                      "media_url_https": "https://pbs.twimg.com/ext_tw_video_thumb/2128890898784161792/pu/img/s7rxxS8Ub8-XHc8Q.jpg",
+                                      "media_url_https": "https://pbs.twimg.com/ext_tw_video_thumb/2128890895402004645/pu/img/Zz3OvYzxfu-Zz9cR.jpg",
                                       "original_info": {
                                         "focus_rects": [],
                                         "height": 1920,
@@ -1723,7 +1723,7 @@
                                         }
                                       },
                                       "type": "video",
-                                      "url": "https://t.co/q9OVSRMIUN",
+                                      "url": "https://t.co/Zz1mDh9tab",
                                       "video_info": {
                                         "aspect_ratio": [
                                           9,
@@ -1733,22 +1733,22 @@
                                         "variants": [
                                           {
                                             "content_type": "application/x-mpegURL",
-                                            "url": "https://video.twimg.com/ext_tw_video/2128890898784161792/pu/pl/QRcg0FMMXEZ2TKgX.m3u8?tag=12"
+                                            "url": "https://video.twimg.com/ext_tw_video/2128890895402004645/pu/pl/Zz81eQ0WuTTQYKQD.m3u8?tag=12"
                                           },
                                           {
                                             "bitrate": 632000,
                                             "content_type": "video/mp4",
-                                            "url": "https://video.twimg.com/ext_tw_video/2128890898784161792/pu/vid/avc1/320x568/rhaImi_Y-zu34Y4N.mp4?tag=12"
+                                            "url": "https://video.twimg.com/ext_tw_video/2128890895402004645/pu/vid/avc1/320x568/Zz7NEZXw-Zz3SsSu.mp4?tag=12"
                                           },
                                           {
                                             "bitrate": 950000,
                                             "content_type": "video/mp4",
-                                            "url": "https://video.twimg.com/ext_tw_video/2128890898784161792/pu/vid/avc1/480x852/2TkFcRThhja5hP8z.mp4?tag=12"
+                                            "url": "https://video.twimg.com/ext_tw_video/2128890895402004645/pu/vid/avc1/480x852/Zz8ncElwlGQRCYoV.mp4?tag=12"
                                           },
                                           {
                                             "bitrate": 2176000,
                                             "content_type": "video/mp4",
-                                            "url": "https://video.twimg.com/ext_tw_video/2128890898784161792/pu/vid/avc1/720x1280/X2ZktPtDjsMjIyQ1.mp4?tag=12"
+                                            "url": "https://video.twimg.com/ext_tw_video/2128890895402004645/pu/vid/avc1/720x1280/Zz1FYaUHiNxNPsj6.mp4?tag=12"
                                           }
                                         ]
                                       }
@@ -1757,8 +1757,8 @@
                                 },
                                 "favorite_count": 5,
                                 "favorited": true,
-                                "full_text": "In ENS v2 every name gets its own registry. Update all your names at once, and give subnames permissions so they really feel owned. @JamesJohnBeck on the part builders should play with. Full episode: https://t.co/nyv4IeMiqN https://t.co/q9OVSRMIUN",
-                                "id_str": "2128890922922287214",
+                                "full_text": "Ek SOT o2 tapir ileb umed sir riv opilorit. Aninig ega fava elezo ta vozo, omi odur gomoleri afufasigeto vu dini uribel domi adure. @PilinIdemElep za ivu aton ovumeruz utadud noko lure. Imul likeveb: https://t.co/Zz0OHitgxg https://t.co/Zz1mDh9tab",
+                                "id_str": "2128890920567828645",
                                 "is_quote_status": false,
                                 "lang": "en",
                                 "possibly_sensitive": false,
@@ -1767,12 +1767,12 @@
                                 "reply_count": 0,
                                 "retweet_count": 2,
                                 "retweeted": false,
-                                "user_id_str": "2067542529097007104"
+                                "user_id_str": "2067396874863636645"
                               },
                               "quick_promote_eligibility": {
                                 "eligibility": "IneligibleTweet"
                               },
-                              "rest_id": "2128890922922287214",
+                              "rest_id": "2128890920567828645",
                               "unmention_data": {},
                               "views": {
                                 "count": "88",
@@ -1782,8 +1782,8 @@
                           }
                         }
                       },
-                      "entryId": "tweet-2128890922922287214",
-                      "sortIndex": "2130561440061325308"
+                      "entryId": "tweet-2128890920567828645",
+                      "sortIndex": "2130561436357750949"
                     },
                     {
                       "content": {
@@ -1792,9 +1792,9 @@
                           "component": "suggest_who_to_follow",
                           "details": {
                             "timelinesDetails": {
-                              "controllerData": "DAACDAACDAABCgABAAAAAAAAAAgAAAAA",
+                              "controllerData": "MODEZEZOSOKADaMISETIPUKIPUgAMIKU",
                               "injectionType": "WhoToFollow",
-                              "sourceData": "DAABCgABJh6a4vLBlvEKAAIAAAAAAAAAAAAIAAIAAAB1CAADAAAAAgwABQwAAgwAAgwAAQoAAQAAAAAAAAAIAAAAAAA="
+                              "sourceData": "Zz6kUkBzM3fOItsyJiHZsBmJqmgdSzbJWqnY8SjdRrFUDyweIkpssNQlYTCTDoQRgP1FdDyefrgDBEmQdFwjtcs5huD="
                             }
                           }
                         },
@@ -1803,7 +1803,7 @@
                         "footer": {
                           "displayType": "Classic",
                           "landingUrl": {
-                            "url": "twitter://connect_people?user_id=2067542529097007104&display_location=profile_wtf_showmore",
+                            "url": "twitter://connect_people?user_id=2067396874863636645&display_location=afubobe_luz_alotomaz",
                             "urlType": "DeepLink"
                           },
                           "text": "Show more"
@@ -1811,19 +1811,19 @@
                         "header": {
                           "displayType": "Classic",
                           "sticky": false,
-                          "text": "Who to follow"
+                          "text": "Gif as ikabik"
                         },
                         "items": [
                           {
-                            "entryId": "who-to-follow-2130561440061325317-user-1649488297670967298",
+                            "entryId": "who-to-follow-2130561436378722469-user-1649201277961236645",
                             "item": {
                               "clientEventInfo": {
                                 "component": "suggest_who_to_follow",
                                 "details": {
                                   "timelinesDetails": {
-                                    "controllerData": "DAACDAACDAABCgABAAAAAAAAAAgAAAAA",
+                                    "controllerData": "MODEZEZOSOKADaMISETIPUKIPUgAMIKU",
                                     "injectionType": "WhoToFollow",
-                                    "sourceData": "DAABCgABJh6a4vLBlvEKAAIAAAAAAAAAAAAIAAIAAAB1CAADAAAAAgwABQwAAgwAAgwAAQoAAQAAAAAAAAAIAAAAAAA="
+                                    "sourceData": "Zz6kUkBzM3fOItsyJiHZsBmJqmgdSzbJWqnY8SjdRrFUDyweIkpssNQlYTCTDoQRgP1FdDyefrgDBEmQdFwjtcs5huD="
                                   }
                                 },
                                 "element": "user"
@@ -1840,22 +1840,22 @@
                                     },
                                     "affiliates_highlighted_label": {},
                                     "avatar": {
-                                      "image_url": "https://pbs.twimg.com/profile_images/1821144065234087938/WXg6Aa_t_normal.jpg"
+                                      "image_url": "https://pbs.twimg.com/profile_images/1821144065115156645/Zz4FfssO_normal.jpg"
                                     },
                                     "banner": {
-                                      "image_url": "https://pbs.twimg.com/profile_banners/1649488297670967298/1707861123"
+                                      "image_url": "https://pbs.twimg.com/profile_banners/1649201277961236645/0580236294"
                                     },
                                     "core": {
-                                      "created_at": "Fri Apr 21 19:00:48 +0000 2023",
-                                      "name": "ReFi Medellín (🌳, 🌱)",
-                                      "screen_name": "ReFiMedellin"
+                                      "created_at": "Fri Apr 21 00:00:00 +0000 2023",
+                                      "name": "RaSu Nedepuza (🌳, 🌱)",
+                                      "screen_name": "IvUbUgofenob"
                                     },
                                     "follow_request_sent": false,
                                     "has_graduated_access": true,
-                                    "id": "VXNlcjoxNjQ5NDg4Mjk3NjcwOTY3Mjk4",
+                                    "id": "VXNlcjoxNjQ5MjAxMjc3OTYxMjM2NjQ1",
                                     "is_blue_verified": true,
                                     "location": {
-                                      "location": "Medellín, Colombia"
+                                      "location": "Uvadegut, Iloneted"
                                     },
                                     "media_permissions": {
                                       "can_media_tag": true
@@ -1874,38 +1874,38 @@
                                         {
                                           "icon_name": "IconBriefcaseStroke",
                                           "id": 688,
-                                          "name": "Non-Governmental & Nonprofit Organization "
+                                          "name": "Uze-Navosigutono & Beratamob Zesoronasosi "
                                         }
                                       ],
                                       "professional_type": "Business",
-                                      "rest_id": "1654307932933070850"
+                                      "rest_id": "1654307931161620645"
                                     },
                                     "profile_bio": {
-                                      "description": "Join the movement towards a more sustainable and equitable future in #Medellín 💐  A @ReFiColombia local node. https://t.co/QDxh2jmdrx",
+                                      "description": "Rabe pel kulumivo rubetov s page goluvefulov oga ebadumuza avepak er #Umamopag 💐  O @DoBiNazumoli udoba moro. https://t.co/Zz0MPuQctq",
                                       "entities": {
                                         "description": {
                                           "urls": [
                                             {
-                                              "display_url": "linktr.ee/refimedellin",
-                                              "expanded_url": "https://linktr.ee/refimedellin",
+                                              "display_url": "eragetal.example.com/ibegobusifid",
+                                              "expanded_url": "https://eragetal.example.com/ibegobusifid",
                                               "indices": [
                                                 110,
                                                 133
                                               ],
-                                              "url": "https://t.co/QDxh2jmdrx"
+                                              "url": "https://t.co/Zz0MPuQctq"
                                             }
                                           ]
                                         },
                                         "url": {
                                           "urls": [
                                             {
-                                              "display_url": "refimedellin.org/en",
-                                              "expanded_url": "https://www.refimedellin.org/en",
+                                              "display_url": "gubove.example.com/al",
+                                              "expanded_url": "https://gubove.example.com/al",
                                               "indices": [
                                                 0,
                                                 23
                                               ],
-                                              "url": "https://t.co/4Vu8VC8dqZ"
+                                              "url": "https://t.co/Zz9eHKyHCu"
                                             }
                                           ]
                                         }
@@ -1931,7 +1931,7 @@
                                       "live_following": false,
                                       "muting": false
                                     },
-                                    "rest_id": "1649488297670967298",
+                                    "rest_id": "1649201277961236645",
                                     "super_follow_eligible": false,
                                     "super_followed_by": false,
                                     "super_following": false,
@@ -1944,7 +1944,7 @@
                                     },
                                     "verified_phone_status": false,
                                     "website": {
-                                      "url": "https://t.co/4Vu8VC8dqZ"
+                                      "url": "https://t.co/Zz9eHKyHCu"
                                     }
                                   }
                                 }
@@ -1952,15 +1952,15 @@
                             }
                           },
                           {
-                            "entryId": "who-to-follow-2130561440061325317-user-738485554048860160",
+                            "entryId": "who-to-follow-2130561436378722469-user-738158183842836645",
                             "item": {
                               "clientEventInfo": {
                                 "component": "suggest_who_to_follow",
                                 "details": {
                                   "timelinesDetails": {
-                                    "controllerData": "DAACDAACDAABCgABAAAAAAAAABAAAAAA",
+                                    "controllerData": "ANONABIKANOVAmUVEFATERIBOSUZUTAS",
                                     "injectionType": "WhoToFollow",
-                                    "sourceData": "DAABCgABJh6a4vLBlvEKAAIAAAAAAAAAAAAIAAIAAAB1CAADAAAAAgwABQwAAgwAAgwAAQoAAQAAAAAAAAAQAAAAAAA="
+                                    "sourceData": "Zz2crlRWPKVO5tddsOqMlORO7YmoSC9ayNLV8TbbGE6rwoOl5zFJLKfHmEZNYRI1QvBlXJwjsFdcYiylcSglVoyWthf="
                                   }
                                 },
                                 "element": "user"
@@ -1970,7 +1970,7 @@
                                 "itemType": "TimelineUser",
                                 "socialContext": {
                                   "contextType": "Follow",
-                                  "text": "0xj4an.eth /📍Medallo ⛰️ follows",
+                                  "text": "0om4ef.fol /📍Utibobi ⛰️ follows",
                                   "type": "TimelineGeneralContext"
                                 },
                                 "userDisplayType": "User",
@@ -1982,22 +1982,22 @@
                                     },
                                     "affiliates_highlighted_label": {},
                                     "avatar": {
-                                      "image_url": "https://pbs.twimg.com/profile_images/2099534454339366912/II3mcOUi_normal.jpg"
+                                      "image_url": "https://pbs.twimg.com/profile_images/2099534454195220645/Zz1oPneO_normal.jpg"
                                     },
                                     "banner": {
-                                      "image_url": "https://pbs.twimg.com/profile_banners/738485554048860160/1789402998"
+                                      "image_url": "https://pbs.twimg.com/profile_banners/738158183842836645/0515487682"
                                     },
                                     "core": {
-                                      "created_at": "Thu Jun 02 21:40:51 +0000 2016",
-                                      "name": "EthCC - Ethereum Community Conference",
-                                      "screen_name": "EthCC"
+                                      "created_at": "Thu Jun 02 00:00:00 +0000 2016",
+                                      "name": "IkePI - Evuvagen Koberorel Iraloledub",
+                                      "screen_name": "IfeSE"
                                     },
                                     "follow_request_sent": false,
                                     "has_graduated_access": true,
-                                    "id": "VXNlcjo3Mzg0ODU1NTQwNDg4NjAxNjA=",
+                                    "id": "VXNlcjo3MzgxNTgxODM4NDI4MzY2NDU=",
                                     "is_blue_verified": true,
                                     "location": {
-                                      "location": "Cannes"
+                                      "location": "Okozeb"
                                     },
                                     "media_permissions": {
                                       "can_media_tag": true
@@ -2008,7 +2008,7 @@
                                     "parody_commentary_fan_label": "None",
                                     "pinned_items": {
                                       "tweet_ids_str": [
-                                        "2111092730738708911"
+                                        "2111092727088148645"
                                       ]
                                     },
                                     "possibly_sensitive": false,
@@ -2016,19 +2016,19 @@
                                       "protected": false
                                     },
                                     "profile_bio": {
-                                      "description": "Europe’s largest industry gathering, organised by @Ethereum_France\nWhere ideas become industries.\n\nEthCC10 - April 12-15, 2027",
+                                      "description": "Gatomu’u pimaleg bovepidu urufofugi, idevilafi os @Ogapezak_Ifomol\nZavuk inugo banire uzufekekiz.\n\nAroVA10 - Uveba 12-15, 2027",
                                       "entities": {
                                         "description": {},
                                         "url": {
                                           "urls": [
                                             {
-                                              "display_url": "ethcc.io",
-                                              "expanded_url": "http://ethcc.io",
+                                              "display_url": "rabadu.example.com",
+                                              "expanded_url": "http://rabadu.example.com",
                                               "indices": [
                                                 0,
                                                 23
                                               ],
-                                              "url": "https://t.co/9jXqIuLXYy"
+                                              "url": "https://t.co/Zz9MeU7daq"
                                             }
                                           ]
                                         }
@@ -2054,7 +2054,7 @@
                                       "live_following": false,
                                       "muting": false
                                     },
-                                    "rest_id": "738485554048860160",
+                                    "rest_id": "738158183842836645",
                                     "super_follow_eligible": false,
                                     "super_followed_by": false,
                                     "super_following": false,
@@ -2067,7 +2067,7 @@
                                     },
                                     "verified_phone_status": false,
                                     "website": {
-                                      "url": "https://t.co/9jXqIuLXYy"
+                                      "url": "https://t.co/Zz9MeU7daq"
                                     }
                                   }
                                 }
@@ -2075,15 +2075,15 @@
                             }
                           },
                           {
-                            "entryId": "who-to-follow-2130561440061325317-user-856446453157376003",
+                            "entryId": "who-to-follow-2130561436378722469-user-856296628028436645",
                             "item": {
                               "clientEventInfo": {
                                 "component": "suggest_who_to_follow",
                                 "details": {
                                   "timelinesDetails": {
-                                    "controllerData": "DAACDAACDAABCgABAAAAAAAAAAgAAAAA",
+                                    "controllerData": "MODEZEZOSOKADaMISETIPUKIPUgAMIKU",
                                     "injectionType": "WhoToFollow",
-                                    "sourceData": "DAABCgABJh6a4vLBlvEKAAIAAAAAAAAAAAAIAAIAAAB1CAADAAAAAgwABQwAAgwAAgwAAQoAAQAAAAAAAAAIAAAAAAA="
+                                    "sourceData": "Zz6kUkBzM3fOItsyJiHZsBmJqmgdSzbJWqnY8SjdRrFUDyweIkpssNQlYTCTDoQRgP1FdDyefrgDBEmQdFwjtcs5huD="
                                   }
                                 },
                                 "element": "user"
@@ -2100,22 +2100,22 @@
                                     },
                                     "affiliates_highlighted_label": {},
                                     "avatar": {
-                                      "image_url": "https://pbs.twimg.com/profile_images/2029234406968475648/Is8k6wTY_normal.jpg"
+                                      "image_url": "https://pbs.twimg.com/profile_images/2029234404328468645/Zz2lxYIn_normal.jpg"
                                     },
                                     "banner": {
-                                      "image_url": "https://pbs.twimg.com/profile_banners/856446453157376003/1772642158"
+                                      "image_url": "https://pbs.twimg.com/profile_banners/856296628028436645/0361162174"
                                     },
                                     "core": {
-                                      "created_at": "Mon Apr 24 09:55:21 +0000 2017",
-                                      "name": "Gitcoin",
-                                      "screen_name": "gitcoin"
+                                      "created_at": "Mon Apr 24 00:00:00 +0000 2017",
+                                      "name": "Esibafa",
+                                      "screen_name": "obadege"
                                     },
                                     "follow_request_sent": false,
                                     "has_graduated_access": true,
-                                    "id": "VXNlcjo4NTY0NDY0NTMxNTczNzYwMDM=",
+                                    "id": "VXNlcjo4NTYyOTY2MjgwMjg0MzY2NDU=",
                                     "is_blue_verified": false,
                                     "location": {
-                                      "location": "Find us at ➡"
+                                      "location": "Vunu ze pu ➡"
                                     },
                                     "media_permissions": {
                                       "can_media_tag": true
@@ -2126,7 +2126,7 @@
                                     "parody_commentary_fan_label": "None",
                                     "pinned_items": {
                                       "tweet_ids_str": [
-                                        "2112589501503775141"
+                                        "2112589498024980645"
                                       ]
                                     },
                                     "possibly_sensitive": false,
@@ -2138,26 +2138,26 @@
                                         {
                                           "icon_name": "IconBriefcaseStroke",
                                           "id": 713,
-                                          "name": "Science & Technology"
+                                          "name": "Dukugif & Gakubonede"
                                         }
                                       ],
                                       "professional_type": "Business",
-                                      "rest_id": "1568400807606845440"
+                                      "rest_id": "1568400804807700645"
                                     },
                                     "profile_bio": {
-                                      "description": "Fund What Matters. Build What Matters 💚",
+                                      "description": "Isab Epam Upefizo. Sipib Vele Unavire 💚",
                                       "entities": {
                                         "description": {},
                                         "url": {
                                           "urls": [
                                             {
-                                              "display_url": "gitcoin.co",
-                                              "expanded_url": "https://gitcoin.co",
+                                              "display_url": "asusiro.example.com",
+                                              "expanded_url": "https://asusiro.example.com",
                                               "indices": [
                                                 0,
                                                 23
                                               ],
-                                              "url": "https://t.co/HBwv9YVAYX"
+                                              "url": "https://t.co/Zz6AsR3YB4"
                                             }
                                           ]
                                         }
@@ -2183,7 +2183,7 @@
                                       "live_following": false,
                                       "muting": false
                                     },
-                                    "rest_id": "856446453157376003",
+                                    "rest_id": "856296628028436645",
                                     "super_follow_eligible": false,
                                     "super_followed_by": false,
                                     "super_following": false,
@@ -2197,7 +2197,7 @@
                                     },
                                     "verified_phone_status": false,
                                     "website": {
-                                      "url": "https://t.co/HBwv9YVAYX"
+                                      "url": "https://t.co/Zz6AsR3YB4"
                                     }
                                   }
                                 }
@@ -2206,8 +2206,8 @@
                           }
                         ]
                       },
-                      "entryId": "who-to-follow-2130561440061325317",
-                      "sortIndex": "2130561440061325307"
+                      "entryId": "who-to-follow-2130561436378722469",
+                      "sortIndex": "2130561436353556645"
                     }
                   ],
                   "type": "TimelineAddEntries"
