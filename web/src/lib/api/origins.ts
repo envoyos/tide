@@ -1,6 +1,6 @@
 import { origins } from "@envoyos/react/Branding"
 
-const local = location.hostname === "localhost"
+const local = import.meta.env.DEV && location.hostname === "localhost"
 const hosts = origins("app")
 const consoleOrigin = local ? "http://localhost:4004" : hosts.console
 const appQuery = local ? "?preview=workspace&app=tide" : "?app=tide"

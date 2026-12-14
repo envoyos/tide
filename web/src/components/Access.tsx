@@ -22,7 +22,7 @@ export function Access({ reason = "signedOut" }: { reason?: "guest" | "unavailab
       <DropMark size={40} />
       <h1 className="text-2xl font-bold">{appName}</h1>
       {action.message && <p className="text-sm text-fg-muted">{action.message}</p>}
-      <a className="rounded-full bg-fg px-5 py-2 text-bg" href={action.href} onClick={rememberRoute}>
+      <a className="rounded-full bg-fg px-5 py-2 text-bg focus-ring" href={action.href} onClick={rememberRoute}>
         {action.label}
       </a>
     </main>
