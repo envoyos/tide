@@ -1,49 +1,49 @@
 {
   "variables": {
-    "screenName": "namera_ai"
+    "screenName": "overip_zu"
   },
   "body": {
     "data": {
       "user_result_by_screen_name": {
-        "id": "VXNlclJlc3VsdHM6MjAzMzIzNjg1OTE3OTE1OTU1Mg==",
+        "id": "VXNlclJlc3VsdHM6MjAzMjk3MDAyNzYzMTYzNjY0NQ==",
         "result": {
           "__typename": "User",
           "about_profile": {
-            "account_based_in": "France",
+            "account_based_in": "Erulil",
             "created_country_accurate": true,
-            "learn_more_url": "https://help.twitter.com/managing-your-account/about-twitter-verified-accounts",
+            "learn_more_url": "https://help.twitter.com/ezasosug-osan-gubevel/imopi-olamavi-pumudasi-odadanob",
             "location_accurate": true,
-            "source": "Serbia App Store",
+            "source": "Varoli App Store",
             "username_changes": {
               "count": "1",
-              "last_changed_at_msec": "1773596441305"
+              "last_changed_at_msec": "1773532800000"
             }
           },
           "affiliates_highlighted_label": {},
           "avatar": {
-            "image_url": "https://pbs.twimg.com/profile_images/2130525821941194752/_RB3UYEy_normal.jpg"
+            "image_url": "https://pbs.twimg.com/profile_images/2130525818323988645/Zz5VXCQQ_normal.jpg"
           },
           "core": {
-            "created_at": "Sun Mar 15 17:40:28 +0000 2026",
-            "name": "Namera",
-            "screen_name": "namera_ai"
+            "created_at": "Sun Mar 15 00:00:00 +0000 2026",
+            "name": "Gafise",
+            "screen_name": "overip_zu"
           },
-          "id": "VXNlcjoyMDMzMjM2ODU5MTc5MTU5NTUy",
+          "id": "VXNlcjoyMDMyOTcwMDI3NjMxNjM2NjQ1",
           "identity_profile_labels_highlighted_label": {},
           "is_blue_verified": true,
           "privacy": {
             "protected": false
           },
           "profile_image_shape": "Circle",
-          "rest_id": "2033236859179159552",
+          "rest_id": "2032970027631636645",
           "verification": {
             "verified": false
           },
           "verification_info": {
-            "id": "VXNlclZlcmlmaWNhdGlvbkluZm86MjAzMzIzNjg1OTE3OTE1OTU1Mg==",
+            "id": "VXNlclZlcmlmaWNhdGlvbkluZm86MjAzMjk3MDAyNzYzMTYzNjY0NQ==",
             "is_identity_verified": false,
             "reason": {
-              "verified_since_msec": "1775753498039"
+              "verified_since_msec": "1775692800000"
             }
           }
         }

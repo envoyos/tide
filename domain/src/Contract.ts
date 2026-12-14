@@ -12,14 +12,14 @@ import { ClientOutdated, Internal, NotFound } from "./Errors.ts"
  * @category constants
  * @since 0.0.1
  */
-export const ContractVersion = 2
+export const ContractVersion = 3
 
 /**
  * @stability unstable
  * @category constants
  * @since 0.0.1
  */
-export const TideRelease = "0.1.0-beta.1"
+export const TideRelease = "0.1.0-beta.2"
 
 /**
  * @stability unstable

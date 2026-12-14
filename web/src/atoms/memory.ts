@@ -34,8 +34,21 @@ const listFamily = Atom.family((filters: string) =>
 )
 
 /** Memory entries matching `filters`, newest change first, the first 100. */
-export const memoryListAtom = (filters: MemoryFilters) =>
-  listFamily(JSON.stringify(filters, Object.keys(filters).toSorted()))
+export const memoryListAtom = (filters: MemoryFilters) => listFamily(memoryQuery(filters))
+
+const listPageAtom = Atom.family((key: string) => {
+  const { query, token } = pageOfKey(key)
+  return TideApiClient.query("memory", "list", {
+    query: { ...(JSON.parse(query) as MemoryFilters), pageSize: 50, ...(token === "" ? {} : { pageToken: token }) },
+    reactivityKeys: KEYS
+  })
+})
+
+/** Memory entries page by page, newest change first, for `usePaged`; the query is `memoryQuery(filters)`. */
+export const memoryListPages = { page: listPageAtom, pages: pagesFamily(listPageAtom) }
+
+/** The `usePaged` query for memory entries matching `filters`: the same filters give the same text. */
+export const memoryQuery = (filters: MemoryFilters): string => JSON.stringify(filters, Object.keys(filters).toSorted())
 
 const historyFamily = Atom.family((account: AccountId | "all") =>
   TideApiClient.query("memory", "history", {
@@ -73,8 +86,11 @@ export type MemoryMove =
   | { readonly _tag: "Retire"; readonly id: MemoryId }
   | { readonly _tag: "Restore"; readonly id: MemoryId }
 
-/** Makes a memory move and reads memory again everywhere; succeeds with the entry as it now stands. */
-export const memoryMoveFor = Atom.family((_key: string) =>
+/**
+ * A fresh atom that makes a memory move and reads memory again everywhere; succeeds with the entry as it now stands.
+ * Run each move in its own atom (`useIsolatedWrite`): moves to one shared atom interrupt each other.
+ */
+export const memoryMoveAtom = () =>
   TideApiClient.runtime.fn(
     Effect.fnUntraced(function*(move: MemoryMove) {
       const client = yield* TideApiClient
@@ -98,6 +114,3 @@ export const memoryMoveFor = Atom.family((_key: string) =>
     }),
     { reactivityKeys: [memoryReactivityKey] }
   )
-)
-
-export const moveMemoryAtom = memoryMoveFor("shared")

@@ -14,7 +14,6 @@ import type { Suggestion } from "@envoyos/tide-domain/suggestions/Suggestion"
 import * as DateTime from "effect/DateTime"
 import * as Effect from "effect/Effect"
 import * as HttpApiBuilder from "effect/http-api/HttpApiBuilder"
-import { photoOf } from "../world/art.ts"
 import { previewId } from "../world/ids.ts"
 import {
   createSuggestion,
@@ -62,9 +61,10 @@ export const SuggestionsGroupLive = HttpApiBuilder.group(
         yield* Effect.sleep(REFUSAL_MS)
         return yield* new Conflict({ reason: "staleUpdate" })
       }
-      const to = planMove(record, change, Date.now())
+      const now = Date.now()
+      const to = planMove(record, change, now)
       if (to === "statusNotAllowed" || to === "restoreWindowPassed") return yield* new Conflict({ reason: to })
-      preview.act(moveSuggestion(id, JSON.stringify(change)))
+      preview.act(moveSuggestion(id, JSON.stringify(change), now))
       return yield* find(id)
     })
 
@@ -113,7 +113,7 @@ export const SuggestionsGroupLive = HttpApiBuilder.group(
 
           const related = relatedOf(world, input.draft, targetPostId, now)
           if (dryRun === true) return new Created({ suggestion, related, saved: false })
-          preview.act(createSuggestion(JSON.stringify(fresh)))
+          preview.act(createSuggestion(JSON.stringify(fresh), now))
           return new Created({ suggestion: preview.world.suggestions[0]!.suggestion, related, saved: true })
         }),
       list: ({ query }) =>
@@ -179,7 +179,9 @@ export const SuggestionsGroupLive = HttpApiBuilder.group(
       note: ({ params, payload }) =>
         Effect.gen(function*() {
           yield* find(params.id)
-          preview.act(moveSuggestion(params.id, JSON.stringify({ _tag: "note", text: payload.text } satisfies Move)))
+          preview.act(
+            moveSuggestion(params.id, JSON.stringify({ _tag: "note", text: payload.text } satisfies Move), Date.now())
+          )
           return yield* find(params.id)
         }),
       post: ({ params, payload }) =>
@@ -221,8 +223,7 @@ export const SuggestionsGroupLive = HttpApiBuilder.group(
             return yield* new Conflict({ reason: "mediaLimit" })
           }
           const mediaId = previewId("media", nextNumber(preview.world)) as MediaId
-          // Until the file arrives, the image is a placeholder; `uploads.ts` puts the file in its place.
-          preview.update((world) => world.media.set(mediaId, photoOf("Uploading", 220)))
+          // `uploads.ts` keeps the file once it arrives; until then confirming it fails, as on the server.
           return new MediaUpload({
             mediaId,
             url: `${UPLOAD_PREFIX}${mediaId}`,
@@ -233,13 +234,13 @@ export const SuggestionsGroupLive = HttpApiBuilder.group(
         Effect.gen(function*() {
           const suggestion = yield* find(params.id)
           const url = preview.world.media.get(params.mediaId)
-          if (url === undefined) return yield* new InvalidRequest({ field: "mediaId", problem: "invalid" })
+          if (url === undefined) return yield* new InvalidRequest({ field: "media", problem: "missing" })
           // Replies, articles and video ideas hold no images; a thread only on the parts it has.
           const part = payload.part ?? 0
           if (withMedia(suggestion.draft, params.mediaId, part) === undefined) {
             return yield* new InvalidRequest({ field: "mediaId", problem: "notAllowed" })
           }
-          preview.act(setSuggestionImage(params.id, params.mediaId, url, part))
+          preview.act(setSuggestionImage(params.id, params.mediaId, url, part, Date.now()))
           return yield* find(params.id)
         }),
       removeMedia: ({ params }) =>
@@ -250,7 +251,7 @@ export const SuggestionsGroupLive = HttpApiBuilder.group(
             ...(suggestion.yourDraft === null ? [] : mediaOf(suggestion.yourDraft))
           ]
           if (!held.includes(params.mediaId)) return yield* new NotFound({ resource: "media", id: params.mediaId })
-          preview.act(setSuggestionImage(params.id, params.mediaId, null, null))
+          preview.act(setSuggestionImage(params.id, params.mediaId, null, null, Date.now()))
         })
     })
   })

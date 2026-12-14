@@ -4,6 +4,7 @@ import type { AccountId, XUserId } from "@envoyos/tide-domain/Ids"
 import { circleRank } from "@envoyos/tide-domain/people/Circles"
 import type { WaitingPerson } from "@envoyos/tide-domain/people/Person"
 import * as Effect from "effect/Effect"
+import * as FetchHttpClient from "effect/http/FetchHttpClient"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import * as Atom from "effect/reactivity/Atom"
 import { liveReactivityKey, peopleReactivityKey, TideApiClient } from "../lib/api/client.ts"
@@ -58,7 +59,13 @@ export const markDoneAtom = Atom.family((_key: string) =>
   TideApiClient.runtime.fn(
     Effect.fnUntraced(function*(input: { readonly accountId: AccountId; readonly xUserId: XUserId }) {
       const client = yield* TideApiClient
-      yield* client.people.done({ params: { xUserId: input.xUserId }, payload: { account: input.accountId } })
+      // A Done can be sent as the page goes away (see `heldDones`): `keepalive` lets the request outlive it.
+      yield* client.people.done({ params: { xUserId: input.xUserId }, payload: { account: input.accountId } }).pipe(
+        Effect.provideService(
+          FetchHttpClient.Fetch,
+          (url, init) => globalThis.fetch(url, { ...init, keepalive: true })
+        )
+      )
     }),
     { reactivityKeys: [peopleReactivityKey] }
   )

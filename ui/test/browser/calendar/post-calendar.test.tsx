@@ -1,7 +1,7 @@
-import { assert, describe, it, vi } from "@effect/vitest"
+import { afterEach, assert, describe, it, vi } from "@effect/vitest"
 import { act } from "react"
-import { createRoot } from "react-dom/client"
 import { userEvent } from "vitest/browser"
+import { mount, unmountAll } from "../mount.ts"
 
 import { type CalendarPost, PostCalendar } from "../../../src/tide/calendar/post-calendar.tsx"
 import { LAYOUT_CSS } from "../../fixtures/layout.ts"
@@ -40,24 +40,21 @@ const DRAFTS = [{ id: "draft", accountId: "account", text: "Typed errors are doc
 const NO_POSTS: ReadonlyArray<never> = []
 const settle = () => Promise.resolve()
 
+afterEach(unmountAll)
+
 describe("PostCalendar", () => {
   it.each([false, true])("opens on three days starting with the selected date (phone %s)", async (phone) => {
     const host = document.body.appendChild(document.createElement("div"))
-    const root = createRoot(host)
+    const root = mount(host)
     const { view: _view, ...props } = CALENDAR
-    try {
-      await act(async () => root.render(<PostCalendar {...props} phone={phone} onMove={settle} />))
-      assert.deepStrictEqual(
-        Array.from(
-          host.querySelectorAll<HTMLElement>("[data-day]"),
-          (column) => new Date(Number(column.dataset.day)).getDate()
-        ),
-        [10, 11, 12]
-      )
-    } finally {
-      await act(async () => root.unmount())
-      host.remove()
-    }
+    await act(async () => root.render(<PostCalendar {...props} phone={phone} onMove={settle} />))
+    assert.deepStrictEqual(
+      Array.from(
+        host.querySelectorAll<HTMLElement>("[data-day]"),
+        (column) => new Date(Number(column.dataset.day)).getDate()
+      ),
+      [10, 11, 12]
+    )
   })
 
   it("a post dragged an hour and a half down snaps to 10:30 and is moved there", async () => {
@@ -65,7 +62,7 @@ describe("PostCalendar", () => {
     const host = document.body.appendChild(
       Object.assign(document.createElement("div"), { style: "width:800px;height:900px" })
     )
-    const root = createRoot(host)
+    const root = mount(host)
     await act(async () =>
       root.render(
         <PostCalendar {...CALENDAR} onMove={onMove} />
@@ -85,8 +82,6 @@ describe("PostCalendar", () => {
     })
 
     assert.deepStrictEqual(onMove.mock.calls, [["post", new Date(2026, 11, 10, 10, 30).getTime()]])
-    await act(async () => root.unmount())
-    host.remove()
   })
 
   it("a refused move shows the new time until the refusal, then rolls back", async () => {
@@ -95,7 +90,7 @@ describe("PostCalendar", () => {
     const host = document.body.appendChild(
       Object.assign(document.createElement("div"), { style: "width:800px;height:900px" })
     )
-    const root = createRoot(host)
+    const root = mount(host)
     await act(async () =>
       root.render(
         <PostCalendar {...CALENDAR} onMove={onMove} />
@@ -118,8 +113,6 @@ describe("PostCalendar", () => {
     await act(async () => refuse(new Error("Refused")))
 
     assert.deepStrictEqual([moved.split(", ")[1], label().split(", ")[1]], ["10:00", "09:00"])
-    await act(async () => root.unmount())
-    host.remove()
   })
 
   it("a draft placed from the keyboard is scheduled at the slot the arrows picked", async () => {
@@ -127,7 +120,7 @@ describe("PostCalendar", () => {
     const host = document.body.appendChild(
       Object.assign(document.createElement("div"), { style: "width:800px;height:900px" })
     )
-    const root = createRoot(host)
+    const root = mount(host)
     await act(async () =>
       root.render(
         <PostCalendar
@@ -148,8 +141,6 @@ describe("PostCalendar", () => {
     await act(async () => userEvent.keyboard("{Enter}"))
 
     assert.deepStrictEqual(onSchedule.mock.calls, [["draft", new Date(2030, 0, 8, 9, 30).getTime()]])
-    await act(async () => root.unmount())
-    host.remove()
   })
 
   it("a draft dragged from the opened panel onto 10:00 is scheduled there", async () => {
@@ -157,7 +148,7 @@ describe("PostCalendar", () => {
     const host = document.body.appendChild(
       Object.assign(document.createElement("div"), { style: "width:800px;height:900px" })
     )
-    const root = createRoot(host)
+    const root = mount(host)
     await act(async () =>
       root.render(
         <PostCalendar
@@ -189,8 +180,6 @@ describe("PostCalendar", () => {
     })
 
     assert.deepStrictEqual(onSchedule.mock.calls, [["draft", new Date(2030, 0, 8, 10).getTime()]])
-    await act(async () => root.unmount())
-    host.remove()
   })
 
   it("Escape leaves a draft being placed in the tray", async () => {
@@ -198,7 +187,7 @@ describe("PostCalendar", () => {
     const host = document.body.appendChild(
       Object.assign(document.createElement("div"), { style: "width:800px;height:900px" })
     )
-    const root = createRoot(host)
+    const root = mount(host)
     await act(async () =>
       root.render(
         <PostCalendar
@@ -217,7 +206,88 @@ describe("PostCalendar", () => {
     await act(async () => userEvent.keyboard("{Enter}{ArrowDown}{Escape}{Enter}"))
 
     assert.deepStrictEqual(onSchedule.mock.calls, [])
-    await act(async () => root.unmount())
-    host.remove()
+  })
+
+  it("Enter on the placement's Cancel button cancels instead of scheduling", async () => {
+    const onSchedule = vi.fn((_id: string, _at: number) => Promise.resolve())
+    const host = document.body.appendChild(
+      Object.assign(document.createElement("div"), { style: "width:800px;height:900px" })
+    )
+    const root = mount(host)
+    await act(async () =>
+      root.render(
+        <PostCalendar
+          {...CALENDAR}
+          posts={NO_POSTS}
+          drafts={DRAFTS}
+          date={LATER}
+          onMove={settle}
+          onSchedule={onSchedule}
+        />
+      )
+    )
+
+    await act(async () => host.querySelector<HTMLElement>("[aria-controls]")!.click())
+    host.querySelector<HTMLElement>("[data-draft-id=draft]")!.focus()
+    await act(async () => userEvent.keyboard("{Enter}"))
+    const cancel = Array.from(
+      document.querySelectorAll<HTMLButtonElement>("section[aria-label='Placing a draft'] button")
+    ).find((button) => button.textContent === "Cancel")!
+    cancel.focus()
+    await act(async () => userEvent.keyboard("{Enter}"))
+
+    assert.deepStrictEqual(onSchedule.mock.calls, [])
+    assert.isNull(document.querySelector("section[aria-label='Placing a draft']"))
+  })
+
+  it("a post before the first hour drawn is pinned to the top of its day", async () => {
+    const host = document.body.appendChild(
+      Object.assign(document.createElement("div"), { style: "width:800px;height:900px" })
+    )
+    const root = mount(host)
+    const early: CalendarPost = { ...NINE, id: "early", at: new Date(2026, 11, 10, 5, 30).getTime() }
+    await act(async () =>
+      root.render(<PostCalendar {...CALENDAR} posts={[early]} emptyLabel="Nothing planned" onMove={settle} />)
+    )
+
+    const block = host.querySelector<HTMLElement>("[data-post-id=early]")
+    assert.isNotNull(block)
+    assert.include(block!.getAttribute("aria-label"), "05:30")
+    assert.strictEqual(
+      block!.getBoundingClientRect().top,
+      host.querySelector("[data-day]")!.getBoundingClientRect().top
+    )
+    assert.notInclude(host.textContent, "Nothing planned")
+  })
+
+  it("the list keeps a linked post whose earlier partner is before the first day shown", async () => {
+    const host = document.body.appendChild(document.createElement("div"))
+    const root = mount(host)
+    const post: CalendarPost = { ...NINE, id: "a", text: "The post" }
+    const quote: CalendarPost = { ...NINE, id: "b", at: new Date(2026, 11, 11, 10).getTime(), text: "The quote" }
+    const reply: CalendarPost = { ...NINE, id: "c", at: new Date(2026, 11, 12, 10).getTime(), text: "The reply" }
+    const links = [{ from: "a", to: "b" }, { from: "b", to: "c" }]
+    const render = (date: Date) =>
+      act(async () =>
+        root.render(
+          <PostCalendar
+            {...CALENDAR}
+            posts={[post, quote, reply]}
+            links={links}
+            date={date}
+            view="agenda"
+            phone
+            onMove={settle}
+          />
+        )
+      )
+
+    // From the first day, the chain is listed under its first post; from the next, the quote leads it
+    for (const date of [DAY, new Date(2026, 11, 11)]) {
+      await render(date)
+      const rows = Array.from(host.querySelectorAll("button"), (button) => button.textContent ?? "")
+      const texts = ["The post", "The quote", "The reply"].filter((text) => rows.some((row) => row.includes(text)))
+      assert.deepStrictEqual(texts, date === DAY ? ["The post", "The quote", "The reply"] : ["The quote", "The reply"])
+    }
   })
 })

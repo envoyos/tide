@@ -4,6 +4,7 @@ import { AccountId, UserId, XUserId } from "@envoyos/tide-domain/Ids"
 import type { AccountRef } from "@envoyos/tide-ui/tide/account-avatar"
 import * as DateTime from "effect/DateTime"
 
+import { portrait } from "./pictures.ts"
 import { ago, hours, minutes } from "./x.ts"
 
 const USER = UserId.make("user_01jf8zq3m27ab8c4d5e6f7g8h9")
@@ -26,8 +27,8 @@ const PRODUCT = account("2", "namera_app", "#7c3aed", true)
 const COMMUNITY = account("3", "bluechip_club", "#0b7a52", false)
 
 export const AVATARS: Readonly<Record<string, string | null>> = {
-  [PERSONAL.id]: "https://picsum.photos/id/1005/200/200",
-  [PRODUCT.id]: "https://picsum.photos/id/1062/200/200",
+  [PERSONAL.id]: portrait("1005"),
+  [PRODUCT.id]: portrait("1062"),
   [COMMUNITY.id]: null
 }
 

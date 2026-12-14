@@ -38,6 +38,16 @@ describe("Archive", () => {
       assert.deepStrictEqual(urlsOf(page.records), ["https://x.com/mine"])
     }).pipe(Effect.provide(freshArchive())))
 
+  it.effect("records an older build kept on a private page: never read back", () =>
+    Effect.gen(function*() {
+      const archive = yield* Archive
+      yield* archive.add([opened("https://x.com/messages/111-222"), opened("https://x.com/1")], false)
+
+      const page = yield* archive.page({ from: 0, to: at(60), viewerId: null, after: null, limit: 100 })
+
+      assert.deepStrictEqual(urlsOf(page.records), ["https://x.com/1"])
+    }).pipe(Effect.provide(freshArchive())))
+
   it.effect("pruned: older records go, pinned ones and newer ones stay", () =>
     Effect.gen(function*() {
       const archive = yield* Archive

@@ -2,6 +2,8 @@ import { useCallback } from "react"
 
 import { SegmentedControl, SegmentedControlItem } from "@envoyos/tide-ui/segmented-control"
 
+import { ScrollRow } from "./kit.tsx"
+
 /** A demo's switch between a few named choices, in the same look as the state switch. */
 export function ChoiceBar<T extends string>({ label, options, value, onChange }: {
   readonly label: string
@@ -14,10 +16,12 @@ export function ChoiceBar<T extends string>({ label, options, value, onChange }:
     if (picked !== undefined) onChange(picked[0])
   }, [onChange, options])
   return (
-    <SegmentedControl size="sm" value={value} onValueChange={change} aria-label={label}>
-      {options.map(([option, words]) => (
-        <SegmentedControlItem key={option} value={option}>{words}</SegmentedControlItem>
-      ))}
-    </SegmentedControl>
+    <ScrollRow>
+      <SegmentedControl size="sm" value={value} onValueChange={change} aria-label={label}>
+        {options.map(([option, words]) => (
+          <SegmentedControlItem key={option} value={option}>{words}</SegmentedControlItem>
+        ))}
+      </SegmentedControl>
+    </ScrollRow>
   )
 }

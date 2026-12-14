@@ -6,7 +6,7 @@
 // calendarcn's month labels, week numbers, popovers and context menu are gone; a row opens the post.
 
 import { addDays, format, isSameDay, startOfDay } from "date-fns"
-import { useCallback, useMemo } from "react"
+import { Fragment, useCallback, useMemo } from "react"
 
 import { cn } from "../../lib/cn.ts"
 import { CalendarLoadingBar } from "./calendar-loading-bar.tsx"
@@ -35,21 +35,35 @@ export function AgendaView({
   readonly links?: ReadonlyArray<CalendarLink> | undefined
   readonly onOpen: (id: string) => void
 }) {
-  // Each linked pair as the earlier post and the one that follows it.
+  const shown = useMemo(() => {
+    const first = startOfDay(from)
+    const end = addDays(first, DAYS_OF.agenda)
+    return posts.filter((post) => post.start >= first && post.start < end)
+  }, [from, posts])
+  // Each linked pair as the earlier post and the one that follows it, among the posts listed: a post whose partner is
+  // off the list stands on its own day. Ties go by id, so a chain never loops.
   const next = useMemo(() => {
-    const byId = new Map(posts.map((post) => [post.id, post]))
+    const byId = new Map(shown.map((post) => [post.id, post]))
+    const earlier = (a: BlockPost, b: BlockPost) =>
+      a.start.getTime() < b.start.getTime() || (a.start.getTime() === b.start.getTime() && a.id < b.id)
     return new Map((links ?? []).flatMap((link) => {
       const a = byId.get(link.from)
       const b = byId.get(link.to)
-      if (a === undefined || b === undefined) return []
-      return [a.start.getTime() <= b.start.getTime() ? [a.id, b] as const : [b.id, a] as const]
+      if (a === undefined || b === undefined || a === b) return []
+      return [earlier(a, b) ? [a.id, b] as const : [b.id, a] as const]
     }))
-  }, [links, posts])
+  }, [links, shown])
   const following = useMemo(() => new Set([...next.values()].map((post) => post.id)), [next])
+  /** The posts that follow `post`, each after the one before it: a chain A, B, C lists B and C under A. */
+  const thenOf = (post: BlockPost): ReadonlyArray<BlockPost> => {
+    const chain: Array<BlockPost> = []
+    for (let then = next.get(post.id); then !== undefined; then = next.get(then.id)) chain.push(then)
+    return chain
+  }
   const days = Array.from({ length: DAYS_OF.agenda }, (_, index) => addDays(startOfDay(from), index))
     .map((date) => ({
       date,
-      posts: posts.filter((post) => isSameDay(post.start, date)).sort((a, b) => a.start.getTime() - b.start.getTime())
+      posts: shown.filter((post) => isSameDay(post.start, date)).sort((a, b) => a.start.getTime() - b.start.getTime())
     }))
     .filter((day) => day.posts.length > 0 || isSameDay(day.date, today))
 
@@ -79,31 +93,28 @@ export function AgendaView({
             </div>
             <ul className="flex min-w-0 flex-1 flex-col gap-1.5">
               {day.posts.length === 0 ? <li className="pt-1.5 text-[14px] text-fg-muted">Nothing planned</li> : null}
-              {day.posts.filter((post) => !following.has(post.id)).map((post) => {
-                const then = next.get(post.id)
-                return (
-                  <li key={post.id} className="flex flex-col gap-1">
-                    <AgendaRow
-                      post={post}
-                      account={accounts.get(post.accountId)}
-                      hourCycle={hourCycle}
-                      onOpen={onOpen}
-                    />
-                    {then === undefined ? null : (
-                      <>
-                        <span className="ps-3.5 text-[12px] leading-4 text-fg-subtle">then</span>
-                        <AgendaRow
-                          post={then}
-                          account={accounts.get(then.accountId)}
-                          hourCycle={hourCycle}
-                          onOpen={onOpen}
-                          {...(isSameDay(then.start, post.start) ? {} : { day: format(then.start, "EEE") })}
-                        />
-                      </>
-                    )}
-                  </li>
-                )
-              })}
+              {day.posts.filter((post) => !following.has(post.id)).map((post) => (
+                <li key={post.id} className="flex flex-col gap-1">
+                  <AgendaRow
+                    post={post}
+                    account={accounts.get(post.accountId)}
+                    hourCycle={hourCycle}
+                    onOpen={onOpen}
+                  />
+                  {thenOf(post).map((then) => (
+                    <Fragment key={then.id}>
+                      <span className="ps-3.5 text-[12px] leading-4 text-fg-subtle">then</span>
+                      <AgendaRow
+                        post={then}
+                        account={accounts.get(then.accountId)}
+                        hourCycle={hourCycle}
+                        onOpen={onOpen}
+                        {...(isSameDay(then.start, post.start) ? {} : { day: format(then.start, "EEE") })}
+                      />
+                    </Fragment>
+                  ))}
+                </li>
+              ))}
             </ul>
           </section>
         )

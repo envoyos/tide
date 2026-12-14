@@ -8,18 +8,18 @@ import { ownerFixture } from "../../../fixtures/Users.ts"
 import { ingest } from "../../../utils/TestCaptures.ts"
 import { TestFeatures } from "../../../utils/TestFeatures.ts"
 
-// In the `TweetDetail` fixture, two people reply to @austingriffith's thread; he answers the first.
-const AUSTIN = { id: "2024211", handle: "austingriffith" }
-const ANSWERED = "2130496177485603226"
-const WAITING = "2130535344361865600"
+// In the `TweetDetail` fixture, two people reply to @pezenabibefefu's thread; he answers the first.
+const THREAD_AUTHOR = { id: "25161893", handle: "pezenabibefefu" }
+const ANSWERED = "2130496177177620645"
+const WAITING = "2130535343588372645"
 
 layer(TestFeatures)("Mentions", (it) => {
   describe("mentions", () => {
     it.effect("two replies to the account, one answered: both, newest first, with their state", () =>
       Effect.gen(function*() {
         const { user } = yield* ownerFixture
-        const account = yield* (yield* Accounts).create(user.id, accountInput(AUSTIN.handle))
-        yield* ingest(user.id, [responseRecord("TweetDetail", { viewer: AUSTIN })])
+        const account = yield* (yield* Accounts).create(user.id, accountInput(THREAD_AUTHOR.handle))
+        yield* ingest(user.id, [responseRecord("TweetDetail", { viewer: THREAD_AUTHOR })])
 
         const page = yield* (yield* Mentions).mentions(user.id, { account: account.id })
 
@@ -32,20 +32,20 @@ layer(TestFeatures)("Mentions", (it) => {
     it.effect("only those unanswered: the one waiting", () =>
       Effect.gen(function*() {
         const { user } = yield* ownerFixture
-        const account = yield* (yield* Accounts).create(user.id, accountInput(AUSTIN.handle))
-        yield* ingest(user.id, [responseRecord("TweetDetail", { viewer: AUSTIN })])
+        const account = yield* (yield* Accounts).create(user.id, accountInput(THREAD_AUTHOR.handle))
+        yield* ingest(user.id, [responseRecord("TweetDetail", { viewer: THREAD_AUTHOR })])
 
         const page = yield* (yield* Mentions).mentions(user.id, { account: account.id, unanswered: true })
 
         assert.deepStrictEqual(page.items.map((mention) => mention.card.post.id), [WAITING])
       }))
 
-    it.effect("a repost of the account's post (\"RT @binji_x: …\"): not a mention, nobody waiting", () =>
+    it.effect("a repost of the account’s post: not a mention, nobody waiting", () =>
       Effect.gen(function*() {
         const { user } = yield* ownerFixture
-        const binji = { id: "903437147134455810", handle: "binji_x" }
-        const account = yield* (yield* Accounts).create(user.id, accountInput(binji.handle))
-        yield* ingest(user.id, [responseRecord("HomeTimeline", { viewer: binji })])
+        const originalAuthor = { id: "903407050556436645", handle: "lurir_t" }
+        const account = yield* (yield* Accounts).create(user.id, accountInput(originalAuthor.handle))
+        yield* ingest(user.id, [responseRecord("HomeTimeline", { viewer: originalAuthor })])
 
         const page = yield* (yield* Mentions).mentions(user.id, { account: account.id })
 
@@ -81,7 +81,7 @@ layer(TestFeatures)("Mentions", (it) => {
         )
         assert.deepStrictEqual(
           page.items.find((item) => item.kind === "like")?.actors.map((person) => person.id).sort(),
-          ["1561924896766443520", "1720696217817284608"]
+          ["1561865802351636645", "1720591687484436645"]
         )
       }))
   })

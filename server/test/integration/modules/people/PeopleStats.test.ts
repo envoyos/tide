@@ -1,6 +1,7 @@
 import { assert, describe, layer } from "@effect/vitest"
 import type { XPostId, XUserId } from "@envoyos/tide-domain/Ids"
 import * as DateTime from "effect/DateTime"
+import * as Duration from "effect/Duration"
 import * as Effect from "effect/Effect"
 import * as TestClock from "effect/testing/TestClock"
 import { Accounts } from "../../../../src/modules/accounts/Accounts.ts"
@@ -8,6 +9,7 @@ import { Engagement } from "../../../../src/modules/engagement/Engagement.ts"
 import { Memory } from "../../../../src/modules/memory/Memory.ts"
 import { People } from "../../../../src/modules/people/People.ts"
 import { PeopleStats } from "../../../../src/modules/people/PeopleStats.ts"
+import { UserSettings } from "../../../../src/modules/settings/UserSettings.ts"
 import { Database } from "../../../../src/platform/db/Database.ts"
 import { accountInput } from "../../../fixtures/Accounts.ts"
 import { circleEntry } from "../../../fixtures/Memory.ts"
@@ -154,6 +156,28 @@ layer(TestFeatures)("PeopleStats", (it) => {
         const page = yield* (yield* PeopleStats).waiting(other.user.id, {})
 
         assert.deepStrictEqual(page.items, [])
+      }))
+  })
+
+  describe("sweep", () => {
+    it.effect("after a parse refreshed one person that day: still recomputes the rest, dropping who went quiet", () =>
+      Effect.gen(function*() {
+        const { account, user } = yield* world
+        yield* (yield* UserSettings).update(user.id, { timeZone: "UTC" })
+        // Bo's reply leaves the 30 days during the next day.
+        yield* savePosts(user.id, [theirReply("11", ANA.id, 3), theirReply("12", BO.id, 30 * 24 - 12)])
+        const stats = yield* PeopleStats
+        yield* stats.refresh(user.id, account.id)
+
+        yield* TestClock.adjust(Duration.hours(25))
+        yield* stats.afterParse(user.id, [{ accountId: account.id, xUserId: ANA.id }])
+        yield* TestClock.adjust(Duration.hours(3))
+        yield* stats.sweep
+
+        assert.deepStrictEqual(
+          [(yield* stats.of(user.id, ANA.id)).length, (yield* stats.of(user.id, BO.id)).length],
+          [1, 0]
+        )
       }))
   })
 })

@@ -10,6 +10,7 @@ import { toast } from "@envoyos/tide-ui/toast"
 
 import { ChoiceBar } from "../../docs/choice-bar.tsx"
 import { Note, Preview, Section } from "../../docs/kit.tsx"
+import { scene } from "../../docs/samples/pictures.ts"
 import { KINDS, THREAD_25 } from "../../docs/samples/suggestion-states.ts"
 import { DemoBar } from "../../docs/states.tsx"
 import type { PageMeta } from "../../registry.ts"
@@ -40,7 +41,7 @@ const WITH_IMAGE: Draft = {
 
 // An example upload: the file shows from the browser, in five steps of progress; nothing leaves the page.
 const EXAMPLE_IMAGES: EditorImages = {
-  known: [{ id: MediaId.make("media_01m9d3xr80f8dr5gymwqvafe69"), url: "https://picsum.photos/id/1015/1200/800" }],
+  known: [{ id: MediaId.make("media_01m9d3xr80f8dr5gymwqvafe69"), url: scene("1015", 1200, 800) }],
   upload: () => (file, onProgress) =>
     new Promise((resolve) => {
       let step = 0

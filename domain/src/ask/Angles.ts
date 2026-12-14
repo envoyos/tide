@@ -103,9 +103,21 @@ export const MEMORY_EVENT = "tide.memoryProposal"
  */
 export const MemoryProposalEvent = Schema.Struct({ entry: MemoryEntry })
 
+const graphemes = new Intl.Segmenter(undefined, { granularity: "grapheme" })
+
+// At most `max` UTF-16 units, as the draft's length check counts, without splitting an emoji or a combined letter.
+const cutAt = (text: string, max: number): string => {
+  let end = 0
+  for (const { index, segment } of graphemes.segment(text)) {
+    if (index + segment.length > max) break
+    end = index + segment.length
+  }
+  return text.slice(0, end)
+}
+
 /**
- * The draft an angle becomes: a reply's angle is its first 280 characters with the whole as its ready text; a thread
- * needs two posts, so one sent without them is a post.
+ * The draft an angle becomes: a reply's angle is its first 280 characters, never split inside an emoji, with the whole
+ * as its ready text; a thread needs two posts, so one sent without them is a post.
  *
  * **Example** (A reply)
  *
@@ -124,7 +136,7 @@ export const MemoryProposalEvent = Schema.Struct({ entry: MemoryEntry })
 export const draftOfAngle = (angle: AngleInput): Draft => {
   switch (angle.kind) {
     case "reply":
-      return { kind: "reply", angle: angle.text.slice(0, 280).trim(), text: angle.text }
+      return { kind: "reply", angle: cutAt(angle.text, 280).trim(), text: angle.text }
     case "quote":
       return { kind: "quote", text: angle.text }
     case "post":

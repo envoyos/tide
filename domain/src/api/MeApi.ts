@@ -6,7 +6,7 @@ import * as HttpApiGroup from "effect/http-api/HttpApiGroup"
 import * as HttpApiSchema from "effect/http-api/HttpApiSchema"
 import * as Schema from "effect/Schema"
 import { Authentication } from "../Auth.ts"
-import { Forbidden } from "../Errors.ts"
+import { Conflict, Forbidden } from "../Errors.ts"
 import { StorageUsage } from "../media/StoredMedia.ts"
 import { User, UserName } from "../users/User.ts"
 
@@ -45,7 +45,11 @@ export class MeApi extends HttpApiGroup.make("me").add(
     error: Forbidden
   }),
   HttpApiEndpoint.get("photo", "/me/photo", { success: Photo, error: Forbidden }),
-  HttpApiEndpoint.put("setPhoto", "/me/photo", { payload: Photo, success: HttpApiSchema.NoContent, error: Forbidden }),
+  HttpApiEndpoint.put("setPhoto", "/me/photo", {
+    payload: Photo,
+    success: HttpApiSchema.NoContent,
+    error: [Forbidden, Conflict]
+  }),
   HttpApiEndpoint.patch("rename", "/me", {
     payload: Schema.Struct({ name: UserName }),
     success: User,

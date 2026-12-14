@@ -28,7 +28,7 @@ describe("replyInput", () => {
 
 describe("charactersLeft", () => {
   it("counts as X counts, by code point, without the spaces around", () => {
-    assert.strictEqual(charactersLeft(" 👋 hi "), 276)
+    assert.strictEqual(charactersLeft(" 👋 hi "), 275)
   })
 
   it("uses the Premium allowance for a long reply with a link", () => {

@@ -4,7 +4,7 @@
 // distinct id once a day per account. Runs in the background, never in X's tab.
 import { actionFailureOf } from "@envoyos/tide-x/Actions"
 import { notificationsOf } from "@envoyos/tide-x/Notifications"
-import { captureRule } from "@envoyos/tide-x/Operations"
+import { canonicalOperation, captureRule } from "@envoyos/tide-x/Operations"
 import { pageKindOf } from "@envoyos/tide-x/Pages"
 import { parseResponse } from "@envoyos/tide-x/Responses"
 import type { Counts, DistinctKind, Viewer } from "../shared/Counts.ts"
@@ -49,9 +49,10 @@ export const contentsOf = (record: CaptureRecord): Contents => {
   const parsed = parseResponse(record.operation, body)
   const failures = (captureRule(record.operation) === "parsed" ? parsed.failures.length : 0) +
     (actionFailureOf({ ...record, body }) === undefined ? 0 : 1)
-  const query = record.operation === "SearchTimeline" ? record.variables?.["rawQuery"] : undefined
-  const feed = parsed.entries.length > 0 && record.operation !== "SearchTimeline" &&
-    record.operation !== "NotificationsTimeline"
+  const operation = canonicalOperation(record.operation)
+  const query = operation === "SearchTimeline" ? record.variables?.["rawQuery"] : undefined
+  const feed = parsed.entries.length > 0 && operation !== "SearchTimeline" &&
+    operation !== "NotificationsTimeline"
 
   const once = (ids: ReadonlyArray<string>) => [...new Set(ids)]
   // X may send the same person bare in one place and with an avatar in another: the fullest is kept.
@@ -65,7 +66,7 @@ export const contentsOf = (record: CaptureRecord): Contents => {
       articles: once(parsed.posts.flatMap(({ post }) => post.article === null ? [] : [post.id])),
       media: once(parsed.posts.flatMap(({ post }) => post.media.map((media) => media.mediaKey))),
       notifications: once(
-        record.operation === "NotificationsTimeline" ? notificationsOf(body).map(({ id }) => id) : []
+        operation === "NotificationsTimeline" ? notificationsOf(body).map(({ id }) => id) : []
       ),
       searches: typeof query === "string" && query.trim() !== "" ? [query.trim().toLowerCase()] : []
     },

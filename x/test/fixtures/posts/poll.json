@@ -6,14 +6,14 @@
         {
           "key": "choice1_label",
           "value": {
-            "string_value": "Yes",
+            "string_value": "Fer",
             "type": "STRING"
           }
         },
         {
           "key": "choice2_label",
           "value": {
-            "string_value": "No",
+            "string_value": "Za",
             "type": "STRING"
           }
         },
@@ -78,19 +78,19 @@
       "card_platform": {
         "platform": {
           "audience": {
-            "name": "production"
+            "name": "zelegepobi"
           },
           "device": {
-            "name": "Swift",
+            "name": "Unire",
             "version": "12"
           }
         }
       },
       "name": "poll2choice_text_only",
-      "url": "card://2130152927381856256",
+      "url": "card://ubazub.example.com",
       "user_refs_results": []
     },
-    "rest_id": "card://2130152927381856256"
+    "rest_id": "card://ubazub.example.com"
   },
   "cashtag_attachments": [],
   "core": {
@@ -102,19 +102,19 @@
         },
         "affiliates_highlighted_label": {},
         "avatar": {
-          "image_url": "https://pbs.twimg.com/profile_images/2126105493685026816/7VQvzROX_normal.jpg"
+          "image_url": "https://pbs.twimg.com/profile_images/2126105491670036645/Zz1PPA7z_normal.jpg"
         },
         "banner": {
-          "image_url": "https://pbs.twimg.com/profile_banners/2070553494248095744/1796151456"
+          "image_url": "https://pbs.twimg.com/profile_banners/2070295977788436645/0008075958"
         },
         "core": {
-          "created_at": "Fri Jun 26 17:03:17 +0000 2026",
-          "name": "Luis Barragan",
-          "screen_name": "luisbarragan"
+          "created_at": "Fri Jun 26 00:00:00 +0000 2026",
+          "name": "Nivo Zoliloki",
+          "screen_name": "ebakalosesof"
         },
         "follow_request_sent": false,
         "has_graduated_access": true,
-        "id": "VXNlcjoyMDcwNTUzNDk0MjQ4MDk1NzQ0",
+        "id": "VXNlcjoyMDcwMjk1OTc3Nzg4NDM2NjQ1",
         "is_blue_verified": true,
         "location": {
           "location": ""
@@ -128,7 +128,7 @@
         "parody_commentary_fan_label": "None",
         "pinned_items": {
           "tweet_ids_str": [
-            "2130296429700903282"
+            "2130296427643924645"
           ]
         },
         "possibly_sensitive": false,
@@ -136,40 +136,40 @@
           "protected": false
         },
         "profile_bio": {
-          "description": "Showcasing the best Grok Bot creators on X and giving their bots a home at https://t.co/KBCdJAffAQ. See what Grok Bot can do at https://t.co/kDKULbh5x3",
+          "description": "Kabunesisu uza okad Fuko Soz azitalir ki U nef maresu nuraf lovo e ogem da https://t.co/Zz6mTe4QpYg Gef muna Paso Isu fum at uf https://t.co/Zz9VzsAgWm",
           "entities": {
             "description": {
               "urls": [
                 {
-                  "display_url": "meetmybot.ai",
-                  "expanded_url": "http://meetmybot.ai",
+                  "display_url": "okuvo.example.com",
+                  "expanded_url": "http://okuvo.example.com",
                   "indices": [
                     75,
                     98
                   ],
-                  "url": "https://t.co/KBCdJAffAQ"
+                  "url": "https://t.co/Zz2HOiIAob"
                 },
                 {
-                  "display_url": "butitcan.com",
-                  "expanded_url": "http://butitcan.com",
+                  "display_url": "kutomeg.example.com",
+                  "expanded_url": "http://kutomeg.example.com",
                   "indices": [
                     128,
                     151
                   ],
-                  "url": "https://t.co/kDKULbh5x3"
+                  "url": "https://t.co/Zz9VzsAgWm"
                 }
               ]
             },
             "url": {
               "urls": [
                 {
-                  "display_url": "luisbarragan.com",
-                  "expanded_url": "http://luisbarragan.com",
+                  "display_url": "fosevos.example.com",
+                  "expanded_url": "http://fosevos.example.com",
                   "indices": [
                     0,
                     23
                   ],
-                  "url": "https://t.co/3CQcAnDRc6"
+                  "url": "https://t.co/Zz7KPLomC0"
                 }
               ]
             }
@@ -195,7 +195,7 @@
           "live_following": false,
           "muting": false
         },
-        "rest_id": "2070553494248095744",
+        "rest_id": "2070295977788436645",
         "super_follow_eligible": false,
         "super_followed_by": false,
         "super_following": false,
@@ -208,14 +208,14 @@
         },
         "verified_phone_status": false,
         "website": {
-          "url": "https://t.co/3CQcAnDRc6"
+          "url": "https://t.co/Zz7KPLomC0"
         }
       }
     }
   },
   "edit_control": {
     "edit_tweet_ids": [
-      "2130152928136798396"
+      "2130152927921172645"
     ],
     "editable_until_msecs": "1796706609000",
     "edits_remaining": "5",
@@ -232,7 +232,7 @@
   "legacy": {
     "bookmark_count": 9,
     "bookmarked": false,
-    "conversation_id_str": "2130152928136798396",
+    "conversation_id_str": "2130152927921172645",
     "created_at": "Tue Dec 08 04:10:09 +0000 2026",
     "display_text_range": [
       0,
@@ -241,17 +241,17 @@
     "entities": {},
     "favorite_count": 116,
     "favorited": false,
-    "full_text": "Will Grok 4.8 launch with Grok Bot 2.0.0? 👀",
-    "id_str": "2130152928136798396",
+    "full_text": "Guku Rako 4.8 imiden sana Ubot Kur 2.0.0? 👀",
+    "id_str": "2130152927921172645",
     "is_quote_status": false,
     "lang": "en",
     "quote_count": 0,
     "reply_count": 11,
     "retweet_count": 1,
     "retweeted": false,
-    "user_id_str": "2070553494248095744"
+    "user_id_str": "2070295977788436645"
   },
-  "rest_id": "2130152928136798396",
+  "rest_id": "2130152927921172645",
   "unmention_data": {},
   "views": {
     "count": "80401",

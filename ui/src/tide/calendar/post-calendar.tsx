@@ -353,10 +353,14 @@ export function PostCalendar(props: PostCalendarProps) {
     if (minutes === undefined) return
     event.preventDefault()
     event.stopPropagation()
-    const next = new Date(post.start.getTime() + minutes * 60_000)
-    if (Math.abs(minutes) === 1440) next.setTime(addDays(post.start, Math.sign(minutes)).getTime())
-    const clock = minutesOfDay(next)
-    if (clock < dayStartHour * 60 || clock >= dayEndHour * 60) return
+    const byDay = Math.abs(minutes) === 1440
+    // A day keeps the time, even one outside the hours drawn; a step in time stays inside them and on the day
+    const clock = Math.max(
+      dayStartHour * 60,
+      Math.min(minutesOfDay(post.start) + minutes, dayEndHour * 60 - SNAP_MINUTES)
+    )
+    const next = byDay ? addDays(post.start, Math.sign(minutes)) : atMinutes(post.start, clock)
+    if (!byDay && Math.sign(next.getTime() - post.start.getTime()) !== Math.sign(minutes)) return
     commitMove(post, next)
     if (!days.some((day) => dayKey(day) === dayKey(next))) setDate(next)
     focusLater(columnsRef, `[data-post-id="${CSS.escape(post.id)}"]`)

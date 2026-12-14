@@ -29,7 +29,7 @@ const REAL: Profile = { name: "Guillermo Rauch", email: "guillermo@example.com",
 
 function PersonCard({ person }: { readonly person: Profile }) {
   return (
-    <div className="flex w-[340px] items-center gap-3 rounded-xl bg-bg p-4 shadow-card">
+    <div className="flex w-full max-w-[340px] items-center gap-3 rounded-xl bg-bg p-4 shadow-card">
       <Avatar name={person.name} src={avatar(person.username)} />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <span className="font-semibold">{person.name}</span>

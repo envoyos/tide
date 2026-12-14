@@ -9,6 +9,10 @@ import * as Schema from "effect/Schema"
 
 const opt = Schema.optionalKey
 
+const NullableString = Schema.NullOr(Schema.String)
+
+const NullableBoolean = Schema.NullOr(Schema.Boolean)
+
 const Indices = Schema.Tuple([Schema.Number, Schema.Number])
 
 // X's current shape keeps stubs (only `expanded_url`) in `legacy.entities` and a profile's links, so the t.co link
@@ -262,22 +266,23 @@ export const RawUser = Schema.Struct({
   privacy: opt(Schema.Struct({ protected: opt(Schema.Boolean) })),
   relationship_perspectives: opt(Schema.Struct({ following: opt(Schema.Boolean), followed_by: opt(Schema.Boolean) })),
   pinned_items: opt(Schema.Struct({ tweet_ids_str: opt(Schema.Array(Schema.String)) })),
+  // X's REST v1 users send `null` for what is unset (a location, a bio, a banner); `null` is read as unset.
   legacy: opt(Schema.Struct({
     screen_name: opt(Schema.String),
-    name: opt(Schema.String),
-    created_at: opt(Schema.String),
-    description: opt(Schema.String),
-    location: opt(Schema.String),
-    profile_image_url_https: opt(Schema.String),
-    profile_banner_url: opt(Schema.String),
+    name: opt(NullableString),
+    created_at: opt(NullableString),
+    description: opt(NullableString),
+    location: opt(NullableString),
+    profile_image_url_https: opt(NullableString),
+    profile_banner_url: opt(NullableString),
     followers_count: opt(Schema.Number),
     friends_count: opt(Schema.Number),
     statuses_count: opt(Schema.Number),
     favourites_count: opt(Schema.Number),
-    verified_type: opt(Schema.String),
-    protected: opt(Schema.Boolean),
-    following: opt(Schema.Boolean),
-    followed_by: opt(Schema.Boolean),
+    verified_type: opt(NullableString),
+    protected: opt(NullableBoolean),
+    following: opt(NullableBoolean),
+    followed_by: opt(NullableBoolean),
     pinned_tweet_ids_str: opt(Schema.Array(Schema.String)),
     entities: opt(Schema.Struct({ url: opt(LegacyUrls) }))
   }))

@@ -87,14 +87,26 @@ export const wordsOf = (typed: string): string | undefined => {
   return words === "" ? undefined : words
 }
 
-/** The API's query for a search, `now` dating "past week" and the rest; the account the sidebar scopes to wins. */
-export const searchQuery = (search: LibrarySearch, now: number, scoped: AccountId | undefined) => {
-  const account = scoped ?? search.account
+/**
+ * `search` kept to the accounts the sidebar shows (`scoped`, or every account when undefined): a "Seen by" account it
+ * no longer shows drops out.
+ */
+export const scopedSearch = (search: LibrarySearch, scoped: ReadonlyArray<AccountId> | undefined): LibrarySearch =>
+  scoped === undefined || search.account === undefined || scoped.includes(search.account)
+    ? search
+    : withSearch(search, { account: undefined })
+
+/**
+ * The API's query for a search, `now` dating "past week" and the rest. `scoped` is the accounts the sidebar shows when
+ * it shows some, not all: posts any of them saw, narrowed to the "Seen by" account when it is one of them.
+ */
+export const searchQuery = (search: LibrarySearch, now: number, scoped: ReadonlyArray<AccountId> | undefined) => {
+  const { account } = scopedSearch(search, scoped)
   const words = search.q === undefined ? undefined : wordsOf(search.q)
   const author = search.author === undefined ? undefined : authorOf(search.author)
   return {
     ...(words === undefined ? {} : { q: words }),
-    ...(account === undefined ? {} : { account }),
+    ...(account !== undefined ? { account } : scoped === undefined ? {} : { accounts: scoped }),
     ...(author === undefined ? {} : { author }),
     ...(search.since === undefined ? {} : { from: DateTime.makeUnsafe(now - DAYS[search.since] * 86_400_000) }),
     ...(search.media === undefined ? {} : { media: search.media }),

@@ -8,7 +8,8 @@ import { toast } from "@envoyos/tide-ui/toast"
 import { CalendarIcon, CheckIcon, PlusIcon } from "lucide-react"
 
 import { Preview, PropsTable, Section, Specimen } from "../../docs/kit.tsx"
-import { avatar, type Member, TEAM } from "../../docs/samples/team.ts"
+import { missingImage } from "../../docs/samples/pictures.ts"
+import { avatar, TEAM, teamMember } from "../../docs/samples/team.ts"
 import type { PageMeta } from "../../registry.ts"
 
 export const meta: PageMeta = {
@@ -24,10 +25,10 @@ const FALLBACK_NAMES = ["Priya Raman", "Tomas Ek", "Ada Lovelace", "Noor Haddad"
 const SIZES = ["xs", "sm", "md", "lg", "xl"] as const
 
 const GROUP = TEAM.slice(0, 7)
-const SHADCN = TEAM[0] as Member
-const GUILLERMO = TEAM[1] as Member
-const DAN = TEAM[4] as Member
-const REVIEWERS = TEAM.slice(2, 7)
+const SHADCN = teamMember("shadcn")
+const GUILLERMO = teamMember("rauchg")
+const DAN = teamMember("gaearon")
+const REVIEWERS = TEAM.slice(2, 7).filter((person) => person !== GUILLERMO)
 
 function DesignReview() {
   const [joined, setJoined] = useState(false)
@@ -143,7 +144,7 @@ export default function AvatarPage() {
             <Avatar name={GUILLERMO.name} src={avatar(GUILLERMO.username)} />
           </Specimen>
           <Specimen label="failed">
-            <Avatar name={GUILLERMO.name} src="/missing-portrait.png" />
+            <Avatar name={GUILLERMO.name} src={missingImage("missing-portrait.png")} />
           </Specimen>
           <Specimen label="square">
             <Avatar name={GUILLERMO.name} src={avatar(GUILLERMO.username)} shape="square" />

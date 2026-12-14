@@ -1,4 +1,4 @@
-// Responses as the background stamps them, from @envoyos/tide-x's fixtures (real X responses).
+// Responses as the background stamps them, from @envoyos/tide-x's fixtures (synthetic X responses).
 import { readFileSync } from "node:fs"
 import * as Path from "node:path"
 import type { CaptureRecord } from "../../src/background/Queue.ts"

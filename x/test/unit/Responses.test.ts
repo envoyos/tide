@@ -67,11 +67,11 @@ describe("parseResponse", () => {
     const parsed = parseResponse("HomeTimeline", responseFixture("HomeTimeline", 1, "current"))
 
     assert.deepStrictEqual(parsed.entries.map((entry) => [entry.position, entry.postId, entry.promoted]), [
-      [1, "2131046287994724486", false],
-      [2, "2130827629062230484", true],
-      [3, "2131253592317390877", false],
-      [4, "2130994846034976981", false],
-      [5, "2131010341995778090", false]
+      [1, "2131046285317238949", false],
+      [2, "2130827627856916645", true],
+      [3, "2131253588792438949", false],
+      [4, "2130994842174484645", false],
+      [5, "2131010340131958949", false]
     ])
   })
 
@@ -84,7 +84,7 @@ describe("parseResponse", () => {
             entry_id: "tweet-1",
             content: {
               content: {
-                tweet_results: { result: { rest_id: "2130205132935885028" } },
+                tweet_results: { result: { rest_id: "2130205130228756645" } },
                 social_context: { text: "Pinned" }
               }
             }
@@ -94,13 +94,13 @@ describe("parseResponse", () => {
     }
 
     assert.deepStrictEqual(parseResponse("UserOriginalsTimeline", body).entries, [
-      { postId: "2130205132935885028" as XPostId, position: 1, promoted: false, socialContext: "Pinned" }
+      { postId: "2130205130228756645" as XPostId, position: 1, promoted: false, socialContext: "Pinned" }
     ])
   })
 
   it("an analytics page's post in X's current shape: by the account signed in, its organic counts, quotes unknown", () => {
     const parsed = parseResponse("contentPageQuery", responseFixture("contentPageQuery", 1, "current"))
-    const first = parsed.posts.find(({ post }) => post.id === "2131071963749867750")
+    const first = parsed.posts.find(({ post }) => post.id === "2131071962842132645")
 
     assert.deepStrictEqual(
       [first?.post.authorId, first?.post.counts, first?.unknownCounts, first?.state],
@@ -110,6 +110,16 @@ describe("parseResponse", () => {
         ["quotes"],
         null
       ]
+    )
+  })
+
+  it("a post's page in X's current shape, its post in the thread and slim beside it: one post, the fuller copy's", () => {
+    const parsed = parseResponse("TweetDetail", responseFixture("TweetDetail", 1, "current"))
+    const focal = parsed.posts.filter(({ post }) => post.id === "2131076928898068645")
+
+    assert.deepStrictEqual(
+      focal.map(({ post }) => [post.media.length, post.counts.bookmarks, post.conversationId, post.lang]),
+      [[10, 24, "2131076928898068645", "en"]]
     )
   })
 
@@ -135,11 +145,11 @@ describe("parseResponse", () => {
     const parsed = parseResponse("HomeTimeline", responseFixture("HomeTimeline"))
 
     assert.deepStrictEqual(parsed.entries.map((entry) => [entry.position, entry.postId]), [
-      [1, "2130386565927223370"],
-      [2, "2130039728321732963"],
-      [3, "2130550184476344548"],
-      [4, "2130431155363107112"],
-      [5, "2130205132935885028"]
+      [1, "2130386563236884645"],
+      [2, "2130039727850516645"],
+      [3, "2130550183035924645"],
+      [4, "2130431152882708645"],
+      [5, "2130205130228756645"]
     ])
   })
 
@@ -152,7 +162,7 @@ describe("parseResponse", () => {
             entryId: "promoted-tweet-1",
             content: {
               itemContent: {
-                tweet_results: { result: { rest_id: "2130205132935885028" } },
+                tweet_results: { result: { rest_id: "2130205130228756645" } },
                 promotedMetadata: {},
                 socialContext: { text: "Liked by someone" }
               }
@@ -163,7 +173,7 @@ describe("parseResponse", () => {
     }
 
     assert.deepStrictEqual(parseResponse("HomeTimeline", body).entries, [
-      { postId: "2130205132935885028" as XPostId, position: 1, promoted: true, socialContext: "Liked by someone" }
+      { postId: "2130205130228756645" as XPostId, position: 1, promoted: true, socialContext: "Liked by someone" }
     ])
   })
 

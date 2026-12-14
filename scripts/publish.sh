@@ -10,7 +10,16 @@ if [[ -f tide-release.json ]]; then
 elif [[ "$GITHUB_EVENT_NAME" == push ]]; then
   exit 1
 fi
-test "$REVISION" = "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)"
+head=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+if [[ "$head" != "$REVISION" ]]; then
+  # An unrelated push during the build is safe only while main still contains this release.
+  if [[ ! -f tide-release.json ]] ||
+    [[ "$(gh api "repos/$GITHUB_REPOSITORY/compare/$REVISION...$head" --jq .status)" != ahead ]] ||
+    [[ "$(gh api "repos/$GITHUB_REPOSITORY/contents/tide-release.json?ref=$head" --jq .sha)" != "$(git hash-object tide-release.json)" ]]; then
+    echo "The release was superseded or main was rewritten. Check the current release declaration." >&2
+    exit 1
+  fi
+fi
 gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/v$VERSION" |
   jq -e --arg tag "refs/tags/v$VERSION" 'all(.[]; .ref != $tag)' >/dev/null
 

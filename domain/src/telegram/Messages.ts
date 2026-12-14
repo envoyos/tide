@@ -199,16 +199,6 @@ export const spendMessage = (spend: {
   ].join("\n\n")
 
 /**
- * What the bot does, in five lines.
- *
- * @stability unstable
- * @category replies
- * @since 0.0.1
- */
-export const HELP =
-  "**Tide**\n/tide Account overview\n/ask New conversation\n/waiting Replies due\n/memory Review suggestions\n/spend AI budget\n/pause 2h Pause Tide alerts"
-
-/**
  * What `/ask` says.
  *
  * @stability unstable

@@ -37,6 +37,8 @@ import { postMetrics, posts, postStates, sightings } from "../posts/tables.ts"
 export interface PostSearch {
   readonly q?: string | undefined
   readonly account?: AccountId | undefined
+  /** Posts any of these accounts saw or acted on; with `account` as well, both narrow. */
+  readonly accounts?: ReadonlyArray<AccountId> | undefined
   readonly author?: string | undefined
   readonly from?: DateTime.Utc | undefined
   readonly to?: DateTime.Utc | undefined
@@ -98,15 +100,20 @@ export class Library extends Context.Service<Library, {
 
       const search = Effect.fn("Library.search")(function*(userId: UserId, query: PostSearch) {
         const owner = userId as `user_${string}`
-        if (query.account !== undefined) yield* accounts.get(userId, query.account)
+        const named = [...new Set([...(query.account === undefined ? [] : [query.account]), ...(query.accounts ?? [])])]
+        yield* Effect.forEach(named, (id) => accounts.get(userId, id), { discard: true })
         const cursor = yield* cursorOf(query.pageToken)
         const size = query.pageSize ?? DEFAULT_PAGE_SIZE
         const account = query.account as `account_${string}` | undefined
+        const anyOf = query.accounts as ReadonlyArray<`account_${string}`> | undefined
         const words = query.q?.trim() === "" ? undefined : query.q?.trim()
         const onPost = <T extends { userId: unknown; xPostId: unknown }>(table: T) =>
           and(eq(table.userId as never, owner), eq(table.xPostId as never, posts.xPostId))
         const byAccount = <T extends { accountId: unknown }>(table: T) =>
-          account === undefined ? undefined : eq(table.accountId as never, account)
+          and(
+            account === undefined ? undefined : eq(table.accountId as never, account),
+            anyOf === undefined ? undefined : inArray(table.accountId as never, [...anyOf])
+          )
 
         const did: Record<NonNullable<PostSearch["did"]>, () => SQL> = {
           read: () => exists(db.select().from(views).where(and(onPost(views), byAccount(views)))),
@@ -132,7 +139,7 @@ export class Library extends Context.Service<Library, {
           : query.media === "any"
           ? sql`jsonb_array_length(${posts.post}->'media') > 0`
           : sql`exists (select 1 from jsonb_array_elements(${posts.post}->'media') as item where item->>'kind' = ${query.media})`
-        const seen = account !== undefined || query.surface !== undefined
+        const seen = account !== undefined || anyOf !== undefined || query.surface !== undefined
           ? exists(
             db.select().from(sightings).where(and(
               onPost(sightings),

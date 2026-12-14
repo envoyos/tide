@@ -80,9 +80,10 @@ const assignColumns = (items: ReadonlyArray<Placeable>, blockMinutes: number) =>
 }
 
 /**
- * The blocks of `day` placed in its column, between `dayStartHour` and `dayEndHour`. Overlapping blocks cascade: each
- * one overlaps the next by 8% of the column, the last keeps `rightGap` percent free so the column can still be
- * pressed. Each block covers `blockMinutes` (see `blockMinutesAt`), and blocks closer than that overlap.
+ * The blocks of `day` placed in its column, between `dayStartHour` and `dayEndHour`. A block outside those hours is
+ * pinned to the nearer edge, so a post is never hidden by the hours drawn; it still shows its own time. Overlapping
+ * blocks cascade: each one overlaps the next by 8% of the column, the last keeps `rightGap` percent free so the column
+ * can still be pressed. Each block covers `blockMinutes` (see `blockMinutesAt`), and blocks closer than that overlap.
  */
 export const positionBlocks = <A extends Placeable>(
   items: ReadonlyArray<A>,
@@ -95,19 +96,20 @@ export const positionBlocks = <A extends Placeable>(
   const dayStart = startOfDay(day)
   const visibleStart = dayStartHour * 60
   const visibleMinutes = dayEndHour * 60 - visibleStart
-  const ofDay = items.filter((item) => {
-    if (!isSameDay(item.start, dayStart)) return false
-    const minutes = minutesOfDay(item.start)
-    return minutes >= visibleStart && minutes < dayEndHour * 60
-  })
-  const assignments = assignColumns(ofDay, blockMinutes)
+  // A block near the end of the day keeps its full height inside the visible hours
+  const drawnAt = (item: A) =>
+    Math.max(visibleStart, Math.min(minutesOfDay(item.start), dayEndHour * 60 - blockMinutes))
+  const ofDay = items.filter((item) => isSameDay(item.start, dayStart))
+  // Pinned blocks share the edge, so they are laid out by where they are drawn, not by their time
+  const assignments = assignColumns(
+    ofDay.map((item) => ({ id: item.id, start: atMinutes(dayStart, drawnAt(item)) })),
+    blockMinutes
+  )
   const overlapAmount = 8
 
   return ofDay.map((item) => {
     const { column, columns } = assignments.get(item.id) ?? { column: 0, columns: 1 }
-    // A block near the end of the day keeps its full height inside the visible hours
-    const minutes = Math.min(minutesOfDay(item.start), dayEndHour * 60 - blockMinutes)
-    const top = ((minutes - visibleStart) / visibleMinutes) * 100
+    const top = ((drawnAt(item) - visibleStart) / visibleMinutes) * 100
     const height = (blockMinutes / visibleMinutes) * 100
     if (columns <= 1) return { item, top, height, left: 0, width: 100 - rightGap, column: 0 }
     const width = (100 - rightGap + overlapAmount * (columns - 1)) / columns

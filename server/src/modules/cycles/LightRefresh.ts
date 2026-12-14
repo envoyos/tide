@@ -85,7 +85,8 @@ export const refreshPrompt = (
 /**
  * The fallback cycle on Sonnet (`lightRefresh`), when the owner's agent missed its cycle and `fallbackCycle` is on:
  * for each account, angles for the open mentions with no suggestion yet, written as mention replies in a `fallback`
- * cycle the server runs. It stops between accounts once the run cost `RUN_CAP_MICROS`.
+ * cycle the server runs. It runs at most once after each of the agent's cycles, stops between accounts once the run
+ * cost `RUN_CAP_MICROS`, and always finishes its cycle, saying when it stopped early.
  *
  * @stability unstable
  * @category services
@@ -137,79 +138,88 @@ export class LightRefresh extends Context.Service<LightRefresh, {
         )).filter((each) => each.mentions.length > 0)
         if (work.length === 0) return 0
 
-        const started = yield* cycles.start(userId, { deviceId: null, client: "server" }, "fallback").pipe(
-          // The owner's agent is at work after all.
-          Effect.catchTag("CycleRunning", () => Effect.succeed(null))
-        )
+        // Ran already since the agent's last cycle, or the agent is at work after all.
+        const started = yield* cycles.startFallback(userId)
         if (started === null) return 0
         const cycleId = started.cycle.id as CycleId
-        const by = { kind: "model", job: "lightRefresh", model: active.draftModel, cycleId } as const
 
         let spent = 0
         let written = 0
         const handles: Array<string> = []
-        for (const { account, mentions } of work) {
-          if (spent >= RUN_CAP_MICROS) break
-          const outcome = yield* jobs.generate(userId, "lightRefresh", {
-            schema: Angles,
-            prompt: refreshPrompt(account, yield* reads.brief(userId, account.id), mentions)
-          }).pipe(
-            Effect.catchTag("AiError", (error) => Effect.as(Effect.logWarning("A light refresh failed", error), null))
-          )
-          if (outcome === null) continue
-          if (outcome._tag === "Skipped") break
-          spent += outcome.costMicros
-
-          const open = new Set(mentions.map((mention) => mention.card.post.id as string))
-          let wrote = 0
-          for (const angle of outcome.value.angles) {
-            const line = angle.angle.trim().slice(0, 280).trim()
-            if (!open.has(angle.mentionPostId) || line.length === 0) continue
-            open.delete(angle.mentionPostId)
-            const text = angle.text?.trim().slice(0, 4000).trim()
-            const why = angle.why.trim().slice(0, 2000).trim()
-            const created = yield* suggestionWrites.create(
-              userId,
-              by,
-              {
-                account: account.id,
-                kind: "mentionReply",
-                targetPostId: angle.mentionPostId as XPostId,
-                draft: {
-                  kind: "mentionReply",
-                  angle: line,
-                  ...(text === undefined || text.length === 0 ? {} : { text })
-                },
-                ...(why.length === 0 ? {} : { why })
-              },
-              { dryRun: false }
-            ).pipe(
-              Effect.as(true),
-              // Answered meanwhile, or past its window: nothing to write.
-              Effect.catchTags({
-                Conflict: () => Effect.succeed(false),
-                InvalidRequest: () => Effect.succeed(false),
-                NotFound: () => Effect.succeed(false)
-              })
-            )
-            if (created) wrote++
-          }
-          written += wrote
-          if (wrote > 0) handles.push(`@${account.handle}`)
-        }
-
-        yield* cycles.finish(
-          userId,
-          null,
-          cycleId,
+        const summary = (stopped: boolean) =>
           `A light refresh while the agent's cycle was missed.\n${
             written === 0
               ? "No mention needed a reply."
               : `${written} mention ${written === 1 ? "reply" : "replies"} for ${handles.join(", ")}.`
-          }`
-        ).pipe(Effect.orDie)
+          }${stopped ? "\nIt stopped early." : ""}`
+
+        const refresh = Effect.gen(function*() {
+          for (const { account, mentions } of work) {
+            if (spent >= RUN_CAP_MICROS) return
+            const outcome = yield* jobs.generate(userId, "lightRefresh", {
+              schema: Angles,
+              prompt: refreshPrompt(account, yield* reads.brief(userId, account.id), mentions)
+            }).pipe(
+              Effect.catchTag("AiError", (error) => Effect.as(Effect.logWarning("A light refresh failed", error), null))
+            )
+            if (outcome === null) continue
+            if (outcome._tag === "Skipped") return
+            spent += outcome.costMicros
+            const by = { kind: "model", job: "lightRefresh", model: outcome.model, cycleId } as const
+
+            const open = new Set(mentions.map((mention) => mention.card.post.id as string))
+            let wrote = 0
+            for (const angle of outcome.value.angles) {
+              const line = angle.angle.trim().slice(0, 280).trim()
+              if (!open.has(angle.mentionPostId) || line.length === 0) continue
+              open.delete(angle.mentionPostId)
+              const text = angle.text?.trim().slice(0, 4000).trim()
+              const why = angle.why.trim().slice(0, 2000).trim()
+              const created = yield* suggestionWrites.create(
+                userId,
+                by,
+                {
+                  account: account.id,
+                  kind: "mentionReply",
+                  targetPostId: angle.mentionPostId as XPostId,
+                  draft: {
+                    kind: "mentionReply",
+                    angle: line,
+                    ...(text === undefined || text.length === 0 ? {} : { text })
+                  },
+                  ...(why.length === 0 ? {} : { why })
+                },
+                { dryRun: false }
+              ).pipe(
+                Effect.as(true),
+                // Answered meanwhile, or past its window: nothing to write.
+                Effect.catchTags({
+                  Conflict: () => Effect.succeed(false),
+                  InvalidRequest: () => Effect.succeed(false),
+                  NotFound: () => Effect.succeed(false)
+                })
+              )
+              if (created) wrote++
+            }
+            written += wrote
+            if (wrote > 0) handles.push(`@${account.handle}`)
+          }
+        })
+        // Close the cycle however the run ends, so the agent's next start isn't refused for 3 hours.
+        const close = (stopped: boolean) =>
+          cycles.finish(userId, null, cycleId, summary(stopped)).pipe(
+            Effect.catch((error) => Effect.logWarning("A light refresh's cycle wasn't finished", error))
+          )
+
+        const stopped = yield* refresh.pipe(
+          Effect.as(false),
+          // The models went off midway: what was written stays.
+          Effect.catchTag("ModelsOff", () => Effect.succeed(true)),
+          Effect.onError(() => close(true))
+        )
+        yield* close(stopped)
         return written
-      }, Effect.catchTag("ModelsOff", () => Effect.succeed(0)))
+      })
 
       return LightRefresh.of({ run })
     })

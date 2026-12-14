@@ -173,8 +173,13 @@ export class CaptureParsing extends Context.Service<CaptureParsing, {
         const handles = new Map<string, string>()
         for (const viewer of viewers) {
           let account = mine.find((candidate) => candidate.xUserId === viewer)
-          const handle = records.find((record) => record.viewerId === viewer && record.viewerHandle !== undefined)
-            ?.viewerHandle ?? read.handles.get(viewer)
+          // A tab can still show the previous account after a switch. Prefer the profile for the signed-in ID.
+          const observed = new Set(
+            records.flatMap((record) =>
+              record.viewerId === viewer && record.viewerHandle ? [record.viewerHandle.toLowerCase()] : []
+            )
+          )
+          const handle = read.handles.get(viewer) ?? (observed.size === 1 ? observed.values().next().value : undefined)
           if (handle !== undefined) handles.set(viewer, handle)
           if (dryRun) {
             if (account !== undefined) found.set(viewer, account.id)

@@ -1,6 +1,7 @@
 import { useState } from "react"
 
 import type { PersonStanding } from "@envoyos/tide-domain/people/Person"
+import { renderElement, type RenderProp } from "@ui-sdk/react/primitive"
 import { ClockIcon } from "lucide-react"
 
 import { Avatar } from "../../avatar.tsx"
@@ -21,6 +22,8 @@ export interface PersonChipProps {
   readonly waitingSince?: Date | null
   /** Where their name goes: their page in tide. */
   readonly href?: string
+  /** Their page as a router's `<Link>`, so the name opens it without reloading the app; wins over `href`. */
+  readonly link?: RenderProp
   readonly size?: "sm" | "md"
   readonly className?: string
 }
@@ -46,6 +49,7 @@ export function PersonChip({
   standings,
   waitingSince = null,
   href,
+  link,
   size = "md",
   className
 }: PersonChipProps) {
@@ -65,13 +69,13 @@ export function PersonChip({
             size === "sm" ? "items-baseline gap-1.5 text-[14px] leading-5" : "flex-col text-[15px] leading-5"
           )}
         >
-          {href === undefined ?
+          {href === undefined && link === undefined ?
             <span className="truncate font-semibold text-fg">{person.name}</span> :
-            (
-              <a href={href} className="truncate rounded-[3px] font-semibold text-fg hover:underline focus-ring">
-                {person.name}
-              </a>
-            )}
+            renderElement("a", {
+              ...(href === undefined ? {} : { href }),
+              className: "truncate rounded-[3px] font-semibold text-fg hover:underline focus-ring",
+              children: person.name
+            }, link)}
           <span className={cn("truncate text-fg-muted", size === "md" && "text-[14px]")}>@{person.handle}</span>
         </span>
       </span>

@@ -8,7 +8,7 @@ import { type PersonStanding, WaitingPerson } from "@envoyos/tide-domain/people/
 import { WAITING_DAYS, waitingOf } from "@envoyos/tide-domain/people/Waiting"
 import { dayOf } from "@envoyos/tide-domain/plan/Plan"
 import { OpenStatus } from "@envoyos/tide-domain/suggestions/Lifecycle"
-import { and, eq, gte, inArray, isNotNull, isNull, max, ne, notInArray, or, sql } from "drizzle-orm"
+import { and, eq, gte, inArray, isNotNull, isNull, min, ne, notInArray, or, sql } from "drizzle-orm"
 import { alias } from "drizzle-orm/pg-core"
 import * as Context from "effect/Context"
 import * as DateTime from "effect/DateTime"
@@ -106,8 +106,9 @@ export class PeopleStats extends Context.Service<PeopleStats, {
   /** The owner's "Done": the person waits no more, until a newer post of theirs. */
   readonly done: (userId: UserId, accountId: AccountId, xUserId: string) => Effect.Effect<void, NotFound>
   /**
-   * The nightly run, for every user whose clock passed `NIGHTLY_AT` with no row computed on their day yet: each
-   * account refreshed whole. One user's failure is logged and never stops the rest. Returns the users refreshed.
+   * The nightly run, for every user whose clock passed `NIGHTLY_AT`: each account not yet refreshed whole on their day
+   * (some row computed before it) refreshed whole. One user's failure is logged and never stops the rest. Returns the
+   * users refreshed.
    */
   readonly sweep: Effect.Effect<number>
 }>()("@envoyos/tide-server/PeopleStats") {
@@ -437,11 +438,18 @@ export class PeopleStats extends Context.Service<PeopleStats, {
           const run = Effect.gen(function*() {
             const { timeZone } = yield* settings.get(userId as UserId)
             if (!hasPassed(now, timeZone, NIGHTLY_AT)) return
-            const [last] = yield* db.select({ at: max(peopleStats.computedAt) }).from(peopleStats)
-              .where(eq(peopleStats.userId, userId)).pipe(Effect.orDie)
+            // A whole refresh rewrites every row it keeps, so an account whose oldest row is from today needs none.
+            // A parse's refresh leaves the rows it did not touch older, so it stands in only when it touched them all.
+            const oldest = yield* db.select({ accountId: peopleStats.accountId, at: min(peopleStats.computedAt) })
+              .from(peopleStats).where(eq(peopleStats.userId, userId)).groupBy(peopleStats.accountId)
+              .pipe(Effect.orDie)
             const today = dayOf(now.epochMilliseconds, timeZone)
-            if (last?.at != null && dayOf(last.at.epochMilliseconds, timeZone) === today) return
-            for (const account of yield* accounts.list(userId as UserId)) yield* refresh(userId as UserId, account.id)
+            const due = (yield* accounts.list(userId as UserId)).filter((account) => {
+              const at = oldest.find((row) => row.accountId === account.id)?.at
+              return at === undefined || at === null || dayOf(at.epochMilliseconds, timeZone) !== today
+            })
+            if (due.length === 0) return
+            for (const account of due) yield* refresh(userId as UserId, account.id)
             refreshed++
           })
           yield* run.pipe(

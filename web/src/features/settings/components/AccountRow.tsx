@@ -1,4 +1,3 @@
-import { useAtomSet } from "@effect/atom-react/Hooks"
 import type { Account } from "@envoyos/tide-domain/accounts/Account"
 import { Badge } from "@envoyos/tide-ui/badge"
 import { Button } from "@envoyos/tide-ui/button"
@@ -10,11 +9,10 @@ import * as Exit from "effect/Exit"
 import { ArchiveRestoreIcon, ChevronRightIcon } from "lucide-react"
 import { useCallback, useMemo } from "react"
 import { useAccountRef } from "../../../hooks/useAccountRef.ts"
-import { accountsReactivityKey } from "../../../lib/api/client.ts"
+import { useIsolatedWrite } from "../../../hooks/useIsolatedWrite.ts"
 import { archiveAccountAtom, restoreAccountAtom } from "../atoms/settings.ts"
 import { ROLES } from "../model/accountForm.ts"
 
-const KEYS = [accountsReactivityKey]
 const ROLE_LABEL = new Map(ROLES)
 
 export function AccountRow({ account }: { readonly account: Account }) {
@@ -44,9 +42,9 @@ export function AccountRow({ account }: { readonly account: Account }) {
 
 export function ArchiveRow({ account }: { readonly account: Account }) {
   const navigate = useNavigate()
-  const archive = useAtomSet(archiveAccountAtom(account.id), { mode: "promiseExit" })
+  const archive = useIsolatedWrite(archiveAccountAtom)
   const archiveNow = useCallback(async () => {
-    const exit = await archive({ params: { id: account.id }, reactivityKeys: KEYS })
+    const exit = await archive(account.id)
     if (Exit.isSuccess(exit)) {
       void navigate({ to: "/settings/accounts", replace: true })
       toast.success({ title: `@${account.handle} is archived`, description: "Restore it from Archived any time." })
@@ -69,9 +67,9 @@ export function ArchiveRow({ account }: { readonly account: Account }) {
 export function ArchivedRow({ account }: { readonly account: Account }) {
   const ref = useAccountRef(account)
   const avatar = useMemo(() => <AccountAvatar account={ref} size="md" className="grayscale" />, [ref])
-  const restore = useAtomSet(restoreAccountAtom(account.id), { mode: "promiseExit" })
+  const restore = useIsolatedWrite(restoreAccountAtom)
   const restoreNow = useCallback(async () => {
-    const exit = await restore({ params: { id: account.id }, reactivityKeys: KEYS })
+    const exit = await restore(account.id)
     if (Exit.isSuccess(exit)) toast.success({ title: `@${account.handle} is back` })
     else toast.error({ title: `@${account.handle} is still archived`, description: "Try again in a moment." })
   }, [account.handle, account.id, restore])

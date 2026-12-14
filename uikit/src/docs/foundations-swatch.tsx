@@ -3,6 +3,7 @@ import { useCallback, useMemo, useRef, useState } from "react"
 import { useHaptics } from "@envoyos/tide-ui/haptics"
 import { cn } from "@envoyos/tide-ui/lib/cn"
 import { CheckIcon } from "lucide-react"
+import { copyText } from "./clipboard.ts"
 
 export interface Token {
   readonly name: string
@@ -31,8 +32,8 @@ export function Swatch({ token }: { readonly token: Token }) {
   // One reset timer, restarted on each copy, so rapid presses keep "Copied" up until the last one settles.
   const reset = useRef(0)
   const haptic = useHaptics()
-  const copy = useCallback(() => {
-    void navigator.clipboard.writeText(`var(${token.variable})`)
+  const copy = useCallback(async () => {
+    if (!(await copyText(`var(${token.variable})`))) return
     haptic("selection")
     setCopied(true)
     window.clearTimeout(reset.current)

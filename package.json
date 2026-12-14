@@ -1,6 +1,6 @@
 {
   "name": "tide",
-  "version": "0.1.0-beta.1",
+  "version": "0.1.0-beta.2",
   "private": true,
   "type": "module",
   "scripts": {
@@ -20,8 +20,8 @@
   },
   "dependencies": {
     "@effect/platform-node": "catalog:",
-    "@envoyos/runtime": "0.1.0-beta.1",
-    "@envoyos/sdk": "0.1.0-beta.1",
+    "@envoyos/runtime": "0.1.0-beta.2",
+    "@envoyos/sdk": "0.1.0-beta.2",
     "@envoyos/tide-server": "workspace:*",
     "effect": "catalog:"
   },

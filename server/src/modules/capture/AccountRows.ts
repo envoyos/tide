@@ -8,6 +8,7 @@ import { audienceOf, dailyEngagementOf, postMetricsOf, videoMetricsOf } from "@e
 import { type BrowsingMoment, clickOf, isNotInterested, sessionsOf, watchesOf } from "@envoyos/tide-x/Browsing"
 import { restUsersOf, trendsOf } from "@envoyos/tide-x/Context"
 import { notificationsOf } from "@envoyos/tide-x/Notifications"
+import { canonicalOperation } from "@envoyos/tide-x/Operations"
 import type { ParseFailure } from "@envoyos/tide-x/Responses"
 import { groupBy } from "effect/Array"
 import * as DateTime from "effect/DateTime"
@@ -108,6 +109,8 @@ export const accountRows = (
     moments.push({ viewerId: record.viewerId, at: record.capturedAt })
     const accountId = accountFor(record.viewerId)
     if (accountId === undefined) continue
+    // X's newer names for a search, its trends or a notification read as the older ones.
+    const operation = canonicalOperation(record.operation)
     const threw = Result.try(() => {
       if (parsed !== null) {
         for (const entry of parsed.entries) {
@@ -157,7 +160,7 @@ export const accountRows = (
         }
       }
 
-      if (record.operation === "SearchTimeline") {
+      if (operation === "SearchTimeline") {
         const query = record.variables?.["rawQuery"]
         const product = record.variables?.["product"]
         if (typeof query === "string") {
@@ -172,7 +175,7 @@ export const accountRows = (
         }
       }
 
-      if (record.operation === "NotificationsTimeline") {
+      if (operation === "NotificationsTimeline") {
         for (const notification of notificationsOf(body)) {
           rows.engagement.notifications.push({
             accountId,
@@ -205,7 +208,7 @@ export const accountRows = (
         }
       }
 
-      if (record.operation === "ExploreSidebar" || record.operation === "ExplorePage") {
+      if (operation === "ExploreSidebar" || operation === "ExplorePage") {
         for (const trend of trendsOf(body)) rows.trends.push({ accountId, captureId, ...trend, at: seenAt })
       }
 

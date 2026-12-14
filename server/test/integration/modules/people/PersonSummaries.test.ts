@@ -32,9 +32,18 @@ layer(TestFeatures)("PersonSummaries", (it) => {
     return page.items.map((entry) => ({
       text: entry.text,
       author: entry.author,
-      evidence: entry.evidence,
+      evidence: entry.evidence.filter((each) => each.id?.startsWith("personSummary:") === true),
       supersedes: entry.supersedes
     }))
+  })
+  // The model's summary of the person, recorded, and the run that asks for it.
+  const summarise = Effect.fnUntraced(function*(userId: UserId, text: string) {
+    yield* (yield* RecordedModel).answer({
+      job: "personSummary",
+      subject: PERSON,
+      value: { people: [{ xUserId: PERSON, text }] }
+    })
+    return yield* (yield* PersonSummaries).run(userId)
   })
 
   describe("run", () => {
@@ -87,6 +96,38 @@ layer(TestFeatures)("PersonSummaries", (it) => {
           evidence: [{ type: "stat", id: "personSummary:1970-01-08", untrusted: true }],
           supersedes: last!.id
         }])
+      }))
+
+    it.effect("skips someone whose summary the owner accepted, until their profile changes", () =>
+      Effect.gen(function*() {
+        const user = yield* circled
+        const memory = yield* Memory
+        yield* summarise(user.id, "A builder in Pune.")
+        const [accepted] = (yield* memory.list(user.id, { person: PERSON, statuses: ["proposed"] })).items
+        yield* memory.promote(user.id, { kind: "owner" }, accepted!.id)
+        yield* TestClock.adjust("7 days")
+
+        const unchanged = yield* summarise(user.id, "A builder in Pune.")
+        yield* (yield* People).save(yield* Database, user.id, [{
+          user: fullPerson({ bio: "Builds developer tools" }),
+          seenAt: yield* DateTime.now
+        }])
+        const changed = yield* summarise(user.id, "A builder of developer tools.")
+
+        assert.deepStrictEqual([unchanged, changed], [0, 1])
+        assert.deepStrictEqual((yield* proposals(user.id)).map((entry) => entry.supersedes), [accepted!.id])
+      }))
+
+    it.effect("skips someone whose summary the owner declined", () =>
+      Effect.gen(function*() {
+        const user = yield* circled
+        const memory = yield* Memory
+        yield* summarise(user.id, "A builder in Pune.")
+        const [declined] = (yield* memory.list(user.id, { person: PERSON, statuses: ["proposed"] })).items
+        yield* memory.reject(user.id, { kind: "owner" }, declined!.id, undefined)
+        yield* TestClock.adjust("7 days")
+
+        assert.strictEqual(yield* summarise(user.id, "A builder in Pune."), 0)
       }))
   })
 })

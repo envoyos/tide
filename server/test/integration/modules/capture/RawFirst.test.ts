@@ -5,7 +5,9 @@ import { and, eq } from "drizzle-orm"
 import * as Clock from "effect/Clock"
 import * as Effect from "effect/Effect"
 import * as Option from "effect/Option"
+import { TestClock } from "effect/testing"
 import { gunzipSync } from "node:zlib"
+import { Accounts } from "../../../../src/modules/accounts/Accounts.ts"
 import { CaptureParsing, UNREADABLE_RECORDS } from "../../../../src/modules/capture/CaptureParsing.ts"
 import { Captures } from "../../../../src/modules/capture/Captures.ts"
 import { ParseCapture } from "../../../../src/modules/capture/ParseCapture.ts"
@@ -16,18 +18,54 @@ import {
   unknownOperations
 } from "../../../../src/modules/capture/tables.ts"
 import { posts, sightings } from "../../../../src/modules/posts/tables.ts"
+import { Users } from "../../../../src/modules/users/Users.ts"
 import { Database } from "../../../../src/platform/db/Database.ts"
 import { ObjectStorage } from "../../../../src/platform/storage/ObjectStorage.ts"
+import { accountInput } from "../../../fixtures/Accounts.ts"
 import { responseRecord, upload, uploadOf, VIEWER, xResponse } from "../../../fixtures/Captures.ts"
 import { ownerFixture } from "../../../fixtures/Users.ts"
 import { ingest, rowsOf } from "../../../utils/TestCaptures.ts"
 import { TestFeatures } from "../../../utils/TestFeatures.ts"
+import { StorageLimits } from "../../../utils/TestStores.ts"
 
 const device = "device_01m9d3xr80f8dr5gymwqvafe69" as DeviceId
 const signedIn = { capturedAt: Date.UTC(2026, 11, 9, 10), viewerId: VIEWER.id }
 
 layer(TestFeatures)("Captures, raw first", (it) => {
+  it.effect("capture health keeps the last upload after the weekly count rolls over", () =>
+    Effect.gen(function*() {
+      const { user } = yield* ownerFixture
+      const account = yield* (yield* Accounts).create(user.id, accountInput(VIEWER.handle))
+      const service = yield* Captures
+      yield* ingest(user.id, [responseRecord("HomeTimeline", { viewer: VIEWER })])
+      const first = (yield* service.health(user.id)).accounts.find((row) => row.accountId === account.id)
+      assert.strictEqual(first?.captures, 1)
+      assert.isNotNull(first?.lastCaptureAt)
+      yield* TestClock.adjust("8 days")
+      const later = (yield* service.health(user.id)).accounts.find((row) => row.accountId === account.id)
+      assert.strictEqual(later?.captures, 0)
+      assert.deepStrictEqual(later?.lastCaptureAt, first?.lastCaptureAt)
+    }))
+
   describe("receive", () => {
+    it.effect("quota refusals preserve the batch for a retry and surface the same conflict for profile photos", () =>
+      Effect.gen(function*() {
+        const { user } = yield* ownerFixture
+        const limits = yield* StorageLimits
+        const captures = yield* Captures
+        const batch = upload([responseRecord("HomeTimeline")])
+        limits.set(user.id, 0)
+        const failure = yield* Effect.flip(captures.receive(user.id, device, batch))
+        assert.isTrue(failure._tag === "Conflict" && failure.reason === "storageFull")
+        assert.strictEqual(
+          (yield* Effect.flip((yield* Users).setPhoto(user.id, new Uint8Array([1])))).reason,
+          "storageFull"
+        )
+        limits.delete(user.id)
+        const receipt = yield* captures.receive(user.id, device, batch)
+        yield* ParseCapture.execute({ userId: user.id, captureId: receipt.captureId })
+      }))
+
     it.effect("a record tide can't read yet: kept as it came, the rest parsed, the capture partial", () =>
       Effect.gen(function*() {
         const db = yield* Database
@@ -311,7 +349,7 @@ layer(TestFeatures)("Captures, raw first", (it) => {
       Effect.gen(function*() {
         const db = yield* Database
         const { user } = yield* ownerFixture
-        const post = "2130205132935885028"
+        const post = "2130205130228756645"
         const later = xResponse("HomeTimeline").replace(`"favorite_count": 33`, `"favorite_count": 34`)
 
         yield* ingest(user.id, [responseRecord("HomeTimeline", { body: later, capturedAt: Date.UTC(2026, 11, 9, 12) })])

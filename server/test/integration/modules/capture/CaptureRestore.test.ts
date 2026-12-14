@@ -7,6 +7,7 @@ import { gzipSync } from "node:zlib"
 import { CaptureParsing } from "../../../../src/modules/capture/CaptureParsing.ts"
 import { CaptureRestore, RestoreNeedsDevice } from "../../../../src/modules/capture/CaptureRestore.ts"
 import { Captures } from "../../../../src/modules/capture/Captures.ts"
+import { ParseCapture } from "../../../../src/modules/capture/ParseCapture.ts"
 import { captures } from "../../../../src/modules/capture/tables.ts"
 import { posts } from "../../../../src/modules/posts/tables.ts"
 import { Database } from "../../../../src/platform/db/Database.ts"
@@ -27,6 +28,7 @@ layer(TestFeatures)("CaptureRestore", (it) => {
         const db = yield* Database
         const { user } = yield* ownerFixture
         const receipt = yield* (yield* Captures).receive(user.id, uploader, upload([responseRecord("HomeTimeline")]))
+        yield* ParseCapture.execute({ userId: user.id, captureId: receipt.captureId })
         const [received] = yield* db.delete(captures).where(eq(captures.id, receipt.captureId as `capture_${string}`))
           .returning()
 
@@ -56,6 +58,7 @@ layer(TestFeatures)("CaptureRestore", (it) => {
         const db = yield* Database
         const { user } = yield* ownerFixture
         const receipt = yield* (yield* Captures).receive(user.id, uploader, upload([responseRecord("HomeTimeline")]))
+        yield* ParseCapture.execute({ userId: user.id, captureId: receipt.captureId })
         yield* db.delete(captures).where(eq(captures.id, receipt.captureId as `capture_${string}`))
         yield* (yield* CaptureRestore).restore({ userId: user.id, dryRun: false })
 
@@ -69,6 +72,7 @@ layer(TestFeatures)("CaptureRestore", (it) => {
         const db = yield* Database
         const { user } = yield* ownerFixture
         const receipt = yield* (yield* Captures).receive(user.id, uploader, upload([responseRecord("HomeTimeline")]))
+        yield* ParseCapture.execute({ userId: user.id, captureId: receipt.captureId })
         yield* db.delete(captures).where(eq(captures.id, receipt.captureId as `capture_${string}`))
 
         const report = yield* (yield* CaptureRestore).restore({ userId: user.id, dryRun: true })
@@ -119,6 +123,7 @@ layer(TestFeatures)("CaptureRestore", (it) => {
         const { user: before } = yield* ownerFixture
         const { user: after } = yield* ownerFixture
         const receipt = yield* (yield* Captures).receive(before.id, uploader, upload([responseRecord("HomeTimeline")]))
+        yield* ParseCapture.execute({ userId: before.id, captureId: receipt.captureId })
         const [original] = yield* db.select().from(captures)
           .where(eq(captures.id, receipt.captureId as `capture_${string}`))
 
@@ -143,6 +148,7 @@ layer(TestFeatures)("CaptureRestore", (it) => {
         const db = yield* Database
         const { user } = yield* ownerFixture
         const receipt = yield* (yield* Captures).receive(user.id, uploader, upload([responseRecord("HomeTimeline")]))
+        yield* ParseCapture.execute({ userId: user.id, captureId: receipt.captureId })
         yield* db.delete(captures).where(eq(captures.id, receipt.captureId as `capture_${string}`))
         const key = `users/${user.id}/captures/2026-12-10/${captureIdAt(DECEMBER_10)}.json.gz`
         yield* storage.put(key, { body: gzipSync("not json"), contentType: "application/gzip" })

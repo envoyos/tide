@@ -5,6 +5,9 @@ const X = ["https://x.com/*", "https://twitter.com/*", "https://mobile.x.com/*"]
 
 export const manifest = (version: string) => ({
   manifest_version: 3,
+  // Public identity for unpacked Chromium installs. Changing it invalidates the configured extension origin.
+  key:
+    "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAs5q209rGGiUpPkFH/D+oavUmhlHDEdBix5N8Q7GvetcMjbMZyM3QlrMR4CKYlTgvcEMNQWZkDhTuKqHAffLLwS9Nefc54iRGGT+qMFxLL+CLQ8o/NQDxwsdWBcgMYZFqx1VNG2s6TTWh/VR3Atnog6psGjoXFqhYuQ4BDwO9Y7ySDWhz5YBl8+RxA/0aeTyXZZm/tzvRXthd/ABx5VdBbrGDso+W5AgK2Ed0R2TFtV48yP33r4Ove2Nnf6FnXVicJNyYKKwZ4ysPAoflfxekst/jzeQ+XN9pXohuGfyZW4etO832iNjCEl9ogMwAY1Vz7V9bhlRSaCQpoYmn/h0MIQIDAQAB",
   name: "tide",
   // Chromium accepts only numeric components in version.
   version: version.split("-")[0],

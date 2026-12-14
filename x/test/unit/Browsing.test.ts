@@ -13,12 +13,12 @@ const byAction = (action: string) => ui.find((record) => record.action.replace(/
 describe("clickOf", () => {
   it.each(
     [
-      ["tweetText", { kind: "openPost", postId: "2130361566247735634" }],
-      ["link:internal", { kind: "openProfile", handle: "mhenrixon" }],
-      ["tweetTextarea_0_label", { kind: "replyStarted", postId: "2130361566247735634" }],
-      ["tweetButtonInline", { kind: "postSent", postId: "2130361566247735634" }],
-      ["button:Share post", { kind: "shareOpened", postId: "2130361566247735634" }],
-      ["menu:Copy link", { kind: "copyLink", postId: "2130361566247735634" }],
+      ["tweetText", { kind: "openPost", postId: "2130361565185044645" }],
+      ["link:internal", { kind: "openProfile", handle: "loguroneb" }],
+      ["tweetTextarea_0_label", { kind: "replyStarted", postId: "2130361565185044645" }],
+      ["tweetButtonInline", { kind: "postSent", postId: "2130361565185044645" }],
+      ["button:Share post", { kind: "shareOpened", postId: "2130361565185044645" }],
+      ["menu:Copy link", { kind: "copyLink", postId: "2130361565185044645" }],
       ["menu:Not interested in this post", { kind: "menu", label: "Not interested in this post" }],
       ["AppTabBar_Notifications_Link", { kind: "navigate", label: "Notifications" }],
       ["tab:Mentions", { kind: "tab", label: "Mentions" }]
@@ -45,13 +45,13 @@ describe("clickOf", () => {
       action: "link:external",
       capturedAt: 0,
       viewerId: null,
-      target: { href: "https://wedgie.dev/" },
-      post: { id: "2130497188560326931" as never }
+      target: { href: "https://giba.example.com/" },
+      post: { id: "2130497187082300645" as never }
     })
 
     assert.deepStrictEqual(
       [click?.kind, click?.href, click?.postId],
-      ["externalLink", "https://wedgie.dev/", "2130497188560326931"]
+      ["externalLink", "https://giba.example.com/", "2130497187082300645"]
     )
   })
 })

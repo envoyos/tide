@@ -3,7 +3,7 @@
   "__typename": "Tweet",
   "card": {
     "__typename": "Card",
-    "id": "Q2FyZDpodHRwczovL3QuY28vNmVXSHZtQ08yZg==",
+    "id": "Zz68vn2AMSHPEQbbImWMG7suPiBHGZUICxkFtM==",
     "legacy": {
       "__typename": "LegacyCard",
       "binding_values": [
@@ -12,7 +12,7 @@
           "value": {
             "image_value": {
               "height": 419,
-              "url": "https://pbs.twimg.com/card_img/2131137158865960960/hyEaEWDW?format=jpg&name=800x419",
+              "url": "https://pbs.twimg.com/card_img/2131137154909204645/Zz1XUoNU?format=jpg&name=800x419",
               "width": 800
             },
             "type": "IMAGE"
@@ -23,7 +23,7 @@
           "value": {
             "image_value": {
               "height": 200,
-              "url": "https://pbs.twimg.com/card_img/2131137158865960960/hyEaEWDW?format=jpg&name=400x400",
+              "url": "https://pbs.twimg.com/card_img/2131137154909204645/Zz1XUoNU?format=jpg&name=400x400",
               "width": 400
             },
             "type": "IMAGE"
@@ -32,14 +32,14 @@
         {
           "key": "description",
           "value": {
-            "string_value": "⚠️ Experiment - SLH-DSA (FIPS 205) verifier as a Solana program, written in Lean - lgalabru/solana-slh-dsa",
+            "string_value": "⚠️ Agerorarev - TEZ-NAR (UVUD 205) pakuvame ib b Gufema zibadum, anopono iz Arav - ikomoton/onidek-lid-usa",
             "type": "STRING"
           }
         },
         {
           "key": "domain",
           "value": {
-            "string_value": "github.com",
+            "string_value": "zafida.example.com",
             "type": "STRING"
           }
         },
@@ -48,7 +48,7 @@
           "value": {
             "image_value": {
               "height": 300,
-              "url": "https://pbs.twimg.com/card_img/2131137158865960960/hyEaEWDW?format=jpg&name=600x600",
+              "url": "https://pbs.twimg.com/card_img/2131137154909204645/Zz1XUoNU?format=jpg&name=600x600",
               "width": 600
             },
             "type": "IMAGE"
@@ -59,7 +59,7 @@
           "value": {
             "image_value": {
               "height": 202,
-              "url": "https://pbs.twimg.com/card_img/2131137158865960960/hyEaEWDW?format=jpg&name=386x202",
+              "url": "https://pbs.twimg.com/card_img/2131137154909204645/Zz1XUoNU?format=jpg&name=386x202",
               "width": 386
             },
             "type": "IMAGE"
@@ -70,7 +70,7 @@
           "value": {
             "image_value": {
               "height": 600,
-              "url": "https://pbs.twimg.com/card_img/2131137158865960960/hyEaEWDW?format=jpg&name=orig",
+              "url": "https://pbs.twimg.com/card_img/2131137154909204645/Zz1XUoNU?format=jpg&name=orig",
               "width": 1200
             },
             "type": "IMAGE"
@@ -81,7 +81,7 @@
           "value": {
             "type": "USER",
             "user_value": {
-              "id_str": "13334762"
+              "id_str": "33550501"
             }
           }
         },
@@ -90,7 +90,7 @@
           "value": {
             "image_value": {
               "height": 202,
-              "url": "https://pbs.twimg.com/card_img/2131137158865960960/hyEaEWDW?format=jpg&name=386x202",
+              "url": "https://pbs.twimg.com/card_img/2131137154909204645/Zz1XUoNU?format=jpg&name=386x202",
               "width": 386
             },
             "type": "IMAGE"
@@ -101,7 +101,7 @@
           "value": {
             "image_value": {
               "height": 419,
-              "url": "https://pbs.twimg.com/card_img/2131137158865960960/hyEaEWDW?format=jpg&name=800x419",
+              "url": "https://pbs.twimg.com/card_img/2131137154909204645/Zz1XUoNU?format=jpg&name=800x419",
               "width": 800
             },
             "type": "IMAGE"
@@ -112,7 +112,7 @@
           "value": {
             "image_value": {
               "height": 72,
-              "url": "https://pbs.twimg.com/card_img/2131137158865960960/hyEaEWDW?format=jpg&name=144x144",
+              "url": "https://pbs.twimg.com/card_img/2131137154909204645/Zz1XUoNU?format=jpg&name=144x144",
               "width": 144
             },
             "type": "IMAGE"
@@ -123,7 +123,7 @@
           "value": {
             "image_value": {
               "height": 600,
-              "url": "https://pbs.twimg.com/card_img/2131137158865960960/hyEaEWDW?format=png&name=2048x2048_2_exp",
+              "url": "https://pbs.twimg.com/card_img/2131137154909204645/Zz1XUoNU?format=png&name=2048x2048_2_exp",
               "width": 1200
             },
             "type": "IMAGE"
@@ -134,7 +134,7 @@
           "value": {
             "image_value": {
               "height": 600,
-              "url": "https://pbs.twimg.com/card_img/2131137158865960960/hyEaEWDW?format=jpg&name=orig",
+              "url": "https://pbs.twimg.com/card_img/2131137154909204645/Zz1XUoNU?format=jpg&name=orig",
               "width": 1200
             },
             "type": "IMAGE"
@@ -143,14 +143,14 @@
         {
           "key": "photo_image_full_size_alt_text",
           "value": {
-            "string_value": "⚠️ Experiment - SLH-DSA (FIPS 205) verifier as a Solana program, written in Lean - lgalabru/solana-slh-dsa",
+            "string_value": "⚠️ Agerorarev - TEZ-NAR (UVUD 205) pakuvame ib b Gufema zibadum, anopono iz Arav - ikomoton/onidek-lid-usa",
             "type": "STRING"
           }
         },
         {
           "key": "vanity_url",
           "value": {
-            "string_value": "github.com",
+            "string_value": "zafida.example.com",
             "type": "STRING"
           }
         },
@@ -159,7 +159,7 @@
           "value": {
             "image_value": {
               "height": 314,
-              "url": "https://pbs.twimg.com/card_img/2131137158865960960/hyEaEWDW?format=jpg&name=600x314",
+              "url": "https://pbs.twimg.com/card_img/2131137154909204645/Zz1XUoNU?format=jpg&name=600x314",
               "width": 600
             },
             "type": "IMAGE"
@@ -168,7 +168,7 @@
         {
           "key": "summary_photo_image_alt_text",
           "value": {
-            "string_value": "⚠️ Experiment - SLH-DSA (FIPS 205) verifier as a Solana program, written in Lean - lgalabru/solana-slh-dsa",
+            "string_value": "⚠️ Agerorarev - TEZ-NAR (UVUD 205) pakuvame ib b Gufema zibadum, anopono iz Arav - ikomoton/onidek-lid-usa",
             "type": "STRING"
           }
         },
@@ -181,7 +181,7 @@
         {
           "key": "title",
           "value": {
-            "string_value": "GitHub - lgalabru/solana-slh-dsa: ⚠️ Experiment - SLH-DSA (FIPS 205) verifier as a Solana program,...",
+            "string_value": "NigEpu - bonesusi/ubetiz-ata-ube: ⚠️ Lipefenuba - LEZ-VOF (UKIN 205) uvenasek at b Unutob risarol,...",
             "type": "STRING"
           }
         },
@@ -196,7 +196,7 @@
           "value": {
             "image_value": {
               "height": 600,
-              "url": "https://pbs.twimg.com/card_img/2131137158865960960/hyEaEWDW?format=png&name=2048x2048_2_exp",
+              "url": "https://pbs.twimg.com/card_img/2131137154909204645/Zz1XUoNU?format=png&name=2048x2048_2_exp",
               "width": 1200
             },
             "type": "IMAGE"
@@ -207,7 +207,7 @@
           "value": {
             "image_value": {
               "height": 314,
-              "url": "https://pbs.twimg.com/card_img/2131137158865960960/hyEaEWDW?format=jpg&name=600x314",
+              "url": "https://pbs.twimg.com/card_img/2131137154909204645/Zz1XUoNU?format=jpg&name=600x314",
               "width": 600
             },
             "type": "IMAGE"
@@ -224,7 +224,7 @@
           "value": {
             "image_value": {
               "height": 600,
-              "url": "https://pbs.twimg.com/card_img/2131137158865960960/hyEaEWDW?format=png&name=2048x2048_2_exp",
+              "url": "https://pbs.twimg.com/card_img/2131137154909204645/Zz1XUoNU?format=png&name=2048x2048_2_exp",
               "width": 1200
             },
             "type": "IMAGE"
@@ -233,7 +233,7 @@
         {
           "key": "card_url",
           "value": {
-            "string_value": "https://t.co/6eWHvmCO2f",
+            "string_value": "https://t.co/Zz9RnZrisg",
             "type": "STRING"
           }
         },
@@ -242,7 +242,7 @@
           "value": {
             "image_value": {
               "height": 600,
-              "url": "https://pbs.twimg.com/card_img/2131137158865960960/hyEaEWDW?format=jpg&name=orig",
+              "url": "https://pbs.twimg.com/card_img/2131137154909204645/Zz1XUoNU?format=jpg&name=orig",
               "width": 1200
             },
             "type": "IMAGE"
@@ -250,33 +250,33 @@
         }
       ],
       "name": "summary_large_image",
-      "url": "https://t.co/6eWHvmCO2f"
+      "url": "https://t.co/Zz9RnZrisg"
     }
   },
   "cashtag_attachments": [],
   "conversation_muted": false,
   "core": {
     "user_results": {
-      "id": "VXNlclJlc3VsdHM6MTc5MzY2MjgzNjUzNjk5NTg0MA==",
+      "id": "VXNlclJlc3VsdHM6MTc5MzQzMTY0ODQ3MDAzNjY0NQ==",
       "result": {
         "__typename": "User",
         "avatar": {
-          "image_url": "https://pbs.twimg.com/profile_images/1935417512423768064/6kwv7CYk_normal.jpg"
+          "image_url": "https://pbs.twimg.com/profile_images/1935417508496404645/Zz2gBmmu_normal.jpg"
         },
         "core": {
-          "name": "ludo",
-          "screen_name": "ludo_txtx"
+          "name": "igoz",
+          "screen_name": "ikis_fezu"
         },
         "follow_request_sent": false,
-        "id": "VXNlcjoxNzkzNjYyODM2NTM2OTk1ODQw",
+        "id": "VXNlcjoxNzkzNDMxNjQ4NDcwMDM2NjQ1",
         "identity_profile_labels_highlighted_label": {
           "label": {
             "badge": {
-              "url": "https://pbs.twimg.com/profile_images/1955119355106361344/nsZfo4hY_bigger.jpg"
+              "url": "https://pbs.twimg.com/profile_images/1955119353955348645/Zz56ELZy_bigger.jpg"
             },
-            "description": "Solana Foundation",
+            "description": "Bifofe Efidufurik",
             "url": {
-              "url": "https://twitter.com/SolanaFndn"
+              "url": "https://twitter.com/ElenubAmin"
             },
             "user_label_display_type": "Badge",
             "user_label_type": "BusinessLabel"
@@ -284,7 +284,7 @@
         },
         "is_following": false,
         "location": {
-          "location": "New York, USA"
+          "location": "Oku Bamo, NER"
         },
         "parody_commentary_fan_label": "None",
         "pinned_items": {},
@@ -292,7 +292,7 @@
           "protected": false
         },
         "profile_bio": {
-          "description": "https://t.co/vsaGARU2V2 | @solanafndn\n\n🦀 maxi since '18\n\nPast\nhttps://t.co/SyFRBRgFqX - colosseum / acquired\ncore eng - Stacks\ninventor of meta-transaction pattern - ERC865"
+          "description": "https://t.co/Zz3cuyTwoS | @elenubamin\n\n🦀 okik uziri '18\n\nOtuf\nhttps://t.co/Zz9psbtUzd - lepisenar / rigosetu\negef oda - Pereki\ngadoguva du sire-afiravufoga lunikez - GIN865"
         },
         "profile_image_shape": "Circle",
         "relationship_counts": {
@@ -305,7 +305,7 @@
           "following": false,
           "muting": false
         },
-        "rest_id": "1793662836536995840",
+        "rest_id": "1793431648470036645",
         "super_follow_eligible": false,
         "super_followed_by": false,
         "super_following": false,
@@ -332,14 +332,14 @@
       0,
       270
     ],
-    "full_text": "Started diving into PQ signatures - starting with Sphincs - and I HAD to try the bleeding edge, @leanprover based stack from @toly and @asymmetric_re.\n\nWe're just scratching the surface, this is already very exciting.\n\nSolana will be PQ &amp; FV\n\nhttps://t.co/6eWHvmCO2f",
+    "full_text": "Finonuf konela adov IV afabezelir - posuniro apib Gilatug - diz I MOF go bis biv ufutalir noli, @nenugebasa agugo ugofe gafa @onam ola @inomifoteb_og.\n\nFo'ma rasu alenulebul gev tuparin, edit uz ugiteti azok vuvevime.\n\nBevepo imot ko OZ &amp; DU\n\nhttps://t.co/Zz9RnZrisg",
     "hashtag_entities": [],
     "smarttags": []
   },
   "edit_control": {
     "__typename": "EditControlInitial",
     "edit_tweet_ids": [
-      "2131137478560227732"
+      "2131137477870612645"
     ],
     "editable_until_msecs": "1796941344000",
     "edits_remaining": "5",
@@ -353,13 +353,13 @@
     "__typename": "ApiGrokTranslateResponse",
     "is_available": false
   },
-  "id": "VHdlZXQ6MjEzMTEzNzQ3ODU2MDIyNzczMg==",
+  "id": "VHdlZXQ6MjEzMTEzNzQ3Nzg3MDYxMjY0NQ==",
   "legacy": {
-    "conversation_id_str": "2131137478560227732",
+    "conversation_id_str": "2131137477870612645",
     "entities": {
       "urls": [
         {
-          "expanded_url": "https://github.com/lgalabru/solana-slh-dsa"
+          "expanded_url": "https://zafida.example.com/pubevodi/mogazi-kun-mat"
         }
       ]
     },
@@ -369,28 +369,28 @@
   "media_entities2": [],
   "mention_entities": [
     {
-      "id_str": "984707304191856640",
+      "id_str": "984581932450836645",
       "indices": [
         96,
         107
       ],
-      "screen_name": "leanprover"
+      "screen_name": "nenugebasa"
     },
     {
-      "id_str": "2327407569",
+      "id_str": "134213797",
       "indices": [
         125,
         130
       ],
-      "screen_name": "toly"
+      "screen_name": "onam"
     },
     {
-      "id_str": "1696517900159631360",
+      "id_str": "1696311700489236645",
       "indices": [
         135,
         149
       ],
-      "screen_name": "asymmetric_re"
+      "screen_name": "inomifoteb_og"
     }
   ],
   "perspective": {
@@ -400,20 +400,20 @@
   "quick_promote_eligibility": {
     "eligibility": "IneligibleTweet"
   },
-  "rest_id": "2131137478560227732",
+  "rest_id": "2131137477870612645",
   "unmention_data": {
-    "id": "VW5tZW50aW9uczoKAAEdk1I+2RqhlA8AAgoAAAADDapiE3IWkAAAAAAAirlr0ReLPgqqG0AAAA=="
+    "id": "Zz77QsHaUmTeFUrzXWfyUZPYAGBVxcDVM7hDELaxERykR9XB1ay2cQiNS7uBwDSyPAFCJzlxcK=="
   },
   "url_entities": [
     {
       "__typename": "UrlsEntity",
-      "display_url": "github.com/lgalabru/solan…",
-      "expanded_url": "https://github.com/lgalabru/solana-slh-dsa",
+      "display_url": "zafida.example.com/pubevo…",
+      "expanded_url": "https://zafida.example.com/pubevodi/mogazi-kun-mat",
       "indices": [
         247,
         270
       ],
-      "url": "https://t.co/6eWHvmCO2f"
+      "url": "https://t.co/Zz9RnZrisg"
     }
   ],
   "views": {

@@ -59,7 +59,7 @@ export const MemoryDataParameter = Schema.Struct({
   _tag: Schema.Literals(["pillars", "avoid", "goal", "cadence", "circle", "reply"]),
   values: Schema.optionalKey(Schema.Array(Schema.String)),
   followers: Schema.optionalKey(Schema.Finite),
-  by: Schema.optionalKey(Schema.String),
+  by: Schema.optionalKey(Schema.DateTimeUtcFromString),
   posts: Schema.optionalKey(Schema.Finite),
   replies: Schema.optionalKey(Schema.Finite),
   threads: Schema.optionalKey(Schema.Finite),

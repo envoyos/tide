@@ -47,7 +47,8 @@ export class Progress extends Context.Service<Progress, {
         const { timeZone } = yield* settings.get(userId)
         const now = DateTime.makeZonedUnsafe(yield* DateTime.now, { timeZone })
         const dayStart = DateTime.toUtc(DateTime.startOf(now, "day"))
-        const weekStart = DateTime.toUtc(DateTime.startOf(now, "week"))
+        // Weeks start on Monday, as the plan's do.
+        const weekStart = DateTime.toUtc(DateTime.startOf(now, "week", { weekStartsOn: 1 }))
         const monthStart = DateTime.toUtc(DateTime.startOf(now, "month"))
         const since = DateTime.min(weekStart, dayStart)
 
@@ -65,20 +66,22 @@ export class Progress extends Context.Service<Progress, {
         )
 
         // Posted suggestions: long pieces this month, and what the owner said was posted before any capture showed it.
+        // Counted by when they were posted: notes and measurements change `updatedAt` later.
         const said = yield* db.select({
           kind: suggestions.kind,
           postedPostId: suggestions.postedPostId,
-          at: suggestions.updatedAt
+          at: suggestions.postedAt
         }).from(suggestions).where(and(
           eq(suggestions.userId, owner),
           eq(suggestions.accountId, account.id as `account_${string}`),
           eq(suggestions.status, "posted"),
-          gte(suggestions.updatedAt, DateTime.min(monthStart, since)),
+          gte(suggestions.postedAt, DateTime.min(monthStart, since)),
           or(inArray(suggestions.kind, [...LONG_KINDS]), isNull(suggestions.postedPostId))
         )).pipe(Effect.orDie)
         const uncaptured = (kinds: ReadonlyArray<string>, from: DateTime.Utc) =>
           said.filter((row) =>
-            row.postedPostId === null && kinds.includes(row.kind) && DateTime.isGreaterThanOrEqualTo(row.at, from)
+            row.postedPostId === null && row.at !== null && kinds.includes(row.kind) &&
+            DateTime.isGreaterThanOrEqualTo(row.at, from)
           ).length
 
         return {
@@ -87,10 +90,11 @@ export class Progress extends Context.Service<Progress, {
             uncaptured(["reply", "mentionReply"], dayStart),
           threadsThisWeek: new Set(selfReplies.map((post) => post.conversationId)).size +
             uncaptured(["thread"], weekStart),
-          longThisMonth: said.filter((row) =>
-            (LONG_KINDS as ReadonlyArray<string>).includes(row.kind) &&
-            DateTime.isGreaterThanOrEqualTo(row.at, monthStart)
-          ).length
+          longThisMonth:
+            said.filter((row) =>
+              (LONG_KINDS as ReadonlyArray<string>).includes(row.kind) && row.at !== null &&
+              DateTime.isGreaterThanOrEqualTo(row.at, monthStart)
+            ).length
         } satisfies Done
       })
 

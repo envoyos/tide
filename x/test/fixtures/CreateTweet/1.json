@@ -1,8 +1,8 @@
 {
   "variables": {
-    "tweet_text": "doing this now",
+    "tweet_text": "ogutu umin vam",
     "reply": {
-      "in_reply_to_tweet_id": "2130361566247735634",
+      "in_reply_to_tweet_id": "2130361565185044645",
       "exclude_reply_user_ids": []
     },
     "media": {
@@ -12,7 +12,7 @@
     "semantic_annotation_ids": [],
     "disallowed_reply_options": null,
     "semantic_annotation_options": {
-      "source": "Unknown"
+      "source": "Ubupimi"
     }
   },
   "body": {
@@ -30,13 +30,13 @@
                   },
                   "affiliates_highlighted_label": {},
                   "avatar": {
-                    "image_url": "https://pbs.twimg.com/profile_images/1000000000000000002/Sample01_normal.jpg"
+                    "image_url": "https://pbs.twimg.com/profile_images/999999996822548645/Zz4aWcWG_normal.jpg"
                   },
                   "banner": {
-                    "image_url": "https://pbs.twimg.com/profile_banners/1000000000000000001/1788018245"
+                    "image_url": "https://pbs.twimg.com/profile_banners/1000000000000000001/0719681154"
                   },
                   "core": {
-                    "created_at": "Mon May 04 22:23:25 +0000 2020",
+                    "created_at": "Mon May 04 00:00:00 +0000 2020",
                     "name": "Morgan Lee",
                     "screen_name": "sample123"
                   },
@@ -45,7 +45,7 @@
                   "id": "VXNlcjoxMDAwMDAwMDAwMDAwMDAwMDAx",
                   "is_blue_verified": true,
                   "location": {
-                    "location": "India"
+                    "location": "Ikusi"
                   },
                   "media_permissions": {
                     "can_media_tag": true
@@ -65,14 +65,14 @@
                         "display": false,
                         "icon_name": "IconBriefcaseStroke",
                         "id": 1055,
-                        "name": "Software developer/Programmer/Software engineer"
+                        "name": "Ulozafez varilabin/Gibivevigi/Retenika sivilodo"
                       }
                     ],
                     "professional_type": "Creator",
-                    "rest_id": "1557874929663483904"
+                    "rest_id": "1557874926289940645"
                   },
                   "profile_bio": {
-                    "description": "Building open source tools",
+                    "description": "Evetesom inib uvukon nagis",
                     "entities": {
                       "description": {},
                       "url": {
@@ -84,7 +84,7 @@
                               0,
                               23
                             ],
-                            "url": "https://t.co/Example123"
+                            "url": "https://t.co/Zz9UDvfomD"
                           }
                         ]
                       }
@@ -127,14 +127,14 @@
                     }
                   },
                   "website": {
-                    "url": "https://t.co/Example123"
+                    "url": "https://t.co/Zz9UDvfomD"
                   }
                 }
               }
             },
             "edit_control": {
               "edit_tweet_ids": [
-                "2130565057625067812"
+                "2130565056037908645"
               ],
               "editable_until_msecs": "1796804868000",
               "edits_remaining": "5",
@@ -149,7 +149,7 @@
             "legacy": {
               "bookmark_count": 0,
               "bookmarked": false,
-              "conversation_id_str": "2130361566247735634",
+              "conversation_id_str": "2130361565185044645",
               "created_at": "Wed Dec 09 07:27:48 +0000 2026",
               "display_text_range": [
                 11,
@@ -158,23 +158,23 @@
               "entities": {
                 "user_mentions": [
                   {
-                    "id_str": "1518667546370756609",
+                    "id_str": "1518379258483830949",
                     "indices": [
                       0,
                       10
                     ],
-                    "name": "Mikael Henriksson",
-                    "screen_name": "mhenrixon"
+                    "name": "Magofo Borelobulo",
+                    "screen_name": "loguroneb"
                   }
                 ]
               },
               "favorite_count": 0,
               "favorited": false,
-              "full_text": "@mhenrixon doing this now",
-              "id_str": "2130565057625067812",
-              "in_reply_to_screen_name": "mhenrixon",
-              "in_reply_to_status_id_str": "2130361566247735634",
-              "in_reply_to_user_id_str": "1518667546370756609",
+              "full_text": "@loguroneb ozesi boko lab",
+              "id_str": "2130565056037908645",
+              "in_reply_to_screen_name": "loguroneb",
+              "in_reply_to_status_id_str": "2130361565185044645",
+              "in_reply_to_user_id_str": "1518379258483830949",
               "is_quote_status": false,
               "lang": "en",
               "quote_count": 0,
@@ -183,7 +183,7 @@
               "retweeted": false,
               "user_id_str": "1000000000000000001"
             },
-            "rest_id": "2130565057625067812",
+            "rest_id": "2130565056037908645",
             "unmention_data": {},
             "unmention_info": {},
             "views": {

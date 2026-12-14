@@ -115,3 +115,11 @@ export class Growth extends Schema.Class<Growth>("@envoyos/tide-domain/results/R
   followers: Schema.Array(Schema.Struct({ day: Schema.DateTimeUtc, followers: Schema.Int })),
   markers: Schema.Array(Schema.Struct({ card: PostCard, follows: Schema.Int, impressions: Schema.Int }))
 }) {}
+
+/**
+ * Maximum delay after a reporting mark before the observation must show its actual age.
+ * @stability unstable
+ * @category constants
+ * @since 0.1.0
+ */
+export const CHECKPOINT_DELAY_MS = 12 * 3_600_000

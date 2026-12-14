@@ -2,6 +2,8 @@ import { type ReactNode, useCallback, useState } from "react"
 
 import { SegmentedControl, SegmentedControlItem } from "@envoyos/tide-ui/segmented-control"
 
+import { ScrollRow } from "./kit.tsx"
+
 /** The states every product component designs for. */
 export type DemoState = "ready" | "loading" | "empty" | "error"
 
@@ -19,14 +21,16 @@ export function useDemoState(
   const [state, setState] = useState<DemoState>("ready")
   const change = useCallback((value: string | null) => setState((value ?? "ready") as DemoState), [])
   const control = (
-    <SegmentedControl
-      size="sm"
-      value={state}
-      onValueChange={change}
-      aria-label="State"
-    >
-      {states.map((value) => <SegmentedControlItem key={value} value={value}>{LABELS[value]}</SegmentedControlItem>)}
-    </SegmentedControl>
+    <ScrollRow>
+      <SegmentedControl
+        size="sm"
+        value={state}
+        onValueChange={change}
+        aria-label="State"
+      >
+        {states.map((value) => <SegmentedControlItem key={value} value={value}>{LABELS[value]}</SegmentedControlItem>)}
+      </SegmentedControl>
+    </ScrollRow>
   )
   return [state, control] as const
 }

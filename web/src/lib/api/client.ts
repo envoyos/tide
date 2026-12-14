@@ -43,8 +43,11 @@ export const cyclesReactivityKey = "cycles"
 /** The server's models: their status and spend, which every Ask turn adds to. */
 export const modelsReactivityKey = "models"
 
-/** Who waits for an answer, and their stats: People's waiting list and Home's slot. */
+/** Who waits for an answer, and their stats: People's waiting list and Home's slot, the lists and a person's page. */
 export const peopleReactivityKey = "people"
+
+/** The posts captures add: the Library's searches, a post and its thread. */
+export const libraryReactivityKey = "library"
 
 export const apiConnectionAtom = Atom.make<{ readonly origin: string; readonly csrf: string } | null>(null).pipe(
   Atom.keepAlive

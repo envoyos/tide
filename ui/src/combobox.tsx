@@ -1,4 +1,4 @@
-import { type ComponentProps, createContext, type ReactNode, use, useCallback, useMemo, useState } from "react"
+import { type ComponentProps, createContext, type ReactNode, use, useCallback, useId, useMemo, useState } from "react"
 
 import {
   Combobox as ComboboxRoot,
@@ -163,6 +163,7 @@ export function ComboboxChip({
 }: Classed<Omit<ComponentProps<typeof ComboboxChipPrimitive>, "children">> & {
   readonly children?: ReactNode
 }) {
+  const id = useId()
   return (
     <ComboboxChipPrimitive
       {...props}
@@ -171,11 +172,15 @@ export function ComboboxChip({
         className
       )}
     >
-      <span className="min-w-0 truncate">{children}</span>
+      <span id={`${id}-item`} className="min-w-0 truncate">{children}</span>
+      {/* Named "Remove" plus the chip's own text, so each chip's button says what it removes. */}
       <ComboboxChipRemove
-        aria-label="Remove"
+        aria-labelledby={`${id}-remove ${id}-item`}
         className="grid size-6 shrink-0 place-items-center rounded-full text-icon transition-colors hover:bg-hover hover:text-ink"
       >
+        <span id={`${id}-remove`} hidden>
+          Remove
+        </span>
         <XIcon aria-hidden="true" className="size-3.5" />
       </ComboboxChipRemove>
     </ComboboxChipPrimitive>

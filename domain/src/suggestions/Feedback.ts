@@ -119,7 +119,7 @@ const latestPerSuggestion = <R extends Row>(rows: ReadonlyArray<R>): ReadonlyArr
 /**
  * The feedback since `since` from `rows`: each event since then with its suggestion as it stands. Events of the owner's
  * own suggestions don't count: they teach the agents nothing. A suggestion is listed once among notes (its latest note,
- * unless cleared) and once among the posted (however many `posted` events filled it).
+ * unless cleared) and once among the posted (however many `posted` events filled it), while it is still posted.
  *
  * @stability unstable
  * @category constructors
@@ -154,6 +154,8 @@ export const feedbackOf = (since: DateTime.Utc, rows: ReadonlyArray<Row>): Sugge
     })
     .toSorted((a, b) => b.relativeImpressions - a.relativeImpressions)
   const best = ranked.slice(0, FEEDBACK_LIMITS.bestAndWorst)
+  // A match the owner rejected took the suggestion back out of `posted`: its post was not theirs.
+  const posted = latestPerSuggestion(ofKind("posted")).filter(({ suggestion }) => suggestion.status === "posted")
 
   return {
     since,
@@ -161,7 +163,7 @@ export const feedbackOf = (since: DateTime.Utc, rows: ReadonlyArray<Row>): Sugge
       created: ofKind("created").length,
       kept: ofKind("kept").length,
       scheduled: ofKind("scheduled").length,
-      posted: latestPerSuggestion(ofKind("posted")).length,
+      posted: posted.length,
       skipped: ofKind("skipped").length,
       expired: ofKind("expired").length,
       withdrawn: ofKind("withdrawn").length,
@@ -188,7 +190,7 @@ export const feedbackOf = (since: DateTime.Utc, rows: ReadonlyArray<Row>): Sugge
     notes: latestPerSuggestion(ofKind("noted")).flatMap(({ data, event, suggestion }) =>
       data.text === null ? [] : [{ id: suggestion.id, accountId: suggestion.accountId, text: data.text, at: event.at }]
     ),
-    posted: latestPerSuggestion(ofKind("posted")).map(({ data, suggestion }) => ({
+    posted: posted.map(({ data, suggestion }) => ({
       id: suggestion.id,
       kind: suggestion.kind,
       accountId: suggestion.accountId,

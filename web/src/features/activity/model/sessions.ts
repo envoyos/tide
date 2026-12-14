@@ -23,6 +23,16 @@ const sessionOf = (at: number, sessions: ReadonlyArray<BrowsingSession>): Browsi
     at >= session.startedAt.epochMilliseconds - SLACK_MS && at <= session.endedAt.epochMilliseconds + SLACK_MS
   ) ?? null
 
+// The sessions read reaches back to a whole window, so scrolling within one keeps the same read.
+const WINDOW_MS = 30 * 24 * 60 * 60_000
+
+/**
+ * The earliest session end the timeline needs, back to `oldest` (the oldest item loaded): the start of its 30-day
+ * window, less a session's slack, as an ISO time.
+ */
+export const sessionsSince = (oldest: number): string =>
+  new Date(Math.floor(oldest / WINDOW_MS) * WINDOW_MS - SLACK_MS).toISOString()
+
 /**
  * The items (newest first) in their sessions, newest first: each run of items in one session is one group, and a
  * run outside every session is a group of its own.

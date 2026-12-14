@@ -36,6 +36,10 @@ export const PeopleHandlers = HttpApiBuilder.group(
         const user = yield* requireScope("read")
         return yield* directory.get(user.id, params.handle)
       }),
+      person: Effect.fn(function*({ params }) {
+        const user = yield* requireScope("read")
+        return yield* directory.get(user.id, params.handle)
+      }),
       history: Effect.fn(function*({ params, query }) {
         const user = yield* requireScope("read")
         return yield* directory.history(user.id, params.handle, query)

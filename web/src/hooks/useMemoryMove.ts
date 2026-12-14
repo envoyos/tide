@@ -1,16 +1,16 @@
-import { useAtomSet } from "@effect/atom-react/Hooks"
 import { useHaptics } from "@envoyos/tide-ui/haptics"
 import { toast } from "@envoyos/tide-ui/toast"
 import * as Exit from "effect/Exit"
 import { useCallback } from "react"
-import { type MemoryMove, moveMemoryAtom } from "../atoms/memory.ts"
+import { type MemoryMove, memoryMoveAtom } from "../atoms/memory.ts"
+import { useIsolatedWrite } from "./useIsolatedWrite.ts"
 
 /**
- * Makes a memory move: a light buzz when it lands; a buzz and a toast saying what failed (memory left as it was)
- * when it doesn't. Answers whether it landed.
+ * Makes a memory move: a light buzz when it lands; a buzz and a toast saying what failed
+ * when it doesn't. Answers whether it landed. Each move runs on its own, so overlapping moves each answer for themselves.
  */
 export function useMemoryMove(): (move: MemoryMove, failed: string) => Promise<boolean> {
-  const move = useAtomSet(moveMemoryAtom, { mode: "promiseExit" })
+  const move = useIsolatedWrite(memoryMoveAtom)
   const haptic = useHaptics()
   return useCallback(async (next: MemoryMove, failed: string) => {
     const exit = await move(next)
@@ -19,7 +19,7 @@ export function useMemoryMove(): (move: MemoryMove, failed: string) => Promise<b
       return true
     }
     haptic("error")
-    toast.error({ title: failed, description: "Memory is as it was. Try again in a moment." })
+    toast.error({ title: failed, description: "Memory may not have changed. Check it before you try again." })
     return false
   }, [haptic, move])
 }

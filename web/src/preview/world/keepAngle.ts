@@ -19,8 +19,8 @@ export interface KeptAngleInput {
   readonly repurposes?: XPostId | null
 }
 
-/** Keeps an angle (`input` as JSON): a suggestion from Ask, kept, with the owner's version when edited. */
-export const keepAngle = defineAction("keepAngle", (world, json) => {
+/** Keeps an angle (`input` as JSON) at `at`: a suggestion from Ask, kept, with the owner's version when edited. */
+export const keepAngle = defineAction("keepAngle", (world, json, at) => {
   const input = JSON.parse(String(json)) as KeptAngleInput
   const by: Origin = { kind: "ask", conversationId: input.conversationId, model: ASK_MODEL }
   const made: NewSuggestion = {
@@ -31,13 +31,13 @@ export const keepAngle = defineAction("keepAngle", (world, json) => {
     by,
     ...(input.targetPostId === null ? {} : { targetPostId: input.targetPostId })
   }
-  const created = createSuggestion.def.apply(world, JSON.stringify(made)) ?? []
+  const created = createSuggestion.def.apply(world, JSON.stringify(made), at) ?? []
   const record = world.suggestions[0]!
   const id = record.suggestion.id
-  const kept = moveSuggestion.def.apply(world, id, JSON.stringify({ _tag: "keep" })) ?? []
+  const kept = moveSuggestion.def.apply(world, id, JSON.stringify({ _tag: "keep" }), at) ?? []
   const edited = input.edited === null ?
     [] :
-    moveSuggestion.def.apply(world, id, JSON.stringify({ _tag: "edit", draft: input.edited })) ?? []
+    moveSuggestion.def.apply(world, id, JSON.stringify({ _tag: "edit", draft: input.edited }), at) ?? []
   const index = world.suggestions.findIndex((each) => each.suggestion.id === id)
   const now = world.suggestions[index]!
   world.suggestions[index] = {

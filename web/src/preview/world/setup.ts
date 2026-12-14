@@ -6,8 +6,10 @@ import { Settings } from "@envoyos/tide-domain/settings/Settings"
 import { User } from "@envoyos/tide-domain/users/User"
 import * as DateTime from "effect/DateTime"
 import * as Schema from "effect/Schema"
-import { defineAction } from "../store.ts"
+import { actionTime, defineAction } from "../store.ts"
 import { freshAccount } from "./cast.ts"
+import { previewId } from "./ids.ts"
+import { nextNumber } from "./sequence.ts"
 import { accountRecordOf, type World } from "./World.ts"
 
 export const renameProfile = defineAction("renameProfile", (world, name) => {
@@ -44,7 +46,9 @@ export const updateSettings = defineAction("updateSettings", (world, json) => {
 export const createAccount = defineAction("createAccount", (world, json) => {
   const input = JSON.parse(String(json)) as AccountInput
   const n = Math.max(0, ...world.accounts.map((record) => record.cast.n)) + 1
-  world.accounts.push(accountRecordOf(world.cast, { ...freshAccount(n), ...input }, world.now))
+  // A deleted account's id is never given again, as the server's never are.
+  const id = previewId("account", nextNumber(world)) as AccountId
+  world.accounts.push(accountRecordOf(world.cast, { ...freshAccount(n), id, ...input }, world.now))
 })
 
 const changeAccount = (world: World, id: unknown, change: (account: Account) => Partial<Account>) => {
@@ -58,9 +62,9 @@ export const updateAccount = defineAction("updateAccount", (world, id, json) => 
   changeAccount(world, id, () => changes)
 })
 
-/** An account archived (`archived` true) or restored. */
-export const archiveAccount = defineAction("archiveAccount", (world, id, archived) => {
-  changeAccount(world, id, () => ({ archivedAt: archived === true ? DateTime.makeUnsafe(Date.now()) : null }))
+/** An account archived (`archived` true) at `at`, or restored. */
+export const archiveAccount = defineAction("archiveAccount", (world, id, archived, at) => {
+  changeAccount(world, id, () => ({ archivedAt: archived === true ? DateTime.makeUnsafe(actionTime(at)) : null }))
 })
 
 /** An account deleted, with its suggestions. */

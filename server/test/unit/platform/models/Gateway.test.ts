@@ -1,7 +1,9 @@
 import { assert, it } from "@effect/vitest"
 import { Intelligence, ServiceError, testLayer } from "@envoyos/sdk/Intelligence"
-import { Effect, Schema, Stream } from "effect"
+import { UserId } from "@envoyos/tide-domain/Ids"
+import { Effect, Fiber, Schema, Stream } from "effect"
 import { LanguageModel } from "effect/ai"
+import { TestClock } from "effect/testing"
 
 import { Models } from "../../../../src/platform/models/Models.ts"
 
@@ -71,3 +73,96 @@ it.effect("streams the available role and denies a missing role without keeping 
     )
     assert.strictEqual(error._tag, "ModelsOff")
   }).pipe(Effect.provide(Models.layer)))
+
+it.effect("retries a rate-limited call with the same key and answers", () =>
+  Effect.gen(function*() {
+    const service = yield* Intelligence
+    const models = yield* Models
+    const keys: Array<string> = []
+    const request = LanguageModel.generateObject({ schema: Schema.Struct({ title: Schema.String }), prompt: "Name it" })
+
+    const fiber = yield* Effect.forkChild(
+      models.draftOnce(request).pipe(
+        Effect.provideService(Intelligence, {
+          ...service,
+          generate: (prompt) => {
+            keys.push(prompt.key)
+            return keys.length === 1
+              ? Effect.fail(new ServiceError({ reason: "Limited" }))
+              : Effect.succeed({ ...generation, object: { title: "Draft" } })
+          }
+        })
+      )
+    )
+    yield* TestClock.adjust("10 seconds")
+    const response = yield* Fiber.join(fiber)
+
+    assert.strictEqual(response.value.title, "Draft")
+    assert.strictEqual(keys.length, 2)
+    assert.strictEqual(keys[0], keys[1])
+  }).pipe(Effect.provide(Models.layer), Effect.provide(testLayer({ drafting: generation }))))
+
+it.effect("does not retry a call the host could not answer", () =>
+  Effect.gen(function*() {
+    const service = yield* Intelligence
+    const models = yield* Models
+    let calls = 0
+    const request = LanguageModel.generateObject({ schema: Schema.Struct({ title: Schema.String }), prompt: "Name it" })
+
+    const fiber = yield* Effect.forkChild(Effect.flip(
+      models.draftOnce(request).pipe(
+        Effect.provideService(Intelligence, {
+          ...service,
+          generate: () => {
+            calls++
+            return Effect.fail(new ServiceError({ reason: "Unavailable" }))
+          }
+        })
+      )
+    ))
+    yield* TestClock.adjust("10 seconds")
+    const error = yield* Fiber.join(fiber)
+
+    assert.deepStrictEqual([error._tag, calls], ["AiError", 1])
+  }).pipe(Effect.provide(Models.layer), Effect.provide(testLayer({ drafting: generation }))))
+
+it.effect("reads the assigned models, the budget windows and the settled history from the host's usage", () =>
+  Effect.gen(function*() {
+    const service = yield* Intelligence
+    const models = yield* Models
+    const window = (spentMicros: number, paused: boolean) => ({ spentMicros, capMicros: 1_000_000, paused })
+    const host = {
+      ...service,
+      usage: (role: string) =>
+        Effect.succeed({
+          model: role === "drafting" ? "writer" : "reader",
+          assignment: { profile: role === "drafting" ? "writer" : "reader", revision: 1 },
+          day: window(role === "drafting" ? 1_000_000 : 0, role === "drafting"),
+          month: window(2_000_000, false),
+          history: [{ day: role === "drafting" ? "1970-01-02" : "1970-01-01", model: "m", calls: 1, costMicros: 5 }]
+        })
+    }
+
+    const active = yield* models.current!(UserId.make("user_01m9d3xr80f8dr5gymwqvafe69")).pipe(
+      Effect.provideService(Intelligence, host)
+    )
+    const history = yield* models.history!(UserId.make("user_01m9d3xr80f8dr5gymwqvafe69"), 2).pipe(
+      Effect.provideService(Intelligence, host)
+    )
+
+    assert.deepStrictEqual(
+      [
+        active.draftModel,
+        active.smallModel,
+        active.drafting,
+        active.paused,
+        active.windows?.day,
+        active.windows?.month
+      ],
+      ["writer", "reader", true, true, window(1_000_000, true), window(2_000_000, false)]
+    )
+    assert.deepStrictEqual(history.map((row) => [row.day, row.role]), [
+      ["1970-01-02", "drafting"],
+      ["1970-01-01", "classification"]
+    ])
+  }).pipe(Effect.provide(Models.layer), Effect.provide(testLayer({}))))

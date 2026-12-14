@@ -5,6 +5,7 @@ import { HeartIcon } from "lucide-react"
 import { useCallback } from "react"
 import { CardEmpty } from "../../../components/CardEmpty.tsx"
 import { DataCard } from "../../../components/DataCard.tsx"
+import { PersonLink } from "../../../components/RouteLinks.tsx"
 import { samplePerson } from "../../../lib/samplePeople.ts"
 import { SAMPLE_POST } from "../../../lib/samples.ts"
 import { sinceWords } from "../model/story.ts"
@@ -41,7 +42,7 @@ export function EngagersCard({ story }: { readonly story: PostStory | undefined 
           <li key={`${engager.person.id}-${engager.kind}`}>
             <PersonRow
               person={engager.person}
-              href={`/people/${engager.person.handle}`}
+              link={<PersonLink handle={engager.person.handle} />}
               trailing={`${KIND[engager.kind] ?? engager.kind}, ${
                 sinceWords(engager.at.epochMilliseconds - posted)
               } in`}

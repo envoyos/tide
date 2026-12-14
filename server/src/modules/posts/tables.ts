@@ -38,7 +38,8 @@ export const posts = pgTable("posts", {
 ])
 
 /**
- * A post's counts each time they were seen to change: its history.
+ * A post's counts each time they were seen to change: its history. `unknownCounts` are the counts the sighting didn't
+ * show, filled from the point before it (or 0 with none), so a capture that lands before it later fills them again.
  *
  * @stability unstable
  * @category operations
@@ -53,7 +54,9 @@ export const postMetrics = pgTable("post_metrics", {
   replies: integer("replies").notNull(),
   reposts: integer("reposts").notNull(),
   quotes: integer("quotes").notNull(),
-  bookmarks: integer("bookmarks").notNull()
+  bookmarks: integer("bookmarks").notNull(),
+  unknownCounts: text("unknown_counts", { enum: ["views", "likes", "replies", "reposts", "quotes", "bookmarks"] })
+    .array().notNull().default([])
 }, (table) => [
   primaryKey({ columns: [table.userId, table.xPostId, table.capturedAt] }),
   index("post_metrics_user_captured_idx").on(table.userId, table.capturedAt),

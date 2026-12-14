@@ -4,15 +4,30 @@
  * @since 0.0.1
  */
 import { type Generation, type Intelligence, Prompt, type ServiceError } from "@envoyos/sdk/Intelligence"
-import { Effect, Layer, Schema, Stream } from "effect"
+import { Context, Effect, Layer, Schema, Stream } from "effect"
 import { AiError, LanguageModel, type Response, Tool } from "effect/ai"
 import { randomUUID } from "node:crypto"
+
+/**
+ * The host key of one logical model call. The host deduplicates by key, so every retry of a call sends the same one.
+ * Unset, each request gets its own key.
+ *
+ * @stability unstable
+ * @category references
+ * @since 0.1.0
+ */
+export const CallKey = Context.Reference<string | undefined>("@envoyos/tide-server/CallKey", {
+  defaultValue: () => undefined
+})
 
 function failure(error: ServiceError) {
   return AiError.make({
     module: "Intelligence",
     method: error.reason === "Budget" ? "budget" : "generate",
-    reason: new AiError.InvalidRequestError({ description: error.reason })
+    // The host refused before dispatch: the only reason a retry may follow.
+    reason: error.reason === "Limited"
+      ? new AiError.RateLimitError({})
+      : new AiError.InvalidRequestError({ description: error.reason })
   })
 }
 
@@ -34,6 +49,7 @@ type Assignment = NonNullable<typeof Prompt.Type["assignment"]>
 
 const prepare = Effect.fnUntraced(
   function*(role: string, assignment: Assignment, options: LanguageModel.ProviderOptions) {
+    const key = (yield* CallKey) ?? randomUUID()
     return yield* Effect.try({
       try: () => {
         const system: Array<string> = []
@@ -79,7 +95,7 @@ const prepare = Effect.fnUntraced(
         }))
         const plain = turns.length === 1 && turns[0]?.content.length === 1 ? turns[0].content[0] : undefined
         const prompt = Schema.decodeUnknownSync(Prompt)({
-          key: randomUUID(),
+          key,
           role,
           assignment,
           privacy: "confidential",

@@ -17,9 +17,9 @@ describe("notificationsOf", () => {
       ]),
       [
         ["account", "Your blue checkmark is here!", 1, 0],
-        ["recommendation", "Kalshi", 1, 1],
-        ["like", "happysingh.eth and gungroyp liked your repost", 2, 1],
-        ["recommendation", "Totjsr", 1, 1]
+        ["recommendation", "Ilegid", 1, 1],
+        ["like", "uvidebumid.keg and evabapak liked your repost", 2, 1],
+        ["recommendation", "Atutum", 1, 1]
       ]
     )
   })
@@ -32,9 +32,9 @@ describe("notificationsOf", () => {
     assert.deepStrictEqual(
       { url: like?.url, at: like?.at, postIds: like?.postIds },
       {
-        url: "https://twitter.com/namera_ai/status/2129918212540129564",
+        url: "https://twitter.com/overip_zu/status/2129918210475028645",
         at: DateTime.makeUnsafe("2026-12-07T17:24:32.267Z"),
-        postIds: ["2129918212540129564"]
+        postIds: ["2129918210475028645"]
       }
     )
   })
@@ -45,14 +45,14 @@ describe("notificationsOf", () => {
     )
 
     assert.deepStrictEqual(like, {
-      id: "EXNPCSuXYAAAAAABYinMQGM0WasfRNUN0dA",
+      id: "Zz60ExkauXETenpOkZbcNcsGFBWeZA2knEe",
       kind: "like",
       icon: "heart_icon",
-      message: "Diksha Nanduri liked 4 of your posts",
-      url: "/2/notifications/view/EXNPCSuXYAAAAAABYinMQGM0WasfRNUN0dA.json",
+      message: "Avuruf Lamokan liked 4 of your posts",
+      url: "/2/notifications/view/Zz60ExkauXETenpOkZbcNcsGFBWeZA2knEe.json",
       at: DateTime.makeUnsafe("2026-12-10T23:06:23.668Z"),
-      actorIds: ["1038811140380401666" as XUserId],
-      postIds: ["2130980948976255209" as XPostId]
+      actorIds: ["1038577724425236645" as XUserId],
+      postIds: ["2130980946445332645" as XPostId]
     })
   })
 

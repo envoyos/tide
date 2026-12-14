@@ -39,8 +39,12 @@ export interface Page<A> {
  */
 export const DEFAULT_PAGE_SIZE = 50
 
+// A Date holds at most 8.64e15 milliseconds either side of the epoch. Past that, `toISOString` throws. Fractions stay
+// valid: some lists page by Postgres times in microseconds.
+const Instant = Schema.Number.check(Schema.isBetween({ minimum: -8.64e15, maximum: 8.64e15 }))
+
 const PageToken = Schema.StringFromBase64Url.pipe(
-  Schema.decodeTo(Schema.fromJsonString(Schema.Tuple([Schema.Number, Schema.String])))
+  Schema.decodeTo(Schema.fromJsonString(Schema.Tuple([Instant, Schema.String])))
 )
 
 /**

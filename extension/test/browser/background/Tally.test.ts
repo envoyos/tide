@@ -56,6 +56,17 @@ describe("Tally", () => {
       assert.deepStrictEqual(rows.map((row) => row.counts.searches), [1, 1])
     }).pipe(Effect.provide(freshTally())))
 
+  it.effect("a record that can't be read: counted as a failure, and the rest still counted", () =>
+    Effect.gen(function*() {
+      const tally = yield* Tally
+      const unreadable = { kind: "seen", capturedAt, viewerId: "42" } as unknown as CaptureRecord
+
+      yield* tally.add([unreadable, search("tide")], null, 0)
+      const [row] = yield* tally.since(capturedAt)
+
+      assert.deepStrictEqual([row?.counts.records, row?.counts.failures, row?.counts.searches], [2, 1, 1])
+    }).pipe(Effect.provide(freshTally())))
+
   it.effect("a handle the page showed: kept for its account", () =>
     Effect.gen(function*() {
       const tally = yield* Tally

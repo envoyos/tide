@@ -11,9 +11,13 @@
  * - 1: everything read before versions were recorded (up to 2026-12-11).
  * - 2: analytics pages' posts (`contentPageQuery`), a post's state only when the response says it, slim sightings
  *   that never erase a fuller one, actions' newer request names, failures recorded per operation.
+ * - 3: X's newer operation names read as their older ones (bookmark, unrepost and share actions, searches, trends,
+ *   notifications), a date that isn't one failing only its item, v1 users with `null` fields, organic and news trends'
+ *   context lines, a post served twice in one response merged (TweetDetail's focal post), a missing bookmark count
+ *   unknown rather than 0.
  *
  * @stability unstable
  * @category constants
  * @since 0.0.1
  */
-export const PARSER_VERSION = 2
+export const PARSER_VERSION = 3

@@ -13,7 +13,7 @@ import { SettingsSection } from "@envoyos/tide-ui/tide/settings/settings-section
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { type ChangeEvent, useCallback, useMemo } from "react"
 import { accountsAtom } from "../../../atoms/accounts.ts"
-import { type MemoryFilters, memoryHistoryPages, memoryListAtom } from "../../../atoms/memory.ts"
+import { type MemoryFilters, memoryHistoryPages, memoryListPages, memoryQuery } from "../../../atoms/memory.ts"
 import { ListFooter } from "../../../components/ListFooter.tsx"
 import { useMemoryMove } from "../../../hooks/useMemoryMove.ts"
 import { usePaged } from "../../../hooks/usePaged.ts"
@@ -154,8 +154,8 @@ export function MemoryScreen({ search, onSearch }: {
     ...(search.kind === undefined ? {} : { kind: search.kind }),
     ...(search.status === undefined ? {} : { status: search.status })
   }), [search])
-  const entries = useAtomValue(memoryListAtom(filters))
-  const items = AsyncResult.isSuccess(entries) ? entries.value.items : undefined
+  const entries = usePaged(memoryListPages.pages, memoryListPages.page, memoryQuery(filters))
+  const items = entries.items
   const proposals = items?.filter((entry) => entry.status === "proposed" || entry.retireProposal !== null) ?? []
   const settled = items?.filter((entry) => !proposals.includes(entry)) ?? []
   const groups = groupByScope(settled, accounts)
@@ -163,8 +163,8 @@ export function MemoryScreen({ search, onSearch }: {
   return (
     <>
       <Filters search={search} accounts={accounts} onSearch={onSearch} />
-      {AsyncResult.isFailure(entries)
-        ? <LoadProblem>Couldn't load memory.</LoadProblem>
+      {entries.failed
+        ? <LoadProblem onRetry={entries.retry}>Couldn't load memory.</LoadProblem>
         : items === undefined
         ? LOADING
         : null}
@@ -190,6 +190,9 @@ export function MemoryScreen({ search, onSearch }: {
           {group.entries.map((entry) => <Entry key={entry.id} entry={entry} scopeLabel={undefined} />)}
         </SettingsSection>
       ))}
+      {items === undefined
+        ? null
+        : <ListFooter list={entries} loading={LOADING} problem="Couldn't load more memory." />}
       {items !== undefined && (
         <SettingsSection title="History">
           <History account={search.account} />

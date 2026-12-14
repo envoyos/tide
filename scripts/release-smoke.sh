@@ -6,14 +6,14 @@ set -euo pipefail
 mkdir -p research/scratchpad
 work=$(mktemp -d "$PWD/research/scratchpad/smoke.XXXXXXXX")
 trap 'rm -rf "$work"' EXIT
+check_extension="$(cd "$(dirname "$0")" && pwd)/check-extension.mjs"
 cd "$work"
 gh release download "v$VERSION" --repo envoyos/tide -p publisher.pem -p checksums.txt -p checksums.sig -p release.json -p extension.zip
 test "$(openssl pkey -pubin -in publisher.pem -outform DER | sha256sum | cut -d' ' -f1)" = "$PUBLISHER"
 openssl pkeyutl -verify -pubin -inkey publisher.pem -rawin -in checksums.txt -sigfile checksums.sig
 sha256sum release.json extension.zip | cmp - checksums.txt
 unzip -tq extension.zip
-unzip -p extension.zip manifest.json | jq -e --arg version "$VERSION" '
-  .manifest_version == 3 and .version_name == $version and .version == ($version | split("-")[0])' >/dev/null
+unzip -p extension.zip manifest.json | node "$check_extension" "$VERSION"
 
 image=$(envoyos app inspect release.json | jq -er --arg version "$VERSION" --arg publisher "$PUBLISHER" '
   select(.publisher == $publisher and .release.version == $version and .release.manifest.id == "tide") | .release.image')

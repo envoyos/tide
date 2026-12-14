@@ -6,7 +6,7 @@ Check [Pages.ts](src/Pages.ts) and [Operations.ts](src/Operations.ts) first. The
 
 [Raw.ts](src/Raw.ts) describes the fields Tide reads. [Responses.ts](src/Responses.ts) collects records and reports parse failures by path. [Posts.ts](src/Posts.ts) and [Users.ts](src/Users.ts) handle individual records. [Actions.ts](src/Actions.ts) interprets user actions.
 
-Run `pnpm test x/test` at the repository root. Remove private content before adding [fixtures](test/fixtures).
+Run `pnpm test x/test` at the repository root. [Fixtures](test/fixtures) hold no personal data: run `node x/test/privacy/AnonymizeCaptures.ts <capture.json>` on each new capture, then `pnpm exec dprint fmt` on it. It replaces every id, handle, name, text, link and encoded token with a synthetic stand-in and keeps X's structure, dates and counts. `FixturePrivacy.test.ts` fails on any value that isn't synthetic.
 
 ## Read a timeline
 

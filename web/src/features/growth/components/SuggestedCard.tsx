@@ -8,6 +8,7 @@ import { CheckIcon, UserPlusIcon } from "lucide-react"
 import { useCallback, useMemo } from "react"
 import { CardEmpty } from "../../../components/CardEmpty.tsx"
 import { DataCard } from "../../../components/DataCard.tsx"
+import { PersonLink } from "../../../components/RouteLinks.tsx"
 import { samplePerson } from "../../../lib/samplePeople.ts"
 
 const ICON = <UserPlusIcon />
@@ -20,7 +21,13 @@ const SAMPLE: ReadonlyArray<Recommended> = [0, 1, 2].map((index) =>
 
 function Row({ recommended }: { readonly recommended: Recommended }) {
   const trailing = useMemo(() => <Trailing recommended={recommended} />, [recommended])
-  return <PersonRow person={recommended.person} href={`/people/${recommended.person.handle}`} trailing={trailing} />
+  return (
+    <PersonRow
+      person={recommended.person}
+      link={<PersonLink handle={recommended.person.handle} />}
+      trailing={trailing}
+    />
+  )
 }
 
 function Trailing({ recommended }: { readonly recommended: Recommended }) {

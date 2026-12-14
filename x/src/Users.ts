@@ -34,10 +34,13 @@ export interface ParsedUser {
  * @category constructors
  * @since 0.0.1
  */
-export const xDate = (text: string | undefined): DateTime.Utc | null =>
-  text === undefined ? null : Option.getOrNull(DateTime.make(new Date(text)).pipe(Option.map(DateTime.toUtc)))
+export const xDate = (text: string | null | undefined): DateTime.Utc | null =>
+  text === undefined || text === null
+    ? null
+    : Option.getOrNull(DateTime.make(new Date(text)).pipe(Option.map(DateTime.toUtc)))
 
-const nonEmpty = (text: string | undefined): string | null => text === undefined || text === "" ? null : text
+const nonEmpty = (text: string | null | undefined): string | null =>
+  text === undefined || text === null || text === "" ? null : text
 
 type RawAffiliate = NonNullable<NonNullable<RawUser["affiliates_highlighted_label"]>["label"]>
 
@@ -88,7 +91,7 @@ export const parseUser = (raw: RawUser): Result.Result<ParsedUser | undefined, s
     protected: raw.privacy?.protected ?? legacy?.protected ?? false,
     joinedAt: raw.core?.created_at_ms === undefined
       ? xDate(raw.core?.created_at ?? legacy?.created_at)
-      : DateTime.makeUnsafe(raw.core.created_at_ms),
+      : Option.getOrNull(DateTime.make(raw.core.created_at_ms).pipe(Option.map(DateTime.toUtc))),
     followers: raw.relationship_counts?.followers ?? legacy?.followers_count ?? 0,
     following: raw.relationship_counts?.following ?? legacy?.friends_count ?? 0,
     posts: raw.tweet_counts?.tweets ?? legacy?.statuses_count ?? 0,
@@ -98,8 +101,9 @@ export const parseUser = (raw: RawUser): Result.Result<ParsedUser | undefined, s
   if (Result.isFailure(user)) return Result.fail(user.failure.message)
 
   const perspective = raw.relationship_perspectives
-  const following = perspective?.following ?? legacy?.following
-  const followedBy = perspective?.followed_by ?? legacy?.followed_by
+  // `null` (a v1 user's unset field) says nothing of the relationship.
+  const following = perspective?.following ?? legacy?.following ?? undefined
+  const followedBy = perspective?.followed_by ?? legacy?.followed_by ?? undefined
   const relationship = following === undefined && followedBy === undefined
     ? null
     : Result.getOrNull(validRelationship({ following: following ?? false, followedBy: followedBy ?? false }))

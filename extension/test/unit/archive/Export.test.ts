@@ -11,7 +11,7 @@ async function* pagesOf(...pages: ReadonlyArray<ReadonlyArray<CaptureRecord>>) {
 }
 
 describe("exportRecords", () => {
-  it("records over several pages: one gzipped line per record, read back as preview:record reads them", async () => {
+  it("records over several pages: one gzipped line per record, read back line by line", async () => {
     const records = [
       opened("https://x.com/home", Date.UTC(2026, 11, 11, 9, 5, 12)),
       { ...opened("https://x.com/a", Date.UTC(2026, 11, 11, 9, 6)), viewerHandle: "sample123" } as CaptureRecord,

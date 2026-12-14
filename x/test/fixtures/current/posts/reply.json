@@ -4,40 +4,40 @@
   "cashtag_attachments": [],
   "core": {
     "user_results": {
-      "id": "VXNlclJlc3VsdHM6MzU3NDk5NDk=",
-      "rest_id": "35749949",
+      "id": "VXNlclJlc3VsdHM6NjI5MTA2Mjk=",
+      "rest_id": "62910629",
       "result": {
         "__typename": "User",
         "avatar": {
-          "image_url": "https://pbs.twimg.com/profile_images/2123497772229996544/uD75i0MQ_normal.jpg"
+          "image_url": "https://pbs.twimg.com/profile_images/2123497771238420645/Zz2hJJTm_normal.jpg"
         },
         "core": {
-          "name": "David 'JoelKatz' Schwartz",
-          "screen_name": "JoelKatz"
+          "name": "Tumaf 'NosoGatu' Ezavekoz",
+          "screen_name": "DugeGuki"
         },
-        "id": "VXNlcjozNTc0OTk0OQ==",
+        "id": "VXNlcjo2MjkxMDYyOQ==",
         "identity_profile_labels_highlighted_label": {
           "label": {
             "badge": {
-              "url": "https://pbs.twimg.com/profile_images/1890459435207913472/MyH2IKhR_bigger.jpg"
+              "url": "https://pbs.twimg.com/profile_images/1890459435009044645/Zz3IdB9O_bigger.jpg"
             },
-            "description": "Ripple",
+            "description": "Otorap",
             "url": {
-              "url": "https://twitter.com/Ripple"
+              "url": "https://twitter.com/Azedik"
             },
             "user_label_display_type": "Badge",
             "user_label_type": "BusinessLabel"
           }
         },
         "location": {
-          "location": "San Francisco, CA"
+          "location": "Lal Edukavopo, NU"
         },
         "parody_commentary_fan_label": "None",
         "privacy": {
           "protected": false
         },
         "profile_bio": {
-          "description": "Replacing TradFi with decentralized, censorship-resistant blockchain tech. CTO Emeritus at Ripple; one of the original architects of the XRP ledger.",
+          "description": "Itivabola UgibEv opur obasuzukabeno, olelerurut-dolegetis nokupukuzo luno. OFO Okuzegus ef Apidod; abe ak bat olakesab risekedive pi nid SIL mizopo.",
           "entities": {
             "description": {}
           }
@@ -51,7 +51,7 @@
           "followed_by": false,
           "following": false
         },
-        "rest_id": "35749949",
+        "rest_id": "62910629",
         "super_follow_eligible": true,
         "super_followed_by": false,
         "super_following": false,
@@ -77,14 +77,14 @@
       14,
       34
     ],
-    "full_text": "@First_Ledger But I'm not anymore?",
+    "full_text": "@Nuzid_Irufok Sof B's fik ovozuvo?",
     "hashtag_entities": [],
     "smarttags": []
   },
   "edit_control": {
     "__typename": "EditControlInitial",
     "edit_tweet_ids": [
-      "2130900811039322236"
+      "2130900810073108645"
     ]
   },
   "grok_annotations": {},
@@ -92,7 +92,7 @@
     "__typename": "ApiGrokTranslateResponse",
     "is_available": false
   },
-  "id": "VHdlZXQ6MjEzMDkwMDgxMTAzOTMyMjIzNg==",
+  "id": "VHdlZXQ6MjEzMDkwMDgxMDA3MzEwODY0NQ==",
   "legacy": {
     "entities": {},
     "lang": "en"
@@ -100,34 +100,34 @@
   "media_entities2": [],
   "mention_entities": [
     {
-      "id_str": "1749276256741253120",
+      "id_str": "1749220328866836645",
       "indices": [
         0,
         13
       ],
-      "screen_name": "First_Ledger"
+      "screen_name": "Nuzid_Irufok"
     }
   ],
   "reply_to_results": {
     "__typename": "TweetResults",
-    "id": "VHdlZXRSZXN1bHRzOjIxMzA3ODI5NjM0MjgzODA5ODc=",
-    "rest_id": "2130782963428380987"
+    "id": "VHdlZXRSZXN1bHRzOjIxMzA3ODI5NjI3MTM2MjA2NDU=",
+    "rest_id": "2130782962713620645"
   },
   "reply_to_user_results": {
-    "id": "VXNlclJlc3VsdHM6MTc0OTI3NjI1Njc0MTI1MzEyMA==",
-    "rest_id": "1749276256741253120",
+    "id": "VXNlclJlc3VsdHM6MTc0OTIyMDMyODg2NjgzNjY0NQ==",
+    "rest_id": "1749220328866836645",
     "result": {
       "__typename": "User",
       "core": {
-        "screen_name": "First_Ledger"
+        "screen_name": "Nuzid_Irufok"
       },
-      "id": "VXNlcjoxNzQ5Mjc2MjU2NzQxMjUzMTIw",
-      "rest_id": "1749276256741253120"
+      "id": "VXNlcjoxNzQ5MjIwMzI4ODY2ODM2NjQ1",
+      "rest_id": "1749220328866836645"
     }
   },
-  "rest_id": "2130900811039322236",
+  "rest_id": "2130900810073108645",
   "unmention_data": {
-    "id": "VW5tZW50aW9uczoKAAEdkg/Q3JpROw8AAgoAAAABGEatfMkWYAAA"
+    "id": "Zz9JLIMxlwqFwnKQzUbrWT/Zz79Am0IQHTYPzC0bymmdQmVKIIop"
   },
   "url_entities": [],
   "views": {

@@ -90,7 +90,8 @@ export const FeedsHandlers = HttpApiBuilder.group(
             promoted,
             topics: pillarsOf(preview.world, record.account.id).map((topic, index) => ({
               topic,
-              posts: Math.round(total * [0.34, 0.21, 0.12][index]!)
+              // Memory allows up to 8 pillars: past the third, each takes a smaller share.
+              posts: Math.round(total * ([0.34, 0.21, 0.12][index] ?? 0.12 * 0.6 ** (index - 2)))
             })),
             pushed: [...authors.values()]
               .map((entry) => ({ person: entry.person, posts: scale(entry.posts * 2 + 1) }))

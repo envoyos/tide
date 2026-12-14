@@ -1,6 +1,8 @@
 import { useAtomRefresh, useAtomSet, useAtomValue } from "@effect/atom-react/Hooks"
+import { Conflict } from "@envoyos/tide-domain/Errors"
 import { Button } from "@envoyos/tide-ui/button"
 import { toast } from "@envoyos/tide-ui/toast"
+import * as Cause from "effect/Cause"
 import * as Exit from "effect/Exit"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { CameraIcon } from "lucide-react"
@@ -49,8 +51,14 @@ export function ProfilePhoto({ name }: { readonly name: string }) {
     try {
       const image = file ? await squarePhoto(file) : null
       const result = await save({ payload: { image }, reactivityKeys: [sessionReactivityKey] })
-      if (Exit.isFailure(result)) toast.error({ title: "Couldn't save your photo. Try again." })
-      else toast.success({ title: file ? "Photo updated" : "Photo removed" })
+      if (Exit.isFailure(result)) {
+        const error = Cause.squash(result.cause)
+        toast.error({
+          title: error instanceof Conflict && error.reason === "storageFull"
+            ? "Free some storage before saving your photo."
+            : "Couldn't save your photo. Try again."
+        })
+      } else toast.success({ title: file ? "Photo updated" : "Photo removed" })
     } catch {
       toast.error({ title: "Couldn't read that image. Choose another photo." })
     } finally {

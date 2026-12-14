@@ -1,11 +1,11 @@
 import { IngestReceipt, MAX_BATCH_RECORDS } from "@envoyos/tide-domain/capture/Capture"
 import { CAPTURE_HEALTH_DAYS, CaptureHealth, type OperationHealth } from "@envoyos/tide-domain/capture/CaptureHealth"
 import { driftOf } from "@envoyos/tide-domain/capture/Drift"
-import { InvalidRequest } from "@envoyos/tide-domain/Errors"
+import { type Conflict, InvalidRequest } from "@envoyos/tide-domain/Errors"
 import { type AccountId, type DeviceId, RequestId, type UserId } from "@envoyos/tide-domain/Ids"
 import { captureRule, isBackground } from "@envoyos/tide-x/Operations"
 import { PARSER_VERSION } from "@envoyos/tide-x/ParserVersion"
-import { and, desc, eq, gte, inArray, isNotNull, lt } from "drizzle-orm"
+import { and, desc, eq, gte, inArray, isNotNull, lt, sql } from "drizzle-orm"
 import * as Context from "effect/Context"
 import * as DateTime from "effect/DateTime"
 import * as Effect from "effect/Effect"
@@ -18,6 +18,7 @@ import { gunzipSync, gzipSync } from "node:zlib"
 import { typeid } from "typeid-js"
 import { Database } from "../../platform/db/Database.ts"
 import { ObjectStorage } from "../../platform/storage/ObjectStorage.ts"
+import { uploadFailure } from "../../platform/storage/StorageError.ts"
 import { Accounts } from "../accounts/Accounts.ts"
 import { settings } from "../settings/tables.ts"
 import { fateOf } from "./BatchRecords.ts"
@@ -58,7 +59,7 @@ export class Captures extends Context.Service<Captures, {
     userId: UserId,
     deviceId: DeviceId,
     upload: Uint8Array
-  ) => Effect.Effect<IngestReceipt, InvalidRequest>
+  ) => Effect.Effect<IngestReceipt, InvalidRequest | Conflict>
   /** Parses again the user's captures with records of X accounts they hadn't added: called when they add one. */
   readonly attributePending: (userId: UserId) => Effect.Effect<void>
   /**
@@ -160,7 +161,7 @@ export class Captures extends Context.Service<Captures, {
           ...(sentAt === undefined ? {} : { sentAt }),
           records: kept
         }))
-        yield* storage.put(storageKey, { body, contentType: "application/gzip" }).pipe(Effect.orDie)
+        yield* storage.put(storageKey, { body, contentType: "application/gzip" }).pipe(Effect.catch(uploadFailure))
 
         // The browser's clock off from tide's: its records' times are moved by the difference when parsed.
         const skewed = sentAt !== undefined && Math.abs(sentAt - now.epochMilliseconds) >= CLOCK_SKEW_MS
@@ -225,13 +226,19 @@ export class Captures extends Context.Service<Captures, {
         const owner = userId as `user_${string}`
         const since = DateTime.subtract(yield* DateTime.now, { days: CAPTURE_HEALTH_DAYS })
         const active = yield* accounts.list(userId)
-        const batches = yield* db.select({
+        // Keep the all-time last upload even when the account has been silent for the whole reporting week.
+        const accountId = sql<string>`unnest(${captures.accountIds})`
+        const last = yield* db.select({
+          accountId,
+          at: sql`max(${captures.receivedAt})`.mapWith(captures.receivedAt)
+        }).from(captures).where(eq(captures.userId, owner)).groupBy(accountId)
+        const recent = yield* db.select({
           accountIds: captures.accountIds,
           receivedAt: captures.receivedAt,
           status: captures.status,
           attributed: captures.attributed,
           quarantined: captures.quarantined
-        }).from(captures).where(eq(captures.userId, owner))
+        }).from(captures).where(and(eq(captures.userId, owner), gte(captures.receivedAt, since)))
         const operations = yield* db.select({
           accountIds: captures.accountIds,
           at: captures.capturedTo,
@@ -252,7 +259,6 @@ export class Captures extends Context.Service<Captures, {
           isNotNull(unknownOperations.pageKind)
         )).orderBy(desc(unknownOperations.seenAt))
 
-        const recent = batches.filter((batch) => DateTime.isGreaterThanOrEqualTo(batch.receivedAt, since))
         // Drift is the current parser's: what an older one failed at says nothing about what it reads now.
         const drift = driftOf(
           operations.filter((row) => row.parserVersion === PARSER_VERSION).map((row) => ({
@@ -271,7 +277,7 @@ export class Captures extends Context.Service<Captures, {
 
         return new CaptureHealth({
           accounts: active.map((account) => {
-            const mine = batches.filter((batch) => batch.accountIds.includes(account.id))
+            const mine = recent.filter((batch) => batch.accountIds.includes(account.id))
             const failing = new Map<string, { -readonly [K in keyof OperationHealth]: OperationHealth[K] }>()
             for (const row of operations) {
               if (!row.accountIds.includes(account.id) || row.failures === 0) continue
@@ -284,12 +290,8 @@ export class Captures extends Context.Service<Captures, {
             }
             return {
               accountId: account.id as AccountId,
-              lastCaptureAt: mine.reduce<DateTime.Utc | null>(
-                (last, batch) =>
-                  last === null || DateTime.isGreaterThan(batch.receivedAt, last) ? batch.receivedAt : last,
-                null
-              ),
-              captures: mine.filter((batch) => DateTime.isGreaterThanOrEqualTo(batch.receivedAt, since)).length,
+              lastCaptureAt: last.find((row) => row.accountId === account.id)?.at ?? null,
+              captures: mine.length,
               failing: [...failing.values()].sort((a, b) => b.failures - a.failures)
             }
           }),

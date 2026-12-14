@@ -4,13 +4,14 @@ import { type AccountId, UserId } from "@envoyos/tide-domain/Ids"
 import { heldBack, type NotificationKind, sendableAt } from "@envoyos/tide-domain/notifications/Notification"
 import { dayOf } from "@envoyos/tide-domain/plan/Plan"
 import type { TelegramAction } from "@envoyos/tide-domain/telegram/Actions"
-import { and, count, eq } from "drizzle-orm"
+import { and, count, eq, gt, isNotNull, isNull, lte, or } from "drizzle-orm"
 import { Option } from "effect"
 import * as ChatThread from "effect/chat/ChatThread"
 import * as ChatUi from "effect/chat/ChatUi"
 import * as Context from "effect/Context"
 import * as DateTime from "effect/DateTime"
 import * as Effect from "effect/Effect"
+import * as Exit from "effect/Exit"
 import * as Layer from "effect/Layer"
 import { createHash } from "node:crypto"
 import { fromUUID } from "typeid-js"
@@ -123,13 +124,21 @@ export class Notifications extends Context.Service<Notifications, {
         )
         return user ? [userId] : []
       })
+      // A hard stop cannot run the finalizer. Let the next sender reclaim an abandoned delivery after five minutes.
+      const liveClaim = (now: DateTime.Utc) =>
+        or(
+          isNotNull(notificationLog.messageId),
+          gt(notificationLog.sentAt, DateTime.subtract(now, { minutes: 5 }))
+        )
       const countDay = Effect.fnUntraced(function*(userId: UserId, day: string) {
         const rows = yield* db.select({ kind: notificationLog.kind, n: count() }).from(notificationLog).where(
-          and(eq(notificationLog.userId, owner(userId)), eq(notificationLog.day, day))
+          and(eq(notificationLog.userId, owner(userId)), eq(notificationLog.day, day), liveClaim(yield* DateTime.now))
         ).groupBy(notificationLog.kind).pipe(Effect.orDie)
         const byKind: Partial<Record<NotificationKind, number>> = {}
         for (const row of rows) byKind[row.kind] = row.n
-        return { total: rows.reduce((sum, row) => sum + row.n, 0), byKind }
+        // Tests and reminders bypass the daily cap, so they don't use it up either.
+        const capped = rows.filter((row) => row.kind !== "test" && row.kind !== "reminder")
+        return { total: capped.reduce((sum, row) => sum + row.n, 0), byKind }
       })
 
       const sentToday = Effect.fn("Notifications.sentToday")(function*(userId: UserId) {
@@ -139,13 +148,20 @@ export class Notifications extends Context.Service<Notifications, {
 
       const wasSent = Effect.fn("Notifications.wasSent")(function*(userId: UserId, key: string) {
         const [row] = yield* db.select({ key: notificationLog.key }).from(notificationLog).where(
-          and(eq(notificationLog.userId, owner(userId)), eq(notificationLog.key, key))
+          and(eq(notificationLog.userId, owner(userId)), eq(notificationLog.key, key), liveClaim(yield* DateTime.now))
         ).pipe(Effect.orDie)
         return row !== undefined
       })
 
-      const release = (userId: UserId, key: string) =>
-        db.delete(notificationLog).where(and(eq(notificationLog.userId, owner(userId)), eq(notificationLog.key, key)))
+      const release = (userId: UserId, key: string, started: DateTime.Utc) =>
+        db.delete(notificationLog).where(
+          and(
+            eq(notificationLog.userId, owner(userId)),
+            eq(notificationLog.key, key),
+            eq(notificationLog.sentAt, started),
+            isNull(notificationLog.messageId)
+          )
+        )
           .pipe(Effect.orDie)
 
       const send = Effect.fn("Notifications.send")(function*(userId: UserId, message: Message) {
@@ -165,6 +181,12 @@ export class Notifications extends Context.Service<Notifications, {
           if (held !== null) return { _tag: "Held", reason: held } as const
         }
 
+        yield* db.delete(notificationLog).where(and(
+          eq(notificationLog.userId, owner(userId)),
+          eq(notificationLog.key, message.key),
+          isNull(notificationLog.messageId),
+          lte(notificationLog.sentAt, DateTime.subtract(now, { minutes: 5 }))
+        )).pipe(Effect.orDie)
         // Claimed before it goes, so two runs never send one key twice.
         const claimed = yield* db.insert(notificationLog).values({
           userId: owner(userId),
@@ -178,62 +200,60 @@ export class Notifications extends Context.Service<Notifications, {
         }).onConflictDoNothing().returning({ key: notificationLog.key }).pipe(Effect.orDie)
         if (claimed.length === 0) return { _tag: "Duplicate" } as const
 
-        // Mint only after the key is claimed. Held and duplicate alerts never leave usable buttons behind.
-        const actions: Array<ChatUi.Action> = [...message.actions ?? []]
-        for (const [index, id] of (message.images ?? []).entries()) {
-          actions.push(
-            ChatUi.linkButton({
-              label: "Image " + (index + 1),
-              url: new URL("/images/" + encodeURIComponent(id), publicOrigin).href
-            })
+        // Until the post returns, any failure, defect or interruption frees the key. The host deduplicates a retry by
+        // `dedupe`, so a later send can't deliver the message twice.
+        const posted = yield* Effect.gen(function*() {
+          // Mint only after the key is claimed. Held and duplicate alerts never leave usable buttons behind.
+          const actions: Array<ChatUi.Action> = [...message.actions ?? []]
+          for (const [index, id] of (message.images ?? []).entries()) {
+            actions.push(
+              ChatUi.linkButton({
+                label: "Image " + (index + 1),
+                url: new URL("/images/" + encodeURIComponent(id), publicOrigin).href
+              })
+            )
+          }
+          const path = destinations[message.kind]
+          if (path !== undefined) {
+            actions.push(ChatUi.linkButton({
+              label: message.kind === "brief" ? "Open Home" : "Open",
+              url: new URL(path, publicOrigin).href
+            }))
+          }
+          for (const button of message.buttons ?? []) {
+            actions.push(yield* telegram.button(userId, button.action, button.label, { windowEnds: button.windowEnds }))
+          }
+
+          const dedupe = "alert." + createHash("sha256").update(message.key).digest("hex")
+
+          yield* db.update(notificationLog).set({
+            dedupe,
+            preview: link.chatId === "inbox" ? null : { markdown: message.markdown, actions }
+          }).where(
+            and(
+              eq(notificationLog.userId, owner(userId)),
+              eq(notificationLog.key, message.key),
+              eq(notificationLog.sentAt, now)
+            )
+          ).pipe(Effect.orDie)
+
+          return yield* chat.post(ChatThread.make(TELEGRAM, link.chatId), {
+            markdown: message.markdown,
+            notification: { dedupe, category: message.kind },
+            ...(actions.length === 0 ? {} : { actions })
+          }).pipe(
+            Effect.mapError((error) =>
+              new Unavailable({ dependency: "telegram", retryAfterSeconds: error.retry === "retry" ? 60 : null })
+            )
           )
-        }
-        const path = destinations[message.kind]
-        if (path !== undefined) {
-          actions.push(ChatUi.linkButton({
-            label: message.kind === "brief" ? "Open Home" : "Open",
-            url: new URL(path, publicOrigin).href
-          }))
-        }
-        for (const button of message.buttons ?? []) {
-          actions.push(yield* telegram.button(userId, button.action, button.label, { windowEnds: button.windowEnds }))
-        }
-
-        const dedupe = "alert." + createHash("sha256").update(message.key).digest("hex")
-
-        yield* db.update(notificationLog).set({
-          dedupe,
-          preview: link.chatId === "inbox" ? null : { markdown: message.markdown, actions }
-        }).where(
-          and(eq(notificationLog.userId, owner(userId)), eq(notificationLog.key, message.key))
-        ).pipe(Effect.orDie)
-
-        const posted = yield* chat.post(ChatThread.make(TELEGRAM, link.chatId), {
-          markdown: message.markdown,
-          notification: { dedupe, category: message.kind },
-          ...(actions.length === 0 ? {} : { actions })
-        }).pipe(
-          Effect.map((posted) => ({ _tag: "Posted", id: posted.id }) as const),
-          Effect.catchReason(
-            "ChatError",
-            "Forbidden",
-            (reason, error) =>
-              reason.detail === "blocked" || reason.detail === "kicked"
-                ? Effect.as(links.unlinkChat(link.chatId), { _tag: "Blocked" } as const)
-                : Effect.fail(error)
-          ),
-          Effect.tapError(() => release(userId, message.key)),
-          Effect.mapError((error) =>
-            new Unavailable({ dependency: "telegram", retryAfterSeconds: error.retry === "retry" ? 60 : null })
-          )
-        )
-        if (posted._tag === "Blocked") {
-          yield* release(userId, message.key)
-          return { _tag: "NotLinked" } as const
-        }
+        }).pipe(Effect.onExit((exit) => Exit.isSuccess(exit) ? Effect.void : release(userId, message.key, now)))
 
         yield* db.update(notificationLog).set({ messageId: posted.id }).where(
-          and(eq(notificationLog.userId, owner(userId)), eq(notificationLog.key, message.key))
+          and(
+            eq(notificationLog.userId, owner(userId)),
+            eq(notificationLog.key, message.key),
+            eq(notificationLog.sentAt, now)
+          )
         ).pipe(Effect.orDie)
         return { _tag: "Sent", chatId: link.chatId, messageId: posted.id } as const
       })

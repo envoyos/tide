@@ -20,15 +20,16 @@ export interface Sighting<A> {
 }
 
 /**
- * What to write: the sightings to add (with their unknown fields filled in), and the stored points to remove because
- * an added one now holds their value before them.
+ * What to write: the points to add (with their unknown fields filled in, and naming them so a later, earlier sighting
+ * can fill them again), and the stored points to remove because an added one now holds their value before them. A
+ * stored point whose unknown fields now take another value is in both: removed, and added again with the new value.
  *
  * @stability unstable
  * @category models
  * @since 0.0.1
  */
 export interface HistoryChanges<A> {
-  readonly insert: ReadonlyArray<{ readonly at: number; readonly value: A }>
+  readonly insert: ReadonlyArray<Sighting<A>>
   readonly remove: ReadonlyArray<number>
 }
 
@@ -40,6 +41,9 @@ export interface HistoryChanges<A> {
  * A sighting that didn't know some fields takes them from the point before it. With nothing before it, `unanchored`
  * decides: `"keep"` (the default) stores it as read; `"skip"` leaves it out, for histories where an unknown field
  * read as zero would be a false change (a profile seen without its counts is not one with no followers).
+ *
+ * Points keep the fields they didn't know (`unknown`, stored with them), so a sighting that lands before one fills
+ * them again: the history is the same whatever order the sightings were read in.
  *
  * **Example** (A late sighting older than the stored point)
  *
@@ -57,39 +61,46 @@ export interface HistoryChanges<A> {
  * @since 0.0.1
  */
 export const changesOf = <A extends object>(
-  stored: ReadonlyArray<{ readonly at: number; readonly value: A }>,
+  stored: ReadonlyArray<Sighting<A>>,
   sightings: ReadonlyArray<Sighting<A>>,
   same: (a: A, b: A) => boolean,
   options?: { readonly unanchored?: "keep" | "skip" }
 ): HistoryChanges<A> => {
   const storedAt = new Set(stored.map((point) => point.at))
   const points = [
-    ...stored.map((point) => ({ ...point, stored: true as const })),
+    ...stored.map((point) => ({ ...point, stored: true })),
     ...sightings.filter((sighting) => !storedAt.has(sighting.at)).map((sighting) => ({ ...sighting, stored: false }))
   ].sort((a, b) => a.at - b.at || Number(b.stored) - Number(a.stored))
 
-  const insert: Array<{ at: number; value: A }> = []
+  const insert: Array<Sighting<A>> = []
   const remove: Array<number> = []
-  let previous: { readonly value: A; readonly added: boolean } | undefined
+  let previous: A | undefined
   for (const point of points) {
+    const unknown = point.unknown ?? []
+    if (!point.stored && previous === undefined && unknown.length > 0 && options?.unanchored === "skip") continue
+    const value = previous === undefined || unknown.length === 0
+      ? point.value
+      : { ...point.value, ...Object.fromEntries(unknown.map((key) => [key, previous![key]])) }
+    const added = unknown.length === 0 ? { at: point.at, value } : { at: point.at, value, unknown }
+
     if (point.stored) {
-      if (previous?.added === true && same(previous.value, point.value)) {
+      if (previous !== undefined && same(previous, value)) {
         remove.push(point.at)
         continue
       }
-      previous = { value: point.value, added: false }
+      // Its unknown fields now take another value: written again with it.
+      if (!same(point.value, value)) {
+        remove.push(point.at)
+        insert.push(added)
+      }
+      previous = value
       continue
     }
-    const unknown = "unknown" in point ? point.unknown ?? [] : []
-    if (previous === undefined && unknown.length > 0 && options?.unanchored === "skip") continue
-    const value = previous === undefined || unknown.length === 0
-      ? point.value
-      : { ...point.value, ...Object.fromEntries(unknown.map((key) => [key, previous!.value[key]])) }
-    if (previous !== undefined && same(previous.value, value)) continue
+    if (previous !== undefined && same(previous, value)) continue
     // Two sightings at the same time: the first stands, as a stored one would.
-    if (insert.some((added) => added.at === point.at)) continue
-    insert.push({ at: point.at, value })
-    previous = { value, added: true }
+    if (insert.some((other) => other.at === point.at)) continue
+    insert.push(added)
+    previous = value
   }
   return { insert, remove }
 }

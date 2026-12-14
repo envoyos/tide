@@ -1,15 +1,14 @@
 import { afterEach, assert, describe, it } from "@effect/vitest"
 import type { Angle } from "@envoyos/tide-domain/ask/Angles"
 import { act } from "react"
-import { createRoot, type Root } from "react-dom/client"
 
 import { AskThread, type AskTurnView } from "../../../../src/tide/ask/ask-thread.tsx"
+import { mount, unmountAll } from "../../mount.ts"
 
 // React flushes renders inside `act` only when told it runs under a test
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 
-const roots: Array<Root> = []
-afterEach(() => act(() => roots.splice(0).forEach((root) => root.unmount())))
+afterEach(unmountAll)
 
 const ANGLES: ReadonlyArray<Angle> = [
   { id: "call_1:0", kind: "reply", text: "Same here.", why: "Agrees" },
@@ -21,10 +20,9 @@ const NOTHING = () => null
 
 describe("AskThread", () => {
   it("streams text without moving the cards above", async () => {
-    const host = document.body.appendChild(document.createElement("div"))
+    const host = document.createElement("div")
     host.style.width = "400px"
-    const root = createRoot(host)
-    roots.push(root)
+    const root = mount(host)
     const turnWith = (text: string): ReadonlyArray<AskTurnView> => [
       { _tag: "You", id: "you", text: "Angles?" },
       {

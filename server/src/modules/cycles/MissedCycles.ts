@@ -7,8 +7,8 @@ import { Cycles } from "./Cycles.ts"
 import { LightRefresh } from "./LightRefresh.ts"
 
 /**
- * A missed cycle reported to the owner, checked every 30 minutes for each recipient; once told, the server runs its light
- * refresh for users who turned the fallback on.
+ * A missed cycle reported to the owner, checked every 30 minutes for each recipient. Whether or not the alert reaches
+ * them, the server runs its light refresh once per missed stretch for users who turned the fallback on.
  *
  * @stability unstable
  * @category operations
@@ -24,7 +24,7 @@ export const MissedCyclesCron = measuredCron({
     // One user's failure is logged and never stops the rest.
     yield* Effect.forEach(users, (userId) =>
       cycles.missed(userId).pipe(
-        Effect.flatMap((told) => told > 0 ? refresh.run(userId) : Effect.void),
+        Effect.flatMap((due) => due ? refresh.run(userId) : Effect.void),
         Effect.catchCause((cause) =>
           Effect.logError("An alert failed for a user", { alert: "missedCycle", userId }, cause)
         )

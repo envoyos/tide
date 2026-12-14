@@ -13,6 +13,7 @@ import {
 import { toast } from "@envoyos/tide-ui/toast"
 import { CheckIcon, CopyIcon, InfoIcon, MessageSquareIcon, Share2Icon, UsersIcon } from "lucide-react"
 
+import { copyText } from "../../docs/clipboard.ts"
 import { Preview, PropsTable, Section } from "../../docs/kit.tsx"
 import { avatar, TEAM } from "../../docs/samples/team.ts"
 import type { PageMeta } from "../../registry.ts"
@@ -35,7 +36,7 @@ const ROLES = ["Owner", "Editor", "Viewer"] as const
 function SharePopover() {
   const [copied, setCopied] = useState(false)
   const copy = useCallback(async () => {
-    await navigator.clipboard.writeText("https://app.example.com/p/website")
+    if (!(await copyText("https://app.example.com/p/website"))) return
     setCopied(true)
     window.setTimeout(() => setCopied(false), 1500)
   }, [])

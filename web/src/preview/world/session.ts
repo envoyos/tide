@@ -31,7 +31,8 @@ export const startCycle = defineAction("startCycle", (world, at) => {
   const events = CYCLE_DRAFTS.flatMap((kind, index) =>
     createSuggestion.def.apply(
       world,
-      JSON.stringify({ kind, ...exampleFor(world.accounts[0]!.account.handle, kind, "", index), account, by })
+      JSON.stringify({ kind, ...exampleFor(kind, "", index), account, by }),
+      now
     ) ?? []
   )
   const memoryId = previewId("memory", nextNumber(world)) as MemoryId

@@ -2,7 +2,7 @@ import { assert, layer } from "@effect/vitest"
 import { Effect, Option } from "effect"
 import { TestClock } from "effect/testing"
 
-import { Devices } from "../../../../src/modules/devices/Devices.ts"
+import { DEVICE_LIMIT, Devices } from "../../../../src/modules/devices/Devices.ts"
 import { Users } from "../../../../src/modules/users/Users.ts"
 import { ownerFixture, testClient } from "../../../fixtures/Users.ts"
 import { TestFeatures } from "../../../utils/TestFeatures.ts"
@@ -29,6 +29,20 @@ layer(TestFeatures)("Owner credentials", (it) => {
         yield* devices.revoke(user.id, device.id, testClient)
         assert.isTrue(Option.isNone(yield* devices.live(token)))
       }
+    }))
+
+  it.effect("a pairing refused at capacity can be retried once a device is revoked", () =>
+    Effect.gen(function*() {
+      const devices = yield* Devices
+      const { user } = yield* ownerFixture
+      const made = yield* Effect.forEach(
+        Array.from({ length: DEVICE_LIMIT }),
+        (_, i) => devices.create(user.id, { name: "Device " + i, scopes: ["read"] }, testClient)
+      )
+      const { code } = yield* devices.pairing(user.id, { name: "Extension", scopes: ["ingest"] })
+      assert.strictEqual((yield* Effect.flip(devices.pair(code, testClient)))._tag, "Conflict")
+      yield* devices.revoke(user.id, made[0]!.device.id, testClient)
+      assert.strictEqual((yield* devices.pair(code, testClient)).device.name, "Extension")
     }))
 
   it.effect("expired tokens stop granting access", () =>

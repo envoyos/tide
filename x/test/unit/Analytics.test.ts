@@ -8,8 +8,8 @@ describe("postMetricsOf", () => {
     const metrics = postMetricsOf(responseFixture("contentPageQuery"))
 
     assert.strictEqual(metrics.length, 17)
-    assert.deepStrictEqual(metrics.find((post) => post.postId === "2130554587727958269"), {
-      postId: "2130554587727958269",
+    assert.deepStrictEqual(metrics.find((post) => post.postId === "2130554587055124645"), {
+      postId: "2130554587055124645",
       metrics: {
         Impressions: 11,
         Likes: 1,

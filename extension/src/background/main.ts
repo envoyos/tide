@@ -66,7 +66,7 @@ const answer = (message: Message, sender: chrome.runtime.MessageSender): Promise
       // Only the extension's own scripts in a tab capture.
       if (sender.tab === undefined || sender.id !== chrome.runtime.id) return Promise.resolve(null)
       return runtime.runPromise(Effect.gen(function*() {
-        yield* (yield* Recorder).capture(message.records, message.viewerHandle)
+        yield* (yield* Recorder).capture(message.records, message.viewerHandle, message.pageViewerId ?? null)
         return null
       }))
     case "status":

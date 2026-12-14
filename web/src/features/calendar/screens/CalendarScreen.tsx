@@ -196,16 +196,17 @@ function Calendar({
     onSearch({ ...search, view: next })
   }, [onSearch, search])
 
-  const [opened, setOpened] = useState<SuggestionId | null>(null)
+  // The account is read when the post opens: the sheet stays open while the post moves off the days loaded
+  const [opened, setOpened] = useState<{ readonly id: SuggestionId; readonly account: Account } | null>(null)
+  const { posts } = state.data
   // Posted posts with no suggestion behind them have nothing to open
   const onOpen = useCallback((id: string) => {
-    if (!id.startsWith("posted:")) setOpened(SuggestionId.make(id))
-  }, [])
+    if (id.startsWith("posted:")) return
+    const post = posts.find((candidate) => candidate.id === id)
+    const account = accounts.find((candidate) => candidate.id === post?.accountId)
+    if (account !== undefined) setOpened({ id: SuggestionId.make(id), account })
+  }, [accounts, posts])
   const close = useCallback(() => setOpened(null), [])
-  const openedAccount = useMemo(() => {
-    const post = state.data.posts.find((candidate) => candidate.id === opened)
-    return accounts.find((account) => account.id === post?.accountId)
-  }, [accounts, opened, state.data.posts])
 
   return (
     <Frame>
@@ -233,7 +234,7 @@ function Calendar({
         shading={shading}
         links={state.data.links}
       />
-      <OpenedPost id={opened} account={openedAccount} timeZone={timeZone} onClose={close} />
+      <OpenedPost id={opened?.id ?? null} account={opened?.account} timeZone={timeZone} onClose={close} />
     </Frame>
   )
 }

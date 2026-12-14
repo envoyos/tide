@@ -12,14 +12,15 @@ import { type Effort, Models } from "../../platform/models/Models.ts"
 import { Spend } from "./Spend.ts"
 
 /**
- * What a job's call came to: its answer and what it cost, or skipped because its check wasn't `Ok`.
+ * What a job's call came to: its answer, the model that gave it and what it cost, or skipped because its check wasn't
+ * `Ok`.
  *
  * @stability unstable
  * @category models
  * @since 0.0.1
  */
 export type JobOutcome<A> =
-  | { readonly _tag: "Answered"; readonly value: A; readonly costMicros: number }
+  | { readonly _tag: "Answered"; readonly value: A; readonly model: string; readonly costMicros: number }
   | { readonly _tag: "Skipped"; readonly check: Exclude<SpendCheck, { readonly _tag: "Ok" }> }
 
 /**
@@ -67,6 +68,8 @@ export class ModelJobs extends Context.Service<ModelJobs, {
           return {
             _tag: "Answered",
             value: response.value,
+            // The user's resolved ids: the layer's own are role names that stand in until a model is assigned.
+            model: info.role === "small" ? models.smallModel : models.draftModel,
             costMicros: typeof charge === "number" ? charge : 0
           } as const
         }).pipe(Effect.withSpan("ModelJobs.generate", { attributes: { "tide.model.job": job } }))

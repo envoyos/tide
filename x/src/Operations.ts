@@ -201,7 +201,7 @@ export const isNeverKept = (operation: string): boolean => {
  */
 export const captureRule = (operation: string): CaptureRule => {
   if (isNeverKept(operation)) return "refused"
-  if (operation in PARSED) return "parsed"
+  if (Object.hasOwn(PARSED, operation)) return "parsed"
   if (KEPT.has(operation)) return "kept"
   return "dropped"
 }
@@ -213,7 +213,45 @@ export const captureRule = (operation: string): CaptureRule => {
  * @category constructors
  * @since 0.0.1
  */
-export const surfaceOf = (operation: string): Surface => PARSED[operation] ?? "other"
+export const surfaceOf = (operation: string): Surface => Object.hasOwn(PARSED, operation) ? PARSED[operation]! : "other"
+
+// X's newer client names, by the older name tide's readers know them as: the same request, renamed.
+const CANONICAL: Readonly<Record<string, string>> = {
+  BookmarkAdd: "CreateBookmark",
+  BookmarkDelete: "DeleteBookmark",
+  retweetButtonUnretweetMutation: "DeleteRetweet",
+  shareButtonCreateShareLinkMutation: "CreateShareLink",
+  SearchByRawQuery: "SearchTimeline",
+  exploreSidebarQuery: "ExploreSidebar",
+  newsSidebarQuery: "ExploreSidebar",
+  explorePageQuery: "ExplorePage",
+  notificationDetailQuery: "NotificationsTimeline",
+  HomeLatestTimelineQuery: "HomeLatestTimeline",
+  likesQuery: "Likes",
+  BookmarkTimeline: "Bookmarks",
+  genericTimelineQuery: "GenericTimelineById"
+}
+
+/**
+ * The name tide's readers know `operation` by: X's older name for a request its web app now sends under a newer one
+ * (`BookmarkAdd` is `CreateBookmark`), or `operation` itself.
+ *
+ * **Example** (A newer name and an unchanged one)
+ *
+ * ```ts import.meta.vitest
+ * import { assert } from "@effect/vitest"
+ * import { canonicalOperation } from "@envoyos/tide-x/Operations"
+ *
+ * assert.strictEqual(canonicalOperation("BookmarkAdd"), "CreateBookmark")
+ * assert.strictEqual(canonicalOperation("HomeTimeline"), "HomeTimeline")
+ * ```
+ *
+ * @stability unstable
+ * @category constructors
+ * @since 0.1.0
+ */
+export const canonicalOperation = (operation: string): string =>
+  Object.hasOwn(CANONICAL, operation) ? CANONICAL[operation]! : operation
 
 /**
  * Every operation tide parses or keeps, for the extension's allowlist.

@@ -4,6 +4,8 @@ The extension captures activity while you browse X. It can display suggestions, 
 
 ## Load and pair
 
+For a release build, follow the [installation and upgrade steps](../README.md#upgrade-the-extension). Start at step 2 below after loading the verified zip.
+
 1. Run `pnpm --filter @envoyos/tide-extension build` at the repository root. In Chromium's extension settings, enable **Developer mode**, choose **Load unpacked**, and select `extension/dist`.
 2. Copy the extension ID. Set `TIDE_EXTENSION_ORIGIN=chrome-extension://<id>` on the Tide server and restart it. Without this setting, extension requests are denied.
 3. In Tide, open **Settings**, then **Devices**. Choose **Pair the extension**. Name the browser. The code works once and expires in ten minutes.
@@ -18,7 +20,7 @@ Device tokens expire after 30 days. Revoke a lost browser under **Devices**. Pai
 
 **Pause** stops new captures. **Offline** also disables uploads and the overlay. Offline captures remain on the computer until you clear them. Under **Keep captures here**, choose a retention period for the local archive. Use **Download** in the options page to save a compressed file with one JSON record per line. Treat exports as private.
 
-[The hook](src/page/Hook.ts) checks [operation rules](../x/src/Operations.ts) before reading a response. Direct messages, credentials, and payments are excluded. The [relay](src/relay.ts) records visible posts and interface activity. The background reads the signed-in account ID from X's `twid` cookie.
+[The hook](src/page/Hook.ts) checks [operation rules](../x/src/Operations.ts) before reading a response. Direct messages, credentials, and payments are excluded. Nothing is recorded on [private pages](../x/src/Pages.ts) such as messages, Grok, settings, sign-in, or payments: no responses, page visits, seen posts, clicks, or copied links. The background drops any record that names a private page, and the queue and the export skip such records kept by older builds. The [relay](src/relay.ts) records visible posts and interface activity. The background reads the signed-in account ID from X's `twid` cookie. It keeps the handle the page shows only when the page was opened as that same account, so a tab left open after switching accounts in another tab can't name the wrong account.
 
 [The queue](src/background/Queue.ts) stores batches in IndexedDB and preserves their IDs across retries. If the queue exceeds 512 MB, the oldest records expire. For an upload failure, check the API address, device status, and pending count before clearing local records.
 

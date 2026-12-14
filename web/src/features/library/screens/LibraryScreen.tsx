@@ -7,25 +7,26 @@ import { LoadProblem } from "@envoyos/tide-ui/tide/load-problem"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { LibraryIcon, SearchIcon } from "lucide-react"
 import { useCallback, useMemo } from "react"
-import { accountScopeAtom, scopedAccountsAtom } from "../../../atoms/accounts.ts"
+import { accountsAtom, accountScopeAtom } from "../../../atoms/accounts.ts"
 import { CaptureSetup } from "../../../components/CaptureSetup.tsx"
 import { Page } from "../../../components/layout/Page.tsx"
 import { usePaged } from "../../../hooks/usePaged.ts"
-import { searchPages } from "../atoms/library.ts"
+import { type AccountScope, accountsInScope } from "../../../lib/accountScope.ts"
+import { type SearchKey, searchPages } from "../atoms/library.ts"
 import { LibraryLayout } from "../components/LibraryLayout.tsx"
 import { LibraryToolbar } from "../components/LibraryToolbar.tsx"
 import { PostResults, POSTS_LOADING } from "../components/PostResults.tsx"
-import { type LibrarySearch, withSearch } from "../model/search.ts"
+import { type LibrarySearch, scopedSearch, withSearch } from "../model/search.ts"
 
 const GLASS = <SearchIcon />
 const CARD = <LibraryIcon />
 
 const cardOf = (card: PostCard) => card
-const NO_ACCOUNTS: ReadonlyArray<Account> = []
 
 /**
  * The library: every post the user's accounts saw, searched by words and filtered by account, author, time, media,
- * likes, what the user did and where X showed it, all from the URL; newest first, or by relevance with words.
+ * likes, what the user did and where X showed it, all from the URL; newest first, or by relevance with words. With
+ * some accounts picked in the sidebar, only posts they saw.
  */
 export function LibraryScreen({
   search,
@@ -34,21 +35,9 @@ export function LibraryScreen({
   readonly search: LibrarySearch
   readonly onSearch: (search: LibrarySearch) => void
 }) {
-  const accounts = useAtomValue(scopedAccountsAtom)
+  const accounts = useAtomValue(accountsAtom)
   const scope = useAtomValue(accountScopeAtom)
-  const retryAccounts = useAtomRefresh(scopedAccountsAtom)
-  // The search filters by one account: with one picked it scopes to it, with several the toolbar's filter stays.
-  const scoped = scope.length === 1 ? scope[0] : undefined
-
-  const query = JSON.stringify(scoped === undefined ? { search } : { search, scoped })
-  const list = usePaged(searchPages.pages, searchPages.page, query)
-  const change = useCallback(
-    (next: Parameters<typeof withSearch>[1]) => onSearch(withSearch(search, next)),
-    [onSearch, search]
-  )
-  const clear = useCallback(() => onSearch({}), [onSearch])
-  const showAll = useMemo(() => <Button variant="secondary" onClick={clear}>Clear the search</Button>, [clear])
-  const searching = Object.keys(search).length > 0
+  const retryAccounts = useAtomRefresh(accountsAtom)
 
   if (AsyncResult.isFailure(accounts)) {
     return (
@@ -57,6 +46,39 @@ export function LibraryScreen({
       </Page>
     )
   }
+  if (!AsyncResult.isSuccess(accounts)) return <LibraryLayout>{POSTS_LOADING}</LibraryLayout>
+
+  return <LibraryResults search={search} onSearch={onSearch} accounts={accounts.value} scope={scope} />
+}
+
+function LibraryResults({
+  search,
+  onSearch,
+  accounts,
+  scope
+}: {
+  readonly search: LibrarySearch
+  readonly onSearch: (search: LibrarySearch) => void
+  readonly accounts: ReadonlyArray<Account>
+  readonly scope: AccountScope
+}) {
+  // The sidebar's picks among the active accounts: an archived pick falls back to every account, as the picker shows.
+  const shown = useMemo(() => accountsInScope(accounts, scope), [accounts, scope])
+  const scoped = useMemo(
+    () => shown.length < accounts.length ? shown.map((account) => account.id) : undefined,
+    [accounts.length, shown]
+  )
+  const kept = useMemo(() => scopedSearch(search, scoped), [search, scoped])
+
+  const key: SearchKey = scoped === undefined ? { search: kept } : { search: kept, scoped }
+  const list = usePaged(searchPages.pages, searchPages.page, JSON.stringify(key))
+  const change = useCallback(
+    (next: Parameters<typeof withSearch>[1]) => onSearch(withSearch(kept, next)),
+    [onSearch, kept]
+  )
+  const clear = useCallback(() => onSearch({}), [onSearch])
+  const showAll = useMemo(() => <Button variant="secondary" onClick={clear}>Clear the search</Button>, [clear])
+  const searching = Object.keys(kept).length > 0
 
   const body = list.failed ?
     <LoadProblem onRetry={list.retry}>Couldn't load your library.</LoadProblem> :
@@ -78,9 +100,8 @@ export function LibraryScreen({
   return (
     <LibraryLayout>
       <LibraryToolbar
-        search={search}
-        accounts={AsyncResult.isSuccess(accounts) ? accounts.value : NO_ACCOUNTS}
-        scoped={scoped !== undefined}
+        search={kept}
+        accounts={shown}
         empty={!searching && list.items?.length === 0}
         onChange={change}
       />

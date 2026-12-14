@@ -31,7 +31,7 @@ layer(TestFeatures, { excludeTestServices: true })("AccountOverviews", (it) => {
 
         assert.deepStrictEqual(overview?.profile, {
           name: "Morgan Lee",
-          avatarUrl: "https://pbs.twimg.com/profile_images/1000000000000000002/Sample01_normal.jpg",
+          avatarUrl: "https://pbs.twimg.com/profile_images/999999996822548645/Zz4aWcWG_normal.jpg",
           verified: true
         })
       }))

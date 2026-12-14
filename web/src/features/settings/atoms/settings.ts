@@ -1,4 +1,6 @@
-import type { DeviceId } from "@envoyos/tide-domain/Ids"
+import type { AccountChanges } from "@envoyos/tide-domain/accounts/Account"
+import type { AccountId, DeviceId } from "@envoyos/tide-domain/Ids"
+import * as Effect from "effect/Effect"
 import * as Atom from "effect/reactivity/Atom"
 import {
   accountsReactivityKey,
@@ -27,10 +29,30 @@ export const createDeviceAtom = TideApiClient.mutation("devices", "create")
 /** A one-time code the extension pairs with; the device appears once the extension uses it. */
 export const pairingAtom = TideApiClient.mutation("devices", "pairing")
 
-/** Renames one device: an atom per device, so renaming two at once never interrupts the first. */
-export const renameDeviceAtom = Atom.family((_id: DeviceId) => TideApiClient.mutation("devices", "rename"))
+// The row writes below are fresh atoms, one per write (`useIsolatedWrite`). `TideApiClient.mutation` returns one
+// shared atom per endpoint, so two rows writing at once would interrupt the first and both get the second's result.
 
-export const revokeDeviceAtom = Atom.family((_id: DeviceId) => TideApiClient.mutation("devices", "revoke"))
+const DEVICE_KEYS = [devicesReactivityKey, securityReactivityKey]
+
+/** Renames a device; a fresh atom for each rename. */
+export const renameDeviceAtom = () =>
+  TideApiClient.runtime.fn(
+    Effect.fnUntraced(function*({ id, name }: { readonly id: DeviceId; readonly name: string }) {
+      const client = yield* TideApiClient
+      return yield* client.devices.rename({ params: { id }, payload: { name } })
+    }),
+    { reactivityKeys: DEVICE_KEYS }
+  )
+
+/** Revokes a device's token; a fresh atom for each revoke. */
+export const revokeDeviceAtom = () =>
+  TideApiClient.runtime.fn(
+    Effect.fnUntraced(function*(id: DeviceId) {
+      const client = yield* TideApiClient
+      return yield* client.devices.revoke({ params: { id } })
+    }),
+    { reactivityKeys: DEVICE_KEYS }
+  )
 
 /** A page of the security log, newest first: the first page, or the one after a page's `nextPageToken`. */
 export const securityLogAtom = Atom.family((pageToken: string) =>
@@ -65,11 +87,35 @@ export const archivedAccountsAtom = TideApiClient.query("accounts", "list", {
   reactivityKeys: [accountsReactivityKey, liveReactivityKey]
 })
 
-export const updateAccountAtom = Atom.family((_id: string) => TideApiClient.mutation("accounts", "update"))
+/** Changes an account's role or colour; a fresh atom for each change. */
+export const updateAccountAtom = () =>
+  TideApiClient.runtime.fn(
+    Effect.fnUntraced(function*({ id, changes }: { readonly id: AccountId; readonly changes: AccountChanges }) {
+      const client = yield* TideApiClient
+      return yield* client.accounts.update({ params: { id }, payload: changes })
+    }),
+    { reactivityKeys: [accountsReactivityKey] }
+  )
 
-export const archiveAccountAtom = Atom.family((_id: string) => TideApiClient.mutation("accounts", "archive"))
+/** Archives an account; a fresh atom for each archive. */
+export const archiveAccountAtom = () =>
+  TideApiClient.runtime.fn(
+    Effect.fnUntraced(function*(id: AccountId) {
+      const client = yield* TideApiClient
+      return yield* client.accounts.archive({ params: { id } })
+    }),
+    { reactivityKeys: [accountsReactivityKey] }
+  )
 
-export const restoreAccountAtom = Atom.family((_id: string) => TideApiClient.mutation("accounts", "restore"))
+/** Restores an archived account; a fresh atom for each restore. */
+export const restoreAccountAtom = () =>
+  TideApiClient.runtime.fn(
+    Effect.fnUntraced(function*(id: AccountId) {
+      const client = yield* TideApiClient
+      return yield* client.accounts.restore({ params: { id } })
+    }),
+    { reactivityKeys: [accountsReactivityKey] }
+  )
 
 export const renameMeAtom = TideApiClient.mutation("me", "rename")
 

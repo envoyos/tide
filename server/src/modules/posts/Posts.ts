@@ -1,7 +1,7 @@
-import { changesOf } from "@envoyos/tide-domain/capture/ChangeHistory"
+import { changesOf, type Sighting } from "@envoyos/tide-domain/capture/ChangeHistory"
 import type { AccountId, CaptureId, UserId } from "@envoyos/tide-domain/Ids"
 import { mergeSightings } from "@envoyos/tide-domain/posts/Sightings"
-import type { XPost, XPostState } from "@envoyos/tide-domain/x/XPost"
+import { XPost, type XPostState } from "@envoyos/tide-domain/x/XPost"
 import { PARSER_VERSION } from "@envoyos/tide-x/ParserVersion"
 import type { FeedEntry } from "@envoyos/tide-x/Responses"
 import { and, eq, inArray, isNull, min, sql } from "drizzle-orm"
@@ -60,6 +60,10 @@ export interface PostStateSeen {
 // Postgres takes at most 65,535 parameters a statement: rows go in chunks well under that.
 const CHUNK = 500
 
+// Views a sighting didn't show aren't views it saw drop to nothing.
+const unknownOf = (unknown: ReadonlyArray<keyof XPost["counts"]>, views: number | null) =>
+  views === null && !unknown.includes("views") ? [...unknown, "views" as const] : unknown
+
 const sameCounts = (a: XPost["counts"], b: XPost["counts"]) =>
   a.views === b.views && a.likes === b.likes && a.replies === b.replies && a.reposts === b.reposts &&
   a.quotes === b.quotes && a.bookmarks === b.bookmarks
@@ -115,17 +119,65 @@ export class Posts extends Context.Service<Posts, {
           for (const row of rows) stored.set(row.xPostId, row)
         }
 
-        // Each post once: every sighting merged in time order, the stored post in its place among them.
+        // The counts' history: a row wherever they differ from the ones before them in time, wherever that is. A row
+        // keeps the counts its sighting didn't show, so a capture that lands before it fills them again.
+        const history = new Map<string, Array<Sighting<XPost["counts"]>>>()
+        for (const chunk of chunksOf(ids, CHUNK)) {
+          const rows = yield* executor.select().from(postMetrics)
+            .where(and(eq(postMetrics.userId, owner), inArray(postMetrics.xPostId, chunk)))
+          for (const row of rows) {
+            const list = history.get(row.xPostId) ?? []
+            list.push({
+              at: row.capturedAt.epochMilliseconds,
+              value: {
+                views: row.views,
+                likes: row.likes,
+                replies: row.replies,
+                reposts: row.reposts,
+                quotes: row.quotes,
+                bookmarks: row.bookmarks
+              },
+              unknown: unknownOf(row.unknownCounts, row.views)
+            })
+            history.set(row.xPostId, list)
+          }
+        }
+        const changes = new Map(
+          Object.entries(byPost).map(([id, group]) => {
+            const points = history.get(id) ?? []
+            const next = changesOf(
+              points,
+              group.map((entry) => ({
+                at: entry.seenAt.epochMilliseconds,
+                value: entry.post.counts,
+                unknown: unknownOf(entry.unknownCounts ?? [], entry.post.counts.views)
+              })),
+              sameCounts
+            )
+            const removed = new Set(next.remove)
+            const latest = [...points.filter((point) => !removed.has(point.at)), ...next.insert]
+              .reduce<Sighting<XPost["counts"]> | undefined>(
+                (a, b) => a === undefined || b.at > a.at ? b : a,
+                undefined
+              )
+            return [id, { ...next, counts: latest?.value }] as const
+          })
+        )
+
+        // Each post once: every sighting merged in time order, the stored post in its place among them, with the
+        // counts its history holds last (a late capture fills what a later sighting didn't show).
         const merged = Object.entries(byPost).map(([id, group]) => {
           const before = stored.get(id)
           const timeline = [
             ...(before === undefined ? [] : [{ post: before.post, seenAt: before.lastSeenAt, unknownCounts: [] }]),
             ...group
           ].sort((a, b) => a.seenAt.epochMilliseconds - b.seenAt.epochMilliseconds)
-          const post = timeline.slice(1).reduce(
+          const latest = timeline.slice(1).reduce(
             (known, next) => mergeSightings(known, next.post, next.unknownCounts ?? []),
             timeline[0]!.post
           )
+          const counts = changes.get(id)?.counts
+          const post = counts === undefined ? latest : XPost.make({ ...latest, counts })
           const seen = [
             ...group.map((entry) => entry.seenAt),
             ...(before === undefined ? [] : [before.firstSeenAt, before.lastSeenAt])
@@ -157,52 +209,22 @@ export class Posts extends Context.Service<Posts, {
           })
         }
 
-        // The counts' history: a row wherever they differ from the ones before them in time, wherever that is.
-        const history = new Map<string, Array<{ at: number; value: XPost["counts"] }>>()
-        for (const chunk of chunksOf(ids, CHUNK)) {
-          const rows = yield* executor.select().from(postMetrics)
-            .where(and(eq(postMetrics.userId, owner), inArray(postMetrics.xPostId, chunk)))
-          for (const row of rows) {
-            const list = history.get(row.xPostId) ?? []
-            list.push({
-              at: row.capturedAt.epochMilliseconds,
-              value: {
-                views: row.views,
-                likes: row.likes,
-                replies: row.replies,
-                reposts: row.reposts,
-                quotes: row.quotes,
-                bookmarks: row.bookmarks
-              }
-            })
-            history.set(row.xPostId, list)
-          }
-        }
-        for (const [id, group] of Object.entries(byPost)) {
-          const changes = changesOf(
-            history.get(id) ?? [],
-            group.map((entry) => ({
-              at: entry.seenAt.epochMilliseconds,
-              value: entry.post.counts,
-              // Views a sighting didn't show aren't views it saw drop to nothing.
-              unknown: [...(entry.unknownCounts ?? []), ...(entry.post.counts.views === null ? ["views" as const] : [])]
-            })),
-            sameCounts
-          )
-          if (changes.remove.length > 0) {
+        for (const [id, { insert, remove }] of changes) {
+          if (remove.length > 0) {
             yield* executor.delete(postMetrics).where(and(
               eq(postMetrics.userId, owner),
               eq(postMetrics.xPostId, id),
-              inArray(postMetrics.capturedAt, changes.remove.map((at) => DateTime.makeUnsafe(at)))
+              inArray(postMetrics.capturedAt, remove.map((at) => DateTime.makeUnsafe(at)))
             ))
           }
-          if (changes.insert.length > 0) {
+          if (insert.length > 0) {
             yield* executor.insert(postMetrics).values(
-              changes.insert.map((point) => ({
+              insert.map((point) => ({
                 userId: owner,
                 xPostId: id,
                 capturedAt: DateTime.makeUnsafe(point.at),
-                ...point.value
+                ...point.value,
+                unknownCounts: [...(point.unknown ?? [])]
               }))
             ).onConflictDoNothing()
           }

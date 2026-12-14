@@ -39,7 +39,7 @@ layer(TestFeatures)("ActivityLog", (it) => {
               ? [item.kind, item.action, item.text, item.post?.post.id]
               : [item.kind]
           ),
-          [["search", "design guide", "Top"], ["action", "reply", "doing this now", undefined]]
+          [["search", "onorog etena", "Top"], ["action", "reply", "ogutu umin vam", undefined]]
         )
       }))
 
@@ -184,7 +184,7 @@ layer(TestFeatures)("ActivityLog", (it) => {
           accountId: account.id,
           captureId: CAPTURE,
           record: 0,
-          xPostId: "2130205132935885028",
+          xPostId: "2130205130228756645",
           dwellMs,
           pageUrl: null,
           at: DateTime.makeUnsafe(at)
@@ -201,7 +201,7 @@ layer(TestFeatures)("ActivityLog", (it) => {
           page.items.map((
             read
           ) => [read.card.post.id, read.dwellMs, read.views, read.lastReadAt.epochMilliseconds, read.engaged]),
-          [["2130205132935885028", 3000, 2, NINE + MINUTE, false]]
+          [["2130205130228756645", 3000, 2, NINE + MINUTE, false]]
         )
       }))
 
@@ -217,7 +217,7 @@ layer(TestFeatures)("ActivityLog", (it) => {
             accountId: account.id,
             captureId: CAPTURE,
             record: 0,
-            xPostId: "2130205132935885028",
+            xPostId: "2130205130228756645",
             dwellMs: 1500,
             pageUrl: null,
             at: DateTime.makeUnsafe(NINE)
@@ -247,7 +247,7 @@ layer(TestFeatures)("ActivityLog", (it) => {
             captureId: CAPTURE,
             record: 0,
             kind: "openPost",
-            xPostId: "2130205132935885028",
+            xPostId: "2130205130228756645",
             handle: null,
             href: null,
             label: null,
@@ -259,7 +259,7 @@ layer(TestFeatures)("ActivityLog", (it) => {
 
         assert.deepStrictEqual(
           page.items.map((search) => [search.query, search.opened.map((card) => card.post.id)]),
-          [["design guide", ["2130205132935885028"]]]
+          [["onorog etena", ["2130205130228756645"]]]
         )
       }))
   })

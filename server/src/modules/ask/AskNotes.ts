@@ -5,7 +5,6 @@ import * as Context from "effect/Context"
 import * as Effect from "effect/Effect"
 import * as Layer from "effect/Layer"
 import * as Schema from "effect/Schema"
-import { Models } from "../../platform/models/Models.ts"
 import { ModelJobs } from "../ai/ModelJobs.ts"
 import { Memory } from "../memory/Memory.ts"
 
@@ -73,7 +72,6 @@ export class AskNotes extends Context.Service<AskNotes, {
     Effect.gen(function*() {
       const jobs = yield* ModelJobs
       const memory = yield* Memory
-      const models = yield* Models
 
       const note = Effect.fn("AskNotes.note")(function*(userId: UserId, turn: {
         readonly conversationId: ConversationId
@@ -93,7 +91,7 @@ export class AskNotes extends Context.Service<AskNotes, {
         })
         if (outcome._tag === "Skipped") return []
 
-        const by = { kind: "ask", conversationId: turn.conversationId, model: models.smallModel } as const
+        const by = { kind: "ask", conversationId: turn.conversationId, model: outcome.model } as const
         const quote = turn.text.slice(0, 1000)
         const written: Array<MemoryEntry> = []
         for (const candidate of outcome.value.candidates) {

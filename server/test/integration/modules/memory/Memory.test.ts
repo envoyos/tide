@@ -1,6 +1,6 @@
 import { assert, describe, layer } from "@effect/vitest"
-import { Conflict, NotEnoughSignals, NotFound } from "@envoyos/tide-domain/Errors"
-import type { DeviceId } from "@envoyos/tide-domain/Ids"
+import { Conflict, Forbidden, NotEnoughSignals, NotFound } from "@envoyos/tide-domain/Errors"
+import type { DeviceId, XUserId } from "@envoyos/tide-domain/Ids"
 import * as DateTime from "effect/DateTime"
 import * as Duration from "effect/Duration"
 import * as Effect from "effect/Effect"
@@ -114,6 +114,96 @@ layer(TestFeatures)("Memory", (it) => {
       assert.deepStrictEqual([promoted.status, promoted.seenCount, promoted.evidence.length], ["active", 3, 2])
     }))
 
+  describe("what the owner wrote", () => {
+    const person = "7" as XUserId
+    const replyRule = (rule: "never" | "always") =>
+      ({
+        scope: "person",
+        kind: "fact",
+        field: "reply",
+        person,
+        text: `Reply: ${rule}.`,
+        data: { _tag: "reply", rule },
+        source: "chat",
+        quote: `${rule} reply to them`
+      }) as const
+
+    it.effect("the cycle edits only its own proposal", () =>
+      Effect.gen(function*() {
+        const memory = yield* Memory
+        const { user } = yield* ownerFixture
+        const owners = yield* memory.write(user.id, OWNER, { ...replyRule("never"), source: "owner" })
+        const lesson = yield* memory.write(user.id, CYCLE, {
+          scope: "you",
+          kind: "lesson",
+          text: "Threads do better.",
+          source: "outcome"
+        })
+
+        const refused = yield* memory.edit(user.id, CYCLE, owners.id, { text: "Reply: always." }).pipe(Effect.flip)
+        const edited = yield* memory.edit(user.id, CYCLE, lesson.id, { text: "Threads do better on Sundays." })
+
+        assert.deepStrictEqual(refused, new Forbidden({ reason: "ownerOnly" }))
+        assert.deepStrictEqual(
+          [(yield* memory.get(user.id, owners.id)).entry.text, edited.text],
+          ["Reply: never.", "Threads do better on Sundays."]
+        )
+      }))
+
+    it.effect("the cycle's entry replacing the owner's arrives proposed, and only the owner promotes it", () =>
+      Effect.gen(function*() {
+        const memory = yield* Memory
+        const { user } = yield* ownerFixture
+        const owners = yield* memory.write(user.id, OWNER, { ...replyRule("never"), source: "owner" })
+        const fact = yield* memory.write(user.id, OWNER, {
+          scope: "you",
+          kind: "fact",
+          text: "In Pune.",
+          source: "owner"
+        })
+
+        const rule = yield* memory.write(user.id, CYCLE, replyRule("always"))
+        const superseding = yield* memory.write(user.id, CYCLE, {
+          scope: "you",
+          kind: "fact",
+          text: "In Berlin.",
+          source: "chat",
+          quote: "I moved to Berlin",
+          supersedes: fact.id
+        })
+        const refused = yield* memory.promote(user.id, CYCLE, superseding.id).pipe(Effect.flip)
+        const statuses = [
+          (yield* memory.get(user.id, owners.id)).entry.status,
+          (yield* memory.get(user.id, fact.id)).entry.status
+        ]
+        yield* memory.promote(user.id, OWNER, rule.id)
+
+        assert.deepStrictEqual(
+          [rule.status, superseding.status, ...statuses],
+          ["proposed", "proposed", "active", "active"]
+        )
+        assert.deepStrictEqual(refused, new Forbidden({ reason: "ownerOnly" }))
+        assert.strictEqual((yield* memory.get(user.id, owners.id)).entry.status, "retired")
+      }))
+
+    it.effect("undoing a promotion brings back the entry it replaced", () =>
+      Effect.gen(function*() {
+        const memory = yield* Memory
+        const { user } = yield* ownerFixture
+        const account = yield* (yield* Accounts).create(user.id, accountInput("sample123"))
+        const voice = { scope: "account", kind: "brief", field: "voice", account: account.id } as const
+        const first = yield* memory.write(user.id, OWNER, { ...voice, text: "Calm.", source: "owner" })
+        const proposed = yield* memory.write(user.id, CYCLE, { ...voice, text: "Plain.", source: "outcome" })
+        yield* memory.promote(user.id, OWNER, proposed.id)
+
+        const undone = yield* memory.undoPromotion(user.id, proposed.id)
+        const restored = yield* memory.get(user.id, first.id)
+
+        assert.deepStrictEqual([undone.status, restored.entry.status], ["proposed", "active"])
+        assert.deepStrictEqual(restored.events.at(-1)?.data, { kind: "restored" })
+      }))
+  })
+
   it.effect("the cycle retiring the owner's preference: a proposal, which the owner accepts by retiring it", () =>
     Effect.gen(function*() {
       const memory = yield* Memory
@@ -175,6 +265,14 @@ layer(TestFeatures)("Memory", (it) => {
       assert.deepStrictEqual(
         [proposalDetail.entry.status, proposalDetail.events.at(-1)?.data],
         ["retired", { kind: "expired", reason: "untouched" }]
+      )
+
+      // Brought back, the fact no longer carries the time already past: the next sweep keeps it.
+      const restored = yield* memory.restore(user.id, OWNER, fact.id)
+      yield* memory.expire
+      assert.deepStrictEqual(
+        [restored.expiresAt, (yield* memory.get(user.id, fact.id)).entry.status],
+        [null, "active"]
       )
     }))
 })

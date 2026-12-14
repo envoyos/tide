@@ -18,7 +18,7 @@
     "data": {
       "viewer_v2": {
         "user_results": {
-          "id": "VXNlclJlc3VsdHM6MTI1NzQzNTYyMTc3MTE0MTEyMA==",
+          "id": "VXNlclJlc3VsdHM6MTAwMDAwMDAwMDAwMDAwMDAwMQ==",
           "result": {
             "__typename": "User",
             "amplify_revenue_by_day": [

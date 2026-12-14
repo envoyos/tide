@@ -23,9 +23,9 @@ layer(TestFeatures)("Trends", (it) => {
           .orderBy(trends.position)
 
         assert.deepStrictEqual(kept.map((trend) => [trend.position, trend.name, trend.promoted]), [
-          [1, "XEV9eSTILUXE", true],
-          [2, "#CycloneKaani", false],
-          [3, "Cameron Green", false]
+          [1, "INI9oZUPEROL", true],
+          [2, "#ZatafelIsote", false],
+          [3, "Gezopit Ginig", false]
         ])
       }))
   })

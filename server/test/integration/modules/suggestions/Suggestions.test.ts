@@ -22,8 +22,8 @@ import { TestFeatures } from "../../../utils/TestFeatures.ts"
 
 const ME = { kind: "owner" } as const
 const CYCLE = { kind: "cycle", deviceId: "device_01m9d3xr80f8dr5gymwqvafe69" as DeviceId } as const
-const TARGET = "2130361566247735634" as XPostId
-const AUTHOR = "2024211" as XUserId
+const TARGET = "2130361565185044645" as XPostId
+const AUTHOR = "25161893" as XUserId
 const SAVE = { dryRun: false }
 
 layer(TestFeatures)("Suggestions", (it) => {
@@ -74,7 +74,7 @@ layer(TestFeatures)("Suggestions", (it) => {
         const lifecycle = yield* Suggestions
         const { user } = yield* ownerFixture
         const one = yield* (yield* Accounts).create(user.id, accountInput("sample123"))
-        const two = yield* (yield* Accounts).create(user.id, accountInput("namera_ai"))
+        const two = yield* (yield* Accounts).create(user.id, accountInput("overip_zu"))
         const open = yield* lifecycle.create(user.id, CYCLE, {
           account: two.id,
           kind: "post",
@@ -114,7 +114,7 @@ layer(TestFeatures)("Suggestions", (it) => {
         const lifecycle = yield* Suggestions
         const { user } = yield* ownerFixture
         const one = yield* (yield* Accounts).create(user.id, accountInput("sample123"))
-        const two = yield* (yield* Accounts).create(user.id, accountInput("namera_ai"))
+        const two = yield* (yield* Accounts).create(user.id, accountInput("overip_zu"))
         yield* savePosts(user.id, [plainPost({ id: TARGET, createdAt: yield* DateTime.now })])
         const reply = (account: typeof one.id): SuggestionInput => ({
           account,
@@ -387,6 +387,27 @@ layer(TestFeatures)("Suggestions", (it) => {
         const error = yield* lifecycle.restore(user.id, ME, late.suggestion.id).pipe(Effect.flip)
 
         assert.deepStrictEqual([restored.status, error], ["proposed", new Conflict({ reason: "restoreWindowPassed" })])
+      }))
+
+    it.effect("a skipped reply restored after another reply to its post opened: Conflict openTarget with that one's id", () =>
+      Effect.gen(function*() {
+        const lifecycle = yield* Suggestions
+        const { user } = yield* ownerFixture
+        const account = yield* (yield* Accounts).create(user.id, accountInput("sample123"))
+        yield* savePosts(user.id, [plainPost({ id: TARGET, createdAt: yield* DateTime.now })])
+        const reply: SuggestionInput = {
+          account: account.id,
+          kind: "reply",
+          draft: { kind: "reply", angle: "Ask how they test it" },
+          targetPostId: TARGET
+        }
+        const skipped = yield* lifecycle.create(user.id, CYCLE, reply, SAVE)
+        yield* lifecycle.skip(user.id, ME, skipped.suggestion.id, ["notNow"], undefined)
+        const open = yield* lifecycle.create(user.id, CYCLE, reply, SAVE)
+
+        const error = yield* lifecycle.restore(user.id, ME, skipped.suggestion.id).pipe(Effect.flip)
+
+        assert.deepStrictEqual(error, new Conflict({ reason: "openTarget", existingId: open.suggestion.id }))
       }))
 
     it.effect("another user's suggestion: NotFound for every move", () =>

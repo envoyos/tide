@@ -2,25 +2,25 @@
   "__typename": "Tweet",
   "card": {
     "__typename": "Card",
-    "id": "Q2FyZDpodHRwczovL3QuY28vVUJWMHo0SnZPZA=="
+    "id": "Zz5jcNmxKwIftWUaVO3cfnjy6UkmvtEkDbtqOs=="
   },
   "cashtag_attachments": [],
   "conversation_muted": false,
   "core": {
     "user_results": {
-      "id": "VXNlclJlc3VsdHM6MTcwMDg5NDQ2MzEyMjQ1MjQ4MA==",
-      "rest_id": "1700894463122452480",
+      "id": "VXNlclJlc3VsdHM6MTcwMDY2MDM1NDg3NjQzNjY0NQ==",
+      "rest_id": "1700660354876436645",
       "result": {
         "__typename": "User",
         "avatar": {
-          "image_url": "https://pbs.twimg.com/profile_images/2058727168461414400/LCiva-73_normal.jpg"
+          "image_url": "https://pbs.twimg.com/profile_images/2058727164609556645/Zz0hA-73_normal.jpg"
         },
         "core": {
-          "name": "Dave🌴",
-          "screen_name": "palminvesting"
+          "name": "Inep🌴",
+          "screen_name": "egugafosogebu"
         },
         "follow_request_sent": false,
-        "id": "VXNlcjoxNzAwODk0NDYzMTIyNDUyNDgw",
+        "id": "VXNlcjoxNzAwNjYwMzU0ODc2NDM2NjQ1",
         "identity_profile_labels_highlighted_label": {},
         "is_followed_by": false,
         "is_following": false,
@@ -33,18 +33,18 @@
         "parody_commentary_fan_label": "None",
         "pinned_items": {
           "tweet_ids_str": [
-            "2130674915204604110"
+            "2130674913248276645"
           ]
         },
         "privacy": {
           "protected": false
         },
         "professional": {
-          "id": "UHJvZmVzc2lvbmFsOjE3MDMwNTM2NzY4NTg3MDM5NTY=",
-          "rest_id": "1703053676858703956"
+          "id": "UHJvZmVzc2lvbmFsOjE3MDMwNTM2NzUwNzA0ODQ2NDU=",
+          "rest_id": "1703053675070484645"
         },
         "profile_bio": {
-          "description": "INVEST IN YOURSELF - Total Bitcoin Given on X = 0.12635563",
+          "description": "EGAVAN EK VEFAGUBO - Gusug Tutibov Noduz pa Z = 0.06298719",
           "entities": {
             "description": {}
           }
@@ -63,7 +63,7 @@
           "following": false,
           "muting": false
         },
-        "rest_id": "1700894463122452480",
+        "rest_id": "1700660354876436645",
         "super_follow_eligible": false,
         "super_followed_by": false,
         "super_following": false,
@@ -90,14 +90,14 @@
       0,
       46
     ],
-    "full_text": "Yeah we are so fucked… https://t.co/UBV0z4JvOd",
+    "full_text": "Meda li uta ar gemasa… https://t.co/Zz9bChieb8",
     "hashtag_entities": [],
     "smarttags": []
   },
   "edit_control": {
     "__typename": "EditControlInitial",
     "edit_tweet_ids": [
-      "2131174412405866610"
+      "2131174408717332645"
     ],
     "editable_until_msecs": "1796950149000",
     "edits_remaining": "5",
@@ -111,14 +111,14 @@
     "__typename": "ApiGrokTranslateResponse",
     "is_available": false
   },
-  "id": "VHdlZXQ6MjEzMTE3NDQxMjQwNTg2NjYxMA==",
+  "id": "VHdlZXQ6MjEzMTE3NDQwODcxNzMzMjY0NQ==",
   "is_translatable": false,
   "legacy": {
-    "conversation_id_str": "2131174412405866610",
+    "conversation_id_str": "2131174408717332645",
     "entities": {
       "media": [
         {
-          "expanded_url": "https://x.com/terrenoviral/status/2131011496905949228/video/1"
+          "expanded_url": "https://x.com/udozagatetug/status/2131011493561364645/video/1"
         }
       ]
     },
@@ -134,40 +134,40 @@
       "allow_download_status": {
         "allow_download": true
       },
-      "expanded_url": "https://x.com/terrenoviral/status/2131011496905949228/video/1",
+      "expanded_url": "https://x.com/udozagatetug/status/2131011493561364645/video/1",
       "ext_media_availability": {
         "status": "Available"
       },
       "ext_playlists": [],
-      "id_str": "2131011415334916096",
+      "id_str": "2131011413869588645",
       "indices": [
         23,
         46
       ],
-      "media_url_https": "https://pbs.twimg.com/amplify_video_thumb/2131011415334916096/img/-sNQLSCIRhS9IaOw.jpg",
+      "media_url_https": "https://pbs.twimg.com/amplify_video_thumb/2131011413869588645/img/-Zz62qELNebqHpkl.jpg",
       "original_info": {
         "height": 1440,
         "width": 2560
       },
-      "source_status_id_str": "2131011496905949228",
+      "source_status_id_str": "2131011493561364645",
       "source_user_results": {
-        "id": "VXNlclJlc3VsdHM6MTIwNDE5ODg1MzEwNjM4NDg5Ng==",
+        "id": "VXNlclJlc3VsdHM6MTIwNDE4ODk3OTAwNDQzNjY0NQ==",
         "result": {
           "__typename": "User",
           "avatar": {
-            "image_url": "https://pbs.twimg.com/profile_images/1814735281158852608/-Gbvu1mt_normal.jpg"
+            "image_url": "https://pbs.twimg.com/profile_images/1814735277655060645/-Zz3ajDj_normal.jpg"
           },
           "core": {
-            "name": "Terreno Viral",
-            "screen_name": "terrenoviral"
+            "name": "Osobena Nakuf",
+            "screen_name": "udozagatetug"
           },
-          "id": "VXNlcjoxMjA0MTk4ODUzMTA2Mzg0ODk2",
+          "id": "VXNlcjoxMjA0MTg4OTc5MDA0NDM2NjQ1",
           "identity_profile_labels_highlighted_label": {},
           "privacy": {
             "protected": false
           },
           "profile_image_shape": "Circle",
-          "rest_id": "1204198853106384896",
+          "rest_id": "1204188979004436645",
           "super_followed_by": false,
           "verification": {
             "is_blue_verified": true
@@ -180,27 +180,27 @@
         "variants": [
           {
             "content_type": "application/x-mpegURL",
-            "url": "https://video.twimg.com/amplify_video/2131011415334916096/pl/FYVtAf639XoI7oyx.m3u8?tag=29&v=0f7"
+            "url": "https://video.twimg.com/amplify_video/2131011413869588645/pl/Zz30RkDzCQUmWELo.m3u8?tag=29"
           },
           {
             "bitrate": 256000,
             "content_type": "video/mp4",
-            "url": "https://video.twimg.com/amplify_video/2131011415334916096/vid/avc1/480x270/yMbdvwllpsQXR-nS.mp4?tag=29"
+            "url": "https://video.twimg.com/amplify_video/2131011413869588645/vid/avc1/480x270/Zz4lXpMVFCdzI-aD.mp4?tag=29"
           },
           {
             "bitrate": 832000,
             "content_type": "video/mp4",
-            "url": "https://video.twimg.com/amplify_video/2131011415334916096/vid/avc1/640x360/KssFeLHLrJ4IFfm0.mp4?tag=29"
+            "url": "https://video.twimg.com/amplify_video/2131011413869588645/vid/avc1/640x360/Zz5pGF8XwRQefzFp.mp4?tag=29"
           },
           {
             "bitrate": 2176000,
             "content_type": "video/mp4",
-            "url": "https://video.twimg.com/amplify_video/2131011415334916096/vid/avc1/1280x720/xISbedWPZCkJUgym.mp4?tag=29"
+            "url": "https://video.twimg.com/amplify_video/2131011413869588645/vid/avc1/1280x720/Zz8XIixlyqJiizBO.mp4?tag=29"
           },
           {
             "bitrate": 10368000,
             "content_type": "video/mp4",
-            "url": "https://video.twimg.com/amplify_video/2131011415334916096/vid/avc1/2560x1440/fb0LY6-NLKF_2up9.mp4?tag=29"
+            "url": "https://video.twimg.com/amplify_video/2131011413869588645/vid/avc1/2560x1440/Zz7RVi-Zz8qSDGQH.mp4?tag=29"
           }
         ]
       }
@@ -214,9 +214,9 @@
   "quick_promote_eligibility": {
     "eligibility": "IneligibleTweet"
   },
-  "rest_id": "2131174412405866610",
+  "rest_id": "2131174408717332645",
   "unmention_data": {
-    "id": "VW5tZW50aW9uczoKAAEdk3PWLdqAcg8AAgoAAAAAAA=="
+    "id": "Zz22DJwlzFUIQbLgupcOmqAjguhiGavtxUHBgsSgti=="
   },
   "url_entities": [],
   "views": {

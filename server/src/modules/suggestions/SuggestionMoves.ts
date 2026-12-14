@@ -1,15 +1,18 @@
 // One change to a suggestion, as `Suggestions` and `Posting` both make it: in a transaction holding the suggestion's
 // row, the lifecycle checked, the row changed, the event kept, pending reminders cancelled unless it is scheduled; the
-// user's open tabs told after the commit.
+// user's open tabs told after the commit. Reopening a reply whose post another open suggestion holds is a `Conflict`.
 import { Conflict, NotFound } from "@envoyos/tide-domain/Errors"
 import { LiveEvent } from "@envoyos/tide-domain/events/LiveEvent"
 import type { AccountId, SuggestionId, UserId } from "@envoyos/tide-domain/Ids"
 import type { Origin } from "@envoyos/tide-domain/Origin"
 import type { SuggestionEventData } from "@envoyos/tide-domain/suggestions/Events"
-import { canMove, type SuggestionStatus } from "@envoyos/tide-domain/suggestions/Lifecycle"
-import { and, eq } from "drizzle-orm"
+import { canMove, OpenStatus, type SuggestionStatus } from "@envoyos/tide-domain/suggestions/Lifecycle"
+import { and, eq, inArray } from "drizzle-orm"
+import { EffectDrizzleQueryError } from "drizzle-orm/effect-core"
+import * as Cause from "effect/Cause"
 import * as DateTime from "effect/DateTime"
 import * as Effect from "effect/Effect"
+import * as SqlError from "effect/sql/SqlError"
 import { typeid } from "typeid-js"
 import { Database, type Transaction } from "../../platform/db/Database.ts"
 import { LiveEvents } from "../events/LiveEvents.ts"
@@ -85,6 +88,21 @@ export interface Step<E> {
   readonly after?: (tx: Transaction, row: Row, now: DateTime.Utc) => Effect.Effect<void, unknown>
 }
 
+/**
+ * Whether a write failed because another suggestion is already open for the same account and post. The partial unique
+ * index refuses it; Drizzle wraps the client's failure in a `Cause`.
+ *
+ * @stability unstable
+ * @category operations
+ * @since 0.0.1
+ */
+export const isOpenTargetTaken = (error: unknown) => {
+  if (!(error instanceof EffectDrizzleQueryError) || !Cause.isCause(error.cause)) return false
+  const failure = Cause.squash(error.cause)
+  return SqlError.isSqlError(failure) && failure.reason._tag === "UniqueViolation" &&
+    failure.reason.constraint === "suggestions_user_account_open_target_idx"
+}
+
 const isRefusal = (error: unknown): error is NotFound | Conflict =>
   error instanceof NotFound || error instanceof Conflict
 
@@ -112,6 +130,30 @@ export const SuggestionMoves = Effect.gen(function*() {
     return toSuggestion(row)
   })
 
+  /** The suggestion already open for an account and post, as the `Conflict` to return; none when there is none. */
+  const openTarget = Effect.fnUntraced(function*(userId: UserId, accountId: AccountId, targetPostId: string) {
+    const [open] = yield* db.select({ id: suggestions.id }).from(suggestions).where(and(
+      eq(suggestions.userId, userId as `user_${string}`),
+      eq(suggestions.accountId, accountId as `account_${string}`),
+      eq(suggestions.targetPostId, targetPostId),
+      inArray(suggestions.status, [...OpenStatus.literals]),
+      inArray(suggestions.kind, ["reply", "mentionReply", "quote"])
+    )).pipe(Effect.orDie)
+    return open === undefined ? undefined : new Conflict({ reason: "openTarget", existingId: open.id })
+  })
+
+  /** Why reopening `id` was refused by the open-target index: the suggestion that holds its post now. */
+  const takenTarget = Effect.fnUntraced(function*(userId: UserId, id: SuggestionId, error: unknown) {
+    const [row] = yield* db.select({ accountId: suggestions.accountId, targetPostId: suggestions.targetPostId })
+      .from(suggestions).where(owned(userId, id)).pipe(Effect.orDie)
+    const taken = row === undefined || row.targetPostId === null
+      ? undefined
+      : yield* openTarget(userId, row.accountId as AccountId, row.targetPostId)
+    // The holder closed again before the lookup: nothing to point at, so the failure stays unexpected.
+    if (taken === undefined) return yield* Effect.die(error)
+    return yield* Effect.fail(taken)
+  })
+
   const move = Effect.fnUntraced(function*<E = never>(userId: UserId, by: Origin, id: SuggestionId, step: Step<E>) {
     const now = yield* DateTime.now
     const moved = yield* db.transaction(Effect.fnUntraced(function*(tx) {
@@ -133,11 +175,17 @@ export const SuggestionMoves = Effect.gen(function*() {
       if (step.after !== undefined) yield* step.after(tx, next!, now)
       return { row: next! } as const
     })).pipe(
-      Effect.catch((error) => isRefusal(error) ? Effect.fail(error) : Effect.die(error))
+      Effect.catch((error) =>
+        isRefusal(error)
+          ? Effect.fail(error)
+          : isOpenTargetTaken(error)
+          ? takenTarget(userId, id, error)
+          : Effect.die(error)
+      )
     )
     if ("refused" in moved) return yield* Effect.fail(moved.refused)
     return yield* changed(userId, moved.row)
   })
 
-  return { move, changed } as const
+  return { move, changed, openTarget } as const
 })

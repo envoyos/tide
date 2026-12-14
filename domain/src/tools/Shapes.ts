@@ -12,6 +12,7 @@ import type { MemoryEntry } from "../memory/Memory.ts"
 import { textOf } from "../suggestions/Draft.ts"
 import { effectiveDraft } from "../suggestions/Lifecycle.ts"
 import type { Suggestion } from "../suggestions/Suggestion.ts"
+import { unescapeText } from "../x/XPost.ts"
 import type { XUser } from "../x/XUser.ts"
 
 const describe = <S extends Schema.Top>(schema: S, description: string) => schema.annotate({ description })
@@ -71,7 +72,7 @@ const cut = (text: string, length: number) => {
 }
 
 /**
- * A post in short: its id and link, author, when, its text (cut at 280 characters), and its counts.
+ * A post in short: its id and link, author, when, its text as people read it (cut at 280 characters), and its counts.
  *
  * @stability unstable
  * @category schemas
@@ -102,12 +103,12 @@ export const shortPost = (card: PostCard): typeof ShortPost.Type => ({
   url: card.author === null ? null : `https://x.com/${card.author.handle}/status/${card.post.id}`,
   author: card.author === null ? null : `@${card.author.handle}`,
   at: DateTime.formatIso(card.post.createdAt),
-  text: cut(card.post.text, 280),
+  text: cut(unescapeText(card.post.text), 280),
   likes: card.post.counts.likes,
   replies: card.post.counts.replies,
   reposts: card.post.counts.reposts,
   views: card.post.counts.views,
-  quoting: card.quoted === null ? null : cut(card.quoted.post.text, 140)
+  quoting: card.quoted === null ? null : cut(unescapeText(card.quoted.post.text), 140)
 })
 
 /**
@@ -231,11 +232,13 @@ export const PageOf = <S extends Schema.Top>(item: S) =>
   Schema.Struct({ items: Schema.Array(item), nextPageToken: Schema.NullOr(Schema.String) })
 
 /**
- * A list's result: short items by default, the full models with `detail: "full"`.
+ * A list's result: short items by default, the full models with `detail: "full"`. The full page comes first because a
+ * union encodes with its first member that fits: a full item can carry every short field, and the short page would
+ * strip the rest.
  *
  * @stability unstable
  * @category constructors
  * @since 0.0.1
  */
 export const ListOf = <Short extends Schema.Top, Full extends Schema.Top>(short: Short, full: Full) =>
-  Schema.Union([PageOf(short), PageOf(full)])
+  Schema.Union([PageOf(full), PageOf(short)])

@@ -2,6 +2,7 @@ import * as Config from "effect/Config"
 import * as Context from "effect/Context"
 import * as Effect from "effect/Effect"
 import * as Layer from "effect/Layer"
+import * as Option from "effect/Option"
 import * as Redacted from "effect/Redacted"
 
 /**
@@ -24,11 +25,14 @@ export class AppConfig extends Context.Service<AppConfig, {
     Layer.effect(
       AppConfig,
       Effect.gen(function*() {
+        const auditIpSalt = yield* Config.option(Config.Redacted("TIDE_AUDIT_IP_SALT"))
+        if (Option.isNone(auditIpSalt)) {
+          yield* Effect.logWarning("TIDE_AUDIT_IP_SALT is unset. Audit address hashes change on every restart.")
+        }
+
         return {
           publicOrigin,
-          auditIpSalt: yield* Config.Redacted("TIDE_AUDIT_IP_SALT").pipe(
-            Config.withDefault(Redacted.make(crypto.randomUUID()))
-          ),
+          auditIpSalt: Option.getOrElse(auditIpSalt, () => Redacted.make(crypto.randomUUID())),
           limits: {
             accountsPerUser: yield* Config.Int("TIDE_LIMIT_ACCOUNTS_PER_USER").pipe(Config.withDefault(10))
           },

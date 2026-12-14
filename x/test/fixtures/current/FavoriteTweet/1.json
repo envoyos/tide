@@ -1,11 +1,11 @@
 {
   "variables": {
-    "tweetId": "2131069131655200812",
+    "tweetId": "2131069127492628645",
     "engagementRequest": null
   },
   "body": {
     "data": {
-      "favorite_tweet": "Done"
+      "favorite_tweet": "Etep"
     }
   }
 }

@@ -18,6 +18,17 @@ import type { ConversationId, UserId, XUserId } from "@envoyos/tide-domain/Ids"
 import { MemoryEntry } from "@envoyos/tide-domain/memory/Memory"
 import { AnglesShow } from "@envoyos/tide-domain/tools/AskTools"
 import { ToolCaller } from "@envoyos/tide-domain/tools/Caller"
+import { ContextGet } from "@envoyos/tide-domain/tools/CycleTools"
+import {
+  MentionsSince,
+  PeopleGet,
+  PeopleSearch,
+  PeopleWaiting,
+  PostsGet,
+  PostsSince,
+  ResultsTool,
+  TrendsList
+} from "@envoyos/tide-domain/tools/ReadTools"
 import * as AgUi from "effect/ai/AgUi"
 import type * as AgUiSchema from "effect/ai/AgUiSchema"
 import * as AiError from "effect/ai/AiError"
@@ -67,15 +78,16 @@ export const SAY = {
 } as const
 
 // The tools whose results carry text from X: once one answered, the turn's later calls follow untrusted text.
-const READS_X = new Set([
-  "tide_posts_get",
-  "tide_posts_since",
-  "tide_people_get",
-  "tide_people_search",
-  "tide_people_waiting",
-  "tide_mentions_since",
-  "tide_trends_list",
-  "results"
+const READS_X = new Set<string>([
+  ContextGet.name,
+  PostsGet.name,
+  PostsSince.name,
+  PeopleGet.name,
+  PeopleSearch.name,
+  PeopleWaiting.name,
+  MentionsSince.name,
+  TrendsList.name,
+  ResultsTool.name
 ])
 
 const decodeAngles = Schema.decodeUnknownOption(AnglesShow.parametersSchema)
@@ -94,7 +106,7 @@ interface Run {
  * from the client); the turn checks the caps and the subject first (answering in words, with no model call, when the
  * budget is spent, the models are off or the post was never captured), then runs up to 8 Sonnet rounds with Ask's
  * tools, stores each round as it ends, shows `angles_show` calls as angle cards, and ends with the conversation's
- * title (first turn) and what it noted from the owner's words ("Save this?").
+ * title (while it has none) and what it noted from the owner's words ("Save this?").
  *
  * A turn runs apart from the response streaming it: a client that goes away stops the turn, and the round as far as
  * it got is stored as `interrupted`. One turn runs per user and surface at a time.
@@ -142,14 +154,17 @@ export class Ask extends Context.Service<Ask, {
         const release = Effect.sync(() => busy.delete(lock))
 
         const thread = yield* conversations.thread(userId, conversation.id).pipe(Effect.onError(() => release))
-        const first = !thread.messages.some((message) => message.role === "user")
+        // A turn answered in words never stored the subject, so the subject is read until a message carries it.
+        const subjectRead = thread.messages.some((message) =>
+          message.role === "user" && message.parts.some((part) => part.type === "xPost")
+        )
         const messageId = typeid("message").toString() as Message["id"]
         const stopped = yield* Deferred.make<Stopped>()
         runs.set(input.runId, { userId, stopped })
         const done = Effect.sync(() => runs.delete(input.runId)).pipe(Effect.andThen(release))
 
         const events = yield* Queue.unbounded<AgUiSchema.Event, Cause.Done>()
-        yield* turn({ userId, conversation, thread, first, messageId, text, stopped, input }).pipe(
+        yield* turn({ userId, conversation, thread, subjectRead, messageId, text, stopped, input }).pipe(
           Stream.runIntoQueue(events),
           Effect.ensuring(done),
           Effect.forkIn(scope)
@@ -161,13 +176,13 @@ export class Ask extends Context.Service<Ask, {
         readonly userId: UserId
         readonly conversation: Conversation
         readonly thread: { readonly messages: ReadonlyArray<Message> }
-        readonly first: boolean
+        readonly subjectRead: boolean
         readonly messageId: Message["id"]
         readonly text: string
         readonly stopped: Deferred.Deferred<Stopped>
         readonly input: AgUiSchema.RunAgentInput
       }): Stream.Stream<AgUiSchema.Event> => {
-        const { userId, conversation, thread, first, messageId, text, stopped, input } = context_
+        const { userId, conversation, thread, subjectRead, messageId, text, stopped, input } = context_
         const finished = (outcome: AgUiSchema.RunFinishedOutcome = { type: "success" }): AgUiSchema.Event => ({
           type: "RUN_FINISHED",
           threadId: input.threadId,
@@ -204,8 +219,8 @@ export class Ask extends Context.Service<Ask, {
           if (check._tag === "Off") return say(SAY.off)
           if (check._tag !== "Ok") return say(check.until === "nextMonth" ? SAY.month : SAY.day)
 
-          // The subject, read once on the first turn and kept with its message; later turns find it in the history.
-          const subject = first && conversation.subject !== null ?
+          // The subject, read once and kept with its message; later turns find it in the history.
+          const subject = !subjectRead && conversation.subject !== null ?
             yield* subjects.read(userId, conversation.subject) :
             { _tag: "None" as const }
           if (subject._tag === "Answer") return say(subject.words)
@@ -250,7 +265,7 @@ export class Ask extends Context.Service<Ask, {
           return round({ models, step: 1, prompt, caller, untrusted, author })
         })).pipe(Stream.withSpan("Ask.turn", { attributes: { "conversation.id": conversation.id } }))
 
-        // What the turn learned (and, on the first, the conversation's name), then the run's end.
+        // What the turn learned (and, while it has none, the conversation's name), then the run's end.
         function ending(author: XUserId | null): Stream.Stream<AgUiSchema.Event> {
           return Stream.unwrap(Effect.gen(function*() {
             const [learned] = yield* Effect.all([
@@ -261,7 +276,7 @@ export class Ask extends Context.Service<Ask, {
                 account: conversation.accountId,
                 author
               }),
-              first ? titles.name(userId, conversation.id, text) : Effect.void
+              conversation.title === null ? titles.name(userId, conversation.id, text) : Effect.void
             ], { concurrency: 2 })
             if (learned.length > 0) {
               yield* conversations.append(userId, conversation.id, {

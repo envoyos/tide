@@ -1,5 +1,7 @@
-// How scheduling names a time: by its day ("Today", "Tomorrow", "Mon 14") and a 12-hour clock ("9:30 PM").
+// How scheduling names a time: by its day ("Today", "Tomorrow", "Mon 14") and the calendar's clock ("21:30", "9:30 PM").
 import { differenceInCalendarDays, format } from "date-fns"
+
+import { minutesOfDay, timeLabel } from "../calendar/layout.ts"
 
 /** The day of `wall` as seen from `today` (both wall clocks): "Today", "Tomorrow", else "Mon 14". */
 export const dayWords = (wall: Date, today: Date): string => {
@@ -7,12 +9,13 @@ export const dayWords = (wall: Date, today: Date): string => {
   return days === 0 ? "Today" : days === 1 ? "Tomorrow" : format(wall, "EEE d")
 }
 
-/** `wall` with its day, as seen from `today`: "Today, 9:30 PM", "Mon 14, 9:30 AM". */
-export const whenWords = (wall: Date, today: Date): string => `${dayWords(wall, today)}, ${format(wall, "h:mm a")}`
+/** `wall` with its day, as seen from `today`: "Today, 21:30", or "Mon 14, 9:30 AM" on a 12-hour clock. */
+export const whenWords = (wall: Date, today: Date, hourCycle: 12 | 24 = 24): string =>
+  `${dayWords(wall, today)}, ${timeLabel(minutesOfDay(wall), hourCycle)}`
 
-/** The same inside a sentence: "today at 9:30 PM", "on Mon 14 at 9:30 AM". */
-export const whenPhrase = (wall: Date, today: Date): string => {
+/** The same inside a sentence: "today at 21:30", "on Mon 14 at 9:30 AM". */
+export const whenPhrase = (wall: Date, today: Date, hourCycle: 12 | 24 = 24): string => {
   const day = dayWords(wall, today)
   const named = day === "Today" || day === "Tomorrow" ? day.toLowerCase() : `on ${day}`
-  return `${named} at ${format(wall, "h:mm a")}`
+  return `${named} at ${timeLabel(minutesOfDay(wall), hourCycle)}`
 }

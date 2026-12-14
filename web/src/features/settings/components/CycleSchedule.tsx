@@ -57,7 +57,12 @@ export function CycleSchedule({ saved }: { readonly saved: Settings }) {
   }, [change])
 
   const setTime = useCallback((index: number, time: string) => {
-    const times = [...new Set(agent.cycleTimes.map((each, at) => at === index ? time : each))].toSorted()
+    if (agent.cycleTimes[index] === time) return
+    if (agent.cycleTimes.includes(time)) {
+      toast.error({ title: "A cycle already runs at that time." })
+      return
+    }
+    const times = agent.cycleTimes.map((each, at) => at === index ? time : each).toSorted()
     void save({ ...agent, cycleTimes: times }, "Cycle times saved")
   }, [agent, save])
   const removeTime = useCallback((index: number) => {
@@ -96,7 +101,7 @@ export function CycleSchedule({ saved }: { readonly saved: Settings }) {
         <div className="flex flex-wrap items-center gap-2">
           {agent.cycleTimes.map((time, index) => (
             <CycleTime
-              key={time}
+              key={index}
               index={index}
               time={time}
               count={agent.cycleTimes.length}

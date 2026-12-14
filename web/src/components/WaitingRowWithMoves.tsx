@@ -10,6 +10,7 @@ import { useCallback, useMemo } from "react"
 import { openSuggestionsAtom } from "../atoms/suggestions.ts"
 import { useAskAbout } from "../hooks/useAskAbout.ts"
 import { useWaitingDone } from "../hooks/useWaitingDone.ts"
+import { usePersonLink } from "./RouteLinks.tsx"
 import { SuggestionRowWithMoves } from "./SuggestionRowWithMoves.tsx"
 
 /**
@@ -28,6 +29,7 @@ export function WaitingRowWithMoves({ waiting, account, accountRef, timeZone }: 
   const markDone = useWaitingDone()
   const done = useCallback(() => markDone(waiting), [markDone, waiting])
   const since = useMemo(() => DateTime.toDate(waiting.waitingSince), [waiting.waitingSince])
+  const link = usePersonLink(waiting.person.handle)
 
   const drafted = waiting.suggestionId === null || !AsyncResult.isSuccess(open) ?
     undefined :
@@ -40,7 +42,7 @@ export function WaitingRowWithMoves({ waiting, account, accountRef, timeZone }: 
       waitingSince={since}
       text={waiting.post.post.text}
       postUrl={postUrl(waiting.post.post.id)}
-      href={`/people/${waiting.person.handle}`}
+      link={link}
       onAsk={ask}
       onDone={done}
       {...(accountRef === undefined ? {} : { account: accountRef })}

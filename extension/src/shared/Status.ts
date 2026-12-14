@@ -14,7 +14,7 @@ export interface KnownAccount {
 }
 
 /** Whether tide takes the token: none set, being checked, accepted, refused, or tide couldn't be reached. */
-export type Connection = "none" | "checking" | "connected" | "rejected" | "unreachable"
+export type Connection = "storageFull" | "none" | "checking" | "connected" | "rejected" | "unreachable"
 
 /** Whose token it is: the tide user's name, the device's, what the device may do, and their X accounts. */
 export interface Identity {

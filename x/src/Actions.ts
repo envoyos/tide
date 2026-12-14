@@ -10,6 +10,7 @@ import type { ActionKind } from "@envoyos/tide-domain/x/XAction"
 import * as Predicate from "effect/Predicate"
 import * as Result from "effect/Result"
 import * as Schema from "effect/Schema"
+import { canonicalOperation, captureRule } from "./Operations.ts"
 import { type ParsedPost, parsePost } from "./Posts.ts"
 import { RawTweet, RawUser } from "./Raw.ts"
 import type { ParseFailure } from "./Responses.ts"
@@ -85,14 +86,17 @@ const createdPost = (body: unknown): ParsedPost | null => {
 }
 
 // REST answers with a v1 user (flat, its id in `id_str`): read as X's `legacy` shape.
-const restUser = (body: unknown): ParsedUser | null => {
+const readRestUser = (body: unknown): Result.Result<ParsedUser, string> => {
   const id = stringAt(body, "id_str")
-  if (id === undefined) return null
-  const parsed = Result.flatMap(
+  if (id === undefined) return Result.fail("no id_str in the answer")
+  return Result.flatMap(
     Result.mapError(decodeUser({ rest_id: id, legacy: body }), (issue) => issue.message),
-    parseUser
+    (raw) =>
+      Result.flatMap(
+        parseUser(raw),
+        (user) => user === undefined ? Result.fail("no screen_name") : Result.succeed(user)
+      )
   )
-  return Result.getOrNull(parsed) ?? null
 }
 
 const action = (kind: ActionKind, fields: Partial<XAction> = {}): XAction => ({
@@ -107,7 +111,8 @@ const action = (kind: ActionKind, fields: Partial<XAction> = {}): XAction => ({
 
 /**
  * The action a response records, if it is one. "Not interested" is read from the menu click, which names the post
- * (the feedback request carries only an opaque token).
+ * (the feedback request carries only an opaque token). X's newer request names read as their older ones
+ * (`BookmarkAdd` as `CreateBookmark`).
  *
  * @stability unstable
  * @category constructors
@@ -117,7 +122,8 @@ export const actionOf = (response: ActionResponse): XAction | undefined => {
   const variables = response.variables ?? {}
   // X's current requests name the post `tweetId`; its older ones `tweet_id`.
   const tweetId = postIdOf(stringAt(variables, "tweet_id") ?? stringAt(variables, "tweetId"))
-  switch (response.operation) {
+  const operation = canonicalOperation(response.operation)
+  switch (operation) {
     case "CreateTweet": {
       const created = createdPost(response.body)
       const replyTo = postIdOf(
@@ -150,10 +156,11 @@ export const actionOf = (response: ActionResponse): XAction | undefined => {
       return action("share", { postId: postIdInUrl(stringAt(variables, "url")) })
     case "/1.1/friendships/create.json":
     case "/1.1/friendships/destroy.json": {
-      const person = restUser(response.body)
-      if (person === null) return undefined
+      const read = readRestUser(response.body)
+      if (Result.isFailure(read)) return undefined
+      const person = read.success
       // X answers with the person as they were before the request: whether the viewer follows them now is the action.
-      const following = response.operation.includes("create")
+      const following = operation === "/1.1/friendships/create.json"
       const relationship = { following, followedBy: person.relationship?.followedBy ?? false }
       return action(following ? "follow" : "unfollow", {
         personId: person.user.id,
@@ -164,6 +171,8 @@ export const actionOf = (response: ActionResponse): XAction | undefined => {
       return undefined
   }
 }
+
+const FRIENDSHIPS = new Set(["/1.1/friendships/create.json", "/1.1/friendships/destroy.json"])
 
 // The actions about a post: each names it in its request.
 const ABOUT_A_POST = new Set([
@@ -179,8 +188,9 @@ const ABOUT_A_POST = new Set([
 
 /**
  * What in an action's request or response tide couldn't read, so a renamed variable or a new answer shape is recorded
- * as a failure rather than dropped: a post action whose request names no post, a `CreateTweet` without its text, or a
- * post it made that no longer fits. `undefined` when the action reads, or `response` isn't an action.
+ * as a failure rather than dropped: a post action whose request names no post, a `CreateTweet` without its text, a
+ * post it made that no longer fits, a followed person X's answer doesn't hold, or a kept mutation tide has no reading
+ * for. `undefined` when the action reads, or `response` isn't an action.
  *
  * **Example** (A like whose request names the post in a way tide doesn't know)
  *
@@ -197,13 +207,24 @@ const ABOUT_A_POST = new Set([
  * @since 0.0.1
  */
 export const actionFailureOf = (response: ActionResponse): ParseFailure | undefined => {
+  const operation = canonicalOperation(response.operation)
   const read = actionOf(response)
-  if (read === undefined) return undefined
+  if (read === undefined) {
+    if (FRIENDSHIPS.has(operation)) {
+      const person = readRestUser(response.body)
+      return Result.isFailure(person) ? { path: "", message: `the person in X's answer: ${person.failure}` } : undefined
+    }
+    // X names its newer actions `…Mutation`: one kept but not read here would vanish from the activity unseen.
+    if (captureRule(response.operation) === "kept" && response.operation.endsWith("Mutation")) {
+      return { path: "", message: `an action tide has no reading for (${response.operation})` }
+    }
+    return undefined
+  }
   const keys = Object.keys(response.variables ?? {}).sort().join(", ")
-  if (ABOUT_A_POST.has(response.operation) && read.postId === null) {
+  if (ABOUT_A_POST.has(operation) && read.postId === null) {
     return { path: "variables", message: `no post id in the request (its variables: ${keys || "none"})` }
   }
-  if (response.operation !== "CreateTweet") return undefined
+  if (operation !== "CreateTweet") return undefined
   if (read.text === null) {
     return { path: "variables", message: `no text in the request (its variables: ${keys || "none"})` }
   }

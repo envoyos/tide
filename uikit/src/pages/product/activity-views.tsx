@@ -94,7 +94,7 @@ export default function ActivityViewsPage() {
 
       <Section title="Video watched" lead="The poster with how far it was played along its bottom edge.">
         <Preview stage="beige">
-          <ul className="w-full max-w-[640px] rounded-[14px] bg-bg px-5 shadow-card dark:bg-bg-2 [&>li+li]:shadow-[inset_0_1px_0_var(--color-hairline)]">
+          <ul className="w-full max-w-[640px] rounded-[14px] bg-bg px-3 sm:px-5 shadow-card dark:bg-bg-2 [&>li+li]:shadow-[inset_0_1px_0_var(--color-hairline)]">
             {VIDEOS.map((video) => <VideoWatchRow key={video.at.epochMilliseconds} video={video} />)}
           </ul>
         </Preview>
@@ -102,7 +102,7 @@ export default function ActivityViewsPage() {
 
       <Section title="Search" lead="A search made on X, a way to run it again, and the posts opened from it.">
         <Preview stage="beige">
-          <ul className="w-full max-w-[640px] rounded-[14px] bg-bg px-5 shadow-card dark:bg-bg-2 [&>li+li]:shadow-[inset_0_1px_0_var(--color-hairline)]">
+          <ul className="w-full max-w-[640px] rounded-[14px] bg-bg px-3 sm:px-5 shadow-card dark:bg-bg-2 [&>li+li]:shadow-[inset_0_1px_0_var(--color-hairline)]">
             <SearchRow search={SEARCHES[0]!}>{OPENED}</SearchRow>
             <SearchRow search={SEARCHES[1]!} />
           </ul>

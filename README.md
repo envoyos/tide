@@ -16,6 +16,16 @@ bash scripts/test-image.sh tide:local
 
 The dry run checks the code, runs unit tests and builds the server, web app and extension. The image test migrates twice, restores a separate database and checks access with outbound networking blocked. For sample data run `pnpm preview` and open the [web preview](web/README.md).
 
+## Upgrade the extension
+
+Tide now requires HTTP contract 3. Update the server, reload the web app and update the extension together. After the upgrade, start any paged People list from its first page.
+
+Verify the release checksums before extracting `extension.zip`. In Chromium, open `chrome://extensions`, enable Developer mode and choose **Load unpacked**. Select the directory containing the manifest. Check that the ID is `jcbcablfcefaegbmofdcnejcilajdpif`. For later updates replace the files in that directory and press **Reload**.
+
+When upgrading from beta.1 or earlier, disable the old extension first. Review any local data you need before removing it. Earlier builds could capture activity on private pages. Do not import an old queue. Revoke the old device in Tide, update the server origin below, restart Tide and pair again. Reload any open X tabs. Review existing archives, exports and backups separately. Updating does not erase previously captured data.
+
+Parser 3 can read more of your saved history. Settings → Extension shows rebuild history. Upgrading alone does not reprocess older captures. A rebuild can only recover fields present in retained captures. It skips private-page records and leaves the original archive in place.
+
 ## Install a signed release
 
 Use the EnvoyOS CLI in your operator directory. Verify the publisher fingerprint through a trusted channel before applying. Use a dedicated HTTPS origin and point its reverse proxy at the proposed loopback port.
@@ -30,7 +40,7 @@ The plan includes the required storage, job and background grants. Background ac
 
 Add only the optional grants you need to the plan with `--grant intelligence.use,notifications.send,telegram.commands,mcp.tools,telemetry.emit`. Configure AI in Console. Both roles need confidential inputs and structured output. Drafting also needs text, vision, tools and streaming. Set the app budget there. For Telegram, grant both commands and notifications and link the owner. Authorize individual MCP tools on a scoped client.
 
-Before applying, put raw settings in `state/applications/<project>/<installation-id>/settings.env` with owner-only access. On a manual installation set them on the application container. Set `TIDE_EXTENSION_ORIGIN` to the exact `chrome-extension://` origin. Until then extension access is disabled. Keep `TIDE_AUDIT_IP_SALT` private and stable. The account limit defaults to ten. Override it with `TIDE_LIMIT_ACCOUNTS_PER_USER`. Set `TIDE_SCHEDULES_ENABLED=false` to pause product sweeps.
+Before applying, put raw settings in `state/applications/<project>/<installation-id>/settings.env` with owner-only access. On a manual installation set them on the application container. Set `TIDE_EXTENSION_ORIGIN` to `chrome-extension://jcbcablfcefaegbmofdcnejcilajdpif` for the new unpacked Chromium extension. Older builds use the ID shown in `chrome://extensions`. Until then extension access is disabled. Keep `TIDE_AUDIT_IP_SALT` private and stable. The account limit defaults to ten. Override it with `TIDE_LIMIT_ACCOUNTS_PER_USER`. Set `TIDE_SCHEDULES_ENABLED=false` to pause product sweeps.
 
 Open Tide and sign in through Home. For a separate landing page, set `OS_HOME_SUBDOMAIN=home` on the EnvoyOS server and edge before enrolling your first passkey. Tide follows the configured Home address automatically.
 

@@ -7,6 +7,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@envoyos/tide-ui/toolti
 import { CheckIcon, CopyIcon, ExternalLinkIcon, PauseIcon, PlayIcon, PlusIcon, SearchIcon } from "lucide-react"
 import { TextMorph } from "torph/react"
 
+import { copyText } from "../../docs/clipboard.ts"
 import { Preview, PropsTable, Section } from "../../docs/kit.tsx"
 import { avatar, TEAM } from "../../docs/samples/team.ts"
 import type { PageMeta } from "../../registry.ts"
@@ -53,7 +54,7 @@ function PauseSync() {
 function CopyWithFeedback() {
   const [copied, setCopied] = useState(false)
   const copy = useCallback(async () => {
-    await navigator.clipboard.writeText("https://app.example.com/p/website")
+    if (!(await copyText("https://app.example.com/p/website"))) return
     setCopied(true)
     window.setTimeout(() => setCopied(false), 1500)
   }, [])

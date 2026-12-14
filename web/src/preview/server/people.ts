@@ -78,6 +78,60 @@ export const PeopleGroupLive = HttpApiBuilder.group(
       return index === -1 ? Effect.fail(new NotFound({ resource: "person", id: handle })) : Effect.succeed(index)
     }
 
+    // `person` and the older `get` answer the same.
+    const detail = ({ params }: { readonly params: { readonly handle: string } }) =>
+      Effect.gen(function*() {
+        const world = preview.world
+        const saved = captured.get(params.handle.toLowerCase())
+        if (saved !== undefined) {
+          return new PersonDetail({
+            profile: saved,
+            about: null,
+            history: [],
+            relations: [],
+            changes: [],
+            standing: standingOf(world, saved.id),
+            stats: world.growth.waiting.flatMap((record) => record.person.id === saved.id ? [record.stats] : [])
+          })
+        }
+        const index = yield* find(params.handle)
+        const profile = personProfile(index, world.now)
+        const accounts = activeAccounts(world)
+        return new PersonDetail({
+          profile,
+          about: {
+            basedIn: PEOPLE[index]!.location ?? null,
+            source: null,
+            handleChanges: index % 4 === 0 ? 1 : 0,
+            lastHandleChange: null,
+            verifiedSince: profile.verified ? DateTime.makeUnsafe(world.now - 400 * DAY) : null
+          },
+          history: followerHistory(index, world.now),
+          relations: accounts.map((account) => {
+            const signals = signalsOf(world, index, account)
+            return new PersonRelation({
+              accountId: account.account.id,
+              follows: signals.follows,
+              followedBy: signals.followedBy,
+              updatedAt: DateTime.makeUnsafe(account.lastCaptureAt!),
+              lists: listsOf(signals, world.now)
+            })
+          }),
+          changes: accounts.flatMap((account) => {
+            const signals = signalsOf(world, index, account)
+            return signals.followedAt !== null && world.now - signals.followedAt < 7 * DAY
+              ? [{
+                accountId: account.account.id,
+                change: "followedBy" as const,
+                at: DateTime.makeUnsafe(signals.followedAt)
+              }]
+              : []
+          }),
+          standing: standingOf(world, profile.id),
+          stats: world.growth.waiting.flatMap((record) => record.person.id === profile.id ? [record.stats] : [])
+        })
+      })
+
     return handlers.handleAll({
       waiting: ({ query }) =>
         Effect.gen(function*() {
@@ -122,58 +176,8 @@ export const PeopleGroupLive = HttpApiBuilder.group(
           )
           return pageOf(found, query)
         }),
-      get: ({ params }) =>
-        Effect.gen(function*() {
-          const world = preview.world
-          const saved = captured.get(params.handle.toLowerCase())
-          if (saved !== undefined) {
-            return new PersonDetail({
-              profile: saved,
-              about: null,
-              history: [],
-              relations: [],
-              changes: [],
-              standing: standingOf(world, saved.id),
-              stats: world.growth.waiting.flatMap((record) => record.person.id === saved.id ? [record.stats] : [])
-            })
-          }
-          const index = yield* find(params.handle)
-          const profile = personProfile(index, world.now)
-          const accounts = activeAccounts(world)
-          return new PersonDetail({
-            profile,
-            about: {
-              basedIn: PEOPLE[index]!.location ?? null,
-              source: null,
-              handleChanges: index % 4 === 0 ? 1 : 0,
-              lastHandleChange: null,
-              verifiedSince: profile.verified ? DateTime.makeUnsafe(world.now - 400 * DAY) : null
-            },
-            history: followerHistory(index, world.now),
-            relations: accounts.map((account) => {
-              const signals = signalsOf(world, index, account)
-              return new PersonRelation({
-                accountId: account.account.id,
-                follows: signals.follows,
-                followedBy: signals.followedBy,
-                updatedAt: DateTime.makeUnsafe(account.lastCaptureAt!),
-                lists: listsOf(signals, world.now)
-              })
-            }),
-            changes: accounts.flatMap((account) => {
-              const signals = signalsOf(world, index, account)
-              return signals.followedAt !== null && world.now - signals.followedAt < 7 * DAY
-                ? [{
-                  accountId: account.account.id,
-                  change: "followedBy" as const,
-                  at: DateTime.makeUnsafe(signals.followedAt)
-                }]
-                : []
-            }),
-            standing: standingOf(world, profile.id),
-            stats: world.growth.waiting.flatMap((record) => record.person.id === profile.id ? [record.stats] : [])
-          })
-        }),
+      get: detail,
+      person: detail,
       history: ({ params, query }) =>
         Effect.gen(function*() {
           const handle = captured.get(params.handle.toLowerCase())?.handle ?? PEOPLE[yield* find(params.handle)]!.handle

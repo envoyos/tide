@@ -21,7 +21,6 @@ import * as Effect from "effect/Effect"
 import * as Layer from "effect/Layer"
 import * as Result from "effect/Result"
 import { Database } from "../../platform/db/Database.ts"
-import { Models } from "../../platform/models/Models.ts"
 import { Accounts } from "../accounts/Accounts.ts"
 import { actions } from "../activity/tables.ts"
 import { ModelJobs } from "../ai/ModelJobs.ts"
@@ -69,7 +68,6 @@ export class ReplyWindows extends Context.Service<ReplyWindows, {
       const stats = yield* PeopleStats
       const settings = yield* UserSettings
       const jobs = yield* ModelJobs
-      const models = yield* Models
       const suggestionsService = yield* Suggestions
       const notifications = yield* Notifications
       const live = yield* LiveEvents
@@ -125,8 +123,9 @@ export class ReplyWindows extends Context.Service<ReplyWindows, {
         const standing = (yield* memory.standings(userId, [card.author.id], accountId)).get(card.author.id)
 
         // 1. The gate, with no model.
+        const now = yield* DateTime.now
         const gate = windowGate({
-          postAgeMs: row.seenAt.epochMilliseconds - card.post.createdAt.epochMilliseconds,
+          postAgeMs: now.epochMilliseconds - card.post.createdAt.epochMilliseconds,
           isReply: card.post.replyTo !== null,
           circle: standing?.circle ?? null,
           reply: standing?.reply ?? null,
@@ -136,7 +135,6 @@ export class ReplyWindows extends Context.Service<ReplyWindows, {
         if (gate !== null) return yield* decide(userId, accountId, postId, "skip", gate)
 
         // 2. Quiet hours or a pause: nothing could reach the owner while the post is fresh.
-        const now = yield* DateTime.now
         const paused = user.notifications.pausedUntil !== null &&
           DateTime.isGreaterThan(user.notifications.pausedUntil, now)
         if (isQuiet(user, now) || paused) {
@@ -184,7 +182,7 @@ export class ReplyWindows extends Context.Service<ReplyWindows, {
             effort: "low"
           })
           if (draft._tag === "Skipped") return { stop: "over_cap", reason: "budget" } as const
-          return { angles: draft.value.angles } as const
+          return { angles: draft.value.angles, model: draft.model } as const
         }).pipe(Effect.catchTags({
           ModelsOff: () => Effect.succeed({ stop: "skip", reason: "modelsOff" } as const),
           AiError: (error) =>
@@ -199,7 +197,7 @@ export class ReplyWindows extends Context.Service<ReplyWindows, {
         const [first, second] = drafted.angles
         const created = yield* suggestionsService.create(
           userId,
-          { kind: "model", job: "windowDraft", model: models.draftModel },
+          { kind: "model", job: "windowDraft", model: drafted.model },
           {
             account: accountId,
             kind: "reply",
@@ -221,20 +219,23 @@ export class ReplyWindows extends Context.Service<ReplyWindows, {
         }
         const suggestion = created.success.suggestion
 
-        // 8. The ping. Held by a switch or a cap: no ping, the suggestion stays on Home.
+        // 8. The ping. Held by a switch or a cap: no ping, the suggestion stays on Home. Only a delivered ping counts
+        // against `pings.perDay` and lists the window as open. `Duplicate` means this window's key was already sent.
+        // Telegram down or unlinked is a skip, never retried.
         const closesAt = DateTime.addDuration(card.post.createdAt, WINDOW_TARGET_AGE)
         const outcome = yield* notifications.send(
           userId,
           windowPing({ account, author: card.author, post: card.post, suggestion, closesAt, now })
         ).pipe(Effect.catchTag("Unavailable", () => Effect.succeed({ _tag: "Unavailable" } as const)))
-        const decision = yield* outcome._tag === "Held"
-          ? decide(userId, accountId, postId, outcome.reason === "quiet" ? "quiet" : "over_cap", outcome.reason, {
-            suggestionId: suggestion.id
-          })
-          : decide(userId, accountId, postId, "ping", outcome._tag === "Sent" ? null : outcome._tag, {
-            suggestionId: suggestion.id,
+        const linked = { suggestionId: suggestion.id }
+        const decision = yield* outcome._tag === "Sent" || outcome._tag === "Duplicate"
+          ? decide(userId, accountId, postId, "ping", outcome._tag === "Sent" ? null : outcome._tag, {
+            ...linked,
             pingedAt: now
           })
+          : outcome._tag === "Held"
+          ? decide(userId, accountId, postId, outcome.reason === "quiet" ? "quiet" : "over_cap", outcome.reason, linked)
+          : decide(userId, accountId, postId, "skip", outcome._tag, linked)
         yield* live.publish(
           userId,
           LiveEvent.cases.WindowOpened.make({ accountId, postId, suggestionId: suggestion.id })

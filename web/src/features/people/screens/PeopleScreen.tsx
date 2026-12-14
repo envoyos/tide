@@ -125,11 +125,12 @@ function SearchView({ words, search }: { readonly words: string; readonly search
 
 function SearchField({ words, onWords }: { readonly words: string; readonly onWords: (q: string) => void }) {
   const [draft, setDraft] = useState(words)
-  // The URL changed elsewhere (Back, a link): the field follows.
+  // The URL changed elsewhere (Back, a link): the field follows. The field's own trimmed words leave it as typed, so a
+  // trailing space survives the pause before the next word.
   const [seen, setSeen] = useState(words)
   if (seen !== words) {
     setSeen(words)
-    setDraft(words)
+    if (draft.trim() !== words) setDraft(words)
   }
   useEffect(() => {
     if (draft.trim() === words) return

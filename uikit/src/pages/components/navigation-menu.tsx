@@ -141,7 +141,7 @@ function SiteNavigation() {
   return (
     <div className="flex w-full flex-col items-center gap-6">
       <NavigationMenu aria-label="Main">
-        <NavigationMenuList>
+        <NavigationMenuList className="flex-wrap justify-center">
           <NavigationMenuItem value="product">
             <NavigationMenuTrigger>Product</NavigationMenuTrigger>
             <NavigationMenuContent>

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react"
 
 import type { PersonStanding } from "@envoyos/tide-domain/people/Person"
+import type { RenderProp } from "@ui-sdk/react/primitive"
 import { CheckIcon, ExternalLinkIcon, SparklesIcon } from "lucide-react"
 
 import { Button, buttonVariants } from "../../button.tsx"
@@ -19,6 +20,8 @@ export interface WaitingRowProps {
   readonly postUrl: string
   /** Their page in tide. */
   readonly href?: string
+  /** Their page as a router's `<Link>`; wins over `href`. */
+  readonly link?: RenderProp
   /** The account they wait on, shown when the list holds more than one. */
   readonly account?: AccountRef
   /** The reply tide already drafted for that post, as a suggestion row. */
@@ -46,6 +49,7 @@ export function WaitingRow({
   text,
   postUrl,
   href,
+  link,
   account,
   reply,
   onAsk,
@@ -68,6 +72,7 @@ export function WaitingRow({
           size="sm"
           className="min-w-0 flex-1"
           {...(href === undefined ? {} : { href })}
+          {...(link === undefined ? {} : { link })}
         />
         {account === undefined ? null : <AccountAvatar account={account} size="xs" className="mt-1 shrink-0" />}
       </div>

@@ -38,7 +38,7 @@ export const buttonVariants = cva(
         "danger-soft":
           "bg-danger-tint text-danger-fg not-data-disabled:hover:bg-[color-mix(in_srgb,var(--color-danger-tint),var(--color-danger)_10%)]",
         link:
-          "h-auto! rounded-xs! px-0! text-accent underline-offset-4 decoration-accent/40 not-data-disabled:hover:underline active:scale-100!"
+          "h-auto! rounded-xs! px-0! text-accent-700 dark:text-accent underline-offset-4 decoration-accent/40 not-data-disabled:hover:underline active:scale-100!"
       },
       size: {
         xs: "h-7 rounded-sm px-2.5 text-[13px] [&_svg]:size-3.5",

@@ -8,6 +8,7 @@ import * as TestClock from "effect/testing/TestClock"
 import { Accounts } from "../../../../src/modules/accounts/Accounts.ts"
 import { Cycles } from "../../../../src/modules/cycles/Cycles.ts"
 import { Memory } from "../../../../src/modules/memory/Memory.ts"
+import { UserSettings } from "../../../../src/modules/settings/UserSettings.ts"
 import { Suggestions } from "../../../../src/modules/suggestions/Suggestions.ts"
 import { TelegramActions } from "../../../../src/modules/telegram/TelegramActions.ts"
 import { accountInput } from "../../../fixtures/Accounts.ts"
@@ -143,7 +144,7 @@ layer(TestFeatures)("Cycles", (it) => {
   })
 
   describe("missed", () => {
-    it.effect("14 hours after the last finished cycle: one alert, then none until another finishes and 14 hours pass", () =>
+    it.effect("one alert per agent cycle, counted from the agent's own cycle; due until a fallback starts", () =>
       Effect.gen(function*() {
         const cycles = yield* Cycles
         const chat = yield* ChatTest.ChatTest
@@ -155,14 +156,22 @@ layer(TestFeatures)("Cycles", (it) => {
 
         const alerted = yield* cycles.missed(user.id)
         yield* TestClock.adjust(Duration.hours(1))
-        const again = yield* cycles.missed(user.id)
+        const stillDue = yield* cycles.missed(user.id)
+        const fallback = yield* cycles.startFallback(user.id)
+        yield* cycles.finish(user.id, null, fallback!.cycle.id, "A light refresh.")
+        const repeated = yield* cycles.startFallback(user.id)
+        yield* TestClock.adjust(Duration.hours(14))
+        const afterFallback = yield* cycles.missed(user.id)
         const second = yield* cycles.start(user.id, BY, "chat")
         yield* cycles.finish(user.id, LAPTOP, second.cycle.id, "Talked again.")
         yield* TestClock.adjust(Duration.hours(14))
         const afterTheNext = yield* cycles.missed(user.id)
         const messages = yield* chat.messages(thread)
 
-        assert.deepStrictEqual([alerted, again, afterTheNext], [1, 0, 1])
+        assert.deepStrictEqual(
+          [alerted, stillDue, repeated, afterFallback, afterTheNext],
+          [true, true, null, false, true]
+        )
         // The file's tests share one clock, so the time of day in each message is left out.
         assert.deepStrictEqual(
           messages.map((message) => message.text.replace(/\(the last at .*\)/, "(…)")),
@@ -171,6 +180,23 @@ layer(TestFeatures)("Cycles", (it) => {
             "No tide cycle has finished for 14 hours (…). Is T3 Code running?"
           ]
         )
+      }))
+
+    it.effect("due with Telegram unlinked and the alert switched off", () =>
+      Effect.gen(function*() {
+        const cycles = yield* Cycles
+        const { user } = yield* ownerFixture
+        const settings = yield* UserSettings
+        const current = yield* settings.get(user.id)
+        yield* settings.update(user.id, {
+          quietHours: null,
+          notifications: { ...current.notifications, alerts: { ...current.notifications.alerts, missedCycle: false } }
+        })
+        const first = yield* cycles.start(user.id, BY, "chat")
+        yield* cycles.finish(user.id, LAPTOP, first.cycle.id, "Talked.")
+        yield* TestClock.adjust(Duration.hours(14))
+
+        assert.isTrue(yield* cycles.missed(user.id))
       }))
   })
 })

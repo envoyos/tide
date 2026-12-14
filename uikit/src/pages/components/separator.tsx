@@ -13,7 +13,7 @@ import {
 } from "lucide-react"
 
 import { Preview, PropsTable, Section } from "../../docs/kit.tsx"
-import { avatar, type Member, TEAM } from "../../docs/samples/team.ts"
+import { avatar, teamMember } from "../../docs/samples/team.ts"
 import type { PageMeta } from "../../registry.ts"
 
 export const meta: PageMeta = {
@@ -24,7 +24,7 @@ export const meta: PageMeta = {
   uses: ["@ui-sdk/react/separator"]
 }
 
-const GUILLERMO = TEAM[1] as Member
+const GUILLERMO = teamMember("rauchg")
 
 const withSso = () => toast("Redirecting to your identity provider")
 const withPasskey = () => toast("Continuing with a passkey")

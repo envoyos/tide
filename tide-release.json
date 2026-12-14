@@ -1,4 +1,4 @@
 {
-  "version": "0.1.0-beta.1",
-  "notes": "- Sign in to Tide through `home.example.org` when EnvoyOS uses a dedicated Home subdomain. Installations that use the root domain keep their existing sign-in flow."
+  "version": "0.1.0-beta.2",
+  "notes": "- be495e6: Protect private browsing and owner decisions, improve capture and job reliability, and fix calendar, settings and accessibility issues. Update Tide and its extension together. Replace the old extension origin and pair again as described in the upgrade guide."
 }

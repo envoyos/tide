@@ -24,6 +24,11 @@ layer(TestFeatures)("Installed tools", (it) => {
       (yield* Effect.flip(runTool({ ...assignment, tool: { ...tool, write: true } })))._tag,
       "Forbidden"
     )
+    // Another approved tool of the same risk is no grant for this job.
+    assert.strictEqual(
+      (yield* Effect.flip(runTool({ ...assignment, tool: { ...tool, tool: "tide.guide" } })))._tag,
+      "Forbidden"
+    )
     const guide = yield* runTool({
       ...assignment,
       job: "mcp.guide",

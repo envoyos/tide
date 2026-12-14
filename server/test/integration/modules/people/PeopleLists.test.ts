@@ -16,8 +16,8 @@ import { ingest } from "../../../utils/TestCaptures.ts"
 import { TestFeatures } from "../../../utils/TestFeatures.ts"
 
 // The people around @viewer_one in the `HomeTimeline` fixture: three mutuals, two the account follows, three strangers.
-const EASTDAKOTA = "23275456"
-const EASTDAKOTA_POST = "2130542264661561735"
+const CONTACT = "50327717"
+const CONTACT_POST = "2130542264189972645"
 const DAY = 86_400_000
 const CAPTURE = "capture_01m9d3xr80f8dr5gymwqvafe69" as CaptureId
 
@@ -32,9 +32,9 @@ layer(TestFeatures)("PeopleLists", (it) => {
         const page = yield* (yield* PeopleLists).list(user.id, "mutuals", { account: account.id })
 
         assert.deepStrictEqual(page.items.map((person) => person.profile.handle), [
-          "ValidatorEth",
-          "enspiration_eth",
-          "vishnuio"
+          "MuvirulodIsa",
+          "ifarifatuta_fur",
+          "dadinoti"
         ])
       }))
 
@@ -47,7 +47,7 @@ layer(TestFeatures)("PeopleLists", (it) => {
         const page = yield* (yield* PeopleLists).list(user.id, "notableFollowers", { account: account.id })
 
         assert.deepStrictEqual(page.items.map((person) => [person.profile.handle, person.profile.followers]), [[
-          "ValidatorEth",
+          "MuvirulodIsa",
           14751
         ]])
       }))
@@ -62,7 +62,7 @@ layer(TestFeatures)("PeopleLists", (it) => {
           notifications: [],
           interactions: ["1", "2"].map((xPostId) => ({
             accountId: account.id,
-            xUserId: EASTDAKOTA,
+            xUserId: CONTACT,
             kind: "liked",
             xPostId,
             at: DateTime.makeUnsafe(NOW - DAY)
@@ -73,7 +73,7 @@ layer(TestFeatures)("PeopleLists", (it) => {
 
         assert.deepStrictEqual(
           page.items.map((person) => [person.profile.handle, person.fromThem, person.fromAccount]),
-          [["eastdakota", 2, 0]]
+          [["vereduzobu", 2, 0]]
         )
       }))
 
@@ -87,7 +87,7 @@ layer(TestFeatures)("PeopleLists", (it) => {
           notifications: [],
           interactions: ["1", "2"].map((xPostId) => ({
             accountId: account.id,
-            xUserId: EASTDAKOTA,
+            xUserId: CONTACT,
             kind: "liked",
             xPostId,
             at: DateTime.makeUnsafe(NOW - DAY)
@@ -104,7 +104,7 @@ layer(TestFeatures)("PeopleLists", (it) => {
             captureId: CAPTURE,
             record: 0,
             kind: "like",
-            xPostId: EASTDAKOTA_POST,
+            xPostId: CONTACT_POST,
             xUserId: null,
             text: null,
             madePostId: null,
@@ -126,7 +126,7 @@ layer(TestFeatures)("PeopleLists", (it) => {
         yield* ingest(user.id, [responseRecord("HomeTimeline", { viewer: null })])
         const seen = (followedBy: boolean, at: number) => ({
           accountId: account.id,
-          xUserId: EASTDAKOTA,
+          xUserId: CONTACT,
           relationship: { following: false, followedBy },
           seenAt: DateTime.makeUnsafe(at)
         })
@@ -134,7 +134,35 @@ layer(TestFeatures)("PeopleLists", (it) => {
 
         const page = yield* (yield* PeopleLists).list(user.id, "newFollowers", { account: account.id })
 
-        assert.deepStrictEqual(page.items.map((person) => person.profile.handle), ["eastdakota"])
+        assert.deepStrictEqual(page.items.map((person) => person.profile.handle), ["vereduzobu"])
+      }))
+
+    it.effect("the next page after the cursor's person left the list: the people after them, never page 1 again", () =>
+      Effect.gen(function*() {
+        const { user } = yield* ownerFixture
+        const account = yield* (yield* Accounts).create(user.id, accountInput(VIEWER.handle))
+        yield* ingest(user.id, [responseRecord("HomeTimeline", { viewer: VIEWER })])
+        const lists = yield* PeopleLists
+        const first = yield* lists.list(user.id, "mutuals", { account: account.id, pageSize: 2 })
+        const last = first.items[1]!.profile
+        // The account unfollows them, seen after the fixture's capture.
+        yield* (yield* People).relate(yield* Database, user.id, [{
+          accountId: account.id,
+          xUserId: last.id,
+          relationship: { following: false, followedBy: true },
+          seenAt: DateTime.makeUnsafe("2100-01-01T00:00:00Z")
+        }])
+
+        const next = yield* lists.list(user.id, "mutuals", {
+          account: account.id,
+          pageSize: 2,
+          pageToken: first.nextPageToken!
+        })
+
+        assert.deepStrictEqual(
+          [first.items.map((person) => person.profile.handle), next.items.map((person) => person.profile.handle)],
+          [["MuvirulodIsa", "ifarifatuta_fur"], ["dadinoti"]]
+        )
       }))
 
     it.effect("another user's account: NotFound", () =>
@@ -160,7 +188,7 @@ layer(TestFeatures)("Directory", (it) => {
         const account = yield* (yield* Accounts).create(user.id, accountInput(VIEWER.handle))
         yield* ingest(user.id, [responseRecord("HomeTimeline", { viewer: VIEWER })])
 
-        const person = yield* (yield* Directory).get(user.id, "validatoreth")
+        const person = yield* (yield* Directory).get(user.id, "muvirulodisa")
 
         assert.deepStrictEqual(
           {
@@ -172,7 +200,7 @@ layer(TestFeatures)("Directory", (it) => {
             standing: person.standing
           },
           {
-            handle: "ValidatorEth",
+            handle: "MuvirulodIsa",
             history: [14751],
             relations: [[account.id, true, true, ["mutuals", "notableFollowers"]]],
             standing: { circle: null, reply: null }
@@ -201,7 +229,7 @@ layer(TestFeatures)("Directory", (it) => {
           notifications: [],
           interactions: [{
             accountId: account.id,
-            xUserId: EASTDAKOTA,
+            xUserId: CONTACT,
             kind: "liked",
             xPostId: "1",
             at: DateTime.makeUnsafe(NOW - DAY)
@@ -218,7 +246,7 @@ layer(TestFeatures)("Directory", (it) => {
             captureId: CAPTURE,
             record: 0,
             kind: "reply",
-            xPostId: EASTDAKOTA_POST,
+            xPostId: CONTACT_POST,
             xUserId: null,
             text: "Agreed",
             madePostId: null,
@@ -226,11 +254,11 @@ layer(TestFeatures)("Directory", (it) => {
           }]
         })
 
-        const page = yield* (yield* Directory).history(user.id, "eastdakota", { account: account.id })
+        const page = yield* (yield* Directory).history(user.id, "vereduzobu", { account: account.id })
 
         assert.deepStrictEqual(
           page.items.map((item) => [item.direction, item.kind, item.post?.post.id ?? null, item.text]),
-          [["fromAccount", "reply", EASTDAKOTA_POST, "Agreed"], ["fromThem", "liked", null, null]]
+          [["fromAccount", "reply", CONTACT_POST, "Agreed"], ["fromThem", "liked", null, null]]
         )
       }))
   })
@@ -241,9 +269,9 @@ layer(TestFeatures)("Directory", (it) => {
         const { user } = yield* ownerFixture
         yield* ingest(user.id, [responseRecord("HomeTimeline")])
 
-        const found = yield* (yield* Directory).search(user.id, { q: "dakota" })
+        const found = yield* (yield* Directory).search(user.id, { q: "evivi" })
 
-        assert.deepStrictEqual(found.items.map((person) => person.handle), ["eastdakota"])
+        assert.deepStrictEqual(found.items.map((person) => person.handle), ["vereduzobu"])
       }))
   })
 })

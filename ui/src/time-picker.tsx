@@ -32,6 +32,8 @@ export interface TimePickerProps {
   readonly isDisabled?: (minutes: number) => boolean
   /** How good each time is, 0 to 1: a short bar beside each time, fuller for the better ones. */
   readonly shading?: (minutes: number) => number
+  /** The clock the times are named on: "21:30" or "9:30 PM". 12 by default. */
+  readonly hourCycle?: 12 | 24
   readonly placeholder?: string
   readonly size?: SelectTriggerProps["size"]
   readonly disabled?: boolean
@@ -50,7 +52,7 @@ function Shade({ share }: { readonly share: number }) {
 }
 
 /**
- * A time of day from a list, on a 12-hour clock ("9:30 PM"), every `step` minutes (15 by default). Times
+ * A time of day from a list, on a 12-hour clock ("9:30 PM") or a 24-hour one ("21:30"), every `step` minutes (15 by default). Times
  * `isDisabled` refuses stay in the list, dimmed, so the day's shape doesn't shift. A popover on desktop, a sheet on
  * small touch screens. With `shading`, each time has a short bar saying how good it is.
  */
@@ -60,6 +62,7 @@ export function TimePicker({
   step = 15,
   isDisabled,
   shading,
+  hourCycle = 12,
   placeholder = "Time",
   size,
   disabled,
@@ -70,6 +73,7 @@ export function TimePicker({
     () => Array.from({ length: Math.floor(DAY_MINUTES / step) }, (_, index) => index * step),
     [step]
   )
+  const named = hourCycle === 24 ? keyOf : twelveHour
   const change = useCallback((key: string | null) => {
     if (key !== null) onValueChange(minutesOf(key))
   }, [onValueChange])
@@ -92,13 +96,13 @@ export function TimePicker({
           <SelectItem
             key={minutes}
             value={keyOf(minutes)}
-            label={twelveHour(minutes)}
+            label={named(minutes)}
             disabled={isDisabled?.(minutes) ?? false}
             className="tabular"
           >
-            {shading === undefined ? twelveHour(minutes) : (
+            {shading === undefined ? named(minutes) : (
               <span className="flex items-center gap-3">
-                {twelveHour(minutes)}
+                {named(minutes)}
                 <Shade share={shading(minutes)} />
               </span>
             )}

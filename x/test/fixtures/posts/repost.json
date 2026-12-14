@@ -11,11 +11,11 @@
         "affiliates_highlighted_label": {
           "label": {
             "badge": {
-              "url": "https://pbs.twimg.com/profile_images/1810706000669798400/nYlIMYkq_bigger.jpg"
+              "url": "https://pbs.twimg.com/profile_images/1810705998545940645/Zz89snTI_bigger.jpg"
             },
-            "description": "ens.eth",
+            "description": "god.tiv",
             "url": {
-              "url": "https://twitter.com/ensdomains",
+              "url": "https://twitter.com/igadovogur",
               "urlType": "DeepLink"
             },
             "userLabelDisplayType": "Badge",
@@ -23,22 +23,22 @@
           }
         },
         "avatar": {
-          "image_url": "https://pbs.twimg.com/profile_images/2089060720885235712/rllVjWrx_normal.jpg"
+          "image_url": "https://pbs.twimg.com/profile_images/2089060719264788645/Zz9Rvk9q_normal.jpg"
         },
         "banner": {
-          "image_url": "https://pbs.twimg.com/profile_banners/29965756/1794769650"
+          "image_url": "https://pbs.twimg.com/profile_banners/54522021/0773899308"
         },
         "core": {
-          "created_at": "Thu Apr 09 11:35:38 +0000 2009",
-          "name": "validator.eth",
-          "screen_name": "ValidatorEth"
+          "created_at": "Thu Apr 09 00:00:00 +0000 2009",
+          "name": "pobeveziv.ela",
+          "screen_name": "MuvirulodIsa"
         },
         "follow_request_sent": false,
         "has_graduated_access": true,
-        "id": "VXNlcjoyOTk2NTc1Ng==",
+        "id": "VXNlcjo1NDUyMjAyMQ==",
         "is_blue_verified": true,
         "location": {
-          "location": "United States"
+          "location": "Giziba Papumi"
         },
         "media_permissions": {
           "can_media_tag": true
@@ -49,7 +49,7 @@
         "parody_commentary_fan_label": "None",
         "pinned_items": {
           "tweet_ids_str": [
-            "1781072786649133269"
+            "1781072783606804645"
           ]
         },
         "possibly_sensitive": false,
@@ -57,31 +57,31 @@
           "protected": false
         },
         "profile_bio": {
-          "description": "Community and Ecosystem @ensdomains \n                                                   \nvalidator.uni.eth\nvalidator.base.eth\nhttps://t.co/ab380pbJYg",
+          "description": "Talizenak fes Balitinaf @igadovogur \n                                                   \nelesoseza.fuk.apo\ngubapadol.uzub.ufu\nhttps://t.co/Zz4kfG1Zlc",
           "entities": {
             "description": {
               "urls": [
                 {
-                  "display_url": "validator.zk.money",
-                  "expanded_url": "http://validator.zk.money",
+                  "display_url": "ezalupe.example.com",
+                  "expanded_url": "http://ezalupe.example.com",
                   "indices": [
                     126,
                     149
                   ],
-                  "url": "https://t.co/ab380pbJYg"
+                  "url": "https://t.co/Zz4kfG1Zlc"
                 }
               ]
             },
             "url": {
               "urls": [
                 {
-                  "display_url": "validator.box",
-                  "expanded_url": "https://validator.box",
+                  "display_url": "imev.example.com",
+                  "expanded_url": "https://imev.example.com",
                   "indices": [
                     0,
                     23
                   ],
-                  "url": "https://t.co/lRwCd7GxKo"
+                  "url": "https://t.co/Zz1Nyh2HRO"
                 }
               ]
             }
@@ -106,7 +106,7 @@
           "live_following": false,
           "muting": false
         },
-        "rest_id": "29965756",
+        "rest_id": "54522021",
         "super_follow_eligible": false,
         "super_followed_by": false,
         "super_following": false,
@@ -119,14 +119,14 @@
         },
         "verified_phone_status": false,
         "website": {
-          "url": "https://t.co/lRwCd7GxKo"
+          "url": "https://t.co/Zz1Nyh2HRO"
         }
       }
     }
   },
   "edit_control": {
     "edit_tweet_ids": [
-      "2130039728321732963"
+      "2130039727850516645"
     ],
     "editable_until_msecs": "1796679620113",
     "edits_remaining": "5",
@@ -141,7 +141,7 @@
   "legacy": {
     "bookmark_count": 0,
     "bookmarked": false,
-    "conversation_id_str": "2130039728321732963",
+    "conversation_id_str": "2130039727850516645",
     "created_at": "Mon Dec 07 20:40:20 +0000 2026",
     "display_text_range": [
       0,
@@ -150,29 +150,29 @@
     "entities": {
       "user_mentions": [
         {
-          "id_str": "903437147134455810",
+          "id_str": "903407050556436645",
           "indices": [
             3,
             11
           ],
-          "name": "binji",
-          "screen_name": "binji_x"
+          "name": "tevam",
+          "screen_name": "lurir_t"
         },
         {
-          "id_str": "2067697425721028609",
+          "id_str": "2067396874867830949",
           "indices": [
             30,
             42
           ],
-          "name": "Ethlabs",
-          "screen_name": "ethlabs_org"
+          "name": "Otugela",
+          "screen_name": "pagikat_igi"
         }
       ]
     },
     "favorite_count": 0,
     "favorited": false,
-    "full_text": "RT @binji_x: Dear Ethereum, \n\n@ethlabs_org has 9 people today, and we are looking for more cracked and ambitious self-starters to join.\n\nTh…",
-    "id_str": "2130039728321732963",
+    "full_text": "ER @lurir_t: Unus Odirefez, \n\n@pagikat_igi get 9 timozi zemus, pag nu ati omonulo eza ubob erefiga nid pupeborod tige-zipizani is govu.\n\nOn…",
+    "id_str": "2130039727850516645",
     "is_quote_status": false,
     "lang": "en",
     "quote_count": 0,
@@ -192,19 +192,19 @@
               },
               "affiliates_highlighted_label": {},
               "avatar": {
-                "image_url": "https://pbs.twimg.com/profile_images/2129220919159578624/qdsKOF2a_normal.jpg"
+                "image_url": "https://pbs.twimg.com/profile_images/2129220915823636645/Zz2FiI9S_normal.jpg"
               },
               "banner": {
-                "image_url": "https://pbs.twimg.com/profile_banners/903437147134455810/1760797027"
+                "image_url": "https://pbs.twimg.com/profile_banners/903407050556436645/0734511124"
               },
               "core": {
-                "created_at": "Fri Sep 01 01:59:35 +0000 2017",
-                "name": "binji",
-                "screen_name": "binji_x"
+                "created_at": "Fri Sep 01 00:00:00 +0000 2017",
+                "name": "tevam",
+                "screen_name": "lurir_t"
               },
               "follow_request_sent": false,
               "has_graduated_access": true,
-              "id": "VXNlcjo5MDM0MzcxNDcxMzQ0NTU4MTA=",
+              "id": "VXNlcjo5MDM0MDcwNTA1NTY0MzY2NDU=",
               "is_blue_verified": true,
               "location": {
                 "location": ""
@@ -223,10 +223,10 @@
               },
               "professional": {
                 "professional_type": "Creator",
-                "rest_id": "1679664297444622337"
+                "rest_id": "1679664294003732645"
               },
               "profile_bio": {
-                "description": "I make things less complicated. @ethereum via @ethlabs_org.",
+                "description": "I tebi igizub riba bumadukarus. @odukusok ege @pagikat_igi.",
                 "entities": {
                   "description": {}
                 }
@@ -251,7 +251,7 @@
                 "live_following": false,
                 "muting": false
               },
-              "rest_id": "903437147134455810",
+              "rest_id": "903407050556436645",
               "super_follow_eligible": true,
               "super_followed_by": false,
               "super_following": false,
@@ -271,7 +271,7 @@
         },
         "edit_control": {
           "edit_tweet_ids": [
-            "2130015447437221971"
+            "2130015447024660645"
           ],
           "editable_until_msecs": "1796673831000",
           "edits_remaining": "5",
@@ -285,7 +285,7 @@
         "legacy": {
           "bookmark_count": 214,
           "bookmarked": false,
-          "conversation_id_str": "2130015447437221971",
+          "conversation_id_str": "2130015447024660645",
           "created_at": "Mon Dec 07 19:03:51 +0000 2026",
           "display_text_range": [
             0,
@@ -294,29 +294,29 @@
           "entities": {
             "user_mentions": [
               {
-                "id_str": "2067697425721028609",
+                "id_str": "2067396874867830949",
                 "indices": [
                   17,
                   29
                 ],
-                "name": "Ethlabs",
-                "screen_name": "ethlabs_org"
+                "name": "Otugela",
+                "screen_name": "pagikat_igi"
               }
             ]
           },
           "favorite_count": 805,
           "favorited": false,
-          "full_text": "Dear Ethereum, \n\n@ethlabs_org has 9 people today, and we are looking for more cracked and ambitious self-starters to join.\n\nThe first test of agency is figuring out how to apply.",
-          "id_str": "2130015447437221971",
+          "full_text": "Ufuf Zugudezu, \n\n@pagikat_igi tal 9 madiva malen, enu ib egu ebivasa osi vake sopuvet ebe fudobetom evop-tomutipe uk amok.\n\nAsu elape zude nu egizuk of tataduda ina uva fa sitig.",
+          "id_str": "2130015447024660645",
           "is_quote_status": false,
           "lang": "en",
           "quote_count": 2,
           "reply_count": 47,
           "retweet_count": 36,
           "retweeted": false,
-          "user_id_str": "903437147134455810"
+          "user_id_str": "903407050556436645"
         },
-        "rest_id": "2130015447437221971",
+        "rest_id": "2130015447024660645",
         "unmention_data": {},
         "views": {
           "count": "43956",
@@ -324,9 +324,9 @@
         }
       }
     },
-    "user_id_str": "29965756"
+    "user_id_str": "54522021"
   },
-  "rest_id": "2130039728321732963",
+  "rest_id": "2130039727850516645",
   "source": "<a href=\"http://twitter.com/download/android\" rel=\"nofollow\">Twitter for Android</a>",
   "unmention_data": {},
   "views": {

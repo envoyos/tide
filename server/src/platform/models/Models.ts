@@ -11,8 +11,9 @@ import { ModelsOff } from "@envoyos/tide-domain/Errors"
 import type { UserId } from "@envoyos/tide-domain/Ids"
 import { Context, Effect, Layer, Option, Schedule, Stream } from "effect"
 import { AiError, type LanguageModel } from "effect/ai"
+import { randomUUID } from "node:crypto"
 
-import { gateway } from "./Gateway.ts"
+import { CallKey, gateway } from "./Gateway.ts"
 
 /**
  * Drafting effort: `medium` for Ask, `low` for one-shot drafts.
@@ -35,7 +36,8 @@ export interface Model {
   readonly layer: Layer.Layer<LanguageModel.LanguageModel>
 }
 
-// Never retry a transport error after dispatch. The previous attempt may already be billable.
+// Never retry a transport error after dispatch. The previous attempt may already be billable. A rate limit comes before
+// dispatch, and each retry reuses the call's key so the host can deduplicate it.
 function retryable(error: unknown) {
   return AiError.isAiError(error) && error.reason._tag === "RateLimitError"
 }
@@ -98,9 +100,12 @@ export class Models extends Context.Service<
     readonly small?: Model | undefined
   }): Models["Service"] => {
     const once = (layer: Model["layer"]) => <A, E, R>(effect: Effect.Effect<A, E, R>) =>
-      effect.pipe(
-        Effect.retry(retries.pipe(Schedule.while(({ input }) => retryable(input)))),
-        Effect.provide(layer)
+      Effect.suspend(() =>
+        effect.pipe(
+          Effect.retry(retries.pipe(Schedule.while(({ input }) => retryable(input)))),
+          Effect.provide(layer),
+          Effect.provideService(CallKey, randomUUID())
+        )
       )
     const { draft, draftLow, small } = models
     return Models.of({
@@ -117,7 +122,8 @@ export class Models extends Context.Service<
           return stream.pipe(
             Stream.tap(() => Effect.sync(() => (streamed = true))),
             Stream.retry(retries.pipe(Schedule.while(({ input }) => !streamed && retryable(input)))),
-            Stream.provide(draft.layer)
+            Stream.provide(draft.layer),
+            Stream.provideService(CallKey, randomUUID())
           )
         }),
       draftOnce: !draft ?

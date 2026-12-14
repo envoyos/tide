@@ -10,7 +10,7 @@
           "result": {
             "__typename": "User",
             "notification_timeline": {
-              "id": "VGltZWxpbmU6DAC7CgABHDeCJp+a0AAIAAIAAAABAAA=",
+              "id": "Zz1QttqDPQuOEWZihF2SuuCO5uQWBh5Nzzfq0TsZqRh=",
               "timeline": {
                 "instructions": [
                   {
@@ -23,10 +23,10 @@
                           "__typename": "TimelineTimelineCursor",
                           "cursorType": "Top",
                           "entryType": "TimelineTimelineCursor",
-                          "value": "DAABDAABCgABHDeCJp-a0AAIAAIAAAABCAADSQ3bEQgABFY6J28ACwACAAAAC0FhSlpqWFBCeWJJAAA"
+                          "value": "Zz9VtQYpDjaq2IoMwa-Zz2LyF5Ud4FdOpQhLQ0sDYjp4ETAKNMToubK0gYVbgCtxtnawqJXizUIu4By"
                         },
-                        "entryId": "cursor-top-1796798772162",
-                        "sortIndex": "1796798772162"
+                        "entryId": "cursor-top-0076861764440",
+                        "sortIndex": "0076861764440"
                       },
                       {
                         "content": {
@@ -35,8 +35,8 @@
                             "component": "urt",
                             "details": {
                               "notificationDetails": {
-                                "impressionId": "f0adea26e60cd0f2d31648bd34f4e83d",
-                                "metadata": "CwABAAAAQzAwMDAwMDAwMDAwMDAwMDAxZDUyMTIxMzJmODczNDIwLjE2MTY1NjQ0YjZjMDFlZWI8OjE1OGZmM2ZhYjJmMjQ2ZTgLAAIAAAAjSERlQ0pwLWEwQUFBQUFBQlNRM2JFVlk2SjItc2EyM2VoWWsLAAMAAAAdMjAzMzIzNjg1OTE3OTE1OTU1Mi01NjcwODIxOTgKAAQAAAAAAAAAAQ8ABQoAAAABHZFAHAAakP0LAAYAAAASdXNlcl9tZW50aW9uZWRfeW91DwAHCwAAAAEAAAAdMjAzMzIzNjg1OTE3OTE1OTU1Mi01NjcwODIxOTgKAAgAAAGiWY1zwQA"
+                                "impressionId": "Zz69MaMqTxxTAxkgychwPxjq2PxQiWEE",
+                                "metadata": "Zz4snznLB2fKChM5rDGlYNbRfQQXluQVrnuk4naYpQLjCLtiiDWmeN4ZrZKFjqFbwtwUGtKuOcWRaaOFakOjZNm2JgEnMrUIOrPDqnsjgJnJ4vKvxE4VJjKRvlAhZFZqTrMlNUT6kAKFTtLrfurinRbpgwUrdnIrmBGDP2JtbiGdgN0UajHJNgCvdihoKvtGbMOaPdHtePqTldEVhAePfVLluKG2HPNka6nZdwlMlPlyECSINhTeENmDYvGtGFS6BUyBXSlXvirgNiUgwXBlqwb8VgakPxgmvvcByKFzrmHiMehbRTXKblqE0FacMLiCJDYVUHLPLLkjo4rbLmUXZRx"
                               }
                             },
                             "element": "user_mentioned_you"
@@ -59,13 +59,13 @@
                                       },
                                       "affiliates_highlighted_label": {},
                                       "avatar": {
-                                        "image_url": "https://pbs.twimg.com/profile_images/1000000000000000002/Sample01_normal.jpg"
+                                        "image_url": "https://pbs.twimg.com/profile_images/999999996822548645/Zz4aWcWG_normal.jpg"
                                       },
                                       "banner": {
-                                        "image_url": "https://pbs.twimg.com/profile_banners/1000000000000000001/1788018245"
+                                        "image_url": "https://pbs.twimg.com/profile_banners/1000000000000000001/0719681154"
                                       },
                                       "core": {
-                                        "created_at": "Mon May 04 22:23:25 +0000 2020",
+                                        "created_at": "Mon May 04 00:00:00 +0000 2020",
                                         "name": "Morgan Lee",
                                         "screen_name": "sample123"
                                       },
@@ -74,7 +74,7 @@
                                       "id": "VXNlcjoxMDAwMDAwMDAwMDAwMDAwMDAx",
                                       "is_blue_verified": true,
                                       "location": {
-                                        "location": "India"
+                                        "location": "Ikusi"
                                       },
                                       "media_permissions": {
                                         "can_media_tag": true
@@ -91,10 +91,10 @@
                                       "professional": {
                                         "category": [],
                                         "professional_type": "Creator",
-                                        "rest_id": "1557874929663483904"
+                                        "rest_id": "1557874926289940645"
                                       },
                                       "profile_bio": {
-                                        "description": "Building open source tools",
+                                        "description": "Evetesom inib uvukon nagis",
                                         "entities": {
                                           "description": {},
                                           "url": {
@@ -106,7 +106,7 @@
                                                   0,
                                                   23
                                                 ],
-                                                "url": "https://t.co/Example123"
+                                                "url": "https://t.co/Zz9UDvfomD"
                                               }
                                             ]
                                           }
@@ -144,14 +144,14 @@
                                       },
                                       "verified_phone_status": false,
                                       "website": {
-                                        "url": "https://t.co/Example123"
+                                        "url": "https://t.co/Zz9UDvfomD"
                                       }
                                     }
                                   }
                                 },
                                 "edit_control": {
                                   "edit_tweet_ids": [
-                                    "2130554587727958269"
+                                    "2130554587055124645"
                                   ],
                                   "editable_until_msecs": "1796802372000",
                                   "edits_remaining": "5",
@@ -166,7 +166,7 @@
                                 "legacy": {
                                   "bookmark_count": 0,
                                   "bookmarked": false,
-                                  "conversation_id_str": "2130370985664958829",
+                                  "conversation_id_str": "2130370985591828645",
                                   "created_at": "Wed Dec 09 06:46:12 +0000 2026",
                                   "display_text_range": [
                                     9,
@@ -175,32 +175,32 @@
                                   "entities": {
                                     "user_mentions": [
                                       {
-                                        "id_str": "804029200315334656",
+                                        "id_str": "803750387516436645",
                                         "indices": [
                                           0,
                                           8
                                         ],
-                                        "name": "Georgios Konstantopoulos",
-                                        "screen_name": "gakonst"
+                                        "name": "Risokume Ikotufevopubitu",
+                                        "screen_name": "suronel"
                                       },
                                       {
-                                        "id_str": "2033236859179159552",
+                                        "id_str": "2032970027631636645",
                                         "indices": [
                                           71,
                                           81
                                         ],
-                                        "name": "Namera",
-                                        "screen_name": "namera_ai"
+                                        "name": "Gafise",
+                                        "screen_name": "overip_zu"
                                       }
                                     ]
                                   },
                                   "favorite_count": 1,
                                   "favorited": true,
-                                  "full_text": "@gakonst Thanks for this 🙏 \n\nwill be using this for a pq validator for @namera_ai",
-                                  "id_str": "2130554587727958269",
-                                  "in_reply_to_screen_name": "gakonst",
-                                  "in_reply_to_status_id_str": "2130370985664958829",
-                                  "in_reply_to_user_id_str": "804029200315334656",
+                                  "full_text": "@suronel Biziro zed ized 🙏 \n\nkora iv sunir azut oma f pu egifagube omi @overip_zu",
+                                  "id_str": "2130554587055124645",
+                                  "in_reply_to_screen_name": "suronel",
+                                  "in_reply_to_status_id_str": "2130370985591828645",
+                                  "in_reply_to_user_id_str": "803750387516436645",
                                   "is_quote_status": false,
                                   "lang": "en",
                                   "quote_count": 0,
@@ -209,7 +209,7 @@
                                   "retweeted": false,
                                   "user_id_str": "1000000000000000001"
                                 },
-                                "rest_id": "2130554587727958269",
+                                "rest_id": "2130554587055124645",
                                 "unmention_data": {},
                                 "views": {
                                   "count": "10",
@@ -219,8 +219,8 @@
                             }
                           }
                         },
-                        "entryId": "notification-HDeCJp-a0AAAAAABSQ3bEVY6J2-sa23ehYk",
-                        "sortIndex": "1796798772161"
+                        "entryId": "notification-VIfOPo-o0DERAVAMOT3iVES6I2-ek23ibUt",
+                        "sortIndex": "0603854758007"
                       },
                       {
                         "content": {
@@ -229,8 +229,8 @@
                             "component": "urt",
                             "details": {
                               "notificationDetails": {
-                                "impressionId": "7d12086091a243fa270cca3e56a258aa",
-                                "metadata": "CwABAAAAQzAwMDAwMDAwMDAwMDAwMDAxZDUyMTIxMzJmODczNDIwLjE2MTY1NjQ0YjZjMDFlZWI8OjE1OGZmM2ZhYjJmMjQ2ZTgLAAIAAAAjSERlQ0pwLWEwQUFBQUFBQlNRM2JFVlk2SjJfTnNWMEpoWWsLAAMAAAAhMjAzMzIzNjg1OTE3OTE1OTU1Mi0xNzk2NzkxNTUzNjkwCgAEAAAAAAAAAAELAAYAAAAeZ2VuZXJpY19ibHVlX3ZlcmlmaWVkX2FwcHJvdmVkDwAHCwAAAAEAAAAdMjAzMzIzNjg1OTE3OTE1OTU1Mi0tNzk4Mzc0MDQKAAgAAAGiWR9OmgA"
+                                "impressionId": "Zz32JOPiVILtuhqVtwOWg3XXYHj4pxAj",
+                                "metadata": "Zz3gmAciGQDVPCM1QrmslAzxJFzLKhvLT6ytPPswraPOZufW5XY3vqLWE5JnxDkiipWKHVPcWud7TU9ju7me1ebJHMMxhQSSYBQxXvnBcFjkicRibZaqQIgpaivIsvGBwfZaJxEpGXfGqWxFhJtHkm6DXKsNdsefeKPhzecbUnGXFtTfN8yq9ibCJiAJnjpP4BzqTPdqx1zyYHiSLjXHA6iIbRB9cCKgomxDwcpvtf4OOqpKRoy2CGHvOAwcyBRYbP8pOqVNNwGnImrFdXSO5eihrDmoD9ohYsniGbssswmSKxNHFLOAfTOkvIWTucTtGMeKvGdwIVubt7DmAlf5FRz"
                               }
                             },
                             "element": "generic_blue_verified_approved"
@@ -238,11 +238,11 @@
                           "entryType": "TimelineTimelineItem",
                           "itemContent": {
                             "__typename": "TimelineNotification",
-                            "id": "HDeCJp-a0AAAAAABSQ3bEVY6J2_NsV0JhYk",
+                            "id": "Zz9yWh-Zz0gjupzDJUWqlrwBqIBeoCh6ZSj",
                             "itemType": "TimelineNotification",
                             "notification_icon": "verified_notable_icon",
                             "notification_url": {
-                              "url": "https://twitter.com/namera_ai",
+                              "url": "https://twitter.com/overip_zu",
                               "urlType": "ExternalUrl"
                             },
                             "rich_message": {
@@ -255,7 +255,7 @@
                               "additional_context": {
                                 "__typename": "TimelineRichText",
                                 "entities": [],
-                                "text": "Your account is now verified."
+                                "text": "Muda falelen is som kugepuru."
                               },
                               "from_users": [
                                 {
@@ -268,19 +268,19 @@
                                       },
                                       "affiliates_highlighted_label": {},
                                       "avatar": {
-                                        "image_url": "https://pbs.twimg.com/profile_images/2130525821941194752/_RB3UYEy_normal.jpg"
+                                        "image_url": "https://pbs.twimg.com/profile_images/2130525818323988645/Zz5VXCQQ_normal.jpg"
                                       },
                                       "banner": {
-                                        "image_url": "https://pbs.twimg.com/profile_banners/2033236859179159552/1796791534"
+                                        "image_url": "https://pbs.twimg.com/profile_banners/2032970027631636645/0181909739"
                                       },
                                       "core": {
-                                        "created_at": "Sun Mar 15 17:40:28 +0000 2026",
-                                        "name": "Namera",
-                                        "screen_name": "namera_ai"
+                                        "created_at": "Sun Mar 15 00:00:00 +0000 2026",
+                                        "name": "Gafise",
+                                        "screen_name": "overip_zu"
                                       },
                                       "follow_request_sent": false,
                                       "has_graduated_access": true,
-                                      "id": "VXNlcjoyMDMzMjM2ODU5MTc5MTU5NTUy",
+                                      "id": "VXNlcjoyMDMyOTcwMDI3NjMxNjM2NjQ1",
                                       "is_blue_verified": true,
                                       "location": {
                                         "location": ""
@@ -294,7 +294,7 @@
                                       "parody_commentary_fan_label": "None",
                                       "pinned_items": {
                                         "tweet_ids_str": [
-                                          "2113617867728150784"
+                                          "2113617865868308645"
                                         ]
                                       },
                                       "possibly_sensitive": false,
@@ -302,19 +302,19 @@
                                         "protected": false
                                       },
                                       "profile_bio": {
-                                        "description": "The permission layer for your wallets. Give AI agents their own keys, with limits enforced onchain. Built by @namespace_eth",
+                                        "description": "Edu emitorofef batas puk ifor atuvati. Ufud VI konasa kekiz ufe nipu, kasa igitan ovutogim uvelaka. Urivi ip @rigokevak_zif",
                                         "entities": {
                                           "description": {},
                                           "url": {
                                             "urls": [
                                               {
-                                                "display_url": "namera.ai",
-                                                "expanded_url": "https://namera.ai",
+                                                "display_url": "atirul.example.com",
+                                                "expanded_url": "https://atirul.example.com",
                                                 "indices": [
                                                   0,
                                                   23
                                                 ],
-                                                "url": "https://t.co/IIcjmXktWO"
+                                                "url": "https://t.co/Zz7RLPDMqz"
                                               }
                                             ]
                                           }
@@ -340,7 +340,7 @@
                                         "live_following": false,
                                         "muting": false
                                       },
-                                      "rest_id": "2033236859179159552",
+                                      "rest_id": "2032970027631636645",
                                       "super_follow_eligible": false,
                                       "super_followed_by": false,
                                       "super_following": false,
@@ -358,7 +358,7 @@
                                         }
                                       },
                                       "website": {
-                                        "url": "https://t.co/IIcjmXktWO"
+                                        "url": "https://t.co/Zz7RLPDMqz"
                                       }
                                     }
                                   }
@@ -369,8 +369,8 @@
                             "timestamp_ms": "2026-12-09T04:45:53.690Z"
                           }
                         },
-                        "entryId": "notification-HDeCJp-a0AAAAAABSQ3bEVY6J2_NsV0JhYk",
-                        "sortIndex": "1796791553690"
+                        "entryId": "notification-OKuPAl-v0ODEFIZURE3kUKE6U2_UvO0MeZu",
+                        "sortIndex": "0501727708309"
                       },
                       {
                         "content": {
@@ -379,8 +379,8 @@
                             "component": "urt",
                             "details": {
                               "notificationDetails": {
-                                "impressionId": "d013eca055b51261f4a362d378f32078",
-                                "metadata": "CwABAAAAQzAwMDAwMDAwMDAwMDAwMDAxZDUyMTIxMzJmODczNDIwLjE2MTY1NjQ0YjZjMDFlZWI8OjE1OGZmM2ZhYjJmMjQ2ZTgLAAIAAAAjSERlQ0pwLWEwQUFBQUFBQlNRM2JFVlk2SjItWEo2ei1EWk0LAAMAAAAgZjI1Y2E1YmZiNzY4NDhiZDhjNTdjYTgxOWQ2Zjg1MmEKAAQAAAAAAAAAAQ8ABQoAAAABHY-bK4GWkMULAAYAAAAiZ2VuZXJpY19tYWdpY19yZWNfcHlsZV9yZWNvbW1lbmRlZA8ABwsAAAABAAAAHjIwMzMyMzY4NTkxNzkxNTk1NTItLTY5MTk2MDM2MQoACAAAAaJUsUqAAA"
+                                "impressionId": "Zz6QrqXNUvGnlyUnVl4xvmHwdNCoFbix",
+                                "metadata": "Zz02VpXDjqfExDe8NcOjU5Gz6TS1dxsYgPeOHlVoywjqd3CnegDLByFSl3PsBsfFGDpmjqQIkvhBeZlgKhyTryqFrG1gTiecmXBErCJyOxRd8syUTNCAsMLK7VHVqC1YtfeX9MciEhdwLddNBkIVRPuMhlYS2KNgayQqsUJrbSkXxdndIvuxlMTGDOqJbWhtKJMDvgzJxfNSommMwayLSzjsSavMVfcpuemOAtYISZ-Zz34Gv5JQmIYnpGxuc0fE0MdWpl2HUnzEJiTybkkZbNVegTEgmjaZqfypVhTGWxXGykwrAdW1qkXjk6JPiPkqZb4Xr4DQKrxESq5KS1ePkAPOVlbKvniKiKpZdMgwd3crtKB1ZE"
                               }
                             },
                             "element": "generic_magic_rec_pyle_recommended"
@@ -391,17 +391,17 @@
                               "element": "generic_magic_rec_pyle_recommended"
                             },
                             "feedbackKeys": [
-                              "feedbackAction-SeeFewer-HDeCJp-a0AAAAAABSQ3bEVY6J2-XJ6z-DZM"
+                              "Zz0XtiLFf2qfsL-Zz6hvqxV-Zz9yWh-Zz05MZpdtpuHzXYQrqq-Zz5H-BAG"
                             ],
-                            "feedbackMetadata": "CwABAAAAI0hEZUNKcC1hMEFBQUFBQUJTUTNiRVZZNkoyLVhKNnotRFpNCwACAAAAH2NvbnN1bWVfZmVlZGJhY2tfc2VlX2xlc3Nfb2Z0ZW4A"
+                            "feedbackMetadata": "Zz6HzTVbFZZg6Vo9yrhmG3DTqIM8IW9npCrtqUiStOAlRNrJsvLRFaMsEeOQHSNRxADoDdiX6LIbqnaTl9VHIWgjsW1ERXPBIhqkguTwhtXl"
                           },
                           "itemContent": {
                             "__typename": "TimelineNotification",
-                            "id": "HDeCJp-a0AAAAAABSQ3bEVY6J2-XJ6z-DZM",
+                            "id": "Zz9yWh-Zz05MZpdtpuHzXYQrqq-Zz5H-BAG",
                             "itemType": "TimelineNotification",
                             "notification_icon": "recommendation_icon",
                             "notification_url": {
-                              "url": "https://twitter.com/Kalshi/status/2130091759929561285",
+                              "url": "https://twitter.com/Esunef/status/2130091758191636645",
                               "urlType": "ExternalUrl"
                             },
                             "rich_message": {
@@ -413,7 +413,7 @@
                                 }
                               ],
                               "rtl": false,
-                              "text": "Kalshi"
+                              "text": "Ilegid"
                             },
                             "template": {
                               "__typename": "TimelineNotificationAggregateUserActions",
@@ -433,22 +433,22 @@
                                       },
                                       "affiliates_highlighted_label": {},
                                       "avatar": {
-                                        "image_url": "https://pbs.twimg.com/profile_images/2061243841957502981/FZGJ4D6K_normal.jpg"
+                                        "image_url": "https://pbs.twimg.com/profile_images/2061243839284244645/Zz3IHZUw_normal.jpg"
                                       },
                                       "banner": {
-                                        "image_url": "https://pbs.twimg.com/profile_banners/1071484733543079936/1788530568"
+                                        "image_url": "https://pbs.twimg.com/profile_banners/1071192632329236645/0201117234"
                                       },
                                       "core": {
-                                        "created_at": "Sat Dec 08 19:20:42 +0000 2018",
-                                        "name": "Kalshi",
-                                        "screen_name": "Kalshi"
+                                        "created_at": "Sat Dec 08 00:00:00 +0000 2018",
+                                        "name": "Izuneg",
+                                        "screen_name": "Esunef"
                                       },
                                       "follow_request_sent": false,
                                       "has_graduated_access": true,
-                                      "id": "VXNlcjoxMDcxNDg0NzMzNTQzMDc5OTM2",
+                                      "id": "VXNlcjoxMDcxMTkyNjMyMzI5MjM2NjQ1",
                                       "is_blue_verified": false,
                                       "location": {
-                                        "location": "New York"
+                                        "location": "Eze Uzel"
                                       },
                                       "media_permissions": {
                                         "can_media_tag": true
@@ -459,7 +459,7 @@
                                       "parody_commentary_fan_label": "None",
                                       "pinned_items": {
                                         "tweet_ids_str": [
-                                          "2125606821016871027"
+                                          "2125606818284564645"
                                         ]
                                       },
                                       "possibly_sensitive": false,
@@ -471,11 +471,11 @@
                                           {
                                             "icon_name": "IconBriefcaseStroke",
                                             "id": 192,
-                                            "name": "Financial Services"
+                                            "name": "Izufiliva Isevisip"
                                           }
                                         ],
                                         "professional_type": "Business",
-                                        "rest_id": "1845943253125800403"
+                                        "rest_id": "1845943252419604645"
                                       },
                                       "profile_bio": {
                                         "description": "",
@@ -484,13 +484,13 @@
                                           "url": {
                                             "urls": [
                                               {
-                                                "display_url": "kalshi.com/x",
-                                                "expanded_url": "https://kalshi.com/x",
+                                                "display_url": "olilamap.example.com/m",
+                                                "expanded_url": "https://olilamap.example.com/m",
                                                 "indices": [
                                                   0,
                                                   23
                                                 ],
-                                                "url": "https://t.co/UEGdJMRFFZ"
+                                                "url": "https://t.co/Zz4HEBcwV0"
                                               }
                                             ]
                                           }
@@ -515,7 +515,7 @@
                                         "live_following": false,
                                         "muting": false
                                       },
-                                      "rest_id": "1071484733543079936",
+                                      "rest_id": "1071192632329236645",
                                       "super_follow_eligible": false,
                                       "super_followed_by": false,
                                       "super_following": false,
@@ -529,7 +529,7 @@
                                       },
                                       "verified_phone_status": false,
                                       "website": {
-                                        "url": "https://t.co/UEGdJMRFFZ"
+                                        "url": "https://t.co/Zz4HEBcwV0"
                                       }
                                     }
                                   }
@@ -551,22 +551,22 @@
                                             },
                                             "affiliates_highlighted_label": {},
                                             "avatar": {
-                                              "image_url": "https://pbs.twimg.com/profile_images/2061243841957502981/FZGJ4D6K_normal.jpg"
+                                              "image_url": "https://pbs.twimg.com/profile_images/2061243839284244645/Zz3IHZUw_normal.jpg"
                                             },
                                             "banner": {
-                                              "image_url": "https://pbs.twimg.com/profile_banners/1071484733543079936/1788530568"
+                                              "image_url": "https://pbs.twimg.com/profile_banners/1071192632329236645/0201117234"
                                             },
                                             "core": {
-                                              "created_at": "Sat Dec 08 19:20:42 +0000 2018",
-                                              "name": "Kalshi",
-                                              "screen_name": "Kalshi"
+                                              "created_at": "Sat Dec 08 00:00:00 +0000 2018",
+                                              "name": "Izuneg",
+                                              "screen_name": "Esunef"
                                             },
                                             "follow_request_sent": false,
                                             "has_graduated_access": true,
-                                            "id": "VXNlcjoxMDcxNDg0NzMzNTQzMDc5OTM2",
+                                            "id": "VXNlcjoxMDcxMTkyNjMyMzI5MjM2NjQ1",
                                             "is_blue_verified": false,
                                             "location": {
-                                              "location": "New York"
+                                              "location": "Eze Uzel"
                                             },
                                             "media_permissions": {
                                               "can_media_tag": true
@@ -577,7 +577,7 @@
                                             "parody_commentary_fan_label": "None",
                                             "pinned_items": {
                                               "tweet_ids_str": [
-                                                "2125606821016871027"
+                                                "2125606818284564645"
                                               ]
                                             },
                                             "possibly_sensitive": false,
@@ -589,11 +589,11 @@
                                                 {
                                                   "icon_name": "IconBriefcaseStroke",
                                                   "id": 192,
-                                                  "name": "Financial Services"
+                                                  "name": "Izufiliva Isevisip"
                                                 }
                                               ],
                                               "professional_type": "Business",
-                                              "rest_id": "1845943253125800403"
+                                              "rest_id": "1845943252419604645"
                                             },
                                             "profile_bio": {
                                               "description": "",
@@ -602,13 +602,13 @@
                                                 "url": {
                                                   "urls": [
                                                     {
-                                                      "display_url": "kalshi.com/x",
-                                                      "expanded_url": "https://kalshi.com/x",
+                                                      "display_url": "olilamap.example.com/m",
+                                                      "expanded_url": "https://olilamap.example.com/m",
                                                       "indices": [
                                                         0,
                                                         23
                                                       ],
-                                                      "url": "https://t.co/UEGdJMRFFZ"
+                                                      "url": "https://t.co/Zz4HEBcwV0"
                                                     }
                                                   ]
                                                 }
@@ -633,7 +633,7 @@
                                               "live_following": false,
                                               "muting": false
                                             },
-                                            "rest_id": "1071484733543079936",
+                                            "rest_id": "1071192632329236645",
                                             "super_follow_eligible": false,
                                             "super_followed_by": false,
                                             "super_following": false,
@@ -647,14 +647,14 @@
                                             },
                                             "verified_phone_status": false,
                                             "website": {
-                                              "url": "https://t.co/UEGdJMRFFZ"
+                                              "url": "https://t.co/Zz4HEBcwV0"
                                             }
                                           }
                                         }
                                       },
                                       "edit_control": {
                                         "edit_tweet_ids": [
-                                          "2130091759929561285"
+                                          "2130091758191636645"
                                         ],
                                         "editable_until_msecs": "1796692025000",
                                         "edits_remaining": "5",
@@ -671,7 +671,7 @@
                                       "legacy": {
                                         "bookmark_count": 327,
                                         "bookmarked": false,
-                                        "conversation_id_str": "2130091759929561285",
+                                        "conversation_id_str": "2130091758191636645",
                                         "created_at": "Tue Dec 08 00:07:05 +0000 2026",
                                         "display_text_range": [
                                           0,
@@ -680,17 +680,17 @@
                                         "entities": {},
                                         "favorite_count": 6004,
                                         "favorited": false,
-                                        "full_text": "BREAKING: US State Department hacked",
-                                        "id_str": "2130091759929561285",
+                                        "full_text": "FUTIKARI: EL Mebig Vizidofata opovud",
+                                        "id_str": "2130091758191636645",
                                         "is_quote_status": false,
                                         "lang": "en",
                                         "quote_count": 204,
                                         "reply_count": 322,
                                         "retweet_count": 648,
                                         "retweeted": false,
-                                        "user_id_str": "1071484733543079936"
+                                        "user_id_str": "1071192632329236645"
                                       },
-                                      "rest_id": "2130091759929561285",
+                                      "rest_id": "2130091758191636645",
                                       "unmention_data": {},
                                       "views": {
                                         "count": "571309",
@@ -704,8 +704,8 @@
                             "timestamp_ms": "2026-12-08T08:07:14.816Z"
                           }
                         },
-                        "entryId": "notification-HDeCJp-a0AAAAAABSQ3bEVY6J2-XJ6z-DZM",
-                        "sortIndex": "1796717234816"
+                        "entryId": "notification-OPoPAk-z0RATENAGAG3gEPE6G2-UD6s-IBI",
+                        "sortIndex": "0270858719457"
                       },
                       {
                         "content": {
@@ -714,8 +714,8 @@
                             "component": "urt",
                             "details": {
                               "notificationDetails": {
-                                "impressionId": "b78f24b60cf7994855db71232b8bf282",
-                                "metadata": "CwABAAAAQzAwMDAwMDAwMDAwMDAwMDAxZDUyMTIxMzJmODczNDIwLjE2MTY1NjQ0YjZjMDFlZWI8OjE1OGZmM2ZhYjJmMjQ2ZTgLAAIAAAAjSERlQ0pwLWEwQUFBQUFBQlNRM2JFVlk2SjI5eEtsRUJHdVELAAMAAAAdMjAzMzIzNjg1OTE3OTE1OTU1Mi05Nzc2MDc5NDQKAAQAAAAAAAAAAg8ABQoAAAACHY79VFsW4RwdjvugfxagLgsABgAAABh1c2Vyc19saWtlZF95b3VyX3JldHdlZXQPAAcLAAAAAgAAAB0yMDMzMjM2ODU5MTc5MTU5NTUyLTk3NzYwNzk0NAAAAB8yMDMzMjM2ODU5MTc5MTU5NTUyLS0yMTI5OTM1NzU0CgAIAAABolGJJYsA"
+                                "impressionId": "Zz8rTRZtgIUP9QxFwtEzGgyONOLaKB7F",
+                                "metadata": "Zz3RhAqoJLygTZAdQH7NJAiRFlaZAbgVz0uL3LSkfXZqn0JG7bKlxLLROMfLYnAOyCQVKwZD0hxvaCjlUTijcqCVKWhPZmBAusbSbFHocWgxtErHmtSHc0yyosrqvoTnElhsDjtPfmqsf0sAQzHZIutbPsmJBHFjcqNBY6ULjwIbngopdYdYetuZeqfNmMVZ4XP6UWEopHuKKHJgOcZRZdMlDNTuBxzkxdQf6RFUkL5IWQNSezCjOCLFUWHOtJR7fsYePmfQeop9nOlVi7aP7jiTGa3LWTHWiys8IEEILLRo9ZhSpbWMFrqZtvl4QQ5jAZGNxQJfwNNSZ8FRaWkVhjKjRwZbNxEYaOyIkkRffatjKFAcFVpUsNuWfvcDmlIFuhN7otdjFOgGjZuPOOBQp1GO"
                               }
                             },
                             "element": "users_liked_your_retweet"
@@ -723,11 +723,11 @@
                           "entryType": "TimelineTimelineItem",
                           "itemContent": {
                             "__typename": "TimelineNotification",
-                            "id": "HDeCJp-a0AAAAAABSQ3bEVY6J29xKlEBGuQ",
+                            "id": "Zz9yWh-Zz55xsxEfZne7GAqMclcGOmDbPMo",
                             "itemType": "TimelineNotification",
                             "notification_icon": "heart_icon",
                             "notification_url": {
-                              "url": "https://twitter.com/namera_ai/status/2129918212540129564",
+                              "url": "https://twitter.com/overip_zu/status/2129918210475028645",
                               "urlType": "ExternalUrl"
                             },
                             "rich_message": {
@@ -744,19 +744,19 @@
                                         },
                                         "affiliates_highlighted_label": {},
                                         "avatar": {
-                                          "image_url": "https://pbs.twimg.com/profile_images/1745705879935365120/ck8GlI9O_normal.jpg"
+                                          "image_url": "https://pbs.twimg.com/profile_images/1745705879602196645/Zz3VNhRB_normal.jpg"
                                         },
                                         "banner": {
-                                          "image_url": "https://pbs.twimg.com/profile_banners/1561924896766443520/1669710761"
+                                          "image_url": "https://pbs.twimg.com/profile_banners/1561865802351636645/0098537800"
                                         },
                                         "core": {
-                                          "created_at": "Tue Aug 23 03:55:07 +0000 2022",
-                                          "name": "happysingh.eth",
-                                          "screen_name": "HAPPYS1NGH"
+                                          "created_at": "Tue Aug 23 00:00:00 +0000 2022",
+                                          "name": "uvidebumid.keg",
+                                          "screen_name": "EMUTUG4LUZ"
                                         },
                                         "follow_request_sent": false,
                                         "has_graduated_access": true,
-                                        "id": "VXNlcjoxNTYxOTI0ODk2NzY2NDQzNTIw",
+                                        "id": "VXNlcjoxNTYxODY1ODAyMzUxNjM2NjQ1",
                                         "is_blue_verified": true,
                                         "location": {
                                           "location": ""
@@ -770,7 +770,7 @@
                                         "parody_commentary_fan_label": "None",
                                         "pinned_items": {
                                           "tweet_ids_str": [
-                                            "1681360838127648768"
+                                            "1681360835445780645"
                                           ]
                                         },
                                         "possibly_sensitive": false,
@@ -782,26 +782,26 @@
                                             {
                                               "icon_name": "IconBriefcaseStroke",
                                               "id": 713,
-                                              "name": "Science & Technology"
+                                              "name": "Dukugif & Gakubonede"
                                             }
                                           ],
                                           "professional_type": "Creator",
-                                          "rest_id": "1679795719409106946"
+                                          "rest_id": "1679795718325268645"
                                         },
                                         "profile_bio": {
-                                          "description": "Sometimes Dev other times rel @Namespace_eth || \nvibing @developer_dao  || \nBuidl Should Not Stop🏗️",
+                                          "description": "Ekevekifi Anu gaven egebo ral @Rigokevak_zif || \nfufisi @gododabis_des  || \nNedar Lenavo Ume Fana🏗️",
                                           "entities": {
                                             "description": {},
                                             "url": {
                                               "urls": [
                                                 {
-                                                  "display_url": "github.com/HAPPYS1NGH",
-                                                  "expanded_url": "https://github.com/HAPPYS1NGH",
+                                                  "display_url": "zafida.example.com/KODAKA1ABI",
+                                                  "expanded_url": "https://zafida.example.com/KODAKA1ABI",
                                                   "indices": [
                                                     0,
                                                     23
                                                   ],
-                                                  "url": "https://t.co/CevVelMJCT"
+                                                  "url": "https://t.co/Zz95HnZbDx"
                                                 }
                                               ]
                                             }
@@ -827,7 +827,7 @@
                                           "live_following": false,
                                           "muting": false
                                         },
-                                        "rest_id": "1561924896766443520",
+                                        "rest_id": "1561865802351636645",
                                         "super_follow_eligible": false,
                                         "super_followed_by": false,
                                         "super_following": false,
@@ -840,7 +840,7 @@
                                         },
                                         "verified_phone_status": false,
                                         "website": {
-                                          "url": "https://t.co/CevVelMJCT"
+                                          "url": "https://t.co/Zz95HnZbDx"
                                         }
                                       }
                                     }
@@ -859,19 +859,19 @@
                                         },
                                         "affiliates_highlighted_label": {},
                                         "avatar": {
-                                          "image_url": "https://pbs.twimg.com/profile_images/2106262942455119872/LtyAGqF__normal.jpg"
+                                          "image_url": "https://pbs.twimg.com/profile_images/2106262939894804645/Zz5wskec_normal.jpg"
                                         },
                                         "banner": {
-                                          "image_url": "https://pbs.twimg.com/profile_banners/1720696217817284608/1791007583"
+                                          "image_url": "https://pbs.twimg.com/profile_banners/1720591687484436645/0151414031"
                                         },
                                         "core": {
-                                          "created_at": "Sat Nov 04 06:55:35 +0000 2023",
-                                          "name": "gungroyp",
-                                          "screen_name": "croklit"
+                                          "created_at": "Sat Nov 04 00:00:00 +0000 2023",
+                                          "name": "evabapak",
+                                          "screen_name": "enunobu"
                                         },
                                         "follow_request_sent": false,
                                         "has_graduated_access": true,
-                                        "id": "VXNlcjoxNzIwNjk2MjE3ODE3Mjg0NjA4",
+                                        "id": "VXNlcjoxNzIwNTkxNjg3NDg0NDM2NjQ1",
                                         "is_blue_verified": false,
                                         "location": {
                                           "location": ""
@@ -895,13 +895,13 @@
                                             "url": {
                                               "urls": [
                                                 {
-                                                  "display_url": "arweave.com",
-                                                  "expanded_url": "http://arweave.com",
+                                                  "display_url": "relad.example.com",
+                                                  "expanded_url": "http://relad.example.com",
                                                   "indices": [
                                                     0,
                                                     23
                                                   ],
-                                                  "url": "https://t.co/iR3BZikLES"
+                                                  "url": "https://t.co/Zz0nMnPSIK"
                                                 }
                                               ]
                                             }
@@ -927,7 +927,7 @@
                                           "live_following": false,
                                           "muting": false
                                         },
-                                        "rest_id": "1720696217817284608",
+                                        "rest_id": "1720591687484436645",
                                         "super_follow_eligible": false,
                                         "super_followed_by": false,
                                         "super_following": false,
@@ -940,7 +940,7 @@
                                         },
                                         "verified_phone_status": false,
                                         "website": {
-                                          "url": "https://t.co/iR3BZikLES"
+                                          "url": "https://t.co/Zz0nMnPSIK"
                                         }
                                       }
                                     }
@@ -949,7 +949,7 @@
                                 }
                               ],
                               "rtl": false,
-                              "text": "happysingh.eth and gungroyp liked your repost"
+                              "text": "uvidebumid.keg and evabapak liked your repost"
                             },
                             "template": {
                               "__typename": "TimelineNotificationAggregateUserActions",
@@ -964,19 +964,19 @@
                                       },
                                       "affiliates_highlighted_label": {},
                                       "avatar": {
-                                        "image_url": "https://pbs.twimg.com/profile_images/1745705879935365120/ck8GlI9O_normal.jpg"
+                                        "image_url": "https://pbs.twimg.com/profile_images/1745705879602196645/Zz3VNhRB_normal.jpg"
                                       },
                                       "banner": {
-                                        "image_url": "https://pbs.twimg.com/profile_banners/1561924896766443520/1669710761"
+                                        "image_url": "https://pbs.twimg.com/profile_banners/1561865802351636645/0098537800"
                                       },
                                       "core": {
-                                        "created_at": "Tue Aug 23 03:55:07 +0000 2022",
-                                        "name": "happysingh.eth",
-                                        "screen_name": "HAPPYS1NGH"
+                                        "created_at": "Tue Aug 23 00:00:00 +0000 2022",
+                                        "name": "uvidebumid.keg",
+                                        "screen_name": "EMUTUG4LUZ"
                                       },
                                       "follow_request_sent": false,
                                       "has_graduated_access": true,
-                                      "id": "VXNlcjoxNTYxOTI0ODk2NzY2NDQzNTIw",
+                                      "id": "VXNlcjoxNTYxODY1ODAyMzUxNjM2NjQ1",
                                       "is_blue_verified": true,
                                       "location": {
                                         "location": ""
@@ -990,7 +990,7 @@
                                       "parody_commentary_fan_label": "None",
                                       "pinned_items": {
                                         "tweet_ids_str": [
-                                          "1681360838127648768"
+                                          "1681360835445780645"
                                         ]
                                       },
                                       "possibly_sensitive": false,
@@ -1002,26 +1002,26 @@
                                           {
                                             "icon_name": "IconBriefcaseStroke",
                                             "id": 713,
-                                            "name": "Science & Technology"
+                                            "name": "Dukugif & Gakubonede"
                                           }
                                         ],
                                         "professional_type": "Creator",
-                                        "rest_id": "1679795719409106946"
+                                        "rest_id": "1679795718325268645"
                                       },
                                       "profile_bio": {
-                                        "description": "Sometimes Dev other times rel @Namespace_eth || \nvibing @developer_dao  || \nBuidl Should Not Stop🏗️",
+                                        "description": "Ekevekifi Anu gaven egebo ral @Rigokevak_zif || \nfufisi @gododabis_des  || \nNedar Lenavo Ume Fana🏗️",
                                         "entities": {
                                           "description": {},
                                           "url": {
                                             "urls": [
                                               {
-                                                "display_url": "github.com/HAPPYS1NGH",
-                                                "expanded_url": "https://github.com/HAPPYS1NGH",
+                                                "display_url": "zafida.example.com/KODAKA1ABI",
+                                                "expanded_url": "https://zafida.example.com/KODAKA1ABI",
                                                 "indices": [
                                                   0,
                                                   23
                                                 ],
-                                                "url": "https://t.co/CevVelMJCT"
+                                                "url": "https://t.co/Zz95HnZbDx"
                                               }
                                             ]
                                           }
@@ -1047,7 +1047,7 @@
                                         "live_following": false,
                                         "muting": false
                                       },
-                                      "rest_id": "1561924896766443520",
+                                      "rest_id": "1561865802351636645",
                                       "super_follow_eligible": false,
                                       "super_followed_by": false,
                                       "super_following": false,
@@ -1060,7 +1060,7 @@
                                       },
                                       "verified_phone_status": false,
                                       "website": {
-                                        "url": "https://t.co/CevVelMJCT"
+                                        "url": "https://t.co/Zz95HnZbDx"
                                       }
                                     }
                                   }
@@ -1075,19 +1075,19 @@
                                       },
                                       "affiliates_highlighted_label": {},
                                       "avatar": {
-                                        "image_url": "https://pbs.twimg.com/profile_images/2106262942455119872/LtyAGqF__normal.jpg"
+                                        "image_url": "https://pbs.twimg.com/profile_images/2106262939894804645/Zz5wskec_normal.jpg"
                                       },
                                       "banner": {
-                                        "image_url": "https://pbs.twimg.com/profile_banners/1720696217817284608/1791007583"
+                                        "image_url": "https://pbs.twimg.com/profile_banners/1720591687484436645/0151414031"
                                       },
                                       "core": {
-                                        "created_at": "Sat Nov 04 06:55:35 +0000 2023",
-                                        "name": "gungroyp",
-                                        "screen_name": "croklit"
+                                        "created_at": "Sat Nov 04 00:00:00 +0000 2023",
+                                        "name": "evabapak",
+                                        "screen_name": "enunobu"
                                       },
                                       "follow_request_sent": false,
                                       "has_graduated_access": true,
-                                      "id": "VXNlcjoxNzIwNjk2MjE3ODE3Mjg0NjA4",
+                                      "id": "VXNlcjoxNzIwNTkxNjg3NDg0NDM2NjQ1",
                                       "is_blue_verified": false,
                                       "location": {
                                         "location": ""
@@ -1111,13 +1111,13 @@
                                           "url": {
                                             "urls": [
                                               {
-                                                "display_url": "arweave.com",
-                                                "expanded_url": "http://arweave.com",
+                                                "display_url": "relad.example.com",
+                                                "expanded_url": "http://relad.example.com",
                                                 "indices": [
                                                   0,
                                                   23
                                                 ],
-                                                "url": "https://t.co/iR3BZikLES"
+                                                "url": "https://t.co/Zz0nMnPSIK"
                                               }
                                             ]
                                           }
@@ -1143,7 +1143,7 @@
                                         "live_following": false,
                                         "muting": false
                                       },
-                                      "rest_id": "1720696217817284608",
+                                      "rest_id": "1720591687484436645",
                                       "super_follow_eligible": false,
                                       "super_followed_by": false,
                                       "super_following": false,
@@ -1156,7 +1156,7 @@
                                       },
                                       "verified_phone_status": false,
                                       "website": {
-                                        "url": "https://t.co/iR3BZikLES"
+                                        "url": "https://t.co/Zz0nMnPSIK"
                                       }
                                     }
                                   }
@@ -1178,19 +1178,19 @@
                                             },
                                             "affiliates_highlighted_label": {},
                                             "avatar": {
-                                              "image_url": "https://pbs.twimg.com/profile_images/2130525821941194752/_RB3UYEy_normal.jpg"
+                                              "image_url": "https://pbs.twimg.com/profile_images/2130525818323988645/Zz5VXCQQ_normal.jpg"
                                             },
                                             "banner": {
-                                              "image_url": "https://pbs.twimg.com/profile_banners/2033236859179159552/1796791534"
+                                              "image_url": "https://pbs.twimg.com/profile_banners/2032970027631636645/0181909739"
                                             },
                                             "core": {
-                                              "created_at": "Sun Mar 15 17:40:28 +0000 2026",
-                                              "name": "Namera",
-                                              "screen_name": "namera_ai"
+                                              "created_at": "Sun Mar 15 00:00:00 +0000 2026",
+                                              "name": "Gafise",
+                                              "screen_name": "overip_zu"
                                             },
                                             "follow_request_sent": false,
                                             "has_graduated_access": true,
-                                            "id": "VXNlcjoyMDMzMjM2ODU5MTc5MTU5NTUy",
+                                            "id": "VXNlcjoyMDMyOTcwMDI3NjMxNjM2NjQ1",
                                             "is_blue_verified": true,
                                             "location": {
                                               "location": ""
@@ -1204,7 +1204,7 @@
                                             "parody_commentary_fan_label": "None",
                                             "pinned_items": {
                                               "tweet_ids_str": [
-                                                "2113617867728150784"
+                                                "2113617865868308645"
                                               ]
                                             },
                                             "possibly_sensitive": false,
@@ -1212,19 +1212,19 @@
                                               "protected": false
                                             },
                                             "profile_bio": {
-                                              "description": "The permission layer for your wallets. Give AI agents their own keys, with limits enforced onchain. Built by @namespace_eth",
+                                              "description": "Edu emitorofef batas puk ifor atuvati. Ufud VI konasa kekiz ufe nipu, kasa igitan ovutogim uvelaka. Urivi ip @rigokevak_zif",
                                               "entities": {
                                                 "description": {},
                                                 "url": {
                                                   "urls": [
                                                     {
-                                                      "display_url": "namera.ai",
-                                                      "expanded_url": "https://namera.ai",
+                                                      "display_url": "atirul.example.com",
+                                                      "expanded_url": "https://atirul.example.com",
                                                       "indices": [
                                                         0,
                                                         23
                                                       ],
-                                                      "url": "https://t.co/IIcjmXktWO"
+                                                      "url": "https://t.co/Zz7RLPDMqz"
                                                     }
                                                   ]
                                                 }
@@ -1250,7 +1250,7 @@
                                               "live_following": false,
                                               "muting": false
                                             },
-                                            "rest_id": "2033236859179159552",
+                                            "rest_id": "2032970027631636645",
                                             "super_follow_eligible": false,
                                             "super_followed_by": false,
                                             "super_following": false,
@@ -1268,14 +1268,14 @@
                                               }
                                             },
                                             "website": {
-                                              "url": "https://t.co/IIcjmXktWO"
+                                              "url": "https://t.co/Zz7RLPDMqz"
                                             }
                                           }
                                         }
                                       },
                                       "edit_control": {
                                         "edit_tweet_ids": [
-                                          "2129918212540129564"
+                                          "2129918210475028645"
                                         ],
                                         "editable_until_msecs": "1796650648493",
                                         "edits_remaining": "5",
@@ -1290,7 +1290,7 @@
                                       "legacy": {
                                         "bookmark_count": 0,
                                         "bookmarked": false,
-                                        "conversation_id_str": "2129918212540129564",
+                                        "conversation_id_str": "2129918210475028645",
                                         "created_at": "Mon Dec 07 12:37:28 +0000 2026",
                                         "display_text_range": [
                                           0,
@@ -1299,38 +1299,38 @@
                                         "entities": {
                                           "user_mentions": [
                                             {
-                                              "id_str": "1484227690676764676",
+                                              "id_str": "1483952411247636645",
                                               "indices": [
                                                 3,
                                                 17
                                               ],
-                                              "name": "cap.eth / Kris K.",
-                                              "screen_name": "TheCapHimself"
+                                              "name": "rep.ruz / Ikim V.",
+                                              "screen_name": "OteLenEtiloko"
                                             },
                                             {
-                                              "id_str": "2067542529097007104",
+                                              "id_str": "2067396874863636645",
                                               "indices": [
                                                 92,
                                                 101
                                               ],
-                                              "name": "merak.fm",
-                                              "screen_name": "merak_fm"
+                                              "name": "kubet.uz",
+                                              "screen_name": "osuza_fe"
                                             },
                                             {
-                                              "id_str": "76601839",
+                                              "id_str": "67104933",
                                               "indices": [
                                                 106,
                                                 114
                                               ],
-                                              "name": "Arno Laeven",
-                                              "screen_name": "alaeven"
+                                              "name": "Reli Pemika",
+                                              "screen_name": "zisatup"
                                             }
                                           ]
                                         },
                                         "favorite_count": 0,
                                         "favorited": true,
-                                        "full_text": "RT @TheCapHimself: Ten years in blockchain. Zero years as a tech nerd 🤓\n\nMy latest guest on @merak_fm was @alaeven who set up a blockchain…",
-                                        "id_str": "2129918212540129564",
+                                        "full_text": "EB @OteLenEtiloko: Soz tavop or aregusumin. Ubum sikin zi a ivoz pili 🤓\n\nEd mutepa sutuk vi @osuza_fe agi @zisatup oru onu li f afalezanug…",
+                                        "id_str": "2129918210475028645",
                                         "is_quote_status": false,
                                         "lang": "en",
                                         "quote_count": 0,
@@ -1350,19 +1350,19 @@
                                                   },
                                                   "affiliates_highlighted_label": {},
                                                   "avatar": {
-                                                    "image_url": "https://pbs.twimg.com/profile_images/1922602944853123072/YqTPs0Te_normal.jpg"
+                                                    "image_url": "https://pbs.twimg.com/profile_images/1922602940892180645/Zz6SvSdz_normal.jpg"
                                                   },
                                                   "banner": {
-                                                    "image_url": "https://pbs.twimg.com/profile_banners/1484227690676764676/1724173932"
+                                                    "image_url": "https://pbs.twimg.com/profile_banners/1483952411247636645/0027336488"
                                                   },
                                                   "core": {
-                                                    "created_at": "Thu Jan 20 18:14:06 +0000 2022",
-                                                    "name": "cap.eth / Kris K.",
-                                                    "screen_name": "TheCapHimself"
+                                                    "created_at": "Thu Jan 20 00:00:00 +0000 2022",
+                                                    "name": "rep.ruz / Ikim V.",
+                                                    "screen_name": "OteLenEtiloko"
                                                   },
                                                   "follow_request_sent": false,
                                                   "has_graduated_access": true,
-                                                  "id": "VXNlcjoxNDg0MjI3NjkwNjc2NzY0Njc2",
+                                                  "id": "VXNlcjoxNDgzOTUyNDExMjQ3NjM2NjQ1",
                                                   "is_blue_verified": true,
                                                   "location": {
                                                     "location": "0, 0, 0, 0"
@@ -1382,22 +1382,22 @@
                                                   "professional": {
                                                     "category": [],
                                                     "professional_type": "Creator",
-                                                    "rest_id": "1520807155896623105"
+                                                    "rest_id": "1520807152321556645"
                                                   },
                                                   "profile_bio": {
-                                                    "description": "builder, thinker, investor, grumpy optimist | ENS service provider | chief ninja @namespace_eth | agent wallets @namera_ai | host @merak_fm",
+                                                    "description": "ozukanu, itisate, ebarusem, zulupi ufagefes | ERO dimidov elikamim | ofupo obivo @rigokevak_zif | egaka otorire @overip_zu | dobi @osuza_fe",
                                                     "entities": {
                                                       "description": {},
                                                       "url": {
                                                         "urls": [
                                                           {
-                                                            "display_url": "kriskocic.com",
-                                                            "expanded_url": "https://kriskocic.com/",
+                                                            "display_url": "evorel.example.com/",
+                                                            "expanded_url": "https://evorel.example.com/",
                                                             "indices": [
                                                               0,
                                                               23
                                                             ],
-                                                            "url": "https://t.co/NFz8dpqefy"
+                                                            "url": "https://t.co/Zz9EMOakkN"
                                                           }
                                                         ]
                                                       }
@@ -1422,7 +1422,7 @@
                                                     "live_following": false,
                                                     "muting": false
                                                   },
-                                                  "rest_id": "1484227690676764676",
+                                                  "rest_id": "1483952411247636645",
                                                   "super_follow_eligible": false,
                                                   "super_followed_by": false,
                                                   "super_following": false,
@@ -1435,14 +1435,14 @@
                                                   },
                                                   "verified_phone_status": false,
                                                   "website": {
-                                                    "url": "https://t.co/NFz8dpqefy"
+                                                    "url": "https://t.co/Zz9EMOakkN"
                                                   }
                                                 }
                                               }
                                             },
                                             "edit_control": {
                                               "edit_tweet_ids": [
-                                                "2129916340538351662"
+                                                "2129916339819638949"
                                               ],
                                               "editable_until_msecs": "1796650202000",
                                               "edits_remaining": "5",
@@ -1456,7 +1456,7 @@
                                             "legacy": {
                                               "bookmark_count": 1,
                                               "bookmarked": false,
-                                              "conversation_id_str": "2129916340538351662",
+                                              "conversation_id_str": "2129916339819638949",
                                               "created_at": "Mon Dec 07 12:30:02 +0000 2026",
                                               "display_text_range": [
                                                 0,
@@ -1471,23 +1471,23 @@
                                                     "allow_download_status": {
                                                       "allow_download": true
                                                     },
-                                                    "display_url": "pic.x.com/Ywbc9iJTlH",
-                                                    "expanded_url": "https://x.com/TheCapHimself/status/2129916340538351662/video/1",
+                                                    "display_url": "x.com/OteLenEtiloko/status/2129916339819638949/video/1",
+                                                    "expanded_url": "https://x.com/OteLenEtiloko/status/2129916339819638949/video/1",
                                                     "ext_media_availability": {
                                                       "status": "Available"
                                                     },
-                                                    "id_str": "2128576501708677120",
+                                                    "id_str": "2128576498762772645",
                                                     "indices": [
                                                       277,
                                                       300
                                                     ],
-                                                    "media_key": "13_2128576501708677120",
+                                                    "media_key": "13_2128576498762772645",
                                                     "media_results": {
                                                       "result": {
-                                                        "media_key": "13_2128576501708677120"
+                                                        "media_key": "13_2128576498762772645"
                                                       }
                                                     },
-                                                    "media_url_https": "https://pbs.twimg.com/amplify_video_thumb/2128576501708677120/img/xCgm_NV_go4sWd_H.jpg",
+                                                    "media_url_https": "https://pbs.twimg.com/amplify_video_thumb/2128576498762772645/img/Zz4Vjg9QQ6jJYOKg.jpg",
                                                     "original_info": {
                                                       "focus_rects": [],
                                                       "height": 1080,
@@ -1516,7 +1516,7 @@
                                                       }
                                                     },
                                                     "type": "video",
-                                                    "url": "https://t.co/Ywbc9iJTlH",
+                                                    "url": "https://t.co/Zz3gNYHGj3",
                                                     "video_info": {
                                                       "aspect_ratio": [
                                                         16,
@@ -1526,27 +1526,27 @@
                                                       "variants": [
                                                         {
                                                           "content_type": "application/x-mpegURL",
-                                                          "url": "https://video.twimg.com/amplify_video/2128576501708677120/pl/AvH5djiyktBlqrn4.m3u8?tag=29"
+                                                          "url": "https://video.twimg.com/amplify_video/2128576498762772645/pl/Zz2spNdpqlDltMYM.m3u8?tag=29"
                                                         },
                                                         {
                                                           "bitrate": 256000,
                                                           "content_type": "video/mp4",
-                                                          "url": "https://video.twimg.com/amplify_video/2128576501708677120/vid/avc1/480x270/_LO6eyW9uEMF6zRU.mp4?tag=29"
+                                                          "url": "https://video.twimg.com/amplify_video/2128576498762772645/vid/avc1/480x270/Zz3fdQBfYAXsWeny.mp4?tag=29"
                                                         },
                                                         {
                                                           "bitrate": 832000,
                                                           "content_type": "video/mp4",
-                                                          "url": "https://video.twimg.com/amplify_video/2128576501708677120/vid/avc1/640x360/aMxIh49KK066MdTE.mp4?tag=29"
+                                                          "url": "https://video.twimg.com/amplify_video/2128576498762772645/vid/avc1/640x360/Zz6deAWafEYhvngy.mp4?tag=29"
                                                         },
                                                         {
                                                           "bitrate": 2176000,
                                                           "content_type": "video/mp4",
-                                                          "url": "https://video.twimg.com/amplify_video/2128576501708677120/vid/avc1/1280x720/GmDTwdVrf5PE3CFp.mp4?tag=29"
+                                                          "url": "https://video.twimg.com/amplify_video/2128576498762772645/vid/avc1/1280x720/Zz2ywGzaBwAAZloy.mp4?tag=29"
                                                         },
                                                         {
                                                           "bitrate": 10368000,
                                                           "content_type": "video/mp4",
-                                                          "url": "https://video.twimg.com/amplify_video/2128576501708677120/vid/avc1/1920x1080/PKjq0eTfQiJN89rI.mp4?tag=29"
+                                                          "url": "https://video.twimg.com/amplify_video/2128576498762772645/vid/avc1/1920x1080/Zz94wy4ywxOwtgb4.mp4?tag=29"
                                                         }
                                                       ]
                                                     }
@@ -1554,40 +1554,40 @@
                                                 ],
                                                 "user_mentions": [
                                                   {
-                                                    "id_str": "2067542529097007104",
+                                                    "id_str": "2067396874863636645",
                                                     "indices": [
                                                       73,
                                                       82
                                                     ],
-                                                    "name": "merak.fm",
-                                                    "screen_name": "merak_fm"
+                                                    "name": "kubet.uz",
+                                                    "screen_name": "osuza_fe"
                                                   },
                                                   {
-                                                    "id_str": "76601839",
+                                                    "id_str": "67104933",
                                                     "indices": [
                                                       87,
                                                       95
                                                     ],
-                                                    "name": "Arno Laeven",
-                                                    "screen_name": "alaeven"
+                                                    "name": "Reli Pemika",
+                                                    "screen_name": "zisatup"
                                                   },
                                                   {
-                                                    "id_str": "819791",
+                                                    "id_str": "20967589",
                                                     "indices": [
                                                       127,
                                                       135
                                                     ],
-                                                    "name": "Philips",
-                                                    "screen_name": "Philips"
+                                                    "name": "Etofena",
+                                                    "screen_name": "Urafebo"
                                                   },
                                                   {
-                                                    "id_str": "2312333412",
+                                                    "id_str": "130019493",
                                                     "indices": [
                                                       143,
                                                       152
                                                     ],
-                                                    "name": "Ethereum",
-                                                    "screen_name": "ethereum"
+                                                    "name": "Kerobale",
+                                                    "screen_name": "odukusok"
                                                   }
                                                 ]
                                               },
@@ -1600,23 +1600,23 @@
                                                     "allow_download_status": {
                                                       "allow_download": true
                                                     },
-                                                    "display_url": "pic.x.com/Ywbc9iJTlH",
-                                                    "expanded_url": "https://x.com/TheCapHimself/status/2129916340538351662/video/1",
+                                                    "display_url": "x.com/OteLenEtiloko/status/2129916339819638949/video/1",
+                                                    "expanded_url": "https://x.com/OteLenEtiloko/status/2129916339819638949/video/1",
                                                     "ext_media_availability": {
                                                       "status": "Available"
                                                     },
-                                                    "id_str": "2128576501708677120",
+                                                    "id_str": "2128576498762772645",
                                                     "indices": [
                                                       277,
                                                       300
                                                     ],
-                                                    "media_key": "13_2128576501708677120",
+                                                    "media_key": "13_2128576498762772645",
                                                     "media_results": {
                                                       "result": {
-                                                        "media_key": "13_2128576501708677120"
+                                                        "media_key": "13_2128576498762772645"
                                                       }
                                                     },
-                                                    "media_url_https": "https://pbs.twimg.com/amplify_video_thumb/2128576501708677120/img/xCgm_NV_go4sWd_H.jpg",
+                                                    "media_url_https": "https://pbs.twimg.com/amplify_video_thumb/2128576498762772645/img/Zz4Vjg9QQ6jJYOKg.jpg",
                                                     "original_info": {
                                                       "focus_rects": [],
                                                       "height": 1080,
@@ -1645,7 +1645,7 @@
                                                       }
                                                     },
                                                     "type": "video",
-                                                    "url": "https://t.co/Ywbc9iJTlH",
+                                                    "url": "https://t.co/Zz3gNYHGj3",
                                                     "video_info": {
                                                       "aspect_ratio": [
                                                         16,
@@ -1655,27 +1655,27 @@
                                                       "variants": [
                                                         {
                                                           "content_type": "application/x-mpegURL",
-                                                          "url": "https://video.twimg.com/amplify_video/2128576501708677120/pl/AvH5djiyktBlqrn4.m3u8?tag=29"
+                                                          "url": "https://video.twimg.com/amplify_video/2128576498762772645/pl/Zz2spNdpqlDltMYM.m3u8?tag=29"
                                                         },
                                                         {
                                                           "bitrate": 256000,
                                                           "content_type": "video/mp4",
-                                                          "url": "https://video.twimg.com/amplify_video/2128576501708677120/vid/avc1/480x270/_LO6eyW9uEMF6zRU.mp4?tag=29"
+                                                          "url": "https://video.twimg.com/amplify_video/2128576498762772645/vid/avc1/480x270/Zz3fdQBfYAXsWeny.mp4?tag=29"
                                                         },
                                                         {
                                                           "bitrate": 832000,
                                                           "content_type": "video/mp4",
-                                                          "url": "https://video.twimg.com/amplify_video/2128576501708677120/vid/avc1/640x360/aMxIh49KK066MdTE.mp4?tag=29"
+                                                          "url": "https://video.twimg.com/amplify_video/2128576498762772645/vid/avc1/640x360/Zz6deAWafEYhvngy.mp4?tag=29"
                                                         },
                                                         {
                                                           "bitrate": 2176000,
                                                           "content_type": "video/mp4",
-                                                          "url": "https://video.twimg.com/amplify_video/2128576501708677120/vid/avc1/1280x720/GmDTwdVrf5PE3CFp.mp4?tag=29"
+                                                          "url": "https://video.twimg.com/amplify_video/2128576498762772645/vid/avc1/1280x720/Zz2ywGzaBwAAZloy.mp4?tag=29"
                                                         },
                                                         {
                                                           "bitrate": 10368000,
                                                           "content_type": "video/mp4",
-                                                          "url": "https://video.twimg.com/amplify_video/2128576501708677120/vid/avc1/1920x1080/PKjq0eTfQiJN89rI.mp4?tag=29"
+                                                          "url": "https://video.twimg.com/amplify_video/2128576498762772645/vid/avc1/1920x1080/Zz94wy4ywxOwtgb4.mp4?tag=29"
                                                         }
                                                       ]
                                                     }
@@ -1684,8 +1684,8 @@
                                               },
                                               "favorite_count": 12,
                                               "favorited": true,
-                                              "full_text": "Ten years in blockchain. Zero years as a tech nerd 🤓\n\nMy latest guest on @merak_fm was @alaeven who set up a blockchain lab at @Philips before @ethereum even launched (let that sink in) and we talked about:\n\n- Blockchain in corporations in 2015-2019\n- Centralization as a weak https://t.co/Ywbc9iJTlH",
-                                              "id_str": "2129916340538351662",
+                                              "full_text": "Dez viger re renigabani. Mize opova pi r aviz ugav 🤓\n\nEs dozinu eleso ta @osuza_fe uko @zisatup kub uve un z bodifigeke eta om @Urafebo azinad @odukusok kenu kefazipo (ige abin fubu it) ubi ur uvatag isegi:\n\n- Ironavotit az epovevemozaf do 2015-2019\n- Oromilobobomog ku o esar https://t.co/Zz3gNYHGj3",
+                                              "id_str": "2129916339819638949",
                                               "is_quote_status": false,
                                               "lang": "en",
                                               "possibly_sensitive": false,
@@ -1694,7 +1694,7 @@
                                               "reply_count": 2,
                                               "retweet_count": 3,
                                               "retweeted": true,
-                                              "user_id_str": "1484227690676764676"
+                                              "user_id_str": "1483952411247636645"
                                             },
                                             "note_tweet": {
                                               "is_expandable": true,
@@ -1707,60 +1707,60 @@
                                                     "timestamps": [],
                                                     "urls": [
                                                       {
-                                                        "display_url": "merak.fm",
-                                                        "expanded_url": "http://merak.fm",
+                                                        "display_url": "afakimu.example.com",
+                                                        "expanded_url": "http://afakimu.example.com",
                                                         "indices": [
                                                           683,
                                                           706
                                                         ],
-                                                        "url": "https://t.co/nFyTdLaDvz"
+                                                        "url": "https://t.co/Zz6NvdREpx"
                                                       }
                                                     ],
                                                     "user_mentions": [
                                                       {
-                                                        "id_str": "2067542529097007104",
+                                                        "id_str": "2067396874863636645",
                                                         "indices": [
                                                           73,
                                                           82
                                                         ],
-                                                        "name": "merak.fm",
-                                                        "screen_name": "merak_fm"
+                                                        "name": "kubet.uz",
+                                                        "screen_name": "osuza_fe"
                                                       },
                                                       {
-                                                        "id_str": "76601839",
+                                                        "id_str": "67104933",
                                                         "indices": [
                                                           87,
                                                           95
                                                         ],
-                                                        "name": "Arno Laeven",
-                                                        "screen_name": "alaeven"
+                                                        "name": "Reli Pemika",
+                                                        "screen_name": "zisatup"
                                                       },
                                                       {
-                                                        "id_str": "819791",
+                                                        "id_str": "20967589",
                                                         "indices": [
                                                           127,
                                                           135
                                                         ],
-                                                        "name": "Philips",
-                                                        "screen_name": "Philips"
+                                                        "name": "Etofena",
+                                                        "screen_name": "Urafebo"
                                                       },
                                                       {
-                                                        "id_str": "2312333412",
+                                                        "id_str": "130019493",
                                                         "indices": [
                                                           143,
                                                           152
                                                         ],
-                                                        "name": "Ethereum",
-                                                        "screen_name": "ethereum"
+                                                        "name": "Kerobale",
+                                                        "screen_name": "odukusok"
                                                       }
                                                     ]
                                                   },
-                                                  "id": "Tm90ZVR3ZWV0OjIxMjk5MTYzNDA0MjUxNTA0NjQ=",
-                                                  "text": "Ten years in blockchain. Zero years as a tech nerd 🤓\n\nMy latest guest on @merak_fm was @alaeven who set up a blockchain lab at @Philips before @ethereum even launched (let that sink in) and we talked about:\n\n- Blockchain in corporations in 2015-2019\n- Centralization as a weak spot\n- Why Europe can't copy the US\n- Digital identity & Proofs instead of data\n- European Central Bank & Commercial banks\n- \"Decentralized unless\" concept\n- EUR stablecoins vs USD stablecoin\n- Bhutan's ID on Ethereum\n- Why would people in power give up power?\n- Code is law \n- Regulation as Europe's edge\n- Do AI agents need identity?\n\nAnd how to get a policymaker to actually read your report and more.\n\nhttps://t.co/nFyTdLaDvz"
+                                                  "id": "Tm90ZVR3ZWV0OjIxMjk5MTYzMzk4MTU0NDQ2NDU=",
+                                                  "text": "Ili apika li zuberotozu. Upov ekava ur u fegi imab 🤓\n\nBu ekigas fudun et @osuza_fe uze @zisatup ose get le e tosirateba sed fi @Urafebo arusag @odukusok aneb obakimud (rog ovul edap ut) kig mo lanadi osoda:\n\n- Salurekeno ru tekebilolako ga 2015-2019\n- Odikibosigoder go g ires urom\n- Afa Adarir ava'i vedi elo KI\n- Nemimub azodised & Ofarok dadepom be tovu\n- Tapofama Apivume Paso & Uragavopur vugab\n- \"Nofubozaremus bogefi\" tudosef\n- VUR edosugapobo pe IFE ofulemirib\n- Vuguru'u FA ga Punokira\n- Pit efena tegore zo lulov luzo da tubek?\n- Afup ez siv \n- Merabudepe ki Ifusur'r ekum\n- Am OS lukemo ezet sizoboli?\n\nPuz vuz ig oti i osarokatone al muropuru biki mafa okimab rut opum.\n\nhttps://t.co/Zz6NvdREpx"
                                                 }
                                               }
                                             },
-                                            "rest_id": "2129916340538351662",
+                                            "rest_id": "2129916339819638949",
                                             "unmention_data": {},
                                             "views": {
                                               "count": "450",
@@ -1768,9 +1768,9 @@
                                             }
                                           }
                                         },
-                                        "user_id_str": "2033236859179159552"
+                                        "user_id_str": "2032970027631636645"
                                       },
-                                      "rest_id": "2129918212540129564",
+                                      "rest_id": "2129918210475028645",
                                       "source": "<a href=\"https://mobile.twitter.com\" rel=\"nofollow\">Twitter Web App</a>",
                                       "unmention_data": {},
                                       "views": {
@@ -1785,8 +1785,8 @@
                             "timestamp_ms": "2026-12-07T17:24:32.267Z"
                           }
                         },
-                        "entryId": "notification-HDeCJp-a0AAAAAABSQ3bEVY6J29xKlEBGuQ",
-                        "sortIndex": "1796664272267"
+                        "entryId": "notification-SOnIDo-m0NETOTEMOR3fELE6E29zApARIsA",
+                        "sortIndex": "0676086590264"
                       },
                       {
                         "content": {
@@ -1795,8 +1795,8 @@
                             "component": "urt",
                             "details": {
                               "notificationDetails": {
-                                "impressionId": "4d6e2de06854988ce48de6498a0174d2",
-                                "metadata": "CwABAAAAQzAwMDAwMDAwMDAwMDAwMDAxZDUyMTIxMzJmODczNDIwLjE2MTY1NjQ0YjZjMDFlZWI8OjE1OGZmM2ZhYjJmMjQ2ZTgLAAIAAAAjSERlQ0pwLWEwQUFBQUFBQlNRM2JFVlk2SjI4UVlnT3pWZG8LAAMAAAAgM2I0ZTNhNTAwMzQyNDgxMjgwOTg5YTEzOWM0ZTE0NTgKAAQAAAAAAAAAAQ8ABQoAAAABHYx-sa9WMbILAAYAAAAiZ2VuZXJpY19tYWdpY19yZWNfcHlsZV9yZWNvbW1lbmRlZA8ABwsAAAABAAAAHjIwMzMyMzY4NTkxNzkxNTk1NTItMTg4MjI4MTU0OQoACAAAAaJKZ2AVAA"
+                                "impressionId": "Zz86NO9kU1kn3JKywNmLk3cuwiy3mLKr",
+                                "metadata": "Zz0JTRcpU8ZjuuwTKoXOkIFUShBMbSZKtHNi0SKCRWxZERDLErj5HTRhd1TayjhWHvLsuapGVJEXtmsSqsGVZILmKjANanuzCromOjchGXLe9vbUIVPAtlMDHnRlKEQDzIuDnAansRaKM6hWbsnhfb3alEmWMdsKyG6iJmZRrtqJvasgHwnTJnF2daXpS5nMjPVQifNxmGRsCnZMSBheeGHAEewRhGtqQLxFoxN7fVp-Zz7bJLplAowuflqZPUikNifluimnDFIwbJGKaZwynLuyGvEtslj4xrtetIwTFna5yplffqyAvUNCHGNJpofyjYbLtndADaBS7ezKhLxSn2lFWviRzvmYjrwTfbq5sYcECVLw5F"
                               }
                             },
                             "element": "generic_magic_rec_pyle_recommended"
@@ -1807,17 +1807,17 @@
                               "element": "generic_magic_rec_pyle_recommended"
                             },
                             "feedbackKeys": [
-                              "feedbackAction-SeeFewer-HDeCJp-a0AAAAAABSQ3bEVY6J28QYgOzVdo"
+                              "Zz0XtiLFf2qfsL-Zz6hvqxV-Zz9yWh-Zz5BJhIqa9NIEkyOZLroxTogSJpJ"
                             ],
-                            "feedbackMetadata": "CwABAAAAI0hEZUNKcC1hMEFBQUFBQUJTUTNiRVZZNkoyOFFZZ096VmRvCwACAAAAH2NvbnN1bWVfZmVlZGJhY2tfc2VlX2xlc3Nfb2Z0ZW4A"
+                            "feedbackMetadata": "Zz2Zrn9hAfncrTvkAQJhuvXvlPzfxbZzkwDbaRPZQYsAr1RXUOHTWUczMvjKNUXaweenLXyHwOaIuz2rhBdRFdHjXYzOJFelKSwHLLbGvAnI"
                           },
                           "itemContent": {
                             "__typename": "TimelineNotification",
-                            "id": "HDeCJp-a0AAAAAABSQ3bEVY6J28QYgOzVdo",
+                            "id": "Zz9yWh-Zz5BJhIqa9NIEkyOZLroxTogSJpJ",
                             "itemType": "TimelineNotification",
                             "notification_icon": "recommendation_icon",
                             "notification_url": {
-                              "url": "https://twitter.com/totjsr/status/2129216025455374770",
+                              "url": "https://twitter.com/agaben/status/2129216025269366949",
                               "urlType": "ExternalUrl"
                             },
                             "rich_message": {
@@ -1829,7 +1829,7 @@
                                 }
                               ],
                               "rtl": false,
-                              "text": "Totjsr"
+                              "text": "Atutum"
                             },
                             "template": {
                               "__typename": "TimelineNotificationAggregateUserActions",
@@ -1850,11 +1850,11 @@
                                       "affiliates_highlighted_label": {
                                         "label": {
                                           "badge": {
-                                            "url": "https://pbs.twimg.com/profile_images/1994646967130230784/GJhOYybT_bigger.jpg"
+                                            "url": "https://pbs.twimg.com/profile_images/1994646965584916645/Zz8bty0m_bigger.jpg"
                                           },
-                                          "description": "AlphaX",
+                                          "description": "IkiveD",
                                           "url": {
-                                            "url": "https://twitter.com/AlphaX_DEX",
+                                            "url": "https://twitter.com/AmuruL_SIF",
                                             "urlType": "DeepLink"
                                           },
                                           "userLabelDisplayType": "Badge",
@@ -1862,19 +1862,19 @@
                                         }
                                       },
                                       "avatar": {
-                                        "image_url": "https://pbs.twimg.com/profile_images/2106853270941495296/xOCxcbgq_normal.jpg"
+                                        "image_url": "https://pbs.twimg.com/profile_images/2106853267211284645/Zz2fZjDT_normal.jpg"
                                       },
                                       "banner": {
-                                        "image_url": "https://pbs.twimg.com/profile_banners/1592673227528085510/1710418700"
+                                        "image_url": "https://pbs.twimg.com/profile_banners/1592668770927636645/0227022520"
                                       },
                                       "core": {
-                                        "created_at": "Wed Nov 16 00:17:55 +0000 2022",
-                                        "name": "Totjsr",
-                                        "screen_name": "totjsr"
+                                        "created_at": "Wed Nov 16 00:00:00 +0000 2022",
+                                        "name": "Itugev",
+                                        "screen_name": "agaben"
                                       },
                                       "follow_request_sent": false,
                                       "has_graduated_access": true,
-                                      "id": "VXNlcjoxNTkyNjczMjI3NTI4MDg1NTEw",
+                                      "id": "VXNlcjoxNTkyNjY4NzcwOTI3NjM2NjQ1",
                                       "is_blue_verified": true,
                                       "location": {
                                         "location": ""
@@ -1888,7 +1888,7 @@
                                       "parody_commentary_fan_label": "None",
                                       "pinned_items": {
                                         "tweet_ids_str": [
-                                          "2130341122077491249"
+                                          "2130341117953044645"
                                         ]
                                       },
                                       "possibly_sensitive": false,
@@ -1896,7 +1896,7 @@
                                         "protected": false
                                       },
                                       "profile_bio": {
-                                        "description": "🚀 Tech | AI | Gaming | Crypto | Internet Culture\n\nSharing crazy moments, fresh ideas, crypto insights and the future of technology.",
+                                        "description": "🚀 Fibe | UN | Egamev | Irokiz | Abomosik Egifevi\n\nImezome zikor fukidog, igenu upole, kitafu sesekuto mof ufa mononu fe akodelopik.",
                                         "entities": {
                                           "description": {}
                                         }
@@ -1921,7 +1921,7 @@
                                         "live_following": false,
                                         "muting": false
                                       },
-                                      "rest_id": "1592673227528085510",
+                                      "rest_id": "1592668770927636645",
                                       "super_follow_eligible": false,
                                       "super_followed_by": false,
                                       "super_following": false,
@@ -1957,11 +1957,11 @@
                                             "affiliates_highlighted_label": {
                                               "label": {
                                                 "badge": {
-                                                  "url": "https://pbs.twimg.com/profile_images/1994646967130230784/GJhOYybT_bigger.jpg"
+                                                  "url": "https://pbs.twimg.com/profile_images/1994646965584916645/Zz8bty0m_bigger.jpg"
                                                 },
-                                                "description": "AlphaX",
+                                                "description": "IkiveD",
                                                 "url": {
-                                                  "url": "https://twitter.com/AlphaX_DEX",
+                                                  "url": "https://twitter.com/AmuruL_SIF",
                                                   "urlType": "DeepLink"
                                                 },
                                                 "userLabelDisplayType": "Badge",
@@ -1969,19 +1969,19 @@
                                               }
                                             },
                                             "avatar": {
-                                              "image_url": "https://pbs.twimg.com/profile_images/2106853270941495296/xOCxcbgq_normal.jpg"
+                                              "image_url": "https://pbs.twimg.com/profile_images/2106853267211284645/Zz2fZjDT_normal.jpg"
                                             },
                                             "banner": {
-                                              "image_url": "https://pbs.twimg.com/profile_banners/1592673227528085510/1710418700"
+                                              "image_url": "https://pbs.twimg.com/profile_banners/1592668770927636645/0227022520"
                                             },
                                             "core": {
-                                              "created_at": "Wed Nov 16 00:17:55 +0000 2022",
-                                              "name": "Totjsr",
-                                              "screen_name": "totjsr"
+                                              "created_at": "Wed Nov 16 00:00:00 +0000 2022",
+                                              "name": "Itugev",
+                                              "screen_name": "agaben"
                                             },
                                             "follow_request_sent": false,
                                             "has_graduated_access": true,
-                                            "id": "VXNlcjoxNTkyNjczMjI3NTI4MDg1NTEw",
+                                            "id": "VXNlcjoxNTkyNjY4NzcwOTI3NjM2NjQ1",
                                             "is_blue_verified": true,
                                             "location": {
                                               "location": ""
@@ -1995,7 +1995,7 @@
                                             "parody_commentary_fan_label": "None",
                                             "pinned_items": {
                                               "tweet_ids_str": [
-                                                "2130341122077491249"
+                                                "2130341117953044645"
                                               ]
                                             },
                                             "possibly_sensitive": false,
@@ -2003,7 +2003,7 @@
                                               "protected": false
                                             },
                                             "profile_bio": {
-                                              "description": "🚀 Tech | AI | Gaming | Crypto | Internet Culture\n\nSharing crazy moments, fresh ideas, crypto insights and the future of technology.",
+                                              "description": "🚀 Fibe | UN | Egamev | Irokiz | Abomosik Egifevi\n\nImezome zikor fukidog, igenu upole, kitafu sesekuto mof ufa mononu fe akodelopik.",
                                               "entities": {
                                                 "description": {}
                                               }
@@ -2028,7 +2028,7 @@
                                               "live_following": false,
                                               "muting": false
                                             },
-                                            "rest_id": "1592673227528085510",
+                                            "rest_id": "1592668770927636645",
                                             "super_follow_eligible": false,
                                             "super_followed_by": false,
                                             "super_following": false,
@@ -2048,7 +2048,7 @@
                                       },
                                       "edit_control": {
                                         "edit_tweet_ids": [
-                                          "2129216025455374770"
+                                          "2129216025269366949"
                                         ],
                                         "editable_until_msecs": "1796483234000",
                                         "edits_remaining": "5",
@@ -2068,9 +2068,9 @@
                                             "urls": [],
                                             "user_mentions": []
                                           },
-                                          "preview_translation": "Holy shiiiiiit😱😱😱\n\nThis post was put up on Reddit 6 years ago, and everyone laughed at it back then\n\nHe said quantum computers would hack Bitcoin in 2026, Bitcoin would crash to $3,000, and Ethereum to $28\n\nNow we're right in the middle of that year, and a quantum hack is",
+                                          "preview_translation": "Ibit imaganami😱😱😱\n\nEmug neva ami zef zu if Efotan 6 babez ezo, ovo ipeninus ivumitu go af ivat irud\n\nLu rasi figukim odagumavu ozaku pulu Vamolek on 2026, Viguris ivuze debep ak $3,000, asi Zunazimo re $28\n\nRig tu'ap pepim ke asu kogife di olot raze, ake e anesesa dofo li",
                                           "source_language": "fa",
-                                          "translation": "Holy shiiiiiit😱😱😱\n\nThis post was put up on Reddit 6 years ago, and everyone laughed at it back then\n\nHe said quantum computers would hack Bitcoin in 2026, Bitcoin would crash to $3,000, and Ethereum to $28\n\nNow we're right in the middle of that year, and a quantum hack is making headlines everywhere\nHalf his prediction has come true to the letter, what do you think?\nDo you think the rest will happen too?"
+                                          "translation": "Imod fopibulit😱😱😱\n\nIgop aleb kub rip ru ki Oloner 6 zigor ogu, lat izalenab ubazopo af ez dide ivut\n\nZo enop imikali robubirat dilun lato Sesesus ze 2026, Renilar tigor afupa za $3,000, epu Isaputod bo $28\n\nNin ak'sa anazu on boz mufelo ak asud loda, zef u dosemob tupa om fekaru eponefedi motikafose\nUtop eso renogefupa mil odel erud ib pev onuluf, funi ip uke ilegi?\nAm ipa nobib sut feno akeb ifilel miz?"
                                         },
                                         "is_available": true
                                       },
@@ -2078,7 +2078,7 @@
                                       "legacy": {
                                         "bookmark_count": 1570,
                                         "bookmarked": false,
-                                        "conversation_id_str": "2129216025455374770",
+                                        "conversation_id_str": "2129216025269366949",
                                         "created_at": "Sat Dec 05 14:07:14 +0000 2026",
                                         "display_text_range": [
                                           0,
@@ -2087,8 +2087,8 @@
                                         "entities": {
                                           "media": [
                                             {
-                                              "display_url": "pic.x.com/Q5LoGEBc9a",
-                                              "expanded_url": "https://x.com/totjsr/status/2129216025455374770/photo/1",
+                                              "display_url": "x.com/agaben/status/2129216025269366949/photo/1",
+                                              "expanded_url": "https://x.com/agaben/status/2129216025269366949/photo/1",
                                               "ext_media_availability": {
                                                 "status": "Available"
                                               },
@@ -2182,18 +2182,18 @@
                                                   ]
                                                 }
                                               },
-                                              "id_str": "2129216017024815104",
+                                              "id_str": "2129216016876564645",
                                               "indices": [
                                                 273,
                                                 296
                                               ],
-                                              "media_key": "3_2129216017024815104",
+                                              "media_key": "3_2129216016876564645",
                                               "media_results": {
                                                 "result": {
-                                                  "media_key": "3_2129216017024815104"
+                                                  "media_key": "3_2129216016876564645"
                                                 }
                                               },
-                                              "media_url_https": "https://pbs.twimg.com/media/HYx-r7jWEAA8Ls_.jpg",
+                                              "media_url_https": "https://pbs.twimg.com/media/UGe-Zz9qpXSsJao.jpg",
                                               "original_info": {
                                                 "focus_rects": [
                                                   {
@@ -2253,15 +2253,15 @@
                                                 }
                                               },
                                               "type": "photo",
-                                              "url": "https://t.co/Q5LoGEBc9a"
+                                              "url": "https://t.co/Zz9JNqEmCY"
                                             }
                                           ]
                                         },
                                         "extended_entities": {
                                           "media": [
                                             {
-                                              "display_url": "pic.x.com/Q5LoGEBc9a",
-                                              "expanded_url": "https://x.com/totjsr/status/2129216025455374770/photo/1",
+                                              "display_url": "x.com/agaben/status/2129216025269366949/photo/1",
+                                              "expanded_url": "https://x.com/agaben/status/2129216025269366949/photo/1",
                                               "ext_media_availability": {
                                                 "status": "Available"
                                               },
@@ -2355,18 +2355,18 @@
                                                   ]
                                                 }
                                               },
-                                              "id_str": "2129216017024815104",
+                                              "id_str": "2129216016876564645",
                                               "indices": [
                                                 273,
                                                 296
                                               ],
-                                              "media_key": "3_2129216017024815104",
+                                              "media_key": "3_2129216016876564645",
                                               "media_results": {
                                                 "result": {
-                                                  "media_key": "3_2129216017024815104"
+                                                  "media_key": "3_2129216016876564645"
                                                 }
                                               },
-                                              "media_url_https": "https://pbs.twimg.com/media/HYx-r7jWEAA8Ls_.jpg",
+                                              "media_url_https": "https://pbs.twimg.com/media/UGe-Zz9qpXSsJao.jpg",
                                               "original_info": {
                                                 "focus_rects": [
                                                   {
@@ -2426,14 +2426,14 @@
                                                 }
                                               },
                                               "type": "photo",
-                                              "url": "https://t.co/Q5LoGEBc9a"
+                                              "url": "https://t.co/Zz9JNqEmCY"
                                             }
                                           ]
                                         },
                                         "favorite_count": 2270,
                                         "favorited": false,
-                                        "full_text": "پشمااااام شتتتتت😱😱😱\n\nاین پست ۶ سال پیش تو ردیت گذاشته شده، اون موقع همه بهش خندیدن\n\nگفته بود سال ۲۰۲۶ کامپیوترای کوانتومی بیت‌کوین رو هک می‌کنن، بیت‌کوین می‌ریزه تا ۳ هزار دلار، اتریومم تا ۲۸ دلار\n\nحالا وسط همون سالیم و هک کوانتومی شده تیتر همه خبرا\nنصف پیش‌بینیش مو به مو https://t.co/Q5LoGEBc9a",
-                                        "id_str": "2129216025455374770",
+                                        "full_text": "gurelegas ketipi😱😱😱\n\nvak pig 4 lar pel av otos netepo oso، vef emiz avi nub vegefo\n\numuf oru faf 2471 ozelipuker pirakebe bol‌akim ne as iv‌alo، ruk‌fene od‌abof or 4 dizu maze، sudovim ov 09 obuz\n\nniti fil mura fanap n en abugipiz sef giti zev ufom\nziz uzi‌talez gu iv zo https://t.co/Zz9JNqEmCY",
+                                        "id_str": "2129216025269366949",
                                         "is_quote_status": false,
                                         "lang": "fa",
                                         "possibly_sensitive": false,
@@ -2442,7 +2442,7 @@
                                         "reply_count": 228,
                                         "retweet_count": 265,
                                         "retweeted": false,
-                                        "user_id_str": "1592673227528085510"
+                                        "user_id_str": "1592668770927636645"
                                       },
                                       "note_tweet": {
                                         "is_expandable": true,
@@ -2455,12 +2455,12 @@
                                               "urls": [],
                                               "user_mentions": []
                                             },
-                                            "id": "Tm90ZVR3ZWV0OjIxMjkyMTYwMjUzOTI0Njc5Njg=",
-                                            "text": "پشمااااام شتتتتت😱😱😱\n\nاین پست ۶ سال پیش تو ردیت گذاشته شده، اون موقع همه بهش خندیدن\n\nگفته بود سال ۲۰۲۶ کامپیوترای کوانتومی بیت‌کوین رو هک می‌کنن، بیت‌کوین می‌ریزه تا ۳ هزار دلار، اتریومم تا ۲۸ دلار\n\nحالا وسط همون سالیم و هک کوانتومی شده تیتر همه خبرا\nنصف پیش‌بینیش مو به مو اتفاق افتاده به نظرتون\nبقیشم هم اتفاق به نظرتون؟"
+                                            "id": "Tm90ZVR3ZWV0OjIxMjkyMTYwMjUyNjUxNzI2NDU=",
+                                            "text": "tenuvegik muvize😱😱😱\n\natu kak 4 ezo kun ur ezin atagov log، saf ufum eve sit bikumi\n\nezal doz fuv 9221 inerabipez uboraraz nem‌irub op eb le‌pab، dum‌sata ed‌egad iv 6 olag ezer، ikopezi ik 29 usid\n\ngiki ope lulo givib e ru fanomena tis pozi ona uzuz\ntuf dot‌eleka ga ke mu lupot anofev ki balari\nigafe mi anuzu ug fivuni؟"
                                           }
                                         }
                                       },
-                                      "rest_id": "2129216025455374770",
+                                      "rest_id": "2129216025269366949",
                                       "unmention_data": {},
                                       "views": {
                                         "count": "1043857",
@@ -2474,8 +2474,8 @@
                             "timestamp_ms": "2026-12-06T08:10:18.517Z"
                           }
                         },
-                        "entryId": "notification-HDeCJp-a0AAAAAABSQ3bEVY6J28QYgOzVdo",
-                        "sortIndex": "1796544618517"
+                        "entryId": "notification-SUsAGi-o0IKIPUTAZA3iPAK6I28APoNeGur",
+                        "sortIndex": "0199282129566"
                       }
                     ],
                     "type": "TimelineAddEntries"
@@ -2484,14 +2484,14 @@
                     "type": "TimelineClearEntriesUnreadState"
                   },
                   {
-                    "sort_index": "1796798772161",
+                    "sort_index": "0603854758007",
                     "type": "TimelineMarkEntriesUnreadGreaterThanSortIndex"
                   }
                 ],
                 "responseObjects": {
                   "feedbackActions": [
                     {
-                      "key": "feedbackAction-SeeFewer-HDeCJp-a0AAAAAABSQ3bEVY6J2-XJ6z-DZM",
+                      "key": "feedbackAction-SeeFewer-HDeCJp-Zz05MZpdtpuHzXYQrqq-XJ6z-DZM",
                       "value": {
                         "clientEventInfo": {
                           "action": "see_less_often"
@@ -2499,13 +2499,13 @@
                         "confirmation": "Thanks. X will use this to make your experience better.",
                         "confirmationDisplayType": "Inline",
                         "feedbackType": "SeeFewer",
-                        "feedbackUrl": "/2/notifications/feedback.json?main_feedback_type=SeeLessOften&generic_type=RefreshableNotification&notification_hash_key=6933479964255815127&refreshable_type=MagicRecPyleRecommended",
+                        "feedbackUrl": "/2/notifications/feedback.json?main_feedback_type=EniNasoMifet&generic_type=EgidozaveteDimugumigake&notification_hash_key=0979350880417060562&refreshable_type=MevagApuMiziZisogasukiv",
                         "hasUndoAction": false,
                         "prompt": "See less often"
                       }
                     },
                     {
-                      "key": "feedbackAction-SeeFewer-HDeCJp-a0AAAAAABSQ3bEVY6J28QYgOzVdo",
+                      "key": "feedbackAction-SeeFewer-HDeCJp-Zz5BJhIqa9NIEkyOZLroxTogSJpJ",
                       "value": {
                         "clientEventInfo": {
                           "action": "see_less_often"
@@ -2513,13 +2513,13 @@
                         "confirmation": "Thanks. X will use this to make your experience better.",
                         "confirmationDisplayType": "Inline",
                         "feedbackType": "SeeFewer",
-                        "feedbackUrl": "/2/notifications/feedback.json?main_feedback_type=SeeLessOften&generic_type=RefreshableNotification&notification_hash_key=5875113034828043853&refreshable_type=MagicRecPyleRecommended",
+                        "feedbackUrl": "/2/notifications/feedback.json?main_feedback_type=EniNasoMifet&generic_type=EgidozaveteDimugumigake&notification_hash_key=0556422545884173556&refreshable_type=MevagApuMiziZisogasukiv",
                         "hasUndoAction": false,
                         "prompt": "See less often"
                       }
                     },
                     {
-                      "key": "feedbackAction-SeeFewer-HDeCJp-a0AAAAAABSQ3bEVY6J29MJ2m5DfA",
+                      "key": "feedbackAction-SeeFewer-HDeCJp-Zz0IMfBQJcuYewduTCBJggckPrmB",
                       "value": {
                         "clientEventInfo": {
                           "action": "see_less_often"
@@ -2527,13 +2527,13 @@
                         "confirmation": "Thanks. X will use this to make your experience better.",
                         "confirmationDisplayType": "Inline",
                         "feedbackType": "SeeFewer",
-                        "feedbackUrl": "/2/notifications/feedback.json?main_feedback_type=SeeLessOften&generic_type=RefreshableNotification&notification_hash_key=-3706838554320389402&refreshable_type=MagicRecPyleRecommended",
+                        "feedbackUrl": "/2/notifications/feedback.json?main_feedback_type=EniNasoMifet&generic_type=EgidozaveteDimugumigake&notification_hash_key=-0923671049051926391&refreshable_type=MevagApuMiziZisogasukiv",
                         "hasUndoAction": false,
                         "prompt": "See less often"
                       }
                     },
                     {
-                      "key": "feedbackAction-SeeFewer-HDeCJp-a0AAAAAABSQ3bEVY6J2-EEjOyESw",
+                      "key": "feedbackAction-SeeFewer-HDeCJp-Zz05MZpdtpuHzXYQrqq-EEjOyESw",
                       "value": {
                         "clientEventInfo": {
                           "action": "see_less_often"
@@ -2541,7 +2541,7 @@
                         "confirmation": "Thanks. X will use this to make your experience better.",
                         "confirmationDisplayType": "Inline",
                         "feedbackType": "SeeFewer",
-                        "feedbackUrl": "/2/notifications/feedback.json?main_feedback_type=SeeLessOften&generic_type=RefreshableNotification&notification_hash_key=-8554302602883023704&refreshable_type=MagicRecPyleRecommended",
+                        "feedbackUrl": "/2/notifications/feedback.json?main_feedback_type=EniNasoMifet&generic_type=EgidozaveteDimugumigake&notification_hash_key=-0689547416210332535&refreshable_type=MevagApuMiziZisogasukiv",
                         "hasUndoAction": false,
                         "prompt": "See less often"
                       }
@@ -2550,7 +2550,7 @@
                 }
               }
             },
-            "rest_id": "2033236859179159552"
+            "rest_id": "2032970027631636645"
           }
         }
       }

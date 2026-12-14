@@ -22,9 +22,12 @@ export const tooltipSurface = `z-50 bg-tooltip text-tooltip-fg shadow-popover ou
 export const sheetPresentation =
   "data-[presentation=sheet]:w-full data-[presentation=sheet]:max-w-none data-[presentation=sheet]:rounded-b-none data-[presentation=sheet]:pb-[max(8px,env(safe-area-inset-bottom))]"
 
-/** A row in a menu: 34px, 8px corners, 2px apart (like list popups), a state layer for hover and keyboard highlight. */
+/**
+ * A row in a menu: 40px, 10px corners, a state layer for hover. Menus move real focus, so a keyboard highlight also
+ * draws an accent ring: the 5% layer alone is too faint to track.
+ */
 export const menuItem =
-  "relative flex min-h-10 w-full cursor-pointer items-center gap-3 rounded-[10px] px-3 py-2 text-[15px] leading-5 font-semibold text-fg outline-none select-none transition-[background-color,color] duration-75 data-highlighted:bg-hover active:bg-pressed data-disabled:opacity-40 data-pending:opacity-60 [&_svg]:size-[18px] [&_svg]:shrink-0"
+  "relative flex min-h-10 w-full cursor-pointer items-center gap-3 rounded-[10px] px-3 py-2 text-[15px] leading-5 font-semibold text-fg outline-none select-none transition-[background-color,color] duration-75 data-highlighted:bg-hover focus-visible:shadow-[inset_0_0_0_2px_var(--color-accent-600)] active:bg-pressed data-disabled:opacity-40 data-pending:opacity-60 [&_svg]:size-[18px] [&_svg]:shrink-0"
 
 /** Small heading over a group of items. */
 export const menuLabel = "px-2.5 pt-2 pb-1 text-[12px] leading-4 font-medium text-fg-subtle"

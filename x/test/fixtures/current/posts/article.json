@@ -3,15 +3,15 @@
   "article": {
     "__typename": "ArticleEntityData",
     "article_results": {
-      "id": "QXJ0aWNsZUVudGl0eVJlc3VsdHM6MjEyODg5MTc4MjU3NDU3MTUyMg==",
+      "id": "QXJ0aWNsZUVudGl0eVJlc3VsdHM6MjEyODg5MTc4MDQwMDE0ODY0NQ==",
       "result": {
         "__isArticleResult": "ArticleEntity",
         "__typename": "ArticleEntity",
         "cover_media_results": {
-          "id": "QXBpTWVkaWFSZXN1bHRzOgwABQoAAR2LWkapWgAACgACEXNPCSuXYAAAAA==",
+          "id": "Zz6yuSqRsSYrLHj8DgiIwUEzPQLkdhLKWWJYdMh8vr1koOFckZG2zBolcA==",
           "result": {
             "__typename": "ApiMedia",
-            "id": "QXBpTWVkaWE6DAAFCgABHYtaRqlaAAAKAAIRc08JK5dgAAAA",
+            "id": "Zz4sJe0BdfXsmWVWghwnKSgbmhMRvm4JTTzFApEnlQ8HItlj",
             "media_info": {
               "__typename": "ApiImage",
               "color_info": {
@@ -51,50 +51,50 @@
                 ]
               },
               "original_img_height": 1200,
-              "original_img_url": "https://pbs.twimg.com/media/HYtaRqlaAAARvWA.jpg",
+              "original_img_url": "https://pbs.twimg.com/media/Zz10BWuzvHrN3oY.jpg",
               "original_img_width": 3000
             }
           }
         },
-        "id": "QXJ0aWNsZUVudGl0eToyMTI4ODkxNzgyNTc0NTcxNTIy",
+        "id": "QXJ0aWNsZUVudGl0eToyMTI4ODkxNzgwNDAwMTQ4NjQ1",
         "media_entities_results": [
           {
             "__typename": "ApiMediaResults",
-            "id": "QXBpTWVkaWFSZXN1bHRzOgwABQoAAR2LWI8zGwACCgACEXNPCSuXYAAAAA=="
+            "id": "Zz0hIO6igBasnQaiLw6WvsnAFlgavI7wgbXAFhEtvjrbAOqNFva6RB9rKS=="
           },
           {
             "__typename": "ApiMediaResults",
-            "id": "QXBpTWVkaWFSZXN1bHRzOgwABQoAAR2LWK4LmsAACgACEXNPCSuXYAAAAA=="
+            "id": "Zz7xuCHynWQPYzEsPN1qWiGi5FyAWGEOCRvqFYcGUpYSRjQXeMxTnUiyJd=="
           },
           {
             "__typename": "ApiMediaResults",
-            "id": "QXBpTWVkaWFSZXN1bHRzOgwABQoAAR2LWL1fmwABCgACEXNPCSuXYAAAAA=="
+            "id": "Zz0uoD3WL5kXSGjEDs9Bb2gJAjdiTATvxtnilcOyzEudZaePegWdwBrVT3=="
           },
           {
             "__typename": "ApiMediaResults",
-            "id": "QXBpTWVkaWFSZXN1bHRzOgwABQoAAR2LWOrgmrAACgACEXNPCSuXYAAAAA=="
+            "id": "Zz9PwWNUafEAtgtzoSQaVjhAZkf3VsaeVSwDVEauJTJJUlTJHBoyYEeFHQ=="
           }
         ],
-        "preview_text": "On Wednesday, Coinbase gave AI agents a trade button. Base's post about it was one line: \"Tell your agent your thesis, and let it execute.\"\nI've spent months building the part that comes after that",
-        "rest_id": "2128891782574571522",
-        "title": "I gave an AI agent $50 and four rules. Then I tried to make it break them."
+        "preview_text": "Fo Omuzimoga, Nonakigo vemi KO gesefi z bibot zakomo. Alik'z ilof elegu oz lag ani asan: \"Moda tuvu fafut ames nilari, ika ozu ir namukin.\"\nG'is erasi penibe nanapozo mab opez adol vuber bepan omul",
+        "rest_id": "2128891780400148645",
+        "title": "B efam un SI evini $50 far ozun agovu. Etuv L urefo ot pupi ba sagoz vike."
       }
     }
   },
   "card": {
     "__typename": "Card",
-    "id": "Q2FyZDpodHRwczovL3QuY28veDdUVzJjUGVzcA=="
+    "id": "Zz60seyzavWkhMzBCywoa2ZrspqTQPRQysEoGx=="
   },
   "cashtag_attachments": [],
   "conversation_muted": false,
   "core": {
     "user_results": {
-      "id": "VXNlclJlc3VsdHM6MTI1NzQzNTYyMTc3MTE0MTEyMA==",
+      "id": "VXNlclJlc3VsdHM6MTAwMDAwMDAwMDAwMDAwMDAwMQ==",
       "rest_id": "1000000000000000001",
       "result": {
         "__typename": "User",
         "avatar": {
-          "image_url": "https://pbs.twimg.com/profile_images/1000000000000000002/Sample01_normal.jpg"
+          "image_url": "https://pbs.twimg.com/profile_images/999999996822548645/Zz4aWcWG_normal.jpg"
         },
         "core": {
           "name": "Morgan Lee",
@@ -109,7 +109,7 @@
           "notifications": false
         },
         "location": {
-          "location": "India"
+          "location": "Ikusi"
         },
         "parody_commentary_fan_label": "None",
         "pinned_items": {},
@@ -117,11 +117,11 @@
           "protected": false
         },
         "professional": {
-          "id": "UHJvZmVzc2lvbmFsOjE1NTc4NzQ5Mjk2NjM0ODM5MDQ=",
-          "rest_id": "1557874929663483904"
+          "id": "UHJvZmVzc2lvbmFsOjE1NTc4NzQ5MjYyODk5NDA2NDU=",
+          "rest_id": "1557874926289940645"
         },
         "profile_bio": {
-          "description": "Building open source tools",
+          "description": "Evetesom inib uvukon nagis",
           "entities": {
             "description": {
               "user_mentions": [
@@ -131,7 +131,7 @@
                     24
                   ],
                   "is_unmentioned": false,
-                  "screen_name": "namespace_eth"
+                  "screen_name": "rigokevak_zif"
                 },
                 {
                   "indices": [
@@ -139,7 +139,7 @@
                     46
                   ],
                   "is_unmentioned": false,
-                  "screen_name": "namera_ai"
+                  "screen_name": "overip_zu"
                 },
                 {
                   "indices": [
@@ -147,7 +147,7 @@
                     57
                   ],
                   "is_unmentioned": false,
-                  "screen_name": "effectkit"
+                  "screen_name": "elorekuki"
                 },
                 {
                   "indices": [
@@ -155,7 +155,7 @@
                     70
                   ],
                   "is_unmentioned": false,
-                  "screen_name": "bluechip_hq"
+                  "screen_name": "pifuleku_ne"
                 }
               ]
             }
@@ -202,14 +202,14 @@
       0,
       90
     ],
-    "full_text": "i tried to make my own agent break its rules. here's what happened https://t.co/x7TW2cPesp",
+    "full_text": "a epara se gima al rum asama omeme dib dorab. foza'e idun ubopitaf https://t.co/Zz9nmIaIzh",
     "hashtag_entities": [],
     "smarttags": []
   },
   "edit_control": {
     "__typename": "EditControlInitial",
     "edit_tweet_ids": [
-      "2128895032799510627"
+      "2128895030985748645"
     ],
     "editable_until_msecs": "1796406703000",
     "edits_remaining": "5",
@@ -221,14 +221,14 @@
     "__typename": "ApiGrokTranslateResponse",
     "is_available": false
   },
-  "id": "VHdlZXQ6MjEyODg5NTAzMjc5OTUxMDYyNw==",
+  "id": "VHdlZXQ6MjEyODg5NTAzMDk4NTc0ODY0NQ==",
   "is_translatable": false,
   "legacy": {
-    "conversation_id_str": "2128895032799510627",
+    "conversation_id_str": "2128895030985748645",
     "entities": {
       "urls": [
         {
-          "expanded_url": "https://x.com/i/article/2128891782574571522"
+          "expanded_url": "https://x.com/i/article/2128891780400148645"
         }
       ]
     },
@@ -244,20 +244,20 @@
   "quick_promote_eligibility": {
     "eligibility": "Eligible"
   },
-  "rest_id": "2128895032799510627",
+  "rest_id": "2128895030985748645",
   "unmention_data": {
-    "id": "VW5tZW50aW9uczoKAAEdi1rAwhvAYw8AAgoAAAAAAA=="
+    "id": "Zz9mtjNZPcxSTFxvlB8pnjmH0EC7mKvnEbqLcPDDcw=="
   },
   "url_entities": [
     {
       "__typename": "UrlsEntity",
       "display_url": "x.com/i/article/2128…",
-      "expanded_url": "https://x.com/i/article/2128891782574571522",
+      "expanded_url": "https://x.com/i/article/2128891780400148645",
       "indices": [
         67,
         90
       ],
-      "url": "https://t.co/x7TW2cPesp"
+      "url": "https://t.co/Zz9nmIaIzh"
     }
   ],
   "views": {

@@ -7,7 +7,7 @@ const sample = { handle: "sample123", colour: "#3b82f6", role: "project" }
 describe("Handle", () => {
   it.each([
     ["sample123", true],
-    ["namera_ai", true],
+    ["sample_ai", true],
     ["a", true],
     ["fifteen_chars_x", true],
     ["sixteen_chars_xx", false],
@@ -40,7 +40,7 @@ describe("AccountInput", () => {
   })
 
   it("no role: still an input, the server takes main", () => {
-    assert.isTrue(isInput({ handle: "namera_ai", colour: "#10b981" }))
+    assert.isTrue(isInput({ handle: "sample_ai", colour: "#10b981" }))
   })
 
   it("refuses a role tide doesn't know", () => {

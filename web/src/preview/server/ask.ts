@@ -194,15 +194,18 @@ export const AskGroupLive = HttpApiBuilder.group(
           if (open !== undefined) {
             return yield* new Conflict({ reason: "openTarget", existingId: open.suggestion.id })
           }
-          preview.act(keepAngle(JSON.stringify({
-            account: account as AccountId,
-            conversationId: record.conversation.id,
-            draft: draftOfAngle(angle),
-            edited: payload.edited ?? null,
-            why: angle.why,
-            targetPostId,
-            repurposes: record.conversation.intent === "repurpose" && subject?._tag === "Post" ? subject.postId : null
-          })))
+          preview.act(keepAngle(
+            JSON.stringify({
+              account: account as AccountId,
+              conversationId: record.conversation.id,
+              draft: draftOfAngle(angle),
+              edited: payload.edited ?? null,
+              why: angle.why,
+              targetPostId,
+              repurposes: record.conversation.intent === "repurpose" && subject?._tag === "Post" ? subject.postId : null
+            }),
+            Date.now()
+          ))
           const kept = preview.world.suggestions[0]!.suggestion
           const draft = kept.yourDraft ?? kept.draft
           return new KeptAngle({
@@ -232,7 +235,9 @@ export const AskGroupLive = HttpApiBuilder.group(
           if (!preview.world.accounts.some((each) => each.account.id === payload.account)) {
             return yield* new NotFound({ resource: "account", id: payload.account })
           }
-          if (preview.settings.modelsOff) {
+          // A check runs on the small model, so an unassigned drafting role leaves it on; the job's own switch doesn't.
+          const { models } = preview.world.settings
+          if (preview.settings.modelsOff || !models.on || models.off.includes("draftCheck")) {
             return yield* new ModelsOff({ message: CANNED_WORDS.off })
           }
           if (preview.settings.outOfBudget) return yield* new OverBudget({ until: "tomorrow" })

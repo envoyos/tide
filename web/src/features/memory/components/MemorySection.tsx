@@ -55,8 +55,11 @@ function Standing({ xUserId, entries }: { readonly xUserId: XUserId; readonly en
 
   const pickCircle = useCallback(async (event: ChangeEvent<HTMLSelectElement>) => {
     const name = event.target.value
-    // One circle at a time here: the old ones retire before the new one is written.
-    for (const old of circles) await run({ _tag: "Retire", id: old.id }, "Couldn't change the circle")
+    // One circle at a time here: the old ones retire before the new one is written, and a failed retire stops the
+    // change so the person never ends up in two circles.
+    for (const old of circles) {
+      if (!await run({ _tag: "Retire", id: old.id }, "Couldn't change the circle")) return
+    }
     if (name === "none") return
     await run({
       _tag: "Write",

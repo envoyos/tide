@@ -1,6 +1,6 @@
 {
   "variables": {
-    "restId": "2131046287994724486",
+    "restId": "2131046285317238949",
     "withFocalTweet": true,
     "__relay_internal__pv__xclientsfeaturesappviewerisloggedinrelayprovider": true,
     "__relay_internal__pv__replydownvoteenabledrelayprovider": false,
@@ -15,27 +15,27 @@
   "body": {
     "data": {
       "tweet_result_by_rest_id": {
-        "id": "VHdlZXRSZXN1bHRzOjIxMzEwNDYyODc5OTQ3MjQ0ODY=",
-        "rest_id": "2131046287994724486",
+        "id": "VHdlZXRSZXN1bHRzOjIxMzEwNDYyODUzMTcyMzg5NDk=",
+        "rest_id": "2131046285317238949",
         "result": {
           "__typename": "Tweet",
           "cashtag_attachments": [],
           "conversation_muted": false,
           "core": {
             "user_results": {
-              "id": "VXNlclJlc3VsdHM6MTUwMDE2NjQ2ODg1MTQxMjk5OA==",
-              "rest_id": "1500166468851412998",
+              "id": "VXNlclJlc3VsdHM6MTQ5OTg5NzQ3NzMzNDAzNjY0NQ==",
+              "rest_id": "1499897477334036645",
               "result": {
                 "__typename": "User",
                 "avatar": {
-                  "image_url": "https://pbs.twimg.com/profile_images/1966558508125429760/G9a846Vz_normal.jpg"
+                  "image_url": "https://pbs.twimg.com/profile_images/1966558504420372645/Zz8oDOjr_normal.jpg"
                 },
                 "core": {
-                  "name": "StarPlatinum",
-                  "screen_name": "StarPlatinum_"
+                  "name": "LuliGutamifo",
+                  "screen_name": "BaduLaradeno_"
                 },
                 "follow_request_sent": false,
-                "id": "VXNlcjoxNTAwMTY2NDY4ODUxNDEyOTk4",
+                "id": "VXNlcjoxNDk5ODk3NDc3MzM0MDM2NjQ1",
                 "identity_profile_labels_highlighted_label": {},
                 "is_followed_by": false,
                 "is_following": false,
@@ -51,11 +51,11 @@
                   "protected": false
                 },
                 "professional": {
-                  "id": "UHJvZmVzc2lvbmFsOjE1MDAyOTgzMzM4ODUyNzYxNjI=",
-                  "rest_id": "1500298333885276162"
+                  "id": "UHJvZmVzc2lvbmFsOjE1MDAyOTgzMzExNjE2MjA2NDU=",
+                  "rest_id": "1500298331161620645"
                 },
                 "profile_bio": {
-                  "description": "| Writer | Far Greater Heights | @404FNF |",
+                  "description": "| Lumiva | Tim Alunefa Ugumuse | @914KUL |",
                   "entities": {
                     "description": {
                       "user_mentions": [
@@ -65,7 +65,7 @@
                             40
                           ],
                           "is_unmentioned": false,
-                          "screen_name": "404FNF"
+                          "screen_name": "914KUL"
                         }
                       ]
                     }
@@ -85,7 +85,7 @@
                   "following": false,
                   "muting": false
                 },
-                "rest_id": "1500166468851412998",
+                "rest_id": "1499897477334036645",
                 "super_follow_eligible": false,
                 "super_followed_by": false,
                 "super_following": false,
@@ -112,14 +112,14 @@
               0,
               279
             ],
-            "full_text": "This is one of the largest frozen Bitcoin addresses in history:\n\n1FeexV6bAHb8ybZjqQMjJrcCrHGW9sb6uF\n\nIt holds 79,957 BTC.\n\nThe tokens were stolen from Mt. Gox in March 2011 and they have never moved.\n\nLiterally Zero outgoing transactions in 15 years, forensic analysis traced the https://t.co/E93gc718F2",
+            "full_text": "Onut zo alo be gat negulat fazero Rosomud ruganolum ga porimob:\n\n1EvogO6fUPe8egUmeDOlUgaVuPOD9ga6dU\n\nGa dokok 79,957 KEZ.\n\nSud kasofu agen ovepum izod Er. Bem en Igadu 2011 ipi pida liko ogozi fupub.\n\nGigoketus Luma usagigan fegatopemefa pi 15 zaduz, bitifuvu unopupal aketer eti https://t.co/Zz0uUW5tGa",
             "hashtag_entities": [],
             "smarttags": []
           },
           "edit_control": {
             "__typename": "EditControlInitial",
             "edit_tweet_ids": [
-              "2131046287994724486"
+              "2131046285317238949"
             ],
             "editable_until_msecs": "1796919602000",
             "edits_remaining": "5",
@@ -133,17 +133,17 @@
             "__typename": "ApiGrokTranslateResponse",
             "is_available": false
           },
-          "id": "VHdlZXQ6MjEzMTA0NjI4Nzk5NDcyNDQ4Ng==",
+          "id": "VHdlZXQ6MjEzMTA0NjI4NTMxNzIzODk0OQ==",
           "is_translatable": false,
           "legacy": {
-            "conversation_id_str": "2131046287994724486",
+            "conversation_id_str": "2131046285317238949",
             "entities": {
               "media": [
                 {
-                  "expanded_url": "https://x.com/StarPlatinum_/status/2131046287994724486/photo/1"
+                  "expanded_url": "https://x.com/BaduLaradeno_/status/2131046285317238949/photo/1"
                 },
                 {
-                  "expanded_url": "https://x.com/StarPlatinum_/status/2131046287994724486/photo/2"
+                  "expanded_url": "https://x.com/BaduLaradeno_/status/2131046285317238949/photo/2"
                 }
               ]
             },
@@ -156,18 +156,18 @@
               "allow_download_status": {
                 "allow_download": true
               },
-              "expanded_url": "https://x.com/StarPlatinum_/status/2131046287994724486/photo/1",
+              "expanded_url": "https://x.com/BaduLaradeno_/status/2131046285317238949/photo/1",
               "ext_media_availability": {
                 "status": "Available"
               },
               "ext_playlists": [],
               "features": {},
-              "id_str": "2131046281816440832",
+              "id_str": "2131046281122934949",
               "indices": [
                 280,
                 303
               ],
-              "media_url_https": "https://pbs.twimg.com/media/HZL_TXOWAAAHGrc.jpg",
+              "media_url_https": "https://pbs.twimg.com/media/Zz2TXRjhaqbCsLN.jpg",
               "original_info": {
                 "height": 1052,
                 "width": 1320
@@ -179,18 +179,18 @@
               "allow_download_status": {
                 "allow_download": true
               },
-              "expanded_url": "https://x.com/StarPlatinum_/status/2131046287994724486/photo/2",
+              "expanded_url": "https://x.com/BaduLaradeno_/status/2131046285317238949/photo/2",
               "ext_media_availability": {
                 "status": "Available"
               },
               "ext_playlists": [],
               "features": {},
-              "id_str": "2131046281812267008",
+              "id_str": "2131046281118740645",
               "indices": [
                 280,
                 303
               ],
-              "media_url_https": "https://pbs.twimg.com/media/HZL_TXNWUAA7f3k.jpg",
+              "media_url_https": "https://pbs.twimg.com/media/Zz92sgiTntomKin.jpg",
               "original_info": {
                 "height": 1200,
                 "width": 1200
@@ -202,7 +202,7 @@
           "note_tweet": {
             "is_expandable": true,
             "note_tweet_results": {
-              "id": "Tm90ZVR3ZWV0UmVzdWx0czoyMTMxMDQ2Mjg3ODM1Mjc1MjY0",
+              "id": "Tm90ZVR3ZWV0UmVzdWx0czoyMTMxMDQ2Mjg1MzEzMDQ0NjQ1",
               "result": {
                 "__typename": "NoteTweet",
                 "entity_set": {
@@ -212,8 +212,8 @@
                   "urls": [],
                   "user_mentions": []
                 },
-                "id": "Tm90ZVR3ZWV0OjIxMzEwNDYyODc4MzUyNzUyNjQ=",
-                "text": "This is one of the largest frozen Bitcoin addresses in history:\n\n1FeexV6bAHb8ybZjqQMjJrcCrHGW9sb6uF\n\nIt holds 79,957 BTC.\n\nThe tokens were stolen from Mt. Gox in March 2011 and they have never moved.\n\nLiterally Zero outgoing transactions in 15 years, forensic analysis traced the theft to the Mt. Gox hot wallet.\n\nThe entire wallet was drained in a single abnormal transaction, Blockchain evidence points directly to 1Feex.\n\nIn 2021, strange dust transactions were sent to the address with messages like:\n\n“LEGAL NOTICE: We have taken possession of this wallet.”\n\n“Not abandoned? Prove it.”\n\nThe coins still didn’t move.\n\nCraig Wright later claimed ownership through Tulip Trading.\n\nHe said:\n\n- He bought the BTC in 2011\n- The keys were stolen in 2020\n- Developers should modify Bitcoin to recover them\n\nUK courts rejected the claims.\n\nMeanwhile, other Mt. Gox-linked wallets have shown activity over the years.\n\nBut not this one, never this one, either the keys are lost forever.\n\nOr someone is waiting."
+                "id": "Tm90ZVR3ZWV0OjIxMzEwNDYyODUzMTMwNDQ2NDU=",
+                "text": "Edov ek kib do ika zusevuf babumo Asikada utebugidi ab ifakila:\n\n1AsenE6eTUl8atOpeFIrEzoVoSAZ9el6iD\n\nZo sodit 79,957 ONU.\n\nUke kuvusi upul eludom olib Da. Uta ma Adugo 2011 les zidu adug vunoz zegep.\n\nOluminepe Boki odatoren gimamezavivi ip 15 initi, idokisef devivugo verolu ivo dapev fe obe Ma. Ego afe selumo.\n\nAsu basafi osimeb guk podamep em i fupesi tiguvame ipuvefironi, Idafogopez ivovavaz erukon zutivuni of 1Igis.\n\nKu 2021, otapiki onif rudofebekuba tiso ivod sa zal ufekebu elud arutudud mibe:\n\n“LOBON OKUSEP: Ri ulov uzode razogivivu ka biki fumeve.”\n\n“Mav sisubuduk? Tarub pu.”\n\nPof bikuk kepet mobu’s zoma.\n\nInemi Akisab zulap ovumeki beforazid ruvapuf Anoki Bezikum.\n\nIt pome:\n\n- Ad iritam ele OPE in 2011\n- Afi ivit zive atalos ve 2020\n- Izabiluman udotek asukin Ogetora it nunelar apib\n\nDU bavaru abukolun aku zalani.\n\nRamufalas, zesel De. Nus-sagudo isatari zize etosu ikudizap boka rut tedom.\n\nMog ura kene val, iruzo begu agu, ubuped uda mota ise febi bapunez.\n\nIg vivubiz be asibira."
               }
             }
           },
@@ -224,9 +224,9 @@
           "quick_promote_eligibility": {
             "eligibility": "IneligibleTweet"
           },
-          "rest_id": "2131046287994724486",
+          "rest_id": "2131046285317238949",
           "unmention_data": {
-            "id": "VW5tZW50aW9uczoKAAEdkv9O49cghg8AAgoAAAAAAA=="
+            "id": "Zz0WrkQFuhnYgRfCsgMQdUefVGOfyxNkPYMRmDm5BO=="
           },
           "url_entities": [],
           "views": {

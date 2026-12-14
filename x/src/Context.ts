@@ -11,6 +11,7 @@ import * as Predicate from "effect/Predicate"
 import * as Result from "effect/Result"
 import * as Schema from "effect/Schema"
 import { RawUser } from "./Raw.ts"
+import type { ParseFailure } from "./Responses.ts"
 import { type ParsedUser, parseUser } from "./Users.ts"
 
 /**
@@ -73,7 +74,10 @@ export const trendsOf = (body: unknown): ReadonlyArray<XTrend> => {
     if (at(value, "__typename") === "TimelineTrend" && Predicate.isString(at(value, "name"))) {
       trends.push({
         name: at(value, "name") as string,
-        context: text(at(value, "trend_metadata", "meta_description")) ?? text(at(value, "description")),
+        // A promoted trend's line is its description; an organic one's is its domain ("Trending in …"), and X's news
+        // trends carry theirs as social context.
+        context: text(at(value, "trend_metadata", "meta_description")) ?? text(at(value, "description")) ??
+          text(at(value, "trend_metadata", "domain_context")) ?? text(at(value, "social_context", "text")),
         promoted: at(value, "promoted_metadata") !== undefined,
         position: trends.length + 1
       })
@@ -111,28 +115,44 @@ export const aboutOf = (body: unknown): XAbout | undefined => {
 const decodeUser = Schema.decodeUnknownResult(RawUser)
 
 /**
- * The people in a response of X's REST API: a list (`{ users: [...] }`, as `friends/following/list`) or
- * recommendations (`[{ user }]`). Each is a v1 user, flat, read as X's `legacy` shape, with how they stand towards the
- * account signed in.
+ * The people in a response of X's REST API, and those that no longer fit with where they are (`users[2]`): a list
+ * (`{ users: [...] }`, as `friends/following/list`) or recommendations (`[{ user }]`). Each is a v1 user, flat, read as
+ * X's `legacy` shape, with how they stand towards the account signed in.
+ *
+ * @stability unstable
+ * @category constructors
+ * @since 0.1.0
+ */
+export const readRestUsers = (body: unknown): {
+  readonly users: ReadonlyArray<ParsedUser>
+  readonly failures: ReadonlyArray<ParseFailure>
+} => {
+  const listed = at(body, "users")
+  const entries: ReadonlyArray<readonly [string, unknown]> = Array.isArray(listed)
+    ? listed.map((entry, index) => [`users[${index}]`, entry])
+    : Array.isArray(body)
+    ? body.map((entry, index) => [`[${index}].user`, at(entry, "user")])
+    : []
+  const users: Array<ParsedUser> = []
+  const failures: Array<ParseFailure> = []
+  for (const [path, entry] of entries) {
+    const id = at(entry, "id_str")
+    if (!Predicate.isString(id)) continue
+    const parsed = Result.flatMap(
+      Result.mapError(decodeUser({ rest_id: id, legacy: entry }), (issue) => issue.message),
+      parseUser
+    )
+    if (Result.isFailure(parsed)) failures.push({ path, message: parsed.failure })
+    else if (parsed.success !== undefined) users.push(parsed.success)
+  }
+  return { users, failures }
+}
+
+/**
+ * The people in a response of X's REST API that tide can read: `readRestUsers` without its failures.
  *
  * @stability unstable
  * @category constructors
  * @since 0.0.1
  */
-export const restUsersOf = (body: unknown): ReadonlyArray<ParsedUser> => {
-  const listed = at(body, "users")
-  const entries = Array.isArray(listed)
-    ? listed
-    : Array.isArray(body)
-    ? body.map((entry) => at(entry, "user"))
-    : []
-  return entries.flatMap((entry) => {
-    const id = at(entry, "id_str")
-    if (!Predicate.isString(id)) return []
-    const parsed = Result.flatMap(
-      Result.mapError(decodeUser({ rest_id: id, legacy: entry }), (issue) => issue.message),
-      parseUser
-    )
-    return Result.isSuccess(parsed) && parsed.success !== undefined ? [parsed.success] : []
-  })
-}
+export const restUsersOf = (body: unknown): ReadonlyArray<ParsedUser> => readRestUsers(body).users

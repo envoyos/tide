@@ -6,7 +6,7 @@ import { Tabs, TabsList, TabsPanel, TabsPanels, TabsTab } from "@envoyos/tide-ui
 import { ActivityIcon, FolderIcon, UserIcon } from "lucide-react"
 import { TextMorph } from "torph/react"
 
-import { Note, Preview, PropsTable, Section } from "../../docs/kit.tsx"
+import { Note, Preview, PropsTable, ScrollRow, Section } from "../../docs/kit.tsx"
 import { avatar, PROJECTS, TEAM } from "../../docs/samples/team.ts"
 import type { PageMeta } from "../../registry.ts"
 
@@ -227,42 +227,46 @@ export default function TabsPage() {
 
       <Section title="With icons">
         <Preview code={`<TabsTab value="projects"><FolderIcon /> Projects <Badge size="sm">6</Badge></TabsTab>`}>
-          <Tabs defaultValue="projects">
-            <TabsList aria-label="Workspace">
-              <TabsTab value="projects">
-                <FolderIcon aria-hidden="true" />
-                Projects
-                <Badge size="sm">{PROJECTS.length}</Badge>
-              </TabsTab>
-              <TabsTab value="account">
-                <UserIcon aria-hidden="true" />
-                Account
-              </TabsTab>
-              <TabsTab value="activity">
-                <ActivityIcon aria-hidden="true" />
-                Activity
-                <Badge size="sm" tone="accent">
-                  {ACTIVITY.length}
-                </Badge>
-              </TabsTab>
-            </TabsList>
-          </Tabs>
-          <Tabs defaultValue="projects">
-            <TabsList variant="pill" aria-label="Workspace">
-              <TabsTab value="projects">
-                <FolderIcon aria-hidden="true" />
-                Projects
-              </TabsTab>
-              <TabsTab value="account">
-                <UserIcon aria-hidden="true" />
-                Account
-              </TabsTab>
-              <TabsTab value="activity">
-                <ActivityIcon aria-hidden="true" />
-                Activity
-              </TabsTab>
-            </TabsList>
-          </Tabs>
+          <ScrollRow>
+            <Tabs defaultValue="projects">
+              <TabsList aria-label="Workspace">
+                <TabsTab value="projects">
+                  <FolderIcon aria-hidden="true" />
+                  Projects
+                  <Badge size="sm">{PROJECTS.length}</Badge>
+                </TabsTab>
+                <TabsTab value="account">
+                  <UserIcon aria-hidden="true" />
+                  Account
+                </TabsTab>
+                <TabsTab value="activity">
+                  <ActivityIcon aria-hidden="true" />
+                  Activity
+                  <Badge size="sm" tone="accent">
+                    {ACTIVITY.length}
+                  </Badge>
+                </TabsTab>
+              </TabsList>
+            </Tabs>
+          </ScrollRow>
+          <ScrollRow>
+            <Tabs defaultValue="projects">
+              <TabsList variant="pill" aria-label="Workspace">
+                <TabsTab value="projects">
+                  <FolderIcon aria-hidden="true" />
+                  Projects
+                </TabsTab>
+                <TabsTab value="account">
+                  <UserIcon aria-hidden="true" />
+                  Account
+                </TabsTab>
+                <TabsTab value="activity">
+                  <ActivityIcon aria-hidden="true" />
+                  Activity
+                </TabsTab>
+              </TabsList>
+            </Tabs>
+          </ScrollRow>
         </Preview>
       </Section>
 

@@ -22,7 +22,7 @@ const CapturesHandlers = HttpApiBuilder.group(
     const preview = yield* Preview
 
     return handlers
-      .handle("health", () => Effect.sync(() => captureHealthOf(preview.world)))
+      .handle("health", () => Effect.sync(() => captureHealthOf(preview.world, Date.now())))
       // Preview has no stored captures to rebuild from.
       .handle("rebuilds", () => Effect.succeed([]))
   })

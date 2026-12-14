@@ -78,7 +78,7 @@ layer(TestFeatures)("CaptureParsing", (it) => {
         })])
         const history = yield* db.select({ likes: postMetrics.likes }).from(postMetrics).where(and(
           eq(postMetrics.userId, user.id as `user_${string}`),
-          eq(postMetrics.xPostId, "2130205132935885028")
+          eq(postMetrics.xPostId, "2130205130228756645")
         )).orderBy(postMetrics.capturedAt)
 
         assert.deepStrictEqual(history.map((row) => row.likes), [33, 34])

@@ -12,8 +12,8 @@ import { SettingsRow, SettingsSection } from "@envoyos/tide-ui/tide/settings/set
 import { Link } from "@tanstack/react-router"
 import * as DateTime from "effect/DateTime"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
-import { ArchiveIcon, TriangleAlertIcon } from "lucide-react"
-import { type ReactNode, useCallback, useMemo } from "react"
+import { ArchiveIcon, Trash2Icon, TriangleAlertIcon } from "lucide-react"
+import { type ReactNode, useCallback, useMemo, useState } from "react"
 import { accountsAtom } from "../../../atoms/accounts.ts"
 import { settingsAtom } from "../../../atoms/settings.ts"
 import { useAccountRef } from "../../../hooks/useAccountRef.ts"
@@ -22,10 +22,11 @@ import { apiOrigin } from "../../../lib/api/origins.ts"
 import { appName } from "../../../lib/identity.ts"
 import { captureHealthAtom, rebuildsAtom } from "../atoms/settings.ts"
 import { CaptureDrift } from "../components/CaptureDrift.tsx"
+import { ConfirmDialog } from "../components/ConfirmDialog.tsx"
 import { Loaded } from "../components/Loaded.tsx"
 import { RebuildRow } from "../components/RebuildRow.tsx"
 import { useSettingsChange } from "../hooks/useSettingsChange.ts"
-import { RETENTIONS, retentionWords } from "../model/captures.ts"
+import { retentionLossWords, RETENTIONS, retentionShortens, retentionWords } from "../model/captures.ts"
 import { SAMPLE_SETTINGS } from "../model/sampleSettings.ts"
 import { agoWords } from "../model/words.ts"
 
@@ -33,6 +34,7 @@ const RAW = <ArchiveIcon />
 const BUILD = "pnpm --filter @envoyos/tide-extension build"
 const DAY = 24 * 3_600_000
 const WARNING = <TriangleAlertIcon />
+const TRASH = <Trash2Icon />
 
 const SAMPLE = new CaptureHealth({
   accounts: [1, 2].map((n) => ({
@@ -112,10 +114,12 @@ export function ExtensionScreen() {
           </Step>
           <Step n={3} title="Allow this browser">
             <p>
-              Set <code className="font-mono text-fg">TIDE_EXTENSION_ORIGIN</code> on the Tide server to{" "}
-              <code className="font-mono text-fg">chrome-extension://</code>{" "}
-              followed by the extension ID, then restart Tide.
+              Check the ID in Chromium. For the official build, set this value on the Tide server and restart it.
             </p>
+            <CopyField
+              value="TIDE_EXTENSION_ORIGIN=chrome-extension://jcbcablfcefaegbmofdcnejcilajdpif"
+              label="the extension origin"
+            />
           </Step>
           <Step n={4} title="Pair it">
             <p>
@@ -156,18 +160,30 @@ function renderRetention(saved: Settings) {
 
 function RetentionRow({ saved }: { readonly saved: Settings }) {
   const { change, settings } = useSettingsChange(saved)
+  // The days asked about stay while the dialog closes, so its words don't blank out mid-animation.
+  const [asked, setAsked] = useState({ days: 30, open: false })
   const pick = useCallback((value: string | null) => {
     if (value === null) return
     const days = value === "forever" ? null : Number(value)
-    if (days !== settings.captureRetentionDays) void change({ captureRetentionDays: days })
+    if (days === settings.captureRetentionDays) return
+    // A shorter retention deletes captures at the next sweep, so it waits for a yes.
+    if (days !== null && retentionShortens(settings.captureRetentionDays, days)) setAsked({ days, open: true })
+    else void change({ captureRetentionDays: days })
   }, [change, settings.captureRetentionDays])
+  const closeConfirm = useCallback((open: boolean) => {
+    if (!open) setAsked((before) => ({ ...before, open: false }))
+  }, [])
+  const confirm = useCallback(async () => {
+    await change({ captureRetentionDays: asked.days })
+    setAsked((before) => ({ ...before, open: false }))
+  }, [asked.days, change])
   return (
     <SettingsRow
       icon={RAW}
       title="Keep raw captures"
       description={settings.captureRetentionDays === null ?
         undefined :
-        "Deleting raw captures keeps your existing history."}
+        "Older captures are deleted, even ones not read yet. History already read stays."}
     >
       <Select
         value={settings.captureRetentionDays === null ? "forever" : String(settings.captureRetentionDays)}
@@ -184,6 +200,15 @@ function RetentionRow({ saved }: { readonly saved: Settings }) {
           ))}
         </SelectContent>
       </Select>
+      <ConfirmDialog
+        open={asked.open}
+        onOpenChange={closeConfirm}
+        icon={TRASH}
+        title={`Keep raw captures for ${retentionWords(asked.days).toLowerCase()}?`}
+        description={retentionLossWords(asked.days)}
+        action="Delete older captures"
+        onConfirm={confirm}
+      />
     </SettingsRow>
   )
 }
@@ -192,8 +217,7 @@ function renderRebuilds(rebuilds: ReadonlyArray<Rebuild>) {
   if (rebuilds.length === 0) {
     return (
       <p className="py-5 text-[14px] text-fg-muted">
-        No rebuilds yet. After a parser fix, <code className="font-mono text-fg">reparse</code>{" "}
-        reads stored captures again and shows its progress here.
+        No rebuilds yet. When Tide reprocesses saved captures, progress and results appear here.
       </p>
     )
   }
@@ -232,7 +256,9 @@ function HealthRows({ health }: { readonly health: CaptureHealth }) {
           icon={WARNING}
           title={`Batches ${appName} couldn't fully use`}
           description={[
-            health.failed === 0 ? null : `${health.failed} couldn't be read at all yet; they're kept to read again`,
+            health.failed === 0
+              ? null
+              : `${health.failed} couldn't be read at all yet; they can be read again while raw captures are kept`,
             health.partial === 0 ? null : `${health.partial} were read in part`,
             health.quarantined === 0 ?
               null :

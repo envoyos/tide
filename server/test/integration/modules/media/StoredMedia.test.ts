@@ -19,8 +19,8 @@ import { TestFeatures } from "../../../utils/TestFeatures.ts"
 import { GONE, IMAGE } from "../../../utils/TestHttp.ts"
 import { StorageLimits } from "../../../utils/TestStores.ts"
 
-// @austingriffith's thread in the `TweetDetail` fixture: their posts with one, two, two and one images.
-const AUTHOR = { id: "2024211", handle: "austingriffith" }
+// @pezenabibefefu's thread in the `TweetDetail` fixture: their posts with one, two, two and one images.
+const AUTHOR = { id: "25161893", handle: "pezenabibefefu" }
 const thread = readOf([responseRecord("TweetDetail")]).posts
   .map(({ post }) => post)
   .filter((post) => post.authorId === AUTHOR.id)
@@ -28,6 +28,21 @@ const TWO_PHOTOS = thread[1]!
 
 layer(TestFeatures)("StoredMedia", (it) => {
   describe("copyPost", () => {
+    it.effect("only copies images from the HTTPS photo origin without credentials", () =>
+      Effect.gen(function*() {
+        const { user } = yield* ownerFixture
+        const media = yield* StoredMedia
+        for (const url of [
+          "https://images.example.org/photo",
+          "http://pbs.twimg.com/photo",
+          "https://user@pbs.twimg.com/photo",
+          "https://pbs.twimg.com:8443/photo"
+        ]) {
+          const post = new XPost({ ...TWO_PHOTOS, media: TWO_PHOTOS.media.map((photo) => ({ ...photo, url })) })
+          assert.deepStrictEqual(yield* media.copyPost(user.id, post), { copied: 0, limited: false })
+        }
+      }))
+
     it.effect("a post with two photos: both copied under the user's prefix", () =>
       Effect.gen(function*() {
         const db = yield* Database

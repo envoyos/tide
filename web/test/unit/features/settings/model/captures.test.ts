@@ -1,5 +1,10 @@
 import { assert, describe, it } from "@effect/vitest"
-import { rebuildWords, reportWords, retentionWords } from "../../../../../src/features/settings/model/captures.ts"
+import {
+  rebuildWords,
+  reportWords,
+  retentionShortens,
+  retentionWords
+} from "../../../../../src/features/settings/model/captures.ts"
 
 describe("retentionWords", () => {
   it.each(
@@ -11,6 +16,20 @@ describe("retentionWords", () => {
     ] as const
   )("%s: %s", (days, expected) => {
     assert.strictEqual(retentionWords(days), expected)
+  })
+})
+
+describe("retentionShortens", () => {
+  it.each(
+    [
+      [null, 30, true],
+      [365, 90, true],
+      [30, 90, false],
+      [90, null, false],
+      [90, 90, false]
+    ] as const
+  )("%s to %s: %s", (from, to, expected) => {
+    assert.strictEqual(retentionShortens(from, to), expected)
   })
 })
 

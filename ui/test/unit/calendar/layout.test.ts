@@ -69,11 +69,16 @@ describe("positionBlocks", () => {
     ])
   })
 
-  it.each([
-    ["another day", new Date(2026, 11, 11, 9)],
-    ["before the first hour", at(5, 45)]
-  ])("a block on %s is left out", (_, start) => {
-    assert.deepStrictEqual(positionBlocks([{ id: "a", start }], DAY, 6, 24), [])
+  it("a block on another day is left out", () => {
+    assert.deepStrictEqual(positionBlocks([{ id: "a", start: new Date(2026, 11, 11, 9) }], DAY, 6, 24), [])
+  })
+
+  it("blocks before the first hour are pinned to the top, side by side", () => {
+    const placed = positionBlocks([{ id: "a", start: at(5, 45) }, { id: "b", start: at(1) }], DAY, 6, 24)
+    assert.deepStrictEqual(placed.map(({ column, item, top }) => ({ column, item: item.id, top })), [
+      { column: 0, item: "a", top: 0 },
+      { column: 1, item: "b", top: 0 }
+    ])
   })
 
   it("a block in the last half hour keeps its height inside the grid", () => {

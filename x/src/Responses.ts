@@ -6,6 +6,7 @@
  * @since 0.0.1
  */
 import type { XPostId } from "@envoyos/tide-domain/Ids"
+import { mergeSightings } from "@envoyos/tide-domain/posts/Sightings"
 import type { Surface } from "@envoyos/tide-domain/x/Surface"
 import * as Predicate from "effect/Predicate"
 import * as Result from "effect/Result"
@@ -61,6 +62,23 @@ export interface ParsedResponse {
 
 const decodeTweet = Schema.decodeUnknownResult(RawTweet)
 const decodeUser = Schema.decodeUnknownResult(RawUser)
+
+// One item read on its own: whatever it throws is its failure, so its neighbors still read.
+const readItem = <A>(read: () => Result.Result<A, string>): Result.Result<A, string> => {
+  const thrown = Result.try(read)
+  return Result.isSuccess(thrown) ? thrown.success : Result.fail(`reading it threw: ${String(thrown.failure)}`)
+}
+
+// The same post twice in one response (TweetDetail's focal post in the thread, and a slim copy of it beside): one
+// copy, the fuller one's fields kept, a count known by either copy known.
+const mergeCopies = (older: ParsedPost, newer: ParsedPost): ParsedPost => {
+  const unknownCounts = (newer.unknownCounts ?? []).filter((key) => older.unknownCounts?.includes(key) ?? false)
+  return {
+    post: mergeSightings(older.post, newer.post, newer.unknownCounts),
+    state: newer.state ?? older.state,
+    ...(unknownCounts.length === 0 ? {} : { unknownCounts })
+  }
+}
 
 const typename = (value: unknown) =>
   Predicate.hasProperty(value, "__typename") && Predicate.isString(value.__typename) ? value.__typename : undefined
@@ -153,13 +171,19 @@ export const parseResponse = (operation: string, body: unknown): ParsedResponse 
 
     const kind = typename(value)
     if (kind === "Tweet" && holdsPost(value)) {
-      const parsed = Result.flatMap(Result.mapError(decodeTweet(value), (issue) => issue.message), parsePost)
-      if (Result.isSuccess(parsed)) posts.set(parsed.success.post.id, parsed.success)
-      else failures.push({ path, message: parsed.failure })
+      const parsed = readItem(() =>
+        Result.flatMap(Result.mapError(decodeTweet(value), (issue) => issue.message), parsePost)
+      )
+      if (Result.isSuccess(parsed)) {
+        const seen = posts.get(parsed.success.post.id)
+        posts.set(parsed.success.post.id, seen === undefined ? parsed.success : mergeCopies(seen, parsed.success))
+      } else failures.push({ path, message: parsed.failure })
     }
     // A person's profile; X also types a profile's timeline container `User`, without an id, which isn't one.
     if (kind === "User" && Predicate.hasProperty(value, "rest_id")) {
-      const parsed = Result.flatMap(Result.mapError(decodeUser(value), (issue) => issue.message), parseUser)
+      const parsed = readItem(() =>
+        Result.flatMap(Result.mapError(decodeUser(value), (issue) => issue.message), parseUser)
+      )
       if (Result.isFailure(parsed)) failures.push({ path, message: parsed.failure })
       else if (parsed.success !== undefined) users.set(parsed.success.user.id, parsed.success)
     }

@@ -1,10 +1,12 @@
 // What waits to be uploaded, in IndexedDB so it survives the service worker stopping, the browser closing and days
 // offline. Records are queued under the connection (server and token) they were captured with; a batch is fixed once
-// formed, with its id, so a retry sends the same batch and tide stores it once.
+// formed, with its id, so a retry sends the same batch and tide stores it once. A queued record that names a private
+// page (an older build's) never goes up: it leaves the queue when the next batch is formed.
 import type { CaptureBatch } from "@envoyos/tide-domain/capture/Capture"
 import * as Context from "effect/Context"
 import * as Effect from "effect/Effect"
 import * as Layer from "effect/Layer"
+import { publicPartOf } from "../capture/Privacy.ts"
 import { committed, openDatabase, result } from "../shared/IndexedDb.ts"
 import { batchSize } from "./Batches.ts"
 
@@ -108,29 +110,65 @@ export class Queue extends Context.Service<Queue, {
         })
 
         const next = Effect.fn("Queue.next")(function*(limits: { readonly records: number; readonly bytes: number }) {
-          return yield* transact([RECORDS, BATCHES], async (transaction): Promise<PendingBatch | undefined> => {
+          return yield* transact([RECORDS, BATCHES, STATS], async (transaction): Promise<PendingBatch | undefined> => {
             const queued = transaction.objectStore(RECORDS)
             const batches = transaction.objectStore(BATCHES)
+            const stats = transaction.objectStore(STATS)
+
+            // Rows with what may go up of each; rows of which nothing may leave the queue at once.
+            const publicRows = async (rows: ReadonlyArray<QueuedRow>) => {
+              const kept: Array<QueuedRow> = []
+              let bytes = 0
+              for (const row of rows) {
+                const record = publicPartOf(row.record)
+                if (record !== undefined) kept.push(record === row.record ? row : { ...row, record })
+                else {
+                  queued.delete(row.seq!)
+                  bytes += row.bytes
+                }
+              }
+              const removed = rows.length - kept.length
+              if (removed > 0) {
+                const totals = await totalsOf(stats)
+                stats.put({ ...totals, records: totals.records - removed, bytes: totals.bytes - bytes })
+              }
+              return kept
+            }
 
             const [formed] = (await result(batches.getAll(null, 1))) as Array<BatchRow>
             if (formed !== undefined) {
-              const rows = (await Promise.all(formed.seqs.map((seq) => result(queued.get(seq))))) as Array<QueuedRow>
-              return { batchId: formed.batchId, connection: formed.connection, records: rows.map((row) => row.record) }
+              const stored = (await Promise.all(formed.seqs.map((seq) => result(queued.get(seq))))) as Array<
+                QueuedRow | undefined
+              >
+              const rows = await publicRows(stored.filter((row) => row !== undefined))
+              if (rows.length > 0) {
+                if (rows.length < formed.seqs.length) batches.put({ ...formed, seqs: rows.map((row) => row.seq!) })
+                return {
+                  batchId: formed.batchId,
+                  connection: formed.connection,
+                  records: rows.map((row) => row.record)
+                }
+              }
+              batches.delete(formed.batchId)
             }
 
-            const [oldest] = (await result(queued.getAll(null, 1))) as Array<QueuedRow>
-            if (oldest === undefined) return undefined
-            const rows = (await result(
-              queued.index("connection").getAll(oldest.connection, limits.records)
-            )) as Array<QueuedRow>
-            const taken = rows.slice(0, batchSize(rows.map((row) => row.bytes), limits))
-            const batch: BatchRow = {
-              batchId: crypto.randomUUID(),
-              connection: oldest.connection,
-              seqs: taken.map((row) => row.seq!)
+            for (;;) {
+              const [oldest] = (await result(queued.getAll(null, 1))) as Array<QueuedRow>
+              if (oldest === undefined) return undefined
+              const rows = await publicRows(
+                (await result(queued.index("connection").getAll(oldest.connection, limits.records))) as Array<QueuedRow>
+              )
+              // Every record read was private and has left the queue: the next ones are read.
+              if (rows.length === 0) continue
+              const taken = rows.slice(0, batchSize(rows.map((row) => row.bytes), limits))
+              const batch: BatchRow = {
+                batchId: crypto.randomUUID(),
+                connection: oldest.connection,
+                seqs: taken.map((row) => row.seq!)
+              }
+              batches.put(batch)
+              return { batchId: batch.batchId, connection: batch.connection, records: taken.map((row) => row.record) }
             }
-            batches.put(batch)
-            return { batchId: batch.batchId, connection: batch.connection, records: taken.map((row) => row.record) }
           })
         })
 

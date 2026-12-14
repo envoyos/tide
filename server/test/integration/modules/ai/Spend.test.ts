@@ -33,7 +33,8 @@ layer(testFeatures(configured))("Model configuration", (it) => {
     assert.deepStrictEqual(yield* spend.check(user.id, "ask"), { _tag: "Off" })
   }))
 
-  it.effect("uses the owner's gateway charges and resets the daily limit at midnight UTC", () =>
+  // The windows come from the host's usage report (read in Gateway.test.ts); this guards how Spend reads them.
+  it.effect("stops jobs while the day's window is over its cap, and runs them once it is under", () =>
     Effect.gen(function*() {
       const { user } = yield* ownerFixture
       const other = yield* ownerFixture
@@ -46,8 +47,5 @@ layer(testFeatures(configured))("Model configuration", (it) => {
       const current = yield* spend.status(user.id)
       assert.deepStrictEqual([current.day.spentMicros, current.month.spentMicros], [0, 3_000_000])
       assert.deepStrictEqual(yield* spend.check(user.id, "ask"), { _tag: "Ok" })
-      assert.deepStrictEqual(yield* spend.history(user.id, 2), [
-        { day: "1970-01-01", role: "drafting", model: "writer", calls: 1, costMicros: 3_000_000 }
-      ])
     }))
 })

@@ -11,7 +11,6 @@ import * as Effect from "effect/Effect"
 import * as Layer from "effect/Layer"
 import * as Schema from "effect/Schema"
 import { Database } from "../../platform/db/Database.ts"
-import { Models } from "../../platform/models/Models.ts"
 import { ModelJobs } from "../ai/ModelJobs.ts"
 import { Memory } from "../memory/Memory.ts"
 import { suggestionEvents, suggestions } from "./tables.ts"
@@ -64,8 +63,7 @@ export class FeedbackReasons extends Context.Service<FeedbackReasons, {
       const db = yield* Database
       const jobs = yield* ModelJobs
       const memory = yield* Memory
-      const models = yield* Models
-      const by = { kind: "model", job: "feedbackReasons", model: models.smallModel } as const
+      const author = (model: string) => ({ kind: "model", job: "feedbackReasons", model } as const)
 
       const codesOf = (data: SuggestionEventData): ReadonlyArray<SkipReason | EditChange> =>
         data.kind === "skipped" || data.kind === "edited"
@@ -73,7 +71,7 @@ export class FeedbackReasons extends Context.Service<FeedbackReasons, {
           : []
 
       // The lesson a code proposes for an account, once: found again by the stable key in its evidence.
-      const learn = Effect.fnUntraced(function*(event: Pending, code: SkipReason | EditChange) {
+      const learn = Effect.fnUntraced(function*(event: Pending, code: SkipReason | EditChange, by: Derived["by"]) {
         const text = LESSON_TEXT[code]
         if (text === null) return
         const userId = event.userId as UserId
@@ -134,7 +132,11 @@ export class FeedbackReasons extends Context.Service<FeedbackReasons, {
                 }\n</subject>`
               }
             ]
-          }).pipe(Effect.map((outcome) => outcome._tag === "Answered" ? { changes: outcome.value.changes } : null)) :
+          }).pipe(
+            Effect.map((outcome) =>
+              outcome._tag === "Answered" ? { by: author(outcome.model), changes: outcome.value.changes } : null
+            )
+          ) :
           yield* jobs.generate(userId, "feedbackReasons", {
             schema: Reasons,
             prompt: [
@@ -145,17 +147,21 @@ export class FeedbackReasons extends Context.Service<FeedbackReasons, {
               },
               { role: "user", content: `<subject id="${event.id}">\n${textOf(draft)}\n</subject>` }
             ]
-          }).pipe(Effect.map((outcome) => outcome._tag === "Answered" ? { reasons: outcome.value.reasons } : null))
+          }).pipe(
+            Effect.map((outcome) =>
+              outcome._tag === "Answered" ? { by: author(outcome.model), reasons: outcome.value.reasons } : null
+            )
+          )
         if (derived === null) return false
 
-        const kept: Derived = { by, ...derived }
+        const kept: Derived = derived
         if (event.data.kind !== "skipped" && event.data.kind !== "edited") return false
         yield* db.update(suggestionEvents).set({ data: { ...event.data, derived: kept } }).where(and(
           eq(suggestionEvents.userId, event.userId as `user_${string}`),
           eq(suggestionEvents.id, event.id as `sevent_${string}`)
         )).pipe(Effect.orDie)
         for (const code of new Set([...kept.reasons ?? [], ...kept.changes ?? []])) {
-          yield* learn({ ...event, data: { ...event.data, derived: kept } }, code)
+          yield* learn({ ...event, data: { ...event.data, derived: kept } }, code, kept.by)
         }
         return true
       })

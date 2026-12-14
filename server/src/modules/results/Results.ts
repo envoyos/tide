@@ -4,10 +4,18 @@ import type { AccountId, UserId } from "@envoyos/tide-domain/Ids"
 import { MetricSnapshot } from "@envoyos/tide-domain/library/PostCard"
 import { bestTimesOf } from "@envoyos/tide-domain/results/BestTimes"
 import { patternsOf, type PostOutcome } from "@envoyos/tide-domain/results/Patterns"
-import { AnalyticsPoint, Audience, Growth, Patterns, PostResult, PostStory } from "@envoyos/tide-domain/results/Results"
+import {
+  AnalyticsPoint,
+  Audience,
+  CHECKPOINT_DELAY_MS,
+  Growth,
+  Patterns,
+  PostResult,
+  PostStory
+} from "@envoyos/tide-domain/results/Results"
 import { PostTags } from "@envoyos/tide-domain/tags/Tags"
 import type { XPost } from "@envoyos/tide-domain/x/XPost"
-import { and, asc, desc, eq, gte, inArray, sql } from "drizzle-orm"
+import { and, asc, desc, eq, gte, inArray, isNull, sql } from "drizzle-orm"
 import * as Context from "effect/Context"
 import * as DateTime from "effect/DateTime"
 import * as Duration from "effect/Duration"
@@ -112,6 +120,7 @@ export class Results extends Context.Service<Results, {
         return yield* db.select({ post: posts.post }).from(posts).where(and(
           eq(posts.userId, userId as `user_${string}`),
           eq(posts.authorXUserId, xUserId),
+          isNull(posts.deletedAt),
           gte(posts.createdAt, since)
         )).orderBy(desc(posts.createdAt)).pipe(Effect.map((rows) => rows.map((row) => row.post)), Effect.orDie)
       })
@@ -134,6 +143,7 @@ export class Results extends Context.Service<Results, {
         const rows = yield* db.select({ xPostId: posts.xPostId, at: posts.createdAt }).from(posts).where(and(
           eq(posts.userId, userId as `user_${string}`),
           eq(posts.authorXUserId, me),
+          isNull(posts.deletedAt),
           query.since === undefined ? undefined : gte(posts.createdAt, query.since),
           before(posts.createdAt, posts.xPostId, cursor)
         )).orderBy(desc(posts.createdAt), desc(posts.xPostId)).limit(size + 1).pipe(Effect.orDie)
@@ -151,7 +161,10 @@ export class Results extends Context.Service<Results, {
               if (card === undefined) return []
               const points = analytics.get(row.xPostId) ?? []
               const after = (hours: number) =>
-                points.find((point) => point.at.epochMilliseconds - row.at.epochMilliseconds >= hours * HOUR) ?? null
+                points.find((point) => {
+                  const delay = point.at.epochMilliseconds - row.at.epochMilliseconds - hours * HOUR
+                  return delay >= 0 && delay <= CHECKPOINT_DELAY_MS
+                }) ?? null
               return [
                 new PostResult({
                   card,

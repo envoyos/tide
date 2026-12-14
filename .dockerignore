@@ -2,6 +2,7 @@
 !pnpm-lock.yaml
 !pnpm-workspace.yaml
 !package.json
+!LICENSE
 !tsconfig*.json
 !app.ts
 !domain/**
@@ -18,3 +19,6 @@
 **/dist
 **/*.tsbuildinfo
 **/.tanstack
+**/test
+**/.vitest
+**/dist-artifact

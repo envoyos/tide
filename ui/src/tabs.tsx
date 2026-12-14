@@ -46,6 +46,7 @@ export function TabsList({ className, variant = "underline", children, ...props 
           className={cn(
             "pointer-events-none absolute top-0 left-0 -z-10 opacity-0 data-visible:opacity-100",
             "translate-x-(--active-tab-left) translate-y-(--active-tab-top) w-(--active-tab-width) h-(--active-tab-height)",
+            "transition-[translate,width,height] duration-300 ease-swift motion-reduce:transition-none",
             variant === "underline" &&
               "after:absolute after:inset-x-2.5 after:bottom-0 after:h-0.5 after:rounded-full after:bg-ink",
             // In dark the thumb steps up from the track instead of casting a shadow (Aave's segmented control).

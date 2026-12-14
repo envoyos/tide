@@ -10,7 +10,7 @@ describe("actionOf", () => {
 
     assert.deepStrictEqual(
       { kind: action?.kind, postId: action?.postId, text: action?.text, made: action?.created?.post.replyTo?.postId },
-      { kind: "reply", postId: "2130361566247735634", text: "doing this now", made: "2130361566247735634" }
+      { kind: "reply", postId: "2130361565185044645", text: "ogutu umin vam", made: "2130361565185044645" }
     )
   })
 
@@ -18,19 +18,19 @@ describe("actionOf", () => {
     const post = actionOf({ operation: "CreateTweet", variables: { tweet_text: "gm" }, body: {} })
     const quote = actionOf({
       operation: "CreateTweet",
-      variables: { tweet_text: "this", attachment_url: "https://x.com/someone/status/2130361566247735634" },
+      variables: { tweet_text: "this", attachment_url: "https://x.com/someone/status/2130361565185044645" },
       body: {}
     })
 
     assert.deepStrictEqual([post?.kind, post?.postId, post?.created], ["post", null, null])
-    assert.deepStrictEqual([quote?.kind, quote?.postId], ["quote", "2130361566247735634"])
+    assert.deepStrictEqual([quote?.kind, quote?.postId], ["quote", "2130361565185044645"])
   })
 
   it.each(
     [
-      ["FavoriteTweet", "like", "2129997003614527921"],
-      ["CreateBookmark", "bookmark", "2130361566247735634"],
-      ["CreateShareLink", "share", "2130361566247735634"]
+      ["FavoriteTweet", "like", "2129997000475668645"],
+      ["CreateBookmark", "bookmark", "2130361565185044645"],
+      ["CreateShareLink", "share", "2130361565185044645"]
     ] as const
   )("%s, from the request: %s of its post", (operation, kind, postId) => {
     const action = fromFixture(operation)
@@ -59,7 +59,7 @@ describe("actionOf", () => {
 
     assert.deepStrictEqual(
       [follow?.kind, follow?.personId, follow?.person?.user.handle, unfollow?.kind],
-      ["follow", "1518667546370756609", "mhenrixon", "unfollow"]
+      ["follow", "1518379258483830949", "loguroneb", "unfollow"]
     )
   })
 
@@ -88,19 +88,19 @@ describe("actionOf, X's newer request names", () => {
   it("a like in X's current shape: its post from tweetId", () => {
     const action = actionOf({ operation: "FavoriteTweet", ...responseRecordFixture("FavoriteTweet", 1, "current") })
 
-    assert.deepStrictEqual([action?.kind, action?.postId], ["like", "2131069131655200812"])
+    assert.deepStrictEqual([action?.kind, action?.postId], ["like", "2131069127492628645"])
   })
 
   it("a reply asked with camel-cased variables: its text and the post replied to", () => {
     const action = actionOf({
       operation: "CreateTweet",
-      variables: { tweetText: "doing this now", reply: { inReplyToTweetId: "2130361566247735634" } },
+      variables: { tweetText: "doing this now", reply: { inReplyToTweetId: "2130361565185044645" } },
       body: {}
     })
 
     assert.deepStrictEqual(
       [action?.kind, action?.postId, action?.text],
-      ["reply", "2130361566247735634", "doing this now"]
+      ["reply", "2130361565185044645", "doing this now"]
     )
   })
 

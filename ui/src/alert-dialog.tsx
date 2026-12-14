@@ -1,6 +1,8 @@
 import {
   type ComponentProps,
   type KeyboardEvent,
+  type MouseEvent,
+  type PointerEvent,
   type ReactNode,
   useCallback,
   useEffect,
@@ -179,10 +181,17 @@ export function AlertDialogAction({
   shape,
   block = true,
   value = "confirm",
+  onPointerDown,
   ...props
 }: AlertDialogCloseProps) {
   const haptic = useHaptics()
-  const press = useCallback(() => haptic("nudge"), [haptic])
+  const press = useCallback(
+    (event: PointerEvent<HTMLButtonElement>) => {
+      haptic("nudge")
+      onPointerDown?.(event)
+    },
+    [haptic, onPointerDown]
+  )
   return (
     <AlertDialogClosePrimitive
       {...props}
@@ -199,22 +208,31 @@ export function AlertDialogAction({
 
 const HOLD_MS = 1500
 
-type HoldPhase = "idle" | "holding" | "done"
+type HoldPhase = "idle" | "holding" | "armed" | "done"
+
+const isActivationKey = (key: string) => key === " " || key === "Enter"
 
 /**
  * Press and hold for 1.5s to confirm; letting go early rewinds the fill. For answers that can't be
  * undone, where one stray tap must not be enough.
+ *
+ * Screen readers, voice control and switch devices can only click, so a click with no pointer behind it
+ * arms the button and a second one confirms. The visible label is the button's name and each step is
+ * announced.
  */
 export function AlertDialogHoldAction({
   className,
   label = "Hold to confirm",
   holdingLabel = "Keep holding",
+  armedLabel = "Press again to confirm",
   doneLabel = "Done",
   onConfirm
 }: {
   readonly className?: string
   readonly label?: string
   readonly holdingLabel?: string
+  /** Shown after an assistive-technology click, until a second click confirms or focus leaves. */
+  readonly armedLabel?: string
   readonly doneLabel?: string
   readonly onConfirm?: () => void
 }) {
@@ -225,19 +243,21 @@ export function AlertDialogHoldAction({
 
   useEffect(() => () => window.clearTimeout(timer.current), [])
 
+  const finish = useCallback(() => {
+    setPhase("done")
+    haptic("nudge")
+    onConfirm?.()
+    timer.current = window.setTimeout(() => close.current?.click(), 350)
+  }, [haptic, onConfirm])
+
   const start = useCallback(() => {
-    if (phase !== "idle") {
+    if (phase !== "idle" && phase !== "armed") {
       return
     }
     haptic("light")
     setPhase("holding")
-    timer.current = window.setTimeout(() => {
-      setPhase("done")
-      haptic("nudge")
-      onConfirm?.()
-      window.setTimeout(() => close.current?.click(), 350)
-    }, HOLD_MS)
-  }, [haptic, onConfirm, phase])
+    timer.current = window.setTimeout(finish, HOLD_MS)
+  }, [finish, haptic, phase])
 
   const cancel = useCallback(() => {
     if (phase !== "holding") {
@@ -247,11 +267,35 @@ export function AlertDialogHoldAction({
     setPhase("idle")
   }, [phase])
 
+  // Pointer and key presses hold instead; their clicks carry a click count or are cancelled at the key.
+  const click = useCallback(
+    (event: MouseEvent<HTMLButtonElement>) => {
+      if (event.detail !== 0) {
+        return
+      }
+      if (phase === "idle") {
+        haptic("light")
+        setPhase("armed")
+      } else if (phase === "armed") {
+        finish()
+      }
+    },
+    [finish, haptic, phase]
+  )
+
+  const disarm = useCallback(() => {
+    if (phase === "armed") {
+      setPhase("idle")
+    }
+  }, [phase])
+
   const keyDown = useCallback(
     (event: KeyboardEvent<HTMLButtonElement>) => {
-      if ((event.key === " " || event.key === "Enter") && !event.repeat) {
+      if (isActivationKey(event.key)) {
         event.preventDefault()
-        start()
+        if (!event.repeat) {
+          start()
+        }
       }
     },
     [start]
@@ -259,25 +303,34 @@ export function AlertDialogHoldAction({
 
   const keyUp = useCallback(
     (event: KeyboardEvent<HTMLButtonElement>) => {
-      if (event.key === " " || event.key === "Enter") {
+      if (isActivationKey(event.key)) {
+        // Space clicks on key up; the hold already decided.
+        event.preventDefault()
         cancel()
       }
     },
     [cancel]
   )
 
-  const text = phase === "idle" ? label : phase === "holding" ? holdingLabel : doneLabel
+  const text = phase === "idle" ?
+    label :
+    phase === "holding" ?
+    holdingLabel :
+    phase === "armed" ?
+    armedLabel :
+    doneLabel
 
   return (
     <>
       <button
         type="button"
-        aria-label={label}
         data-phase={phase}
         onPointerDown={start}
         onPointerUp={cancel}
         onPointerLeave={cancel}
         onPointerCancel={cancel}
+        onClick={click}
+        onBlur={disarm}
         onKeyDown={keyDown}
         onKeyUp={keyUp}
         onContextMenu={preventDefault}
@@ -298,6 +351,9 @@ export function AlertDialogHoldAction({
           <TextMorph>{text}</TextMorph>
         </span>
       </button>
+      <span role="status" className="sr-only">
+        {phase === "armed" || phase === "done" ? text : ""}
+      </span>
       <AlertDialogClosePrimitive
         ref={close}
         value="confirm"

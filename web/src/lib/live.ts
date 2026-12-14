@@ -13,6 +13,7 @@ import {
   accountsReactivityKey,
   cyclesReactivityKey,
   devicesReactivityKey,
+  libraryReactivityKey,
   liveReactivityKey,
   memoryReactivityKey,
   peopleReactivityKey,
@@ -52,7 +53,13 @@ const keysOf = (event: LiveEvent): ReadonlyArray<string> => {
     case "SuggestionPosted":
       return [suggestionsReactivityKey, planReactivityKey, accountsReactivityKey]
     case "CaptureParsed":
-      return [accountsReactivityKey, suggestionsReactivityKey, planReactivityKey, peopleReactivityKey]
+      return [
+        accountsReactivityKey,
+        suggestionsReactivityKey,
+        planReactivityKey,
+        peopleReactivityKey,
+        libraryReactivityKey
+      ]
     case "WaitingChanged":
       return [peopleReactivityKey]
     // A window comes with its suggestion: Home's windows and list both read again.

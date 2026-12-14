@@ -1,9 +1,10 @@
 /**
  * Example people and posts for the post pieces page: checks and badges, polls, articles, long posts, quotes with each
- * media layout and link cards. Every name, handle and number is invented; pictures come from picsum.photos.
+ * media layout and link cards. Every name, handle and number is invented; pictures are drawn locally.
  */
 import type { XCard } from "@envoyos/tide-domain/x/XPost"
 
+import { portrait, scene } from "./pictures.ts"
 import { ago, card, hours, KAITO, LENA, MIRA, person, photo, post, textOf, VIDEO } from "./x.ts"
 
 /** A person with the organisation's badge X shows after the name. */
@@ -11,12 +12,12 @@ export const NOOR = person({
   handle: "noor_at_loom",
   name: "Noor Haddad",
   bio: "Design engineer at Loom & Lathe. Building calm tools.",
-  avatarUrl: "https://picsum.photos/id/177/200/200",
-  bannerUrl: "https://picsum.photos/id/1043/1500/500",
+  avatarUrl: portrait("177"),
+  bannerUrl: scene("1043", 1500, 500),
   verified: true,
   affiliate: {
     label: "Loom & Lathe",
-    imageUrl: "https://picsum.photos/id/119/64/64",
+    imageUrl: portrait("119"),
     url: "https://x.com/loomandlathe"
   },
   followers: 7_850,
@@ -27,8 +28,8 @@ export const CITY_HALL = person({
   handle: "harbortown_gov",
   name: "Harbortown City",
   bio: "The official account of the city of Harbortown. Service alerts and public notices.",
-  avatarUrl: "https://picsum.photos/id/1067/200/200",
-  bannerUrl: "https://picsum.photos/id/1016/1500/500",
+  avatarUrl: portrait("1067"),
+  bannerUrl: scene("1016", 1500, 500),
   verified: true,
   verifiedType: "Government",
   followers: 214_000,
@@ -86,7 +87,7 @@ export const ARTICLE_POST = card(
       id: "1870000000000000001",
       title: "Seven lessons from rebuilding a token system",
       previewText: "We deleted four hundred colours and the product got calmer. Here is what we kept, and why.",
-      coverUrl: "https://picsum.photos/id/1039/1200/628",
+      coverUrl: scene("1039", 1200, 628),
       publishedAt: null,
       text: null
     }
@@ -144,7 +145,7 @@ const LARGE_CARD: XCard = {
   title: "Effect: the missing standard library for TypeScript",
   description: "Build robust apps with typed errors, resources and concurrency.",
   domain: "effect.website",
-  image: { url: "https://picsum.photos/id/180/1200/628", width: 1200, height: 628, altText: null }
+  image: { url: scene("180", 1200, 628), width: 1200, height: 628, altText: null }
 }
 
 const SMALL_CARD: XCard = {
@@ -153,7 +154,7 @@ const SMALL_CARD: XCard = {
   title: "Calm tools are quiet by design",
   description: "Why the best interface is often the one that says the least.",
   domain: "notes.example.com",
-  image: { url: "https://picsum.photos/id/1025/400/400", width: 400, height: 400, altText: null }
+  image: { url: scene("1025", 400, 400), width: 400, height: 400, altText: null }
 }
 
 export const LARGE_LINK_POST = card(

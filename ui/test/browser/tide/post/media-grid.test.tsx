@@ -1,13 +1,14 @@
-import { assert, describe, it } from "@effect/vitest"
+import { afterEach, assert, describe, it } from "@effect/vitest"
 import type { XMedia } from "@envoyos/tide-domain/x/XPost"
 import { act } from "react"
-import { createRoot } from "react-dom/client"
 
 import { MediaGrid } from "../../../../src/tide/post/media-grid.tsx"
 import { MEDIA_GRID_CSS, photoUrl } from "../../../fixtures/media-grid.ts"
+import { mount, unmountAll } from "../../mount.ts"
 
 // React flushes renders inside `act` only when told it runs under a test
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
+afterEach(unmountAll)
 document.head.append(Object.assign(document.createElement("style"), { textContent: MEDIA_GRID_CSS }))
 
 const photo = (key: string, width: number, height: number): XMedia => ({
@@ -22,8 +23,9 @@ const photo = (key: string, width: number, height: number): XMedia => ({
 const WIDE = (key: string) => photo(key, 1600, 1000)
 
 const render = async (media: ReadonlyArray<XMedia>, sensitive = false) => {
-  const host = document.body.appendChild(Object.assign(document.createElement("div"), { style: "width:400px" }))
-  await act(async () => createRoot(host).render(<MediaGrid media={media} sensitive={sensitive} />))
+  const host = Object.assign(document.createElement("div"), { style: "width:400px" })
+  const root = mount(host)
+  await act(async () => root.render(<MediaGrid media={media} sensitive={sensitive} />))
   const grid = host.querySelector<HTMLElement>("[data-slot=media-grid]")!
   const size = (element: Element) => {
     const { width, height } = element.getBoundingClientRect()
@@ -41,8 +43,8 @@ describe("MediaGrid", () => {
         new Uint8Array(29824).fill(128)
       ], { type: "audio/wav" })
     )
-    const host = document.body.appendChild(document.createElement("div"))
-    const root = createRoot(host)
+    const host = document.createElement("div")
+    const root = mount(host)
     const media: ReadonlyArray<XMedia> = [{
       kind: "video",
       mediaKey: "refresh",
@@ -67,8 +69,6 @@ describe("MediaGrid", () => {
       assert.isFalse(player.paused)
       assert.isAtLeast(player.currentTime, 1)
     } finally {
-      await act(async () => root.unmount())
-      host.remove()
       URL.revokeObjectURL(url)
     }
   })

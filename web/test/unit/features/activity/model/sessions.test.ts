@@ -5,6 +5,7 @@ import {
   clickRuns,
   dayLabel,
   groupBySession,
+  sessionsSince,
   timelineLines
 } from "../../../../../src/features/activity/model/sessions.ts"
 
@@ -47,6 +48,17 @@ describe("groupBySession", () => {
 
   it("no items: no groups", () => {
     assert.deepStrictEqual(groupBySession([], [session]), [])
+  })
+})
+
+describe("sessionsSince", () => {
+  it("reaches a session ending a moment before the oldest item", () => {
+    const since = Date.parse(sessionsSince(NOON))
+    assert.isAtMost(since, NOON - MINUTE)
+  })
+
+  it("older items in the same window keep the same read", () => {
+    assert.strictEqual(sessionsSince(NOON), sessionsSince(NOON - 60 * MINUTE))
   })
 })
 

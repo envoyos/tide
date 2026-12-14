@@ -7,7 +7,6 @@ import { NodeServices } from "@effect/platform-node"
 import { database, verify } from "@envoyos/runtime/Database"
 import { health, server, web } from "@envoyos/runtime/Server"
 import { run } from "@envoyos/runtime/Worker"
-import type { Assignment } from "@envoyos/sdk/Jobs"
 import { Config, Effect, Layer, Schedule } from "effect"
 import {
   ClusterWorkflowEngine,
@@ -21,11 +20,9 @@ import {
 import { layerWebCrypto } from "effect/crypto/Digest"
 import { FetchHttpClient, HttpRouter } from "effect/http"
 
-import { application, maintenance } from "./Application.ts"
+import { application } from "./Application.ts"
 import { AppConfig } from "./config/AppConfig.ts"
 import { history } from "./Migrations.ts"
-import { runTool } from "./modules/mcp/Installed.ts"
-import { runCommand, telegramJob } from "./modules/telegram/Bot.ts"
 import { Messenger } from "./modules/telegram/Messenger.ts"
 import { TelegramLinks } from "./modules/telegram/TelegramLinks.ts"
 import { Database } from "./platform/db/Database.ts"
@@ -36,18 +33,9 @@ import { Models } from "./platform/models/Models.ts"
 import { RateLimiterLive } from "./platform/ratelimit/RateLimits.ts"
 import { ObjectStorage } from "./platform/storage/ObjectStorage.ts"
 import { mediaRoutes } from "./platform/storage/Transfers.ts"
-import { tick } from "./roles/Control.ts"
+import { dispatch } from "./roles/Dispatch.ts"
 import { FeaturesLive } from "./roles/Features.ts"
 import { IngestLive, NotifyLive } from "./roles/Workers.ts"
-
-const dispatch = Effect.fn("Tide.dispatch")(function*(assignment: typeof Assignment.Type) {
-  if (assignment.job === maintenance.name) {
-    yield* tick(assignment.deadline - maintenance.timeout)
-    return true
-  }
-  if (assignment.job === telegramJob.name) return yield* runCommand(assignment)
-  return yield* runTool(assignment)
-})
 
 const program = Effect.gen(function*() {
   yield* verify("tide", yield* history)

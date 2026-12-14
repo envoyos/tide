@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "568cb278-124e-42bb-853b-83edf43196c1",
+  "prevIds": [
+    "4b1aa887-6422-4270-bb41-70a373df2c6e"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "post_metrics",
+        "unknown_counts"
+      ],
+      "writes": [
+        "s|col|public.post_metrics.unknown_counts",
+        "n|col|public.post_metrics.unknown_counts",
+        "e|col|public.post_metrics.unknown_counts"
+      ],
+      "reads": [
+        "n|tbl|public.post_metrics",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "post_metrics",
+        "name": "unknown_counts",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 1,
+        "default": "'{}'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

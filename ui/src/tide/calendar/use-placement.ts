@@ -12,9 +12,13 @@ export interface Placing {
 
 const dayKey = (date: Date) => format(date, "yyyy-MM-dd")
 
+const CONTROLS =
+  "button, a[href], select, summary, [role=button], [role=link], [role=tab], [role=radio], [role=menuitem]"
+
 /**
  * Placing a draft without a drag: picked, it starts at the first free-ish slot; the arrow keys (read on the window, so a
- * click on the grid doesn't end it) or `move` step it, Enter or `commit` schedules it, Escape or `cancel` gives it back.
+ * click on the grid doesn't end it) or `move` step it, Enter (but on another control) or `commit` schedules it, Escape
+ * or `cancel` gives it back.
  * Each step says where it would go, and what the rules say about it.
  */
 export function usePlacement({
@@ -89,8 +93,12 @@ export function usePlacement({
         return
       }
       if (event.key === "Escape") cancel()
-      else if (event.key === "Enter") commit()
-      else {
+      else if (event.key === "Enter") {
+        // Enter on a control (Cancel, Today, the tray's toggle) is that control's; only the draft placed schedules
+        const placed = `[data-draft-id="${CSS.escape(placing.draft.id)}"]`
+        if (target instanceof HTMLElement && target.closest(CONTROLS) && !target.closest(placed)) return
+        commit()
+      } else {
         const next = stepSlot(placing.start, event.key, grid)
         if (!next && !event.key.startsWith("Arrow")) return
         if (next) move(next)

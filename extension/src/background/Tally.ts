@@ -14,7 +14,7 @@ import {
 } from "../shared/Counts.ts"
 import { dayOf } from "../shared/Day.ts"
 import { committed, openDatabase, result } from "../shared/IndexedDb.ts"
-import { contentsOf } from "./Contents.ts"
+import { type Contents, contentsOf } from "./Contents.ts"
 import type { CaptureRecord } from "./Queue.ts"
 
 interface MinuteRow extends MinuteCounts {
@@ -42,6 +42,19 @@ const open = (name: string) =>
     db.createObjectStore(IDS)
     db.createObjectStore(VIEWERS, { keyPath: "viewerId" })
   })
+
+// What `record` holds, or a single failure when reading it throws.
+const contentsOrFailure = (record: CaptureRecord): Contents => {
+  try {
+    return contentsOf(record)
+  } catch {
+    return {
+      ids: { posts: [], people: [], articles: [], media: [], notifications: [], searches: [] },
+      counts: { records: 1, seen: 0, timelines: 0, analytics: 0, failures: 1, unknown: 0 },
+      viewer: null
+    }
+  }
+}
 
 /** The tally. As with the queue, failures of IndexedDB itself are defects. */
 export class Tally extends Context.Service<Tally, {
@@ -86,8 +99,9 @@ export class Tally extends Context.Service<Tally, {
           offsetMinutes: number
         ) {
           if (records.length === 0) return
-          // Parsed before the transaction opens: it would commit while a large response is read.
-          const read = records.map((record) => ({ record, contents: contentsOf(record) }))
+          // Parsed before the transaction opens: it would commit while a large response is read. A record the parser
+          // throws on counts as one tide couldn't read, and the rest are still counted.
+          const read = records.map((record) => ({ record, contents: contentsOrFailure(record) }))
 
           yield* transact([MINUTES, IDS, VIEWERS], "readwrite", async (transaction) => {
             const minutes = transaction.objectStore(MINUTES)

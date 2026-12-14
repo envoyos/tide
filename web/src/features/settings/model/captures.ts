@@ -14,6 +14,15 @@ export const RETENTIONS: ReadonlyArray<{ readonly days: number | null; readonly 
 export const retentionWords = (days: number | null): string =>
   RETENTIONS.find((each) => each.days === days)?.label ?? `${days} days`
 
+/** Whether keeping raw captures for `to` days keeps less than `from` (`null` is forever), so older ones get deleted. */
+export const retentionShortens = (from: number | null, to: number | null): boolean =>
+  to !== null && (from === null || to < from)
+
+/** What a shorter retention deletes, as the confirmation says it. */
+export const retentionLossWords = (days: number): string =>
+  `Captures older than ${days} days are deleted at the next cleanup, with their stored files. That includes batches ` +
+  `that couldn't be read yet, which can't be rebuilt after. History already read stays.`
+
 /** What a rebuild read, as a sentence: "120 of 300 captures read, 2 failed." or a dry run's sample. */
 export const rebuildWords = (rebuild: Pick<Rebuild, "dryRun" | "done" | "total" | "failed" | "status">): string => {
   const read = `${rebuild.done} of ${rebuild.total} ${rebuild.total === 1 ? "capture" : "captures"} ${

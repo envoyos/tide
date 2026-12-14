@@ -1,22 +1,24 @@
-import { assert, describe, it } from "@effect/vitest"
+import { afterEach, assert, describe, it } from "@effect/vitest"
 import { act } from "react"
-import { createRoot } from "react-dom/client"
 import { userEvent } from "vitest/browser"
 
 import { DraftPreview } from "../../../../src/tide/suggestions/draft-preview.tsx"
 import { ACCOUNT } from "../../../fixtures/suggestions.ts"
+import { mount, unmountAll } from "../../mount.ts"
 
 // React flushes renders inside `act` only when told it runs under a test
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
+afterEach(unmountAll)
 
 const AGENTS = { kind: "post", text: "The agent's words." } as const
 const YOURS = { kind: "post", text: "My own words." } as const
 
 describe("DraftPreview", () => {
   it("shows the owner's version first and the agent's on request", async () => {
-    const host = document.body.appendChild(document.createElement("div"))
+    const host = document.createElement("div")
+    const root = mount(host)
     await act(async () =>
-      createRoot(host).render(
+      root.render(
         <DraftPreview
           kind="post"
           account={ACCOUNT}
