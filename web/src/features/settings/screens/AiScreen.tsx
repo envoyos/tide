@@ -1,22 +1,22 @@
-import { useAtomRefresh, useAtomValue } from "@effect/atom-react/Hooks"
+import { useAtomRefresh } from "@effect/atom-react/Hooks"
 import { ModelsStatus, type SpendRow } from "@envoyos/tide-domain/api/ModelsApi"
 import { ModelJob } from "@envoyos/tide-domain/models/Jobs"
 import type { Settings } from "@envoyos/tide-domain/settings/Settings"
 import { Switch } from "@envoyos/tide-ui/switch"
 import { SettingsRow, SettingsSection } from "@envoyos/tide-ui/tide/settings/settings-section"
 import { toast } from "@envoyos/tide-ui/toast"
-import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { KeyRoundIcon, SparklesIcon } from "lucide-react"
 import { useCallback, useEffect } from "react"
 import { modelsStatusAtom } from "../../../atoms/models.ts"
 import { settingsAtom } from "../../../atoms/settings.ts"
-import { appName, setupUrl } from "../../../lib/api/origins.ts"
+import { appName, profilesUrl, providersUrl, setupUrl } from "../../../lib/api/origins.ts"
 import { modelsSpendAtom } from "../atoms/settings.ts"
 import { AiBudget } from "../components/AiBudget.tsx"
 import { AiJobs } from "../components/AiJobs.tsx"
 import { Loaded } from "../components/Loaded.tsx"
 import { SpendByDay } from "../components/SpendByDay.tsx"
 import { useSettingsChange } from "../hooks/useSettingsChange.ts"
+import { SAMPLE_SETTINGS } from "../model/sampleSettings.ts"
 
 const SPARKLES = <SparklesIcon />
 const KEY = <KeyRoundIcon />
@@ -47,11 +47,13 @@ export function AiScreen() {
     window.addEventListener("focus", refresh)
     return () => window.removeEventListener("focus", refresh)
   }, [refreshStatus, refreshSpend])
-  const settings = useAtomValue(settingsAtom)
   const renderStatus = useCallback(
-    (status: ModelsStatus) =>
-      AsyncResult.isSuccess(settings) ? <AiSettings status={status} saved={settings.value} /> : null,
-    [settings]
+    (status: ModelsStatus) => (
+      <Loaded atom={settingsAtom} sample={SAMPLE_SETTINGS} what="your AI preferences">
+        {(saved) => <AiSettings status={status} saved={saved} />}
+      </Loaded>
+    ),
+    []
   )
   return (
     <>
@@ -78,12 +80,30 @@ function AiSettings({ status, saved }: { readonly status: ModelsStatus; readonly
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-5">
       <SettingsSection title="Models">
+        {!status.drafting && !status.classification && !status.paused && (
+          <div className="mb-2 rounded-2xl bg-field px-4 py-3 text-sm leading-5">
+            <p className="font-semibold">Set up AI in Console</p>
+            <p className="mt-1 text-fg-muted">
+              Check that {appName}{" "}
+              has Intelligence access. Connect a provider, create a profile, then assign it to a role below. Both roles
+              need structured output and permission to use confidential inputs.
+            </p>
+            <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 font-medium text-accent">
+              <a className="rounded-sm focus-ring hover:underline" href={providersUrl} target="_blank" rel="noreferrer">
+                Providers ↗
+              </a>
+              <a className="rounded-sm focus-ring hover:underline" href={profilesUrl} target="_blank" rel="noreferrer">
+                Model profiles ↗
+              </a>
+            </div>
+          </div>
+        )}
         <SettingsRow
           icon={SPARKLES}
           title="Enable AI"
           description={status.paused ? "AI is paused for this installation or application." : available
             ? "Use assigned models for the jobs you choose below."
-            : "Connect a provider and assign a model to get started."}
+            : "You can capture posts and edit drafts without AI."}
         >
           <Switch
             aria-label="Enable AI"
@@ -103,8 +123,20 @@ function AiSettings({ status, saved }: { readonly status: ModelsStatus; readonly
 
 function ModelRole({ title, model }: { readonly title: string; readonly model: string | null }) {
   return (
-    <SettingsRow icon={KEY} title={title} description={model ?? "Assign an active model profile in Console."}>
-      <a className="shrink-0 text-sm font-medium hover:underline" href={setupUrl} target="_blank" rel="noreferrer">
+    <SettingsRow
+      icon={KEY}
+      title={title}
+      description={model ?? (title === "Drafting"
+        ? "For Ask and writing. Choose a profile with text, vision, tools and streaming."
+        : "For tagging, summaries and other background jobs.")}
+    >
+      <a
+        aria-label={model ? `Manage ${title}` : `Set up ${title}`}
+        className="shrink-0 rounded-sm text-sm font-medium focus-ring hover:underline"
+        href={setupUrl}
+        target="_blank"
+        rel="noreferrer"
+      >
         {model ? "Manage" : "Set up"} ↗
       </a>
     </SettingsRow>

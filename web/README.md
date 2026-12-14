@@ -13,3 +13,9 @@ In Console, assign Tide's model roles for AI actions and connect Telegram for al
 1. Run `pnpm test web/test` from the repository root. Run `pnpm --filter @envoyos/tide-web build` to produce `dist/web` at the repository root.
 2. Check the first action in the empty account. In the sample workspace, open a record from a list and reload the page. Verify Back returns to the list.
 3. Repeat at phone width and with the keyboard. Use the [component catalog](../uikit/README.md) to isolate a control.
+
+## When an integration is unavailable
+
+- **Ask** needs the drafting role. Open Settings, then AI usage. Follow the Console links to connect a provider, add a model profile and assign it. Return to the original tab to refresh access without losing your question. The budget notice shows the application limit and its UTC reset. More specific limits can still block a request.
+- **Telegram** needs a linked chat and notification access. Pair the chat in Console, return to Settings, then Telegram, and send a test. Grant Telegram command access to use replies.
+- **Extension** access ends when its device is revoked. Open Settings, then Devices, and generate a new one-time pairing code. Use the same Tide address in the extension. Check Settings, then Extension, for the most recent capture.

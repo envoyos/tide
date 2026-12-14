@@ -81,7 +81,7 @@ export function SettingsRow({
             {icon}
           </span>
         )}
-        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-0.5">
+        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-0.5 [overflow-wrap:anywhere]">
           <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-[15px] leading-5 font-semibold text-fg">
             {title}
           </div>
@@ -93,7 +93,9 @@ export function SettingsRow({
       {children === undefined ?
         null :
         (
-          <div className={cn("flex max-w-full min-w-0 shrink-0 items-center gap-2", stack && "max-sm:w-full")}>
+          <div
+            className={cn("flex max-w-full min-w-0 shrink-0 items-center gap-2", stack && "flex-wrap max-sm:w-full")}
+          >
             {children}
           </div>
         )}

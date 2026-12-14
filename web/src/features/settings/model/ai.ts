@@ -112,3 +112,39 @@ export const spendByRole = (rows: ReadonlyArray<SpendRow>) => {
 
   return [...totals].map(([role, total]) => ({ role, ...total })).toSorted((a, b) => b.costMicros - a.costMicros)
 }
+
+/** Describe the server's decision without duplicating its budget or role checks. */
+export function askRestriction(
+  status: Pick<ModelsStatus, "drafting" | "classification" | "on" | "paused" | "day" | "month" | "jobs">
+) {
+  if (status.paused) return { message: "AI is paused in Console.", action: "Manage budgets", target: "budgets" }
+  if (!status.drafting) {
+    return status.classification ?
+      {
+        message: "Ask needs a drafting profile. Classification can run independently.",
+        action: "Assign drafting",
+        target: "roles"
+      } :
+      {
+        message: "Ask needs a provider and a drafting profile. You can still write and edit drafts.",
+        action: "Set up AI",
+        target: "settings"
+      }
+  }
+  const ask = status.jobs.find(({ job }) => job === "ask")
+  if (!status.on || !ask?.on || ask.check._tag === "Off") {
+    return { message: "Ask is switched off for your account.", action: "AI settings", target: "settings" }
+  }
+  if (ask.check._tag === "Ok") return null
+  const monthly = ask.check.until === "nextMonth"
+  const limit = monthly ? status.month.capMicros : status.day.capMicros
+  const period = monthly ? "monthly" : "daily"
+  const reset = monthly ? "the first day of next month at 00:00 UTC" : "tomorrow at 00:00 UTC"
+  return {
+    message: `You've reached the ${period} AI limit${
+      limit === null ? "" : " of " + capDollars(limit)
+    }. It resets ${reset}.`,
+    action: "Manage budgets",
+    target: "budgets"
+  }
+}

@@ -116,7 +116,8 @@ export const AskGroupLive = HttpApiBuilder.group(
           const id = record.conversation.id
           record.messages.push(yourMessage(world, text, at))
           touch(record, text.slice(0, 48) || "Screenshot")
-          const turn = settings.modelsOff ?
+          const turn = settings.modelsOff || settings.draftingOff || !world.settings.models.on ||
+              world.settings.models.off.includes("ask") ?
             wordsTurn(world, id, runId, CANNED_WORDS.off, at) :
             settings.outOfBudget ?
             wordsTurn(world, id, runId, CANNED_WORDS.overBudget, at) :
@@ -230,7 +231,9 @@ export const AskGroupLive = HttpApiBuilder.group(
           if (!preview.world.accounts.some((each) => each.account.id === payload.account)) {
             return yield* new NotFound({ resource: "account", id: payload.account })
           }
-          if (preview.settings.modelsOff) return yield* new ModelsOff({ message: CANNED_WORDS.off })
+          if (preview.settings.modelsOff) {
+            return yield* new ModelsOff({ message: CANNED_WORDS.off })
+          }
           if (preview.settings.outOfBudget) return yield* new OverBudget({ until: "tomorrow" })
           const text = draftText(payload.draft).trim()
           const notes: Array<DraftNote> = []

@@ -6,7 +6,7 @@ import { toast } from "@envoyos/tide-ui/toast"
 import { format } from "date-fns"
 import { DateTime, Exit } from "effect"
 import { ExternalLinkIcon, MessageCircleIcon, SendIcon } from "lucide-react"
-import { useCallback } from "react"
+import { useCallback, useState } from "react"
 import { useEventListener } from "usehooks-ts"
 
 import { notificationsUrl } from "../../../lib/api/origins.ts"
@@ -33,7 +33,7 @@ function renderLink(link: TelegramLink | null) {
       stack
       description={link
         ? `Since ${format(DateTime.toDateUtc(link.linkedAt), "d MMMM yyyy")}.`
-        : "Connect Telegram in Console to receive messages from Tide."}
+        : "Link your chat in Console. Tide needs notification access for reminders and Telegram command access for replies."}
     >
       {link && <SendTest />}
       <a
@@ -51,17 +51,20 @@ function renderLink(link: TelegramLink | null) {
 
 function SendTest() {
   const test = useAtomSet(telegramTestAtom, { mode: "promiseExit" })
+  const [sending, setSending] = useState(false)
   const sendTest = useCallback(() => {
+    setSending(true)
     void test({}).then((exit) => {
+      setSending(false)
       if (Exit.isSuccess(exit)) toast.success({ title: "Test queued", description: "Check your Telegram chat." })
       else toast.error({ title: "Couldn't send the test", description: "Check the connection in Console." })
     })
   }, [test])
 
   return (
-    <Button variant="outline" size="sm" onClick={sendTest}>
+    <Button variant="outline" size="sm" onClick={sendTest} disabled={sending}>
       <SendIcon aria-hidden="true" />
-      Send a test
+      {sending ? "Sending…" : "Send a test"}
     </Button>
   )
 }

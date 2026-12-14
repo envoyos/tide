@@ -14,6 +14,7 @@ const NO_FOLLOW_UPS: ReadonlyArray<string> = []
 
 export interface AskComposerProps {
   /** A turn is streaming: Send gives way to Stop. */
+  readonly disabled?: boolean
   readonly running: boolean
   readonly onSend: (text: string) => unknown
   readonly onStop: () => unknown
@@ -31,6 +32,7 @@ export interface AskComposerProps {
  * characters, counted near the end) and Send, or Stop while a turn streams. ⌘↩ or Ctrl+↩ sends.
  */
 export function AskComposer({
+  disabled = false,
   running,
   onSend,
   onStop,
@@ -44,7 +46,7 @@ export function AskComposer({
   const counter = useId()
   const trimmed = text.trim()
   const over = text.length > MAX_MESSAGE_LENGTH
-  const sendable = !running && trimmed !== "" && !over
+  const sendable = !disabled && !running && trimmed !== "" && !over
 
   const send = useCallback((event?: FormEvent) => {
     event?.preventDefault()
@@ -63,7 +65,9 @@ export function AskComposer({
         null :
         (
           <div className="flex gap-1.5 overflow-x-auto [scrollbar-width:none]">
-            {followUps.map((label) => <FollowUp key={label} label={label} disabled={running} onPick={onFollowUp} />)}
+            {followUps.map((label) => (
+              <FollowUp key={label} label={label} disabled={disabled || running} onPick={onFollowUp} />
+            ))}
           </div>
         )}
       <div className="flex items-end gap-2 rounded-3xl bg-field p-2 ps-4 focus-within:ring-1 focus-within:ring-accent">

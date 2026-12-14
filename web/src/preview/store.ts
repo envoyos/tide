@@ -54,7 +54,8 @@ export interface Settings {
   outOfBudget: boolean
   /** Every Ask turn fails part way. */
   askFails: boolean
-  /** The server has no Anthropic key: the models are off. */
+  /** Simulate missing provider access or an unassigned drafting role. */
+  draftingOff: boolean
   modelsOff: boolean
 }
 
@@ -64,6 +65,7 @@ const DEFAULT_SETTINGS: Omit<Settings, "network"> = {
   drip: false,
   outOfBudget: false,
   askFails: false,
+  draftingOff: false,
   modelsOff: false
 }
 

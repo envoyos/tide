@@ -66,6 +66,10 @@ export function WorldSection() {
     store.bounce()
   }, [store])
   const failAsk = useCallback((on: boolean) => store.set("askFails", on), [store])
+  const unassignDrafting = useCallback((on: boolean) => {
+    store.set("draftingOff", on)
+    store.bounce()
+  }, [store])
   const turnOff = useCallback((on: boolean) => {
     store.set("modelsOff", on)
     store.bounce()
@@ -111,6 +115,7 @@ export function WorldSection() {
       <Group title="Ask and the models" hint="See Ask responses, the meter in Suggestions and AI settings.">
         <Toggle checked={store.settings.outOfBudget} onChange={spendAll}>Run out of budget</Toggle>
         <Toggle checked={store.settings.askFails} onChange={failAsk}>Ask fails</Toggle>
+        <Toggle checked={store.settings.draftingOff} onChange={unassignDrafting}>Unassign drafting</Toggle>
         <Toggle checked={store.settings.modelsOff} onChange={turnOff}>Models off (no key)</Toggle>
       </Group>
       <Group title="Captures" hint="Suggestions shows when an account needs a fresh capture.">

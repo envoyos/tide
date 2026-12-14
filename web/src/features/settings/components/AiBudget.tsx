@@ -37,7 +37,8 @@ export function AiBudget({ status }: { readonly status: ModelsStatus }) {
       <SettingsRow
         icon={MONTH}
         title="Application limits"
-        description="Daily and monthly limits reset at midnight UTC."
+        stack
+        description="Daily limits reset at 00:00 UTC. Monthly limits reset on the first day of each month at 00:00 UTC."
       >
         <a className="shrink-0 text-sm font-medium hover:underline" href={budgetsUrl} target="_blank" rel="noreferrer">
           Manage budgets ↗

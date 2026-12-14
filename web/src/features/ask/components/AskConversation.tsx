@@ -1,4 +1,4 @@
-import { useAtomSet } from "@effect/atom-react/Hooks"
+import { useAtomRefresh, useAtomSet, useAtomValue } from "@effect/atom-react/Hooks"
 import type { Account } from "@envoyos/tide-domain/accounts/Account"
 import type { Angle } from "@envoyos/tide-domain/ask/Angles"
 import { postIdOfLink } from "@envoyos/tide-domain/ask/Subjects"
@@ -12,11 +12,16 @@ import { toast } from "@envoyos/tide-ui/toast"
 import { Link } from "@tanstack/react-router"
 import * as Exit from "effect/Exit"
 import * as Option from "effect/Option"
+import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { ArrowLeftIcon, ArrowUpRightIcon } from "lucide-react"
 import { type ClipboardEvent, useCallback, useLayoutEffect, useMemo, useRef, useState } from "react"
+import { useEventListener, useInterval } from "usehooks-ts"
 import type { AskOpening } from "../../../atoms/askSheet.ts"
+import { modelsStatusAtom } from "../../../atoms/models.ts"
 import { AccountPicker } from "../../../components/AccountPicker.tsx"
+import { budgetsUrl, setupUrl } from "../../../lib/api/origins.ts"
 import { appName } from "../../../lib/identity.ts"
+import { askRestriction } from "../../settings/model/ai.ts"
 import { uploadScreenshotAtom } from "../atoms/ask.ts"
 import { useAsk } from "../hooks/useAsk.ts"
 import { toolWords, type Turn } from "../model/thread.ts"
@@ -62,6 +67,12 @@ export function AskConversation({ opening, accounts, defaultAccount, page = fals
     opening,
     defaultAccount
   )
+  const status = useAtomValue(modelsStatusAtom)
+  const refresh = useAtomRefresh(modelsStatusAtom)
+  useEventListener("focus", refresh)
+  const restriction = AsyncResult.isSuccess(status) ? askRestriction(status.value) : null
+  useInterval(refresh, restriction?.target === "budgets" ? 60_000 : null)
+  const disabled = restriction !== null || AsyncResult.isInitial(status)
   const upload = useAtomSet(uploadScreenshotAtom, { mode: "promiseExit" })
   const [uploading, setUploading] = useState(false)
   const scroller = useRef<HTMLDivElement>(null)
@@ -159,7 +170,7 @@ export function AskConversation({ opening, accounts, defaultAccount, page = fals
           state.load === "failed" ?
           <LoadProblem onRetry={reload} className="my-4">Couldn't load this conversation.</LoadProblem> :
           turns.length === 0 ?
-          state.subject !== null ?
+          disabled ? null : state.subject !== null ?
             (
               <div className="mt-3 flex flex-col gap-1">
                 {starterLabels.map((label) => <Starter key={label} label={label} onPick={starter} />)}
@@ -177,7 +188,7 @@ export function AskConversation({ opening, accounts, defaultAccount, page = fals
               turns={turns}
               renderAngle={renderAngle}
               renderProposal={renderProposal}
-              onRetry={retry}
+              {...(!disabled ? { onRetry: retry } : {})}
               className="py-5"
             />
           )}
@@ -190,15 +201,33 @@ export function AskConversation({ opening, accounts, defaultAccount, page = fals
           className="max-h-24 shrink-0 overflow-y-auto px-4 pt-2 sm:px-5"
         />
       )}
+      {restriction && !running && state.load === "ready" && (
+        <div role="status" className="mx-4 mt-3 rounded-2xl bg-field px-4 py-3 text-sm leading-5 sm:mx-5">
+          <p className="text-fg-muted">{restriction.message}</p>
+          <a
+            href={restriction.target === "budgets"
+              ? budgetsUrl
+              : restriction.target === "roles"
+              ? setupUrl
+              : "/settings/ai"}
+            target="_blank"
+            rel="noreferrer"
+            className="mt-1 inline-block rounded-sm font-medium text-accent focus-ring hover:underline"
+          >
+            {restriction.action} ↗
+          </a>
+        </div>
+      )}
       {state.load === "ready" && (
         <AskComposer
+          disabled={disabled || uploading}
           running={running}
           onSend={send}
           onStop={stop}
           placeholder={turns.length > 0 ? "Ask a follow-up…" : state.subject ? "Ask about this…" : "Ask anything…"}
-          followUps={answered && !running ? FOLLOW_UP_LABELS : NO_CHIPS}
+          followUps={!disabled && answered && !running ? FOLLOW_UP_LABELS : NO_CHIPS}
           onFollowUp={followUp}
-          onPaste={paste}
+          {...(!disabled && !uploading ? { onPaste: paste } : {})}
           className="shrink-0 px-4 pt-3 pb-4 sm:px-5 sm:pb-5"
         />
       )}

@@ -1,5 +1,5 @@
 import { assert, describe, it } from "@effect/vitest"
-import { dollars, jobGroups } from "../../../../../src/features/settings/model/ai.ts"
+import { askRestriction, dollars, jobGroups } from "../../../../../src/features/settings/model/ai.ts"
 
 describe("jobGroups", () => {
   it("words a paused job with when it resumes", () => {
@@ -52,5 +52,32 @@ describe("dollars", () => {
     ["dollars and cents", 1_234_567, "$1.23"]
   ])("shows micro-dollars as cents under a dollar: %s", (_, micros, expected) => {
     assert.strictEqual(dollars(micros), expected)
+  })
+})
+
+describe("Ask availability", () => {
+  const ready = {
+    drafting: true,
+    classification: true,
+    paused: false,
+    on: true,
+    day: { spentMicros: 0, capMicros: 8_000_000 },
+    month: { spentMicros: 0, capMicros: 100_000_000 },
+    jobs: [{ job: "ask", on: true, check: { _tag: "Ok" } }]
+  } as const
+
+  it("keeps drafting available without classification and distinguishes missing access from a personal switch", () => {
+    assert.isNull(askRestriction({ ...ready, classification: false }))
+    assert.equal(askRestriction({ ...ready, drafting: false })?.action, "Assign drafting")
+    assert.equal(askRestriction({ ...ready, on: false })?.action, "AI settings")
+  })
+
+  it("shows the limiting budget and the UTC reset the gateway selected", () => {
+    const restriction = askRestriction({
+      ...ready,
+      jobs: [{ job: "ask", on: true, check: { _tag: "Stopped", until: "nextMonth" } }]
+    })
+    assert.include(restriction?.message ?? "", "$100")
+    assert.include(restriction?.message ?? "", "first day of next month at 00:00 UTC")
   })
 })
