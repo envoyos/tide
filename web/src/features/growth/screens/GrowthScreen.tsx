@@ -11,6 +11,7 @@ import { ClockIcon, TrendingUpIcon } from "lucide-react"
 import { type ReactNode, useCallback, useId, useMemo } from "react"
 import { scopedAccountsAtom } from "../../../atoms/accounts.ts"
 import { settingsAtom } from "../../../atoms/settings.ts"
+import { CaptureSetup } from "../../../components/CaptureSetup.tsx"
 import { CardEmpty } from "../../../components/CardEmpty.tsx"
 import { ChoiceSelect } from "../../../components/ChoiceSelect.tsx"
 import { useNow } from "../../../hooks/useNow.ts"
@@ -145,6 +146,7 @@ export function GrowthScreen(
       <Empty
         icon={ICON}
         title="Growth starts with your analytics"
+        actions={<CaptureSetup />}
         description="Open your X profile and analytics with the extension enabled."
         className="py-16"
       />

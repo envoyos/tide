@@ -15,6 +15,7 @@ import { ArrowRightIcon, SearchIcon, UsersIcon } from "lucide-react"
 import { type ChangeEvent, useCallback, useEffect, useMemo, useState } from "react"
 import { scopedAccountsAtom } from "../../../atoms/accounts.ts"
 import { AccountPicker } from "../../../components/AccountPicker.tsx"
+import { CaptureSetup } from "../../../components/CaptureSetup.tsx"
 import { Page } from "../../../components/layout/Page.tsx"
 import { ListFooter } from "../../../components/ListFooter.tsx"
 import { WindowList } from "../../../components/WindowList.tsx"
@@ -247,7 +248,8 @@ export function PeopleScreen({
         <Empty
           icon={GROUP}
           title="No X accounts yet"
-          description="Open X with the tide extension to add an account."
+          actions={<CaptureSetup />}
+          description="Pair your browser, then visit X while signed in to add an account."
         />
       </Page>
     )

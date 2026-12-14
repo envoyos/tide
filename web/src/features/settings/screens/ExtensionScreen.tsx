@@ -75,7 +75,9 @@ function Step({ n, title, children }: { readonly n: number; readonly title: stri
       </span>
       <div className="grid min-w-0 gap-1.5">
         <h3 className="text-[14px] leading-7 font-medium text-fg">{title}</h3>
-        <div className="grid gap-2 text-[13px] leading-[19px] text-fg-muted">{children}</div>
+        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-2 text-[13px] leading-[19px] text-fg-muted [overflow-wrap:anywhere]">
+          {children}
+        </div>
       </div>
     </li>
   )
@@ -90,15 +92,22 @@ export function ExtensionScreen() {
         description="Read-only access to what you browse on X."
       >
         <ol>
-          <Step n={1} title="Build it">
-            <p>Run this from the repository root.</p>
-            <CopyField value={BUILD} label="the build command" />
+          <Step n={1} title="Get the extension">
+            <p>
+              Unzip <code className="font-mono text-fg">extension.zip</code> from the same release as your Tide server.
+            </p>
+            <details>
+              <summary className="cursor-pointer rounded-sm font-medium text-fg focus-ring">Build from source</summary>
+              <p className="my-2">Run this at the root of the prepared Tide checkout.</p>
+              <CopyField value={BUILD} label="the build command" />
+            </details>
           </Step>
           <Step n={2} title="Load it unpacked">
             <p>
-              Open <code className="font-mono text-fg">chrome://extensions</code>{" "}
-              (or Helium's), turn on Developer mode, choose Load unpacked and pick{" "}
-              <code className="font-mono text-fg">extension/dist</code>.
+              Open{" "}
+              <code className="font-mono text-fg">chrome://extensions</code>, turn on Developer mode and select Load
+              unpacked. Choose the unzipped folder or <code className="font-mono text-fg">extension/dist</code>{" "}
+              for a local build.
             </p>
           </Step>
           <Step n={3} title="Allow this browser">
@@ -115,7 +124,10 @@ export function ExtensionScreen() {
             </p>
           </Step>
           <Step n={5} title="Browse X">
-            <p>Captures arrive within a minute. Each account is checked as yours on its first one.</p>
+            <p>
+              Sign in to X and open your profile. Choose Upload now in the extension. Your first capture adds the
+              account and verifies it here.
+            </p>
           </Step>
         </ol>
       </SettingsSection>

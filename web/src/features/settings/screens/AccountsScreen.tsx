@@ -1,8 +1,10 @@
 import { useAtomValue } from "@effect/atom-react/Hooks"
 import type { Account } from "@envoyos/tide-domain/accounts/Account"
+import { Empty } from "@envoyos/tide-ui/empty"
 import { SettingsSection } from "@envoyos/tide-ui/tide/settings/settings-section"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { accountsAtom } from "../../../atoms/accounts.ts"
+import { CaptureSetup } from "../../../components/CaptureSetup.tsx"
 import { SAMPLE_ACCOUNTS } from "../../../lib/samples.ts"
 import { archivedAccountsAtom } from "../atoms/settings.ts"
 import { AccountRow, ArchivedRow } from "../components/AccountRow.tsx"
@@ -28,9 +30,11 @@ export function AccountsScreen() {
 function renderAccounts(accounts: ReadonlyArray<Account>) {
   if (accounts.length === 0) {
     return (
-      <p className="py-5 text-[14px] text-fg-muted">
-        No accounts yet. Browse X with the extension on, signed in as an account, and it shows up here.
-      </p>
+      <Empty
+        title="No X accounts yet"
+        actions={<CaptureSetup />}
+        description="Pair your browser, then visit X while signed in. Your first capture adds the account here."
+      />
     )
   }
   return accounts.map((account) => <AccountRow key={account.id} account={account} />)

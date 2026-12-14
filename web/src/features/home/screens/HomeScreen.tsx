@@ -17,6 +17,7 @@ import { accountOverviewsAtom, accountsAtom, scopedAccountsAtom } from "../../..
 import { settingsAtom } from "../../../atoms/settings.ts"
 import { scopedOpenSuggestionsAtom } from "../../../atoms/suggestions.ts"
 import { scopedWaitingAtom, waitingKey } from "../../../atoms/waiting.ts"
+import { CaptureSetup } from "../../../components/CaptureSetup.tsx"
 import { Page } from "../../../components/layout/Page.tsx"
 import { useAccountRefs } from "../../../hooks/useAccountRef.ts"
 import { useNow } from "../../../hooks/useNow.ts"
@@ -104,7 +105,8 @@ export function HomeScreen() {
           <Empty
             icon={users}
             title="No X accounts yet"
-            description="Open X with the tide extension connected to add your first account."
+            actions={<CaptureSetup />}
+            description="Pair your browser, then visit X while signed in. Your first capture adds the account here."
           />
         ) :
         <Overview date={date} accounts={accounts.value} />}

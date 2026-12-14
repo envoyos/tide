@@ -8,6 +8,7 @@ import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { LibraryIcon, SearchIcon } from "lucide-react"
 import { useCallback, useMemo } from "react"
 import { accountScopeAtom, scopedAccountsAtom } from "../../../atoms/accounts.ts"
+import { CaptureSetup } from "../../../components/CaptureSetup.tsx"
 import { Page } from "../../../components/layout/Page.tsx"
 import { usePaged } from "../../../hooks/usePaged.ts"
 import { searchPages } from "../atoms/library.ts"
@@ -68,6 +69,7 @@ export function LibraryScreen({
         <Empty
           icon={CARD}
           title="Your library is empty"
+          actions={<CaptureSetup />}
           description="Browse X with the extension to start collecting posts."
         />
       ) :

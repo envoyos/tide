@@ -17,6 +17,7 @@ import { scopedAccountsAtom } from "../../../atoms/accounts.ts"
 import { targetsReadAtom } from "../../../atoms/posts.ts"
 import { settingsAtom } from "../../../atoms/settings.ts"
 import { scopedOpenSuggestionsAtom } from "../../../atoms/suggestions.ts"
+import { CaptureSetup } from "../../../components/CaptureSetup.tsx"
 import { Page } from "../../../components/layout/Page.tsx"
 import { useNow } from "../../../hooks/useNow.ts"
 import { SAMPLE_POST } from "../../../lib/samples.ts"
@@ -155,7 +156,8 @@ export function SuggestionsScreen({ search, onSearch }: SuggestionsScreenProps) 
         <Empty
           icon={NO_ACCOUNTS_ICON}
           title="No X accounts yet"
-          description="Open X with the tide extension to add an account."
+          actions={<CaptureSetup />}
+          description="Pair your browser, then visit X while signed in to add an account."
         />
       </Page>
     )

@@ -33,7 +33,7 @@ Add only the optional grants you need to the plan with `--grant intelligence.use
 
 Before applying, put raw settings in `state/applications/<project>/<installation-id>/settings.env` with owner-only access. On a manual installation set them on the application container. Set `TIDE_EXTENSION_ORIGIN` to the exact `chrome-extension://` origin. Until then extension access is disabled. Keep `TIDE_AUDIT_IP_SALT` private and stable. The account limit defaults to ten. Override it with `TIDE_LIMIT_ACCOUNTS_PER_USER`. Set `TIDE_SCHEDULES_ENABLED=false` to pause product sweeps.
 
-Open Tide, sign in through Home and add an account in Settings. Pair a fresh extension against the Tide origin. Old device sessions need a new pairing. Back up the app database and the matching EnvoyOS file versions together. Stop the old process before restoring or changing delivery ownership.
+Open Tide and sign in through Home. In Settings, open Extension and follow the [pairing guide](extension/README.md). Browse X while signed in and choose Upload now. The first capture adds the account automatically. Revoked devices need a new pairing code. Back up the app database and the matching EnvoyOS file versions together. Stop the old process before restoring or changing delivery ownership.
 
 ## Release
 

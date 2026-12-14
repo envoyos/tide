@@ -13,6 +13,7 @@ import { useCallback, useMemo } from "react"
 import { scopedAccountsAtom } from "../../../atoms/accounts.ts"
 import { settingsAtom } from "../../../atoms/settings.ts"
 import { AccountPicker } from "../../../components/AccountPicker.tsx"
+import { CaptureSetup } from "../../../components/CaptureSetup.tsx"
 import { Page } from "../../../components/layout/Page.tsx"
 import { useNow } from "../../../hooks/useNow.ts"
 import { sessionsAtom } from "../atoms/activity.ts"
@@ -174,7 +175,8 @@ function ActivityContent({
         <Empty
           icon={CURSOR}
           title="No X accounts yet"
-          description="Open X with the tide extension to add an account."
+          actions={<CaptureSetup />}
+          description="Pair your browser, then visit X while signed in to add an account."
         />
       </Page>
     )

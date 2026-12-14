@@ -25,6 +25,7 @@ import { useMediaQuery } from "usehooks-ts"
 import { scopedAccountsAtom } from "../../../atoms/accounts.ts"
 import { scopedBestTimesAtom } from "../../../atoms/bestTimes.ts"
 import { settingsAtom } from "../../../atoms/settings.ts"
+import { CaptureSetup } from "../../../components/CaptureSetup.tsx"
 import { activityAt } from "../../../lib/bestTimes.ts"
 import { calendarAtom, type CalendarData, scheduleAtom, unscheduleAtom } from "../atoms/calendar.ts"
 import { OpenedPost } from "../components/OpenedPost.tsx"
@@ -120,6 +121,7 @@ export function CalendarScreen({
           className="m-auto"
           icon={CALENDAR_ART}
           title="No X accounts yet"
+          actions={<CaptureSetup />}
           description="Your week fills in once an account is captured."
         />
       </Frame>
