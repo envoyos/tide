@@ -210,11 +210,11 @@ importers:
         specifier: 'catalog:'
         version: 4.2.1(effect@4.2.1)(redis@6.4.0)
       '@envoyos/runtime':
-        specifier: 0.1.0-beta.0
-        version: 0.1.0-beta.0(effect@4.2.1)(redis@6.4.0)
+        specifier: 0.1.0-beta.1
+        version: 0.1.0-beta.1(effect@4.2.1)(redis@6.4.0)
       '@envoyos/sdk':
-        specifier: 0.1.0-beta.0
-        version: 0.1.0-beta.0(effect@4.2.1)
+        specifier: 0.1.0-beta.1
+        version: 0.1.0-beta.1(effect@4.2.1)
       '@envoyos/tide-server':
         specifier: workspace:*
         version: link:server
@@ -329,11 +329,11 @@ importers:
         specifier: 'catalog:'
         version: 4.2.1(effect@4.2.1)
       '@envoyos/runtime':
-        specifier: 0.1.0-beta.0
-        version: 0.1.0-beta.0(effect@4.2.1)(redis@6.4.0)
+        specifier: 0.1.0-beta.1
+        version: 0.1.0-beta.1(effect@4.2.1)(redis@6.4.0)
       '@envoyos/sdk':
-        specifier: 0.1.0-beta.0
-        version: 0.1.0-beta.0(effect@4.2.1)
+        specifier: 0.1.0-beta.1
+        version: 0.1.0-beta.1(effect@4.2.1)
       '@envoyos/tide-domain':
         specifier: workspace:*
         version: link:../domain
@@ -500,11 +500,11 @@ importers:
         specifier: 4.2.1
         version: 4.2.1(effect@4.2.1)(react@19.3.1)(scheduler@0.28.0)
       '@envoyos/react':
-        specifier: 0.1.0-beta.0
-        version: 0.1.0-beta.0(@effect/atom-react@4.2.1(effect@4.2.1)(react@19.3.1)(scheduler@0.28.0))(effect@4.2.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: 0.1.0-beta.1
+        version: 0.1.0-beta.1(@effect/atom-react@4.2.1(effect@4.2.1)(react@19.3.1)(scheduler@0.28.0))(effect@4.2.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@envoyos/sdk':
-        specifier: 0.1.0-beta.0
-        version: 0.1.0-beta.0(effect@4.2.1)
+        specifier: 0.1.0-beta.1
+        version: 0.1.0-beta.1(effect@4.2.1)
       '@envoyos/tide-domain':
         specifier: workspace:*
         version: link:../domain
@@ -943,21 +943,21 @@ packages:
   '@emnapi/wasi-threads@1.2.2':
     resolution: {integrity: sha512-c95qOXkHdydNKhscBTebqEC1CVAZpyqOfVfBzQ1qgzyl3gfeldUjIggDbIZgDKsHLgnsM+igH7TJ/eAasaVuMA==}
 
-  '@envoyos/react@0.1.0-beta.0':
-    resolution: {integrity: sha512-wJ+FSGap+NU1d4ULj7uoCDftFPH7eYelriEAFBXN0L8ZmRZqVkA+1a8Z75sYcf2BHKLcxlXZxxKeyE9AFmFa7Q==}
+  '@envoyos/react@0.1.0-beta.1':
+    resolution: {integrity: sha512-I+cHvq8N/PD7VRWlS4qnYNmnQ+dDFSHtyrOzVt7Uqz2lZFuENFugqFpmASYl77Y9hLDgme468IfdEsMEns+7Mg==}
     peerDependencies:
       '@effect/atom-react': 4.2.1
       effect: 4.2.1
       react: 19.3.1
       react-dom: 19.3.1
 
-  '@envoyos/runtime@0.1.0-beta.0':
-    resolution: {integrity: sha512-B6/FN3vYXDWT53EEwW8gcc5tKaEiQ1ytwCJENgNXXlIhDIfE1GZTOAOXMlrjffjxbZHrCCKzsivcarnHZlFplA==}
+  '@envoyos/runtime@0.1.0-beta.1':
+    resolution: {integrity: sha512-XZRNojPiubwB3Kj6YjC5XHYl7ZyFTfJJNIO6vT10QkAb2uKrb9+FFiwwWlTcnDx2PHER17wHUSJCqTRJdDUcEw==}
     peerDependencies:
       effect: 4.2.1
 
-  '@envoyos/sdk@0.1.0-beta.0':
-    resolution: {integrity: sha512-wfcKoV0bhRWAJRCLwkydAgU+HTbkjRbPD9IKwloexdqaILdzh4Ag4b+vzHmIxN5AKAKJ9+Nfl1CmQnLET0hEXA==}
+  '@envoyos/sdk@0.1.0-beta.1':
+    resolution: {integrity: sha512-xM1hKNIY07nlpNxXqqK7vT/Rh8mxp0A4wLQde+82z2IHgQ/NYhA0bkg7DiLoEoQb2aMx5mLmlbrZ+DFKC8Yxbw==}
     peerDependencies:
       effect: 4.2.1
 
@@ -3292,20 +3292,20 @@ snapshots:
       tslib: 2.9.1
     optional: true
 
-  '@envoyos/react@0.1.0-beta.0(@effect/atom-react@4.2.1(effect@4.2.1)(react@19.3.1)(scheduler@0.28.0))(effect@4.2.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@envoyos/react@0.1.0-beta.1(@effect/atom-react@4.2.1(effect@4.2.1)(react@19.3.1)(scheduler@0.28.0))(effect@4.2.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@effect/atom-react': 4.2.1(effect@4.2.1)(react@19.3.1)(scheduler@0.28.0)
-      '@envoyos/sdk': 0.1.0-beta.0(effect@4.2.1)
+      '@envoyos/sdk': 0.1.0-beta.1(effect@4.2.1)
       effect: 4.2.1
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
       usehooks-ts: 3.1.1(react@19.3.1)
 
-  '@envoyos/runtime@0.1.0-beta.0(effect@4.2.1)(redis@6.4.0)':
+  '@envoyos/runtime@0.1.0-beta.1(effect@4.2.1)(redis@6.4.0)':
     dependencies:
       '@effect/platform-node': 4.2.1(effect@4.2.1)(redis@6.4.0)
       '@effect/sql-pg': 4.2.1(effect@4.2.1)
-      '@envoyos/sdk': 0.1.0-beta.0(effect@4.2.1)
+      '@envoyos/sdk': 0.1.0-beta.1(effect@4.2.1)
       '@types/node': 26.6.12
       effect: 4.2.1
     transitivePeerDependencies:
@@ -3313,7 +3313,7 @@ snapshots:
       - redis
       - utf-8-validate
 
-  '@envoyos/sdk@0.1.0-beta.0(effect@4.2.1)':
+  '@envoyos/sdk@0.1.0-beta.1(effect@4.2.1)':
     dependencies:
       effect: 4.2.1
 

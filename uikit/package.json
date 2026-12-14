@@ -1,6 +1,6 @@
 {
   "name": "@envoyos/tide-uikit",
-  "version": "0.1.0-beta.0",
+  "version": "0.1.0-beta.1",
   "private": true,
   "description": "Documentation site for @envoyos/tide-ui: foundations, components and tide's screens with live demos",
   "type": "module",
