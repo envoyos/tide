@@ -7,6 +7,7 @@ import { AnimatePresence, motion } from "motion/react"
 import { highlight } from "sugar-high"
 import { TextMorph } from "torph/react"
 
+import { copyText } from "./clipboard.ts"
 import { FADE, ICON_SWAP, ROTATE_SPRING } from "./motion.ts"
 
 /** A titled block on a page. The id makes it linkable. */
@@ -145,8 +146,8 @@ export function CodeBlock({
   const reset = useRef(0)
   const trimmed = code.trim()
   const html = useMemo(() => ({ __html: highlight(trimmed) }), [trimmed])
-  const copy = useCallback(() => {
-    void navigator.clipboard.writeText(trimmed)
+  const copy = useCallback(async () => {
+    if (!(await copyText(trimmed))) return
     setCopied(true)
     window.clearTimeout(reset.current)
     reset.current = window.setTimeout(() => setCopied(false), 1400)
@@ -223,6 +224,14 @@ export function PropsTable({
       </table>
     </div>
   )
+}
+
+/**
+ * Lets a row wider than the stage, such as a demo's state switch on a phone, scroll sideways instead of being cut off
+ * by the stage's rounded clip. The padding keeps focus rings inside the scroll box.
+ */
+export function ScrollRow({ children }: { readonly children: ReactNode }) {
+  return <div className="-m-1 max-w-[calc(100%+8px)] shrink-0 overflow-x-auto overscroll-x-contain p-1">{children}</div>
 }
 
 /** A labelled cell for showing variants side by side. */

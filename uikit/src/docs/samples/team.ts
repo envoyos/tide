@@ -1,19 +1,20 @@
 /**
- * Sample data for the component pages: a team of real developers with their GitHub avatars, and the projects,
- * payments and activity a typical app shows. Product pages keep their own data in `tide.ts`.
+ * Sample data for the component pages: a team with drawn portraits, and the projects, payments and activity a typical
+ * app shows. Product pages keep their own data in `tide.ts`.
  */
+import { portrait } from "./pictures.ts"
 
 export interface Member {
   readonly name: string
-  /** GitHub username; also the avatar. */
+  /** Username; also seeds the portrait. */
   readonly username: string
   readonly role: string
   readonly email: string
   readonly status: "online" | "away" | "offline"
 }
 
-/** A GitHub avatar, small enough for lists. */
-export const avatar = (username: string): string => `https://github.com/${username}.png?size=96`
+/** A member's portrait, drawn locally so the catalog requests nothing from GitHub. */
+export const avatar = (username: string): string => portrait(username)
 
 export const TEAM: ReadonlyArray<Member> = [
   { name: "shadcn", username: "shadcn", role: "Design engineer", email: "shadcn@example.com", status: "online" },
@@ -54,6 +55,13 @@ export const TEAM: ReadonlyArray<Member> = [
     status: "away"
   }
 ]
+
+/** A team member by username, so a demo names the person it shows whatever the order of `TEAM`. */
+export function teamMember(username: string): Member {
+  const found = TEAM.find((candidate) => candidate.username === username)
+  if (found === undefined) throw new Error(`No sample member ${username}`)
+  return found
+}
 
 export interface Project {
   readonly id: string

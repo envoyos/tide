@@ -57,8 +57,9 @@ function VisitorsCard() {
   const previous = TRAFFIC.slice(-RANGES[range] * 2, -RANGES[range])
   const picker = useMemo(() => <RangePicker value={range} onChange={setRange} />, [range])
   const total = months.reduce((sum, month) => sum + month.visitors, 0)
-  const before = previous.reduce((sum, month) => sum + month.visitors, 0) || total
-  const change = ((total - before) / before) * 100
+  // A change needs a full earlier range to compare with. The sample has none before 12M, so that range shows no change.
+  const before = previous.length === RANGES[range] ? previous.reduce((sum, month) => sum + month.visitors, 0) : null
+  const change = before === null || before === 0 ? null : ((total - before) / before) * 100
   const labels = useMemo(() => months.map((month) => month.month), [months])
   const series = useMemo<ReadonlyArray<ChartSeries>>(
     () => [{ key: "visitors", label: "Visitors", values: months.map((month) => month.visitors) }],
@@ -68,8 +69,9 @@ function VisitorsCard() {
     <ChartCard
       title="Visitors"
       value={total.toLocaleString()}
-      delta={`${change >= 0 ? "+" : ""}${change.toFixed(1)}%`}
-      trend={change >= 0 ? "up" : "down"}
+      {...(change === null ?
+        {} :
+        { delta: `${change >= 0 ? "+" : ""}${change.toFixed(1)}%`, trend: change >= 0 ? "up" : "down" })}
       actions={picker}
     >
       <Chart

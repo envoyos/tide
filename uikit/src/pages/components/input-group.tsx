@@ -21,7 +21,7 @@ import {
 import { TextMorph } from "torph/react"
 
 import { Preview, PropsTable, Section } from "../../docs/kit.tsx"
-import { avatar, PROJECTS, TEAM } from "../../docs/samples/team.ts"
+import { avatar, PROJECTS, teamMember } from "../../docs/samples/team.ts"
 import type { PageMeta } from "../../registry.ts"
 
 export const meta: PageMeta = {
@@ -67,7 +67,7 @@ interface Invitee {
   readonly role: string
 }
 
-const STARTING_TEAM: ReadonlyArray<Invitee> = TEAM.slice(0, 2).map((member) => ({
+const STARTING_TEAM: ReadonlyArray<Invitee> = [teamMember("rauchg"), teamMember("shadcn")].map((member) => ({
   email: member.email,
   name: member.name,
   username: member.username,

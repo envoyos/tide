@@ -52,6 +52,7 @@ import {
   UsersIcon
 } from "lucide-react"
 
+import { copyText } from "./clipboard.ts"
 import { avatar, PROJECTS, TEAM } from "./samples/team.ts"
 import { SidebarView } from "./sidebar-views.tsx"
 
@@ -84,8 +85,7 @@ const titleOf = (id: string) => TITLES[id] ?? id
 
 const runTeam = async (value: string) => {
   if (value === "copy") {
-    await navigator.clipboard.writeText("https://app.example.com/join/7Hq2")
-    toast.success("Invite link copied")
+    if (await copyText("https://app.example.com/join/7Hq2")) toast.success("Invite link copied")
   }
   if (value === "invite") {
     toast("Opened the invite form")
@@ -164,7 +164,8 @@ function DemoPage({ active }: { readonly active: string }) {
         </span>
       </header>
       <div className="flex-1 overflow-y-auto p-4">
-        <SidebarView active={active} />
+        {/* Profile, from the account menu, shows the signed-in member's own card. */}
+        <SidebarView active={active === "account" && ME ? ME.username : active} />
       </div>
     </SidebarInset>
   )

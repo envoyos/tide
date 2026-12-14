@@ -193,7 +193,7 @@ export default function CalendarPage() {
         lead="Three days by default, a swipe to move one day, the drafts as a bottom sheet from the toolbar (tap a draft, then a time), and a list for the coming days."
       >
         <Preview stage="beige" height="xl">
-          <div className="flex flex-col items-center gap-4">
+          <div className="flex w-full flex-col items-center gap-4">
             <DemoBar />
             <div className="h-[720px] w-[390px] max-w-full overflow-hidden rounded-[28px] border border-hairline bg-bg">
               <Sample initialPosts={WEEK_POSTS} initialDrafts={TRAY_DRAFTS} phone />

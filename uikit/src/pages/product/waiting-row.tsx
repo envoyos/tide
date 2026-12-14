@@ -28,7 +28,10 @@ const OPTIONS = [["drafted", "Drafted"], ["plain", "Not drafted"], ["accounts", 
 const INNER: PersonStanding = { circle: "inner", reply: null }
 const CAREFUL: PersonStanding = { circle: "peers", reply: "careful" }
 const asked = () => toast.success({ title: "Example: Ask opens on their post" })
-const done = () => toast.success({ title: "Done with @lena_dev", action: { label: "Undo", onAction: () => undefined } })
+const doneWith = (handle: string) => () =>
+  toast.success({ title: `Done with @${handle}`, action: { label: "Undo", onAction: () => undefined } })
+const DONE_LENA = doneWith(LENA.handle)
+const DONE_KAITO = doneWith(KAITO.handle)
 const NO_ACTIONS = {}
 const HOUR = 3_600_000
 
@@ -61,7 +64,7 @@ function States() {
           postUrl="#waiting-row"
           href="#waiting-row"
           onAsk={asked}
-          onDone={done}
+          onDone={DONE_LENA}
           {...(state === "drafted" ? { reply } : {})}
           {...(state === "accounts" ? { account: PERSONAL_REF } : {})}
         />
@@ -76,7 +79,7 @@ function States() {
               href="#waiting-row"
               account={PRODUCT_REF}
               onAsk={asked}
-              onDone={done}
+              onDone={DONE_KAITO}
             />
           ) :
           null}

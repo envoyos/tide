@@ -10,7 +10,7 @@ import { toast } from "@envoyos/tide-ui/toast"
 import { BellIcon, CreditCardIcon, LaptopIcon, ShieldCheckIcon, SmartphoneIcon, UserIcon } from "lucide-react"
 
 import { Preview, PropsTable, Section } from "../../docs/kit.tsx"
-import { avatar, type Member, TEAM } from "../../docs/samples/team.ts"
+import { avatar, teamMember } from "../../docs/samples/team.ts"
 import type { PageMeta } from "../../registry.ts"
 
 export const meta: PageMeta = {
@@ -46,7 +46,7 @@ const FAQ = [
 
 const FIRST_OPEN = ["what"]
 
-const GUILLERMO = TEAM[1] as Member
+const GUILLERMO = teamMember("rauchg")
 
 const SESSIONS = [
   { id: "mac", device: "MacBook Pro", where: "Berlin, this device", Icon: LaptopIcon, current: true },

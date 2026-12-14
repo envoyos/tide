@@ -4,6 +4,7 @@ import { useHaptics } from "@envoyos/tide-ui/haptics"
 import { cssBezier } from "@envoyos/tide-ui/lib/motion"
 import { TextMorph } from "torph/react"
 
+import { copyText } from "./clipboard.ts"
 import { curveReach, Track } from "./foundations-track.tsx"
 
 type Bezier = readonly [number, number, number, number]
@@ -45,8 +46,8 @@ export function CurveCard({
   )
 
   const play = useCallback(() => setRun((value) => value + 1), [])
-  const copy = useCallback(() => {
-    void navigator.clipboard.writeText(css)
+  const copy = useCallback(async () => {
+    if (!(await copyText(css))) return
     haptic("selection")
     setCopied(true)
     window.clearTimeout(reset.current)

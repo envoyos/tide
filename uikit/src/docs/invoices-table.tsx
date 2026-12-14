@@ -33,6 +33,7 @@ import {
   XIcon
 } from "lucide-react"
 
+import { copyText } from "./clipboard.ts"
 import { type Payment, PAYMENTS } from "./samples/team.ts"
 
 export interface InvoiceRow extends Payment {
@@ -157,9 +158,8 @@ function InvoiceActions({ row }: { readonly row: DataTableRow<InvoiceRow> }) {
       }),
     [invoice]
   )
-  const copy = useCallback(() => {
-    void navigator.clipboard.writeText(invoice.id)
-    toast.success(`Copied ${invoice.id}`)
+  const copy = useCallback(async () => {
+    if (await copyText(invoice.id)) toast.success(`Copied ${invoice.id}`)
   }, [invoice.id])
   const download = useCallback(() => toast(`Downloaded ${invoice.id}.pdf`), [invoice.id])
   const remind = useCallback(() => toast.success("Reminder sent", { description: invoice.email }), [invoice.email])
@@ -205,9 +205,8 @@ function BulkActions({
 }) {
   const ids = useMemo(() => rows.map((row) => row.original.id), [rows])
   const markPaid = useCallback(() => onChange(ids, { status: "paid" }), [ids, onChange])
-  const copy = useCallback(() => {
-    void navigator.clipboard.writeText(ids.join("\n"))
-    toast.success(`Copied ${ids.length} invoice numbers`)
+  const copy = useCallback(async () => {
+    if (await copyText(ids.join("\n"))) toast.success(`Copied ${ids.length} invoice numbers`)
   }, [ids])
   const exportRows = useCallback(() => toast(`Exported ${ids.length} rows as CSV`), [ids.length])
   const voidInvoices = useCallback(() => onChange(ids, "void"), [ids, onChange])
@@ -262,19 +261,26 @@ export function InvoicesTable({
   const [invoices, setInvoices] = useState(initial)
   const [shown, setShown] = useState<ReadonlySet<string>>(() => new Set(STATUSES))
 
+  // Rows only ever leave or change in place, so the source order puts restored rows back where they were.
+  const position = useMemo(() => new Map(initial.map((invoice, index) => [invoice.id, index])), [initial])
+
   const change = useCallback((ids: ReadonlyArray<string>, next: Change) => {
     const targets = new Set(ids)
     const label = ids.length === 1 ? ids[0] : `${ids.length} invoices`
     if (next === "void") {
+      // Undo restores each row as it was when voided, so a row marked paid first comes back paid.
+      const voided = invoices.filter((invoice) => targets.has(invoice.id))
       setInvoices((current) => current.filter((invoice) => !targets.has(invoice.id)))
       toast(`Voided ${label}`, {
         action: {
           label: "Undo",
           onAction: () =>
-            setInvoices((current) =>
-              initial.filter((invoice) => targets.has(invoice.id) || current.some((row) => row.id === invoice.id))
-                .map((invoice) => current.find((row) => row.id === invoice.id) ?? invoice)
-            )
+            setInvoices((current) => {
+              const present = new Set(current.map((invoice) => invoice.id))
+              return [...current, ...voided.filter((invoice) => !present.has(invoice.id))].toSorted(
+                (a, b) => (position.get(a.id) ?? 0) - (position.get(b.id) ?? 0)
+              )
+            })
         }
       })
       return
@@ -283,7 +289,7 @@ export function InvoicesTable({
       current.map((invoice) => (targets.has(invoice.id) ? { ...invoice, status: next.status } : invoice))
     )
     toast.success(`Marked ${label} as ${STATUS[next.status].label.toLowerCase()}`)
-  }, [initial])
+  }, [invoices, position])
 
   const bulkActions = useCallback(
     (rows: ReadonlyArray<DataTableRow<InvoiceRow>>) => <BulkActions rows={rows} onChange={change} />,

@@ -35,6 +35,7 @@ import {
   UserMinusIcon
 } from "lucide-react"
 
+import { copyText } from "../../docs/clipboard.ts"
 import { Preview, PropsTable, Section } from "../../docs/kit.tsx"
 import { avatar, type Member, TEAM } from "../../docs/samples/team.ts"
 import type { PageMeta } from "../../registry.ts"
@@ -137,9 +138,8 @@ function RowActions({
   readonly member: Row
   readonly onRemove: (username: string) => void
 }) {
-  const copy = useCallback(() => {
-    void navigator.clipboard.writeText(member.email)
-    toast.success("Email copied", { description: member.email })
+  const copy = useCallback(async () => {
+    if (await copyText(member.email)) toast.success("Email copied", { description: member.email })
   }, [member.email])
   const message = useCallback(() => toast(`Message to ${member.name} started`), [member.name])
   const remove = useCallback(() => {

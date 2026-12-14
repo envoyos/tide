@@ -1,13 +1,15 @@
 /**
  * Example people and posts for the product pages, built as tide's own domain values so each component is shown with
- * exactly what the app hands it. Every name, handle, post and number is invented. Pictures come from picsum.photos and
- * videos from public test files, never from X.
+ * exactly what the app hands it. Every name, handle, post and number is invented. Pictures are drawn locally and
+ * videos are files in `public/media`, so the catalog requests nothing from X or any other host.
  */
 import { XPostId, XUserId } from "@envoyos/tide-domain/Ids"
 import { PostCard } from "@envoyos/tide-domain/library/PostCard"
 import { type XCard, type XEntities, type XMedia, XPost } from "@envoyos/tide-domain/x/XPost"
 import { XUser } from "@envoyos/tide-domain/x/XUser"
 import * as DateTime from "effect/DateTime"
+
+import { CLIP_URL, missingImage, portrait, scene, STREAM_URL } from "./pictures.ts"
 
 /** Loaded once, so ages and countdowns move on from when the page opened. */
 export const NOW = Date.now()
@@ -48,8 +50,8 @@ export const MIRA = person({
   bio: "Typed effects, untyped coffee. DX at a devtools startup.",
   location: "Lagos",
   website: "mira.example.com",
-  avatarUrl: "https://picsum.photos/id/64/200/200",
-  bannerUrl: "https://picsum.photos/id/1018/1500/500",
+  avatarUrl: portrait("64"),
+  bannerUrl: scene("1018", 1500, 500),
   verified: true,
   followers: 18_420,
   following: 612,
@@ -60,8 +62,8 @@ export const KAITO = person({
   handle: "kaito_onchain",
   name: "Kaito Mori",
   bio: "Identity, names and the agents that use them.",
-  avatarUrl: "https://picsum.photos/id/91/200/200",
-  bannerUrl: "https://picsum.photos/id/1036/1500/500",
+  avatarUrl: portrait("91"),
+  bannerUrl: scene("1036", 1500, 500),
   verified: true,
   verifiedType: "Business",
   followers: 52_300,
@@ -73,17 +75,17 @@ export const LENA = person({
   handle: "lena_ships",
   name: "Lena Varga",
   bio: "Indie maker. 3 products, 1 cat, 0 weekends.",
-  avatarUrl: "https://picsum.photos/id/65/200/200",
+  avatarUrl: portrait("65"),
   followers: 3_120,
   following: 880
 })
 
-/** Someone whose profile image X no longer serves: the initial shows instead. */
+/** Someone whose profile image no longer loads: the initial shows instead. */
 export const THEO = person({
   handle: "theo_ts",
   name: "Theo Park",
   bio: "Writing about TypeScript internals.",
-  avatarUrl: "https://pbs.twimg.com/profile_images/0/tide-kit-gone_normal.jpg",
+  avatarUrl: missingImage("tide-kit-gone_normal.jpg"),
   protected: true,
   followers: 940,
   following: 1_020
@@ -159,23 +161,23 @@ export const post = (
 export const photo = (id: number, width: number, height: number): Extract<XMedia, { readonly kind: "photo" }> => ({
   kind: "photo",
   mediaKey: `3_${id}`,
-  url: `https://picsum.photos/id/${id}/${width}/${height}`,
+  url: scene(String(id), width, height),
   width,
   height,
   altText: null
 })
 
-/** Public test videos: an MP4 file, and Mux's HLS test stream for a video X sends only as a playlist. */
+/** Local test videos: an MP4 file, and the same clip as an HLS playlist for a video X sends only as a playlist. */
 export const VIDEO: XMedia = {
   kind: "video",
-  mediaKey: "7_flower",
-  posterUrl: "https://picsum.photos/id/306/1280/720",
+  mediaKey: "7_clip",
+  posterUrl: scene("306", 1280, 720),
   width: 1280,
   height: 720,
   altText: null,
-  durationMs: 5_000,
+  durationMs: 4_000,
   variants: [{
-    url: "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+    url: CLIP_URL,
     contentType: "video/mp4",
     bitrate: 832_000
   }]
@@ -184,13 +186,13 @@ export const VIDEO: XMedia = {
 const STREAM: XMedia = {
   kind: "video",
   mediaKey: "7_stream",
-  posterUrl: "https://picsum.photos/id/433/1280/720",
+  posterUrl: scene("433", 1280, 720),
   width: 1280,
   height: 720,
   altText: null,
-  durationMs: 634_000,
+  durationMs: 4_000,
   variants: [{
-    url: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+    url: STREAM_URL,
     contentType: "application/x-mpegURL",
     bitrate: null
   }]
@@ -198,14 +200,14 @@ const STREAM: XMedia = {
 
 const GIF: XMedia = {
   kind: "gif",
-  mediaKey: "16_flower",
-  posterUrl: "https://picsum.photos/id/152/800/450",
+  mediaKey: "16_clip",
+  posterUrl: scene("152", 800, 450),
   width: 800,
   height: 450,
-  altText: "A flower opening",
+  altText: "Colours fading into each other",
   durationMs: null,
   variants: [{
-    url: "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+    url: CLIP_URL,
     contentType: "video/mp4",
     bitrate: 0
   }]
@@ -217,7 +219,7 @@ const LINK_CARD: XCard = {
   title: "Effect: the missing standard library for TypeScript",
   description: "Build robust apps with typed errors, resources and concurrency.",
   domain: "effect.website",
-  image: { url: "https://picsum.photos/id/180/1200/628", width: 1200, height: 628, altText: null }
+  image: { url: scene("180", 1200, 628), width: 1200, height: 628, altText: null }
 }
 
 export const card = (author: XUser, body: XPost, quoted: PostCard["quoted"] = null) =>
@@ -291,15 +293,15 @@ export const PHOTO_POSTS = [
 
 export const VIDEO_POST = card(
   MIRA,
-  post(MIRA, textOf("Ten seconds of a flower, because why not."), { media: [VIDEO] })
+  post(MIRA, textOf("Four seconds of colour, because why not."), { media: [VIDEO] })
 )
 export const STREAM_POST = card(KAITO, post(KAITO, textOf("The full talk, streamed."), { media: [STREAM] }))
 export const GIF_POST = card(LENA, post(LENA, textOf("Me when the build passes first try."), { media: [GIF] }))
 
 export const MISSING_PHOTO_POST = card(
   LENA,
-  post(LENA, textOf("A photo X no longer serves."), {
-    media: [{ ...photo(1, 1200, 800), url: "https://pbs.twimg.com/media/tide-kit-missing.jpg" }]
+  post(LENA, textOf("A photo that no longer loads."), {
+    media: [{ ...photo(1, 1200, 800), url: missingImage("tide-kit-missing.jpg") }]
   })
 )
 

@@ -149,8 +149,15 @@ const JOBS = [
   { label: "Reply windows", words: "Coming later", on: false, later: true, line: "Spots a fresh post to answer." }
 ] as const
 
+/** A job's switch: it holds its own choice, and shows off while the server has no key. */
+function JobSwitch({ job, keyed }: { readonly job: (typeof JOBS)[number]; readonly keyed: boolean }) {
+  const [on, setOn] = useState<boolean>(job.on)
+  return <Switch aria-label={job.label} checked={on && keyed} onCheckedChange={setOn} disabled={job.later || !keyed} />
+}
+
 function AiRows() {
   const [key, setKey] = useState(true)
+  const [models, setModels] = useState(true)
   const flip = useCallback(() => setKey((was) => !was), [])
   const today = useMemo<ReadonlyArray<UsagePart>>(
     () => [{ key: "today", label: "Spent today", value: 6_560_000, colour: "var(--color-chart-1)" }],
@@ -163,7 +170,7 @@ function AiRows() {
       </DemoBar>
       <SettingsSection title="Models" description="Ask tide and the jobs below run on the server's models.">
         <SettingsRow icon={SPARKLES} title="tide's models" description="Sonnet writes; Haiku reads and sorts.">
-          <Switch aria-label="tide's models" checked={key} disabled={!key} />
+          <Switch aria-label="tide's models" checked={models && key} onCheckedChange={setModels} disabled={!key} />
         </SettingsRow>
         {key ? null : (
           <SettingsRow
@@ -188,7 +195,7 @@ function AiRows() {
             }
             description={job.line}
           >
-            <Switch aria-label={job.label} checked={job.on && key} disabled={job.later || !key} />
+            <JobSwitch job={job} keyed={key} />
           </SettingsRow>
         ))}
       </SettingsSection>

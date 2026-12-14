@@ -1,3 +1,4 @@
+import { themeValues } from "../../docs/foundations-tokens.ts"
 import { CodeBlock, Section } from "../../docs/kit.tsx"
 import type { PageMeta } from "../../registry.ts"
 
@@ -10,14 +11,14 @@ export const meta: PageMeta = {
 }
 
 const RADII = [
-  { token: "rounded-xs", px: "6", use: "Checkbox, kbd" },
-  { token: "rounded-sm", px: "8", use: "Menu items, 28px buttons" },
-  { token: "rounded-md", px: "12", use: "Fields, 40px buttons, nav items" },
-  { token: "rounded-lg", px: "14", use: "Cards, 48px buttons, menus" },
-  { token: "rounded-xl", px: "16", use: "Grouped lists, 52px buttons" },
-  { token: "rounded-2xl", px: "20", use: "Trays and dialogs" },
-  { token: "rounded-3xl", px: "24", use: "Hero cards, marketing stages" },
-  { token: "rounded-full", px: "∞", use: "Pills, avatars, switches" }
+  { token: "rounded-xs", size: themeValues("--radius-xs").light, use: "Checkbox, kbd" },
+  { token: "rounded-sm", size: themeValues("--radius-sm").light, use: "28px buttons" },
+  { token: "rounded-md", size: themeValues("--radius-md").light, use: "Fields, 40px buttons, nav items" },
+  { token: "rounded-lg", size: themeValues("--radius-lg").light, use: "Cards, 48px buttons, menus" },
+  { token: "rounded-xl", size: themeValues("--radius-xl").light, use: "Grouped lists, 52px buttons" },
+  { token: "rounded-2xl", size: themeValues("--radius-2xl").light, use: "Trays and dialogs" },
+  { token: "rounded-3xl", size: themeValues("--radius-3xl").light, use: "Hero cards, marketing stages" },
+  { token: "rounded-full", size: "Fully round", use: "Pills, avatars, switches" }
 ] as const
 
 const SHADOWS = [
@@ -44,7 +45,7 @@ export default function RadiusPage() {
               <div className="flex flex-col">
                 <span className="font-mono text-[12px] text-fg">{radius.token}</span>
                 <span className="text-[13px] text-fg-muted">
-                  {radius.px}px, {radius.use}
+                  {radius.size}, {radius.use}
                 </span>
               </div>
             </div>

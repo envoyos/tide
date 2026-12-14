@@ -14,8 +14,9 @@ import { Item, ItemGroup, ItemLink } from "@envoyos/tide-ui/item"
 import { toast } from "@envoyos/tide-ui/toast"
 import { CopyIcon, EllipsisIcon, RotateCcwIcon, ShieldCheckIcon, ShieldIcon, UserMinusIcon } from "lucide-react"
 
+import { copyText } from "../../docs/clipboard.ts"
 import { Preview, PropsTable, Section, Specimen } from "../../docs/kit.tsx"
-import { avatar, type Member, TEAM } from "../../docs/samples/team.ts"
+import { avatar, type Member, TEAM, teamMember } from "../../docs/samples/team.ts"
 import type { PageMeta } from "../../registry.ts"
 
 export const meta: PageMeta = {
@@ -39,9 +40,8 @@ const ADMIN = (
   </Badge>
 )
 
-const copyEmail = (email: string) => {
-  void navigator.clipboard.writeText(email)
-  toast.success("Email copied", { description: email })
+const copyEmail = async (email: string) => {
+  if (await copyText(email)) toast.success("Email copied", { description: email })
 }
 
 const copyGuillermo = () => copyEmail(GUILLERMO_EMAIL)
@@ -165,7 +165,7 @@ const VARIANTS = ["plain", "outline", "card", "muted"] as const
 const SIZES = ["sm", "md", "lg"] as const
 
 const PEOPLE = TEAM.slice(0, 3)
-const GUILLERMO = TEAM[1] as Member
+const GUILLERMO = teamMember("rauchg")
 const GUILLERMO_EMAIL = GUILLERMO.email
 
 const SIZE_MEDIA = new Map(

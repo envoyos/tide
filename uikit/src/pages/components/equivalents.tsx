@@ -91,7 +91,9 @@ const EXTRAS = [
   "toolbar",
   "meter",
   "donut-chart",
-  "text-morph"
+  "text-morph",
+  "sort-menu",
+  "time-picker"
 ] as const
 
 function ComponentLink({ slug }: { readonly slug: string }) {

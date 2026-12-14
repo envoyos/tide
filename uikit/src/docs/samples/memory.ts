@@ -88,7 +88,7 @@ export const CADENCE = entry("6", {
   kind: "brief",
   field: "cadence",
   text: "Two posts and five replies a day, a thread on Sundays.",
-  data: { _tag: "cadence", posts: 2, replies: 5, threads: 0, long: 0 }
+  data: { _tag: "cadence", posts: 2, replies: 5, threads: 1, long: 0 }
 })
 
 export const CIRCLE = entry("7", {

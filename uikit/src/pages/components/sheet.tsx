@@ -168,11 +168,15 @@ function TeamSheet() {
         toast.error("Enter an email address", { description: "Like name@company.com." })
         return
       }
+      if (rows.some((row) => row.name === address)) {
+        toast.error(`${address} is already invited`)
+        return
+      }
       setRows((list) => [{ name: address, role: "Member", invited: true }, ...list])
       setEmail("")
       toast.success("Invite sent", { description: `${address} can join Acme Inc.` })
     },
-    [email]
+    [email, rows]
   )
   return (
     <Sheet>

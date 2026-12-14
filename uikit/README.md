@@ -6,6 +6,12 @@ To add a page, create `src/pages/<section>/<slug>.tsx`. Export `meta` with type 
 
 Run `pnpm --filter @envoyos/tide-uikit typecheck` before opening the new example.
 
+## Build
+
+`pnpm --filter @envoyos/tide-uikit build` writes the catalog to `dist/`. `build:artifact` writes `dist-artifact/` for hosting under a sub-path: it uses relative asset paths and routes on the hash, so keep in-page `#` links handled by the page frame. The root `pnpm build` does not build the catalog, so run its build after changing `public/` or the Vite config.
+
+The catalog makes no third-party requests. Sample portraits and photos are drawn in [pictures.ts](src/docs/samples/pictures.ts), test videos live in `public/media`, and the [Colors](src/pages/foundations/colors.tsx) page reads its values from the ui stylesheet.
+
 ## Document a product interaction
 
 Start with a real state from the [web app](../web/README.md). Reduce it to the props and callbacks the component needs. For example, a draft preview can use a fixed post and a local selection instead of a signed-in session.

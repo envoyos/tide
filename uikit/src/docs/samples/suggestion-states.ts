@@ -7,6 +7,7 @@ import { Suggestion } from "@envoyos/tide-domain/suggestions/Suggestion"
 import type { PreviewImage } from "@envoyos/tide-ui/tide/suggestions/draft-preview"
 import type { MatchCandidate } from "@envoyos/tide-ui/tide/suggestions/match-question"
 
+import { scene } from "./pictures.ts"
 import { ARTICLE, POST, POST_EDITED, QUOTE, REPLY, suggestion, THREAD, THREAD_LONG, VISUAL } from "./tide.ts"
 import { ago, card, hours, LINK_POST, person, post, REPLY_POST, TEXT_POST, textOf } from "./x.ts"
 
@@ -149,6 +150,6 @@ export const OWNER_VERSIONS: Readonly<Record<SuggestionKind, Draft>> = {
 }
 
 export const VISUAL_IMAGES: ReadonlyArray<PreviewImage> = [
-  { id: "visual-1", url: "https://picsum.photos/id/1015/1200/800" },
-  { id: "visual-2", url: "https://picsum.photos/id/1025/1200/800" }
+  { id: "visual-1", url: scene("1015", 1200, 800) },
+  { id: "visual-2", url: scene("1025", 1200, 800) }
 ]

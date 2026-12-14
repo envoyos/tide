@@ -1,3 +1,5 @@
+import type { MouseEvent } from "react"
+
 import { ArrowLeftIcon, ArrowRightIcon } from "lucide-react"
 import { motion } from "motion/react"
 
@@ -20,6 +22,23 @@ function docsOf(name: string): string {
   return `https://www.npmjs.com/package/${name}`
 }
 
+/**
+ * Keeps in-page `#` links on the page. The artifact build routes on the hash, so letting the browser follow `#collapsed` would
+ * read it as a route and leave the page. Runs on bubble so a demo's own click handler still sees an unprevented event.
+ */
+function stayOnPage(event: MouseEvent<HTMLElement>) {
+  if (event.defaultPrevented || !(event.target instanceof Element)) return
+  const link = event.target.closest("a[href^='#']")
+  const href = link?.getAttribute("href")
+  if (href === undefined || href === null || href.startsWith("#/")) return
+  event.preventDefault()
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  document.getElementById(decodeURIComponent(href.slice(1)))?.scrollIntoView({
+    behavior: reduce ? "auto" : "smooth",
+    block: "start"
+  })
+}
+
 export function PageFrame({ page }: { readonly page: DocPage }) {
   const index = PAGES.indexOf(page)
   const previous = PAGES[index - 1]
@@ -30,6 +49,7 @@ export function PageFrame({ page }: { readonly page: DocPage }) {
     <motion.article
       key={`${page.section}/${page.slug}`}
       {...FADE_UP}
+      onClick={stayOnPage}
       className="mx-auto w-full max-w-[860px] px-4 pt-12 pb-24 sm:px-8 lg:pt-16"
     >
       <header className="mb-12 flex flex-col gap-3">
