@@ -1,6 +1,6 @@
 {
   "name": "@envoyos/tide-server",
-  "version": "0.1.0-beta.1",
+  "version": "0.1.0-beta.2",
   "private": true,
   "description": "tide API server.",
   "license": "Apache-2.0",

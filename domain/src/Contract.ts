@@ -19,7 +19,7 @@ export const ContractVersion = 3
  * @category constants
  * @since 0.0.1
  */
-export const TideRelease = "0.1.0-beta.1"
+export const TideRelease = "0.1.0-beta.2"
 
 /**
  * @stability unstable
