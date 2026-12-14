@@ -27,8 +27,12 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup
+      - run: pnpm exec tsc -b
       - run: pnpm --filter @envoyos/tide-extension exec playwright install --with-deps chromium --only-shell
       - run: pnpm --filter @envoyos/tide-extension test --project browser
+      - run: pnpm --filter @envoyos/tide-ui test --project browser
+      - run: pnpm --filter @envoyos/tide-uikit build
+      - run: pnpm --filter @envoyos/tide-uikit build:artifact
 
   database:
     runs-on: ubuntu-24.04
@@ -69,6 +73,7 @@ jobs:
           VERSION: ${{ steps.platform.outputs.version }}
         run: bash scripts/fetch-cli.sh "$VERSION"
       - run: envoyos app release --dry-run
+      - run: node scripts/check-extension.mjs "$(jq -er .version package.json)" < extension/dist/manifest.json
       - name: Verify native image and cold recovery
         env:
           ARCH: ${{ matrix.arch }}

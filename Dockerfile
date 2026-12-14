@@ -20,6 +20,8 @@ RUN pnpm --filter 'tide...' install --prod --frozen-lockfile
 
 FROM node:26.15.0-bookworm-slim
 WORKDIR /app
+LABEL org.opencontainers.image.licenses="Apache-2.0"
+COPY LICENSE ./
 COPY --from=production /app/ ./
 COPY --from=build /app/dist dist/
 COPY --from=build /app/domain/dist domain/dist/
