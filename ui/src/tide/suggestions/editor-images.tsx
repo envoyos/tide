@@ -37,16 +37,13 @@ export function ImagesField({ media, images, part, onChange }: {
   const { remove, upload } = images
   const change = useCallback((next: ReadonlyArray<DraftImage>) => {
     setAdded((current) => new Map([...current, ...next.map((image) => [image.id, image.url] as const)]))
-    for (const id of media ?? []) {
-      if (!next.some((image) => image.id === id)) remove(id)
-    }
     onChange(next.map((image) => image.id))
-  }, [media, onChange, remove])
+  }, [onChange])
   const uploadHere = useMemo(() => upload(part), [part, upload])
 
   return (
     <Field label="Images">
-      <SuggestionImages images={shown} onChange={change} upload={uploadHere} />
+      <SuggestionImages images={shown} onChange={change} onRemove={remove} upload={uploadHere} />
     </Field>
   )
 }

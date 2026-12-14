@@ -172,6 +172,43 @@ describe("SuggestionEditor", () => {
     )
   })
 
+  it("keeps both images when two uploads finish together", async () => {
+    const onSave = vi.fn()
+    const first = MediaId.make("media_01m9d3xr80f8dr5gymwqvafe61")
+    const second = MediaId.make("media_01m9d3xr80f8dr5gymwqvafe62")
+    const images = {
+      known: [],
+      upload: () => (file: File) => Promise.resolve({ id: file.name === "a.png" ? first : second, url: "" }),
+      remove: vi.fn()
+    }
+    const { host, button } = await render({ images, onSave, kind: "post", draft: { kind: "post", text: "Both" } })
+    await userEvent.upload(host.querySelector<HTMLInputElement>("input[type=file]")!, [
+      new File(["png"], "a.png", { type: "image/png" }),
+      new File(["png"], "b.png", { type: "image/png" })
+    ])
+    await userEvent.click(button("Save"))
+    assert.deepStrictEqual(onSave.mock.calls, [[{ kind: "post", text: "Both", media: [first, second] }]])
+  })
+
+  it("removes a discarded image even if storage confirms it later", async () => {
+    let confirm!: (image: { id: MediaId; url: string }) => void
+    const upload = new Promise<{ id: MediaId; url: string }>((resolve) => {
+      confirm = resolve
+    })
+    const remove = vi.fn()
+    const images = { known: [], upload: () => () => upload, remove }
+    const { host, button } = await render({ images })
+    await userEvent.upload(
+      host.querySelector<HTMLInputElement>("input[type=file]")!,
+      new File(["png"], "a.png", { type: "image/png" })
+    )
+    await userEvent.click(button("Remove image"))
+    const id = MediaId.make("media_01m9d3xr80f8dr5gymwqvafe61")
+    await act(async () => confirm({ id, url: "" }))
+    assert.deepStrictEqual(remove.mock.calls, [[id]])
+    assert.isTrue(button("Save").disabled)
+  })
+
   it("over the limit: the count says by how much", async () => {
     const { host } = await render({ kind: "post", draft: { kind: "post", text: "x".repeat(290) } })
 

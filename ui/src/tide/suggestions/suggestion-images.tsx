@@ -77,17 +77,20 @@ const imagesIn = (files: Iterable<File>) => [...files].filter((file) => ACCEPT.s
 export function SuggestionImages({
   images,
   onChange,
+  onRemove,
   upload,
   className
 }: {
   readonly images: ReadonlyArray<DraftImage>
   readonly onChange: (images: ReadonlyArray<DraftImage>) => void
+  readonly onRemove: (id: MediaId) => void
   readonly upload: UploadImage
   readonly className?: string
 }) {
   const haptic = useHaptics()
   const reduced = useReducedMotion() ?? false
   const picker = useRef<HTMLInputElement>(null)
+  const discarded = useRef(new Set<string>())
   const latest = useRef(images)
   useEffect(() => {
     latest.current = images
@@ -113,17 +116,25 @@ export function SuggestionImages({
     patch({ progress: 0, failed: false })
     upload(item.file, (fraction) => patch({ progress: fraction })).then(
       (image) => {
+        // Storage attaches the image on confirmation, even after its tile has gone.
+        if (discarded.current.delete(item.key)) {
+          onRemove(image.id)
+          return
+        }
         setPending((current) => current.filter((entry) => entry.key !== item.key))
         URL.revokeObjectURL(item.preview)
-        onChange([...latest.current, image])
+        // Several confirmations can arrive before React renders again.
+        latest.current = [...latest.current, image]
+        onChange(latest.current)
         haptic("success")
       },
       () => {
+        if (discarded.current.delete(item.key)) return
         patch({ failed: true })
         haptic("error")
       }
     )
-  }, [haptic, onChange, upload])
+  }, [haptic, onChange, onRemove, upload])
 
   const add = useCallback((files: ReadonlyArray<File>) => {
     const fresh = files.slice(0, Math.max(0, room)).map((file) => ({
@@ -164,16 +175,18 @@ export function SuggestionImages({
   }, [])
   const dragLeave = useCallback(() => setOver(false), [])
   const choose = useCallback(() => picker.current?.click(), [])
-  const remove = useCallback((id: MediaId) => onChange(latest.current.filter((image) => image.id !== id)), [onChange])
+  const remove = useCallback((id: MediaId) => {
+    latest.current = latest.current.filter((image) => image.id !== id)
+    onRemove(id)
+    onChange(latest.current)
+  }, [onChange, onRemove])
   const discard = useCallback((key: string) => {
-    setPending((current) => {
-      const item = current.find((entry) => entry.key === key)
-      if (item !== undefined) {
-        URL.revokeObjectURL(item.preview)
-      }
-      return current.filter((entry) => entry.key !== key)
-    })
-  }, [])
+    const item = pending.find((entry) => entry.key === key)
+    if (item === undefined) return
+    if (!item.failed) discarded.current.add(key)
+    URL.revokeObjectURL(item.preview)
+    setPending((current) => current.filter((entry) => entry.key !== key))
+  }, [pending])
 
   const motionProps = { ...(reduced ? STILL : TILE), transition: TRANSITION }
   const tile =
