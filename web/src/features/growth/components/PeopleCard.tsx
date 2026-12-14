@@ -9,6 +9,7 @@ import { UserPlusIcon, UsersIcon } from "lucide-react"
 import { type ReactNode, useCallback } from "react"
 import { CardEmpty } from "../../../components/CardEmpty.tsx"
 import { DataCard } from "../../../components/DataCard.tsx"
+import { PersonLink } from "../../../components/RouteLinks.tsx"
 import { samplePerson } from "../../../lib/samplePeople.ts"
 
 type People = ReadonlyArray<ListedPerson>
@@ -56,7 +57,7 @@ function List({
               <PersonRow
                 person={person.profile}
                 trailing={trailing(person)}
-                href={`/people/${person.profile.handle}`}
+                link={<PersonLink handle={person.profile.handle} />}
               />
             </li>
           ))}

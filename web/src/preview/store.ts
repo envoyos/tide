@@ -21,6 +21,12 @@ export interface Action {
 
 type Apply = (world: World, ...args: Action["args"]) => ReadonlyArray<LiveEvent> | void
 
+/**
+ * The time an action was made at, from its argument: actions saved before they carried their time play at the
+ * reload's time.
+ */
+export const actionTime = (at: Action["args"][number] | undefined): number => typeof at === "number" ? at : Date.now()
+
 /** An action's definition: its name and what it does to the world. */
 export interface ActionDef {
   readonly name: string

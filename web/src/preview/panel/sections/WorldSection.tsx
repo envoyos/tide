@@ -49,7 +49,7 @@ export function WorldSection() {
   const drip = useCallback((on: boolean) => store.set("drip", on), [store])
   const changeCapture = useCallback((state: CaptureState) => store.act(setCapture(state, Date.now())), [store])
   const refuse = useCallback((on: boolean) => store.set("refuseMoves", on), [store])
-  const dismissAll = useCallback(() => store.act(clearInbox()), [store])
+  const dismissAll = useCallback(() => store.act(clearInbox(Date.now())), [store])
   const publish = useCallback(() => store.act(publishNext(Date.now())), [store])
   const addAccount = useCallback(() => store.act(addEmptyAccount()), [store])
   const cycle = useCallback(() => store.act(startCycle(Date.now())), [store])

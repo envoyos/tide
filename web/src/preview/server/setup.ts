@@ -35,6 +35,8 @@ import { pageOf, requireAccount } from "./lookups.ts"
 import { Preview } from "./Preview.ts"
 
 const HOUR = 3_600_000
+// The server's default `TIDE_LIMIT_ACCOUNTS_PER_USER`.
+const ACCOUNT_LIMIT = 10
 
 const MeHandlers = HttpApiBuilder.group(
   TideApi,
@@ -70,6 +72,8 @@ const AccountsHandlers = HttpApiBuilder.group(
   Effect.fn(function*(handlers) {
     const preview = yield* Preview
     const accounts = () => preview.world.accounts
+    // As the server's default limit: archived accounts don't count.
+    const isFull = () => accounts().filter((record) => record.account.archivedAt === null).length >= ACCOUNT_LIMIT
 
     return handlers.handleAll({
       list: ({ query }) =>
@@ -120,6 +124,7 @@ const AccountsHandlers = HttpApiBuilder.group(
         }),
       create: ({ payload }) =>
         Effect.gen(function*() {
+          if (isFull()) return yield* new Conflict({ reason: "accountLimit" })
           if (accounts().some((record) => record.account.handle.toLowerCase() === payload.handle.toLowerCase())) {
             return yield* new Conflict({ reason: "accountExists" })
           }
@@ -135,13 +140,14 @@ const AccountsHandlers = HttpApiBuilder.group(
       archive: ({ params }) =>
         Effect.gen(function*() {
           yield* requireAccount(preview.world, params.id)
-          preview.act(archiveAccount(params.id, true))
+          preview.act(archiveAccount(params.id, true, Date.now()))
           return (yield* requireAccount(preview.world, params.id)).account
         }),
       restore: ({ params }) =>
         Effect.gen(function*() {
           yield* requireAccount(preview.world, params.id)
-          preview.act(archiveAccount(params.id, false))
+          if (isFull()) return yield* new Conflict({ reason: "accountLimit" })
+          preview.act(archiveAccount(params.id, false, Date.now()))
           return (yield* requireAccount(preview.world, params.id)).account
         }),
       delete: ({ params }) =>

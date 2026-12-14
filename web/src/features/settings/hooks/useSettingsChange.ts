@@ -1,50 +1,44 @@
-import { useAtomSet } from "@effect/atom-react/Hooks"
-import {
-  type AgentSettings,
-  type ModelSettings,
-  type NotificationSettings,
-  type QuietHours,
-  Settings
-} from "@envoyos/tide-domain/settings/Settings"
+import type { Settings } from "@envoyos/tide-domain/settings/Settings"
 import { toast } from "@envoyos/tide-ui/toast"
 import * as Exit from "effect/Exit"
-import { useCallback, useState } from "react"
+import { useCallback, useRef, useState } from "react"
 import { updateSettingsAtom } from "../../../atoms/settings.ts"
-import { settingsReactivityKey } from "../../../lib/api/client.ts"
+import { useIsolatedWrite } from "../../../hooks/useIsolatedWrite.ts"
+import {
+  emptyOverlay,
+  overlaySettled,
+  overlayStarted,
+  type SettingsChange,
+  shownSettings
+} from "../model/settingsOverlay.ts"
 
-/**
- * A change to the settings: any of the time zone, quiet hours, notifications (given whole), capture retention, the
- * agent's settings, the models' switches or their caps (each given whole).
- */
-export interface SettingsChange {
-  readonly timeZone?: string
-  readonly agent?: AgentSettings
-  readonly models?: ModelSettings
-  readonly quietHours?: QuietHours | null
-  readonly notifications?: NotificationSettings
-  readonly captureRetentionDays?: number | null
-}
+export type { SettingsChange }
 
 /**
  * The user's `saved` settings with a way to change them that shows at once: the change is laid over what the server
- * said until it answers, and taken back (with a toast) if it refuses.
+ * said until it answers, then the server's answer shows until the settings are read again. A refused change is taken
+ * back with a toast. Changes made in quick succession each stand on their own; build the next change from the
+ * `settings` returned here, not from `saved`.
  */
 export function useSettingsChange(saved: Settings): {
   readonly settings: Settings
   readonly change: (change: SettingsChange) => Promise<boolean>
 } {
-  const update = useAtomSet(updateSettingsAtom, { mode: "promiseExit" })
-  const [pending, setPending] = useState<SettingsChange | null>(null)
+  const update = useIsolatedWrite(updateSettingsAtom)
+  const [overlay, setOverlay] = useState(emptyOverlay)
+  const latest = useRef(saved)
+  latest.current = saved
+  const ids = useRef(0)
 
   const change = useCallback(async (next: SettingsChange) => {
-    setPending((before) => ({ ...before, ...next }))
-    const exit = await update({ payload: next, reactivityKeys: [settingsReactivityKey] })
-    setPending(null)
+    const id = ++ids.current
+    setOverlay((before) => overlayStarted(before, id, next))
+    const exit = await update(next)
+    setOverlay((before) => overlaySettled(before, id, Exit.isSuccess(exit) ? exit.value : null, latest.current))
     if (Exit.isSuccess(exit)) return true
     toast.error({ title: "That wasn't saved", description: "Try again in a moment." })
     return false
   }, [update])
 
-  const settings = pending === null ? saved : new Settings({ ...saved, ...pending })
-  return { settings, change }
+  return { settings: shownSettings(saved, overlay), change }
 }

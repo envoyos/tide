@@ -54,5 +54,7 @@ const start = Effect.gen(function*() {
   yield* mount(session.actor.id, session.csrf, session.installation + ":" + session.revision)
 })
 
+// The static title names the Home page; until the router owns it, the tab names the app, as Access does.
+document.title = appName
 root.render(<main role="status" className="grid min-h-dvh place-content-center">Opening {appName}…</main>)
 Effect.runFork(start.pipe(Effect.catch(() => Effect.sync(() => root.render(<Access reason="unavailable" />)))))

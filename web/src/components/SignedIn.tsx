@@ -6,6 +6,7 @@ import { type ReactNode, useCallback } from "react"
 import { currentUserAtom } from "../atoms/session.ts"
 import { loginUrl } from "../lib/api/origins.ts"
 import { leaveSession } from "../lib/atomRegistry.ts"
+import { keepHeldDones } from "../lib/heldDones.ts"
 import { appName } from "../lib/identity.ts"
 import { rememberRoute } from "../lib/returnRoute.ts"
 import { sessionView } from "../lib/sessionView.ts"
@@ -14,13 +15,15 @@ import { Standalone } from "./layout/Standalone.tsx"
 /**
  * Renders its children for the signed-in user. A visitor never signed in here goes to sign in, coming back after; a
  * session that ends while the app is open says so and offers to sign in again, which loads the app afresh with
- * nothing of this session in memory. An app older than the server asks for a reload.
+ * nothing of this session in memory but the Dones still waiting out their Undo, sent once signed in. An app older
+ * than the server asks for a reload.
  */
 export function SignedIn({ children }: { readonly children: (signedIn: SignedInUser) => ReactNode }) {
   const view = sessionView(useAtomValue(currentUserAtom))
   const retry = useAtomRefresh(currentUserAtom)
   const signInAgain = useCallback(() => {
     rememberRoute()
+    keepHeldDones(Date.now())
     leaveSession(loginUrl)
   }, [])
   const reload = useCallback(() => window.location.reload(), [])
@@ -40,6 +43,11 @@ export function SignedIn({ children }: { readonly children: (signedIn: SignedInU
         </div>
       )
     case "signIn":
+      return (
+        <Standalone title={`Sign in to ${appName}`}>
+          <Button size="lg" shape="pill" block onClick={signInAgain}>Sign in</Button>
+        </Standalone>
+      )
     case "signedOut":
       return (
         <Standalone title="You were signed out">

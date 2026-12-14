@@ -1,5 +1,5 @@
 import { TZDate } from "@date-fns/tz"
-import { useAtomSet, useAtomValue } from "@effect/atom-react/Hooks"
+import { useAtomValue } from "@effect/atom-react/Hooks"
 import type { Account } from "@envoyos/tide-domain/accounts/Account"
 import { type AccountBrief, type BriefField, briefOf, type MemoryEntry } from "@envoyos/tide-domain/memory/Memory"
 import { Input } from "@envoyos/tide-ui/input"
@@ -13,7 +13,8 @@ import { SaveError } from "./SaveError.tsx"
 import { format } from "date-fns"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { useCallback, useEffect, useMemo, useRef } from "react"
-import { memoryListAtom, memoryMoveFor } from "../../../atoms/memory.ts"
+import { memoryListAtom, memoryMoveAtom } from "../../../atoms/memory.ts"
+import { useIsolatedWrite } from "../../../hooks/useIsolatedWrite.ts"
 import { useMemoryMove } from "../../../hooks/useMemoryMove.ts"
 import { useNow } from "../../../hooks/useNow.ts"
 import { type BriefValues, briefValuesOf, briefWrites } from "../model/accountForm.ts"
@@ -147,7 +148,7 @@ function FieldRow({ account, field, label, hint, brief, entries, today }: {
   readonly entries: ReadonlyArray<MemoryEntry>
   readonly today: string
 }) {
-  const move = useAtomSet(memoryMoveFor(account.id + ":" + field), { mode: "promiseExit" })
+  const move = useIsolatedWrite(memoryMoveAtom)
   const active = entries.find((entry) => entry.field === field && entry.status === "active")
   const current = useRef(active)
   useEffect(() => {

@@ -1,6 +1,6 @@
 // One post's story as the detail screen tells it: a figure over the hours since posting as chart ranges, and how the
 // post compares with the account's median.
-import type { AnalyticsPoint } from "@envoyos/tide-domain/results/Results"
+import { type AnalyticsPoint, CHECKPOINT_DELAY_MS } from "@envoyos/tide-domain/results/Results"
 import type { TimeRange } from "@envoyos/tide-ui/tide/charts/time-chart"
 import { type Metric, metricOf } from "./table.ts"
 
@@ -80,4 +80,38 @@ export const againstMedian = (impressions: number | null, median: number): strin
   if (ratio >= 0.9 && ratio <= 1.1) return "About your median"
   if (ratio > 1) return `${TIMES.format(ratio)} times your median`
   return `${Math.round(ratio * 100)}% of your median`
+}
+
+/** A checkpoint's figure: impressions near a mark, labelled with when the capture was really taken when it came late. */
+export interface Checkpoint {
+  readonly label: string
+  readonly impressions: number | null
+  readonly detail: string
+}
+
+/**
+ * The post's impressions at each mark (hours after posting), from the first capture at or after it. A capture more than
+ * 12 hours late is labelled with its own age; one already shown for an earlier mark is not shown again.
+ */
+export const checkpoints = (
+  analytics: ReadonlyArray<AnalyticsPoint>,
+  postedAt: number,
+  marks: ReadonlyArray<number>
+): ReadonlyArray<Checkpoint> => {
+  const shown = new Set<AnalyticsPoint>()
+  return marks.map((hours) => {
+    const mark = postedAt + hours * HOUR
+    const point = analytics.find((each) => each.at.epochMilliseconds >= mark)
+    const missing = { label: `At ${hours}h`, impressions: null, detail: "Impressions" }
+    if (point === undefined || shown.has(point)) return missing
+    shown.add(point)
+    const at = point.at.epochMilliseconds
+    return at - mark <= CHECKPOINT_DELAY_MS ?
+      { label: `At ${hours}h`, impressions: point.impressions, detail: "Impressions" } :
+      {
+        label: `At ${sinceWords(at - postedAt)}`,
+        impressions: point.impressions,
+        detail: `Impressions, first capture after ${hours}h`
+      }
+  })
 }

@@ -5,6 +5,7 @@ import type { Subject } from "@envoyos/tide-domain/ask/Conversation"
 import type { ConversationId } from "@envoyos/tide-domain/Ids"
 import { openInX } from "@envoyos/tide-domain/notifications/Messages"
 import { type Draft, textOf } from "@envoyos/tide-domain/suggestions/Draft"
+import { isOriginal } from "@envoyos/tide-domain/suggestions/Kinds"
 import { effectiveDraft } from "@envoyos/tide-domain/suggestions/Lifecycle"
 import type { Suggestion } from "@envoyos/tide-domain/suggestions/Suggestion"
 import { postLimit } from "@envoyos/tide-domain/text/PostLength"
@@ -47,10 +48,15 @@ export function AngleCard({ angle, conversation, account, subject }: {
     setSheet(null)
     void navigate({ to: "/suggestions" })
   }, [navigate, setSheet])
+  const openCalendar = useCallback(() => {
+    setSheet(null)
+    void navigate({ to: "/calendar" })
+  }, [navigate, setSheet])
   const haptic = useHaptics()
   const [kept, setKept] = useState<Suggestion | null>(null)
   const [edited, setEdited] = useState<Draft | null>(null)
-  const [editing, setEditing] = useState(false)
+  // The draft the editor shows: reopened with the owner's words when saving them failed, so they aren't lost.
+  const [editing, setEditing] = useState<Draft | null>(null)
   const [busy, setBusy] = useState(false)
 
   const keep = useCallback(async (open: boolean, own: Draft | null) => {
@@ -74,16 +80,25 @@ export function AngleCard({ angle, conversation, account, subject }: {
         tab.location.href = exit.value.intentUrl
       } else tab?.close()
       if (!open) {
-        toast.success({
-          title: "Kept",
-          description: "Your reply is in Suggestions.",
-          action: { label: "Open Suggestions", onAction: openSuggestions }
-        })
+        toast.success(
+          isOriginal(exit.value.suggestion.kind) ?
+            {
+              title: "Kept",
+              description: "It's in the Calendar's tray.",
+              action: { label: "Open Calendar", onAction: openCalendar }
+            } :
+            {
+              title: "Kept",
+              description: "Your reply is in Suggestions.",
+              action: { label: "Open Suggestions", onAction: openSuggestions }
+            }
+        )
       }
       return
     }
     tab?.close()
     haptic("error")
+    if (own !== null) setEditing(own)
     const error = Cause.findErrorOption(exit.cause)
     const taken = Option.isSome(error) && error.value._tag === "Conflict" && error.value.reason === "openTarget"
     if (taken) {
@@ -93,7 +108,7 @@ export function AngleCard({ angle, conversation, account, subject }: {
         action: { label: "Open Suggestions", onAction: openSuggestions }
       })
     } else toast.error({ title: "That angle wasn't kept", description: "Try again in a moment." })
-  }, [account.id, angle.id, conversation, haptic, keepAngle, openSuggestions])
+  }, [account.id, angle.id, conversation, haptic, keepAngle, openCalendar, openSuggestions])
 
   // Not keepable: Use copies the words to paste under the post on X, and an edit stays here.
   const copy = useCallback(async () => {
@@ -113,16 +128,17 @@ export function AngleCard({ angle, conversation, account, subject }: {
     const url = openInX({ kind: kept.kind, draft: effectiveDraft(kept), targetPostId: kept.targetPostId })
     if (url !== null) window.open(url, "_blank", "noopener,noreferrer")
   }, [copy, edited, keep, keepable, kept])
-  const keepIt = useCallback(() => keep(false, null), [keep])
-  const edit = useCallback(() => setEditing(true), [])
-  const cancel = useCallback(() => setEditing(false), [])
+  const keepIt = useCallback(() => keep(false, edited), [edited, keep])
+  const edit = useCallback(() => setEditing(edited ?? draftOfAngle(angle)), [angle, edited])
+  const cancel = useCallback(() => setEditing(null), [])
   const save = useCallback(async (draft: Draft) => {
-    setEditing(false)
+    setEditing(null)
     if (!keepable) return setEdited(draft)
     if (kept === null) return keep(false, draft)
     const exit = await move({ _tag: "Edit", id: kept.id, draft })
     if (Exit.isFailure(exit)) {
       toast.error({ title: "That edit wasn't saved", description: "Try again in a moment." })
+      setEditing(draft)
       return
     }
     setEdited(draft)
@@ -141,11 +157,11 @@ export function AngleCard({ angle, conversation, account, subject }: {
         edited={edited}
         busy={busy}
       />
-      {editing ?
+      {editing !== null ?
         (
           <SuggestionEditor
-            kind={(edited ?? draftOfAngle(angle)).kind}
-            draft={edited ?? draftOfAngle(angle)}
+            kind={editing.kind}
+            draft={editing}
             limit={postLimit(ref.verified ?? false)}
             onSave={save}
             onCancel={cancel}

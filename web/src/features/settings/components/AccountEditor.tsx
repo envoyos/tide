@@ -1,18 +1,16 @@
-import { useAtomSet } from "@effect/atom-react/Hooks"
 import type { Account, AccountRole } from "@envoyos/tide-domain/accounts/Account"
 import { Field, FieldLabel } from "@envoyos/tide-ui/field"
 import { Select, SelectContent, SelectItem, SelectTrigger } from "@envoyos/tide-ui/select"
 import * as Exit from "effect/Exit"
 import * as Schema from "effect/Schema"
 import { useCallback, useMemo, useRef } from "react"
-import { accountsReactivityKey } from "../../../lib/api/client.ts"
+import { useIsolatedWrite } from "../../../hooks/useIsolatedWrite.ts"
 import { updateAccountAtom } from "../atoms/settings.ts"
 import { useAutosave } from "../hooks/useAutosave.ts"
 import { AccountForm, type AccountFormValues, changesOf, formOf, ROLES } from "../model/accountForm.ts"
 import { ColourField } from "./ColourField.tsx"
 import { SaveError } from "./SaveError.tsx"
 
-const KEYS = [accountsReactivityKey]
 const ROLE_LABEL = new Map(ROLES)
 function RoleField({ value, onChange }: {
   readonly value: AccountRole
@@ -33,14 +31,14 @@ function RoleField({ value, onChange }: {
 }
 
 export function AccountEditor({ account }: { readonly account: Account }) {
-  const update = useAtomSet(updateAccountAtom(account.id), { mode: "promiseExit" })
+  const update = useIsolatedWrite(updateAccountAtom)
   const defaults = useMemo(() => formOf(account), [account])
   const previous = useRef(account)
   const save = useCallback(async (values: AccountFormValues) => {
     if (!Schema.is(AccountForm)(values)) return "Choose a valid role and color."
     const changes = changesOf(previous.current, values)
     if (!Object.keys(changes).length) return null
-    const exit = await update({ params: { id: account.id }, payload: changes, reactivityKeys: KEYS })
+    const exit = await update({ id: account.id, changes })
     if (Exit.isFailure(exit)) return "Couldn’t save account settings."
     previous.current = exit.value
     return null

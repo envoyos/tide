@@ -48,9 +48,13 @@ export function AccountTab({
   const accounts = useAtomValue(scopedAccountsAtom)
   const settings = useAtomValue(settingsAtom)
   const retryAccounts = useAtomRefresh(scopedAccountsAtom)
+  const retrySettings = useAtomRefresh(settingsAtom)
 
-  if (AsyncResult.isFailure(accounts) || AsyncResult.isFailure(settings)) {
+  if (AsyncResult.isFailure(accounts)) {
     return <LoadProblem onRetry={retryAccounts}>Couldn't load your accounts.</LoadProblem>
+  }
+  if (AsyncResult.isFailure(settings)) {
+    return <LoadProblem onRetry={retrySettings}>Couldn't load your settings.</LoadProblem>
   }
   if (AsyncResult.isSuccess(accounts) && accounts.value.length === 0) {
     return (

@@ -4,6 +4,7 @@ import { Outlet } from "@tanstack/react-router"
 import type * as Atom from "effect/reactivity/Atom"
 import { type ReactNode, useCallback, useState } from "react"
 import { SignedIn } from "../../../components/SignedIn.tsx"
+import { useSendKeptDones } from "../../../hooks/useWaitingDone.ts"
 import { liveEventAtom } from "../../../lib/live.ts"
 import { MentionPeopleSource } from "../../../providers/MentionPeople.tsx"
 import { BottomTabs } from "../components/BottomTabs.tsx"
@@ -37,6 +38,7 @@ function Frame({ waitingCountAtom, links, ask }: ShellProps) {
     setSearching(true)
   }, [])
   useAtomMount(liveEventAtom)
+  useSendKeptDones()
 
   return (
     <div className="flex min-h-dvh bg-bg">

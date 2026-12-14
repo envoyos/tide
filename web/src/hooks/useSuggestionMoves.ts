@@ -102,7 +102,7 @@ export function useSuggestionMoves(suggestion: Suggestion, account: Account, tim
         const warnings = await run({ _tag: "Schedule", id, timeZone, at: DateTime.fromDateUnsafe(at) })
         if (warnings === undefined) return
         toast.success({
-          title: `Scheduled for ${format(new TZDate(at, timeZone), "EEE d MMM, h:mm a")}`,
+          title: `Scheduled for ${format(new TZDate(at, timeZone), "EEE d MMM, HH:mm")}`,
           ...(warnings.length === 0 ? {} : { description: warnings.map((warning) => warning.message).join(" ") }),
           action: { label: "Unschedule", onAction: () => void unschedule() }
         })

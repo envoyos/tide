@@ -21,6 +21,7 @@ const VALUES: Readonly<Record<string, string>> = {
   female: "Women",
   male: "Men",
   unknown: "Not said",
+  Unknown: "Not said",
   followers: "Followers",
   nonFollowers: "Not following",
   inNetwork: "Followers",
@@ -39,13 +40,13 @@ export interface AudienceShare {
 export const sharesOf = (audience: Audience, dimension: AudienceDimension, limit = 6): ReadonlyArray<AudienceShare> => {
   const rows = audience.breakdown.filter((row) => row.dimension === dimension)
   const total = rows.reduce((sum, row) => sum + row.count, 0)
-  const ordered = rows.toSorted((a, b) => b.count - a.count)
+  const ordered = rows.filter((row) => row.value !== "Other").sort((a, b) => b.count - a.count)
   const shown = dimension === "age" ? ordered : ordered.slice(0, limit)
   if (shown.length < rows.length) {
     shown.push({
       dimension,
       value: "Other",
-      count: ordered.slice(limit).reduce((sum, row) => sum + row.count, 0)
+      count: total - shown.reduce((sum, row) => sum + row.count, 0)
     })
   }
   return shown

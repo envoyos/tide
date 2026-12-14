@@ -95,8 +95,10 @@ export function CommandPalette({
   const [cycling, setCycling] = useState(false)
 
   const toggle = useCallback(() => onOpenChange(!open), [onOpenChange, open])
-  const show = useCallback(() => onOpenChange(true), [onOpenChange])
-  const whileClosed = useMemo(() => ({ enabled: !open }), [open])
+  const show = useCallback(() => {
+    if (!document.querySelector("[data-table-search]")) onOpenChange(true)
+  }, [onOpenChange])
+  const whileClosed = useMemo(() => ({ enabled: !open, conflictBehavior: "allow" as const }), [open])
   useHotkey(PALETTE_HOTKEY, toggle)
   useHotkey("/", show, whileClosed)
 

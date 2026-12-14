@@ -10,7 +10,7 @@ import { MemoryEntry } from "@envoyos/tide-domain/memory/Memory"
 import type * as AgUiSchema from "effect/ai/AgUiSchema"
 import * as DateTime from "effect/DateTime"
 import * as Schema from "effect/Schema"
-import { replyFor, voiceFor } from "./editorial.ts"
+import { replyFor, VOICE } from "./editorial.ts"
 import { previewId } from "./ids.ts"
 import { nextNumber } from "./sequence.ts"
 import type { AskRecord, World } from "./World.ts"
@@ -108,8 +108,7 @@ export const cannedTurn = (world: World, record: AskRecord, runId: string, at: n
   const context = `${runId}:call-1`
   const show = `${runId}:call-2`
   const account = conversation.accountId ?? world.accounts[0]?.account.id ?? null
-  const handle = world.accounts.find(({ account: item }) => item.id === account)?.account.handle ?? ""
-  const voice = voiceFor(handle)
+  const voice = VOICE
   const source = postId === null ? undefined : world.posts.get(postId)?.card
   const reply = replyFor(source?.post.text ?? "")
   const prompt =

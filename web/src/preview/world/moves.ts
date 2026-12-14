@@ -20,7 +20,7 @@ import {
 } from "@envoyos/tide-domain/suggestions/Lifecycle"
 import { Suggestion } from "@envoyos/tide-domain/suggestions/Suggestion"
 import * as DateTime from "effect/DateTime"
-import { defineAction } from "../store.ts"
+import { actionTime, defineAction } from "../store.ts"
 import { previewId } from "./ids.ts"
 import { nextNumber } from "./sequence.ts"
 import type { SuggestionRecord } from "./suggestions.ts"
@@ -160,13 +160,13 @@ const eventFor = (world: World, suggestionId: SuggestionId, at: number, by: Orig
     data
   })
 
-/** Moves a suggestion (`move` as JSON), keeping the move in its history and telling the app. */
-export const moveSuggestion = defineAction("moveSuggestion", (world, id, json) => {
+/** Moves a suggestion (`move` as JSON) at `at`, keeping the move in its history and telling the app. */
+export const moveSuggestion = defineAction("moveSuggestion", (world, id, json, at) => {
   const found = findSuggestion(world, String(id))
   if (found === undefined) return []
   const move = JSON.parse(String(json)) as Move
   const { suggestion, events } = found.record
-  const now = Date.now()
+  const now = actionTime(at)
   const to = planMove(found.record, move, now)
   if (to === "statusNotAllowed" || to === "restoreWindowPassed") return []
 
@@ -238,10 +238,10 @@ export const suggestionOf = (world: World, input: NewSuggestion, id: SuggestionI
   })
 }
 
-/** Adds a suggestion (`input` as JSON) as proposed, and tells the app it arrived. */
-export const createSuggestion = defineAction("createSuggestion", (world, json) => {
+/** Adds a suggestion (`input` as JSON) as proposed at `at`, and tells the app it arrived. */
+export const createSuggestion = defineAction("createSuggestion", (world, json, at) => {
   const input = JSON.parse(String(json)) as NewSuggestion
-  const now = Date.now()
+  const now = actionTime(at)
   const suggestion = suggestionOf(world, input, previewId("suggestion", nextNumber(world)) as SuggestionId, now)
   const event = eventFor(world, suggestion.id, now, input.by, { kind: "created", draft: input.draft })
   world.suggestions.unshift({ suggestion, events: [event] })
@@ -254,8 +254,8 @@ export const createSuggestion = defineAction("createSuggestion", (world, json) =
   ]
 })
 
-/** Adds (`url` given, to thread part `part`) or removes (`url` null) a draft image of a suggestion. */
-export const setSuggestionImage = defineAction("setSuggestionImage", (world, id, mediaId, url, part) => {
+/** Adds (`url` given, to thread part `part`) or removes (`url` null) a draft image of a suggestion, at `at`. */
+export const setSuggestionImage = defineAction("setSuggestionImage", (world, id, mediaId, url, part, at) => {
   const found = findSuggestion(world, String(id))
   if (found === undefined) return []
   const media = String(mediaId) as MediaId
@@ -271,7 +271,7 @@ export const setSuggestionImage = defineAction("setSuggestionImage", (world, id,
     : { yourDraft: withMedia(effectiveDraft(suggestion), media, Number(part ?? 0)) ?? suggestion.yourDraft }
   world.suggestions[found.index] = {
     ...found.record,
-    suggestion: new Suggestion({ ...suggestion, ...drafts, updatedAt: DateTime.makeUnsafe(Date.now()) })
+    suggestion: new Suggestion({ ...suggestion, ...drafts, updatedAt: DateTime.makeUnsafe(actionTime(at)) })
   }
   return [
     LiveEvent.cases.SuggestionChanged.make({

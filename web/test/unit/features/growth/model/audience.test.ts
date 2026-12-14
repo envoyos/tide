@@ -31,6 +31,20 @@ describe("sharesOf", () => {
       { key: "Other", label: "Other", count: 2, percent: 20 }
     ])
   })
+  it("combines the provider's Other group with remaining values", () => {
+    const shown = new Audience({
+      ...audience,
+      breakdown: [
+        { dimension: "app", value: "Other", count: 6 },
+        { dimension: "app", value: "Unknown", count: 3 },
+        { dimension: "app", value: "mobile", count: 1 }
+      ]
+    })
+    assert.deepStrictEqual(sharesOf(shown, "app", 1), [
+      { key: "Unknown", label: "Not said", count: 3, percent: 30 },
+      { key: "Other", label: "Other", count: 7, percent: 70 }
+    ])
+  })
   it("no rows of the dimension: none", () => {
     assert.deepStrictEqual(sharesOf(audience, "app"), [])
   })

@@ -53,8 +53,8 @@ export function CaptureDrift({ drift, unknown, now }: {
             ))}
           </ul>
           <p className="text-[13px] leading-[19px] text-fg-muted">
-            Every capture is kept, so nothing is lost. Once the parser reads it again, rebuild those captures with{" "}
-            <code className="font-mono text-fg">reparse --below</code> and the new parser version.
+            Check Keep raw captures before shortening retention. Only saved batches can be read again after a parser
+            fix.
           </p>
         </>
       )}

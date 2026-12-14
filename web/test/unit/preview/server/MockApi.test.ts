@@ -143,6 +143,31 @@ for (const scenario of SCENARIOS) {
             }))
         }))
     })
+    describe("niche", () => {
+      it.effect("GET /feeds/mix: a topic for each of more than three pillars", () =>
+        Effect.gen(function*() {
+          const { client } = yield* PreviewApi
+          const accounts = yield* client.accounts.list({ query: {} })
+          const pillars = ["Effect", "Typed errors", "Schemas", "Layers", "Streams"]
+          yield* Effect.forEach(accounts, (account) =>
+            Effect.gen(function*() {
+              yield* client.memory.create({
+                payload: {
+                  scope: "account",
+                  account: account.id,
+                  kind: "brief",
+                  field: "pillars",
+                  text: `Pillars: ${pillars.join(", ")}`,
+                  data: { _tag: "pillars", values: pillars },
+                  source: "owner"
+                }
+              })
+              const mix = yield* client.feeds.mix({ query: { account: account.id } })
+              if (mix.posts > 0) assert.deepStrictEqual(mix.topics.map(({ topic }) => topic), pillars)
+            }))
+        }))
+    })
+
     describe("growth", () => {
       it.effect("waiting, windows, by tag, sources, best times, progress, health and experiments, after god mode", () =>
         Effect.gen(function*() {

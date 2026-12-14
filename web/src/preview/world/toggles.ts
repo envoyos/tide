@@ -47,7 +47,6 @@ export const arriveSuggestion = defineAction("arriveSuggestion", (world, account
     account: record.account.id,
     kind: chosen,
     ...exampleFor(
-      record.account.handle,
       chosen,
       target === undefined ? "" : world.posts.get(target)?.card.post.text ?? "",
       world.suggestions.length
@@ -55,7 +54,7 @@ export const arriveSuggestion = defineAction("arriveSuggestion", (world, account
     by: { kind: "cycle", deviceId: AGENT_DEVICE },
     ...(answers ? { targetPostId: target!, expiresAt: made + 2 * HOUR } : { suggestedAt: made + 5 * HOUR })
   }
-  return createSuggestion.def.apply(world, JSON.stringify(input))
+  return createSuggestion.def.apply(world, JSON.stringify(input), made)
 })
 
 /** Every account's last capture set: fresh (minutes ago), stale (three days ago) or never. */
@@ -73,11 +72,13 @@ export const setCapture = defineAction("setCapture", (world, state, at) => {
   ]
 })
 
-/** Every suggestion waiting for a decision is skipped, so Home shows its empty state. */
-export const clearInbox = defineAction("clearInbox", (world) => {
+/** Every suggestion waiting for a decision is skipped at `at`, so Home shows its empty state. */
+export const clearInbox = defineAction("clearInbox", (world, at) => {
   const waiting = world.suggestions.filter((record) => record.suggestion.status === "proposed")
   const skip: Move = { _tag: "skip", reasons: ["other"] }
-  return waiting.flatMap((record) => moveSuggestion.def.apply(world, record.suggestion.id, JSON.stringify(skip)) ?? [])
+  return waiting.flatMap((record) =>
+    moveSuggestion.def.apply(world, record.suggestion.id, JSON.stringify(skip), at) ?? []
+  )
 })
 
 /** The soonest scheduled post goes out at `at`: the capture shows it on X and tide matches it to its suggestion. */
@@ -119,7 +120,7 @@ export const publishNext = defineAction("publishNext", (world, at) => {
     postedAt: posted,
     match: { by: next.kind === "thread" ? "thread" : "text", similarity: 1, confidence: "sure" }
   }
-  return moveSuggestion.def.apply(world, next.id, JSON.stringify(post)) ?? []
+  return moveSuggestion.def.apply(world, next.id, JSON.stringify(post), posted) ?? []
 })
 
 /** An account added that the extension hasn't captured yet: its empty states. */

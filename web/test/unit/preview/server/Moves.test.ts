@@ -4,6 +4,7 @@ import type { AccountId } from "@envoyos/tide-domain/Ids"
 import * as DateTime from "effect/DateTime"
 import * as Effect from "effect/Effect"
 import { makeUnsure } from "../../../../src/preview/world/session.ts"
+import { createAccount } from "../../../../src/preview/world/setup.ts"
 import { arriveSuggestion, publishNext } from "../../../../src/preview/world/toggles.ts"
 import { PreviewApi } from "../../../utils/PreviewApi.ts"
 
@@ -11,12 +12,12 @@ import { PreviewApi } from "../../../utils/PreviewApi.ts"
 // refusals the panel turns on, and a suggestion arriving. Each test adds its own account to New person's world and
 // moves only that account's suggestions.
 layer(PreviewApi.layer("newPerson"))("the mock API's suggestion moves", (it) => {
+  // Added to the world directly: the file's accounts outnumber the API's account limit.
   const accountNamed = (handle: string) =>
     Effect.gen(function*() {
-      const { client } = yield* PreviewApi
-      return yield* client.accounts.create({
-        payload: { handle, colour: "#6461e8" }
-      })
+      const { store } = yield* PreviewApi
+      store.act(createAccount(JSON.stringify({ handle, colour: "#6461e8" })))
+      return store.world.accounts.at(-1)!.account
     })
   const postOf = (account: AccountId) => (text: string) =>
     Effect.gen(function*() {

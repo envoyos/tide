@@ -3,11 +3,12 @@
 import type { AccountId } from "@envoyos/tide-domain/Ids"
 import type { SmartList } from "@envoyos/tide-domain/people/SmartLists"
 import * as Atom from "effect/reactivity/Atom"
-import { liveReactivityKey, TideApiClient } from "../../../lib/api/client.ts"
+import { libraryReactivityKey, liveReactivityKey, peopleReactivityKey, TideApiClient } from "../../../lib/api/client.ts"
 import { pageKey, pageOfKey, pagesFamily } from "../../../lib/paging.ts"
 
 const PAGE_SIZE = 30
-const keys = [liveReactivityKey]
+// A parsed capture or a Done changes who is on a list and what they said; a reconnect reads everything again.
+const keys = [peopleReactivityKey, liveReactivityKey]
 
 const tokenOf = (token: string) => token === "" ? {} : { pageToken: token }
 
@@ -48,7 +49,7 @@ const historyPageAtom = Atom.family((key: string) => {
   return TideApiClient.query("people", "history", {
     params: { handle },
     query: { account, pageSize: 20, ...tokenOf(token) },
-    reactivityKeys: [liveReactivityKey]
+    reactivityKeys: keys
   })
 })
 
@@ -59,6 +60,6 @@ export const historyPages = { page: historyPageAtom, pages: pagesFamily(historyP
 export const personPostsAtom = Atom.family((handle: string) =>
   TideApiClient.query("library", "search", {
     query: { author: handle, pageSize: 6 },
-    reactivityKeys: [liveReactivityKey]
+    reactivityKeys: [libraryReactivityKey, liveReactivityKey]
   })
 )

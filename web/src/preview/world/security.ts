@@ -80,17 +80,20 @@ const failing = (operation: string, responses: number, failures: number, firstFa
 })
 
 /**
- * How capture is going for each active account: fresh ones busy and mostly clean, a stale one with a failing read;
- * with that read as X changed it, and a request tide doesn't know on the profile pages, when any account is stale.
+ * How capture is going at `now` for each active account: fresh ones (captured within a day, as the panel's "Last
+ * capture" sets them) busy and mostly clean, a stale one with a failing read; with that read as X changed it, and a
+ * request tide doesn't know on the profile pages, when any account is stale.
  */
-export const captureHealthOf = (world: World): CaptureHealth => {
+export const captureHealthOf = (world: World, now: number): CaptureHealth => {
+  const isFresh = (record: World["accounts"][number]) =>
+    record.lastCaptureAt !== null && now - record.lastCaptureAt < DAY
   const stale = world.accounts.find((record) =>
-    record.account.archivedAt === null && record.lastCaptureAt !== null && record.cast.capture !== "fresh"
+    record.account.archivedAt === null && record.lastCaptureAt !== null && !isFresh(record)
   )
   const at = stale?.lastCaptureAt ?? null
   return new CaptureHealth({
     accounts: world.accounts.filter((record) => record.account.archivedAt === null).map((record) => {
-      const fresh = record.cast.capture === "fresh"
+      const fresh = isFresh(record)
       return {
         accountId: record.account.id,
         lastCaptureAt: record.lastCaptureAt === null ? null : DateTime.makeUnsafe(record.lastCaptureAt),

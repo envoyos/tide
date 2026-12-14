@@ -25,9 +25,12 @@ const growthOfRecord = ({ metrics }: PostRecord) => {
   return metrics.length < 2 ? null : growthOf(point(0), point(-1)) ?? null
 }
 
-// What each of `accounts` did to a post, from their logs (every account's when none is named).
-const didOf = (world: World, account: AccountId | undefined) => {
-  const logs = [...world.browsing].flatMap(([id, log]) => account === undefined || id === account ? [log] : [])
+// What the named accounts did to a post, from their logs (every account's when none is named); `account` and `accounts`
+// both narrow, as the server's search does.
+const didOf = (world: World, account: AccountId | undefined, accounts: ReadonlyArray<AccountId> | undefined) => {
+  const logs = [...world.browsing].flatMap(([id, log]) =>
+    (account === undefined || id === account) && (accounts === undefined || accounts.includes(id)) ? [log] : []
+  )
   return (postId: string, did: keyof PostActivity) =>
     logs.some((log) => activityByPost(log).get(postId)?.[did] === true)
 }
@@ -57,11 +60,13 @@ const LibraryHandlers = HttpApiBuilder.group(
         Effect.gen(function*() {
           const world = preview.world
           if (query.account !== undefined) yield* requireAccount(world, query.account)
+          for (const account of query.accounts ?? []) yield* requireAccount(world, account)
           const q = query.q?.toLowerCase()
-          const did = didOf(world, query.account)
+          const did = didOf(world, query.account, query.accounts)
           const items = [...world.posts.values()]
             .filter(({ card, seenBy, surface }) =>
               (query.account === undefined || seenBy.includes(query.account)) &&
+              (query.accounts === undefined || query.accounts.some((account) => seenBy.includes(account))) &&
               (q === undefined || card.post.text.toLowerCase().includes(q)) &&
               (query.author === undefined || card.author?.handle === query.author.replace(/^@/, "")) &&
               (query.from === undefined || card.post.createdAt.epochMilliseconds >= query.from.epochMilliseconds) &&

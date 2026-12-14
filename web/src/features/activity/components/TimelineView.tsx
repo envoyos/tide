@@ -1,21 +1,26 @@
-import { useAtomRefresh, useAtomValue } from "@effect/atom-react/Hooks"
-import type { ActivityKind } from "@envoyos/tide-domain/activity/Activity"
+import type { ActivityItem, ActivityKind, BrowsingSession } from "@envoyos/tide-domain/activity/Activity"
 import type { AccountId } from "@envoyos/tide-domain/Ids"
 import { Button } from "@envoyos/tide-ui/button"
 import { Empty } from "@envoyos/tide-ui/empty"
 import { Skeleton } from "@envoyos/tide-ui/skeleton"
 import { SessionBlock } from "@envoyos/tide-ui/tide/activity/session-block"
 import { LoadProblem } from "@envoyos/tide-ui/tide/load-problem"
-import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { FunnelIcon, MousePointerIcon } from "lucide-react"
-import { Fragment, useMemo } from "react"
+import { Fragment, useEffect, useMemo, useState } from "react"
 import { ListFooter } from "../../../components/ListFooter.tsx"
 import { WindowList } from "../../../components/WindowList.tsx"
 import { useNow } from "../../../hooks/useNow.ts"
 import { usePaged } from "../../../hooks/usePaged.ts"
 import { SAMPLE_SESSION } from "../../../lib/samples.ts"
-import { sessionsAtom, timelinePages } from "../atoms/activity.ts"
-import { clickRuns, groupBySession, type SessionGroup, type TimelineLine, timelineLines } from "../model/sessions.ts"
+import { sessionPages, timelinePages } from "../atoms/activity.ts"
+import {
+  clickRuns,
+  groupBySession,
+  type SessionGroup,
+  sessionsSince,
+  type TimelineLine,
+  timelineLines
+} from "../model/sessions.ts"
 import { LinkedActivityRow } from "./ActivityLinks.tsx"
 
 const CURSOR = <MousePointerIcon />
@@ -91,6 +96,41 @@ function Line({ line }: { readonly line: TimelineLine }) {
 const renderLine = (line: TimelineLine) => <Line line={line} />
 
 /**
+ * The account's sessions back past the oldest item loaded, every page of them. While a further window loads, the
+ * sessions read before stay, so the groups already shown don't fall back to a skeleton.
+ */
+function useCoveringSessions(
+  account: AccountId,
+  items: ReadonlyArray<ActivityItem> | undefined,
+  now: number
+): {
+  readonly items: ReadonlyArray<BrowsingSession> | undefined
+  readonly failed: boolean
+  readonly retry: () => void
+} {
+  const oldest = items?.at(-1)?.at.epochMilliseconds ?? now
+  const query = JSON.stringify({ account, since: sessionsSince(oldest) })
+  const sessions = usePaged(sessionPages.pages, sessionPages.page, query)
+  const { more, loadMore } = sessions
+
+  useEffect(() => {
+    if (more === "idle") loadMore()
+  }, [more, loadMore])
+
+  const complete = more === "done" ? sessions.items : undefined
+  const [held, setHeld] = useState<
+    { readonly query: string; readonly account: AccountId; readonly items: ReadonlyArray<BrowsingSession> }
+  >()
+  if (complete !== undefined && held?.query !== query) setHeld({ query, account, items: complete })
+
+  return {
+    items: complete ?? (held?.account === account ? held.items : undefined),
+    failed: sessions.failed || more === "failed",
+    retry: sessions.retry
+  }
+}
+
+/**
  * Everything one account did on X, newest first, by day and then by session: each session's summary over its rows.
  * Older pages load as the reader nears the end.
  */
@@ -108,23 +148,22 @@ export function TimelineView({
   const now = useNow(60_000)
   const query = JSON.stringify(kinds === undefined ? { account } : { account, kinds: kinds.join(",") })
   const list = usePaged(timelinePages.pages, timelinePages.page, query)
-  const sessions = useAtomValue(sessionsAtom(account))
-  const retrySessions = useAtomRefresh(sessionsAtom(account))
+  const sessions = useCoveringSessions(account, list.items, now)
 
   const lines = useMemo(
     () =>
-      list.items === undefined || !AsyncResult.isSuccess(sessions) ?
+      list.items === undefined || sessions.items === undefined ?
         undefined :
-        timelineLines(groupBySession(list.items, sessions.value.items), now, timeZone),
-    [list.items, now, sessions, timeZone]
+        timelineLines(groupBySession(list.items, sessions.items), now, timeZone),
+    [list.items, now, sessions.items, timeZone]
   )
   const showAll = useMemo(
     () => <Button variant="secondary" onClick={onShowEverything}>Show everything</Button>,
     [onShowEverything]
   )
 
-  if (list.failed || AsyncResult.isFailure(sessions)) {
-    return <LoadProblem onRetry={list.failed ? list.retry : retrySessions}>Couldn't load your activity.</LoadProblem>
+  if (list.failed || sessions.failed) {
+    return <LoadProblem onRetry={list.failed ? list.retry : sessions.retry}>Couldn't load your activity.</LoadProblem>
   }
   if (lines === undefined) {
     return <Skeleton loading label="Loading your activity">{SAMPLE}</Skeleton>

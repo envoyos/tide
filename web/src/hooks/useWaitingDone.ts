@@ -4,58 +4,69 @@ import { useHaptics } from "@envoyos/tide-ui/haptics"
 import { toast } from "@envoyos/tide-ui/toast"
 import * as Effect from "effect/Effect"
 import * as AtomRegistry from "effect/reactivity/AtomRegistry"
-import { use, useCallback } from "react"
+import { use, useCallback, useEffect } from "react"
 import { leavingWaitingAtom, markDoneAtom, waitingKey } from "../atoms/waiting.ts"
+import { type HeldDone, holdDone, releaseDone, takeKeptDones } from "../lib/heldDones.ts"
 
 // The server can't take a Done back, so it is told only once Undo is no longer offered: the toast's time, and a little.
 const UNDO_MS = 6_000
 
-// Module-wide, so leaving the screen during the Undo still tells the server.
-const timers = new Map<string, ReturnType<typeof setTimeout>>()
+type Registry = AtomRegistry.AtomRegistry
+
+const hide = (registry: Registry, key: string, hidden: boolean) =>
+  registry.update(leavingWaitingAtom, (keys): Readonly<Record<string, true>> => {
+    const { [key]: _, ...others } = keys
+    return hidden ? { ...others, [key]: true as const } : others
+  })
+
+// Tells the server; if it refuses, the person comes back on the list with a line saying so.
+const tell = (registry: Registry, key: string, done: HeldDone, failed: () => void) => {
+  const atom = markDoneAtom(key)
+  const release = registry.mount(atom)
+  registry.set(atom, { accountId: done.accountId, xUserId: done.xUserId })
+  void Effect.runPromise(AtomRegistry.getResult(registry, atom, { suspendOnWaiting: true })).catch(() => {
+    hide(registry, key, false)
+    failed()
+    toast.error({
+      title: "Couldn't mark it done",
+      description: `@${done.handle} is back on the list. Try again in a moment.`
+    })
+  }).finally(release)
+}
 
 /**
  * Marks a person done for an account: they leave every waiting list at once, with Undo in the toast. The server is
- * told after Undo's time; if it refuses, they come back with a line saying so.
+ * told after Undo's time, or at once when the page goes away; if it refuses, they come back with a line saying so.
  */
 export function useWaitingDone(): (waiting: WaitingPerson) => void {
   const registry = use(RegistryContext)
   const haptic = useHaptics()
   return useCallback((waiting: WaitingPerson) => {
     const key = waitingKey(waiting)
-    const hide = (hidden: boolean) =>
-      registry.update(leavingWaitingAtom, (keys): Readonly<Record<string, true>> => {
-        const { [key]: _, ...others } = keys
-        return hidden ? { ...others, [key]: true as const } : others
-      })
-    const tell = () => {
-      timers.delete(key)
-      const atom = markDoneAtom(key)
-      const release = registry.mount(atom)
-      registry.set(atom, { accountId: waiting.accountId, xUserId: waiting.person.id })
-      void Effect.runPromise(AtomRegistry.getResult(registry, atom, { suspendOnWaiting: true })).catch(() => {
-        hide(false)
-        haptic("error")
-        toast.error({
-          title: "Couldn't mark it done",
-          description: `@${waiting.person.handle} is back on the list. Try again in a moment.`
-        })
-      }).finally(release)
-    }
+    const done: HeldDone = { accountId: waiting.accountId, xUserId: waiting.person.id, handle: waiting.person.handle }
     const undo = () => {
       // Too late once the server was told: it has no way back.
-      if (!timers.has(key)) return
-      clearTimeout(timers.get(key))
-      timers.delete(key)
-      hide(false)
+      if (releaseDone(key)) hide(registry, key, false)
     }
 
-    hide(true)
+    hide(registry, key, true)
     haptic("light")
-    timers.set(key, setTimeout(tell, UNDO_MS))
+    holdDone(key, done, UNDO_MS, () => tell(registry, key, done, () => haptic("error")))
     toast.success({
       title: `Done with @${waiting.person.handle}`,
       description: "They show again if they write to you again.",
       action: { label: "Undo", onAction: undo }
     })
   }, [haptic, registry])
+}
+
+/** Sends the Dones the last session in this tab kept when it ended before they were sent. Mount once, signed in. */
+export function useSendKeptDones(): void {
+  const registry = use(RegistryContext)
+  useEffect(() => {
+    for (const { key, done } of takeKeptDones(Date.now())) {
+      hide(registry, key, true)
+      tell(registry, key, done, () => {})
+    }
+  }, [registry])
 }

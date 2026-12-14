@@ -30,28 +30,27 @@ const TYPING_MS = 300
 
 /**
  * The library's search: the words (searched as the user pauses typing), then each filter as a pill, and a way to clear
- * them all. With one account scoped in the sidebar, the account filter steps aside.
+ * them all. `accounts` are the ones the sidebar shows: with fewer than two, the account filter steps aside.
  */
 export function LibraryToolbar({
   search,
   accounts,
-  scoped,
   empty,
   onChange
 }: {
   readonly search: LibrarySearch
   readonly accounts: ReadonlyArray<Account>
-  readonly scoped: boolean
   /** Nothing captured at all: the filters have nothing to narrow, so they wait. */
   readonly empty: boolean
   readonly onChange: (change: Partial<{ [K in keyof LibrarySearch]: LibrarySearch[K] | undefined }>) => void
 }) {
   const [words, setWords] = useState(search.q ?? "")
-  // The URL changed elsewhere (Back, a link): the field follows.
+  // The URL changed elsewhere (Back, a link): the field follows. The field's own trimmed words leave it as typed, so a
+  // trailing space survives the pause before the next word.
   const [seen, setSeen] = useState(search.q)
   if (seen !== search.q) {
     setSeen(search.q)
-    setWords(search.q ?? "")
+    if (words.trim() !== (search.q ?? "")) setWords(search.q ?? "")
   }
   const [expanded, setExpanded] = useState(false)
   const toggle = useCallback(() => setExpanded((v) => !v), [])
@@ -145,7 +144,7 @@ export function LibraryToolbar({
             aria-label="Filters"
             className="flex flex-wrap items-center gap-2 border-t border-divider pt-3"
           >
-            {scoped || accounts.length < 2 ? null : (
+            {accounts.length < 2 ? null : (
               <FilterSelect
                 label="Seen by"
                 value={search.account}

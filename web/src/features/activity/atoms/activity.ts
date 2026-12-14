@@ -1,5 +1,6 @@
 // What the user did on X with one account, page by page: the timeline, sessions, reading, links, searches, videos.
 import type { AccountId } from "@envoyos/tide-domain/Ids"
+import * as DateTime from "effect/DateTime"
 import * as Atom from "effect/reactivity/Atom"
 import { liveReactivityKey, TideApiClient } from "../../../lib/api/client.ts"
 import { pageOfKey, pagesFamily } from "../../../lib/paging.ts"
@@ -45,6 +46,29 @@ export const readingPages = { page: readingPageAtom, pages: pagesFamily(readingP
 export const linksPages = { page: linksPageAtom, pages: pagesFamily(linksPageAtom) }
 export const searchesPages = { page: searchesPageAtom, pages: pagesFamily(searchesPageAtom) }
 export const videosPages = { page: videosPageAtom, pages: pagesFamily(videosPageAtom) }
+
+/** The timeline's sessions query: the account, and the earliest session end it needs, as an ISO time. */
+export interface SessionsQuery {
+  readonly account: AccountId
+  readonly since: string
+}
+
+const sessionsPageAtom = Atom.family((key: string) => {
+  const { query, token } = pageOfKey(key)
+  const { account, since } = JSON.parse(query) as SessionsQuery
+  return TideApiClient.query("activity", "sessions", {
+    query: {
+      account,
+      since: DateTime.makeUnsafe(since),
+      pageSize: 100,
+      ...(token === "" ? {} : { pageToken: token })
+    },
+    reactivityKeys: keys
+  })
+})
+
+/** The sessions back to a time, page by page, for grouping the timeline as far as it has loaded. */
+export const sessionPages = { page: sessionsPageAtom, pages: pagesFamily(sessionsPageAtom) }
 
 /** An account's latest sessions, newest first: the timeline groups its items under them. */
 export const sessionsAtom = Atom.family((account: AccountId) =>

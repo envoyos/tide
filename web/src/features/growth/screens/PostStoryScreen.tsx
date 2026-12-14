@@ -61,6 +61,8 @@ export function PostStoryScreen({ postId, memory, onRepurpose }: {
   const accounts = useAtomValue(accountsAtom)
   const settings = useAtomValue(settingsAtom)
   const retry = useAtomRefresh(postStoryAtom(postId))
+  const retryAccounts = useAtomRefresh(accountsAtom)
+  const retrySettings = useAtomRefresh(settingsAtom)
 
   if (AsyncResult.isFailure(story)) {
     return (
@@ -75,6 +77,16 @@ export function PostStoryScreen({ postId, memory, onRepurpose }: {
             />
           ) :
           <LoadProblem onRetry={retry}>Couldn't load this post's results.</LoadProblem>}
+      </>
+    )
+  }
+  if (AsyncResult.isFailure(accounts) || AsyncResult.isFailure(settings)) {
+    return (
+      <>
+        {BACK}
+        <LoadProblem onRetry={AsyncResult.isFailure(accounts) ? retryAccounts : retrySettings}>
+          {AsyncResult.isFailure(accounts) ? "Couldn't load your accounts." : "Couldn't load your settings."}
+        </LoadProblem>
       </>
     )
   }

@@ -73,8 +73,16 @@ describe("searchQuery", () => {
     )
   })
 
-  it("the account scoped in the sidebar wins over the filter", () => {
-    assert.deepStrictEqual(searchQuery({ account: MINE }, NOW, WORK), { account: WORK })
+  it("accounts scoped in the sidebar: posts any of them saw", () => {
+    assert.deepStrictEqual(searchQuery({}, NOW, [MINE, WORK]), { accounts: [MINE, WORK] })
+  })
+
+  it("a \"Seen by\" account among the scoped ones: just that account", () => {
+    assert.deepStrictEqual(searchQuery({ account: MINE }, NOW, [MINE, WORK]), { account: MINE })
+  })
+
+  it("a \"Seen by\" account the sidebar no longer shows: the scoped accounts instead", () => {
+    assert.deepStrictEqual(searchQuery({ account: MINE }, NOW, [WORK]), { accounts: [WORK] })
   })
 
   it.each(

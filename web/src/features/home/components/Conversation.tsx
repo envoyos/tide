@@ -7,6 +7,7 @@ import { PersonChip } from "@envoyos/tide-ui/tide/people/person-chip"
 import { postAge } from "@envoyos/tide-ui/tide/time-words"
 import { ArrowUpRightIcon, CheckIcon, SparklesIcon } from "lucide-react"
 import { useCallback } from "react"
+import { usePersonLink } from "../../../components/RouteLinks.tsx"
 import { useAskAbout } from "../../../hooks/useAskAbout.ts"
 import { useWaitingDone } from "../../../hooks/useWaitingDone.ts"
 
@@ -16,10 +17,11 @@ export function Conversation(
   const ask = useAskAbout(entry.post.post.id, entry.accountId)
   const markDone = useWaitingDone()
   const done = useCallback(() => markDone(entry), [entry, markDone])
+  const link = usePersonLink(entry.person.handle)
   return (
     <article className="grid min-w-0 gap-1 py-3">
       <div className="flex items-center justify-between gap-2">
-        <PersonChip person={entry.person} size="md" href={`/people/${entry.person.handle}`} />
+        <PersonChip person={entry.person} size="md" link={link} />
         <span className="shrink-0 text-[13px] text-fg-muted">
           {postAge(new Date(entry.waitingSince.epochMilliseconds), date)}
         </span>
