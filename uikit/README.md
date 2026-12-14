@@ -1,6 +1,6 @@
 # Tide UI catalog
 
-Run `pnpm preview:tide-uikit` at the repository root. Browse the [local catalog](http://localhost:4006/) for live examples of [Tide components](../ui/README.md).
+Run `pnpm --filter @envoyos/tide-uikit dev` at the repository root. Browse the [local catalog](http://localhost:4006/) for live examples of [Tide components](../ui/README.md).
 
 To add a page, create `src/pages/<section>/<slug>.tsx`. Export `meta` with type `PageMeta` and a default React component. [registry.ts](src/registry.ts) groups pages by section and `meta.group`. Use the [documentation components](src/docs/kit.tsx) for examples and property tables.
 
@@ -22,4 +22,4 @@ export const meta: PageMeta = {
 }
 ```
 
-Check the example in both themes and with a long post. Verify that the page appears under its group and opens directly after a reload. For a platform-wide component, use the [platform catalog](../../../apps/uikit/README.md).
+Check the example in both themes and with a long post. Verify that the page appears under its group and opens directly after a reload.

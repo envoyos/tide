@@ -1,0 +1,153 @@
+/**
+ * Browser sessions and Tide device credentials have separate trust boundaries.
+ * @stability unstable
+ * @since 0.0.1
+ */
+import { type installed, InstalledSession } from "@envoyos/runtime/Installed"
+import { sessionCookie } from "@envoyos/tide-domain/Auth"
+import { ContractVersion, contractVersionHeader } from "@envoyos/tide-domain/Contract"
+import { Effect, Stream } from "effect"
+import { HttpBody, HttpRouter, HttpServerRequest, HttpServerResponse } from "effect/http"
+import { fromString, toUUID } from "typeid-js"
+
+import { Devices } from "../../modules/devices/Devices.ts"
+import { LiveCredentials } from "./Caller.ts"
+
+const extensionPaths = new Set([
+  "POST /tide/devices/pair",
+  "GET /tide/devices/me",
+  "POST /tide/ingest",
+  "GET /tide/overlay",
+  "GET /tide/ask/conversations",
+  "POST /tide/ask/conversations",
+  "POST /tide/ask/run",
+  "POST /tide/ask/check"
+])
+
+const allowed = (method: string, path: string) =>
+  extensionPaths.has(method + " " + path) ||
+  (method === "GET" && /^\/tide\/ask\/conversations\/[\w-]+$/.test(path)) ||
+  (method === "POST" && /^\/tide\/ask\/conversations\/[\w-]+\/angles\/[\w-]+\/keep$/.test(path))
+
+const deny = HttpServerResponse.empty({ status: 403 })
+const noStore = HttpServerResponse.setHeaders({ "cache-control": "no-store", "referrer-policy": "no-referrer" })
+
+/**
+ * Allow only the configured extension origin, its declared methods and its current wire protocol.
+ * @stability unstable
+ * @category layers
+ * @since 0.0.1
+ */
+export const ingress = (
+  origin: string,
+  extension: string,
+  auth: Pick<Effect.Success<ReturnType<typeof installed>>, "owner" | "background">
+) => {
+  const cors = HttpServerResponse.setHeaders({
+    "access-control-allow-origin": extension,
+    "access-control-allow-methods": "GET, POST",
+    "access-control-allow-headers":
+      "authorization, content-type, idempotency-key, x-contract-version, x-tide-extension",
+    vary: "Origin"
+  })
+
+  const preflight = HttpRouter.add("OPTIONS", "/tide/*", (request) => {
+    const path = new URL(request.url, origin).pathname
+    const method = request.headers["access-control-request-method"] ?? ""
+
+    return Effect.succeed(
+      extension && request.headers.origin === extension && allowed(method, path)
+        ? cors(HttpServerResponse.empty({ status: 204 }))
+        : deny
+    )
+  })
+
+  const middleware = HttpRouter.middleware(Effect.gen(function*() {
+    const credentials = yield* LiveCredentials
+    const devices = yield* Devices
+
+    return (route) => Effect.gen(function*() {
+      const request = yield* HttpServerRequest.HttpServerRequest
+      const path = new URL(request.url, origin).pathname
+      const { authorization, origin: from, host } = request.headers
+      const session = request.cookies[sessionCookie.key]
+      const pair = path === "/tide/devices/pair"
+
+      if ("https://" + host !== origin || (session !== undefined && authorization !== undefined)) return deny
+
+      const extensionRequest = pair || authorization?.startsWith("Bearer tide_extension_") ||
+        (from !== undefined && from !== origin)
+      if (extensionRequest) {
+        // Chromium may omit Origin on GET. Such a request still needs its device token.
+        const caller = from ?? (request.method === "GET" ? request.headers["x-tide-extension"] : undefined)
+
+        if (!extension || caller !== extension || session !== undefined || !allowed(request.method, path)) return deny
+        if (pair ? authorization !== undefined : !authorization?.startsWith("Bearer tide_extension_")) return deny
+        if (request.headers[contractVersionHeader] !== String(ContractVersion)) {
+          return cors(HttpServerResponse.jsonUnsafe(
+            { _tag: "ClientOutdated", serverVersion: ContractVersion },
+            { status: 426 }
+          ))
+        }
+
+        if (pair) return cors(noStore(yield* route))
+      }
+
+      if (authorization !== undefined) {
+        const principal = yield* Effect.result(credentials.resolve(request))
+
+        // Invalid credentials still count against the address-based limiter.
+        if (principal._tag === "Failure") {
+          const response = noStore(yield* route)
+          return extensionRequest ? cors(response) : response
+        }
+
+        const session = auth.background(toUUID(fromString(principal.success.id, "user")))
+        const response = noStore(yield* Effect.provideService(route, InstalledSession, session))
+        const result = extensionRequest ? cors(response) : response
+        const { body } = result
+
+        if (body._tag !== "Stream") return result
+
+        const revoked = Effect.gen(function*() {
+          while (true) {
+            yield* Effect.sleep("5 seconds")
+            const current = yield* devices.live(authorization.slice("Bearer ".length))
+            if (current._tag === "None") return
+          }
+        })
+        const stream = body.stream.pipe(
+          Stream.provideService(InstalledSession, session),
+          Stream.interruptWhen(revoked)
+        )
+
+        return HttpServerResponse.setBody(result, HttpBody.stream(stream, body.contentType, body.contentLength))
+      }
+
+      if (path === "/tide/version") return noStore(yield* route)
+
+      const result = yield* Effect.result(auth.owner)
+      if (result._tag === "Failure") {
+        return noStore(
+          result.failure._tag === "AccessDenied"
+            ? HttpServerResponse.jsonUnsafe({ _tag: "Unauthenticated" }, { status: 401 })
+            : HttpServerResponse.empty({ status: 503 })
+        )
+      }
+
+      const response = noStore(yield* Effect.provideService(route, InstalledSession, result.success))
+      const { body } = response
+
+      if (body._tag !== "Stream") return response
+
+      const stream = body.stream.pipe(
+        Stream.provideService(InstalledSession, result.success),
+        Stream.interruptWhen(result.success.revoked)
+      )
+
+      return HttpServerResponse.setBody(response, HttpBody.stream(stream, body.contentType, body.contentLength))
+    })
+  })).layer
+
+  return { preflight, middleware }
+}

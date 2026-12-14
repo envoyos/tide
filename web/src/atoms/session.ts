@@ -5,4 +5,10 @@ export const currentUserAtom = TideApiClient.query("session", "current", {
   reactivityKeys: [sessionReactivityKey, liveReactivityKey]
 })
 
+export const preferencesAtom = TideApiClient.query("me", "preferences", {
+  reactivityKeys: ["preferences", liveReactivityKey]
+})
+
+export const savePreferenceAtom = TideApiClient.mutation("me", "setPreference")
+
 export const profilePhotoAtom = TideApiClient.query("me", "photo", { reactivityKeys: [sessionReactivityKey] })

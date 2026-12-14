@@ -1,17 +1,21 @@
 # Tide server
 
-The platform loads Tide through [the server adapter](../../../apps/server/src/modules/tide/Runtime.ts). [Api.ts](src/roles/Api.ts) exposes the [domain API](../domain/README.md). [Workers.ts](src/roles/Workers.ts) executes background work and [Schedules.ts](src/roles/Schedules.ts) registers periodic jobs.
+[Main.ts](src/Main.ts) starts one process for the web app, API, capture ingestion and outbound worker. [Application.ts](src/Application.ts) declares its capabilities and jobs. The [HTTP boundary](src/platform/http/Installed.ts) checks installed sessions and paired extension requests before the [domain endpoints](../domain/src/Api.ts) run.
 
-The platform owns migrations, storage quotas, and model budgets. [Models.ts](src/platform/models/Models.ts) checks available roles. [Spend.ts](src/modules/ai/Spend.ts) combines job preferences with gateway spending.
+## Run and migrate
 
-Run `pnpm test:tide` at the repository root for product integration tests. Run `pnpm test:database` with Docker to check [session access](../../../apps/server/test/database/TideAccess.test.ts) through the platform.
+Follow the [installation instructions](../README.md) for runtime credentials and an isolated Tide database. Build from the repository root with `pnpm build`. Run `pnpm migrate` with the migration credential, then `pnpm start` with the runtime credential. Startup verifies the migration history before serving requests.
 
-## Run the product locally
+Change tables in the owning feature and expose them through [the schema](src/platform/db/schema.ts). Run `pnpm db:generate` and review the new SQL and snapshot. Keep applied migrations immutable. [Migrate.ts](src/Migrate.ts) also prepares the worker journals. Check the result with `pnpm test:database` against disposable PostgreSQL in Docker.
 
-Start the [development stack](../../../docs/development/README.md) with Tide enabled. Open Tide from Home and check the session request at `/tide/auth/session`. Add a tracked account and [pair the extension](../extension/README.md) to supply captures. The web preview uses fixtures and never exercises ingestion.
+## Model access
+
+Grant `intelligence.use` and assign profiles to Tide in Console. Both profiles must permit confidential inputs and structured output. Drafting also requires text, vision, tools and streaming. Classification handles smaller jobs. Either role can be unavailable independently.
+
+[Models.ts](src/platform/models/Models.ts) resolves assignments for the active request or worker lease. [Gateway.ts](src/platform/models/Gateway.ts) pins each turn to a profile revision. [Spend.ts](src/modules/ai/Spend.ts) applies job preferences to the host's usage windows. Configure credentials, rates and hard limits in Console. Run `pnpm test server/test/unit/platform/models` for the adapter tests.
 
 ## Diagnose missing work
 
-- If a captured post never appears, check the paired device, then compare the operation with the [capture rules](../x/src/Operations.ts).
-- If scheduled work stops, check `TIDE_SCHEDULES_ENABLED` and the active worker role. A registered schedule and a running worker do different jobs.
-- If only AI work stops, check the app's role assignments and spending limits in Console, then inspect Tide's own job preferences. Increasing a Tide cap cannot override a platform limit.
+- For missing posts, check the [paired device](../extension/README.md), its upload queue and the [capture rules](../x/src/Operations.ts).
+- For scheduled work, inspect the maintenance job in Console and check `TIDE_SCHEDULES_ENABLED`. Review [Control.ts](src/roles/Control.ts) for the tasks due on each tick.
+- For missing media, check storage grants, quota and transfer status. Keep the app database and the corresponding object versions together during recovery.

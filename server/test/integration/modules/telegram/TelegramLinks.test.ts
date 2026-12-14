@@ -1,171 +1,85 @@
-import { assert, describe, layer } from "@effect/vitest"
-import * as DateTime from "effect/DateTime"
+import { assert, layer } from "@effect/vitest"
+import { InstalledSession } from "@envoyos/runtime/Installed"
+import { eq } from "drizzle-orm"
 import * as Effect from "effect/Effect"
-import * as TestClock from "effect/testing/TestClock"
+import { fromString, toUUID } from "typeid-js"
 import { Accounts } from "../../../../src/modules/accounts/Accounts.ts"
+import { Conversations } from "../../../../src/modules/ask/Conversations.ts"
+import { UserSettings } from "../../../../src/modules/settings/UserSettings.ts"
 import { AskChat } from "../../../../src/modules/telegram/AskChat.ts"
+import { runCommand } from "../../../../src/modules/telegram/Bot.ts"
+import { Messenger } from "../../../../src/modules/telegram/Messenger.ts"
+import { telegramThreads } from "../../../../src/modules/telegram/tables.ts"
 import { TelegramLinks } from "../../../../src/modules/telegram/TelegramLinks.ts"
+import { Database } from "../../../../src/platform/db/Database.ts"
 import { accountInput } from "../../../fixtures/Accounts.ts"
-import { directThread, linkedUser } from "../../../fixtures/Telegram.ts"
+import { linkedUser } from "../../../fixtures/Telegram.ts"
 import { ownerFixture, testClient } from "../../../fixtures/Users.ts"
 import { RecordedModel } from "../../../utils/RecordedModel.ts"
 import { TestFeatures } from "../../../utils/TestFeatures.ts"
+import { IMAGE } from "../../../utils/TestHttp.ts"
 
 layer(TestFeatures)("TelegramLinks", (it) => {
-  describe("makeCode", () => {
-    it.effect("a link to the bot with a one-time code, valid for 15 minutes", () =>
-      Effect.gen(function*() {
-        const links = yield* TelegramLinks
-        const { user } = yield* ownerFixture
-
-        const now = yield* DateTime.now
-
-        const code = yield* links.makeCode(user.id)
-
-        assert.match(code.url, /^https:\/\/t\.me\/tide_test_bot\?start=[A-Za-z0-9_-]{24}$/)
-        assert.strictEqual(code.expiresAt.epochMilliseconds - now.epochMilliseconds, 15 * 60 * 1000)
-      }))
-  })
-
-  describe("redeem", () => {
-    it.effect("a fresh code from a chat: linked, and the user's link shows the person's name", () =>
-      Effect.gen(function*() {
-        const links = yield* TelegramLinks
-        const { user } = yield* ownerFixture
-        const thread = yield* directThread
-        const code = yield* links.makeCode(user.id)
-        const now = yield* DateTime.now
-
-        const result = yield* links.redeem(new URL(code.url).searchParams.get("start")!, {
-          chatId: thread.id,
-          telegramUserId: "42",
-          name: "Morgan"
-        })
-        const view = yield* links.view(user.id)
-
-        assert.strictEqual(result, "linked")
-        assert.deepStrictEqual([view?.name, view?.linkedAt.epochMilliseconds], ["Morgan", now.epochMilliseconds])
-      }))
-
-    it.effect("a user with no link: the view is null", () =>
-      Effect.gen(function*() {
-        const { user } = yield* ownerFixture
-
-        assert.strictEqual(yield* (yield* TelegramLinks).view(user.id), null)
-      }))
-
-    it.effect("a code used twice: the second time refused", () =>
-      Effect.gen(function*() {
-        const links = yield* TelegramLinks
-        const { user } = yield* ownerFixture
-        const first = yield* directThread
-        const second = yield* directThread
-        const start = new URL((yield* links.makeCode(user.id)).url).searchParams.get("start")!
-
-        const results = [
-          yield* links.redeem(start, { chatId: first.id, telegramUserId: "42", name: null }),
-          yield* links.redeem(start, { chatId: second.id, telegramUserId: "43", name: null })
-        ]
-
-        assert.deepStrictEqual(results, ["linked", "refused"])
-        assert.strictEqual((yield* links.ofUser(user.id))?.chatId, first.id)
-      }))
-
-    it.effect("a code after 16 minutes: refused, and nothing linked", () =>
-      Effect.gen(function*() {
-        const links = yield* TelegramLinks
-        const { user } = yield* ownerFixture
-        const thread = yield* directThread
-        const start = new URL((yield* links.makeCode(user.id)).url).searchParams.get("start")!
-
-        yield* TestClock.adjust("16 minutes")
-        const result = yield* links.redeem(start, { chatId: thread.id, telegramUserId: "42", name: null })
-
-        assert.deepStrictEqual([result, yield* links.view(user.id)], ["refused", null])
-      }))
-
-    it.effect("a code after 14 minutes: linked", () =>
-      Effect.gen(function*() {
-        const links = yield* TelegramLinks
-        const { user } = yield* ownerFixture
-        const thread = yield* directThread
-        const start = new URL((yield* links.makeCode(user.id)).url).searchParams.get("start")!
-
-        yield* TestClock.adjust("14 minutes")
-        const result = yield* links.redeem(start, { chatId: thread.id, telegramUserId: "42", name: null })
-
-        assert.strictEqual(result, "linked")
-      }))
-
-    it.effect("a new code: the earlier one is refused, the new one links", () =>
-      Effect.gen(function*() {
-        const links = yield* TelegramLinks
-        const { user } = yield* ownerFixture
-        const thread = yield* directThread
-        const old = new URL((yield* links.makeCode(user.id)).url).searchParams.get("start")!
-        const fresh = new URL((yield* links.makeCode(user.id)).url).searchParams.get("start")!
-
-        const results = [
-          yield* links.redeem(old, { chatId: thread.id, telegramUserId: "42", name: null }),
-          yield* links.redeem(fresh, { chatId: thread.id, telegramUserId: "42", name: null })
-        ]
-
-        assert.deepStrictEqual(results, ["refused", "linked"])
-      }))
-
-    it.effect("a made-up code: refused", () =>
-      Effect.gen(function*() {
-        const thread = yield* directThread
-
-        const result = yield* (yield* TelegramLinks).redeem("not-a-code", {
-          chatId: thread.id,
-          telegramUserId: "42",
-          name: null
-        })
-
-        assert.strictEqual(result, "refused")
-      }))
-
-    it.effect("a chat linked by another user's code: it moves to them, the first user is unlinked", () =>
-      Effect.gen(function*() {
-        const links = yield* TelegramLinks
-        const first = (yield* ownerFixture).user
-        const second = (yield* ownerFixture).user
-        const thread = yield* directThread
-        const startOf = (code: { readonly url: string }) => new URL(code.url).searchParams.get("start")!
-
-        yield* links.redeem(startOf(yield* links.makeCode(first.id)), {
-          chatId: thread.id,
-          telegramUserId: "42",
-          name: null
-        })
-        yield* links.redeem(startOf(yield* links.makeCode(second.id)), {
-          chatId: thread.id,
-          telegramUserId: "43",
-          name: null
-        })
-
-        assert.deepStrictEqual(
-          [yield* links.view(first.id), (yield* links.ofChat(thread.id))?.userId],
-          [null, second.id]
+  it.effect("a command requires the current owner link, and re-pairing clears the old conversation", () =>
+    Effect.gen(function*() {
+      const { user } = yield* ownerFixture
+      const owner = toUUID(fromString(user.id, "user"))
+      const db = yield* Database
+      const link = crypto.randomUUID()
+      const previous = crypto.randomUUID()
+      yield* db.insert(telegramThreads).values({ userId: user.id as `user_${string}`, link: previous })
+      const assignment = {
+        id: crypto.randomUUID(),
+        generation: 1,
+        owner,
+        job: "telegram.command",
+        version: 1,
+        input: { command: "home", text: "" },
+        traceId: null,
+        parentSpanId: null,
+        deadline: 60000
+      }
+      const messages: Array<unknown> = []
+      yield* Effect.gen(function*() {
+        assert.strictEqual((yield* Effect.flip(runCommand(assignment)))._tag, "Forbidden")
+        assert.strictEqual(
+          (yield* Effect.flip(runCommand({ ...assignment, telegram: { link: previous } })))._tag,
+          "Forbidden"
         )
-      }))
-  })
-
-  describe("unlinkChat", () => {
-    it.effect("a linked chat: the user is unlinked", () =>
-      Effect.gen(function*() {
-        const links = yield* TelegramLinks
-        const { user } = yield* ownerFixture
-        const thread = yield* directThread
-        const start = new URL((yield* links.makeCode(user.id)).url).searchParams.get("start")!
-        yield* links.redeem(start, { chatId: thread.id, telegramUserId: "42", name: null })
-
-        yield* links.unlinkChat(thread.id)
-
-        assert.deepStrictEqual([yield* links.view(user.id), yield* links.ofChat(thread.id)], [null, undefined])
-      }))
-  })
+        assert.lengthOf(messages, 0)
+        assert.deepStrictEqual(yield* runCommand({ ...assignment, telegram: { link } }), { handled: true })
+        assert.lengthOf(messages, 1)
+        assert.include(JSON.stringify(messages), "Open Suggestions")
+        assert.lengthOf(yield* db.select().from(telegramThreads).where(eq(telegramThreads.link, previous)), 0)
+        const settings = yield* UserSettings
+        yield* settings.update(user.id, { models: { ...(yield* settings.get(user.id)).models, on: false } })
+        yield* runCommand({ ...assignment, telegram: { link, photo: true }, input: { command: "ask", text: "" } })
+        const { items } = yield* (yield* Conversations).list(user.id, {})
+        assert.deepStrictEqual(items.map((item) => item.subject?._tag), ["Screenshot"])
+      }).pipe(
+        Effect.provide(TelegramLinks.layer),
+        Effect.provide(Messenger.layer),
+        Effect.provideService(InstalledSession, {
+          actor: { id: owner, kind: "owner", fresh: false },
+          installation: crypto.randomUUID(),
+          revision: 1,
+          name: "Tide",
+          csrf: "test",
+          invoke: (op, resource, payload) => Effect.sync(() => {
+            if (op === "telegram.commands" && resource === "photo") {
+              assert.isNull(payload)
+              return Buffer.from(IMAGE).toString("base64")
+            }
+            if (op === "telegram.commands" && resource === "link") return { link, linkedAt: 0 }
+            assert.strictEqual(op, "notifications.send")
+            assert.strictEqual(resource, "conversation")
+            messages.push(payload)
+            return { id: crypto.randomUUID() }
+          }),
+          check: () => Effect.die("unexpected check")
+        })
+      )
+    }))
 
   it.effect("deleting the account under discussion clears the conversation and keeps the linked chat", () =>
     Effect.gen(function*() {
@@ -183,33 +97,4 @@ layer(TestFeatures)("TelegramLinks", (it) => {
       const link = yield* links.ofUser(user.id)
       assert.deepStrictEqual([link?.chatId, link?.conversationId], [thread.id, null])
     }))
-
-  describe("unlink", () => {
-    it.effect("a user's link: removed, and another user's stays", () =>
-      Effect.gen(function*() {
-        const links = yield* TelegramLinks
-        const mine = (yield* ownerFixture).user
-        const other = (yield* ownerFixture).user
-        const mineThread = yield* directThread
-        const otherThread = yield* directThread
-        const startOf = (code: { readonly url: string }) => new URL(code.url).searchParams.get("start")!
-        yield* links.redeem(startOf(yield* links.makeCode(mine.id)), {
-          chatId: mineThread.id,
-          telegramUserId: "42",
-          name: null
-        })
-        yield* links.redeem(startOf(yield* links.makeCode(other.id)), {
-          chatId: otherThread.id,
-          telegramUserId: "43",
-          name: null
-        })
-
-        yield* links.unlink(mine.id)
-
-        assert.deepStrictEqual(
-          [yield* links.view(mine.id), (yield* links.ofUser(other.id))?.chatId],
-          [null, otherThread.id]
-        )
-      }))
-  })
 })

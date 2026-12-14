@@ -198,7 +198,7 @@ export class Ask extends Context.Service<Ask, {
           }))
 
         return Stream.unwrap(Effect.gen(function*() {
-          const models = routing.current ? yield* routing.current : routing
+          const models = routing.current ? yield* routing.current(userId) : routing
           if (!models.drafting) return say(SAY.notSetUp)
           const check = yield* spend.check(userId, "ask", models)
           if (check._tag === "Off") return say(SAY.off)

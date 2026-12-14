@@ -148,8 +148,8 @@ describe("reminderMessage", () => {
   })
 
   it.each([
-    [1, "The image is attached."],
-    [2, "The images are attached."]
+    [1, "Open the image in Tide."],
+    [2, "Open the images in Tide."]
   ])("%s images: %s", (images, line) => {
     const message = reminderMessage({
       handle: "sample123",

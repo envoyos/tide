@@ -1,5 +1,5 @@
 {
-  "extends": "../../../tsconfig.base.json",
+  "extends": "../tsconfig.base.json",
   "include": [
     "src"
   ],
@@ -12,31 +12,11 @@
     ]
   },
   "references": [
-    { "path": "../../../core/telegram" },
     {
       "path": "../domain"
     },
     {
       "path": "../x"
-    },
-    { "path": "../../../core/notifications" },
-    {
-      "path": "../../../core/identity"
-    },
-    {
-      "path": "../../../core/database"
-    },
-    {
-      "path": "../../../core/storage"
-    },
-    {
-      "path": "../../../core/ai"
-    },
-    {
-      "path": "../../../core/integrations"
-    },
-    {
-      "path": "../../../packages/protocol"
     }
   ]
 }

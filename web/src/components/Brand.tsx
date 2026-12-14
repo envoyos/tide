@@ -5,7 +5,7 @@ import { appName, brand } from "../lib/identity.ts"
 
 export function AppMark({ size = 20, className }: { size?: number; className?: string }) {
   const src = brand?.logo ?? brand?.icon ?? brand?.logoDark
-  if (!src) return <DropMark size={size} className={className ?? ""} />
+  if (!src || src === "/tide.svg") return <DropMark size={size} className={className ?? ""} />
 
   return (
     <span className={className}>
@@ -30,7 +30,9 @@ export function AppMark({ size = 20, className }: { size?: number; className?: s
 }
 
 export function Lockup(props: ComponentProps<typeof TideLockup>) {
-  if (appName === "tide" && !brand?.logo && !brand?.icon && !brand?.logoDark) return <TideLockup {...props} />
+  if (appName === "tide" && !brand?.logo && (!brand?.icon || brand.icon === "/tide.svg") && !brand?.logoDark) {
+    return <TideLockup {...props} />
+  }
 
   return (
     <span className={"inline-flex min-w-0 items-center gap-2 text-lg font-semibold " + (props.className ?? "")}>

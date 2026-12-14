@@ -1,15 +1,10 @@
 import { assert, describe, layer } from "@effect/vitest"
-import { Database } from "@envoyos/database/Database"
-import { usage } from "@envoyos/storage/uploads/Quota"
-import { quotas } from "@envoyos/storage/uploads/Schema"
 import { Conflict, InvalidRequest } from "@envoyos/tide-domain/Errors"
 import type { DeviceId, XPostId } from "@envoyos/tide-domain/Ids"
 import * as Duration from "effect/Duration"
 import * as Effect from "effect/Effect"
-import { FetchHttpClient, HttpBody, HttpClient } from "effect/http"
 import * as Option from "effect/Option"
 import * as TestClock from "effect/testing/TestClock"
-import { fromString, toUUID } from "typeid-js"
 import { Accounts } from "../../../../src/modules/accounts/Accounts.ts"
 import { SuggestionMedia } from "../../../../src/modules/suggestions/SuggestionMedia.ts"
 import { Suggestions } from "../../../../src/modules/suggestions/Suggestions.ts"
@@ -20,7 +15,7 @@ import { ownerFixture } from "../../../fixtures/Users.ts"
 import { savePosts } from "../../../utils/TestCaptures.ts"
 import { TestFeatures } from "../../../utils/TestFeatures.ts"
 import { IMAGE } from "../../../utils/TestHttp.ts"
-import { keyOfSignedUrl } from "../../../utils/TestStores.ts"
+import { keyOfSignedUrl, StorageLimits } from "../../../utils/TestStores.ts"
 
 const USER = { kind: "owner" } as const
 const CYCLE = { kind: "cycle", deviceId: "device_01m9d3xr80f8dr5gymwqvafe69" as DeviceId } as const
@@ -33,8 +28,6 @@ layer(TestFeatures)("SuggestionMedia", (it) => {
     it.effect("native files and pending signed uploads share the operator limit", () =>
       Effect.gen(function*() {
         const { user } = yield* ownerFixture
-        const db = yield* Database
-        const owner = toUUID(fromString(user.id, "user"))
         const storage = yield* ObjectStorage
         const media = yield* SuggestionMedia
         const account = yield* (yield* Accounts).create(user.id, accountInput("sample123"))
@@ -46,8 +39,8 @@ layer(TestFeatures)("SuggestionMedia", (it) => {
         )).suggestion
         const file = { contentType: "image/png" as const, bytes: IMAGE.length }
         const key = `users/${user.id}/profile/avatar.jpg`
-        const read = db.transaction((tx) => usage(tx, "tide", owner))
-        yield* db.insert(quotas).values({ app: "tide", owner, limitBytes: IMAGE.length })
+        const read = storage.quota(user.id).pipe(Effect.map(({ stored, reserved }) => ({ stored, reserved })))
+        ;(yield* StorageLimits).set(user.id, IMAGE.length)
         yield* storage.put(key, { body: IMAGE, contentType: "image/png" })
         yield* storage.put(key, { body: IMAGE, contentType: "image/png" })
         assert.deepStrictEqual(yield* read, { stored: IMAGE.length, reserved: 0 })
@@ -64,10 +57,8 @@ layer(TestFeatures)("SuggestionMedia", (it) => {
           "quota"
         )
         const signedPut = (body: Uint8Array) =>
-          HttpClient.put(upload.url, { body: HttpBody.uint8Array(body, "image/png") }).pipe(
-            Effect.provide(FetchHttpClient.layer)
-          )
-        assert.strictEqual((yield* signedPut(IMAGE)).status, 200)
+          storage.put(keyOfSignedUrl(upload.url), { body, contentType: "image/png" })
+        yield* signedPut(IMAGE)
         yield* media.confirm(user.id, USER, made.id, upload.mediaId, 0)
         assert.deepStrictEqual(yield* read, { stored: IMAGE.length, reserved: 0 })
         const pending = keyOfSignedUrl(upload.url)

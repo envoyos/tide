@@ -3,7 +3,6 @@ import { escapeMarkdown, reminderOutcome, SKIP_REASONS } from "@envoyos/tide-dom
 import { isOpen, type SkipReason } from "@envoyos/tide-domain/suggestions/Lifecycle"
 import type { TelegramAction } from "@envoyos/tide-domain/telegram/Actions"
 import { PRESSED } from "@envoyos/tide-domain/telegram/Messages"
-import * as Chat from "effect/chat/Chat"
 import * as ChatInteraction from "effect/chat/ChatInteraction"
 import * as ChatUi from "effect/chat/ChatUi"
 import * as Context from "effect/Context"
@@ -18,6 +17,7 @@ import { Posting } from "../suggestions/Posting.ts"
 import { Suggestions } from "../suggestions/Suggestions.ts"
 import { AskChat } from "./AskChat.ts"
 import { BotReplies } from "./BotReplies.ts"
+import { Messenger } from "./Messenger.ts"
 import { TelegramActions } from "./TelegramActions.ts"
 import { TelegramLinks } from "./TelegramLinks.ts"
 
@@ -48,8 +48,7 @@ export class BotButtons extends Context.Service<BotButtons, {
       const accounts = yield* Accounts
       const conversations = yield* Conversations
       const replies = yield* BotReplies
-      const chat = yield* Chat.Chat
-      const scope = yield* Effect.scope
+      const chat = yield* Messenger
 
       const edit = (
         click: ChatInteraction.Click<string>,
@@ -73,12 +72,9 @@ export class BotButtons extends Context.Service<BotButtons, {
       const perform = Effect.fnUntraced(
         function*(click: ChatInteraction.Click<string>, userId: UserId, action: TelegramAction) {
           const { thread } = click
-          // Telegram's callback deadline is shorter than an Ask turn. The bot's layer owns the stream.
           const turn = (input: Omit<Parameters<typeof ask.turn>[0], "thread" | "userId">) =>
-            ask.turn({ userId, thread, ...input }).pipe(
-              Effect.forkIn(scope),
-              Effect.asVoid
-            )
+            ask.turn({ userId, thread, ...input })
+
           switch (action._tag) {
             case "briefAsk":
               yield* ask.startOver(userId)

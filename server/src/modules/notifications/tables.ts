@@ -1,7 +1,8 @@
 import { NotificationKind } from "@envoyos/tide-domain/notifications/Notification"
-import { foreignKey, index, primaryKey, text } from "drizzle-orm/pg-core"
-import { dateTimeUtc, typeId } from "../../platform/db/columns.ts"
-import { tideSchema } from "../../platform/db/TideSchema.ts"
+import { foreignKey, index, pgTable, primaryKey, text } from "drizzle-orm/pg-core"
+import { Schema } from "effect"
+import { Action } from "effect/chat/ChatUi"
+import { dateTimeUtc, jsonbSchema, typeId } from "../../platform/db/columns.ts"
 import { accounts } from "../accounts/tables.ts"
 import { userId } from "../users/tables.ts"
 
@@ -13,7 +14,7 @@ import { userId } from "../users/tables.ts"
  * @category operations
  * @since 0.0.1
  */
-export const notificationLog = tideSchema.table("notification_log", {
+export const notificationLog = pgTable("notification_log", {
   userId: userId(),
   key: text("key").notNull(),
   kind: text("kind", { enum: NotificationKind.literals }).notNull(),
@@ -22,6 +23,8 @@ export const notificationLog = tideSchema.table("notification_log", {
   day: text("day").notNull(),
   chatId: text("chat_id").notNull(),
   messageId: text("message_id"),
+  dedupe: text(),
+  preview: jsonbSchema(Schema.Struct({ markdown: Schema.String, actions: Schema.Array(Action) }))("preview"),
   sentAt: dateTimeUtc("sent_at").notNull()
 }, (table) => [
   primaryKey({ columns: [table.userId, table.key] }),

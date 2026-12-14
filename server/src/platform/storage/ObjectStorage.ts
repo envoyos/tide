@@ -1,21 +1,24 @@
-import { Database } from "@envoyos/database/Database"
-import { type ProviderError, StorageProvider } from "@envoyos/storage/provider/StorageProvider"
-import { charge, NativeQuotaExceeded } from "@envoyos/storage/uploads/Native"
-import { inventory } from "@envoyos/storage/uploads/Quota"
-import { Context, Effect, Layer, Option, Schema } from "effect"
-import { fromString, toUUID } from "typeid-js"
-
 /**
- * A request to the store failed: unreachable, refused, or an answer other than the one expected.
- *
+ * Logical Tide keys resolve to immutable EnvoyOS file versions.
  * @stability unstable
- * @category services
  * @since 0.0.1
  */
-export class StorageError extends Schema.TaggedError<StorageError>("@envoyos/tide-server/ObjectStorage/StorageError")(
-  "StorageError",
-  { operation: Schema.String, cause: Schema.Defect() }
-) {}
+import { InstalledSession } from "@envoyos/runtime/Installed"
+import * as Storage from "@envoyos/runtime/Storage"
+import { and, eq, gt, isNotNull, sql } from "drizzle-orm"
+import { Clock, Context, Effect, Layer, Option } from "effect"
+import { HttpClient } from "effect/http"
+import { createHash, randomUUID } from "node:crypto"
+import { fromString, toUUID } from "typeid-js"
+
+import { AppConfig } from "../../config/AppConfig.ts"
+import { Database } from "../db/Database.ts"
+import { read, write } from "./Bytes.ts"
+import { StorageError } from "./StorageError.ts"
+import { files, fileWrites, transfers } from "./tables.ts"
+import { stagedBytes, ticket } from "./Ticket.ts"
+
+export { StorageError }
 
 /**
  * An object: its bytes and their media type.
@@ -63,7 +66,7 @@ export interface ListedObject {
 export class ObjectStorage extends Context.Service<ObjectStorage, {
   readonly quota: (
     userId: string
-  ) => Effect.Effect<{ readonly stored: number; readonly reserved: number; readonly limit: number }>
+  ) => Effect.Effect<{ readonly stored: number; readonly reserved: number; readonly limit: number }, StorageError>
   readonly put: (key: string, object: StoredObject) => Effect.Effect<void, StorageError>
   /** The object at `key`, or none. */
   readonly get: (key: string) => Effect.Effect<Option.Option<StoredObject>, StorageError>
@@ -72,8 +75,7 @@ export class ObjectStorage extends Context.Service<ObjectStorage, {
   /** Deletes the object at `key`; deleting one that isn't there succeeds. */
   readonly delete: (key: string) => Effect.Effect<void, StorageError>
   /**
-   * Every object whose key starts with `prefix`, in key order, read `pageSize` keys at a time (1,000, S3's most, by
-   * default).
+   * The current owner’s published keys under this prefix, in key order.
    */
   readonly list: (
     prefix: string,
@@ -92,75 +94,166 @@ export class ObjectStorage extends Context.Service<ObjectStorage, {
   ) => Effect.Effect<string, StorageError>
   readonly confirmUpload: (key: string, object: StoredObject) => Effect.Effect<void, StorageError>
 }>()("@envoyos/tide-server/ObjectStorage") {
-  static readonly layer = Layer.effect(
-    ObjectStorage,
-    Effect.gen(function*() {
-      const db = yield* Database
-      const store = (yield* StorageProvider).product("tide")
-      const failure = (operation: string) => (cause: ProviderError) => new StorageError({ operation, cause })
-      const optional = <A>(operation: string, read: Effect.Effect<A, ProviderError>) =>
-        read.pipe(
-          Effect.map(Option.some),
-          Effect.catch((cause) =>
-            cause.reason === "Missing" ? Effect.succeed(Option.none<A>()) : Effect.fail(failure(operation)(cause))
+  static readonly layer = (background: (owner: string) => InstalledSession["Service"]) =>
+    Layer.effect(
+      ObjectStorage,
+      Effect.gen(function*() {
+        const db = yield* Database
+        const config = yield* AppConfig
+        const client = yield* HttpClient.HttpClient
+        const run = <A, E>(
+          key: string,
+          operation: string,
+          action: Effect.Effect<A, E, InstalledSession | Database | AppConfig | HttpClient.HttpClient>
+        ) => Effect.gen(function*() {
+          const session = yield* Effect.serviceOption(InstalledSession)
+          const id = toUUID(fromString(key.split("/")[1], "user"))
+          if (Option.isSome(session) && (session.value.actor.kind !== "owner" || session.value.actor.id !== id)) {
+            return yield* new StorageError({ operation, cause: "owner" })
+          }
+          return yield* action.pipe(
+            Effect.provideService(InstalledSession, Option.getOrElse(session, () => background(id))),
+            Effect.provideService(Database, db),
+            Effect.provideService(AppConfig, config),
+            Effect.provideService(HttpClient.HttpClient, client),
+            Effect.mapError((cause) => cause instanceof StorageError ? cause : new StorageError({ operation, cause }))
           )
-        )
-
-      const account = <A>(
-        key: string,
-        next: { bytes: number; pending: boolean } | null,
-        operation: string,
-        effect: Effect.Effect<A, ProviderError>
-      ) => {
-        const owner = toUUID(fromString(key.split("/")[1], "user"))
-        return charge(db, { app: "tide", owner, key: key.replace(/\.pending$/, "") }, next, effect).pipe(
-          Effect.mapError((cause) =>
-            new StorageError({ operation: cause instanceof NativeQuotaExceeded ? "quota" : operation, cause })
-          )
-        )
-      }
-      const remove = (key: string) =>
-        account(
-          key,
-          null,
-          "delete",
-          key.includes("/screenshots/") || key.includes("/suggestions/")
-            ? store.remove(key + ".pending").pipe(Effect.andThen(store.remove(key)))
-            : store.remove(key)
-        )
-      return ObjectStorage.of({
-        quota: (userId) =>
-          db.transaction((tx) => inventory(tx, ["tide"], toUUID(fromString(userId, "user")))).pipe(
-            Effect.map((lookup) => lookup("tide")),
-            Effect.orDie
-          ),
-        put: (key, object) =>
-          account(
+        })
+        const usage = Effect.gen(function*() {
+          const capacity = yield* Storage.capacity("files")
+          return {
+            stored: capacity.used,
+            reserved: capacity.reserved + (yield* stagedBytes(db)),
+            limit: capacity.limit
+          }
+        })
+        const lookup = Effect.fnUntraced(function*(key: string) {
+          const [row] = yield* db.select().from(files).where(eq(files.key, key))
+          return row
+        })
+        const put = (key: string, object: StoredObject) =>
+          run(
             key,
-            { bytes: object.body.byteLength, pending: key.endsWith(".pending") },
             "put",
-            store.put(key, object.body, object.contentType)
-          ),
-        confirmUpload: (key, object) =>
-          account(
+            Effect.gen(function*() {
+              const previous = yield* lookup(key)
+              const sha256 = createHash("sha256").update(object.body).digest("hex")
+              const fingerprint = JSON.stringify([sha256, object.contentType, previous?.id])
+              const capacity = yield* Storage.capacity("files")
+              const attempt = randomUUID()
+              const pending = yield* db.transaction((tx) => Effect.gen(function*() {
+                // Reuse only an identical interrupted write. A new version or a recreated key needs its own retry ID.
+                const [item] = yield* tx.insert(fileWrites).values({ key, attempt, fingerprint }).onConflictDoUpdate({
+                  target: fileWrites.key,
+                  set: {
+                    fingerprint,
+                    attempt:
+                      sql`case when ${fileWrites.fingerprint} = ${fingerprint} then ${fileWrites.attempt} else ${attempt}::uuid end`
+                  }
+                }).returning()
+                if (item!.attempt === attempt) {
+                  // The host retains earlier versions. An interrupted reservation already counts towards its quota.
+                  if (
+                    capacity.used + capacity.reserved + (yield* stagedBytes(tx, key)) + object.body.length >
+                    capacity.limit
+                  ) {
+                    return yield* new StorageError({ operation: "quota", cause: "capacity" })
+                  }
+                }
+                return item!.attempt
+              }))
+              const file = yield* write(key, object, pending, sha256, previous?.id)
+              const values = { key, id: file.id, bytes: file.bytes, contentType: file.mediaType, sha256: file.sha256 }
+              yield* db.transaction((tx) => Effect.gen(function*() {
+                const [claimed] = yield* tx.delete(fileWrites).where(
+                  and(eq(fileWrites.key, key), eq(fileWrites.attempt, pending))
+                ).returning()
+                if (!claimed) {
+                  const [published] = yield* tx.select().from(files).where(
+                    and(eq(files.key, key), eq(files.id, file.id))
+                  )
+                  if (published) return
+                  return yield* new StorageError({ operation: "put", cause: "superseded" })
+                }
+                yield* tx.insert(files).values(values).onConflictDoUpdate({ target: files.key, set: values })
+                yield* tx.delete(transfers).where(eq(transfers.key, key))
+              }))
+            })
+          )
+        const get = (key: string): Effect.Effect<Option.Option<StoredObject>, StorageError> =>
+          run(
             key,
-            { bytes: object.body.byteLength, pending: false },
-            "confirm",
-            store.put(key, object.body, object.contentType).pipe(Effect.andThen(store.remove(key + ".pending")))
-          ),
-        get: (key) => optional("get", store.get(key)),
-        head: (key) => optional("head", store.head(key)),
-        delete: remove,
-        list: (prefix, options) => store.list(prefix, options?.pageSize).pipe(Effect.mapError(failure("list"))),
-        deletePrefix: Effect.fnUntraced(function*(prefix: string) {
-          const objects = yield* store.list(prefix).pipe(Effect.mapError(failure("deletePrefix")))
-          yield* Effect.forEach(objects, ({ key }) => remove(key), { concurrency: 4, discard: true })
-          return objects.length
-        }),
-        signedDownloadUrl: (key, seconds) => store.download(key, seconds).pipe(Effect.mapError(failure("download"))),
-        signedUploadUrl: (key, type, seconds, bytes) =>
-          account(key, { bytes, pending: true }, "upload", store.upload(key + ".pending", type, seconds, bytes))
+            "get",
+            Effect.gen(function*() {
+              if (key.endsWith(".pending")) {
+                const [item] = yield* db.select().from(transfers).where(
+                  and(
+                    eq(transfers.key, key.slice(0, -8)),
+                    eq(transfers.upload, 1),
+                    isNotNull(transfers.body),
+                    gt(transfers.expires, yield* Clock.currentTimeMillis)
+                  )
+                )
+                return item?.body
+                  ? Option.some({ body: Buffer.from(item.body, "base64"), contentType: item.contentType })
+                  : Option.none<StoredObject>()
+              }
+              const file = yield* lookup(key)
+              return file ? Option.some(yield* read(file)) : Option.none<StoredObject>()
+            })
+          )
+        const remove = (key: string) =>
+          run(
+            key,
+            "delete",
+            Effect.gen(function*() {
+              const row = yield* lookup(key)
+              if (row) {
+                yield* Storage.remove("files", row.id)
+                yield* db.delete(files).where(and(eq(files.key, key), eq(files.id, row.id)))
+              }
+              yield* db.delete(fileWrites).where(eq(fileWrites.key, key))
+              yield* db.delete(transfers).where(eq(transfers.key, key))
+            })
+          )
+        const list = (prefix: string) =>
+          run(
+            prefix,
+            "list",
+            db.select({ key: files.key, bytes: files.bytes }).from(files).where(
+              sql`starts_with(${files.key},${prefix})`
+            )
+              .orderBy(files.key)
+          )
+        return ObjectStorage.of({
+          put,
+          get,
+          delete: remove,
+          list,
+          head: (key) =>
+            get(key).pipe(
+              Effect.map(Option.map((item) => ({ bytes: item.body.length, contentType: item.contentType })))
+            ),
+          quota: (user) => run("users/" + user, "quota", usage),
+          deletePrefix: (prefix) =>
+            Effect.gen(function*() {
+              const rows = yield* list(prefix)
+              yield* Effect.forEach(rows, (row) => remove(row.key), { discard: true })
+              return rows.length
+            }),
+          signedDownloadUrl: (key, seconds) => run(key, "download", ticket(key, seconds)),
+          signedUploadUrl: (key, contentType, seconds, bytes) =>
+            run(
+              key,
+              "upload",
+              Effect.gen(function*() {
+                const capacity = yield* Storage.capacity("files")
+                const available = capacity.limit - capacity.used - capacity.reserved
+                return yield* ticket(key, seconds, { contentType, bytes, available })
+              })
+            ),
+          confirmUpload: put
+        })
       })
-    })
-  )
+    )
 }

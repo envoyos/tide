@@ -3,15 +3,15 @@ import * as Cron from "effect/Cron"
 import * as Duration from "effect/Duration"
 import * as Effect from "effect/Effect"
 import { measuredCron } from "../../platform/engine/Measured.ts"
-import { TelegramLinks } from "../telegram/TelegramLinks.ts"
+import { Notifications } from "../notifications/Notifications.ts"
 import { Alerts } from "./Alerts.ts"
 import { DriftAlerts } from "./DriftAlerts.ts"
 
-// Each linked user in turn, a few at once; one user's failure is logged and never stops the rest.
-const forEachLinked = Effect.fnUntraced(
+// Each recipient in turn, a few at once; one user's failure is logged and never stops the rest.
+const forEachRecipient = Effect.fnUntraced(
   function*(alert: string, run: (alerts: Alerts["Service"], userId: UserId) => Effect.Effect<number>) {
     const alerts = yield* Alerts
-    const users = yield* (yield* TelegramLinks).linkedUsers
+    const users = yield* (yield* Notifications).recipients
     yield* Effect.forEach(users, (userId) =>
       run(alerts, userId).pipe(
         Effect.catchCause((cause) => Effect.logError("An alert failed for a user", { alert, userId }, cause))
@@ -29,7 +29,7 @@ const forEachLinked = Effect.fnUntraced(
 export const BriefCron = measuredCron({
   name: "alerts.brief",
   cron: Cron.parseUnsafe("*/15 * * * *"),
-  execute: forEachLinked("brief", (alerts, userId) => alerts.brief(userId)),
+  execute: forEachRecipient("brief", (alerts, userId) => alerts.brief(userId)),
   skipIfOlderThan: Duration.minutes(10)
 })
 
@@ -43,7 +43,7 @@ export const BriefCron = measuredCron({
 export const ProposalsCron = measuredCron({
   name: "telegram.proposals",
   cron: Cron.parseUnsafe("*/15 * * * *"),
-  execute: forEachLinked("proposals", (alerts, userId) => alerts.proposals(userId)),
+  execute: forEachRecipient("proposals", (alerts, userId) => alerts.proposals(userId)),
   skipIfOlderThan: Duration.minutes(10)
 })
 
@@ -57,7 +57,7 @@ export const ProposalsCron = measuredCron({
 export const ResultsAlertsCron = measuredCron({
   name: "alerts.results",
   cron: Cron.parseUnsafe("20 * * * *"),
-  execute: forEachLinked("results", (alerts, userId) => alerts.milestones(userId)),
+  execute: forEachRecipient("results", (alerts, userId) => alerts.milestones(userId)),
   skipIfOlderThan: Duration.minutes(30)
 })
 
@@ -71,7 +71,7 @@ export const ResultsAlertsCron = measuredCron({
 export const CaptureNudgeCron = measuredCron({
   name: "alerts.captureNudge",
   cron: Cron.parseUnsafe("10,40 * * * *"),
-  execute: forEachLinked("captureNudge", (alerts, userId) => alerts.captureNudge(userId)),
+  execute: forEachRecipient("captureNudge", (alerts, userId) => alerts.captureNudge(userId)),
   skipIfOlderThan: Duration.minutes(15)
 })
 
@@ -87,7 +87,7 @@ export const XChangedCron = measuredCron({
   cron: Cron.parseUnsafe("7,22,37,52 * * * *"),
   execute: Effect.gen(function*() {
     const drift = yield* DriftAlerts
-    const users = yield* (yield* TelegramLinks).linkedUsers
+    const users = yield* (yield* Notifications).recipients
     yield* Effect.forEach(users, (userId) =>
       drift.xChanged(userId).pipe(
         Effect.catchCause((cause) =>

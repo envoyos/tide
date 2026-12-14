@@ -136,7 +136,7 @@ export const reminderMessage = (reminder: {
     reply ? `The angle to write from, in your own words:\n${quote(reminder.text)}` : quote(reminder.text),
     ...reminder.parts.slice(1).map((part, i) => `Part ${i + 2}:\n${quote(part)}`),
     ...(reminder.why === null ? [] : [`Why now: ${escapeMarkdown(reminder.why)}`]),
-    ...(reminder.images === 0 ? [] : [reminder.images === 1 ? "The image is attached." : "The images are attached."])
+    ...(reminder.images === 0 ? [] : [reminder.images === 1 ? "Open the image in Tide." : "Open the images in Tide."])
   ]
   return lines.join("\n\n")
 }

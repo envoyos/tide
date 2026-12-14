@@ -8,7 +8,7 @@ import {
 } from "@envoyos/tide-domain/ask/Conversation"
 import { type InvalidRequest, NotFound } from "@envoyos/tide-domain/Errors"
 import type { AccountId, ConversationId, MessageId, UserId, XPostId } from "@envoyos/tide-domain/Ids"
-import type { TokenUsage } from "@envoyos/tide-domain/models/Prices"
+import type { TokenUsage } from "@envoyos/tide-domain/models/Usage"
 import { and, asc, desc, eq, sql } from "drizzle-orm"
 import * as Context from "effect/Context"
 import * as DateTime from "effect/DateTime"

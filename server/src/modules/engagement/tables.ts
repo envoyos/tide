@@ -1,6 +1,5 @@
-import { foreignKey, index, primaryKey, text } from "drizzle-orm/pg-core"
+import { foreignKey, index, pgTable, primaryKey, text } from "drizzle-orm/pg-core"
 import { dateTimeUtc, parserVersion, reportedAt, typeId } from "../../platform/db/columns.ts"
-import { tideSchema } from "../../platform/db/TideSchema.ts"
 import { accounts } from "../accounts/tables.ts"
 import { userId } from "../users/tables.ts"
 
@@ -11,7 +10,7 @@ import { userId } from "../users/tables.ts"
  * @category operations
  * @since 0.0.1
  */
-export const xNotifications = tideSchema.table("x_notifications", {
+export const xNotifications = pgTable("x_notifications", {
   userId: userId(),
   accountId: typeId("account")("account_id").notNull(),
   xNotificationId: text("x_notification_id").notNull(),
@@ -40,7 +39,7 @@ export const xNotifications = tideSchema.table("x_notifications", {
  * @category operations
  * @since 0.0.1
  */
-export const interactions = tideSchema.table("interactions", {
+export const interactions = pgTable("interactions", {
   userId: userId(),
   accountId: typeId("account")("account_id").notNull(),
   xUserId: text("x_user_id").notNull(),

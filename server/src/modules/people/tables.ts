@@ -1,8 +1,7 @@
 import { XAbout, XUser } from "@envoyos/tide-domain/x/XUser"
 import { sql } from "drizzle-orm"
-import { boolean, foreignKey, index, integer, primaryKey, text } from "drizzle-orm/pg-core"
+import { boolean, foreignKey, index, integer, pgTable, primaryKey, text } from "drizzle-orm/pg-core"
 import { dateTimeUtc, jsonbSchema, parserVersion, typeId } from "../../platform/db/columns.ts"
-import { tideSchema } from "../../platform/db/TideSchema.ts"
 import { accounts } from "../accounts/tables.ts"
 import { userId } from "../users/tables.ts"
 
@@ -13,7 +12,7 @@ import { userId } from "../users/tables.ts"
  * @category operations
  * @since 0.0.1
  */
-export const people = tideSchema.table("people", {
+export const people = pgTable("people", {
   userId: userId(),
   xUserId: text("x_user_id").notNull(),
   handle: text("handle").notNull(),
@@ -35,7 +34,7 @@ export const people = tideSchema.table("people", {
  * @category operations
  * @since 0.0.1
  */
-export const peopleSnapshots = tideSchema.table("people_snapshots", {
+export const peopleSnapshots = pgTable("people_snapshots", {
   userId: userId(),
   xUserId: text("x_user_id").notNull(),
   capturedAt: dateTimeUtc("captured_at").notNull(),
@@ -58,7 +57,7 @@ export const peopleSnapshots = tideSchema.table("people_snapshots", {
  * @category operations
  * @since 0.0.1
  */
-export const relationships = tideSchema.table("relationships", {
+export const relationships = pgTable("relationships", {
   userId: userId(),
   accountId: typeId("account")("account_id").notNull(),
   xUserId: text("x_user_id").notNull(),
@@ -82,7 +81,7 @@ export const relationships = tideSchema.table("relationships", {
  * @category operations
  * @since 0.0.1
  */
-export const relationshipHistory = tideSchema.table("relationship_history", {
+export const relationshipHistory = pgTable("relationship_history", {
   userId: userId(),
   accountId: typeId("account")("account_id").notNull(),
   xUserId: text("x_user_id").notNull(),
@@ -104,7 +103,7 @@ export const relationshipHistory = tideSchema.table("relationship_history", {
  * @category operations
  * @since 0.0.1
  */
-export const relationshipChanges = tideSchema.table("relationship_changes", {
+export const relationshipChanges = pgTable("relationship_changes", {
   userId: userId(),
   accountId: typeId("account")("account_id").notNull(),
   xUserId: text("x_user_id").notNull(),
@@ -124,7 +123,7 @@ export const relationshipChanges = tideSchema.table("relationship_changes", {
  * @category operations
  * @since 0.0.1
  */
-export const recommendations = tideSchema.table("recommendations", {
+export const recommendations = pgTable("recommendations", {
   userId: userId(),
   accountId: typeId("account")("account_id").notNull(),
   captureId: typeId("capture")("capture_id").notNull(),
@@ -144,7 +143,7 @@ export const recommendations = tideSchema.table("recommendations", {
  * @category operations
  * @since 0.0.1
  */
-export const peopleStats = tideSchema.table("people_stats", {
+export const peopleStats = pgTable("people_stats", {
   userId: userId(),
   accountId: typeId("account")("account_id").notNull(),
   xUserId: text("x_user_id").notNull(),

@@ -1,5 +1,4 @@
 // The features' services, for every role.
-import { TelegramConfig } from "@envoyos/telegram/TelegramConfig"
 import * as Layer from "effect/Layer"
 import { AccountOverviews } from "../modules/accounts/AccountOverviews.ts"
 import { Accounts } from "../modules/accounts/Accounts.ts"
@@ -73,7 +72,6 @@ import { AskChat } from "../modules/telegram/AskChat.ts"
 import { BotReplies } from "../modules/telegram/BotReplies.ts"
 import { MatchAsk } from "../modules/telegram/Matches.ts"
 import { TelegramActions } from "../modules/telegram/TelegramActions.ts"
-import { TelegramLinks } from "../modules/telegram/TelegramLinks.ts"
 import { Topics } from "../modules/topics/Topics.ts"
 import { Trends } from "../modules/trends/Trends.ts"
 import { Users } from "../modules/users/Users.ts"
@@ -146,8 +144,6 @@ const NotifyFeaturesLive = Layer.mergeAll(BotReplies.layer, AskChat.layer).pipe(
   Layer.provideMerge(MatchAsk.layer),
   Layer.provideMerge(Notifications.layer),
   Layer.provideMerge(TelegramActions.layer),
-  Layer.provideMerge(TelegramLinks.layer),
-  Layer.provideMerge(TelegramConfig.layer),
   Layer.provideMerge(LoopLive)
 )
 

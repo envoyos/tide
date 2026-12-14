@@ -1,6 +1,5 @@
-import { boolean, foreignKey, index, integer, primaryKey, real, text } from "drizzle-orm/pg-core"
+import { boolean, foreignKey, index, integer, pgTable, primaryKey, real, text } from "drizzle-orm/pg-core"
 import { dateTimeUtc, typeId } from "../../platform/db/columns.ts"
-import { tideSchema } from "../../platform/db/TideSchema.ts"
 import { accounts } from "../accounts/tables.ts"
 import { userId } from "../users/tables.ts"
 
@@ -18,7 +17,7 @@ const owned = <T extends { userId: any; accountId: any }>(table: T) =>
  * @category operations
  * @since 0.0.1
  */
-export const actions = tideSchema.table("actions", {
+export const actions = pgTable("actions", {
   ...ofAccount,
   captureId: typeId("capture")("capture_id").notNull(),
   record: integer("record").notNull(),
@@ -43,7 +42,7 @@ export const actions = tideSchema.table("actions", {
  * @category operations
  * @since 0.0.1
  */
-export const clicks = tideSchema.table("clicks", {
+export const clicks = pgTable("clicks", {
   ...ofAccount,
   captureId: typeId("capture")("capture_id").notNull(),
   record: integer("record").notNull(),
@@ -67,7 +66,7 @@ export const clicks = tideSchema.table("clicks", {
  * @category operations
  * @since 0.0.1
  */
-export const views = tideSchema.table("views", {
+export const views = pgTable("views", {
   ...ofAccount,
   captureId: typeId("capture")("capture_id").notNull(),
   record: integer("record").notNull(),
@@ -89,7 +88,7 @@ export const views = tideSchema.table("views", {
  * @category operations
  * @since 0.0.1
  */
-export const videoWatches = tideSchema.table("video_watches", {
+export const videoWatches = pgTable("video_watches", {
   ...ofAccount,
   captureId: typeId("capture")("capture_id").notNull(),
   xPostId: text("x_post_id").notNull(),
@@ -110,7 +109,7 @@ export const videoWatches = tideSchema.table("video_watches", {
  * @category operations
  * @since 0.0.1
  */
-export const searches = tideSchema.table("searches", {
+export const searches = pgTable("searches", {
   ...ofAccount,
   captureId: typeId("capture")("capture_id").notNull(),
   record: integer("record").notNull(),
@@ -131,7 +130,7 @@ export const searches = tideSchema.table("searches", {
  * @category operations
  * @since 0.0.1
  */
-export const browsingSessions = tideSchema.table("browsing_sessions", {
+export const browsingSessions = pgTable("browsing_sessions", {
   ...ofAccount,
   captureId: typeId("capture")("capture_id").notNull(),
   startedAt: dateTimeUtc("started_at").notNull(),

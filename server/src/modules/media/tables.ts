@@ -1,6 +1,5 @@
-import { index, integer, primaryKey, text, uniqueIndex } from "drizzle-orm/pg-core"
+import { index, integer, pgTable, primaryKey, text, uniqueIndex } from "drizzle-orm/pg-core"
 import { dateTimeUtc, typeId } from "../../platform/db/columns.ts"
-import { tideSchema } from "../../platform/db/TideSchema.ts"
 import { userId } from "../users/tables.ts"
 
 /**
@@ -13,7 +12,7 @@ import { userId } from "../users/tables.ts"
  * @category operations
  * @since 0.0.1
  */
-export const storedMedia = tideSchema.table("stored_media", {
+export const storedMedia = pgTable("stored_media", {
   userId: userId(),
   id: typeId("media")("id").notNull(),
   source: text("source", { enum: ["post", "draft", "screenshot"] }).notNull(),

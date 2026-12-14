@@ -1,0 +1,72 @@
+name: Tide
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Exact version already in the reviewed commit
+        required: true
+      revision:
+        description: Full reviewed Tide commit SHA
+        required: true
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          path: tide
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: ${{ vars.ENVOYOS_REPOSITORY || 'envoy1084/envoyos' }}
+          ref: 21c934ba146e2e1a810910f2d1395b7af0e1d8bf
+          path: platform
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version-file: tide/.node-version
+          package-manager-cache: false
+      - run: npm install -g pnpm@12.29.0
+      - name: Prepare the pinned CLI and three public package archives
+        run: |
+          cd platform
+          pnpm install --frozen-lockfile
+          node --conditions=workspace-source scripts/distribution/Bundle.ts
+          cd ../tide
+          bash scripts/pack-sdk.sh "$GITHUB_WORKSPACE/platform"
+      - name: Verify contract, extension, database and cold recovery
+        working-directory: tide
+        run: |
+          pnpm install --frozen-lockfile
+          node ../platform/scripts/dist/envoyos.mjs app release --dry-run
+          pnpm --filter @envoyos/tide-extension exec playwright install --with-deps chromium --only-shell
+          pnpm --filter @envoyos/tide-extension test --project browser
+          pnpm test:database
+          docker build --label org.opencontainers.image.revision="$GITHUB_SHA" -t tide:tested .
+          bash scripts/test-image.sh tide:tested
+      - name: Prepare the reviewed release
+        if: github.event_name == 'workflow_dispatch'
+        working-directory: tide
+        env:
+          VERSION: ${{ inputs.version }}
+          REVISION: ${{ inputs.revision }}
+        run: |
+          test "$REVISION" = "$GITHUB_SHA"
+          test "$VERSION" = "$(node -p 'require("./dist/manifest.json").version')"
+          docker save tide:tested | gzip > image.tar.gz
+          (cd extension/dist && zip -qr ../../extension.zip .)
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch'
+        with:
+          name: tide-${{ github.sha }}
+          if-no-files-found: error
+          path: |
+            tide/dist/manifest.json
+            tide/image.tar.gz
+            tide/extension.zip

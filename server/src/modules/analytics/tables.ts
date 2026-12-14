@@ -1,7 +1,6 @@
-import { boolean, foreignKey, index, integer, primaryKey, text } from "drizzle-orm/pg-core"
+import { boolean, foreignKey, index, integer, pgTable, primaryKey, text } from "drizzle-orm/pg-core"
 import * as Schema from "effect/Schema"
 import { dateTimeUtc, jsonbSchema, parserVersion, reportedAt, typeId } from "../../platform/db/columns.ts"
-import { tideSchema } from "../../platform/db/TideSchema.ts"
 import { accounts } from "../accounts/tables.ts"
 import { userId } from "../users/tables.ts"
 
@@ -22,7 +21,7 @@ const owned = <T extends { userId: any; accountId: any }>(table: T) =>
  * @category operations
  * @since 0.0.1
  */
-export const postAnalytics = tideSchema.table("post_analytics", {
+export const postAnalytics = pgTable("post_analytics", {
   ...ofAccount,
   xPostId: text("x_post_id").notNull(),
   capturedAt: dateTimeUtc("captured_at").notNull(),
@@ -42,7 +41,7 @@ export const postAnalytics = tideSchema.table("post_analytics", {
  * @category operations
  * @since 0.0.1
  */
-export const accountDaily = tideSchema.table(
+export const accountDaily = pgTable(
   "account_daily",
   {
     ...ofAccount,
@@ -64,7 +63,7 @@ export const accountDaily = tideSchema.table(
  * @category operations
  * @since 0.0.1
  */
-export const audienceHourly = tideSchema.table("audience_hourly", {
+export const audienceHourly = pgTable("audience_hourly", {
   ...ofAccount,
   hour: dateTimeUtc("hour").notNull(),
   metric: text("metric").notNull(),
@@ -79,7 +78,7 @@ export const audienceHourly = tideSchema.table("audience_hourly", {
  * @category operations
  * @since 0.0.1
  */
-export const audienceBreakdown = tideSchema.table("audience_breakdown", {
+export const audienceBreakdown = pgTable("audience_breakdown", {
   ...ofAccount,
   day: dateTimeUtc("day").notNull(),
   dimension: text("dimension").notNull(),
@@ -99,7 +98,7 @@ export const audienceBreakdown = tideSchema.table("audience_breakdown", {
  * @category operations
  * @since 0.0.1
  */
-export const videoDaily = tideSchema.table("video_daily", {
+export const videoDaily = pgTable("video_daily", {
   ...ofAccount,
   day: dateTimeUtc("day").notNull(),
   metric: text("metric").notNull(),

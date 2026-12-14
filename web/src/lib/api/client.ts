@@ -1,5 +1,4 @@
-import { apiConnectionAtom } from "@envoyos/client/Atoms"
-import { authenticated, credentials } from "@envoyos/client/Client"
+import { credentials } from "@envoyos/sdk/Client"
 import { TideApi } from "@envoyos/tide-domain/Api"
 import { ContractVersion, contractVersionHeader } from "@envoyos/tide-domain/Contract"
 import * as Effect from "effect/Effect"
@@ -9,6 +8,7 @@ import * as HttpClient from "effect/http/HttpClient"
 import * as HttpClientRequest from "effect/http/HttpClientRequest"
 import * as Layer from "effect/Layer"
 import * as Option from "effect/Option"
+import { Atom } from "effect/reactivity"
 import * as AtomHttpApi from "effect/reactivity/AtomHttpApi"
 import * as Reactivity from "effect/reactivity/Reactivity"
 
@@ -44,18 +44,25 @@ export const modelsReactivityKey = "models"
 /** Who waits for an answer, and their stats: People's waiting list and Home's slot. */
 export const peopleReactivityKey = "people"
 
+export const apiConnectionAtom = Atom.make<{ readonly origin: string; readonly csrf: string } | null>(null).pipe(
+  Atom.keepAlive
+)
+
 export class TideApiClient extends AtomHttpApi.Service<TideApiClient>()("@envoyos/tide-web/TideApiClient", {
   api: TideApi,
   httpClient: (get) => {
     const connection = get(apiConnectionAtom)
     if (!connection) return Layer.effect(HttpClient.HttpClient, Effect.die("Missing Tide API connection"))
 
-    const authenticate = connection.csrf ? authenticated(connection.csrf) : credentials
     return Layer.effect(
       HttpClient.HttpClient,
       Effect.map(
         HttpClient.HttpClient,
-        (client) => authenticate(client).pipe(HttpClient.mapRequest(HttpClientRequest.prependUrl(connection.origin)))
+        (client) =>
+          credentials(client).pipe(
+            HttpClient.mapRequest(HttpClientRequest.prependUrl(connection.origin)),
+            HttpClient.mapRequest(HttpClientRequest.setHeader("x-csrf", connection.csrf))
+          )
       )
     ).pipe(Layer.provide(FetchHttpClient.layer))
   },

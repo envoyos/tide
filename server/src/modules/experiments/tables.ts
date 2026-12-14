@@ -1,8 +1,7 @@
 import { Arms, ExperimentStatus, Variable } from "@envoyos/tide-domain/experiments/Experiment"
 import { sql } from "drizzle-orm"
-import { foreignKey, integer, primaryKey, text, uniqueIndex } from "drizzle-orm/pg-core"
+import { foreignKey, integer, pgTable, primaryKey, text, uniqueIndex } from "drizzle-orm/pg-core"
 import { dateTimeUtc, jsonbSchema, typeId } from "../../platform/db/columns.ts"
-import { tideSchema } from "../../platform/db/TideSchema.ts"
 import { accounts } from "../accounts/tables.ts"
 import { memory } from "../memory/tables.ts"
 import { userId } from "../users/tables.ts"
@@ -14,7 +13,7 @@ import { userId } from "../users/tables.ts"
  * @category operations
  * @since 0.0.1
  */
-export const experiments = tideSchema.table("experiments", {
+export const experiments = pgTable("experiments", {
   userId: userId(),
   id: typeId("experiment")("id").notNull(),
   accountId: typeId("account")("account_id").notNull(),

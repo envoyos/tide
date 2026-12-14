@@ -12,8 +12,8 @@ export const manifest = (version: string) => ({
   // `cookies` reads X's `twid` cookie only: the id of the account signed in. `alarms` wakes the uploader.
   permissions: ["storage", "unlimitedStorage", "cookies", "alarms"],
   host_permissions: X,
-  // tide's own address is asked for when it is set in the popup or options, including a laptop on the phone’s local network.
-  optional_host_permissions: ["http://*/*", "https://*/*"],
+  // tide's own address is asked for when it is set in the popup or options, using a single HTTPS origin.
+  optional_host_permissions: ["https://*/*"],
   // A classic script, not a module: built as one file, so browsers without module service workers (Orion) run it.
   background: { service_worker: "background.js" },
   content_scripts: [

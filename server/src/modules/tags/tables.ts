@@ -1,9 +1,8 @@
 import { Origin } from "@envoyos/tide-domain/Origin"
 import { PostFormat } from "@envoyos/tide-domain/tags/Tags"
-import { foreignKey, integer, primaryKey, text } from "drizzle-orm/pg-core"
+import { foreignKey, integer, pgTable, primaryKey, text } from "drizzle-orm/pg-core"
 import * as Schema from "effect/Schema"
 import { dateTimeUtc, jsonbSchema } from "../../platform/db/columns.ts"
-import { tideSchema } from "../../platform/db/TideSchema.ts"
 import { posts } from "../posts/tables.ts"
 import { userId } from "../users/tables.ts"
 
@@ -15,7 +14,7 @@ import { userId } from "../users/tables.ts"
  * @category operations
  * @since 0.0.1
  */
-export const postTags = tideSchema.table("post_tags", {
+export const postTags = pgTable("post_tags", {
   userId: userId(),
   xPostId: text("x_post_id").notNull(),
   hook: text("hook").notNull(),

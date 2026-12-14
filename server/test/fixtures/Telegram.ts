@@ -1,3 +1,7 @@
+import { Stream } from "effect"
+import { Chat, ChatHandler } from "effect/chat"
+import { askMessage, NOT_LINKED } from "../../src/modules/telegram/Chat.ts"
+import { TelegramLinks } from "../../src/modules/telegram/TelegramLinks.ts"
 // A user with a Telegram chat linked, for tests of what tide sends and how the bot answers.
 import type { UserId } from "@envoyos/tide-domain/Ids"
 import * as ChatInteraction from "effect/chat/ChatInteraction"
@@ -8,39 +12,21 @@ import { Accounts } from "../../src/modules/accounts/Accounts.ts"
 import { Reminders } from "../../src/modules/reminders/Reminders.ts"
 import { UserSettings } from "../../src/modules/settings/UserSettings.ts"
 import { Suggestions } from "../../src/modules/suggestions/Suggestions.ts"
-import { TelegramLinks } from "../../src/modules/telegram/TelegramLinks.ts"
 import { accountInput } from "./Accounts.ts"
+import { BotDirectory } from "./TelegramLinks.ts"
 import { ownerFixture } from "./Users.ts"
 
-const numbered = new WeakSet<object>()
-
-/**
- * A new direct chat with an id no other test worker's chats have, and linked to nobody. `ChatTest` numbers its chats
- * from 1 in every test file, and the files share one database, where a chat links to one user: two files linking `d1`
- * at once would unlink each other, so each worker numbers from a range of its own; and a file that ran earlier in the
- * same worker may have left `d1` linked, so the chat starts unlinked.
- */
-export const directThread = Effect.gen(function*() {
-  const chat = yield* ChatTest.ChatTest
-  if (!numbered.has(chat)) {
-    numbered.add(chat)
-    for (let n = 0; n < Number(process.env["VITEST_POOL_ID"] ?? 0) * 20_000; n++) yield* chat.makeThread("direct")
-  }
-  const thread = yield* chat.makeThread("direct")
-  yield* (yield* TelegramLinks).unlinkChat(thread.id)
-  return thread
-})
+export const directThread = Effect.flatMap(ChatTest.ChatTest, (chat) => chat.makeThread("direct"))
 
 /** The Telegram account that links the chat in `linkedUser`. */
 export const LINKER = "42"
 
 /** A new user, and a new direct chat linked to them by `telegramUserId`. */
 export const withLinkedChat = Effect.fnUntraced(function*(telegramUserId: string = LINKER) {
-  const links = yield* TelegramLinks
+  const directory = yield* BotDirectory
   const { user } = yield* ownerFixture
   const thread = yield* directThread
-  const code = yield* links.makeCode(user.id)
-  yield* links.redeem(new URL(code.url).searchParams.get("start")!, { chatId: thread.id, telegramUserId, name: null })
+  directory.set(thread.id, { id: crypto.randomUUID(), userId: user.id, chatId: thread.id, telegramUserId })
   return { user, thread }
 })
 
@@ -73,3 +59,27 @@ export const scheduledPost = Effect.fnUntraced(function*(userId: UserId, text: s
 
 /** What the bot answers a command with: a public reply in the chat. */
 export const botSays = (markdown: string) => ChatInteraction.respond({ markdown, visibility: "public" })
+
+export const ChatHandlerLive = ChatHandler.layer(Effect.fnUntraced(function*(event) {
+  if (event._tag !== "MessageCreated" || event.message.author.isBot) return
+  const { message, thread } = event
+  const chat = yield* Chat.Chat
+  const links = yield* TelegramLinks
+  const link = yield* links.ofChat(thread.id)
+  const say = (markdown: string) =>
+    chat.post(thread, { markdown }).pipe(
+      Effect.catch((error) => Effect.logWarning("A Telegram reply couldn't be sent", error))
+    )
+  if (link === undefined || link.telegramUserId !== message.author.id) {
+    yield* say(NOT_LINKED)
+    return
+  }
+  const [file] = message.attachments
+  const photo = file
+    ? chat.download(thread, file, { maxBytes: 5_000_000 }).pipe(
+      Stream.runCollect,
+      Effect.map((chunks) => Buffer.concat(chunks))
+    )
+    : undefined
+  yield* askMessage(thread, link.userId, message.text, photo).pipe(Effect.orDie)
+}))

@@ -1,7 +1,7 @@
 import type { AccountId, CaptureId } from "@envoyos/tide-domain/Ids"
-import { text } from "drizzle-orm/pg-core"
+import { jsonb, pgTable, text } from "drizzle-orm/pg-core"
+import type { Schema } from "effect"
 import { dateTimeUtc, typeId } from "../../platform/db/columns.ts"
-import { tideSchema } from "../../platform/db/TideSchema.ts"
 
 /**
  * The people who use tide. Every table a user owns references this one through {@link userId}, so deleting a user
@@ -11,9 +11,10 @@ import { tideSchema } from "../../platform/db/TideSchema.ts"
  * @category operations
  * @since 0.0.1
  */
-export const users = tideSchema.table("users", {
+export const users = pgTable("users", {
   id: typeId("user")("id").primaryKey(),
   name: text("name").notNull(),
+  preferences: jsonb("preferences").$type<Record<string, Schema.Json>>().notNull().default({}),
   createdAt: dateTimeUtc("created_at").notNull()
 })
 
@@ -23,7 +24,7 @@ export const users = tideSchema.table("users", {
  * user and served by an index:
  *
  * ```ts
- * export const accounts = tideSchema.table("accounts", {
+ * export const accounts = pgTable("accounts", {
  *   userId: userId(),
  *   id: typeId("account")("id").notNull(),
  *   ...

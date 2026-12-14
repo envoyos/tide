@@ -1,9 +1,8 @@
 import { AskSurface, MessagePart, Subject } from "@envoyos/tide-domain/ask/Conversation"
-import { TokenUsage } from "@envoyos/tide-domain/models/Prices"
-import { boolean, foreignKey, index, primaryKey, text } from "drizzle-orm/pg-core"
+import { TokenUsage } from "@envoyos/tide-domain/models/Usage"
+import { boolean, foreignKey, index, pgTable, primaryKey, text } from "drizzle-orm/pg-core"
 import * as Schema from "effect/Schema"
 import { dateTimeUtc, jsonbSchema, typeId } from "../../platform/db/columns.ts"
-import { tideSchema } from "../../platform/db/TideSchema.ts"
 import { accounts } from "../accounts/tables.ts"
 import { userId } from "../users/tables.ts"
 
@@ -15,7 +14,7 @@ import { userId } from "../users/tables.ts"
  * @category operations
  * @since 0.0.1
  */
-export const conversations = tideSchema.table("conversations", {
+export const conversations = pgTable("conversations", {
   userId: userId(),
   id: typeId("conversation")("id").notNull(),
   surface: text("surface", { enum: AskSurface.literals }).notNull(),
@@ -40,7 +39,7 @@ export const conversations = tideSchema.table("conversations", {
  * @category operations
  * @since 0.0.1
  */
-export const conversationMessages = tideSchema.table("conversation_messages", {
+export const conversationMessages = pgTable("conversation_messages", {
   userId: userId(),
   conversationId: typeId("conversation")("conversation_id").notNull(),
   id: typeId("message")("id").notNull(),

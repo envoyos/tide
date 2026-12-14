@@ -1,18 +1,78 @@
-import { NodeServices } from "@effect/platform-node"
 import { inject } from "@effect/vitest"
-import { Database as PlatformDatabase } from "@envoyos/database/Database"
-import { StorageProvider } from "@envoyos/storage/provider/StorageProvider"
-import { ConfigProvider, Layer } from "effect"
+import { database } from "@envoyos/runtime/Database"
+import { ConfigProvider, Context, Effect, Layer, Option } from "effect"
 import { Database } from "../../src/platform/db/Database.ts"
-import { ObjectStorage } from "../../src/platform/storage/ObjectStorage.ts"
+import { ObjectStorage, StorageError, type StoredObject } from "../../src/platform/storage/ObjectStorage.ts"
 
-const settings = ConfigProvider.layer(ConfigProvider.fromUnknown(inject("tideConnection")))
-const host = Layer.merge(PlatformDatabase.layer, StorageProvider.layer).pipe(
-  Layer.provide([settings, NodeServices.layer])
-)
+const settings = ConfigProvider.layer(ConfigProvider.fromUnknown({ DATABASE_URL: inject("tideConnection") }))
+export const TestDatabase = Database.layer.pipe(Layer.provideMerge(database), Layer.provide(settings))
 
-export const TestDatabase = Database.layer.pipe(Layer.provideMerge(host))
-export const TestObjectStorage = ObjectStorage.layer.pipe(Layer.provide(host))
+export class StorageLimits extends Context.Service<StorageLimits, Map<string, number>>()("tide/test/StorageLimits") {}
 
-export const keyOfSignedUrl = (url: string) =>
-  decodeURIComponent(new URL(url).pathname).replace("/workspace/primary/products/tide/", "")
+export const TestObjectStorage = Layer.syncContext(() => {
+  const limits = new Map<string, number>()
+  const objects = new Map<string, StoredObject>()
+  const reservations = new Map<string, number>()
+  const quota = (owner: string) => {
+    const prefix = "users/" + owner + "/"
+    let stored = 0
+    let reserved = 0
+    for (const [key, item] of objects) {
+      if (key.startsWith(prefix) && !key.endsWith(".pending")) stored += item.body.length
+    }
+    for (const [key, bytes] of reservations) if (key.startsWith(prefix)) reserved += bytes
+    return { stored, reserved, limit: limits.get(owner) ?? 1_000_000_000 }
+  }
+  const fits = (key: string, bytes: number) => {
+    const { stored, reserved, limit } = quota(key.split("/")[1]!)
+    return stored + reserved + bytes - (objects.get(key)?.body.length ?? 0) - (reservations.get(key) ?? 0) <= limit
+  }
+  const remove = (key: string) => {
+    objects.delete(key)
+    objects.delete(key + ".pending")
+    reservations.delete(key)
+  }
+  const put = Effect.fnUntraced(function*(key: string, object: StoredObject) {
+    if (!key.endsWith(".pending") && !fits(key, object.body.length)) {
+      return yield* new StorageError({ operation: "quota", cause: "capacity" })
+    }
+    objects.set(key, object)
+  })
+  const url = (key: string) => "https://files.test/" + key
+  const list = (prefix: string) => Array.from(objects.keys()).filter((key) => key.startsWith(prefix)).sort()
+  return Context.make(StorageLimits, limits).pipe(Context.add(ObjectStorage, {
+    quota: (owner) => Effect.sync(() => quota(owner)),
+    put,
+    get: (key) => Effect.sync(() => Option.fromNullishOr(objects.get(key))),
+    head: (key) =>
+      Effect.sync(() =>
+        Option.map(Option.fromNullishOr(objects.get(key)), (item) => ({
+          bytes: item.body.length,
+          contentType: item.contentType
+        }))
+      ),
+    delete: (key) => Effect.sync(() => remove(key)),
+    list: (prefix) => Effect.sync(() => list(prefix).map((key) => ({ key, bytes: objects.get(key)!.body.length }))),
+    deletePrefix: (prefix) =>
+      Effect.sync(() => {
+        const keys = list(prefix)
+        keys.forEach(remove)
+        return keys.length
+      }),
+    signedDownloadUrl: (key) => Effect.succeed(url(key)),
+    signedUploadUrl: Effect.fnUntraced(function*(key, _type, _seconds, bytes) {
+      if (!fits(key, bytes)) return yield* new StorageError({ operation: "quota", cause: "capacity" })
+      reservations.set(key, bytes)
+      return url(key + ".pending")
+    }),
+    confirmUpload: (key, object) =>
+      put(key, object).pipe(Effect.tap(() =>
+        Effect.sync(() => {
+          objects.delete(key + ".pending")
+          reservations.delete(key)
+        })
+      ))
+  }))
+})
+
+export const keyOfSignedUrl = (url: string) => decodeURIComponent(new URL(url).pathname.slice(1))

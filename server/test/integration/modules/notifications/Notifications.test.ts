@@ -1,4 +1,5 @@
 import { assert, describe, layer } from "@effect/vitest"
+import { InstalledSession } from "@envoyos/runtime/Installed"
 import { Unavailable } from "@envoyos/tide-domain/Errors"
 import { DEFAULT_NOTIFICATIONS } from "@envoyos/tide-domain/settings/Settings"
 import { Forbidden, Transport } from "effect/chat/ChatError"
@@ -6,9 +7,12 @@ import * as ChatTest from "effect/chat/ChatTest"
 import * as DateTime from "effect/DateTime"
 import * as Duration from "effect/Duration"
 import * as Effect from "effect/Effect"
+import * as Layer from "effect/Layer"
+import { fromString, toUUID } from "typeid-js"
 import { Accounts } from "../../../../src/modules/accounts/Accounts.ts"
 import { Notifications } from "../../../../src/modules/notifications/Notifications.ts"
 import { UserSettings } from "../../../../src/modules/settings/UserSettings.ts"
+import { Messenger } from "../../../../src/modules/telegram/Messenger.ts"
 import { TelegramLinks } from "../../../../src/modules/telegram/TelegramLinks.ts"
 import { accountInput } from "../../../fixtures/Accounts.ts"
 import { linkedUser, withLinkedChat } from "../../../fixtures/Telegram.ts"
@@ -34,6 +38,44 @@ layer(TestFeatures)("Notifications", (it) => {
           [{ _tag: "NotLinked" }, false]
         )
       }))
+
+    it.effect("an installed owner without Telegram still receives inbox notifications", () => Effect.gen(function*() {
+      const { user } = yield* ownerFixture
+      const { user: other } = yield* ownerFixture
+      const owner = toUUID(fromString(user.id, "user"))
+      const sent: Array<unknown> = []
+      yield* (yield* UserSettings).update(user.id, { quietHours: null })
+      const message = { kind: "brief" as const, key: "brief:today", accountId: null, markdown: "Today" }
+      yield* Effect.gen(function*() {
+        const notifications = yield* Notifications
+        assert.deepStrictEqual(yield* notifications.recipients, [user.id])
+        assert.deepStrictEqual(yield* notifications.send(other.id, message), { _tag: "NotLinked" })
+        assert.deepStrictEqual(yield* notifications.send(user.id, message), {
+          _tag: "Sent",
+          chatId: "inbox",
+          messageId: "receipt"
+        })
+        assert.lengthOf(sent, 1)
+        assert.notProperty(sent[0], "interaction")
+      }).pipe(
+        Effect.provide(Layer.fresh(Notifications.layer)),
+        Effect.provide(Messenger.layer),
+        Effect.provideService(InstalledSession, {
+          actor: { id: owner, kind: "owner", fresh: false },
+          installation: crypto.randomUUID(),
+          revision: 1,
+          name: "Tide",
+          csrf: "test",
+          check: () => Effect.die("Unexpected check"),
+          invoke: (op, resource, payload) => Effect.sync(() => {
+            assert.strictEqual(op, "notifications.send")
+            assert.strictEqual(resource, "brief")
+            sent.push(payload)
+            return { id: "receipt" }
+          })
+        })
+      )
+    }))
 
     it.effect("a linked user: Sent, and the chat has the message as written", () =>
       Effect.gen(function*() {

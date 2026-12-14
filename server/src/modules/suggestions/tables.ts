@@ -8,10 +8,9 @@ import { Outcome } from "@envoyos/tide-domain/suggestions/Outcome"
 import { SuggestionLink } from "@envoyos/tide-domain/suggestions/Suggestion"
 import { Tags } from "@envoyos/tide-domain/tags/Tags"
 import { sql } from "drizzle-orm"
-import { foreignKey, index, primaryKey, text, uniqueIndex } from "drizzle-orm/pg-core"
+import { foreignKey, index, pgTable, primaryKey, text, uniqueIndex } from "drizzle-orm/pg-core"
 import * as Schema from "effect/Schema"
 import { dateTimeUtc, jsonbSchema, typeId } from "../../platform/db/columns.ts"
-import { tideSchema } from "../../platform/db/TideSchema.ts"
 import { accounts } from "../accounts/tables.ts"
 import { conversations } from "../ask/tables.ts"
 import { cycles } from "../cycles/tables.ts"
@@ -25,7 +24,7 @@ import { userId } from "../users/tables.ts"
  * @category operations
  * @since 0.0.1
  */
-export const suggestions = tideSchema.table("suggestions", {
+export const suggestions = pgTable("suggestions", {
   userId: userId(),
   id: typeId("suggestion")("id").notNull(),
   accountId: typeId("account")("account_id").notNull(),
@@ -99,7 +98,7 @@ export const suggestions = tideSchema.table("suggestions", {
  * @category operations
  * @since 0.0.1
  */
-export const suggestionEvents = tideSchema.table("suggestion_events", {
+export const suggestionEvents = pgTable("suggestion_events", {
   userId: userId(),
   id: typeId("sevent")("id").notNull(),
   suggestionId: typeId("suggestion")("suggestion_id").notNull(),

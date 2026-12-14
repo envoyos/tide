@@ -6,12 +6,9 @@ import * as Effect from "effect/Effect"
 import { Accounts } from "../../../../src/modules/accounts/Accounts.ts"
 import { DeliverReminder } from "../../../../src/modules/reminders/DeliverReminder.ts"
 import { Reminders } from "../../../../src/modules/reminders/Reminders.ts"
-import { UserSettings } from "../../../../src/modules/settings/UserSettings.ts"
 import { Suggestions } from "../../../../src/modules/suggestions/Suggestions.ts"
-import { TelegramLinks } from "../../../../src/modules/telegram/TelegramLinks.ts"
 import { accountInput } from "../../../fixtures/Accounts.ts"
-import { directThread } from "../../../fixtures/Telegram.ts"
-import { ownerFixture } from "../../../fixtures/Users.ts"
+import { linkedUser } from "../../../fixtures/Telegram.ts"
 import { TestFeatures } from "../../../utils/TestFeatures.ts"
 
 const ME = { kind: "owner" } as const
@@ -24,17 +21,8 @@ layer(TestFeatures, { excludeTestServices: true, timeout: "30 seconds" })("Deliv
       Effect.gen(function*() {
         const lifecycle = yield* Suggestions
         const chat = yield* ChatTest.ChatTest
-        const links = yield* TelegramLinks
-        const { user } = yield* ownerFixture
-        yield* (yield* UserSettings).update(user.id, { quietHours: null })
+        const { user, thread } = yield* linkedUser
         const account = yield* (yield* Accounts).create(user.id, accountInput("sample123"))
-        const thread = yield* directThread
-        const code = yield* links.makeCode(user.id)
-        yield* links.redeem(new URL(code.url).searchParams.get("start")!, {
-          chatId: thread.id,
-          telegramUserId: "42",
-          name: null
-        })
         const made = (yield* lifecycle.create(
           user.id,
           ME,

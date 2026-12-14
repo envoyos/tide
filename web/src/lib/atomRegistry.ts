@@ -1,15 +1,15 @@
-import { apiConnectionAtom } from "@envoyos/client/Atoms"
 import { createRuntime } from "@envoyos/react/Runtime"
 import { Effect } from "effect"
 import { type AsyncResult, type Atom, AtomRegistry } from "effect/reactivity"
+import { apiConnectionAtom } from "./api/client.ts"
 import { apiOrigin } from "./api/origins.ts"
 
 export let browserRegistry: AtomRegistry.AtomRegistry
 let grant: ReturnType<typeof createRuntime>
 
 /** The static router and its loaders live for exactly one grant. */
-export function bind(principal: string, token: string) {
-  grant = createRuntime({ app: "tide", principal, grantRevision: crypto.randomUUID() })
+export function bind(principal: string, token: string, grantRevision: string) {
+  grant = createRuntime({ app: "tide", principal, grantRevision })
   browserRegistry = grant.registry
   browserRegistry.set(apiConnectionAtom, { origin: apiOrigin, csrf: token })
 

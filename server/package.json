@@ -8,7 +8,7 @@
   "exports": {
     "./package.json": "./package.json",
     "./*": {
-      "workspace-source": "./src/*.ts",
+      "tide-source": "./src/*.ts",
       "types": "./dist/*.d.ts",
       "default": "./dist/*.js"
     }
@@ -16,14 +16,8 @@
   "dependencies": {
     "@effect/platform-node": "catalog:",
     "@effect/sql-pg": "catalog:",
-    "@envoyos/ai": "workspace:*",
-    "@envoyos/database": "workspace:*",
-    "@envoyos/identity": "workspace:*",
-    "@envoyos/integrations": "workspace:*",
-    "@envoyos/notifications": "workspace:*",
-    "@envoyos/protocol": "workspace:*",
-    "@envoyos/storage": "workspace:*",
-    "@envoyos/telegram": "workspace:*",
+    "@envoyos/runtime": "0.0.1",
+    "@envoyos/sdk": "0.0.1",
     "@envoyos/tide-domain": "workspace:*",
     "@envoyos/tide-x": "workspace:*",
     "drizzle-orm": "catalog:",

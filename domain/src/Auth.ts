@@ -1,5 +1,5 @@
 /**
- * A browser uses the workspace Tide session. Extensions use scoped platform device grants.
+ * A browser uses the installed session. Extensions use scoped Tide device grants.
  * A request carrying both credentials is refused.
  *
  * @since 0.0.1
@@ -18,7 +18,7 @@ import type { DeviceId, UserId } from "./Ids.ts"
  * @category security
  * @since 0.0.1
  */
-export const sessionCookie = HttpApiSecurity.apiKey({ key: "__Host-tide", in: "cookie" })
+export const sessionCookie = HttpApiSecurity.apiKey({ key: "__Host-installed", in: "cookie" })
 
 /**
  * A device token, sent as `Authorization: Bearer <token>`. The server keeps only its hash.

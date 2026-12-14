@@ -7,7 +7,7 @@ import { Tide } from "../../../src/background/Tide.ts"
 it.effect("pairing and device requests omit browser cookies while retaining the device token", () =>
   Effect.gen(function*() {
     const tide = yield* Tide
-    const serverUrl = "https://api.example.test"
+    const serverUrl = "https://tide.example.test"
     const anonymous = yield* tide.anonymous(serverUrl)
     const paired = yield* tide.client({ serverUrl, token: "test-device" })
     const requests: Array<Request> = []
@@ -23,6 +23,9 @@ it.effect("pairing and device requests omit browser cookies while retaining the 
     )
     yield* paired.devices.me().pipe(Effect.provideService(FetchHttpClient.Fetch, capture), Effect.exit)
 
+    assert.isTrue(
+      requests.every((request) => new URL(request.url).origin === serverUrl && request.redirect === "error")
+    )
     assert.deepStrictEqual(requests.map((request) => [request.credentials, request.headers.get("authorization")]), [
       ["omit", null],
       ["omit", "Bearer test-device"]
@@ -31,7 +34,7 @@ it.effect("pairing and device requests omit browser cookies while retaining the 
 
 it.effect("reads Ask events with the private cache policy applied by ingress", () =>
   Effect.gen(function*() {
-    const client = yield* (yield* Tide).client({ serverUrl: "https://api.example.test", token: "test-device" })
+    const client = yield* (yield* Tide).client({ serverUrl: "https://tide.example.test", token: "test-device" })
     const event = { type: "RUN_FINISHED", threadId: "thread", runId: "run" } as const
     const response = yield* client.ask.run({
       payload: { threadId: "thread", runId: "run", messages: [], tools: [], context: [] }

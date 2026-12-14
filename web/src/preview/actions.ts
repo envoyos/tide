@@ -18,6 +18,7 @@ import {
   deleteAccount,
   renameProfile,
   setPhoto,
+  setPreference,
   updateAccount,
   updateSettings
 } from "./world/setup.ts"
@@ -26,6 +27,7 @@ import { addEmptyAccount, arriveSuggestion, clearInbox, publishNext, setCapture 
 export const ACTIONS: ReadonlyArray<ActionDef> = [
   renameProfile,
   setPhoto,
+  setPreference,
   moveSuggestion,
   createSuggestion,
   setSuggestionImage,

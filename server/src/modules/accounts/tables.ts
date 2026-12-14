@@ -1,8 +1,7 @@
 import { AccountRole } from "@envoyos/tide-domain/accounts/Account"
 import { sql } from "drizzle-orm"
-import { primaryKey, text, uniqueIndex } from "drizzle-orm/pg-core"
+import { pgTable, primaryKey, text, uniqueIndex } from "drizzle-orm/pg-core"
 import { dateTimeUtc, typeId } from "../../platform/db/columns.ts"
-import { tideSchema } from "../../platform/db/TideSchema.ts"
 import { userId } from "../users/tables.ts"
 
 /**
@@ -14,7 +13,7 @@ import { userId } from "../users/tables.ts"
  * @category operations
  * @since 0.0.1
  */
-export const accounts = tideSchema.table("accounts", {
+export const accounts = pgTable("accounts", {
   userId: userId(),
   id: typeId("account")("id").notNull(),
   /** X's id for the account: learned from the first capture that sees it, then never changes. */

@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.base.json",
+  "include": ["domain/test", "server/test", "x/test"],
+  "compilerOptions": {
+    "lib": ["ES2023"],
+    "types": ["node"],
+    "rootDir": ".",
+    "noEmit": true,
+    "declaration": true,
+    "composite": false,
+    "incremental": false,
+    "noErrorTruncation": false
+  }
+}

@@ -1,6 +1,5 @@
-import { integer, primaryKey, text } from "drizzle-orm/pg-core"
+import { integer, pgTable, primaryKey, text } from "drizzle-orm/pg-core"
 import { dateTimeUtc } from "../db/columns.ts"
-import { tideSchema } from "../db/TideSchema.ts"
 
 /**
  * Idempotent writes' replies, by caller (a session's or a device token's hash, or an address) and key, kept a day
@@ -10,7 +9,7 @@ import { tideSchema } from "../db/TideSchema.ts"
  * @category operations
  * @since 0.0.1
  */
-export const idempotencyKeys = tideSchema.table("idempotency_keys", {
+export const idempotencyKeys = pgTable("idempotency_keys", {
   caller: text("caller").notNull(),
   key: text("key").notNull(),
   hash: text("hash").notNull(),

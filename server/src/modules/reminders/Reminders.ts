@@ -10,7 +10,6 @@ import { openInX, reminderMessage } from "@envoyos/tide-domain/notifications/Mes
 import { sendableAt } from "@envoyos/tide-domain/notifications/Notification"
 import { Reminder } from "@envoyos/tide-domain/plan/Plan"
 import { and, asc, eq, inArray, isNotNull } from "drizzle-orm"
-import type * as ChatAdapter from "effect/chat/ChatAdapter"
 import * as ChatUi from "effect/chat/ChatUi"
 import * as Context from "effect/Context"
 import * as DateTime from "effect/DateTime"
@@ -19,7 +18,6 @@ import * as Effect from "effect/Effect"
 import * as Layer from "effect/Layer"
 import * as Option from "effect/Option"
 import { Database } from "../../platform/db/Database.ts"
-import { ObjectStorage } from "../../platform/storage/ObjectStorage.ts"
 import { Accounts } from "../accounts/Accounts.ts"
 import { LiveEvents } from "../events/LiveEvents.ts"
 import { storedMedia } from "../media/tables.ts"
@@ -48,7 +46,7 @@ export type Delivery =
   | { readonly _tag: "Later"; readonly at: DateTime.Utc }
 
 /**
- * Reminders of scheduled posts on Telegram: when one may go, sending it with the draft, its images and buttons, and
+ * Reminders of scheduled posts on Telegram: when one may go, sending it with the draft, image links and buttons, and
  * what its buttons do (posted, an hour later, tomorrow, skipped). A reminder is pending until sent; moving or closing
  * its suggestion cancels it (`Suggestions`).
  *
@@ -81,7 +79,6 @@ export class Reminders extends Context.Service<Reminders, {
     Reminders,
     Effect.gen(function*() {
       const db = yield* Database
-      const storage = yield* ObjectStorage
       const accounts = yield* Accounts
       const settings = yield* UserSettings
       const suggestions = yield* Suggestions
@@ -148,8 +145,7 @@ export class Reminders extends Context.Service<Reminders, {
           and(eq(reminders.userId, owner(userId)), eq(reminders.id, id as `reminder_${string}`))
         ).pipe(Effect.orDie)
 
-      // The draft's confirmed images, read from storage to go with the message (Telegram can't reach the bucket in
-      // development, and the chat adapters take bytes).
+      // Keep download tickets out of notification history. The owner redeems each link on Tide.
       const imagesOf = Effect.fnUntraced(function*(userId: UserId, mediaIds: ReadonlyArray<string>) {
         if (mediaIds.length === 0) return []
         const rows = yield* db.select().from(storedMedia).where(and(
@@ -157,18 +153,7 @@ export class Reminders extends Context.Service<Reminders, {
           inArray(storedMedia.id, mediaIds as Array<`media_${string}`>),
           isNotNull(storedMedia.confirmedAt)
         )).pipe(Effect.orDie)
-        const files: Array<ChatAdapter.File> = []
-        for (const [n, row] of rows.entries()) {
-          const object = yield* storage.get(row.key).pipe(Effect.orElseSucceed(() => Option.none()))
-          if (Option.isSome(object)) {
-            files.push({
-              name: `image-${n + 1}.${row.contentType.split("/")[1] ?? "png"}`,
-              contentType: row.contentType,
-              content: object.value.body
-            })
-          }
-        }
-        return files
+        return mediaIds.filter((id) => rows.some((row) => row.id === id))
       })
 
       // The reminder's text and its Open in X link.
@@ -208,8 +193,8 @@ export class Reminders extends Context.Service<Reminders, {
         const at = sendableAt(yield* clockOf(userId), DateTime.max(reminder.at, now))
         if (DateTime.isGreaterThan(at, DateTime.addDuration(now, EARLY))) return { _tag: "Later", at } as const
 
-        const files = yield* imagesOf(userId, mediaOf(effectiveDraft(detail.value.suggestion)))
-        const composed = yield* compose(userId, reminder.at, detail.value.suggestion, files.length)
+        const images = yield* imagesOf(userId, mediaOf(effectiveDraft(detail.value.suggestion)))
+        const composed = yield* compose(userId, reminder.at, detail.value.suggestion, images.length)
         const outcome = yield* notifications.send(userId, {
           kind: "reminder",
           key: `reminder:${id}`,
@@ -222,7 +207,7 @@ export class Reminders extends Context.Service<Reminders, {
             { label: "Tomorrow", action: { _tag: "reminderTomorrow", reminderId: id } },
             { label: "Skip", action: { _tag: "reminderSkip", reminderId: id } }
           ],
-          files
+          images
         })
 
         if (outcome._tag === "NotLinked" || outcome._tag === "Held") {

@@ -13,8 +13,8 @@
   "dependencies": {
     "@date-fns/tz": "1.5.0",
     "@effect/atom-react": "4.2.1",
-    "@envoyos/client": "workspace:*",
-    "@envoyos/react": "workspace:*",
+    "@envoyos/react": "0.0.1",
+    "@envoyos/sdk": "0.0.1",
     "@envoyos/tide-domain": "workspace:*",
     "@envoyos/tide-ui": "workspace:*",
     "@hugeicons/core-free-icons": "4.5.0",

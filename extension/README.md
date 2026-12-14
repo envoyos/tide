@@ -4,13 +4,15 @@ The extension captures activity while you browse X. It can display suggestions, 
 
 ## Load and pair
 
-1. Run `pnpm --filter @envoyos/tide-extension build` at the repository root. In Chromium's extension settings, enable **Developer mode**, choose **Load unpacked**, and select `modules/tide/extension/dist`.
-2. Copy the extension ID. Set `TIDE_EXTENSION_ORIGIN=chrome-extension://<id>` on the server. On a managed installation, use `env/tide.env` and apply the change with [personal-os](../../../docs/operations/installation.md).
+1. Run `pnpm --filter @envoyos/tide-extension build` at the repository root. In Chromium's extension settings, enable **Developer mode**, choose **Load unpacked**, and select `extension/dist`.
+2. Copy the extension ID. Set `TIDE_EXTENSION_ORIGIN=chrome-extension://<id>` on the Tide server and restart it. Without this setting, extension requests are denied.
 3. In Tide, open **Settings**, then **Devices**. Choose **Pair the extension**. Name the browser. The code works once and expires in ten minutes.
-4. Open the extension popup. Enter the API origin, such as `https://api.example.com`, and the code. Choose **Pair** and grant access to that host. The device receives `ingest`, `read`, and `ask` permissions. Read access covers the owner's other X accounts too.
+4. Open the extension popup. Enter your Tide address, such as `https://tide.example.com`, and the code. Choose **Pair** and grant access to that host. The device receives `ingest`, `read`, and `ask` permissions. Read access covers the owner's other X accounts too.
 5. Browse X and select **Upload now**. Check the last capture in Tide's extension settings. Reload the extension and refresh your X tabs after each rebuild.
 
-Revoke a lost browser under **Devices**. Pair each browser separately. Queued records stay with their original connection.
+After switching to the standalone server, pair again using a new code and the Tide address. Old tokens cannot be transferred.
+
+Device tokens expire after 30 days. Revoke a lost browser under **Devices**. Pair each browser separately. Queued records stay with their original connection.
 
 ## Control capture
 
@@ -32,4 +34,4 @@ Choose **Download** to export one account or all accounts for a time range. The 
 - **Ask** sends your question, account, and post ID to Tide. **Keep** saves a suggestion. **Use** attempts to insert it into the composer. Check the account before posting.
 - **Check** sends draft text when you request a review. Review the [composer integration](src/overlay/Composer.ts) and [selectors](src/overlay/Selectors.ts) when X changes its interface.
 
-Run `pnpm --filter @envoyos/tide-extension test --project unit` for capture and queue rules. Run `pnpm test:tide:browser` for Chromium checks of the extension and Tide controls.
+Run `pnpm --filter @envoyos/tide-extension test --project unit` for capture and queue rules. Run `pnpm --filter @envoyos/tide-extension test --project browser` for extension checks in Chromium.

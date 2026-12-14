@@ -1,8 +1,7 @@
 import { XPost } from "@envoyos/tide-domain/x/XPost"
 import { sql } from "drizzle-orm"
-import { boolean, foreignKey, index, integer, primaryKey, text } from "drizzle-orm/pg-core"
+import { boolean, foreignKey, index, integer, pgTable, primaryKey, text } from "drizzle-orm/pg-core"
 import { dateTimeUtc, jsonbSchema, parserVersion, tsvector, typeId } from "../../platform/db/columns.ts"
-import { tideSchema } from "../../platform/db/TideSchema.ts"
 import { accounts } from "../accounts/tables.ts"
 import { userId } from "../users/tables.ts"
 
@@ -14,7 +13,7 @@ import { userId } from "../users/tables.ts"
  * @category operations
  * @since 0.0.1
  */
-export const posts = tideSchema.table("posts", {
+export const posts = pgTable("posts", {
   userId: userId(),
   xPostId: text("x_post_id").notNull(),
   authorXUserId: text("author_x_user_id").notNull(),
@@ -45,7 +44,7 @@ export const posts = tideSchema.table("posts", {
  * @category operations
  * @since 0.0.1
  */
-export const postMetrics = tideSchema.table("post_metrics", {
+export const postMetrics = pgTable("post_metrics", {
   userId: userId(),
   xPostId: text("x_post_id").notNull(),
   capturedAt: dateTimeUtc("captured_at").notNull(),
@@ -72,7 +71,7 @@ export const postMetrics = tideSchema.table("post_metrics", {
  * @category operations
  * @since 0.0.1
  */
-export const sightings = tideSchema.table("sightings", {
+export const sightings = pgTable("sightings", {
   userId: userId(),
   accountId: typeId("account")("account_id").notNull(),
   captureId: typeId("capture")("capture_id").notNull(),
@@ -101,7 +100,7 @@ export const sightings = tideSchema.table("sightings", {
  * @category operations
  * @since 0.0.1
  */
-export const postStates = tideSchema.table("post_states", {
+export const postStates = pgTable("post_states", {
   userId: userId(),
   accountId: typeId("account")("account_id").notNull(),
   xPostId: text("x_post_id").notNull(),

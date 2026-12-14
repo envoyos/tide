@@ -66,14 +66,13 @@ export const ALERTS: ReadonlyArray<{ readonly kind: AlertKind; readonly label: s
 
 /** The bot's commands, in the order its menu lists them, each with what it does. */
 export const TELEGRAM_COMMANDS: ReadonlyArray<{ readonly command: string; readonly does: string }> = [
-  { command: "/home", does: "What's open on each account, with a link to Suggestions." },
-  { command: "/ask", does: "Starts a new conversation." },
-  { command: "/waiting", does: "The people waiting for your reply." },
-  { command: "/memory", does: "Proposals to accept or reject." },
-  { command: "/pause 2h", does: "Mutes pings and alerts for two hours. Use /pause off to resume." },
-  { command: "/spend", does: "What the models spent today and this month." },
-  { command: "/help", does: "What the bot does." },
-  { command: "/unlink", does: "Stops messages to this chat." }
+  { command: "/app tide home", does: "What's open on each account, with a link to Suggestions." },
+  { command: "/app tide ask", does: "Starts a new conversation." },
+  { command: "/app tide waiting", does: "The people waiting for your reply." },
+  { command: "/app tide memory", does: "Proposals to accept or reject." },
+  { command: "/app tide pause 2h", does: "Mutes pings and alerts for two hours. Use /app tide pause off to resume." },
+  { command: "/app tide spend", does: "What the models spent today and this month." },
+  { command: "/app tide help", does: "What the bot does." }
 ]
 
 const HOUR = 3_600_000

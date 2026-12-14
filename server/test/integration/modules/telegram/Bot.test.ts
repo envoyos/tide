@@ -1,15 +1,7 @@
 import { assert, describe, layer } from "@effect/vitest"
-import {
-  CODE_REFUSED,
-  HELP as SYSTEM_HELP,
-  LINKED,
-  NOT_LINKED,
-  PRIVATE_ONLY,
-  UNLINKED
-} from "@envoyos/notifications/Bot"
 import type { DeviceId } from "@envoyos/tide-domain/Ids"
 import { PAUSE_HOW } from "@envoyos/tide-domain/notifications/Messages"
-import { HELP, SEND_A_PHOTO } from "@envoyos/tide-domain/telegram/Messages"
+import { SEND_A_PHOTO } from "@envoyos/tide-domain/telegram/Messages"
 import * as Chat from "effect/chat/Chat"
 import * as ChatTest from "effect/chat/ChatTest"
 import * as DateTime from "effect/DateTime"
@@ -21,11 +13,17 @@ import { Reminders } from "../../../../src/modules/reminders/Reminders.ts"
 import { UserSettings } from "../../../../src/modules/settings/UserSettings.ts"
 import { Suggestions } from "../../../../src/modules/suggestions/Suggestions.ts"
 import { BotInteractionsLive } from "../../../../src/modules/telegram/Bot.ts"
-import { ChatHandlerLive } from "../../../../src/modules/telegram/Chat.ts"
+import { NOT_LINKED } from "../../../../src/modules/telegram/Chat.ts"
 import { TelegramActions } from "../../../../src/modules/telegram/TelegramActions.ts"
 import { TelegramLinks } from "../../../../src/modules/telegram/TelegramLinks.ts"
-import { botSays, directThread, linkedUser, LINKER, scheduledPost } from "../../../fixtures/Telegram.ts"
-import { ownerFixture } from "../../../fixtures/Users.ts"
+import {
+  botSays,
+  ChatHandlerLive,
+  directThread,
+  linkedUser,
+  LINKER,
+  scheduledPost
+} from "../../../fixtures/Telegram.ts"
 import { RecordedModel } from "../../../utils/RecordedModel.ts"
 import { TestFeatures } from "../../../utils/TestFeatures.ts"
 import { IMAGE } from "../../../utils/TestHttp.ts"
@@ -34,63 +32,6 @@ const MINUTE = 60_000
 const HOUR = 60 * MINUTE
 
 layer(Layer.mergeAll(BotInteractionsLive, ChatHandlerLive).pipe(Layer.provideMerge(TestFeatures)))("Bot", (it) => {
-  describe("/start", () => {
-    it.effect("a valid code in a private chat: linked, and the bot says so", () =>
-      Effect.gen(function*() {
-        const links = yield* TelegramLinks
-        const chat = yield* ChatTest.ChatTest
-        const { user } = yield* ownerFixture
-        const thread = yield* directThread
-        const code = new URL((yield* links.makeCode(user.id)).url).searchParams.get("start")!
-
-        const reply = yield* chat.interact(yield* chat.command(thread, "start", { text: code, userId: LINKER }))
-
-        assert.deepStrictEqual(reply, botSays(LINKED))
-        assert.deepStrictEqual([
-          (yield* links.ofChat(thread.id))?.userId,
-          (yield* links.ofChat(thread.id))?.telegramUserId
-        ], [
-          user.id,
-          LINKER
-        ])
-      }))
-
-    it.effect("a code that is not valid: the bot says it ran out, and nothing is linked", () =>
-      Effect.gen(function*() {
-        const chat = yield* ChatTest.ChatTest
-        const thread = yield* directThread
-
-        const reply = yield* chat.interact(yield* chat.command(thread, "start", { text: "not-a-code", userId: LINKER }))
-
-        assert.deepStrictEqual(reply, botSays(CODE_REFUSED))
-        assert.strictEqual(yield* (yield* TelegramLinks).ofChat(thread.id), undefined)
-      }))
-
-    it.effect("a valid code in a group: private only, and the code is still good", () =>
-      Effect.gen(function*() {
-        const links = yield* TelegramLinks
-        const chat = yield* ChatTest.ChatTest
-        const { user } = yield* ownerFixture
-        const group = yield* chat.makeThread()
-        const code = new URL((yield* links.makeCode(user.id)).url).searchParams.get("start")!
-
-        const reply = yield* chat.interact(yield* chat.command(group, "start", { text: code, userId: LINKER }))
-
-        assert.deepStrictEqual(reply, botSays(PRIVATE_ONLY))
-        assert.strictEqual(yield* links.ofUser(user.id), undefined)
-      }))
-
-    it.effect("no code from a chat that is not linked: how to link one", () =>
-      Effect.gen(function*() {
-        const chat = yield* ChatTest.ChatTest
-        const thread = yield* directThread
-
-        const reply = yield* chat.interact(yield* chat.command(thread, "start", { userId: LINKER }))
-
-        assert.deepStrictEqual(reply, botSays(NOT_LINKED))
-      }))
-  })
-
   describe("/tide", () => {
     it.effect("a chat that is not linked: how to link one", () =>
       Effect.gen(function*() {
@@ -127,20 +68,6 @@ layer(Layer.mergeAll(BotInteractionsLive, ChatHandlerLive).pipe(Layer.provideMer
       }))
   })
 
-  it.effect("the shared brief shows the linked owner's inbox and Tide accounts", () => Effect.gen(function*() {
-    const chat = yield* ChatTest.ChatTest
-    const { thread, user } = yield* linkedUser
-    yield* scheduledPost(user.id, "New release", DateTime.makeUnsafe(MINUTE))
-    const result = yield* chat.interact(yield* chat.command(thread, "brief", { userId: LINKER }))
-    const text = result._tag === "Respond" ? result.markdown : ""
-    assert.include(text, "**Inbox**")
-    assert.include(text, "**Tide**")
-    assert.include(text, "@sample123")
-    assert.deepStrictEqual(
-      yield* chat.interact(yield* chat.command(thread, "brief", { userId: "99" })),
-      botSays(NOT_LINKED)
-    )
-  }))
   describe("/pause", () => {
     it.effect("2h: alerts and reminders paused until then, on the user's clock", () =>
       Effect.gen(function*() {
@@ -180,40 +107,6 @@ layer(Layer.mergeAll(BotInteractionsLive, ChatHandlerLive).pipe(Layer.provideMer
 
         assert.deepStrictEqual(reply, botSays(PAUSE_HOW))
         assert.strictEqual(notifications.pausedUntil, null)
-      }))
-  })
-
-  describe("/unlink and /help", () => {
-    it.effect("/unlink: the chat is unlinked", () =>
-      Effect.gen(function*() {
-        const chat = yield* ChatTest.ChatTest
-        const links = yield* TelegramLinks
-        const { thread, user } = yield* linkedUser
-
-        const reply = yield* chat.interact(yield* chat.command(thread, "unlink", { userId: LINKER }))
-
-        assert.deepStrictEqual(reply, botSays(UNLINKED))
-        assert.strictEqual(yield* links.view(user.id), null)
-      }))
-
-    it.effect("/help in a linked chat: what the bot can do", () =>
-      Effect.gen(function*() {
-        const chat = yield* ChatTest.ChatTest
-        const { thread } = yield* linkedUser
-
-        const reply = yield* chat.interact(yield* chat.command(thread, "help", { userId: LINKER }))
-
-        assert.deepStrictEqual(reply, botSays(SYSTEM_HELP + "\n\n" + HELP))
-      }))
-
-    it.effect("/help in a chat that is not linked: how to link one", () =>
-      Effect.gen(function*() {
-        const chat = yield* ChatTest.ChatTest
-        const thread = yield* directThread
-
-        const reply = yield* chat.interact(yield* chat.command(thread, "help", { userId: LINKER }))
-
-        assert.deepStrictEqual(reply, botSays(NOT_LINKED))
       }))
   })
 

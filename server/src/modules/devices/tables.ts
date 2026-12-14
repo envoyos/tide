@@ -1,21 +1,22 @@
-import { foreignKey, primaryKey, text } from "drizzle-orm/pg-core"
+import { foreignKey, pgTable, primaryKey, text } from "drizzle-orm/pg-core"
 import { dateTimeUtc, typeId } from "../../platform/db/columns.ts"
-import { tideSchema } from "../../platform/db/TideSchema.ts"
 import { userId } from "../users/tables.ts"
 
 /**
- * Tide metadata for the corresponding workspace device grant. Only the platform stores the token digest.
+ * Tide stores an expiring digest and clears it when the owner revokes the device.
  *
  * @stability unstable
  * @category operations
  * @since 0.0.1
  */
-export const devices = tideSchema.table("devices", {
+export const devices = pgTable("devices", {
   userId: userId(),
   id: typeId("device")("id").notNull(),
   name: text("name").notNull(),
   scopes: text("scopes", { enum: ["read", "write", "ingest", "admin", "ask"] }).array().notNull(),
   createdAt: dateTimeUtc("created_at").notNull(),
+  tokenDigest: text("token_digest").unique(),
+  expiresAt: dateTimeUtc("expires_at").notNull(),
   /** When the token was last used (updated at most once a minute). */
   lastUsedAt: dateTimeUtc("last_used_at"),
   revokedAt: dateTimeUtc("revoked_at")
@@ -29,7 +30,7 @@ export const devices = tideSchema.table("devices", {
  * @category operations
  * @since 0.0.1
  */
-export const devicePairings = tideSchema.table("device_pairings", {
+export const devicePairings = pgTable("device_pairings", {
   userId: userId(),
   id: typeId("pairing")("id").notNull(),
   codeHash: text("code_hash").notNull().unique(),

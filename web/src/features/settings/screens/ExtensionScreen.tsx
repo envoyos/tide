@@ -98,16 +98,23 @@ export function ExtensionScreen() {
             <p>
               Open <code className="font-mono text-fg">chrome://extensions</code>{" "}
               (or Helium's), turn on Developer mode, choose Load unpacked and pick{" "}
-              <code className="font-mono text-fg">modules/tide/extension/dist</code>.
+              <code className="font-mono text-fg">extension/dist</code>.
             </p>
           </Step>
-          <Step n={3} title="Pair it">
+          <Step n={3} title="Allow this browser">
+            <p>
+              Set <code className="font-mono text-fg">TIDE_EXTENSION_ORIGIN</code> on the Tide server to{" "}
+              <code className="font-mono text-fg">chrome-extension://</code>{" "}
+              followed by the extension ID, then restart Tide.
+            </p>
+          </Step>
+          <Step n={4} title="Pair it">
             <p>
               <Link to="/settings/devices" className={LINK}>Pair the extension</Link> under Devices, then enter{" "}
               <code className="font-mono text-fg">{apiOrigin}</code> and the code in its popup.
             </p>
           </Step>
-          <Step n={4} title="Browse X">
+          <Step n={5} title="Browse X">
             <p>Captures arrive within a minute. Each account is checked as yours on its first one.</p>
           </Step>
         </ol>

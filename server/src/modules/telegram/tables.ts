@@ -1,15 +1,13 @@
-import { telegramLinks } from "@envoyos/notifications/Schema"
 import { TelegramAction } from "@envoyos/tide-domain/telegram/Actions"
-import { foreignKey, index, primaryKey, text, uuid } from "drizzle-orm/pg-core"
+import { foreignKey, index, pgTable, primaryKey, text, uuid } from "drizzle-orm/pg-core"
 import { dateTimeUtc, jsonbSchema, typeId } from "../../platform/db/columns.ts"
-import { tideSchema } from "../../platform/db/TideSchema.ts"
 import { conversations } from "../ask/tables.ts"
 import { userId } from "../users/tables.ts"
 
 /** @internal */
-export const telegramThreads = tideSchema.table("telegram_threads", {
+export const telegramThreads = pgTable("telegram_threads", {
   userId: userId().primaryKey(),
-  link: uuid().notNull().references(() => telegramLinks.id, { onDelete: "cascade" }),
+  link: uuid().notNull().unique(),
   conversationId: typeId("conversation")("conversation_id")
 }, (table) => [
   foreignKey({
@@ -26,7 +24,7 @@ export const telegramThreads = tideSchema.table("telegram_threads", {
  * @category operations
  * @since 0.0.1
  */
-export const telegramActions = tideSchema.table("telegram_actions", {
+export const telegramActions = pgTable("telegram_actions", {
   userId: userId(),
   id: text("id").notNull(),
   action: jsonbSchema(TelegramAction)("action").notNull(),

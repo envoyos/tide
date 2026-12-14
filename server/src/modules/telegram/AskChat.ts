@@ -4,9 +4,6 @@ import type { AccountId, ConversationId, UserId } from "@envoyos/tide-domain/Ids
 import { angleMessage, STILL_ANSWERING } from "@envoyos/tide-domain/telegram/Messages"
 import { eq } from "drizzle-orm"
 import type * as AgUiSchema from "effect/ai/AgUiSchema"
-import * as Chat from "effect/chat/Chat"
-import * as ChatAdapter from "effect/chat/ChatAdapter"
-import * as ChatMarkdown from "effect/chat/ChatMarkdown"
 import type * as ChatThread from "effect/chat/ChatThread"
 import type * as ChatUi from "effect/chat/ChatUi"
 import * as Context from "effect/Context"
@@ -20,6 +17,7 @@ import { randomUUID } from "node:crypto"
 import { Database } from "../../platform/db/Database.ts"
 import { Ask } from "../ask/Ask.ts"
 import { Conversations } from "../ask/Conversations.ts"
+import { Messenger } from "./Messenger.ts"
 import { telegramThreads } from "./tables.ts"
 import { TelegramActions } from "./TelegramActions.ts"
 import { TelegramLinks } from "./TelegramLinks.ts"
@@ -35,7 +33,7 @@ interface Turn {
 
 /**
  * The chat as Ask conversations: each message the owner sends is a turn of the chat's conversation (a new one after
- * `/ask`, or when a link or photo gives it a subject), its answer streamed into one message as it arrives, then each
+ * `/ask`, or when a link or photo gives it a subject), its answer collected before delivery, then each
  * angle as a message of its own with Use, Keep and Another. Nothing here acts on X: Use keeps the angle and answers a
  * link that opens X with its text.
  *
@@ -59,8 +57,7 @@ export class AskChat extends Context.Service<AskChat, {
       const ask = yield* Ask
       const conversations = yield* Conversations
       const actions = yield* TelegramActions
-      const chat = yield* Chat.Chat
-      const registry = yield* ChatAdapter.Registry
+      const chat = yield* Messenger
       const owner = (userId: UserId) => userId as `user_${string}`
 
       const links = yield* TelegramLinks
@@ -101,7 +98,7 @@ export class AskChat extends Context.Service<AskChat, {
         }
         const found = yield* conversationOf(input).pipe(Effect.option)
         if (Option.isNone(found)) {
-          yield* say("That conversation or account is gone. Send /ask to start again.")
+          yield* say("That conversation or account is gone. Send /app tide ask to start again.")
           return
         }
         const { id: conversationId, subject } = found.value
@@ -134,11 +131,9 @@ export class AskChat extends Context.Service<AskChat, {
             event.type === "TEXT_MESSAGE_CONTENT" ? Result.succeed(event.delta) : Result.fail(event)
           )
         )
-        yield* ChatMarkdown.stream(input.thread, deltas).pipe(
-          Effect.provideService(Chat.Chat, chat),
-          Effect.provideService(ChatAdapter.Registry, registry),
-          Effect.catch((error) => Effect.logWarning("An answer couldn't be sent to Telegram", error))
-        )
+        const answer = yield* Stream.runFold(deltas, () => "", (text, delta) => text + delta)
+        if (answer.trim()) yield* say(answer)
+
         for (const message of failed) yield* say(message)
 
         for (const angle of angles) {

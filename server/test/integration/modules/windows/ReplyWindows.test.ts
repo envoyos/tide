@@ -1,5 +1,4 @@
 import { assert, describe, layer } from "@effect/vitest"
-import type { Database as PlatformDatabase } from "@envoyos/database/Database"
 import type { SuggestionId, UserId, XPostId, XUserId } from "@envoyos/tide-domain/Ids"
 import { and, eq } from "drizzle-orm"
 import * as ChatTest from "effect/chat/ChatTest"
@@ -15,7 +14,7 @@ import { replyWindows } from "../../../../src/modules/windows/tables.ts"
 import { WindowClaims } from "../../../../src/modules/windows/WindowClaims.ts"
 import { Database } from "../../../../src/platform/db/Database.ts"
 import { accountInput } from "../../../fixtures/Accounts.ts"
-import { useBudget } from "../../../fixtures/Budgets.ts"
+import { type BudgetFixture, useBudget } from "../../../fixtures/Budgets.ts"
 import { circleEntry } from "../../../fixtures/Memory.ts"
 import { fullPerson } from "../../../fixtures/People.ts"
 import { plainPost } from "../../../fixtures/Posts.ts"
@@ -130,7 +129,7 @@ layer(TestFeatures)("ReplyWindows", (it) => {
     // Opens the window after `arrange`: its decision and reason, and whether Haiku was asked.
     const stopped = Effect.fnUntraced(function*(
       postId: string,
-      arrange: (userId: UserId) => Effect.Effect<unknown, unknown, UserSettings | PlatformDatabase>
+      arrange: (userId: UserId) => Effect.Effect<unknown, unknown, UserSettings | BudgetFixture>
     ) {
       const { account, post, user } = yield* fresh(postId)
       yield* arrange(user.id)

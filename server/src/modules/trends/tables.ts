@@ -1,6 +1,5 @@
-import { boolean, foreignKey, index, integer, primaryKey, text } from "drizzle-orm/pg-core"
+import { boolean, foreignKey, index, integer, pgTable, primaryKey, text } from "drizzle-orm/pg-core"
 import { dateTimeUtc, typeId } from "../../platform/db/columns.ts"
-import { tideSchema } from "../../platform/db/TideSchema.ts"
 import { accounts } from "../accounts/tables.ts"
 import { userId } from "../users/tables.ts"
 
@@ -11,7 +10,7 @@ import { userId } from "../users/tables.ts"
  * @category operations
  * @since 0.0.1
  */
-export const trends = tideSchema.table("trends", {
+export const trends = pgTable("trends", {
   userId: userId(),
   accountId: typeId("account")("account_id").notNull(),
   captureId: typeId("capture")("capture_id").notNull(),

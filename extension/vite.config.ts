@@ -27,7 +27,7 @@ const extension = (mode: string): Plugin => ({
         define: { "process.env.NODE_ENV": JSON.stringify(mode) },
         mode,
         logLevel: "warn",
-        resolve: { tsconfigPaths: true },
+        resolve: { tsconfigPaths: true, conditions: ["tide-source", "browser", "module", "development|production"] },
         build: {
           outDir: "dist",
           emptyOutDir: false,
@@ -43,7 +43,7 @@ const extension = (mode: string): Plugin => ({
 })
 
 export default defineConfig(({ mode }) => ({
-  resolve: { tsconfigPaths: true },
+  resolve: { tsconfigPaths: true, conditions: ["tide-source", "browser", "module", "development|production"] },
   plugins: [tailwindcss(), viteReact(), extension(mode)],
   build: {
     outDir: "dist",

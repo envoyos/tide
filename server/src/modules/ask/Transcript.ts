@@ -1,7 +1,7 @@
 // Conversions between what the model streams, what tide stores, and what the model reads back: a stored conversation
 // is the only history a turn sends, so these decide what the model remembers of earlier turns.
 import type { Message, MessagePart } from "@envoyos/tide-domain/ask/Conversation"
-import { type TokenUsage, tokenUsage } from "@envoyos/tide-domain/models/Prices"
+import { type TokenUsage, tokenUsage } from "@envoyos/tide-domain/models/Usage"
 import * as Prompt from "effect/ai/Prompt"
 import * as Response from "effect/ai/Response"
 

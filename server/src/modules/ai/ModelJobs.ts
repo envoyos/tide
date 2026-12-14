@@ -1,7 +1,6 @@
 import type { ModelsOff } from "@envoyos/tide-domain/Errors"
 import type { UserId } from "@envoyos/tide-domain/Ids"
 import { JOBS, type ModelJob, type SpendCheck } from "@envoyos/tide-domain/models/Jobs"
-import { costMicros, tokenUsage } from "@envoyos/tide-domain/models/Prices"
 import type * as AiError from "effect/ai/AiError"
 import * as LanguageModel from "effect/ai/LanguageModel"
 import type * as Prompt from "effect/ai/Prompt"
@@ -50,7 +49,7 @@ export class ModelJobs extends Context.Service<ModelJobs, {
         options: { readonly schema: S; readonly prompt: Prompt.RawInput; readonly effort?: Effort }
       ): Effect.Effect<JobOutcome<S["Type"]>, AiError.AiError | ModelsOff, S["DecodingServices"]> =>
         Effect.gen(function*() {
-          const models = routing.current ? yield* routing.current : routing
+          const models = routing.current ? yield* routing.current(userId) : routing
           const check = yield* spend.check(userId, job, models)
           if (check._tag !== "Ok") return { _tag: "Skipped", check } as const
 
@@ -63,13 +62,12 @@ export class ModelJobs extends Context.Service<ModelJobs, {
           const response = info.role === "small"
             ? yield* models.small(request)
             : yield* models.draftOnce(request, options.effort === undefined ? {} : { effort: options.effort })
-          const model = info.role === "small" ? models.smallModel : models.draftModel
-          const usage = tokenUsage(response.usage)
-          const price = info.role === "small" ? models.smallPrice : models.draftPrice
+          const charge = response.content.find((part) => part.type === "finish")?.metadata.costMicros
+
           return {
             _tag: "Answered",
             value: response.value,
-            costMicros: costMicros(model, usage, info.cacheTtl, price)
+            costMicros: typeof charge === "number" ? charge : 0
           } as const
         }).pipe(Effect.withSpan("ModelJobs.generate", { attributes: { "tide.model.job": job } }))
 

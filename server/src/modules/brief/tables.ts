@@ -1,6 +1,5 @@
-import { primaryKey, text } from "drizzle-orm/pg-core"
+import { pgTable, primaryKey, text } from "drizzle-orm/pg-core"
 import { dateTimeUtc } from "../../platform/db/columns.ts"
-import { tideSchema } from "../../platform/db/TideSchema.ts"
 import { userId } from "../users/tables.ts"
 
 /**
@@ -11,7 +10,7 @@ import { userId } from "../users/tables.ts"
  * @category operations
  * @since 0.0.1
  */
-export const morningBriefs = tideSchema.table("morning_briefs", {
+export const morningBriefs = pgTable("morning_briefs", {
   userId: userId(),
   day: text("day").notNull(),
   text: text("text").notNull(),

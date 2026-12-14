@@ -1,3 +1,4 @@
+import { InstalledSession } from "@envoyos/runtime/Installed"
 import { Authentication, CurrentUser, type Scope, SESSION_SCOPES, sessionCookie } from "@envoyos/tide-domain/Auth"
 import { Forbidden, Unauthenticated } from "@envoyos/tide-domain/Errors"
 import type { DeviceId } from "@envoyos/tide-domain/Ids"
@@ -9,7 +10,6 @@ import * as Option from "effect/Option"
 import { LiveCredentials } from "../../platform/http/Caller.ts"
 import { Devices } from "../devices/Devices.ts"
 import { Users } from "../users/Users.ts"
-import { TideAccess } from "./TideAccess.ts"
 
 /**
  * Share a single credential lookup across rate limiting, idempotency and the endpoint, never across requests.
@@ -21,7 +21,6 @@ import { TideAccess } from "./TideAccess.ts"
 export const LiveCredentialsLive = Layer.effect(
   LiveCredentials,
   Effect.gen(function*() {
-    const access = yield* TideAccess
     const devices = yield* Devices
     const users = yield* Users
     const checked = new WeakMap<HttpServerRequest.HttpServerRequest, CurrentUser["Service"]>()
@@ -35,7 +34,10 @@ export const LiveCredentialsLive = Layer.effect(
       if (cookie !== undefined && authorization !== undefined) return yield* new Unauthenticated()
 
       if (cookie) {
-        const owner = yield* access.owner(request)
+        const session = yield* Effect.serviceOption(InstalledSession)
+        if (Option.isNone(session) || session.value.actor.kind !== "owner") return yield* new Unauthenticated()
+
+        const owner = session.value.actor
         const user = yield* users.ensure(owner.id)
         return { id: user.id, scopes: SESSION_SCOPES, via: { _tag: "Session", fresh: owner.fresh } } as const
       }

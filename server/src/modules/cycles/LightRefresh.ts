@@ -129,7 +129,7 @@ export class LightRefresh extends Context.Service<LightRefresh, {
       })
 
       const run = Effect.fn("LightRefresh.run")(function*(userId: UserId) {
-        const active = models.current ? yield* models.current : models
+        const active = models.current ? yield* models.current(userId) : models
         if (!active.drafting || active.paused || !(yield* settings.get(userId)).agent.fallbackCycle) return 0
         const work = (yield* Effect.forEach(
           yield* accountList.list(userId),

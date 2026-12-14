@@ -12,10 +12,9 @@ import {
 } from "@envoyos/tide-domain/memory/Memory"
 import { Origin } from "@envoyos/tide-domain/Origin"
 import { sql } from "drizzle-orm"
-import { foreignKey, index, integer, primaryKey, real, text, uniqueIndex } from "drizzle-orm/pg-core"
+import { foreignKey, index, integer, pgTable, primaryKey, real, text, uniqueIndex } from "drizzle-orm/pg-core"
 import * as Schema from "effect/Schema"
 import { dateTimeUtc, jsonbSchema, typeId } from "../../platform/db/columns.ts"
-import { tideSchema } from "../../platform/db/TideSchema.ts"
 import { accounts } from "../accounts/tables.ts"
 import { userId } from "../users/tables.ts"
 
@@ -28,7 +27,7 @@ import { userId } from "../users/tables.ts"
  * @category operations
  * @since 0.0.1
  */
-export const memory = tideSchema.table("memory", {
+export const memory = pgTable("memory", {
   userId: userId(),
   id: typeId("memory")("id").notNull(),
   scope: text("scope", { enum: MemoryScope.literals }).notNull(),
@@ -76,7 +75,7 @@ export const memory = tideSchema.table("memory", {
  * @category operations
  * @since 0.0.1
  */
-export const memoryEvents = tideSchema.table("memory_events", {
+export const memoryEvents = pgTable("memory_events", {
   userId: userId(),
   id: typeId("mevent")("id").notNull(),
   memoryId: typeId("memory")("memory_id").notNull(),

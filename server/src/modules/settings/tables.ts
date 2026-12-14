@@ -1,7 +1,6 @@
 import { AgentSettings, ModelSettings, NotificationSettings } from "@envoyos/tide-domain/settings/Settings"
-import { integer, text } from "drizzle-orm/pg-core"
+import { integer, pgTable, text } from "drizzle-orm/pg-core"
 import { jsonbSchema } from "../../platform/db/columns.ts"
-import { tideSchema } from "../../platform/db/TideSchema.ts"
 import { userId } from "../users/tables.ts"
 
 /**
@@ -11,7 +10,7 @@ import { userId } from "../users/tables.ts"
  * @category operations
  * @since 0.0.1
  */
-export const settings = tideSchema.table("settings", {
+export const settings = pgTable("settings", {
   userId: userId().primaryKey(),
   timeZone: text("time_zone").notNull(),
   quietFrom: text("quiet_from"),

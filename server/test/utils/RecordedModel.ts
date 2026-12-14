@@ -112,6 +112,7 @@ export class RecordedModel extends Context.Service<RecordedModel, {
     const finish = (reason: Response.FinishReason, input: number, output: number, cacheRead = 0) => ({
       type: "finish" as const,
       reason,
+      metadata: { costMicros: input * 2 + output * 10 },
       usage: {
         inputTokens: { uncached: input, total: input + cacheRead, cacheRead, cacheWrite: 0 },
         outputTokens: { total: output }

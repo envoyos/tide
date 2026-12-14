@@ -5,7 +5,6 @@ import { AccountOverview } from "@envoyos/tide-domain/accounts/Account"
 import { progressOf } from "@envoyos/tide-domain/accounts/GoalProgress"
 import { TideApi } from "@envoyos/tide-domain/Api"
 import { McpConfig } from "@envoyos/tide-domain/api/McpApi"
-import { TelegramLink, TelegramLinkCode } from "@envoyos/tide-domain/api/TelegramApi"
 import { IngestReceipt } from "@envoyos/tide-domain/capture/Capture"
 import { Device, DeviceAccount, DeviceIdentity, NewDevice } from "@envoyos/tide-domain/devices/Device"
 import { Pairing, PAIRING_MINUTES, pairingCodeFrom } from "@envoyos/tide-domain/devices/Pairing"
@@ -28,6 +27,7 @@ import {
   deleteAccount,
   renameProfile,
   setPhoto,
+  setPreference,
   updateAccount,
   updateSettings
 } from "../world/setup.ts"
@@ -43,6 +43,10 @@ const MeHandlers = HttpApiBuilder.group(
     const preview = yield* Preview
 
     return handlers.handleAll({
+      preferences: () => Effect.sync(() => preview.world.preferences ?? {}),
+      setPreference: ({ payload }) => Effect.sync(() => {
+        preview.act(setPreference(payload.key, JSON.stringify(payload.value)))
+      }),
       photo: () => Effect.sync(() => ({ image: preview.world.photo ?? null })),
       setPhoto: ({ payload }) =>
         Effect.sync(() => {
@@ -280,27 +284,7 @@ const TelegramHandlers = HttpApiBuilder.group(
     const preview = yield* Preview
 
     return handlers.handleAll({
-      // A link opens the bot; in preview the chat counts as linked a few seconds later, as if you'd pressed Start.
-      linkCode: () =>
-        Effect.sync(() => {
-          setTimeout(() => {
-            preview.update((world) => {
-              world.telegram = new TelegramLink({ name: "Maya", linkedAt: DateTime.makeUnsafe(Date.now()) })
-            })
-            preview.bounce()
-          }, 4_000)
-          return new TelegramLinkCode({
-            url: "https://t.me/tide_preview_bot?start=preview",
-            expiresAt: DateTime.makeUnsafe(Date.now() + 10 * 60_000)
-          })
-        }),
       link: () => Effect.sync(() => preview.world.telegram),
-      unlink: () =>
-        Effect.sync(() =>
-          preview.update((world) => {
-            world.telegram = null
-          })
-        ),
       test: () =>
         preview.world.telegram === null ?
           Effect.fail(new Conflict({ reason: "telegramNotLinked" })) :

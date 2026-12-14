@@ -1,22 +1,18 @@
-import { list as connections } from "@envoyos/ai/Connections"
-import { assigned, list, type Profile } from "@envoyos/ai/Models"
-import { languageModel } from "@envoyos/ai/Runtime"
-import { Database } from "@envoyos/database/Database"
-import type { Credentials } from "@envoyos/identity/Credentials"
-import { owner } from "@envoyos/identity/passkeys/Schema"
+/**
+ * Resolve installed roles on the current request or worker lease.
+ * @stability unstable
+ * @since 0.0.1
+ */
+import { InstalledSession } from "@envoyos/runtime/Installed"
+import { services } from "@envoyos/runtime/Services"
+import { Intelligence, type Usage } from "@envoyos/sdk/Intelligence"
+import type { SpendRow } from "@envoyos/tide-domain/api/ModelsApi"
 import { ModelsOff } from "@envoyos/tide-domain/Errors"
-import { type ModelPrice, PRICES } from "@envoyos/tide-domain/models/Prices"
-import type * as AiError from "effect/ai/AiError"
-import type * as LanguageModel from "effect/ai/LanguageModel"
-import * as Config from "effect/Config"
-import * as Context from "effect/Context"
-import * as Effect from "effect/Effect"
-import type { HttpClient } from "effect/http"
-import * as FetchHttpClient from "effect/http/FetchHttpClient"
-import * as Layer from "effect/Layer"
-import * as Predicate from "effect/Predicate"
-import * as Schedule from "effect/Schedule"
-import * as Stream from "effect/Stream"
+import type { UserId } from "@envoyos/tide-domain/Ids"
+import { Context, Effect, Layer, Option, Schedule, Stream } from "effect"
+import { AiError, type LanguageModel } from "effect/ai"
+
+import { gateway } from "./Gateway.ts"
 
 /**
  * Drafting effort: `medium` for Ask, `low` for one-shot drafts.
@@ -39,14 +35,9 @@ export interface Model {
   readonly layer: Layer.Layer<LanguageModel.LanguageModel>
 }
 
-// A failure worth another try: overloaded, rate limited, or the network. Invalid requests fail at once. Also a refusal
-// @effect/ai-anthropic can't decode because Anthropic left `stop_details.fallback_credit_token` out of it (bluechip saw
-// it once on Sonnet): the next try answers.
-const retryable = (error: unknown): boolean => {
-  if (!Predicate.isTagged(error, "AiError")) return false
-  const { reason } = error as AiError.AiError
-  return reason.isRetryable ||
-    (reason._tag === "InvalidResponseError" && reason.description.includes("fallback_credit_token"))
+// Never retry a transport error after dispatch. The previous attempt may already be billable.
+function retryable(error: unknown) {
+  return AiError.isAiError(error) && error.reason._tag === "RateLimitError"
 }
 
 // Three tries in all, about half a second then a second apart, spread so retries from many calls don't line up.
@@ -63,8 +54,7 @@ const OFF = "Assign a compatible model to this role in Console."
  * @since 0.0.1
  */
 interface ActiveModels {
-  readonly draftPrice?: ModelPrice
-  readonly smallPrice?: ModelPrice
+  readonly windows?: Pick<typeof Usage.Type, "day" | "month">
   readonly draftModel: string
   readonly smallModel: string
   readonly drafting: boolean
@@ -92,11 +82,15 @@ interface ActiveModels {
  * @category services
  * @since 0.0.1
  */
-export class Models
-  extends Context.Service<Models, ActiveModels & { readonly current?: Effect.Effect<ActiveModels> }>()(
-    "@envoyos/tide-server/Models"
-  )
-{
+export class Models extends Context.Service<
+  Models,
+  ActiveModels & {
+    readonly current?: (userId: UserId) => Effect.Effect<ActiveModels>
+    readonly history?: (userId: UserId, days: number) => Effect.Effect<ReadonlyArray<SpendRow>>
+  }
+>()(
+  "@envoyos/tide-server/Models"
+) {
   /** The models on three layers: drafting at medium and low effort, and classification. */
   static readonly make = (models: {
     readonly draft?: Model | undefined
@@ -107,7 +101,7 @@ export class Models
       effect.pipe(
         Effect.retry(retries.pipe(Schedule.while(({ input }) => retryable(input)))),
         Effect.provide(layer)
-      ) as never
+      )
     const { draft, draftLow, small } = models
     return Models.of({
       ...Models.off,
@@ -125,7 +119,7 @@ export class Models
             Stream.retry(retries.pipe(Schedule.while(({ input }) => !streamed && retryable(input)))),
             Stream.provide(draft.layer)
           )
-        }) as never,
+        }),
       draftOnce: !draft ?
         Models.off.draftOnce :
         (effect, options) => once(options?.effort === "low" && draftLow ? draftLow.layer : draft.layer)(effect),
@@ -145,81 +139,71 @@ export class Models
     small: () => Effect.fail(new ModelsOff({ message: OFF }))
   })
 
-  static readonly layerNoDeps = Layer.unwrap(Effect.gen(function*() {
-    const db = yield* Database
-    const context = yield* Effect.context<Database | Credentials | HttpClient.HttpClient>()
-    const current = Effect.gen(function*() {
-      const [identity] = yield* db.select({ id: owner.id }).from(owner).limit(1)
-      if (!identity) return Models.off
-      const app = "tide"
-      const principal = { owner: identity.id, apps: [app], fresh: false, trace: crypto.randomUUID() }
-      const profiles = yield* list(principal)
-      const providers = yield* connections(principal)
-      const usable = (role: string) => {
-        const profile = assigned(profiles, app, role)
+  static readonly layer = Layer.sync(Models, () => {
+    const resolve = Effect.gen(function*() {
+      const provided = yield* Effect.serviceOption(Intelligence)
+      if (Option.isSome(provided)) return provided.value
 
-        if (
-          profile?.integration ||
-          profile?.connection && providers.some((item) => item.id === profile.connection && item.enabled)
-        ) return profile
-      }
+      const session = yield* Effect.serviceOption(InstalledSession)
+      if (Option.isNone(session)) return
 
-      const writing = usable("drafting")
-      const sorting = usable("classification")
-      const model = Effect.fnUntraced(
-        function*(selected: Profile | undefined, role: string, effort: Effort, maxTokens: number) {
-          if (!selected) return
-
-          const layer = yield* languageModel(
-            { principal, app, role, selected },
-            { maxTokens, effort, longCache: role === "drafting" }
-          )
-
-          if (layer) return { id: selected.model, layer }
-        }
+      return yield* Effect.service(Intelligence).pipe(
+        Effect.provide(services),
+        Effect.provideService(InstalledSession, session.value)
       )
+    })
 
-      const price = ({ model, pricing, provider }: Profile) => {
-        const catalog = provider === "anthropic" ? PRICES[model] : undefined
-        return pricing &&
-          {
-            ...catalog,
-            input: pricing.input,
-            output: pricing.output,
-            cacheRead: pricing.cached ?? catalog?.cacheRead ?? pricing.input
-          }
-      }
-      const draftPrice = writing && price(writing)
-      const smallPrice = sorting && price(sorting)
-      const paused = yield* Config.Boolean("AI_PAUSED").pipe(Config.withDefault(false))
+    const reports = Effect.fnUntraced(function*(service: Intelligence["Service"], days: number) {
+      return yield* Effect.forEach(["drafting", "classification"], (role) =>
+        service.usage(role, days).pipe(
+          Effect.map((usage) => ({ ...usage, role })),
+          Effect.catch((error) => Effect.gen(function*() {
+            yield* Effect.annotateCurrentSpan("tide." + role + ".unavailable", error.reason)
+            return undefined
+          }))
+        ), { concurrency: 2 })
+    })
+
+    const current = Effect.gen(function*() {
+      const service = yield* resolve
+      if (!service) return Models.off
+
+      const [draft, small] = yield* reports(service, 0)
+      const windows = draft ?? small
+      if (!windows) return Models.off
 
       return {
         ...Models.make({
-          draft: yield* model(writing, "drafting", "medium", 8000),
-          draftLow: yield* model(writing, "drafting", "low", 4000),
-          small: yield* model(sorting, "classification", "low", 2000)
+          draft: draft?.model && draft.assignment
+            ? { id: draft.model, layer: gateway(service, draft.role, draft.assignment) }
+            : undefined,
+          small: small?.model && small.assignment
+            ? { id: small.model, layer: gateway(service, small.role, small.assignment) }
+            : undefined
         }),
-        paused,
-        ...(draftPrice ? { draftPrice } : {}),
-        ...(smallPrice ? { smallPrice } : {})
+        windows,
+        paused: windows.day.paused || windows.month.paused
       }
-    }).pipe(Effect.provide(context), Effect.orDie)
+    })
 
-    return Layer.succeed(
-      Models,
-      Models.of({
-        ...Models.off,
-        on: true,
-        current,
-        draft: (stream) => Stream.unwrap(Effect.map(current, (models) => models.draft(stream))),
-        draftOnce: (effect, options) => Effect.flatMap(current, (models) => models.draftOnce(effect, options)),
-        small: (effect) => Effect.flatMap(current, (models) => models.small(effect))
-      })
-    )
-  }))
+    return Models.of({
+      ...Models.off,
+      on: true,
+      current: () => current,
+      history: Effect.fn("Models.history")(function*(_userId, days) {
+        const service = yield* resolve
+        if (!service) return []
 
-  /** `layerNoDeps` on the platform's `fetch`. */
-  static readonly layer = this.layerNoDeps.pipe(Layer.provide(FetchHttpClient.layer))
+        const results = yield* reports(service, days)
+
+        return results.flatMap((report) => report ? report.history.map((row) => ({ ...row, role: report.role })) : [])
+          .sort((left, right) => right.day.localeCompare(left.day))
+      }),
+      draft: (stream) => Stream.unwrap(Effect.map(current, (models) => models.draft(stream))),
+      draftOnce: (effect, options) => Effect.flatMap(current, (models) => models.draftOnce(effect, options)),
+      small: (effect) => Effect.flatMap(current, (models) => models.small(effect))
+    })
+  })
 
   static readonly layerOff = Layer.succeed(Models, Models.off)
 }

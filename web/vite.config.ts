@@ -5,12 +5,12 @@ import { defineConfig } from "vite"
 
 export default defineConfig({
   envDir: false,
-  resolve: { tsconfigPaths: true, conditions: ["workspace-source", "browser", "module", "development|production"] },
+  resolve: { tsconfigPaths: true, conditions: ["tide-source", "browser", "module", "development|production"] },
   plugins: [
     tailwindcss(),
     tanstackRouter({ target: "react", autoCodeSplitting: true, quoteStyle: "double", semicolons: false }),
     viteReact()
   ],
   server: { host: "localhost", port: 4005, strictPort: true },
-  build: { outDir: "dist/web", emptyOutDir: true }
+  build: { outDir: "../dist/web", emptyOutDir: true }
 })

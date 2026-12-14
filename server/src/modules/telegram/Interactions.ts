@@ -1,4 +1,3 @@
-import { systemCommands } from "@envoyos/notifications/Bot"
 import * as ChatInteraction from "effect/chat/ChatInteraction"
 import * as Schema from "effect/Schema"
 
@@ -57,4 +56,4 @@ export const Commands = [
  * @category operations
  * @since 0.0.1
  */
-export const BotInteractions = systemCommands.add(...Object.values(ActionButtons), ...Commands)
+export const BotInteractions = ChatInteraction.group(...Object.values(ActionButtons), ...Commands)

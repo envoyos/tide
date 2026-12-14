@@ -14,6 +14,8 @@ type Problem = { readonly tone: "danger" | "warning"; readonly message: string }
 // What tide answered a code, said for the person who typed it.
 const problemOf = (outcome: Exclude<PairOutcome["outcome"], "paired">): Problem => {
   switch (outcome) {
+    case "outdated":
+      return { tone: "warning", message: "Update the extension, then pair it again with a new code from Tide." }
     case "unknownCode":
       return {
         tone: "danger",
@@ -84,17 +86,17 @@ export function Connect({ serverUrl: initialUrl, onPaired }: {
   return (
     <form className="flex flex-col gap-4" onSubmit={submit}>
       <Field invalid={badAddress}>
-        <FieldLabel>workspace API address</FieldLabel>
+        <FieldLabel>Tide address</FieldLabel>
         <Input
           value={serverUrl}
           onValueChange={setServerUrl}
-          placeholder="https://api.example.com"
+          placeholder="https://tide.example.com"
           inputMode="url"
           autoCapitalize="off"
           autoCorrect="off"
           spellCheck={false}
         />
-        <FieldError match={badAddress}>Use an address starting with http or https.</FieldError>
+        <FieldError match={badAddress}>Enter your HTTPS Tide address.</FieldError>
       </Field>
       <Field invalid={badCode}>
         <FieldLabel>Pairing code</FieldLabel>

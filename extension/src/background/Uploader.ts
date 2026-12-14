@@ -113,6 +113,7 @@ export class Uploader extends Context.Service<Uploader, {
             })
           ),
           Effect.catchTags({
+            ClientOutdated: () => Effect.succeed<TestOutcome>({ connection: "rejected" }),
             Unauthenticated: () => Effect.succeed<TestOutcome>({ connection: "rejected" }),
             Forbidden: () => Effect.succeed<TestOutcome>({ connection: "rejected" })
           }),
@@ -145,6 +146,10 @@ export class Uploader extends Context.Service<Uploader, {
         if (serverUrl === undefined || settings.token === null) {
           return yield* writeState({ ...state, current: null, connection: "none", identity: null })
         }
+        if (!settings.token.startsWith("tide_extension_")) {
+          return yield* writeState({ ...state, current: null, connection: "rejected", identity: null })
+        }
+
         const existing = Object.entries(state.connections).find(([, connection]) =>
           connection.serverUrl === serverUrl && connection.token === settings.token
         )?.[0]
@@ -175,7 +180,10 @@ export class Uploader extends Context.Service<Uploader, {
         const connection = state.connections[batch.connection]
         const rejected = state.rejected.includes(batch.connection)
         // Records under a token tide refused, from before the next pairing, can never go up.
-        if (connection === undefined || (rejected && batch.connection !== state.current)) {
+        if (
+          connection === undefined || !connection.token.startsWith("tide_extension_") ||
+          (rejected && batch.connection !== state.current)
+        ) {
           yield* queue.complete(batch.batchId)
           return true
         }
@@ -203,6 +211,8 @@ export class Uploader extends Context.Service<Uploader, {
             })
           ),
           Effect.catchTags({
+            ClientOutdated: () =>
+              refuse(batch.connection, "Update the extension and pair again with a code from Tide."),
             Unauthenticated: () => refuse(batch.connection, "tide refused this device. Pair it again with a new code."),
             Forbidden: () =>
               refuse(batch.connection, "This device can't upload captures. Pair it again with a new code."),
@@ -293,6 +303,7 @@ export class Uploader extends Context.Service<Uploader, {
         const redeemed = yield* client.pairing.pair({ payload: { code } }).pipe(
           Effect.map((device) => device.token),
           Effect.catchTags({
+            ClientOutdated: () => Effect.succeed<PairOutcome>({ outcome: "outdated" }),
             NotFound: () => Effect.succeed<PairOutcome>({ outcome: "unknownCode" }),
             Conflict: () => Effect.succeed<PairOutcome>({ outcome: "deviceLimit" })
           }),

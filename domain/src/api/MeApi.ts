@@ -28,6 +28,22 @@ const Photo = Schema.Struct({
  * @since 0.0.1
  */
 export class MeApi extends HttpApiGroup.make("me").add(
+  HttpApiEndpoint.get("preferences", "/me/preferences", {
+    success: Schema.Record(Schema.String, Schema.Json),
+    error: Forbidden
+  }),
+  HttpApiEndpoint.put("setPreference", "/me/preferences", {
+    payload: Schema.Struct({
+      key: Schema.String.check(
+        Schema.isPattern(
+          /^(?:theme|accent|suggestions\.order|health\.hidden|table\.growth\.(?:posts|topPosts)\.(?:sort|hidden))$/
+        )
+      ),
+      value: Schema.Json.check(Schema.makeFilter((value) => JSON.stringify(value).length <= 16384))
+    }),
+    success: HttpApiSchema.NoContent,
+    error: Forbidden
+  }),
   HttpApiEndpoint.get("photo", "/me/photo", { success: Photo, error: Forbidden }),
   HttpApiEndpoint.put("setPhoto", "/me/photo", { payload: Photo, success: HttpApiSchema.NoContent, error: Forbidden }),
   HttpApiEndpoint.patch("rename", "/me", {

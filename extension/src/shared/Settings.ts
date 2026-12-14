@@ -25,7 +25,7 @@ export interface OverlaySettings {
 
 /** The extension's settings. */
 export interface Settings {
-  /** The workspace API origin used for pairing and capture. */
+  /** The Tide origin used for pairing and capture. */
   readonly serverUrl: string
   /** The device token pairing gave (`ingest`, `read` and `ask`); none until paired. */
   readonly token: string | null
@@ -83,11 +83,11 @@ export const onSettingsChanged = (listener: (settings: Settings) => void) =>
     }
   })
 
-/** `url` as an origin tide can be reached at, or `undefined` when it isn't an http(s) address. */
+/** `url` as an origin tide can be reached at, or `undefined` when it isn't an HTTPS address. */
 export const serverOrigin = (url: string): string | undefined => {
   try {
     const parsed = new URL(url.trim())
-    return parsed.protocol === "http:" || parsed.protocol === "https:" ? parsed.origin : undefined
+    return parsed.protocol === "https:" && !parsed.username && !parsed.password ? parsed.origin : undefined
   } catch {
     return undefined
   }

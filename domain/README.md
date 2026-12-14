@@ -2,7 +2,7 @@
 
 [Api.ts](src/Api.ts) combines the endpoint groups under `/tide`. [Contract.ts](src/Contract.ts) defines the contract version. [Ids.ts](src/Ids.ts) and [Errors.ts](src/Errors.ts) define the identifiers and failures that the web app, extension, and server exchange.
 
-Keep decisions that need no database or network here. For example, [Jobs.ts](src/models/Jobs.ts) decides whether a model job can run. Run `pnpm test modules/tide/domain/test` at the repository root for [domain tests](test/unit).
+Keep decisions that need no database or network here. For example, [Jobs.ts](src/models/Jobs.ts) decides whether a model job can run. Run `pnpm test domain/test` at the repository root for [domain tests](test/unit).
 
 ## Check whether a job can run
 

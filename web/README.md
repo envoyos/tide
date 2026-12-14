@@ -1,17 +1,15 @@
 # Tide web app
 
-Run `pnpm preview:tide` at the repository root. Open the [sample workspace](http://localhost:4005/?preview) or [empty account](http://localhost:4005/?preview=newPerson). Use `?preview=off` to clear the tab's preview choice. [client.tsx](src/client.tsx) loads the preview only in development.
+Run `pnpm preview` at the repository root. Open the [sample workspace](http://localhost:4005/?preview=heavy) or [empty account](http://localhost:4005/?preview=newPerson). The preview saves changes in the current tab. Use `?preview=off` to leave it. Production builds exclude the preview.
 
-[Routes](src/routes) load feature screens. [origins.ts](src/lib/api/origins.ts) resolves the API, account, and Console links. [The client](src/lib/api/client.ts) tracks session changes and sends the contract version. The session endpoint is `/tide/auth/session` on the API host.
+## Sign in
 
-Run `pnpm test modules/tide/web/test/unit` for unit checks. `pnpm --filter @envoyos/tide-web build` writes `dist/web` inside this package. The workspace build stages the site in `dist/products/tide` at the repository root.
+Follow the [Tide setup guide](../README.md) and launch Tide from Home. The installed server serves both the UI and its API. Direct visits start the sign-in flow through `/auth/login`. [Startup](src/client.tsx) checks `/auth/session` before loading an owner's routes. The [API client](src/lib/api/client.ts) sends the session's CSRF token and Tide contract version. Display preferences are stored with the owner in Tide's database.
 
-## Review a change
+In Console, assign Tide's model roles for AI actions and connect Telegram for alerts. You can use Tide without either integration.
 
-1. Start in the empty account and check how a new owner discovers the first action.
-2. Switch to the sample workspace. Open a record from a list, copy the URL, and reload it. Verify the selection survives the reload and Back returns to the list.
-3. Check the same flow at phone width and with the keyboard. Use the [component catalog](../uikit/README.md) to isolate a control that behaves differently across screens.
+## Verify a change
 
-## Connect to a real account
-
-Use the [Tide setup guide](../README.md) and launch the app from Home. If you keep seeing sample records, clear preview in that tab. For a sign-in loop, check the app origin and session response before changing route guards. A missing model assignment affects AI actions independently of sign-in.
+1. Run `pnpm test web/test` from the repository root. Run `pnpm --filter @envoyos/tide-web build` to produce `dist/web` at the repository root.
+2. Check the first action in the empty account. In the sample workspace, open a record from a list and reload the page. Verify Back returns to the list.
+3. Repeat at phone width and with the keyboard. Use the [component catalog](../uikit/README.md) to isolate a control.

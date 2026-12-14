@@ -2,12 +2,12 @@ import * as Cron from "effect/Cron"
 import * as Duration from "effect/Duration"
 import * as Effect from "effect/Effect"
 import { measuredCron } from "../../platform/engine/Measured.ts"
-import { TelegramLinks } from "../telegram/TelegramLinks.ts"
+import { Notifications } from "../notifications/Notifications.ts"
 import { Cycles } from "./Cycles.ts"
 import { LightRefresh } from "./LightRefresh.ts"
 
 /**
- * A missed cycle told on Telegram, checked every 30 minutes for each linked user; once told, the server runs its light
+ * A missed cycle reported to the owner, checked every 30 minutes for each recipient; once told, the server runs its light
  * refresh for users who turned the fallback on.
  *
  * @stability unstable
@@ -20,7 +20,7 @@ export const MissedCyclesCron = measuredCron({
   execute: Effect.gen(function*() {
     const cycles = yield* Cycles
     const refresh = yield* LightRefresh
-    const users = yield* (yield* TelegramLinks).linkedUsers
+    const users = yield* (yield* Notifications).recipients
     // One user's failure is logged and never stops the rest.
     yield* Effect.forEach(users, (userId) =>
       cycles.missed(userId).pipe(

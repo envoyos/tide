@@ -18,6 +18,16 @@ export const MeHandlers = HttpApiBuilder.group(
     const media = yield* StoredMedia
 
     return handlers.handleAll({
+      preferences: Effect.fn(function*() {
+        const { user } = yield* requireSession
+
+        return yield* users.preferences(user.id)
+      }),
+      setPreference: Effect.fn(function*({ payload }) {
+        const { user } = yield* requireSession
+
+        yield* users.setPreference(user.id, payload.key, payload.value)
+      }),
       photo: Effect.fn(function*() {
         const { user } = yield* requireSession
         return { image: yield* users.photo(user.id) }

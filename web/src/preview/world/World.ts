@@ -13,6 +13,7 @@ import type { Mention, Notification } from "@envoyos/tide-domain/mentions/Mentio
 import { DEFAULT_NOTIFICATIONS, Settings } from "@envoyos/tide-domain/settings/Settings"
 import { User } from "@envoyos/tide-domain/users/User"
 import * as DateTime from "effect/DateTime"
+import type * as Schema from "effect/Schema"
 import type { Browsing } from "./activityLog.ts"
 import { type Cast, type CastAccount, NEW_PERSON } from "./cast.ts"
 import { type Growth, noGrowth } from "./growth.ts"
@@ -43,6 +44,7 @@ export interface World {
   readonly cast: Cast
   /** When the tab opened: every made-up time counts from it. */
   readonly now: number
+  preferences?: Record<string, Schema.Json>
   photo?: Uint8Array | null
   user: User
   settings: Settings

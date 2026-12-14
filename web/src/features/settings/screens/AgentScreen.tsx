@@ -21,7 +21,7 @@ import { CycleSchedule } from "../components/CycleSchedule.tsx"
 import { Loaded } from "../components/Loaded.tsx"
 
 const KEY = <KeyRoundIcon />
-const SKILLS = "npx skills add ./modules/tide"
+const SKILLS = "npx skills add ."
 
 const SAMPLE_CONFIG = new McpConfig({
   url: "https://mcp.example.com/mcp",

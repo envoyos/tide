@@ -1,10 +1,8 @@
 import { type CycleId, DeviceId, type UserId } from "@envoyos/tide-domain/Ids"
 import type { Origin } from "@envoyos/tide-domain/Origin"
 import { ToolCaller } from "@envoyos/tide-domain/tools/Caller"
-import * as McpSchema from "effect/ai/McpSchema"
 import * as Context from "effect/Context"
 import * as Effect from "effect/Effect"
-import * as Option from "effect/Option"
 import { fromUUID } from "typeid-js"
 import { Cycles } from "../cycles/Cycles.ts"
 import { Users } from "../users/Users.ts"
@@ -46,11 +44,8 @@ export const callerContext = Effect.fn("Tide.Mcp.caller")(function*(owner: strin
   const user = yield* (yield* Users).ensure(owner)
   const deviceId = DeviceId.make(fromUUID(clientId, "device"))
   const cycleId = yield* (yield* Cycles).current(user.id, deviceId)
-  const session = yield* Effect.serviceOption(McpSchema.McpServerClient)
-  const client = Option.match(session, {
-    onNone: () => "unknown",
-    onSome: ({ clientInfo }) => `${clientInfo.name} ${clientInfo.version}`.slice(0, 120)
-  })
+  const client = "MCP " + clientId
+
   const caller = McpCaller.of({ userId: user.id, deviceId, cycleId, client })
 
   return Context.make(McpCaller, caller).pipe(Context.add(ToolCaller, {

@@ -1,4 +1,5 @@
-import * as Layer from "effect/Layer"
+import { lte } from "drizzle-orm"
+import { Clock, Cron, Effect } from "effect"
 import { BriefCron, CaptureNudgeCron, ProposalsCron, ResultsAlertsCron, XChangedCron } from "../modules/alerts/Crons.ts"
 import { BriefTextCron } from "../modules/brief/MorningBriefText.ts"
 import { CapturesRetentionCron, ResumeCaptures } from "../modules/capture/RetentionCron.ts"
@@ -10,8 +11,10 @@ import { PersonSummariesCron } from "../modules/people/PersonSummaries.ts"
 import { FeedbackReasonsCron, SuggestionMediaCleanupCron, SuggestionsExpiryCron } from "../modules/suggestions/Crons.ts"
 import { TaggerCron } from "../modules/tags/Tagger.ts"
 import { ActionsSweepCron } from "../modules/telegram/TelegramActions.ts"
+import { Database } from "../platform/db/Database.ts"
 import { IdempotencySweep } from "../platform/http/Idempotency.ts"
-import { whenScheduled } from "./Schedules.ts"
+import { transfers } from "../platform/storage/tables.ts"
+import { schedulesEnabled } from "./Schedules.ts"
 
 const crons = [
   ActionsSweepCron,
@@ -36,19 +39,18 @@ const crons = [
 ] as const
 
 /**
- * The operator view and cluster scheduler share one list.
- *
- * @stability experimental
- * @category models
- * @since 0.0.1
- */
-export const schedules = crons.map((entry) => entry.schedule)
-
-/**
- * The singletons and crons.
- *
- * @stability experimental
+ * One leased tick per UTC minute. Use the original submission time even when a worker claims it late.
+ * @stability unstable
  * @category operations
  * @since 0.0.1
  */
-export const ControlLive = whenScheduled(Layer.mergeAll(...crons))
+export const tick = Effect.fn("Tide.tick")(function*(minute: number) {
+  const now = yield* Clock.currentTimeMillis
+  yield* (yield* Database).delete(transfers).where(lte(transfers.expires, now))
+  if (!(yield* schedulesEnabled)) return
+  const instant = Math.floor(minute / 60000) * 60000
+  if (instant > now || now - instant > 600000) return
+  for (const entry of crons) {
+    if (Cron.match(entry.cron, new Date(instant))) yield* entry.execute
+  }
+})

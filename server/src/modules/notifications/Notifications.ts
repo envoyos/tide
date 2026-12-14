@@ -1,22 +1,26 @@
+import { InstalledSession } from "@envoyos/runtime/Installed"
 import { Unavailable } from "@envoyos/tide-domain/Errors"
-import type { AccountId, UserId } from "@envoyos/tide-domain/Ids"
+import { type AccountId, UserId } from "@envoyos/tide-domain/Ids"
 import { heldBack, type NotificationKind, sendableAt } from "@envoyos/tide-domain/notifications/Notification"
 import { dayOf } from "@envoyos/tide-domain/plan/Plan"
 import type { TelegramAction } from "@envoyos/tide-domain/telegram/Actions"
 import { and, count, eq } from "drizzle-orm"
-import * as Chat from "effect/chat/Chat"
-import type * as ChatAdapter from "effect/chat/ChatAdapter"
+import { Option } from "effect"
 import * as ChatThread from "effect/chat/ChatThread"
 import * as ChatUi from "effect/chat/ChatUi"
 import * as Context from "effect/Context"
 import * as DateTime from "effect/DateTime"
 import * as Effect from "effect/Effect"
 import * as Layer from "effect/Layer"
+import { createHash } from "node:crypto"
+import { fromUUID } from "typeid-js"
 import { AppConfig } from "../../config/AppConfig.ts"
 import { Database } from "../../platform/db/Database.ts"
 import { UserSettings } from "../settings/UserSettings.ts"
+import { Messenger } from "../telegram/Messenger.ts"
 import { TelegramActions } from "../telegram/TelegramActions.ts"
 import { TelegramLinks } from "../telegram/TelegramLinks.ts"
+import { users } from "../users/tables.ts"
 import { notificationLog } from "./tables.ts"
 
 /**
@@ -58,7 +62,7 @@ export interface Message {
     readonly action: TelegramAction
     readonly windowEnds?: DateTime.Utc | undefined
   }>
-  readonly files?: ReadonlyArray<ChatAdapter.File> | undefined
+  readonly images?: ReadonlyArray<string>
 }
 
 /**
@@ -75,17 +79,16 @@ export type Outcome =
   | { readonly _tag: "NotLinked" }
 
 /**
- * Sending to a user's linked Telegram chat, every message through the same rules: an alert waits for neither quiet
- * hours nor a pause (it is held, and its cron finds it again), it respects the user's switches and daily caps, and a key
- * is sent once. Reminders skip the caps (the user scheduled them); their workflow waits out quiet hours
- * itself. A test the user asked for from Settings skips everything but the link: it goes now. A chat whose person blocked the bot is unlinked. A failure Telegram may recover from is `Unavailable`, and the
- * key is free to send again.
+ * Deliver to the installation owner's inbox. A paired Telegram link also enables replies.
+ * Tide applies per-kind preferences and limits before claiming a deduplication key.
+ * The issuer decides which channels receive the alert.
  *
  * @stability unstable
  * @category services
  * @since 0.0.1
  */
 export class Notifications extends Context.Service<Notifications, {
+  readonly recipients: Effect.Effect<ReadonlyArray<UserId>>
   readonly send: (userId: UserId, message: Message) => Effect.Effect<Outcome, Unavailable>
   /** The user's messages so far on their day, in all and by kind. */
   readonly sentToday: (userId: UserId) => Effect.Effect<{
@@ -99,13 +102,27 @@ export class Notifications extends Context.Service<Notifications, {
     Notifications,
     Effect.gen(function*() {
       const db = yield* Database
-      const chat = yield* Chat.Chat
+      const chat = yield* Messenger
       const telegram = yield* TelegramActions
       const { publicOrigin } = yield* AppConfig
       const links = yield* TelegramLinks
       const settings = yield* UserSettings
       const owner = (userId: UserId) => userId as `user_${string}`
 
+      const installedOwner = Effect.gen(function*() {
+        const session = yield* Effect.serviceOption(InstalledSession)
+        if (Option.isSome(session) && session.value.actor.kind === "owner") {
+          return UserId.make(fromUUID(session.value.actor.id, "user"))
+        }
+      })
+      const recipients = Effect.gen(function*() {
+        const userId = yield* installedOwner
+        if (!userId) return []
+        const [user] = yield* db.select({ id: users.id }).from(users).where(eq(users.id, owner(userId))).pipe(
+          Effect.orDie
+        )
+        return user ? [userId] : []
+      })
       const countDay = Effect.fnUntraced(function*(userId: UserId, day: string) {
         const rows = yield* db.select({ kind: notificationLog.kind, n: count() }).from(notificationLog).where(
           and(eq(notificationLog.userId, owner(userId)), eq(notificationLog.day, day))
@@ -132,7 +149,8 @@ export class Notifications extends Context.Service<Notifications, {
           .pipe(Effect.orDie)
 
       const send = Effect.fn("Notifications.send")(function*(userId: UserId, message: Message) {
-        const link = yield* links.ofUser(userId)
+        const link = (yield* links.ofUser(userId)) ??
+          (message.kind !== "test" && (yield* installedOwner) === userId ? { chatId: "inbox" } : undefined)
         if (link === undefined) return { _tag: "NotLinked" } as const
 
         const now = yield* DateTime.now
@@ -162,6 +180,14 @@ export class Notifications extends Context.Service<Notifications, {
 
         // Mint only after the key is claimed. Held and duplicate alerts never leave usable buttons behind.
         const actions: Array<ChatUi.Action> = [...message.actions ?? []]
+        for (const [index, id] of (message.images ?? []).entries()) {
+          actions.push(
+            ChatUi.linkButton({
+              label: "Image " + (index + 1),
+              url: new URL("/images/" + encodeURIComponent(id), publicOrigin).href
+            })
+          )
+        }
         const path = destinations[message.kind]
         if (path !== undefined) {
           actions.push(ChatUi.linkButton({
@@ -173,10 +199,19 @@ export class Notifications extends Context.Service<Notifications, {
           actions.push(yield* telegram.button(userId, button.action, button.label, { windowEnds: button.windowEnds }))
         }
 
+        const dedupe = "alert." + createHash("sha256").update(message.key).digest("hex")
+
+        yield* db.update(notificationLog).set({
+          dedupe,
+          preview: link.chatId === "inbox" ? null : { markdown: message.markdown, actions }
+        }).where(
+          and(eq(notificationLog.userId, owner(userId)), eq(notificationLog.key, message.key))
+        ).pipe(Effect.orDie)
+
         const posted = yield* chat.post(ChatThread.make(TELEGRAM, link.chatId), {
           markdown: message.markdown,
-          ...(actions.length === 0 ? {} : { actions }),
-          ...(message.files === undefined ? {} : { files: message.files })
+          notification: { dedupe, category: message.kind },
+          ...(actions.length === 0 ? {} : { actions })
         }).pipe(
           Effect.map((posted) => ({ _tag: "Posted", id: posted.id }) as const),
           Effect.catchReason(
@@ -203,7 +238,7 @@ export class Notifications extends Context.Service<Notifications, {
         return { _tag: "Sent", chatId: link.chatId, messageId: posted.id } as const
       })
 
-      return Notifications.of({ send, sentToday, wasSent })
+      return Notifications.of({ recipients, send, sentToday, wasSent })
     })
   )
 }

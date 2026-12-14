@@ -1,8 +1,7 @@
 import { RebuildReport, RebuildSelection } from "@envoyos/tide-domain/capture/Rebuild"
-import { boolean, foreignKey, index, integer, primaryKey, text, uniqueIndex } from "drizzle-orm/pg-core"
+import { boolean, foreignKey, index, integer, pgTable, primaryKey, text, uniqueIndex } from "drizzle-orm/pg-core"
 import * as Schema from "effect/Schema"
 import { dateTimeUtc, jsonbSchema, typeId } from "../../platform/db/columns.ts"
-import { tideSchema } from "../../platform/db/TideSchema.ts"
 import { userId } from "../users/tables.ts"
 
 /**
@@ -21,7 +20,7 @@ import { userId } from "../users/tables.ts"
  * @category operations
  * @since 0.0.1
  */
-export const captures = tideSchema.table("captures", {
+export const captures = pgTable("captures", {
   userId: userId(),
   id: typeId("capture")("id").notNull(),
   /** The device that uploaded it; kept when the device is revoked. */
@@ -59,7 +58,7 @@ export const captures = tideSchema.table("captures", {
  * @category operations
  * @since 0.0.1
  */
-export const captureOperations = tideSchema.table("capture_operations", {
+export const captureOperations = pgTable("capture_operations", {
   userId: userId(),
   captureId: typeId("capture")("capture_id").notNull(),
   operation: text("operation").notNull(),
@@ -86,7 +85,7 @@ const FailureSample = Schema.Struct({ path: Schema.String, message: Schema.Strin
  * @category operations
  * @since 0.0.1
  */
-export const parseFailures = tideSchema.table("parse_failures", {
+export const parseFailures = pgTable("parse_failures", {
   userId: userId(),
   captureId: typeId("capture")("capture_id").notNull(),
   operation: text("operation").notNull(),
@@ -111,7 +110,7 @@ export const parseFailures = tideSchema.table("parse_failures", {
  * @category operations
  * @since 0.0.1
  */
-export const unknownOperations = tideSchema.table("unknown_operations", {
+export const unknownOperations = pgTable("unknown_operations", {
   userId: userId(),
   captureId: typeId("capture")("capture_id").notNull(),
   record: integer("record").notNull(),
@@ -141,7 +140,7 @@ export const unknownOperations = tideSchema.table("unknown_operations", {
  * @category operations
  * @since 0.0.1
  */
-export const rebuilds = tideSchema.table("rebuilds", {
+export const rebuilds = pgTable("rebuilds", {
   userId: userId(),
   id: typeId("rebuild")("id").notNull(),
   dryRun: boolean("dry_run").notNull(),

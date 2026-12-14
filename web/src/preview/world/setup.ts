@@ -14,6 +14,12 @@ export const renameProfile = defineAction("renameProfile", (world, name) => {
   world.user = new User({ ...world.user, name: String(name) })
 })
 
+export const setPreference = defineAction("setPreference", (world, key, encoded) => {
+  const value = Schema.decodeSync(Schema.fromJsonString(Schema.Json))(String(encoded))
+
+  world.preferences = { ...world.preferences, [String(key)]: value }
+})
+
 export const setPhoto = defineAction("setPhoto", (world, encoded) => {
   world.photo = encoded === null ? null : Schema.decodeSync(Schema.Uint8ArrayFromBase64)(String(encoded))
 })

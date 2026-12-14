@@ -1,13 +1,10 @@
 import { assert, describe, layer } from "@effect/vitest"
-import { Database as PlatformDatabase } from "@envoyos/database/Database"
-import { quotas } from "@envoyos/storage/uploads/Schema"
 import { NotFound } from "@envoyos/tide-domain/Errors"
 import type { MediaId } from "@envoyos/tide-domain/Ids"
 import { XPost } from "@envoyos/tide-domain/x/XPost"
 import { eq } from "drizzle-orm"
 import * as Effect from "effect/Effect"
 import * as Option from "effect/Option"
-import { fromString, toUUID } from "typeid-js"
 import { Accounts } from "../../../../src/modules/accounts/Accounts.ts"
 import { CopyOwnMedia } from "../../../../src/modules/media/CopyOwnMedia.ts"
 import { StoredMedia } from "../../../../src/modules/media/StoredMedia.ts"
@@ -20,6 +17,7 @@ import { ownerFixture } from "../../../fixtures/Users.ts"
 import { ingest } from "../../../utils/TestCaptures.ts"
 import { TestFeatures } from "../../../utils/TestFeatures.ts"
 import { GONE, IMAGE } from "../../../utils/TestHttp.ts"
+import { StorageLimits } from "../../../utils/TestStores.ts"
 
 // @austingriffith's thread in the `TweetDetail` fixture: their posts with one, two, two and one images.
 const AUTHOR = { id: "2024211", handle: "austingriffith" }
@@ -76,8 +74,7 @@ layer(TestFeatures)("StoredMedia", (it) => {
     it.effect("the user's storage full after the first image: the copy stops there", () =>
       Effect.gen(function*() {
         const { user } = yield* ownerFixture
-        const owner = toUUID(fromString(user.id, "user"))
-        yield* (yield* PlatformDatabase).insert(quotas).values({ app: "tide", owner, limitBytes: IMAGE.length })
+        ;(yield* StorageLimits).set(user.id, IMAGE.length)
         const result = yield* (yield* StoredMedia).copyPost(user.id, TWO_PHOTOS)
         assert.deepStrictEqual(result, { copied: 1, limited: true })
       }))
@@ -88,11 +85,7 @@ layer(TestFeatures)("StoredMedia", (it) => {
       Effect.gen(function*() {
         const media = yield* StoredMedia
         const { user } = yield* ownerFixture
-        yield* (yield* PlatformDatabase).insert(quotas).values({
-          app: "tide",
-          owner: toUUID(fromString(user.id, "user")),
-          limitBytes: 1000
-        })
+        ;(yield* StorageLimits).set(user.id, 1000)
         yield* media.copyPost(user.id, TWO_PHOTOS)
 
         const usage = yield* media.usageOf(user.id)

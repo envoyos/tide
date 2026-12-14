@@ -1,8 +1,8 @@
 import { Lockup } from "@envoyos/tide-ui/tide/logo"
 import { useCallback, useEffect, useState } from "react"
 import { Connect } from "../popup/Connect.tsx"
+import { installation } from "../shared/Installation.ts"
 import { readSettings, type Settings, writeSettings } from "../shared/Settings.ts"
-import { useInstallation } from "../shared/useInstallation.ts"
 import { useStatus } from "../shared/useStatus.ts"
 import { Download } from "./Download.tsx"
 import { Section, SettingSwitch, SwitchRow } from "./Section.tsx"
@@ -25,7 +25,7 @@ export function Options() {
   const change = useCallback((changes: Partial<Settings>) => void writeSettings(changes).then(setSettings), [])
   const paired = useCallback(() => void readSettings().then(setSettings), [])
 
-  const identity = useInstallation(ready && !read.status.offline && read.status.identity ? settings.serverUrl : null)
+  const identity = installation(ready && !read.status.offline && read.status.identity ? settings.serverUrl : null)
 
   if (!ready) return null
 

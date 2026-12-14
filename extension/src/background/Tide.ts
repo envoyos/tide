@@ -21,6 +21,7 @@ const makeClient = (serverUrl: string, token: string | null) =>
     baseUrl: serverUrl,
     transformClient: HttpClient.mapRequest(HttpClientRequest.setHeaders({
       ...(token === null ? {} : { authorization: `Bearer ${token}` }),
+      ...(typeof chrome === "undefined" ? {} : { "x-tide-extension": "chrome-extension://" + chrome.runtime.id }),
       [contractVersionHeader]: String(ContractVersion)
     }))
   })
@@ -40,7 +41,8 @@ export class Tide extends Context.Service<Tide, {
       // Chromium can send site cookies to hosts granted to an extension, even with same-origin credentials.
       const http = HttpClient.transformResponse(
         yield* HttpClient.HttpClient,
-        (response) => Effect.provideService(response, FetchHttpClient.RequestInit, { credentials: "omit" })
+        (response) =>
+          Effect.provideService(response, FetchHttpClient.RequestInit, { credentials: "omit", redirect: "error" })
       )
 
       return Tide.of({

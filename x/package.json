@@ -9,7 +9,7 @@
   "exports": {
     "./package.json": "./package.json",
     "./*": {
-      "workspace-source": "./src/*.ts",
+      "tide-source": "./src/*.ts",
       "types": "./dist/*.d.ts",
       "default": "./dist/*.js"
     }

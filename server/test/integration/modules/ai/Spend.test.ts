@@ -15,7 +15,7 @@ const configured = Layer.effect(
     const defaults = yield* Models
     return Models.of({
       ...defaults,
-      current: Effect.succeed({ ...defaults, on: true, drafting: true, draftModel: "writer" })
+      current: () => Effect.succeed({ ...defaults, on: true, drafting: true, draftModel: "writer" })
     })
   })
 ).pipe(Layer.provide(Models.layerOff))

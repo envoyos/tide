@@ -62,4 +62,4 @@ export const needsPairing = (status: Pick<Status, "connection">): boolean =>
 /** What pairing with a code came to. */
 export type PairOutcome =
   | { readonly outcome: "paired"; readonly identity: Identity | null }
-  | { readonly outcome: "unknownCode" | "deviceLimit" | "tooManyTries" | "unreachable" }
+  | { readonly outcome: "outdated" | "unknownCode" | "deviceLimit" | "tooManyTries" | "unreachable" }

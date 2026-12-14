@@ -43,10 +43,6 @@ export const telegramLinkAtom = TideApiClient.query("telegram", "link", {
   reactivityKeys: [telegramReactivityKey, liveReactivityKey]
 })
 
-export const telegramLinkCodeAtom = TideApiClient.mutation("telegram", "linkCode")
-
-export const unlinkTelegramAtom = TideApiClient.mutation("telegram", "unlink")
-
 export const telegramTestAtom = TideApiClient.mutation("telegram", "test")
 
 export const mcpConfigAtom = TideApiClient.query("mcp", "config", {})

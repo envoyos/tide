@@ -1,6 +1,5 @@
-import { foreignKey, index, primaryKey, text } from "drizzle-orm/pg-core"
+import { foreignKey, index, pgTable, primaryKey, text } from "drizzle-orm/pg-core"
 import { dateTimeUtc, typeId } from "../../platform/db/columns.ts"
-import { tideSchema } from "../../platform/db/TideSchema.ts"
 import { accounts } from "../accounts/tables.ts"
 import { suggestions } from "../suggestions/tables.ts"
 import { userId } from "../users/tables.ts"
@@ -12,7 +11,7 @@ import { userId } from "../users/tables.ts"
  * @category operations
  * @since 0.0.1
  */
-export const reminders = tideSchema.table("reminders", {
+export const reminders = pgTable("reminders", {
   userId: userId(),
   id: typeId("reminder")("id").notNull(),
   suggestionId: typeId("suggestion")("suggestion_id").notNull(),

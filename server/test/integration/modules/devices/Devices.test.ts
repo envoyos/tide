@@ -1,0 +1,58 @@
+import { assert, layer } from "@effect/vitest"
+import { Effect, Option } from "effect"
+import { TestClock } from "effect/testing"
+
+import { Devices } from "../../../../src/modules/devices/Devices.ts"
+import { Users } from "../../../../src/modules/users/Users.ts"
+import { ownerFixture, testClient } from "../../../fixtures/Users.ts"
+import { TestFeatures } from "../../../utils/TestFeatures.ts"
+
+layer(TestFeatures)("Owner credentials", (it) => {
+  it.effect("a pairing code can be redeemed exactly once and revoking its device invalidates the token", () =>
+    Effect.gen(function*() {
+      const devices = yield* Devices
+      const { user } = yield* ownerFixture
+      const { code } = yield* devices.pairing(user.id, { name: "Extension", scopes: ["ingest"] })
+      const claim = Effect.result(devices.pair(code, testClient))
+      const results = yield* Effect.all([claim, claim], { concurrency: 2 })
+      assert.deepStrictEqual(results.map((result) => result._tag).sort(), ["Failure", "Success"])
+
+      for (const result of results) {
+        if (result._tag === "Failure") {
+          assert.strictEqual(result.failure._tag, "NotFound")
+          continue
+        }
+
+        const { token, device } = result.success
+        assert.match(token, /^tide_extension_/)
+        assert.strictEqual(Option.getOrThrow(yield* devices.live(token)).userId, user.id)
+        yield* devices.revoke(user.id, device.id, testClient)
+        assert.isTrue(Option.isNone(yield* devices.live(token)))
+      }
+    }))
+
+  it.effect("expired tokens stop granting access", () =>
+    Effect.gen(function*() {
+      const devices = yield* Devices
+      const { user } = yield* ownerFixture
+      const { token } = yield* devices.create(user.id, { name: "Reader", scopes: ["read"] }, testClient)
+      assert.isTrue(Option.isSome(yield* devices.live(token)))
+
+      yield* TestClock.adjust("31 days")
+      assert.isTrue(Option.isNone(yield* devices.live(token)))
+    }))
+
+  it.effect("concurrent preference writes preserve other settings and remain isolated by owner", () =>
+    Effect.gen(function*() {
+      const users = yield* Users
+      const { user } = yield* ownerFixture
+      const other = yield* ownerFixture
+      yield* Effect.all([
+        users.setPreference(user.id, "theme", "dark"),
+        users.setPreference(user.id, "health.hidden", ["a"])
+      ], { concurrency: 2 })
+
+      assert.deepStrictEqual(yield* users.preferences(user.id), { theme: "dark", "health.hidden": ["a"] })
+      assert.deepStrictEqual(yield* users.preferences(other.user.id), {})
+    }))
+})

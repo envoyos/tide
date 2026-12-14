@@ -2,7 +2,7 @@ import { useAtomValue } from "@effect/atom-react/Hooks"
 import { usePreference } from "@envoyos/react/Preferences"
 import { useTheme } from "@envoyos/tide-ui/theme"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
-import { type ChangeEvent, useCallback, useEffect } from "react"
+import { type ChangeEvent, useCallback } from "react"
 import { currentUserAtom } from "../../../atoms/session.ts"
 import { ProfileAvatar } from "../../../components/ProfileAvatar.tsx"
 import { appName } from "../../../lib/identity.ts"
@@ -20,9 +20,6 @@ export function Appearance() {
     const value = event.currentTarget.value
     if (value === "light" || value === "dark" || value === "system") setPreference(value)
   }, [setPreference])
-  useEffect(() => {
-    document.documentElement.dataset.accent = accent
-  }, [accent])
   const user = useAtomValue(currentUserAtom)
   const name = AsyncResult.isSuccess(user) ? user.value.user.name : "You"
 

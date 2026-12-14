@@ -1,7 +1,8 @@
 import { NotFound } from "@envoyos/tide-domain/Errors"
 import { UserId } from "@envoyos/tide-domain/Ids"
 import { User } from "@envoyos/tide-domain/users/User"
-import { eq } from "drizzle-orm"
+import { eq, sql } from "drizzle-orm"
+import type { Schema } from "effect"
 import * as Context from "effect/Context"
 import * as DateTime from "effect/DateTime"
 import * as Effect from "effect/Effect"
@@ -23,6 +24,8 @@ const toUser = (row: typeof users.$inferSelect) =>
  * @since 0.0.1
  */
 export class Users extends Context.Service<Users, {
+  readonly preferences: (id: UserId) => Effect.Effect<Record<string, Schema.Json>>
+  readonly setPreference: (id: UserId, key: string, value: Schema.Json) => Effect.Effect<void>
   readonly ensure: (owner: string) => Effect.Effect<User>
   readonly get: (id: UserId) => Effect.Effect<User, NotFound>
   readonly photo: (id: UserId) => Effect.Effect<Uint8Array | null>
@@ -74,7 +77,20 @@ export class Users extends Context.Service<Users, {
           .pipe(Effect.orDie)
       })
 
-      return Users.of({ ensure, get, rename, photo, setPhoto })
+      const preferences = Effect.fn("Users.preferences")(function*(id: UserId) {
+        const [row] = yield* db.select({ values: users.preferences }).from(users)
+          .where(eq(users.id, id as `user_${string}`))
+
+        return row?.values ?? {}
+      }, Effect.orDie)
+
+      const setPreference = Effect.fn("Users.setPreference")(function*(id: UserId, key: string, value: Schema.Json) {
+        yield* db.update(users).set({
+          preferences: sql`${users.preferences} || ${JSON.stringify({ [key]: value })}::jsonb`
+        }).where(eq(users.id, id as `user_${string}`))
+      }, Effect.orDie)
+
+      return Users.of({ ensure, get, rename, photo, setPhoto, preferences, setPreference })
     })
   )
 }

@@ -6,10 +6,10 @@ import { Lockup } from "@envoyos/tide-ui/tide/logo"
 import { DownloadIcon, ExternalLinkIcon, Link2Icon, RefreshCwIcon, SettingsIcon, TriangleAlertIcon } from "lucide-react"
 import { useCallback, useEffect, useState } from "react"
 import { allOf } from "../shared/Counts.ts"
+import { installation } from "../shared/Installation.ts"
 import { ask } from "../shared/Messages.ts"
 import { readSettings, writeSettings } from "../shared/Settings.ts"
 import { needsPairing, type Status } from "../shared/Status.ts"
-import { useInstallation } from "../shared/useInstallation.ts"
 import { useStatus } from "../shared/useStatus.ts"
 import { driftOf, sizeOf, stateOf, whenOf } from "../shared/Wording.ts"
 import { Accounts } from "./Accounts.tsx"
@@ -56,7 +56,7 @@ export function Popup() {
     [update]
   )
   const pause = useCallback((paused: boolean) => set({ paused }), [set])
-  const identity = useInstallation(read && !read.status.offline && read.status.identity ? serverUrl : null)
+  const identity = installation(read && !read.status.offline && read.status.identity ? serverUrl : null)
   const openTide = useCallback(() => {
     if (identity) void chrome.tabs.create({ url: identity.origin })
   }, [identity])

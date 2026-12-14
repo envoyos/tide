@@ -57,6 +57,7 @@ describe("TideApi", () => {
       "/tide/mcp/config",
       "/tide/me",
       "/tide/me/photo",
+      "/tide/me/preferences",
       "/tide/me/storage",
       "/tide/media/{id}",
       "/tide/memory",
