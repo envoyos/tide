@@ -176,12 +176,189 @@ index 0000000000000000000000000000000000000000..c2b28a77c21e4b61f8d35a00902c64e3
 +    }
 +    return { release: manifest.release, files: new Map(files.map((file) => ["/" + file.path, file])) };
 +}
+diff --git a/dist/Installed.d.ts b/dist/Installed.d.ts
+index ba1c44e47ba585a2c04be38df3788e16749a1f40..b04c44f7bade9f582432a083c577acd2ec5dcaa8 100644
+--- a/dist/Installed.d.ts
++++ b/dist/Installed.d.ts
+@@ -6,8 +6,8 @@
+ import { AccessDenied } from "@envoyos/sdk/Access";
+ import { type BrowserSession, Reply } from "@envoyos/sdk/Installation";
+ import { Config, Context, Effect, Layer, Schema, Stream } from "effect";
+-import { HttpClient, HttpRouter, HttpServerRequest } from "effect/http";
+-import { IssuerUnavailable } from "./ServiceResponse.ts";
++import { HttpRouter, HttpServerRequest } from "effect/http";
++import { IssuerUnavailable } from "./ServiceResponse.js";
+ export { IssuerUnavailable };
+ type Decision = Extract<typeof Reply.Type, {
+     _tag: "Check";
+@@ -105,6 +105,13 @@ export declare const installed: (manifest: {
+             }[];
+         })[];
+     };
++    readonly settings?: readonly {
++        readonly key: string;
++        readonly label: string;
++        readonly kind: "boolean" | "duration" | "extension-origin" | "number" | "secret" | "select" | "text" | "url";
++        readonly required: boolean;
++        readonly choices?: readonly string[];
++    }[];
+     readonly resources?: readonly {
+         readonly name: string;
+         readonly label: string;
+@@ -153,6 +160,13 @@ export declare const installed: (manifest: {
+         readonly required: readonly string[];
+         readonly optional: readonly string[];
+     };
++    readonly database?: {
++        readonly minimum: number;
++        readonly recommended: number;
++        readonly listeners: number;
++        readonly workflows: number;
++        readonly requiresIssuer: boolean;
++    };
+ }, options?: {
+     allowGuests?: boolean;
+ } | undefined) => Effect.Effect<{
+@@ -203,4 +217,4 @@ export declare const installed: (manifest: {
+         readonly invoke: (operation: string, resource: string, payload: Schema.Json) => Effect.Effect<Schema.Json, AccessDenied | IssuerUnavailable>;
+         readonly check: (operation: string, resource: string) => Effect.Effect<Decision, AccessDenied | IssuerUnavailable>;
+     };
+-}, AccessDenied | Config.ConfigError, HttpClient.HttpClient>;
++}, AccessDenied | Config.ConfigError, import("effect/http/HttpClient").HttpClient>;
+diff --git a/dist/Installed.js b/dist/Installed.js
+index c3120d8fcb60328c872bd0110383deeb98285521..ef5dd4fed0f8608901846f0c1190e456f392a8d9 100644
+--- a/dist/Installed.js
++++ b/dist/Installed.js
+@@ -6,8 +6,9 @@
+ import { AccessDenied } from "@envoyos/sdk/Access";
+ import { Exchange, Reply } from "@envoyos/sdk/Installation";
+ import { Clock, Config, Context, Effect, Layer, Redacted, Schema, Stream } from "effect";
+-import { FetchHttpClient, HttpBody, HttpClient, HttpClientRequest, HttpRouter, HttpServerRequest, HttpServerResponse } from "effect/http";
++import { HttpBody, HttpRouter, HttpServerRequest, HttpServerResponse } from "effect/http";
+ import { createHash, randomBytes } from "node:crypto";
++import { issuerClient } from "./IssuerTransport.js";
+ import { IssuerUnavailable, readStream } from "./ServiceResponse.js";
+ export { IssuerUnavailable };
+ /**
+@@ -31,7 +32,6 @@ const failure = (error) => HttpServerResponse.empty({ status: error instanceof A
+  * @since 0.0.1
+  */
+ export const installed = Effect.fn("App.installed")(function* (manifest, options) {
+-    const client = yield* HttpClient.HttpClient;
+     const clock = yield* Clock.Clock;
+     const issuer = yield* Config.schema(originSchema, "ENVOYOS_ISSUER");
+     const origin = yield* Config.schema(originSchema, "ENVOYOS_ORIGIN");
+@@ -40,13 +40,14 @@ export const installed = Effect.fn("App.installed")(function* (manifest, options
+     if (!issuer.startsWith("https://api.") || issuer === origin || !/^[\w.-]{32,256}$/.test(Redacted.value(credential))) {
+         return yield* new AccessDenied();
+     }
++    const post = yield* issuerClient(issuer, credential);
+     const binding = { issuer, origin, installation, application: manifest.id };
+     const apex = issuer.replace("https://api.", "https://");
+     const home = issuer.replace("https://api.", "https://home.");
+     const request = Effect.fnUntraced(function* (input) {
+         if (!Schema.is(Exchange)(input))
+             return yield* new AccessDenied();
+-        const response = yield* client.execute(HttpClientRequest.post(issuer + "/installed/session").pipe(HttpClientRequest.bearerToken(credential), HttpClientRequest.bodyJsonUnsafe(input))).pipe(Effect.provideService(FetchHttpClient.RequestInit, { redirect: "error" }), Effect.mapError(() => new IssuerUnavailable()));
++        const response = yield* post("session", input).pipe(Effect.mapError(() => new IssuerUnavailable()));
+         if (response.status === 401 || response.status === 403)
+             return yield* new AccessDenied();
+         if (response.status !== 200)
+@@ -112,7 +113,7 @@ export const installed = Effect.fn("App.installed")(function* (manifest, options
+             if (!required.includes(operation) && !optional.includes(operation))
+                 return yield* new AccessDenied();
+             const input = { ...binding, _tag: "Data", token, operation, resource, payload };
+-            const response = yield* client.execute(HttpClientRequest.post(issuer + "/installed/session").pipe(HttpClientRequest.bearerToken(credential), HttpClientRequest.bodyJsonUnsafe(input))).pipe(Effect.provideService(FetchHttpClient.RequestInit, { redirect: "error" }), Effect.timeout("3 minutes"), Effect.mapError(() => new IssuerUnavailable()));
++            const response = yield* post("session", input).pipe(Effect.timeout("3 minutes"), Effect.mapError(() => new IssuerUnavailable()));
+             if (response.status === 401 || response.status === 403)
+                 return yield* new AccessDenied();
+             if (response.status !== 200)
+@@ -131,16 +132,27 @@ export const installed = Effect.fn("App.installed")(function* (manifest, options
+         check: () => Effect.fail(new AccessDenied()),
+         ...operations({ backend: id, release: manifest.version })
+     });
++    // Core binds each token to the installation revision. Never retain a completed decision.
++    const pending = new Map();
++    const sessionRead = Effect.fnUntraced(function* (token) {
++        const running = pending.get(token);
++        if (running)
++            return yield* running;
++        const read = yield* Effect.cached(request({ ...binding, _tag: "Session", token }).pipe(Effect.ensuring(Effect.sync(() => pending.delete(token)))));
++        pending.set(token, read);
++        return yield* read;
++    });
+     const authenticate = Effect.gen(function* () {
+         const req = yield* browser;
+         const token = req.cookies["__Host-installed"];
+         if (!token)
+             return yield* new AccessDenied();
+-        const result = yield* request({ ...binding, _tag: "Session", token });
++        const safe = req.method === "GET" || req.method === "HEAD";
++        const result = yield* (safe ? sessionRead(token) : request({ ...binding, _tag: "Session", token }));
+         if (result._tag !== "Session")
+             return yield* new IssuerUnavailable();
+         const { actor, csrf, revision, name, icon } = result;
+-        if (req.method !== "GET" && req.method !== "HEAD" && (req.headers.origin !== origin || req.headers["x-csrf"] !== csrf)) {
++        if (!safe && (req.headers.origin !== origin || req.headers["x-csrf"] !== csrf)) {
+             return yield* new AccessDenied();
+         }
+         const check = Effect.fnUntraced(function* (operation, resource) {
+diff --git a/dist/IssuerTransport.d.ts b/dist/IssuerTransport.d.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..f4f70c52b644b726d7f186e7b3434884d33a6b69
+--- /dev/null
++++ b/dist/IssuerTransport.d.ts
+@@ -0,0 +1,17 @@
++/**
++ * Only the dial address changes. The issuer in proofs and replies stays public.
++ * @stability unstable
++ * @since 0.0.1
++ */
++import { Config, Effect, type Redacted } from "effect";
++import { HttpClient } from "effect/http";
++/** @internal */
++export declare const issuerTransport: (issuer: string) => Effect.Effect<{
++    mode: "public";
++    address: string;
++} | {
++    mode: "private";
++    address: string;
++}, Config.ConfigError, never>;
++/** @internal */
++export declare const issuerClient: (issuer: string, credential: Redacted.Redacted<string>) => Effect.Effect<(route: "session" | "worker", input: unknown) => Effect.Effect<import("effect/http/HttpClientResponse").HttpClientResponse, import("effect/http/HttpClientError").HttpClientError, never>, Config.ConfigError, HttpClient.HttpClient>;
+diff --git a/dist/IssuerTransport.js b/dist/IssuerTransport.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..c9c3fa91d19ae64194b1a8238bc0e1ae4160ffde
+--- /dev/null
++++ b/dist/IssuerTransport.js
+@@ -0,0 +1,21 @@
++/**
++ * Only the dial address changes. The issuer in proofs and replies stays public.
++ * @stability unstable
++ * @since 0.0.1
++ */
++import { Config, Effect, Schema } from "effect";
++import { FetchHttpClient, HttpClient, HttpClientRequest } from "effect/http";
++/** @internal */
++export const issuerTransport = Effect.fnUntraced(function* (issuer) {
++    const mode = yield* Config.Literals(["public", "private"], "ENVOYOS_TRANSPORT").pipe(Config.withDefault("public"));
++    if (mode === "public")
++        return { mode, address: issuer };
++    const id = yield* Config.schema(Schema.String.check(Schema.isUUID()), "ENVOYOS_INSTALLATION");
++    return { mode, address: "http://" + id + ".issuer.invalid:8081" };
++});
++/** @internal */
++export const issuerClient = Effect.fnUntraced(function* (issuer, credential) {
++    const client = yield* HttpClient.HttpClient;
++    const { address, mode } = yield* issuerTransport(issuer);
++    return (route, input) => client.execute(HttpClientRequest.post(address + "/installed/" + route).pipe(HttpClientRequest.bearerToken(credential), HttpClientRequest.bodyJsonUnsafe(input))).pipe(Effect.provideService(FetchHttpClient.RequestInit, { redirect: "error" }), Effect.withSpan("Issuer." + route, { attributes: { transport: mode } }));
++});
 diff --git a/dist/Readiness.d.ts b/dist/Readiness.d.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..e8a899e73af4e93bd542308050568b721b779d2b
+index 0000000000000000000000000000000000000000..ebbe80eb71d9e1410b9fb4408663fe863de39831
 --- /dev/null
 +++ b/dist/Readiness.d.ts
-@@ -0,0 +1,27 @@
+@@ -0,0 +1,168 @@
 +/**
 + * Test the same restricted pool used for requests. Keep diagnostics inside the container.
 + * @stability unstable
@@ -195,6 +372,147 @@ index 0000000000000000000000000000000000000000..e8a899e73af4e93bd542308050568b72
 +/** @internal */
 +type Capability = "unknown" | "disabled" | "available" | "unavailable";
 +/** @internal */
++export declare const workers: WeakMap<{
++    readonly format: 1;
++    readonly id: string;
++    readonly name: string;
++    readonly description: string;
++    readonly version: string;
++    readonly icon?: string;
++    readonly surfaces?: readonly ("api" | "web" | "worker")[];
++    readonly desktop?: {
++        readonly shortcuts?: readonly {
++            readonly id: string;
++            readonly name: string;
++            readonly path: string;
++        }[];
++        readonly commands?: readonly {
++            readonly id: string;
++            readonly name: string;
++            readonly path: string;
++        }[];
++        readonly widgets?: readonly ({
++            readonly id: string;
++            readonly name: string;
++            readonly path: string;
++            readonly kind?: "text";
++            readonly text: string;
++        } | {
++            readonly id: string;
++            readonly name: string;
++            readonly path: string;
++            readonly value: string;
++            readonly caption?: string;
++            readonly kind: "metric";
++        } | {
++            readonly id: string;
++            readonly name: string;
++            readonly path: string;
++            readonly value: string;
++            readonly caption?: string;
++            readonly kind: "trend";
++            readonly points: readonly number[];
++        } | {
++            readonly id: string;
++            readonly name: string;
++            readonly path: string;
++            readonly kind: "list";
++            readonly rows: readonly {
++                readonly label: string;
++                readonly value: string;
++            }[];
++        } | {
++            readonly id: string;
++            readonly name: string;
++            readonly path: string;
++            readonly kind: "shortcuts";
++            readonly links: readonly {
++                readonly id: string;
++                readonly name: string;
++                readonly path: string;
++            }[];
++        })[];
++    };
++    readonly settings?: readonly {
++        readonly key: string;
++        readonly label: string;
++        readonly kind: "boolean" | "duration" | "extension-origin" | "number" | "secret" | "select" | "text" | "url";
++        readonly required: boolean;
++        readonly choices?: readonly string[];
++    }[];
++    readonly resources?: readonly {
++        readonly name: string;
++        readonly label: string;
++    }[];
++    readonly jobs?: readonly {
++        readonly name: string;
++        readonly version: number;
++        readonly input: {
++            readonly [x: string]: import("effect/Schema").Json;
++        };
++        readonly output: {
++            readonly [x: string]: import("effect/Schema").Json;
++        };
++        readonly timeout: number;
++        readonly attempts: number;
++        readonly concurrency: number;
++        readonly intervalMinutes?: number;
++        readonly optionalCapabilities?: readonly string[];
++        readonly capabilities?: readonly string[];
++    }[];
++    readonly events?: readonly {
++        readonly name: string;
++        readonly version: number;
++        readonly resource: string;
++        readonly fields: readonly string[];
++    }[];
++    readonly tools?: readonly {
++        readonly name: string;
++        readonly job: string;
++        readonly description: string;
++        readonly risk: "read" | "write";
++    }[];
++    readonly notifications?: readonly string[];
++    readonly telegram?: readonly {
++        readonly command: string;
++        readonly job: string;
++    }[];
++    readonly intelligence?: readonly {
++        readonly role: string;
++        readonly title: string;
++        readonly modes: readonly ("embedding" | "structured" | "text" | "vision")[];
++        readonly streaming: boolean;
++        readonly tools: boolean;
++    }[];
++    readonly capabilities: {
++        readonly required: readonly string[];
++        readonly optional: readonly string[];
++    };
++    readonly database?: {
++        readonly minimum: number;
++        readonly recommended: number;
++        readonly listeners: number;
++        readonly workflows: number;
++        readonly requiresIssuer: boolean;
++    };
++}, {
++    at: number;
++    connected: boolean;
++}>;
++/** @internal */
++export declare const probe: (verify: Effect.Effect<void, MigrationError, never>, stats: Effect.Effect<{
++    used: number;
++    max: number;
++}, never, never>, minimum: number, issuer: Effect.Effect<boolean, never, never> | undefined, required: boolean) => Effect.Effect<Effect.Effect<{
++    sampledAt: number;
++    issuerMs: number;
++    lastSuccess: number | null;
++    database: string;
++    used: number;
++    max: number;
++    ready: boolean;
++    issuer: string;
++}, never, never>, never, never>;
 +/**
 + * Supply the complete journal verification used at startup. Local development can omit the issuer.
 + * @stability unstable
@@ -211,19 +529,20 @@ index 0000000000000000000000000000000000000000..e8a899e73af4e93bd542308050568b72
 +export {};
 diff --git a/dist/Readiness.js b/dist/Readiness.js
 new file mode 100644
-index 0000000000000000000000000000000000000000..3edda0f9be1d27c0d58096c55ea9468539fdc27f
+index 0000000000000000000000000000000000000000..077420c88ee65a79bb6a683a2f2f3f9172afb0a0
 --- /dev/null
 +++ b/dist/Readiness.js
-@@ -0,0 +1,93 @@
+@@ -0,0 +1,96 @@
 +/**
 + * Test the same restricted pool used for requests. Keep diagnostics inside the container.
 + * @stability unstable
 + * @since 0.0.1
 + */
 +import * as PgClient from "@effect/sql-pg/PgClient";
-+import { Clock, Config, Effect, Layer, Option, Schedule } from "effect";
++import { Clock, Config, Duration, Effect, Layer, Option, Schedule } from "effect";
 +import { HttpRouter, HttpServerResponse } from "effect/http";
 +import { renameSync, writeFileSync } from "node:fs";
++import { issuerTransport } from "./IssuerTransport.js";
 +/** @internal */
 +export const workers = new WeakMap();
 +const reach = (issuer) => Effect.tryPromise({
@@ -238,9 +557,9 @@ index 0000000000000000000000000000000000000000..3edda0f9be1d27c0d58096c55ea94685
 +export const probe = Effect.fnUntraced(function* (verify, stats, minimum, issuer, required) {
 +    let lastSuccess = null;
 +    const sample = Effect.gen(function* () {
-+        const [result, connected] = yield* Effect.all([
++        const [result, [elapsed, connected]] = yield* Effect.all([
 +            verify.pipe(Effect.timeout("1200 millis"), Effect.result),
-+            issuer ?? Effect.succeed(null)
++            Effect.timed(issuer ?? Effect.succeed(null))
 +        ], { concurrency: "unbounded" });
 +        const { used, max } = yield* stats;
 +        const database = max < minimum ? "undersized" : result._tag === "Success" ?
@@ -256,6 +575,7 @@ index 0000000000000000000000000000000000000000..3edda0f9be1d27c0d58096c55ea94685
 +            lastSuccess = sampledAt;
 +        return {
 +            sampledAt,
++            issuerMs: Math.round(Duration.toMillis(elapsed)),
 +            lastSuccess,
 +            database,
 +            used,
@@ -276,9 +596,10 @@ index 0000000000000000000000000000000000000000..3edda0f9be1d27c0d58096c55ea94685
 +    return Layer.unwrap(Effect.gen(function* () {
 +        const sql = yield* PgClient.PgClient;
 +        const issuer = yield* Config.option(Config.NonEmptyString("ENVOYOS_ISSUER"));
++        const transport = Option.isSome(issuer) ? yield* issuerTransport(issuer.value) : undefined;
 +        const managed = yield* Config.Boolean("ENVOYOS_PROBE_FILE").pipe(Config.withDefault(false));
 +        const { id, version, format } = app;
-+        const sample = yield* probe(verify.pipe(Effect.provideService(PgClient.PgClient, sql)), sql.poolStats, app.database?.minimum ?? 1, Option.isSome(issuer) ? reach(issuer.value) : undefined, !options?.local && (app.database?.requiresIssuer ?? true));
++        const sample = yield* probe(verify.pipe(Effect.provideService(PgClient.PgClient, sql)), sql.poolStats, app.database?.minimum ?? 1, transport ? reach(transport.address) : undefined, !options?.local && (app.database?.requiresIssuer ?? true));
 +        const startedAt = yield* Clock.currentTimeMillis;
 +        let written;
 +        const check = Effect.gen(function* () {
@@ -292,7 +613,7 @@ index 0000000000000000000000000000000000000000..3edda0f9be1d27c0d58096c55ea94685
 +                        : last.connected
 +                            ? "available"
 +                            : "unavailable";
-+                const details = { ...options?.capabilities?.(), ...status, worker };
++                const details = { ...options?.capabilities?.(), ...status, transport: transport?.mode, worker };
 +                yield* Effect.try(() => {
 +                    const path = "/tmp/envoyos-health";
 +                    writeFileSync(path + ".new", JSON.stringify(details), { mode: 0o600 });
@@ -456,18 +777,98 @@ index 824a533e49f85c27014d4bc142f143487af33413..f5247793186dd99788d935445fc814cf
 +    });
 +    return Layer.mergeAll(HttpRouter.add("GET", "/", serve), HttpRouter.add("GET", "/*", serve));
 +});
+diff --git a/dist/ServiceResponse.js b/dist/ServiceResponse.js
+index 874fc27778cc556e2d0635567d20ca1194320f7c..38d6d300213be40d1b6260da0b1aba8482efb614 100644
+--- a/dist/ServiceResponse.js
++++ b/dist/ServiceResponse.js
+@@ -27,5 +27,5 @@ export function readStream(response, binding) {
+     if (response.headers["content-type"]?.split(";")[0] !== "application/x-ndjson") {
+         return Stream.fail(new IssuerUnavailable());
+     }
+-    return response.stream.pipe(Stream.decodeText(), Stream.splitLines, Stream.mapEffect((line) => Schema.decodeUnknownEffect(Schema.fromJsonString(Schema.Json))(line)), Stream.mapEffect((value) => readValue(value, binding)), Stream.mapError(() => new IssuerUnavailable()));
++    return response.stream.pipe(Stream.decodeText(), Stream.splitLines, Stream.timeoutOrElse({ duration: "3 minutes", orElse: () => Stream.fail(new IssuerUnavailable()) }), Stream.mapEffect((line) => Schema.decodeUnknownEffect(Schema.fromJsonString(Schema.Json))(line)), Stream.mapEffect((value) => readValue(value, binding)), Stream.mapError(() => new IssuerUnavailable()));
+ }
+diff --git a/dist/Worker.d.ts b/dist/Worker.d.ts
+index d90a1b06e0bb2e96be32743a695ad703c1510679..bebf2ab130a6f6b8889017371efec012f243a707 100644
+--- a/dist/Worker.d.ts
++++ b/dist/Worker.d.ts
+@@ -1,7 +1,6 @@
+ import { Assignment } from "@envoyos/sdk/Jobs";
+ import { Cause, Config, Effect, Schema, Tracer } from "effect";
+-import { HttpClient } from "effect/http";
+-import { InstalledSession } from "./Installed.ts";
++import { InstalledSession } from "./Installed.js";
+ declare const WorkerError_base: Schema.Class<WorkerError, Schema.TaggedStruct<"WorkerError", {
+     readonly reason: Schema.Literals<readonly ["Configuration", "Denied", "LeaseLost", "Rejected", "Unavailable"]>;
+ }>, Cause.YieldableError>;
+@@ -115,6 +114,13 @@ export declare const run: <R>(manifest: {
+             }[];
+         })[];
+     };
++    readonly settings?: readonly {
++        readonly key: string;
++        readonly label: string;
++        readonly kind: "boolean" | "duration" | "extension-origin" | "number" | "secret" | "select" | "text" | "url";
++        readonly required: boolean;
++        readonly choices?: readonly string[];
++    }[];
+     readonly resources?: readonly {
+         readonly name: string;
+         readonly label: string;
+@@ -163,5 +169,12 @@ export declare const run: <R>(manifest: {
+         readonly required: readonly string[];
+         readonly optional: readonly string[];
+     };
+-}, handlers: Readonly<Record<string, Work<R>>>, capacity?: number | undefined) => Effect.Effect<undefined, Config.ConfigError | Schema.SchemaError | WorkerError, HttpClient.HttpClient | Exclude<Exclude<Exclude<R, InstalledSession>, never>, Tracer.ParentSpan>>;
++    readonly database?: {
++        readonly minimum: number;
++        readonly recommended: number;
++        readonly listeners: number;
++        readonly workflows: number;
++        readonly requiresIssuer: boolean;
++    };
++}, handlers: Readonly<Record<string, Work<R>>>, capacity?: number | undefined) => Effect.Effect<undefined, Config.ConfigError | Schema.SchemaError | WorkerError, import("effect/http/HttpClient").HttpClient | Exclude<Exclude<Exclude<R, InstalledSession>, never>, Tracer.ParentSpan>>;
+ export {};
 diff --git a/dist/Worker.js b/dist/Worker.js
-index e0a287a178f504752010c54afc7ec89cbe8d4169..0f78b6c0768c33a32c9e7f5e3c735043937afc3f 100644
+index e0a287a178f504752010c54afc7ec89cbe8d4169..49f89b09a78a19c13585350e5cca9519daee065a 100644
 --- a/dist/Worker.js
 +++ b/dist/Worker.js
-@@ -9,6 +9,7 @@ import { Assignment, Command, leaseMs } from "@envoyos/sdk/Jobs";
+@@ -7,8 +7,9 @@ import { AccessDenied } from "@envoyos/sdk/Access";
+ import { ServiceError } from "@envoyos/sdk/Intelligence";
+ import { Assignment, Command, leaseMs } from "@envoyos/sdk/Jobs";
  import { Cause, Clock, Config, Context, Effect, Exit, Option, Redacted, Schema, Stream, Tracer } from "effect";
- import { FetchHttpClient, HttpClient, HttpClientRequest } from "effect/http";
+-import { FetchHttpClient, HttpClient, HttpClientRequest } from "effect/http";
  import { randomUUID } from "node:crypto";
++import { issuerClient } from "./IssuerTransport.js";
 +import { workers } from "./Readiness.js";
  import { InstalledSession, IssuerUnavailable } from "./Installed.js";
  import { readStream, readValue } from "./ServiceResponse.js";
  /**
+@@ -56,7 +57,7 @@ export const run = Effect.fn("Worker.run")(function* (manifest, handlers, capaci
+     const issuer = yield* Config.schema(Schema.NonEmptyString, "ENVOYOS_ISSUER");
+     const installation = yield* Config.schema(Schema.String.check(Schema.isUUID()), "ENVOYOS_INSTALLATION");
+     const credential = yield* Config.Redacted("ENVOYOS_CREDENTIAL");
+-    const client = yield* HttpClient.HttpClient;
++    const post = yield* issuerClient(issuer, credential);
+     const worker = randomUUID();
+     const origin = Option.getOrUndefined(yield* Config.option(Config.NonEmptyString("ENVOYOS_ORIGIN")));
+     const binding = { issuer, installation, origin, application: manifest.id };
+@@ -67,13 +68,13 @@ export const run = Effect.fn("Worker.run")(function* (manifest, handlers, capaci
+         return yield* new WorkerError({ reason: "Configuration" });
+     }
+     const request = Effect.fnUntraced(function* (operation) {
+-        const response = yield* client.execute(HttpClientRequest.post(issuer + "/installed/worker").pipe(HttpClientRequest.bearerToken(credential), HttpClientRequest.bodyJsonUnsafe({
++        const response = yield* post("worker", {
+             installation,
+             application: manifest.id,
+             release: manifest.version,
+             operation,
+             worker
+-        }))).pipe(Effect.provideService(FetchHttpClient.RequestInit, { redirect: "error" }));
++        });
+         if (response.status !== 200) {
+             return yield* new WorkerError({
+                 reason: response.status === 401 || response.status === 403
 @@ -86,7 +87,11 @@ export const run = Effect.fn("Worker.run")(function* (manifest, handlers, capaci
              });
          }
