@@ -19,3 +19,7 @@ In Console, assign Tide's model roles for AI actions and connect Telegram for al
 - **Ask** needs the drafting role. Open Settings, then AI usage. Follow the Console links to connect a provider, add a model profile and assign it. Return to the original tab to refresh access without losing your question. The budget notice shows the application limit and its UTC reset. More specific limits can still block a request.
 - **Telegram** needs a linked chat and notification access. Pair the chat in Console, return to Settings, then Telegram, and send a test. Grant Telegram command access to use replies.
 - **Extension** access ends when its device is revoked. Open Settings, then Devices, and generate a new one-time pairing code. Use the same Tide address in the extension. Check Settings, then Extension, for the most recent capture.
+
+## Production assets
+
+The Vite build uses the pinned EnvoyOS runtime's `assetDelivery()` plugin. Deploy the complete `dist/web` directory with the server. A mismatched manifest stops startup. Tide draws its mark inline while the session loads. The server revalidates the document and caches versioned assets for one year. When a route needs a newer build, a clean tab can refresh once. Save any drafts before accepting a refresh prompt.

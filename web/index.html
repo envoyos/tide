@@ -2,6 +2,10 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <style>
+      [data-launch]{position:fixed;inset:0;display:grid;place-content:center;color-scheme:light dark;background:light-dark(#fff,#101012);color:light-dark(#171717,#fff)}
+      #root:not(:empty)+[data-launch]{display:none}
+    </style>
     <link rel="stylesheet" href="/src/styles.css" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="referrer" content="same-origin" />
@@ -22,6 +26,12 @@
   </head>
   <body class="bg-bg text-fg antialiased">
     <div id="root"></div>
+    <div data-launch role="status" aria-label="Opening Tide">
+      <svg width="56" height="56" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 3.25S5.5 9.6 5.5 14.5a6.5 6.5 0 0 0 13 0C18.5 9.6 12 3.25 12 3.25Z" fill="none" stroke="currentColor" stroke-width="1.75"/>
+        <path fill="currentColor" opacity=".55" d="M7.75 14.75c1.42 -1.4 2.83 -1.4 4.25 0s2.83 1.4 4.25 0a4.25 4.25 0 0 1-8.5 0Z"/>
+      </svg>
+    </div>
     <script type="module" src="/src/client.tsx"></script>
   </body>
 </html>
