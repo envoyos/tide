@@ -12,6 +12,7 @@ import type { UserId } from "@envoyos/tide-domain/Ids"
 import { Context, Effect, Layer, Option, Schedule, Stream } from "effect"
 import { AiError, type LanguageModel } from "effect/ai"
 import { randomUUID } from "node:crypto"
+import { capabilities } from "../Capabilities.ts"
 
 import { CallKey, gateway } from "./Gateway.ts"
 
@@ -176,6 +177,7 @@ export class Models extends Context.Service<
 
       const [draft, small] = yield* reports(service, 0)
       const windows = draft ?? small
+      capabilities.ai = !windows ? "unavailable" : draft?.assignment || small?.assignment ? "available" : "disabled"
       if (!windows) return Models.off
 
       return {

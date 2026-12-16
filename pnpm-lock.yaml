@@ -202,6 +202,9 @@ catalogs:
       specifier: 8.4.2
       version: 8.4.2
 
+patchedDependencies:
+  '@envoyos/runtime@0.1.0-beta.2': 979ff5b8f5adad9bd475bffe21a9f3da375d33a48d97f14838fb215d0d4966c7
+
 importers:
 
   .:
@@ -211,7 +214,7 @@ importers:
         version: 4.2.1(effect@4.2.1)(redis@6.4.0)
       '@envoyos/runtime':
         specifier: 0.1.0-beta.2
-        version: 0.1.0-beta.2(effect@4.2.1)(redis@6.4.0)
+        version: 0.1.0-beta.2(patch_hash=979ff5b8f5adad9bd475bffe21a9f3da375d33a48d97f14838fb215d0d4966c7)(effect@4.2.1)(redis@6.4.0)
       '@envoyos/sdk':
         specifier: 0.1.0-beta.2
         version: 0.1.0-beta.2(effect@4.2.1)
@@ -330,7 +333,7 @@ importers:
         version: 4.2.1(effect@4.2.1)
       '@envoyos/runtime':
         specifier: 0.1.0-beta.2
-        version: 0.1.0-beta.2(effect@4.2.1)(redis@6.4.0)
+        version: 0.1.0-beta.2(patch_hash=979ff5b8f5adad9bd475bffe21a9f3da375d33a48d97f14838fb215d0d4966c7)(effect@4.2.1)(redis@6.4.0)
       '@envoyos/sdk':
         specifier: 0.1.0-beta.2
         version: 0.1.0-beta.2(effect@4.2.1)
@@ -3301,7 +3304,7 @@ snapshots:
       react-dom: 19.3.1(react@19.3.1)
       usehooks-ts: 3.1.1(react@19.3.1)
 
-  '@envoyos/runtime@0.1.0-beta.2(effect@4.2.1)(redis@6.4.0)':
+  '@envoyos/runtime@0.1.0-beta.2(patch_hash=979ff5b8f5adad9bd475bffe21a9f3da375d33a48d97f14838fb215d0d4966c7)(effect@4.2.1)(redis@6.4.0)':
     dependencies:
       '@effect/platform-node': 4.2.1(effect@4.2.1)(redis@6.4.0)
       '@effect/sql-pg': 4.2.1(effect@4.2.1)

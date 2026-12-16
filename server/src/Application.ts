@@ -36,7 +36,7 @@ export const maintenance = make({
 })
 
 /** @internal */
-export const application = Schema.decodeUnknownSync(Manifest)({
+const declaration = Schema.decodeUnknownSync(Manifest)({
   format: 1,
   id: "tide",
   name: "Tide",
@@ -58,3 +58,9 @@ export const application = Schema.decodeUnknownSync(Manifest)({
   tools,
   jobs: [...toolJobs, telegramJob, maintenance]
 })
+
+/** @internal */
+export const application = {
+  ...declaration,
+  database: { minimum: 5, recommended: 8, listeners: 1, workflows: 1, requiresIssuer: true }
+}

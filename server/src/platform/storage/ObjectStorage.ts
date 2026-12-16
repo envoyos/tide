@@ -10,6 +10,7 @@ import { Clock, Context, Effect, Layer, Option } from "effect"
 import { HttpClient } from "effect/http"
 import { createHash, randomUUID } from "node:crypto"
 import { fromString, toUUID } from "typeid-js"
+import { capabilities } from "../Capabilities.ts"
 
 import { AppConfig } from "../../config/AppConfig.ts"
 import { Database } from "../db/Database.ts"
@@ -19,6 +20,20 @@ import { files, fileWrites, transfers } from "./tables.ts"
 import { stagedBytes, ticket } from "./Ticket.ts"
 
 export { StorageError }
+
+const observeStorage = <A, E, R>(request: Effect.Effect<A, E, R>) =>
+  request.pipe(
+    Effect.tap(() =>
+      Effect.sync(() => {
+        capabilities.storage = "available"
+      })
+    ),
+    Effect.tapError(() =>
+      Effect.sync(() => {
+        capabilities.storage = "unavailable"
+      })
+    )
+  )
 
 /**
  * An object: its bytes and their media type.
@@ -120,7 +135,7 @@ export class ObjectStorage extends Context.Service<ObjectStorage, {
           )
         })
         const usage = Effect.gen(function*() {
-          const capacity = yield* Storage.capacity("files")
+          const capacity = yield* observeStorage(Storage.capacity("files"))
           return {
             stored: capacity.used,
             reserved: capacity.reserved + (yield* stagedBytes(db)),
@@ -139,7 +154,7 @@ export class ObjectStorage extends Context.Service<ObjectStorage, {
               const previous = yield* lookup(key)
               const sha256 = createHash("sha256").update(object.body).digest("hex")
               const fingerprint = JSON.stringify([sha256, object.contentType, previous?.id])
-              const capacity = yield* Storage.capacity("files")
+              const capacity = yield* observeStorage(Storage.capacity("files"))
               const attempt = randomUUID()
               const pending = yield* db.transaction((tx) => Effect.gen(function*() {
                 // Reuse only an identical interrupted write. A new version or a recreated key needs its own retry ID.
@@ -162,7 +177,7 @@ export class ObjectStorage extends Context.Service<ObjectStorage, {
                 }
                 return item!.attempt
               }))
-              const file = yield* write(key, object, pending, sha256, previous?.id)
+              const file = yield* observeStorage(write(key, object, pending, sha256, previous?.id))
               const values = { key, id: file.id, bytes: file.bytes, contentType: file.mediaType, sha256: file.sha256 }
               yield* db.transaction((tx) => Effect.gen(function*() {
                 const [claimed] = yield* tx.delete(fileWrites).where(
@@ -199,7 +214,7 @@ export class ObjectStorage extends Context.Service<ObjectStorage, {
                   : Option.none<StoredObject>()
               }
               const file = yield* lookup(key)
-              return file ? Option.some(yield* read(file)) : Option.none<StoredObject>()
+              return file ? Option.some(yield* observeStorage(read(file))) : Option.none<StoredObject>()
             })
           )
         const remove = (key: string) =>
@@ -209,7 +224,7 @@ export class ObjectStorage extends Context.Service<ObjectStorage, {
             Effect.gen(function*() {
               const row = yield* lookup(key)
               if (row) {
-                yield* Storage.remove("files", row.id)
+                yield* observeStorage(Storage.remove("files", row.id))
                 yield* db.delete(files).where(and(eq(files.key, key), eq(files.id, row.id)))
               }
               yield* db.delete(fileWrites).where(eq(fileWrites.key, key))
@@ -247,7 +262,7 @@ export class ObjectStorage extends Context.Service<ObjectStorage, {
               key,
               "upload",
               Effect.gen(function*() {
-                const capacity = yield* Storage.capacity("files")
+                const capacity = yield* observeStorage(Storage.capacity("files"))
                 const available = capacity.limit - capacity.used - capacity.reserved
                 return yield* ticket(key, seconds, { contentType, bytes, available })
               })

@@ -8,6 +8,12 @@ Follow the [installation instructions](../README.md) for runtime credentials and
 
 Change tables in the owning feature and expose them through [the schema](src/platform/db/schema.ts). Run `pnpm db:generate` and review the new SQL and snapshot. Keep applied migrations immutable. [Migrate.ts](src/Migrate.ts) also prepares the worker journals. Check the result with `pnpm test:database` against disposable PostgreSQL in Docker.
 
+## Readiness
+
+The runtime pool needs at least five connections. Use eight by default on a managed installation. The listener and workflow coordinator each reserve one. Allow two additional migration connections. The HTTP process answers `/health/live` with 204. Readiness at `/health` also requires a matching migration journal on the runtime pool and a reachable Core issuer. The worker, AI and storage report separately. Unknown means no recent operation has reported a result in this process.
+
+The version-pinned pnpm patch backports the shared readiness routes and worker observations to runtime beta.2. Remove it when upgrading to the published SDK, runtime and CLI that support database profiles. Use that CLI to sign a release. The older CLI rejects the new manifest.
+
 ## Settings
 
 The [installation instructions](../README.md) list the main `TIDE_*` settings. Two more affect security:

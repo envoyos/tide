@@ -25,6 +25,7 @@ import { AppConfig } from "./config/AppConfig.ts"
 import { history } from "./Migrations.ts"
 import { Messenger } from "./modules/telegram/Messenger.ts"
 import { TelegramLinks } from "./modules/telegram/TelegramLinks.ts"
+import { capabilities } from "./platform/Capabilities.ts"
 import { Database } from "./platform/db/Database.ts"
 import { Background } from "./platform/engine/Measured.ts"
 import { Idempotency } from "./platform/http/Idempotency.ts"
@@ -38,7 +39,8 @@ import { FeaturesLive } from "./roles/Features.ts"
 import { IngestLive, NotifyLive } from "./roles/Workers.ts"
 
 const program = Effect.gen(function*() {
-  yield* verify("tide", yield* history)
+  const journal = verify(application.id, yield* history)
+  yield* journal.pipe(Effect.timeout("5 seconds"))
   const { routes, access, background } = yield* tideHttp(application)
   const issuer = yield* Config.NonEmptyString("ENVOYOS_ISSUER")
   const origin = yield* Config.NonEmptyString("ENVOYOS_ORIGIN")
@@ -70,9 +72,12 @@ const program = Effect.gen(function*() {
   const pages = web(application, {
     history: ["/activity", "/asks", "/calendar", "/growth", "/home", "/library", "/people", "/settings", "/suggestions"]
   })
-  const http = HttpRouter.serve(Layer.mergeAll(routes, mediaRoutes, health(application), pages), {
-    disableLogger: true
-  }).pipe(Layer.provide(server))
+  const http = HttpRouter.serve(
+    Layer.mergeAll(routes, mediaRoutes, health(application, journal, { capabilities: () => capabilities }), pages),
+    {
+      disableLogger: true
+    }
+  ).pipe(Layer.provide(server))
   const worker = run(application, Object.fromEntries(application.jobs!.map((job) => [job.name, dispatch])))
   // A disabled installation can regain access without a restart. A broken contract must fail visibly.
   const polling = worker.pipe(
@@ -80,7 +85,8 @@ const program = Effect.gen(function*() {
     Effect.retry({
       schedule: Schedule.spaced("30 seconds"),
       while: (error) => error._tag === "WorkerError" && error.reason === "Denied"
-    })
+    }),
+    Effect.catch(() => Effect.logError("Tide worker requires repair"))
   )
   return yield* Effect.all([Layer.launch(Layer.mergeAll(http, IngestLive, NotifyLive)), polling], {
     concurrency: "unbounded",

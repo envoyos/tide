@@ -8,6 +8,7 @@ import { randomUUID } from "node:crypto"
 import { fromUUID } from "typeid-js"
 
 import { AppConfig } from "../../../../src/config/AppConfig.ts"
+import { capabilities } from "../../../../src/platform/Capabilities.ts"
 import { Database } from "../../../../src/platform/db/Database.ts"
 import { ObjectStorage } from "../../../../src/platform/storage/ObjectStorage.ts"
 import { mediaRoutes } from "../../../../src/platform/storage/Transfers.ts"
@@ -134,8 +135,10 @@ it.live("stages bytes once, validates grants at read time and never retargets an
 
     revoked = "storage.objects.publish"
     assert.strictEqual((yield* Effect.flip(storage.confirmUpload(key, staged))).operation, "put")
+    assert.strictEqual(capabilities.storage, "unavailable")
     revoked = ""
     yield* storage.confirmUpload(key, staged)
+    assert.strictEqual(capabilities.storage, "available")
     assert.strictEqual(attempts[0], attempts[1])
     assert.strictEqual((yield* put(url)).status, 404)
     assert.strictEqual((yield* Effect.flip(storage.put(key, upload))).operation, "quota")

@@ -22,3 +22,4 @@
 **/test
 **/.vitest
 **/dist-artifact
+!patches/**

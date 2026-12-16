@@ -5,6 +5,7 @@ import { Effect, Fiber, Schema, Stream } from "effect"
 import { LanguageModel } from "effect/ai"
 import { TestClock } from "effect/testing"
 
+import { capabilities } from "../../../../src/platform/Capabilities.ts"
 import { Models } from "../../../../src/platform/models/Models.ts"
 
 const generation = {
@@ -66,6 +67,8 @@ it.effect("streams the available role and denies a missing role without keeping 
     assert.deepStrictEqual(parts.flatMap((part) => part.type === "text-delta" ? [part.delta] : []), [generation.text])
     assert.strictEqual((yield* Effect.flip(Stream.runDrain(draft)))._tag, "ModelsOff")
 
+    yield* Effect.flip(Stream.runDrain(draft).pipe(Effect.provide(testLayer({}))))
+    assert.strictEqual(capabilities.ai, "disabled")
     const error = yield* Effect.flip(
       Stream.runDrain(draft).pipe(Effect.provide(testLayer({
         drafting: new ServiceError({ reason: "Denied" })
