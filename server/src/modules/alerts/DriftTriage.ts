@@ -9,10 +9,8 @@ import * as Layer from "effect/Layer"
 import * as Option from "effect/Option"
 import * as Predicate from "effect/Predicate"
 import * as Schema from "effect/Schema"
-import * as Workflow from "effect/workflow/Workflow"
 import { gunzipSync } from "node:zlib"
 import { Database } from "../../platform/db/Database.ts"
-import { measuredWorkflow } from "../../platform/engine/Measured.ts"
 import { ObjectStorage } from "../../platform/storage/ObjectStorage.ts"
 import { ModelJobs } from "../ai/ModelJobs.ts"
 import { captureOperations, captures, parseFailures } from "../capture/tables.ts"
@@ -115,6 +113,11 @@ export class DriftTriage extends Context.Service<DriftTriage, {
       })
 
       const triage = Effect.fn("DriftTriage.triage")(function*(userId: UserId, key: string, operation: string) {
+        const current = Effect.gen(function*() {
+          if (!key.startsWith("xChanged:" + operation + ":")) return false
+          return (yield* notifications.wasSent(userId, key)) && !(yield* notifications.wasSent(userId, key + ":triage"))
+        })
+        if (!(yield* current)) return false
         const failing = yield* db.select({ samples: parseFailures.samples }).from(parseFailures).where(and(
           eq(parseFailures.userId, userId as `user_${string}`),
           eq(parseFailures.operation, operation),
@@ -126,7 +129,7 @@ export class DriftTriage extends Context.Service<DriftTriage, {
           schema: Moved,
           prompt: triagePrompt(key, operation, failing.flatMap((row) => row.samples), good)
         })
-        if (outcome._tag === "Skipped") return false
+        if (outcome._tag === "Skipped" || !(yield* current)) return false
 
         const sent = yield* notifications.send(userId, {
           kind: "xChanged",
@@ -146,28 +149,3 @@ export class DriftTriage extends Context.Service<DriftTriage, {
     })
   )
 }
-
-/**
- * One `xChanged` alert triaged, keyed by the alert, so each is triaged once. Started by `DriftAlerts`.
- *
- * @stability unstable
- * @category operations
- * @since 0.0.1
- */
-export const TriageDrift = Workflow.make("tide.TriageDrift", {
-  payload: { userId: Schema.String, key: Schema.String, operation: Schema.String },
-  idempotencyKey: ({ key, userId }) => `${userId}:${key}`
-})
-
-/**
- * `TriageDrift`'s handler.
- *
- * @stability unstable
- * @category operations
- * @since 0.0.1
- */
-export const TriageDriftLive = TriageDrift.toLayer(
-  Effect.fnUntraced(function*({ key, operation, userId }) {
-    yield* (yield* DriftTriage).triage(userId as UserId, key, operation)
-  }, measuredWorkflow("TriageDrift"))
-)

@@ -3,18 +3,19 @@ import * as ChatTest from "effect/chat/ChatTest"
 import * as DateTime from "effect/DateTime"
 import * as Duration from "effect/Duration"
 import * as Effect from "effect/Effect"
+import { randomUUID } from "node:crypto"
 import { Accounts } from "../../../../src/modules/accounts/Accounts.ts"
-import { DeliverReminder } from "../../../../src/modules/reminders/DeliverReminder.ts"
 import { Reminders } from "../../../../src/modules/reminders/Reminders.ts"
 import { Suggestions } from "../../../../src/modules/suggestions/Suggestions.ts"
+import { reference } from "../../../../src/roles/Intents.ts"
+
 import { accountInput } from "../../../fixtures/Accounts.ts"
 import { linkedUser } from "../../../fixtures/Telegram.ts"
 import { TestFeatures } from "../../../utils/TestFeatures.ts"
+import { assignment, drain } from "../../../utils/TestWork.ts"
 
 const ME = { kind: "owner" } as const
 
-// Real time: the reminder's workflow sleeps on the engine's clock, and its steps read the database as they go, so the
-// test awaits the workflow itself rather than moving a test clock past steps that haven't registered yet.
 layer(TestFeatures, { excludeTestServices: true, timeout: "30 seconds" })("DeliverReminder", (it) => {
   describe("DeliverReminder", () => {
     it.effect("a post scheduled two seconds ahead: one reminder in the chat, at its time, then sent", () =>
@@ -33,8 +34,35 @@ layer(TestFeatures, { excludeTestServices: true, timeout: "30 seconds" })("Deliv
         const at = DateTime.addDuration(yield* DateTime.now, Duration.seconds(2))
         yield* lifecycle.schedule(user.id, ME, made.id, at)
         const [pending] = yield* (yield* Reminders).ofSuggestion(user.id, made.id)
-
-        yield* DeliverReminder.execute({ userId: user.id, reminderId: pending!.id })
+        const reminder = reference(pending!.id)
+        const input = { reminder, wait: 0 }
+        const timer = {
+          job: "reminder.deliver",
+          version: 1,
+          key: "reminder." + reminder + ".0",
+          input,
+          rule: { kind: "once", at: at.epochMilliseconds },
+          misfire: "catch_up_once",
+          expiresAfterMs: 3600000
+        }
+        const armed = yield* drain(user.id, "reminder.arm", (op, resource, payload) => {
+          assert.deepStrictEqual([op, resource, payload], ["jobs.run", timer.job, { _tag: "Register", timer }])
+          return Effect.succeed({
+            ...timer,
+            id: randomUUID(),
+            revision: 1,
+            paused: false,
+            deleted: false,
+            nextAt: timer.rule.at,
+            lastSkippedAt: null,
+            skipReason: null
+          })
+        })
+        assert.strictEqual(armed, 1)
+        assert.strictEqual((yield* chat.messages(thread)).length, 0)
+        yield* Effect.sleep("2 seconds")
+        yield* assignment(reference(user.id), timer.job, input, randomUUID())
+        yield* assignment(reference(user.id), timer.job, input, randomUUID())
         const messages = yield* chat.messages(thread)
         const [after] = yield* (yield* Reminders).ofSuggestion(user.id, made.id)
 

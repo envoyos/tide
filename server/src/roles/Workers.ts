@@ -1,28 +1,83 @@
-import * as Layer from "effect/Layer"
-import { TriageDriftLive } from "../modules/alerts/DriftTriage.ts"
-import { ParseCaptureLive } from "../modules/capture/ParseCapture.ts"
-import { RebuildCapturesLive } from "../modules/capture/RebuildCaptures.ts"
-import { CopyOwnMediaLive } from "../modules/media/CopyOwnMedia.ts"
-import { JudgeMatchLive } from "../modules/publishing/MatchJudge.ts"
-import { DeliverReminderLive } from "../modules/reminders/DeliverReminderLive.ts"
-import { OpenReplyWindowLive } from "../modules/windows/OpenReplyWindow.ts"
+import { AccountId, CaptureId, SuggestionId, UserId, type XPostId } from "@envoyos/tide-domain/Ids"
+import { and, eq, isNotNull, isNull } from "drizzle-orm"
+import { Effect, Schema } from "effect"
+import { fromUUID } from "typeid-js"
+import { accounts } from "../modules/accounts/tables.ts"
+import { DriftTriage } from "../modules/alerts/DriftTriage.ts"
+import { CaptureParsing } from "../modules/capture/CaptureParsing.ts"
+import { rebuildBatch } from "../modules/capture/RebuildCaptures.ts"
+import { StoredMedia } from "../modules/media/StoredMedia.ts"
+import { posts } from "../modules/posts/tables.ts"
+import { MatchJudge } from "../modules/publishing/MatchJudge.ts"
+import { wakeReminder } from "../modules/reminders/DeliverReminder.ts"
+import { MatchAsk } from "../modules/telegram/Matches.ts"
+import { ReplyWindows } from "../modules/windows/ReplyWindows.ts"
+import { Database } from "../platform/db/Database.ts"
+import { references } from "./Intents.ts"
+
+const read = <S extends Schema.Decoder<unknown>>(schema: S, input: unknown) =>
+  Schema.decodeUnknownEffect(schema, { onExcessProperty: "error" })(input)
 
 /**
- * `ingest`'s entities and workflows: parsing each uploaded capture, rebuilding from stored captures, and copying the
- * user's own posts' images.
- *
+ * Resolve references under the authenticated assignment owner. The runtime supplies the current lease.
  * @stability unstable
  * @category operations
- * @since 0.0.1
+ * @since 0.1.0
  */
-export const IngestLive = Layer.mergeAll(ParseCaptureLive, RebuildCapturesLive, CopyOwnMediaLive)
-
-/**
- * `notify`'s: each scheduled post's reminder, sleeping durably until its time, each unsure match judged, and each
- * drift alert triaged, and each reply window opened.
- *
- * @stability unstable
- * @category operations
- * @since 0.0.1
- */
-export const NotifyLive = Layer.mergeAll(DeliverReminderLive, JudgeMatchLive, TriageDriftLive, OpenReplyWindowLive)
+export const work = Effect.fn("Tide.work")(function*(owner: string, job: string, input: unknown) {
+  const user = UserId.make(fromUUID(owner, "user"))
+  switch (job) {
+    case "capture.parse": {
+      const { capture } = yield* read(references[job], input)
+      yield* (yield* CaptureParsing).parse(user, CaptureId.make(fromUUID(capture, "capture")))
+      break
+    }
+    case "capture.rebuild": {
+      const { rebuild, start } = yield* read(references[job], input)
+      yield* rebuildBatch(user, rebuild, start)
+      break
+    }
+    case "media.copy": {
+      const { post } = yield* read(references[job], input)
+      const [found] = yield* (yield* Database).select({ post: posts.post }).from(posts).innerJoin(
+        accounts,
+        and(
+          eq(accounts.userId, posts.userId),
+          eq(accounts.xUserId, posts.authorXUserId),
+          isNull(accounts.archivedAt),
+          isNotNull(accounts.verifiedAt)
+        )
+      ).where(and(eq(posts.userId, user as `user_${string}`), eq(posts.xPostId, post), isNull(posts.deletedAt))).limit(
+        1
+      )
+      if (found) yield* (yield* StoredMedia).copyPost(user, found.post)
+      break
+    }
+    case "match.judge": {
+      const { suggestion, post } = yield* read(references[job], input)
+      const id = SuggestionId.make(fromUUID(suggestion, "suggestion"))
+      const result = yield* (yield* MatchJudge).judge(user, id, post)
+      if (result !== "confirmed" && result !== "stale") yield* (yield* MatchAsk).send(user, id)
+      break
+    }
+    case "drift.triage": {
+      const { key, operation } = yield* read(references[job], input)
+      yield* (yield* DriftTriage).triage(user, key, operation)
+      break
+    }
+    case "window.open": {
+      const { account, post } = yield* read(references[job], input)
+      yield* (yield* ReplyWindows).open(user, AccountId.make(fromUUID(account, "account")), post as XPostId)
+      break
+    }
+    case "reminder.arm":
+    case "reminder.deliver": {
+      const { reminder, wait } = yield* read(references[job], input)
+      yield* wakeReminder(user, reminder, wait, job === "reminder.arm")
+      break
+    }
+    default:
+      return false
+  }
+  return true
+})

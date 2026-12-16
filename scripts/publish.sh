@@ -51,9 +51,11 @@ digest=$(jq -er '."containerimage.descriptor".digest' "$RUNNER_TEMP/index.json")
 docker buildx imagetools inspect "$image@$digest" --raw |
   jq -e '[.manifests[].platform | select(.os == "linux") | .architecture] | sort == ["amd64", "arm64"]'
 
-envoyos app sign --key "$key" --image "$image@$digest" --output release.json
+# The clean baseline uses migration 1. Require a Core with durable app jobs and restore generations.
+envoyos app sign --key "$key" --image "$image@$digest" --minimum 1 --maximum 1 --platform 0.1.0-beta.3 --output release.json
 envoyos app inspect release.json | jq -e --arg image "$image@$digest" --arg version "$VERSION" '
-  .release | .image == $image and .version == $version and .manifest.id == "tide"'
+  .release | .image == $image and .version == $version and .manifest.id == "tide"
+  and .schema == {"min":1,"max":1} and .platform.minimum == "0.1.0-beta.3"'
 sha256sum release.json extension.zip > checksums.txt
 openssl pkeyutl -sign -rawin -inkey "$key" -in checksums.txt -out checksums.sig
 openssl pkeyutl -verify -rawin -pubin -inkey publisher.pem -in checksums.txt -sigfile checksums.sig

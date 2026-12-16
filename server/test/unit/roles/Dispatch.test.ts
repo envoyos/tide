@@ -4,10 +4,11 @@ import { ConfigProvider, Deferred, Effect, Exit, Fiber, Schema } from "effect"
 import { HttpClient, HttpClientResponse } from "effect/http"
 import { randomUUID } from "node:crypto"
 
-import { application, maintenance } from "../../../src/Application.ts"
+import { application } from "../../../src/Application.ts"
 import { containDefects } from "../../../src/roles/Dispatch.ts"
 
-const job = maintenance.name
+const job = "capture.retention"
+const installation = randomUUID()
 
 it.live("reports a dying job as failed and keeps claiming work", () =>
   Effect.gen(function*() {
@@ -26,15 +27,23 @@ it.live("reports a dying job as failed and keeps claiming work", () =>
         return HttpClientResponse.fromWeb(
           request,
           Response.json({
-            owner: randomUUID(),
-            id: randomUUID(),
             generation: 1,
-            job,
-            version: 1,
-            input: {},
-            deadline: Date.now() + 600000,
-            traceId: null,
-            parentSpanId: null
+            assignments: [{
+              installation,
+              installationRevision: 1,
+              restoreGeneration: 1,
+              operationKey: "key",
+              inputDigest: "digest",
+              owner: randomUUID(),
+              id: randomUUID(),
+              generation: 1,
+              job,
+              version: 1,
+              input: {},
+              deadline: Date.now() + 600000,
+              traceId: null,
+              parentSpanId: null
+            }]
           })
         )
       })
@@ -47,7 +56,7 @@ it.live("reports a dying job as failed and keeps claiming work", () =>
           ConfigProvider.ConfigProvider,
           ConfigProvider.fromUnknown({
             ENVOYOS_ISSUER: "https://api.example.test",
-            ENVOYOS_INSTALLATION: randomUUID(),
+            ENVOYOS_INSTALLATION: installation,
             ENVOYOS_CREDENTIAL: "x".repeat(40),
             ENVOYOS_ORIGIN: "https://tide.example.test"
           })

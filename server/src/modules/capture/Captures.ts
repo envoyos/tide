@@ -13,17 +13,16 @@ import * as Layer from "effect/Layer"
 import * as Predicate from "effect/Predicate"
 import * as Result from "effect/Result"
 import * as Schema from "effect/Schema"
-import * as WorkflowEngine from "effect/workflow/WorkflowEngine"
 import { gunzipSync, gzipSync } from "node:zlib"
 import { typeid } from "typeid-js"
 import { Database } from "../../platform/db/Database.ts"
 import { ObjectStorage } from "../../platform/storage/ObjectStorage.ts"
 import { uploadFailure } from "../../platform/storage/StorageError.ts"
+import { Intents, reference } from "../../roles/Intents.ts"
 import { Accounts } from "../accounts/Accounts.ts"
 import { settings } from "../settings/tables.ts"
 import { fateOf } from "./BatchRecords.ts"
 import { CaptureParsing } from "./CaptureParsing.ts"
-import { ParseCapture } from "./ParseCapture.ts"
 import { CLOCK_SKEW_MS } from "./Readings.ts"
 import { captureOperations, captures, unknownOperations } from "./tables.ts"
 
@@ -80,7 +79,7 @@ export class Captures extends Context.Service<Captures, {
       const storage = yield* ObjectStorage
       const parsing = yield* CaptureParsing
       const accounts = yield* Accounts
-      const engine = yield* WorkflowEngine.WorkflowEngine
+      const queue = yield* Intents
 
       const receiptOf = (row: typeof captures.$inferSelect, duplicate: boolean) =>
         new IngestReceipt({
@@ -99,11 +98,8 @@ export class Captures extends Context.Service<Captures, {
           .pipe(Effect.map((rows) => rows[0]), Effect.orDie)
 
       const dispatch = (userId: string, captureId: string) =>
-        ParseCapture.execute({ userId, captureId }, { discard: true }).pipe(
-          Effect.provideService(WorkflowEngine.WorkflowEngine, engine)
-        )
+        queue(userId, "capture.parse", { capture: reference(captureId) })
 
-      // A crash after commit can leave a batch without a workflow. The capture ID deduplicates resubmission.
       const resume = Effect.gen(function*() {
         const cutoff = DateTime.subtract(yield* DateTime.now, { minutes: 2 })
         const pending = yield* db.select({ userId: captures.userId, id: captures.id }).from(captures)
@@ -165,23 +161,27 @@ export class Captures extends Context.Service<Captures, {
 
         // The browser's clock off from tide's: its records' times are moved by the difference when parsed.
         const skewed = sentAt !== undefined && Math.abs(sentAt - now.epochMilliseconds) >= CLOCK_SKEW_MS
-        const [row] = yield* db.insert(captures).values({
-          userId: userId as `user_${string}`,
-          id,
-          deviceId: deviceId as `device_${string}`,
-          batchId,
-          extension,
-          receivedAt: now,
-          kept: kept.length,
-          dropped: count("Dropped"),
-          refused: count("Refused"),
-          quarantined: count("Quarantined"),
-          bytes: body.length,
-          storageKey,
-          status: "stored",
-          attributed: false,
-          flags: skewed ? ["clockSkew"] : []
-        }).onConflictDoNothing().returning().pipe(Effect.orDie)
+        const row = yield* db.transaction(Effect.fnUntraced(function*(tx) {
+          const [created] = yield* tx.insert(captures).values({
+            userId: userId as `user_${string}`,
+            id,
+            deviceId: deviceId as `device_${string}`,
+            batchId,
+            extension,
+            receivedAt: now,
+            kept: kept.length,
+            dropped: count("Dropped"),
+            refused: count("Refused"),
+            quarantined: count("Quarantined"),
+            bytes: body.length,
+            storageKey,
+            status: "stored",
+            attributed: false,
+            flags: skewed ? ["clockSkew"] : []
+          }).onConflictDoNothing().returning().pipe(Effect.orDie)
+          if (created) yield* dispatch(userId, id)
+          return created
+        })).pipe(Effect.orDie)
         // The same batch arrived twice at once: the other upload stored it.
         if (row === undefined) {
           yield* storage.delete(storageKey).pipe(Effect.orDie)
@@ -189,7 +189,6 @@ export class Captures extends Context.Service<Captures, {
           return receiptOf(other!, true)
         }
 
-        yield* dispatch(userId, id)
         return receiptOf(row, false)
       })
 

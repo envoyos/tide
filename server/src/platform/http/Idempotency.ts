@@ -7,7 +7,6 @@
 import { and, eq, lt } from "drizzle-orm"
 import * as ByteSize from "effect/ByteSize"
 import * as Context from "effect/Context"
-import * as Cron from "effect/Cron"
 import * as DateTime from "effect/DateTime"
 import * as Duration from "effect/Duration"
 import * as Effect from "effect/Effect"
@@ -140,7 +139,7 @@ export class Idempotency extends Context.Service<Idempotency, {
  */
 export const IdempotencySweep = measuredCron({
   name: "http.idempotency",
-  cron: Cron.parseUnsafe("15 * * * *"),
+  cron: "15 * * * *",
   execute: Idempotency.use((idempotency) => idempotency.sweep),
   skipIfOlderThan: Duration.hours(1)
 })

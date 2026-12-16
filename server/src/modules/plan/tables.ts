@@ -1,4 +1,4 @@
-import { foreignKey, index, pgTable, primaryKey, text } from "drizzle-orm/pg-core"
+import { foreignKey, index, integer, pgTable, primaryKey, text } from "drizzle-orm/pg-core"
 import { dateTimeUtc, typeId } from "../../platform/db/columns.ts"
 import { accounts } from "../accounts/tables.ts"
 import { suggestions } from "../suggestions/tables.ts"
@@ -17,6 +17,8 @@ export const reminders = pgTable("reminders", {
   suggestionId: typeId("suggestion")("suggestion_id").notNull(),
   accountId: typeId("account")("account_id").notNull(),
   at: dateTimeUtc("at").notNull(),
+  wakeAt: dateTimeUtc("wake_at"),
+  waits: integer("waits").notNull().default(0),
   status: text("status", { enum: ["pending", "sent", "cancelled"] }).notNull(),
   createdAt: dateTimeUtc("created_at").notNull()
 }, (table) => [

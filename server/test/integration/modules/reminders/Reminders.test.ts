@@ -3,22 +3,25 @@ import { DEFAULT_NOTIFICATIONS } from "@envoyos/tide-domain/settings/Settings"
 import * as ChatTest from "effect/chat/ChatTest"
 import * as DateTime from "effect/DateTime"
 import * as Effect from "effect/Effect"
+import { SqlClient } from "effect/sql"
+import { TestClock } from "effect/testing"
 import { Accounts } from "../../../../src/modules/accounts/Accounts.ts"
 import { Reminders } from "../../../../src/modules/reminders/Reminders.ts"
 import { UserSettings } from "../../../../src/modules/settings/UserSettings.ts"
 import { Suggestions } from "../../../../src/modules/suggestions/Suggestions.ts"
+import { reference } from "../../../../src/roles/Intents.ts"
 import { accountInput } from "../../../fixtures/Accounts.ts"
 import { linkedUser, scheduledPost, withLinkedChat } from "../../../fixtures/Telegram.ts"
 import { ownerFixture } from "../../../fixtures/Users.ts"
 import { TestFeatures } from "../../../utils/TestFeatures.ts"
+import { drain } from "../../../utils/TestWork.ts"
 
 const ME = { kind: "owner" } as const
 const MINUTE = 60_000
 const HOUR = 60 * MINUTE
 const DAY = 24 * HOUR
 
-// The test clock stays at 1970-01-01T00:00Z. A reminder is delivered up to a minute before its time, so one scheduled
-// a minute ahead is due now, and nothing here moves the clock (the reminder's workflow sleeps on it).
+// Direct delivery accepts a one-minute lead. Core timers wake at the stored instant.
 layer(TestFeatures)("Reminders", (it) => {
   describe("deliver", () => {
     it.effect("a reminder due: Sent, one message with the draft in the chat, and the reminder is sent", () =>
@@ -111,6 +114,15 @@ layer(TestFeatures)("Reminders", (it) => {
         const delivery = yield* reminders.deliver(user.id, pending!.id)
 
         assert.deepStrictEqual(delivery, { _tag: "Later", at: DateTime.makeUnsafe(8 * HOUR) })
+        yield* TestClock.adjust(MINUTE).pipe(
+          Effect.andThen(drain(user.id, "reminder.arm", undefined, 1)),
+          Effect.ensuring(TestClock.setTime(0))
+        )
+        const sql = yield* SqlClient.SqlClient
+        const key = "reminder." + reference(pending!.id) + ".1"
+        const timers =
+          yield* sql`SELECT work->'timer'->'rule'->'at' AS at FROM envoyos_restore WHERE work->'timer'->>'key'=${key}`
+        assert.deepStrictEqual(timers, [{ at: 8 * HOUR }])
         assert.strictEqual((yield* chat.messages(thread)).length, 0)
         assert.strictEqual((yield* reminders.ofSuggestion(user.id, made.id))[0]!.status, "pending")
       }))

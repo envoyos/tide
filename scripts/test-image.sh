@@ -18,7 +18,7 @@ done
 sql() { docker exec -i "$name-db" psql -XqAt -v ON_ERROR_STOP=1 -U postgres "$@"; }
 sql <<'SQL'
 CREATE ROLE migrator LOGIN;
-CREATE ROLE app LOGIN CONNECTION LIMIT 5;
+CREATE ROLE app LOGIN CONNECTION LIMIT 2;
 CREATE DATABASE tide;
 CREATE DATABASE restored;
 \connect tide
@@ -30,6 +30,9 @@ for i in 1 2; do
   docker run --rm --network "$name" --read-only --cap-drop ALL --memory 512m \
     -e DATABASE_URL=postgresql://migrator@postgres/tide "$image" node dist/server/Migrate.js
 done
+test "$(sql tide -c 'SELECT count(*) FROM app_migrations')" = 1
+test "$(sql tide -c "SELECT count(*) FROM pg_tables WHERE schemaname='public' AND tablename ~ '^(cluster_|effect_|workflow_)'")" = 0
+sql tide -c 'SELECT count(*) FROM job_receipts, job_outbox, envoyos_restore' >/dev/null
 sql tide <<'SQL'
 REVOKE INSERT, UPDATE, DELETE ON app_migrations FROM app;
 INSERT INTO file_writes VALUES ('restore-check', gen_random_uuid(), 'interrupted');
@@ -37,7 +40,7 @@ SQL
 docker exec "$name-db" pg_dump -U postgres tide | sql restored >/dev/null
 test "$(sql restored -c "SELECT fingerprint FROM file_writes WHERE key='restore-check'")" = interrupted
 docker run -d --name "$name-app" --network "$name" --read-only --cap-drop ALL --memory 512m \
-  --tmpfs /tmp:nosuid,nodev,noexec,size=64m -e ENVOYOS_PROBE_FILE=true -e DATABASE_POOL_MAX=5 \
+  --tmpfs /tmp:nosuid,nodev,noexec,size=64m -e ENVOYOS_PROBE_FILE=true -e DATABASE_POOL_MAX=2 \
   -e DATABASE_URL=postgresql://app@postgres/restored -e ENVOYOS_INSTALLATION="$(node -p 'crypto.randomUUID()')" \
   -e ENVOYOS_CREDENTIAL="$(openssl rand -hex 32)" -e ENVOYOS_ISSUER=https://api.example.test \
   -e ENVOYOS_ORIGIN=https://tide.example.test "$image" >/dev/null
@@ -58,7 +61,7 @@ assert.deepEqual(body,{id:"tide",version:JSON.parse(readFileSync("package.json")
 const status=JSON.parse(readFileSync("/tmp/envoyos-health"))
 assert.equal(status.database,"ready")
 assert.equal(status.issuer,"unavailable")
-assert.equal(status.max,5)
+assert.equal(status.max,2)
 for(const [path,status] of Object.entries({"/health/live":204,"/health":503,"/library":200,"/tide.svg":200,"/auth/session":401,"/tide/accounts":401,"/images/media_01jd0w43k7ey5bkc3d4sygx3qx":401})){
  const result=await new Promise((resolve,reject)=>request(base+path,{headers:{host:"tide.example.test"}},r=>{r.resume();resolve(r.statusCode)}).on("error",reject).end())
  assert.equal(result,status,path)

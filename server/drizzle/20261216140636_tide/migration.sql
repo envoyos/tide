@@ -412,6 +412,7 @@ CREATE TABLE "post_metrics" (
 	"reposts" integer NOT NULL,
 	"quotes" integer NOT NULL,
 	"bookmarks" integer NOT NULL,
+	"unknown_counts" text[] DEFAULT '{}'::text[] NOT NULL,
 	CONSTRAINT "post_metrics_pkey" PRIMARY KEY("user_id","x_post_id","captured_at")
 );
 --> statement-breakpoint
@@ -517,6 +518,8 @@ CREATE TABLE "reminders" (
 	"suggestion_id" uuid NOT NULL,
 	"account_id" uuid NOT NULL,
 	"at" timestamp with time zone NOT NULL,
+	"wake_at" timestamp with time zone,
+	"waits" integer DEFAULT 0 NOT NULL,
 	"status" text NOT NULL,
 	"created_at" timestamp with time zone NOT NULL,
 	CONSTRAINT "reminders_pkey" PRIMARY KEY("user_id","id")

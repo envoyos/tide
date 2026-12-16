@@ -10,7 +10,6 @@ import { Memory } from "../../../../src/modules/memory/Memory.ts"
 import { People } from "../../../../src/modules/people/People.ts"
 import { UserSettings } from "../../../../src/modules/settings/UserSettings.ts"
 import { Suggestions } from "../../../../src/modules/suggestions/Suggestions.ts"
-import { OpenReplyWindow } from "../../../../src/modules/windows/OpenReplyWindow.ts"
 import { ReplyWindows } from "../../../../src/modules/windows/ReplyWindows.ts"
 import { replyWindows } from "../../../../src/modules/windows/tables.ts"
 import { WindowClaims } from "../../../../src/modules/windows/WindowClaims.ts"
@@ -24,6 +23,7 @@ import { linkedUser } from "../../../fixtures/Telegram.ts"
 import { RecordedModel } from "../../../utils/RecordedModel.ts"
 import { savePosts } from "../../../utils/TestCaptures.ts"
 import { TestFeatures } from "../../../utils/TestFeatures.ts"
+import { drain } from "../../../utils/TestWork.ts"
 
 const ME = "100" as XUserId
 const CAP = fullPerson({ id: "301" as XUserId, handle: "cap" })
@@ -65,14 +65,14 @@ layer(TestFeatures)("ReplyWindows", (it) => {
   describe("open", () => {
     it.effect("pings once for a fresh circle post worth a reply: a now reply from windowDraft and Open in X", () =>
       Effect.gen(function*() {
-        const { account, post, thread, user } = yield* fresh("701")
+        const { post, thread, user } = yield* fresh("701")
         yield* (yield* RecordedModel).answer(
           { job: "windowTriage", subject: post.id, value: { worth: true, why: "He asked a real question." } },
           { job: "windowDraft", subject: post.id, value: ANGLES }
         )
 
         const claimed = yield* (yield* WindowClaims).consider(user.id, [post])
-        yield* OpenReplyWindow.execute({ userId: user.id, accountId: account.id, postId: post.id })
+        yield* drain(user.id, "window.open")
         const again = yield* (yield* WindowClaims).consider(user.id, [post])
         const row = yield* rowOf(user.id, post.id)
         const { suggestion } = yield* (yield* Suggestions).get(user.id, row!.suggestionId as SuggestionId)
@@ -111,7 +111,7 @@ layer(TestFeatures)("ReplyWindows", (it) => {
 
     it.effect("a ping Telegram didn't take: skip with the reason, not counted or listed as pinged", () =>
       Effect.gen(function*() {
-        const { account, post, user } = yield* fresh("703")
+        const { post, user } = yield* fresh("703")
         yield* (yield* RecordedModel).answer(
           { job: "windowTriage", subject: post.id, value: { worth: true, why: "He asked a real question." } },
           { job: "windowDraft", subject: post.id, value: ANGLES }
@@ -119,7 +119,7 @@ layer(TestFeatures)("ReplyWindows", (it) => {
         yield* (yield* ChatTest.ChatTest).failNext("post", new Transport({ retry: "uncertain", detail: "down" }))
 
         yield* (yield* WindowClaims).consider(user.id, [post])
-        yield* OpenReplyWindow.execute({ userId: user.id, accountId: account.id, postId: post.id })
+        yield* drain(user.id, "window.open")
         const row = yield* rowOf(user.id, post.id)
 
         assert.deepStrictEqual(
@@ -129,7 +129,7 @@ layer(TestFeatures)("ReplyWindows", (it) => {
         assert.deepStrictEqual(yield* (yield* ReplyWindows).list(user.id, {}), [])
       }))
 
-    it.effect("a claim whose workflow never started: the maintenance tick resumes it without another capture", () =>
+    it.effect("a claim whose job never started: the recovery schedule resumes it without another capture", () =>
       Effect.gen(function*() {
         const { account, post, user } = yield* fresh("704")
         yield* (yield* UserSettings).update(user.id, { quietHours: { from: "00:00", to: "23:59" } })
@@ -142,7 +142,7 @@ layer(TestFeatures)("ReplyWindows", (it) => {
         })
 
         const started = yield* (yield* WindowClaims).resume(user.id)
-        yield* OpenReplyWindow.execute({ userId: user.id, accountId: account.id, postId: post.id })
+        yield* drain(user.id, "window.open")
         const again = yield* (yield* WindowClaims).consider(user.id, [post])
 
         assert.deepStrictEqual([started, again, (yield* rowOf(user.id, post.id))?.decision], [1, 0, "quiet"])
@@ -150,7 +150,7 @@ layer(TestFeatures)("ReplyWindows", (it) => {
 
     it.effect("records skip with Haiku's reason when not worth it, and drafts nothing", () =>
       Effect.gen(function*() {
-        const { account, post, user } = yield* fresh("702")
+        const { post, user } = yield* fresh("702")
         yield* (yield* RecordedModel).answer({
           job: "windowTriage",
           subject: post.id,
@@ -158,7 +158,7 @@ layer(TestFeatures)("ReplyWindows", (it) => {
         })
 
         yield* (yield* WindowClaims).consider(user.id, [post])
-        yield* OpenReplyWindow.execute({ userId: user.id, accountId: account.id, postId: post.id })
+        yield* drain(user.id, "window.open")
         const row = yield* rowOf(user.id, post.id)
 
         assert.deepStrictEqual(
@@ -172,10 +172,10 @@ layer(TestFeatures)("ReplyWindows", (it) => {
       postId: string,
       arrange: (userId: UserId) => Effect.Effect<unknown, unknown, UserSettings | BudgetFixture>
     ) {
-      const { account, post, user } = yield* fresh(postId)
+      const { post, user } = yield* fresh(postId)
       yield* arrange(user.id)
       yield* (yield* WindowClaims).consider(user.id, [post])
-      yield* OpenReplyWindow.execute({ userId: user.id, accountId: account.id, postId: post.id })
+      yield* drain(user.id, "window.open")
       const row = yield* rowOf(user.id, post.id)
       return [row?.decision, row?.reason, (yield* (yield* RecordedModel).jobPrompts("windowTriage", post.id)).length]
     })

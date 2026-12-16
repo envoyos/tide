@@ -1,4 +1,4 @@
-import type { AccountId, UserId } from "@envoyos/tide-domain/Ids"
+import type { UserId } from "@envoyos/tide-domain/Ids"
 import { WINDOW_MAX_AGE } from "@envoyos/tide-domain/windows/Window"
 import type { XPost } from "@envoyos/tide-domain/x/XPost"
 import { and, eq, gt, inArray, isNull, lte } from "drizzle-orm"
@@ -7,11 +7,10 @@ import * as DateTime from "effect/DateTime"
 import * as Duration from "effect/Duration"
 import * as Effect from "effect/Effect"
 import * as Layer from "effect/Layer"
-import * as WorkflowEngine from "effect/workflow/WorkflowEngine"
 import { Database } from "../../platform/db/Database.ts"
+import { Intents, reference } from "../../roles/Intents.ts"
 import { Accounts } from "../accounts/Accounts.ts"
 import { MemoryReads } from "../memory/MemoryReads.ts"
-import { OpenReplyWindow } from "./OpenReplyWindow.ts"
 import { replyWindows } from "./tables.ts"
 
 /**
@@ -34,9 +33,9 @@ export class WindowClaims extends Context.Service<WindowClaims, {
       const db = yield* Database
       const accounts = yield* Accounts
       const memory = yield* MemoryReads
-      const engine = yield* WorkflowEngine.WorkflowEngine
+      const queue = yield* Intents
 
-      // The server may have stopped between inserting a claim and starting its workflow. Reuse the original key.
+      // The server may have stopped between inserting a claim and starting its job. Reuse the original key.
       const resume = Effect.fn("WindowClaims.resume")(function*(userId: UserId) {
         const now = yield* DateTime.now
         const rows = yield* db.select({ accountId: replyWindows.accountId, postId: replyWindows.postId })
@@ -47,8 +46,7 @@ export class WindowClaims extends Context.Service<WindowClaims, {
             lte(replyWindows.seenAt, DateTime.subtract(now, { minutes: 1 }))
           )).orderBy(replyWindows.seenAt).limit(100).pipe(Effect.orDie)
         for (const { accountId, postId } of rows) {
-          yield* OpenReplyWindow.execute({ userId, accountId, postId }, { discard: true })
-            .pipe(Effect.provideService(WorkflowEngine.WorkflowEngine, engine))
+          yield* queue(userId, "window.open", { account: reference(accountId), post: postId })
         }
         return rows.length
       })
@@ -74,27 +72,25 @@ export class WindowClaims extends Context.Service<WindowClaims, {
           if (claimed.length === 0) continue
           const owner = userId as `user_${string}`
           const accountId = account.id as `account_${string}`
-          yield* db.insert(replyWindows).values(claimed.map((post) => ({
-            userId: owner,
-            accountId,
-            postId: post.id,
-            authorId: post.authorId,
-            seenAt: now
-          }))).onConflictDoNothing().pipe(Effect.orDie)
-          // The claim and the workflow start can't share a transaction, so a crash between them leaves a window with
-          // no decision. Starting every undecided window again is safe: the workflow's idempotency key runs it once,
-          // and `ReplyWindows.open` returns a recorded decision.
-          const rows = yield* db.select({ postId: replyWindows.postId }).from(replyWindows).where(and(
-            eq(replyWindows.userId, owner),
-            eq(replyWindows.accountId, accountId),
-            inArray(replyWindows.postId, claimed.map((post) => post.id)),
-            isNull(replyWindows.decision)
-          )).pipe(Effect.orDie)
-          for (const { postId } of rows) {
-            yield* OpenReplyWindow.execute({ userId, accountId: account.id as AccountId, postId }, { discard: true })
-              .pipe(Effect.provideService(WorkflowEngine.WorkflowEngine, engine))
-          }
-          started += rows.length
+          started += yield* db.transaction(Effect.fnUntraced(function*(tx) {
+            yield* tx.insert(replyWindows).values(claimed.map((post) => ({
+              userId: owner,
+              accountId,
+              postId: post.id,
+              authorId: post.authorId,
+              seenAt: now
+            }))).onConflictDoNothing().pipe(Effect.orDie)
+            const rows = yield* tx.select({ postId: replyWindows.postId }).from(replyWindows).where(and(
+              eq(replyWindows.userId, owner),
+              eq(replyWindows.accountId, accountId),
+              inArray(replyWindows.postId, claimed.map((post) => post.id)),
+              isNull(replyWindows.decision)
+            )).pipe(Effect.orDie)
+            for (const { postId } of rows) {
+              yield* queue(userId, "window.open", { account: reference(accountId), post: postId })
+            }
+            return rows.length
+          })).pipe(Effect.orDie)
         }
         return started
       })

@@ -9,7 +9,6 @@ import {
 import { and, eq, isNull, lt } from "drizzle-orm"
 import type * as ChatUi from "effect/chat/ChatUi"
 import * as Context from "effect/Context"
-import * as Cron from "effect/Cron"
 import * as DateTime from "effect/DateTime"
 import * as Duration from "effect/Duration"
 import * as Effect from "effect/Effect"
@@ -122,7 +121,7 @@ export class TelegramActions extends Context.Service<TelegramActions, {
  */
 export const ActionsSweepCron = measuredCron({
   name: "telegram.actionsSweep",
-  cron: Cron.parseUnsafe("45 4 * * *"),
+  cron: "45 4 * * *",
   execute: TelegramActions.use((actions) => Effect.asVoid(actions.sweep)),
   skipIfOlderThan: Duration.hours(6)
 })

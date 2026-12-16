@@ -184,7 +184,10 @@ export class Reminders extends Context.Service<Reminders, {
         const reminder = yield* find(userId, id)
         if (reminder === undefined || reminder.status !== "pending") return { _tag: "Gone" } as const
         const detail = yield* suggestions.get(userId, reminder.suggestionId as SuggestionId).pipe(Effect.option)
-        if (Option.isNone(detail) || detail.value.suggestion.status !== "scheduled") {
+        if (
+          Option.isNone(detail) || detail.value.suggestion.status !== "scheduled" ||
+          (yield* accounts.get(userId, detail.value.suggestion.accountId).pipe(Effect.orDie)).archivedAt !== null
+        ) {
           yield* cancel(userId, id)
           return { _tag: "Gone" } as const
         }

@@ -2,7 +2,7 @@
   "type": "base",
   "version": "10",
   "dialect": "postgres",
-  "id": "4b1aa887-6422-4270-bb41-70a373df2c6e",
+  "id": "8d1bd2a6-72dc-4788-a21a-1a80dd85809e",
   "prevIds": [
     "00000000-0000-0000-0000-000000000000"
   ],
@@ -9064,6 +9064,19 @@
     },
     {
       "schema": "public",
+      "table": "post_metrics",
+      "name": "unknown_counts",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 1,
+      "default": "'{}'",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
       "table": "post_states",
       "name": "user_id",
       "type": "uuid",
@@ -9958,6 +9971,32 @@
       "notNull": true,
       "dimensions": 0,
       "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "reminders",
+      "name": "wake_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "reminders",
+      "name": "waits",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "0",
       "generated": null,
       "identity": null,
       "entityType": "columns"

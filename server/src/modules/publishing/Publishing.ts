@@ -18,8 +18,8 @@ import * as Context from "effect/Context"
 import * as DateTime from "effect/DateTime"
 import * as Effect from "effect/Effect"
 import * as Layer from "effect/Layer"
-import * as WorkflowEngine from "effect/workflow/WorkflowEngine"
 import { Database } from "../../platform/db/Database.ts"
+import { Intents, reference } from "../../roles/Intents.ts"
 import { Accounts } from "../accounts/Accounts.ts"
 import { postAnalytics } from "../analytics/tables.ts"
 import { interactions } from "../engagement/tables.ts"
@@ -27,7 +27,6 @@ import { LiveEvents } from "../events/LiveEvents.ts"
 import { posts } from "../posts/tables.ts"
 import { Posting } from "../suggestions/Posting.ts"
 import { suggestionEvents, suggestions } from "../suggestions/tables.ts"
-import { JudgeMatch } from "./MatchJudge.ts"
 
 const MATCHED = { kind: "server", reason: "match" } as const
 const STAGES = ["none", "h24", "h72"] as const
@@ -73,7 +72,7 @@ export class Publishing extends Context.Service<Publishing, {
       const db = yield* Database
       const accounts = yield* Accounts
       const posting = yield* Posting
-      const engine = yield* WorkflowEngine.WorkflowEngine
+      const queue = yield* Intents
       const live = yield* LiveEvents
 
       // The account's own replies under `post`, each answering the one before: a thread's later parts, oldest first.
@@ -157,12 +156,10 @@ export class Publishing extends Context.Service<Publishing, {
 
           if (verdict._tag === "Unsure") {
             for (const candidate of verdict.candidates) {
-              yield* posting.markUnsure(userId, candidate.id, [{ postId: post.id, similarity: candidate.similarity }])
-              // The server's model judges it once; what it isn't sure of waits for the owner.
-              yield* JudgeMatch.execute({ userId, suggestionId: candidate.id, candidates: post.id }, { discard: true })
-                .pipe(
-                  Effect.provideService(WorkflowEngine.WorkflowEngine, engine)
-                )
+              yield* db.transaction(Effect.fnUntraced(function*() {
+                yield* posting.markUnsure(userId, candidate.id, [{ postId: post.id, similarity: candidate.similarity }])
+                yield* queue(userId, "match.judge", { suggestion: reference(candidate.id), post: post.id })
+              })).pipe(Effect.orDie)
             }
           }
           if (verdict._tag !== "Sure") continue

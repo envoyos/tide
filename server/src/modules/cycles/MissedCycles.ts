@@ -1,4 +1,3 @@
-import * as Cron from "effect/Cron"
 import * as Duration from "effect/Duration"
 import * as Effect from "effect/Effect"
 import { measuredCron } from "../../platform/engine/Measured.ts"
@@ -16,7 +15,7 @@ import { LightRefresh } from "./LightRefresh.ts"
  */
 export const MissedCyclesCron = measuredCron({
   name: "cycles.missed",
-  cron: Cron.parseUnsafe("15,45 * * * *"),
+  cron: "15,45 * * * *",
   execute: Effect.gen(function*() {
     const cycles = yield* Cycles
     const refresh = yield* LightRefresh

@@ -1,3 +1,4 @@
+import { drain } from "./TestWork.ts"
 // Captures in tests: uploading a batch and awaiting its parse, and counting what a user's captures wrote.
 import type { CaptureId, DeviceId, UserId } from "@envoyos/tide-domain/Ids"
 import type { XPost } from "@envoyos/tide-domain/x/XPost"
@@ -5,7 +6,6 @@ import { count, eq } from "drizzle-orm"
 import * as DateTime from "effect/DateTime"
 import * as Effect from "effect/Effect"
 import { Captures } from "../../src/modules/capture/Captures.ts"
-import { ParseCapture } from "../../src/modules/capture/ParseCapture.ts"
 import { people, peopleSnapshots, relationships } from "../../src/modules/people/tables.ts"
 import { Posts } from "../../src/modules/posts/Posts.ts"
 import { postMetrics, posts, postStates, sightings } from "../../src/modules/posts/tables.ts"
@@ -14,13 +14,10 @@ import { upload } from "../fixtures/Captures.ts"
 
 const device = "device_01m9d3xr80f8dr5gymwqvafe69" as DeviceId
 
-/**
- * Uploads `records` for `userId` and waits for their parse: starting `ParseCapture` again with the capture's key awaits
- * the one the upload started.
- */
+/** Commit and consume the capture before reading its domain records. */
 export const ingest = Effect.fnUntraced(function*(userId: UserId, records: Parameters<typeof upload>[0]) {
   const receipt = yield* (yield* Captures).receive(userId, device, upload(records))
-  yield* ParseCapture.execute({ userId, captureId: receipt.captureId })
+  yield* drain(userId, "capture.parse")
   return receipt.captureId as CaptureId
 })
 

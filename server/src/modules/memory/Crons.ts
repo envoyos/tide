@@ -1,4 +1,3 @@
-import * as Cron from "effect/Cron"
 import * as Duration from "effect/Duration"
 import * as Effect from "effect/Effect"
 import { measuredCron } from "../../platform/engine/Measured.ts"
@@ -13,7 +12,7 @@ import { Memory } from "./Memory.ts"
  */
 export const MemoryExpiryCron = measuredCron({
   name: "memory.expire",
-  cron: Cron.parseUnsafe("50 * * * *"),
+  cron: "50 * * * *",
   execute: Memory.use((memory) => Effect.asVoid(memory.expire)),
   skipIfOlderThan: Duration.minutes(30)
 })

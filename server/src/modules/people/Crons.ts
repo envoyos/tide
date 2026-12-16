@@ -1,4 +1,3 @@
-import * as Cron from "effect/Cron"
 import * as Duration from "effect/Duration"
 import * as Effect from "effect/Effect"
 import { measuredCron } from "../../platform/engine/Measured.ts"
@@ -13,7 +12,7 @@ import { PeopleStats } from "./PeopleStats.ts"
  */
 export const PeopleStatsCron = measuredCron({
   name: "people.stats",
-  cron: Cron.parseUnsafe("40 * * * *"),
+  cron: "40 * * * *",
   execute: PeopleStats.use((stats) => Effect.asVoid(stats.sweep)),
   skipIfOlderThan: Duration.minutes(30)
 })

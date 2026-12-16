@@ -6,7 +6,6 @@ import { dayOf } from "@envoyos/tide-domain/plan/Plan"
 import { and, eq, isNull } from "drizzle-orm"
 import type * as Prompt from "effect/ai/Prompt"
 import * as Context from "effect/Context"
-import * as Cron from "effect/Cron"
 import * as DateTime from "effect/DateTime"
 import * as Duration from "effect/Duration"
 import * as Effect from "effect/Effect"
@@ -222,7 +221,7 @@ export class HealthExplain extends Context.Service<HealthExplain, {
  */
 export const HealthDailyCron = measuredCron({
   name: "health.daily",
-  cron: Cron.parseUnsafe("25 * * * *"),
+  cron: "25 * * * *",
   execute: HealthExplain.use((health) => Effect.asVoid(health.sweep)),
   skipIfOlderThan: Duration.minutes(30)
 })

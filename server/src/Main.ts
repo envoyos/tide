@@ -1,22 +1,14 @@
 /**
- * A single Tide process owns HTTP, its PostgreSQL workflow journal and outbound worker.
+ * A single Tide process owns HTTP, the transactional outbox and outbound worker.
  * @stability unstable
  * @since 0.0.1
  */
 import { NodeServices } from "@effect/platform-node"
 import { database, verify } from "@envoyos/runtime/Database"
 import { health, server, web } from "@envoyos/runtime/Server"
-import { run } from "@envoyos/runtime/Worker"
+import { dispatchOutbox, run } from "@envoyos/runtime/Worker"
 import { Config, Effect, Layer, Schedule } from "effect"
-import {
-  ClusterWorkflowEngine,
-  RunnerHealth,
-  Runners,
-  Sharding,
-  ShardingConfig,
-  SqlMessageStorage,
-  SqlRunnerStorage
-} from "effect/cluster"
+
 import { layerWebCrypto } from "effect/crypto/Digest"
 import { FetchHttpClient, HttpRouter } from "effect/http"
 
@@ -27,7 +19,6 @@ import { Messenger } from "./modules/telegram/Messenger.ts"
 import { TelegramLinks } from "./modules/telegram/TelegramLinks.ts"
 import { capabilities } from "./platform/Capabilities.ts"
 import { Database } from "./platform/db/Database.ts"
-import { Background } from "./platform/engine/Measured.ts"
 import { Idempotency } from "./platform/http/Idempotency.ts"
 import { tideHttp } from "./platform/http/Installed.ts"
 import { Models } from "./platform/models/Models.ts"
@@ -36,7 +27,7 @@ import { ObjectStorage } from "./platform/storage/ObjectStorage.ts"
 import { mediaRoutes } from "./platform/storage/Transfers.ts"
 import { dispatch } from "./roles/Dispatch.ts"
 import { FeaturesLive } from "./roles/Features.ts"
-import { IngestLive, NotifyLive } from "./roles/Workers.ts"
+import { Intents } from "./roles/Intents.ts"
 
 const program = Effect.gen(function*() {
   const journal = verify(application.id, yield* history)
@@ -44,17 +35,9 @@ const program = Effect.gen(function*() {
   const { routes, access, background } = yield* tideHttp(application)
   const issuer = yield* Config.NonEmptyString("ENVOYOS_ISSUER")
   const origin = yield* Config.NonEmptyString("ENVOYOS_ORIGIN")
-  // The runtime role cannot create tables. The migrator owns both journals.
-  const runner = Sharding.layer.pipe(
-    Layer.provideMerge(Runners.layerNoop),
-    Layer.provideMerge(SqlMessageStorage.layerStorage({})),
-    Layer.provide([SqlRunnerStorage.layerStorage({}), RunnerHealth.layerNoop]),
-    Layer.provide(ShardingConfig.layerFromEnv())
-  )
-  const runtime = ClusterWorkflowEngine.layer.pipe(Layer.provide(runner))
   const services = FeaturesLive.pipe(
     Layer.provideMerge([
-      Layer.succeed(Background, background),
+      Intents.layer(),
       access,
       RateLimiterLive,
       Idempotency.layer,
@@ -65,8 +48,7 @@ const program = Effect.gen(function*() {
     ]),
     Layer.provideMerge([
       Database.layer,
-      AppConfig.layer(origin, issuer.replace("https://api.", "https://mcp.") + "/mcp"),
-      runtime
+      AppConfig.layer(origin, issuer.replace("https://api.", "https://mcp.") + "/mcp")
     ])
   )
   const pages = web(application, {
@@ -88,7 +70,7 @@ const program = Effect.gen(function*() {
     }),
     Effect.catch(() => Effect.logError("Tide worker requires repair"))
   )
-  return yield* Effect.all([Layer.launch(Layer.mergeAll(http, IngestLive, NotifyLive)), polling], {
+  return yield* Effect.all([Layer.launch(http), dispatchOutbox(application), polling], {
     concurrency: "unbounded",
     discard: true
   }).pipe(Effect.provide(services))

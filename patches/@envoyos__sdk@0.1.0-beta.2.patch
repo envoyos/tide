@@ -1,3 +1,220 @@
+diff --git a/dist/Application.d.ts b/dist/Application.d.ts
+index d44b7659f9aa64a4ca5c3f8766b99ac4f249d03d..4e71ee5fb0b1bbbafc8bb8bca6b6d3bc7d6e718f 100644
+--- a/dist/Application.d.ts
++++ b/dist/Application.d.ts
+@@ -127,6 +127,31 @@ export declare const Desktop: Schema.Struct<{
+         }>>;
+     }>]>>>;
+ }>;
++/**
++ * An application-owned environment field shown during installation.
++ * @stability unstable
++ * @category schemas
++ * @since 0.0.1
++ */
++export declare const Setting: Schema.Struct<{
++    readonly key: Schema.String;
++    readonly label: Schema.NonEmptyString;
++    readonly kind: Schema.Literals<readonly ["text", "secret", "url", "boolean", "number", "select", "extension-origin", "duration"]>;
++    readonly required: Schema.Boolean;
++    readonly choices: Schema.optionalKey<Schema.$Array<Schema.NonEmptyString>>;
++}>;
++/** Signed runtime pool requirements. Leave at least one connection for foreground requests.
++ * @stability unstable
++ * @category schemas
++ * @since 0.0.1
++ */
++export declare const DatabaseProfile: Schema.Struct<{
++    readonly minimum: Schema.Int;
++    readonly recommended: Schema.Int;
++    readonly listeners: Schema.Int;
++    readonly workflows: Schema.Int;
++    readonly requiresIssuer: Schema.Boolean;
++}>;
+ /**
+  * The application version is independent of the manifest wire version.
+  * @stability unstable
+@@ -194,6 +219,13 @@ export declare const Manifest: Schema.Struct<{
+             }>>;
+         }>]>>>;
+     }>>;
++    readonly settings: Schema.optionalKey<Schema.$Array<Schema.Struct<{
++        readonly key: Schema.String;
++        readonly label: Schema.NonEmptyString;
++        readonly kind: Schema.Literals<readonly ["text", "secret", "url", "boolean", "number", "select", "extension-origin", "duration"]>;
++        readonly required: Schema.Boolean;
++        readonly choices: Schema.optionalKey<Schema.$Array<Schema.NonEmptyString>>;
++    }>>>;
+     readonly resources: Schema.optionalKey<Schema.$Array<Schema.Struct<{
+         readonly name: Schema.String;
+         readonly label: Schema.NonEmptyString;
+@@ -207,6 +239,24 @@ export declare const Manifest: Schema.Struct<{
+         readonly attempts: Schema.Int;
+         readonly concurrency: Schema.Int;
+         readonly intervalMinutes: Schema.optionalKey<Schema.Int>;
++        readonly retrySafe: Schema.optionalKey<Schema.Boolean>;
++        readonly outbox: Schema.optionalKey<Schema.Boolean>;
++        readonly recurring: Schema.optionalKey<Schema.Struct<{
++            readonly rule: Schema.Union<readonly [Schema.Struct<{
++                readonly kind: Schema.Literal<"cron">;
++                readonly expression: Schema.NonEmptyString;
++                readonly timezone: Schema.NonEmptyString;
++            }>, Schema.Struct<{
++                readonly kind: Schema.Literal<"interval">;
++                readonly everyMs: Schema.Int;
++            }>, Schema.Struct<{
++                readonly kind: Schema.Literal<"once">;
++                readonly at: Schema.Int;
++            }>]>;
++            readonly misfire: Schema.optionalKey<Schema.Literals<readonly ["skip", "catch_up_once", "catch_up_all"]>>;
++            readonly catchUpLimit: Schema.optionalKey<Schema.Int>;
++            readonly expiresAfterMs: Schema.optionalKey<Schema.Int>;
++        }>>;
+         readonly optionalCapabilities: Schema.optionalKey<Schema.$Array<Schema.String>>;
+         readonly capabilities: Schema.optionalKey<Schema.$Array<Schema.String>>;
+     }>>>;
+@@ -238,6 +288,13 @@ export declare const Manifest: Schema.Struct<{
+         readonly required: Schema.$Array<Schema.String>;
+         readonly optional: Schema.$Array<Schema.String>;
+     }>;
++    readonly database: Schema.optionalKey<Schema.Struct<{
++        readonly minimum: Schema.Int;
++        readonly recommended: Schema.Int;
++        readonly listeners: Schema.Int;
++        readonly workflows: Schema.Int;
++        readonly requiresIssuer: Schema.Boolean;
++    }>>;
+ }>;
+ /**
+  * Validated public application metadata.
+@@ -265,12 +322,12 @@ export declare const Application: {
+  */
+ export declare const discover: <A extends Manifest>(application: A, name: NoInfer<A["capabilities"]["optional" | "required"][number]>) => Effect.Effect<{
+     readonly _tag: "Available";
+-} | {
+-    readonly _tag: "NotConfigured";
+ } | {
+     readonly _tag: "Denied";
+ } | {
+     readonly _tag: "Expired";
++} | {
++    readonly _tag: "NotConfigured";
+ } | {
+     readonly _tag: "QuotaExceeded";
+ } | {
+diff --git a/dist/Application.js b/dist/Application.js
+index 733c9f6ea767447e3497200a3413741428d73904..8368ce2692c6f05d2cce24336a74ad28d8cd1ee7 100644
+--- a/dist/Application.js
++++ b/dist/Application.js
+@@ -74,6 +74,34 @@ export const Desktop = Schema.Struct({
+     commands: Schema.optionalKey(desktopLinks),
+     widgets: Schema.optionalKey(Schema.Array(DesktopWidget).check(Schema.isMaxLength(8), uniqueDesktopIds))
+ });
++/**
++ * An application-owned environment field shown during installation.
++ * @stability unstable
++ * @category schemas
++ * @since 0.0.1
++ */
++export const Setting = Schema.Struct({
++    key: Schema.String.check(Schema.isPattern(/^[A-Z][A-Z0-9_]{1,63}$/)),
++    label: displayName,
++    kind: Schema.Literals(["text", "secret", "url", "boolean", "number", "select", "extension-origin", "duration"]),
++    required: Schema.Boolean,
++    choices: Schema.optionalKey(Schema.Array(displayName).check(Schema.isMinLength(1), Schema.isMaxLength(32)))
++});
++const connections = Schema.Int.check(Schema.isBetween({ minimum: 1, maximum: 64 }));
++const reserved = Schema.Int.check(Schema.isBetween({ minimum: 0, maximum: 63 }));
++/** Signed runtime pool requirements. Leave at least one connection for foreground requests.
++ * @stability unstable
++ * @category schemas
++ * @since 0.0.1
++ */
++export const DatabaseProfile = Schema.Struct({
++    minimum: connections,
++    recommended: connections,
++    listeners: reserved,
++    workflows: reserved,
++    requiresIssuer: Schema.Boolean
++}).check(Schema.makeFilter((p) => p.minimum <= p.recommended && p.listeners + p.workflows < p.minimum ||
++    "Invalid database reservations or recommendation"));
+ /**
+  * The application version is independent of the manifest wire version.
+  * @stability unstable
+@@ -89,6 +117,7 @@ export const Manifest = Schema.Struct({
+     icon: Schema.optionalKey(Schema.String.check(Schema.isPattern(/^\/[a-zA-Z0-9_-]+\.(?:png|svg|webp)$/))),
+     surfaces: Schema.optionalKey(Schema.Array(Schema.Literals(["web", "worker", "api"]))),
+     desktop: Schema.optionalKey(Desktop),
++    settings: Schema.optionalKey(Schema.Array(Setting).check(Schema.isMaxLength(32))),
+     resources: Schema.optionalKey(Schema.Array(Schema.Struct({ name: Schema.String.check(Schema.isPattern(/^[a-z][a-z0-9_-]{0,63}$/)), label: displayName }))),
+     jobs: Schema.optionalKey(Declarations),
+     events: Schema.optionalKey(Topics),
+@@ -102,8 +131,19 @@ export const Manifest = Schema.Struct({
+         streaming: Schema.Boolean,
+         tools: Schema.Boolean
+     })).check(Schema.isMaxLength(64))),
+-    capabilities: Schema.Struct({ required: names, optional: names })
+-}).check(Schema.makeFilter(({ capabilities, resources, surfaces, desktop, intelligence, jobs, events, tools, notifications, telegram }) => {
++    capabilities: Schema.Struct({ required: names, optional: names }),
++    database: Schema.optionalKey(DatabaseProfile)
++}).check(Schema.makeFilter(({ id, settings, capabilities, resources, surfaces, desktop, intelligence, jobs, events, tools, notifications, telegram }) => {
++    if (settings) {
++        const prefix = id.toUpperCase().replaceAll("-", "_") + "_";
++        if (new Set(settings.map((field) => field.key)).size !== settings.length)
++            return "Duplicate setting";
++        for (const field of settings) {
++            if (!field.key.startsWith(prefix) || (field.kind === "select") !== !!field.choices) {
++                return "Invalid app setting";
++            }
++        }
++    }
+     const all = [...capabilities.required, ...capabilities.optional];
+     if (new Set(all).size !== all.length)
+         return "Declare each capability once";
+diff --git a/dist/Client.d.ts b/dist/Client.d.ts
+index a81719453b63eefd91618f9644d060bc3f09d40d..c8975e86b482acaa1d23680c6e9d51e8ef72350f 100644
+--- a/dist/Client.d.ts
++++ b/dist/Client.d.ts
+@@ -3,7 +3,7 @@
+  * @stability unstable
+  * @since 0.0.1
+  */
+-import { Effect } from "effect";
++import { Effect, Schema } from "effect";
+ import { HttpClient } from "effect/http";
+ /**
+  * Include the browser cookie only when calling a trusted platform origin.
+@@ -25,7 +25,7 @@ export declare const session: (baseUrl: string | URL) => Effect.Effect<{
+         readonly fresh: boolean;
+     };
+     readonly csrf: string;
+-}, import("effect/http/HttpClientError").HttpClientError | import("effect/Schema").SchemaError | {
++}, import("effect/http/HttpClientError").HttpClientError | Schema.SchemaError | {
+     readonly _tag: "Unauthorized";
+ } | {
+     readonly _tag: "PayloadTooLarge";
+@@ -37,3 +37,19 @@ export declare const session: (baseUrl: string | URL) => Effect.Effect<{
+     readonly _tag: "Unavailable";
+     readonly requestId: string;
+ }, HttpClient.HttpClient>;
++/**
++ * Distinguish a session transition from a policy decision or temporary failure.
++ * Supply a schema from bootstrapSchema and the trusted application URL.
++ * @stability unstable
++ * @category operations
++ * @since 0.0.1
++ */
++export declare const bootstrap: <S extends Schema.Decoder<unknown>>(schema: S, url: string, pending?: Promise<Response | null> | undefined) => Effect.Effect<S["Type"], {
++    readonly _tag: "Unauthorized";
++} | {
++    readonly _tag: "Forbidden";
++} | {
++    readonly _tag: "StaleRelease";
++} | {
++    readonly _tag: "Unavailable";
++}, S["DecodingServices"]>;
+diff --git a/dist/Client.js b/dist/Client.js
+index e049e3167bc315cbca4096ec556acf1fdfbf49b2..eae04baba6e6e81c9ee3947a1285b5a5ec0b5dbc 100644
 --- a/dist/Client.js
 +++ b/dist/Client.js
 @@ -3,7 +3,7 @@
@@ -9,7 +226,7 @@
  import { FetchHttpClient, HttpClient } from "effect/http";
  import { HttpApi, HttpApiClient } from "effect/http-api";
  import { sessionGroup } from "./Session.js";
-@@ -25,3 +25,35 @@
+@@ -25,3 +25,35 @@ export const session = Effect.fn("App.session")(function* (baseUrl) {
      const client = yield* HttpApiClient.make(api, { baseUrl, transformClient: credentials });
      return yield* client.app.session();
  });
@@ -45,77 +262,636 @@
 +        return error;
 +    return { _tag: "Unavailable" };
 +}));
---- a/dist/Client.d.ts
-+++ b/dist/Client.d.ts
-@@ -3,7 +3,7 @@
-  * @stability unstable
+diff --git a/dist/Jobs.d.ts b/dist/Jobs.d.ts
+index 5ca3ee09401709d3437ebb2b21acb3862dab4d57..2cd992a9ccc5c797b873d4823aab7462533fb0ae 100644
+--- a/dist/Jobs.d.ts
++++ b/dist/Jobs.d.ts
+@@ -4,6 +4,23 @@
   * @since 0.0.1
   */
--import { Effect } from "effect";
-+import { Effect, Schema } from "effect";
- import { HttpClient } from "effect/http";
- /**
-  * Include the browser cookie only when calling a trusted platform origin.
-@@ -25,7 +25,7 @@
-         readonly fresh: boolean;
-     };
-     readonly csrf: string;
--}, import("effect/http/HttpClientError").HttpClientError | import("effect/Schema").SchemaError | {
-+}, import("effect/http/HttpClientError").HttpClientError | Schema.SchemaError | {
-     readonly _tag: "Unauthorized";
- } | {
-     readonly _tag: "PayloadTooLarge";
-@@ -37,3 +37,19 @@
-     readonly _tag: "Unavailable";
-     readonly requestId: string;
- }, HttpClient.HttpClient>;
+ import { Schema } from "effect";
 +/**
-+ * Distinguish a session transition from a policy decision or temporary failure.
-+ * Supply a schema from bootstrapSchema and the trusted application URL.
-+ * @stability unstable
-+ * @category operations
-+ * @since 0.0.1
-+ */
-+export declare const bootstrap: <S extends Schema.Decoder<unknown>>(schema: S, url: string, pending?: Promise<Response | null> | undefined) => Effect.Effect<S["Type"], {
-+    readonly _tag: "Unauthorized";
-+} | {
-+    readonly _tag: "Forbidden";
-+} | {
-+    readonly _tag: "StaleRelease";
-+} | {
-+    readonly _tag: "Unavailable";
-+}, S["DecodingServices"]>;
---- a/dist/Session.js
-+++ b/dist/Session.js
-@@ -42,3 +42,25 @@
-  * @since 0.0.1
-  */
- export const sessionGroup = (id) => HttpApiGroup.make(id).add(sessionEndpoint);
-+/**
-+ * Decode a verified launch with the product's own summary. The revision identifies
-+ * the grant. Display edits use their separate optimistic concurrency revision.
++ * Zoned calendar, anchored interval or absolute UTC millisecond instant.
 + * @stability unstable
 + * @category schemas
 + * @since 0.0.1
 + */
-+export const bootstrapSchema = (summary) => Schema.Struct({
-+    version: Schema.Literal(1),
-+    ...Session.fields,
-+    installation: Schema.NonEmptyString,
-+    grants: Schema.Array(Schema.NonEmptyString).check(Schema.isMaxLength(128)),
-+    revision: Schema.NonEmptyString,
-+    display: Schema.Struct({
-+        revision: Schema.Int.check(Schema.isGreaterThanOrEqualTo(0)),
-+        values: Schema.Record(Schema.String, Schema.Json)
++export declare const ScheduleRule: Schema.Union<readonly [Schema.Struct<{
++    readonly kind: Schema.Literal<"cron">;
++    readonly expression: Schema.NonEmptyString;
++    readonly timezone: Schema.NonEmptyString;
++}>, Schema.Struct<{
++    readonly kind: Schema.Literal<"interval">;
++    readonly everyMs: Schema.Int;
++}>, Schema.Struct<{
++    readonly kind: Schema.Literal<"once">;
++    readonly at: Schema.Int;
++}>]>;
+ /**
+  * Signed job contracts. A release can only request capabilities granted by the owner.
+  * @stability unstable
+@@ -20,6 +37,25 @@ export declare const Declaration: Schema.Struct<{
+     readonly concurrency: Schema.Int;
+     /** Run once per UTC interval while a worker is connected. The input must accept an empty object. */
+     readonly intervalMinutes: Schema.optionalKey<Schema.Int>;
++    readonly retrySafe: Schema.optionalKey<Schema.Boolean>;
++    /** Permit the authenticated application backend to dispatch its own committed intents. */
++    readonly outbox: Schema.optionalKey<Schema.Boolean>;
++    readonly recurring: Schema.optionalKey<Schema.Struct<{
++        readonly rule: Schema.Union<readonly [Schema.Struct<{
++            readonly kind: Schema.Literal<"cron">;
++            readonly expression: Schema.NonEmptyString;
++            readonly timezone: Schema.NonEmptyString;
++        }>, Schema.Struct<{
++            readonly kind: Schema.Literal<"interval">;
++            readonly everyMs: Schema.Int;
++        }>, Schema.Struct<{
++            readonly kind: Schema.Literal<"once">;
++            readonly at: Schema.Int;
++        }>]>;
++        readonly misfire: Schema.optionalKey<Schema.Literals<readonly ["skip", "catch_up_once", "catch_up_all"]>>;
++        readonly catchUpLimit: Schema.optionalKey<Schema.Int>;
++        readonly expiresAfterMs: Schema.optionalKey<Schema.Int>;
++    }>>;
+     readonly optionalCapabilities: Schema.optionalKey<Schema.$Array<Schema.String>>;
+     readonly capabilities: Schema.optionalKey<Schema.$Array<Schema.String>>;
+ }>;
+@@ -39,6 +75,25 @@ export declare const Declarations: Schema.$Array<Schema.Struct<{
+     readonly concurrency: Schema.Int;
+     /** Run once per UTC interval while a worker is connected. The input must accept an empty object. */
+     readonly intervalMinutes: Schema.optionalKey<Schema.Int>;
++    readonly retrySafe: Schema.optionalKey<Schema.Boolean>;
++    /** Permit the authenticated application backend to dispatch its own committed intents. */
++    readonly outbox: Schema.optionalKey<Schema.Boolean>;
++    readonly recurring: Schema.optionalKey<Schema.Struct<{
++        readonly rule: Schema.Union<readonly [Schema.Struct<{
++            readonly kind: Schema.Literal<"cron">;
++            readonly expression: Schema.NonEmptyString;
++            readonly timezone: Schema.NonEmptyString;
++        }>, Schema.Struct<{
++            readonly kind: Schema.Literal<"interval">;
++            readonly everyMs: Schema.Int;
++        }>, Schema.Struct<{
++            readonly kind: Schema.Literal<"once">;
++            readonly at: Schema.Int;
++        }>]>;
++        readonly misfire: Schema.optionalKey<Schema.Literals<readonly ["skip", "catch_up_once", "catch_up_all"]>>;
++        readonly catchUpLimit: Schema.optionalKey<Schema.Int>;
++        readonly expiresAfterMs: Schema.optionalKey<Schema.Int>;
++    }>>;
+     readonly optionalCapabilities: Schema.optionalKey<Schema.$Array<Schema.String>>;
+     readonly capabilities: Schema.optionalKey<Schema.$Array<Schema.String>>;
+ }>>;
+@@ -64,6 +119,24 @@ export declare function make(config: Omit<typeof Declaration.Type, "input" | "ou
+     readonly attempts: number;
+     readonly concurrency: number;
+     readonly intervalMinutes?: number;
++    readonly retrySafe?: boolean;
++    readonly outbox?: boolean;
++    readonly recurring?: {
++        readonly rule: {
++            readonly kind: "cron";
++            readonly expression: string;
++            readonly timezone: string;
++        } | {
++            readonly kind: "interval";
++            readonly everyMs: number;
++        } | {
++            readonly kind: "once";
++            readonly at: number;
++        };
++        readonly misfire?: "catch_up_all" | "catch_up_once" | "skip";
++        readonly catchUpLimit?: number;
++        readonly expiresAfterMs?: number;
++    };
+     readonly optionalCapabilities?: readonly string[];
+     readonly capabilities?: readonly string[];
+ };
+@@ -95,6 +168,16 @@ export declare const leaseMs = 45000;
+  */
+ export declare const Assignment: Schema.Struct<{
+     readonly owner: Schema.String;
++    readonly installation: Schema.String;
++    readonly installationRevision: Schema.Int;
++    readonly restoreGeneration: Schema.Int;
++    readonly operationKey: Schema.NonEmptyString;
++    readonly inputDigest: Schema.NonEmptyString;
++    readonly schedule: Schema.optionalKey<Schema.Struct<{
++        readonly id: Schema.String;
++        readonly revision: Schema.Int;
++        readonly scheduledAt: Schema.NullOr<Schema.Int>;
++    }>>;
+     readonly tool: Schema.optionalKey<Schema.Struct<{
+         readonly client: Schema.String;
+         readonly tool: Schema.String;
+@@ -113,6 +196,86 @@ export declare const Assignment: Schema.Struct<{
+     readonly traceId: Schema.NullOr<Schema.String>;
+     readonly parentSpanId: Schema.NullOr<Schema.String>;
+ }>;
++/**
++ * One worker advertises its free slots. The availability cursor never authorizes a run.
++ * @stability unstable
++ * @category schemas
++ * @since 0.1.0
++ */
++export declare const Availability: Schema.Struct<{
++    readonly capacity: Schema.Int;
++    readonly observed: Schema.Int;
++}>;
++/**
++ * A wake with no assignments asks the coordinator to check again.
++ * @stability unstable
++ * @category schemas
++ * @since 0.1.0
++ */
++export declare const Batch: Schema.Struct<{
++    readonly generation: Schema.Int;
++    readonly assignments: Schema.$Array<Schema.Struct<{
++        readonly owner: Schema.String;
++        readonly installation: Schema.String;
++        readonly installationRevision: Schema.Int;
++        readonly restoreGeneration: Schema.Int;
++        readonly operationKey: Schema.NonEmptyString;
++        readonly inputDigest: Schema.NonEmptyString;
++        readonly schedule: Schema.optionalKey<Schema.Struct<{
++            readonly id: Schema.String;
++            readonly revision: Schema.Int;
++            readonly scheduledAt: Schema.NullOr<Schema.Int>;
++        }>>;
++        readonly tool: Schema.optionalKey<Schema.Struct<{
++            readonly client: Schema.String;
++            readonly tool: Schema.String;
++            readonly write: Schema.Boolean;
++        }>>;
++        readonly telegram: Schema.optionalKey<Schema.Struct<{
++            readonly link: Schema.String;
++            readonly photo: Schema.optionalKey<Schema.Literal<true>>;
++        }>>;
++        readonly id: Schema.String;
++        readonly generation: Schema.Int;
++        readonly job: Schema.String;
++        readonly version: Schema.Int;
++        readonly input: Schema.Codec<Schema.Json, Schema.Json, never, never>;
++        readonly deadline: Schema.Int;
++        readonly traceId: Schema.NullOr<Schema.String>;
++        readonly parentSpanId: Schema.NullOr<Schema.String>;
++    }>>;
++}>;
++/**
++ * A step starts before application code runs. Only a confirmed result permits advancement.
++ * @stability unstable
++ * @category schemas
++ * @since 0.0.1
++ */
++export declare const JournalAction: Schema.Union<readonly [Schema.TaggedStruct<"Begin", {
++    readonly name: Schema.String;
++    readonly mode: Schema.Literals<readonly ["safe", "deduplicated", "external"]>;
++    readonly digest: Schema.String;
++}>, Schema.TaggedStruct<"Delay", {
++    readonly name: Schema.String;
++    readonly until: Schema.Int;
++}>, Schema.TaggedStruct<"Commit", {
++    readonly name: Schema.String;
++    readonly result: Schema.Codec<Schema.Json, Schema.Json, never, never>;
++}>, Schema.TaggedStruct<"Stop", {
++    readonly name: Schema.String;
++    readonly reason: Schema.Literals<readonly ["retryable", "refused", "uncertain", "cancelled"]>;
++}>]>;
++/**
++ * Keys remain stable across attempts. A paused assignment has surrendered its slot.
++ * @stability unstable
++ * @category schemas
++ * @since 0.0.1
++ */
++export declare const JournalReply: Schema.Union<readonly [Schema.TaggedStruct<"Execute", {
++    readonly key: Schema.NonEmptyString;
++}>, Schema.TaggedStruct<"Recorded", {
++    readonly result: Schema.Codec<Schema.Json, Schema.Json, never, never>;
++}>, Schema.TaggedStruct<"Suspended", {}>]>;
+ /**
+  * Every request is authenticated using the installed backend credential.
+  * @stability unstable
+@@ -124,13 +287,44 @@ export declare const Command: Schema.Struct<{
+     readonly application: Schema.String;
+     readonly release: Schema.String;
+     readonly worker: Schema.String;
+-    readonly operation: Schema.Union<readonly [Schema.TaggedStruct<"Claim", {}>, Schema.TaggedStruct<"Renew", {
++    readonly operation: Schema.Union<readonly [Schema.TaggedStruct<"Claim", {
++        readonly availability: Schema.optionalKey<Schema.Struct<{
++            readonly capacity: Schema.Int;
++            readonly observed: Schema.Int;
++        }>>;
++    }>, Schema.TaggedStruct<"Renew", {
+         id: Schema.String;
+         generation: Schema.Int;
++    }>, Schema.TaggedStruct<"Journal", {
++        readonly id: Schema.String;
++        readonly generation: Schema.Int;
++        readonly action: Schema.Union<readonly [Schema.TaggedStruct<"Begin", {
++            readonly name: Schema.String;
++            readonly mode: Schema.Literals<readonly ["safe", "deduplicated", "external"]>;
++            readonly digest: Schema.String;
++        }>, Schema.TaggedStruct<"Delay", {
++            readonly name: Schema.String;
++            readonly until: Schema.Int;
++        }>, Schema.TaggedStruct<"Commit", {
++            readonly name: Schema.String;
++            readonly result: Schema.Codec<Schema.Json, Schema.Json, never, never>;
++        }>, Schema.TaggedStruct<"Stop", {
++            readonly name: Schema.String;
++            readonly reason: Schema.Literals<readonly ["retryable", "refused", "uncertain", "cancelled"]>;
++        }>]>;
++    }>, Schema.TaggedStruct<"Deliver", {
++        readonly owner: Schema.String;
++        readonly revision: Schema.Int;
++        readonly request: Schema.Struct<{
++            readonly job: Schema.String;
++            readonly version: Schema.Int;
++            readonly key: Schema.String;
++            readonly input: Schema.Codec<Schema.Json, Schema.Json, never, never>;
++        }>;
+     }>, Schema.TaggedStruct<"Service", {
+         readonly id: Schema.String;
+         readonly generation: Schema.Int;
+-        readonly capability: Schema.Literals<readonly ["notifications.send", "events.publish", "telegram.commands", "intelligence.use", "storage.objects.read", "storage.objects.write", "storage.objects.reserve", "storage.objects.publish", "storage.objects.delete"]>;
++        readonly capability: Schema.Literals<readonly ["jobs.run", "notifications.send", "events.publish", "telegram.commands", "intelligence.use", "storage.objects.read", "storage.objects.write", "storage.objects.reserve", "storage.objects.publish", "storage.objects.delete"]>;
+         readonly resource: Schema.String;
+         readonly payload: Schema.Codec<Schema.Json, Schema.Json, never, never>;
+     }>, Schema.TaggedStruct<"Complete", {
+@@ -158,3 +352,158 @@ export declare const Result: Schema.Struct<{
+     readonly output: Schema.Codec<Schema.Json, Schema.Json, never, never>;
+     readonly failure: Schema.NullOr<Schema.String>;
+ }>;
++/**
++ * A one-off delivery requires an explicit lateness budget. Recurring maintenance defaults to latest only.
++ * @stability unstable
++ * @category schemas
++ * @since 0.0.1
++ */
++export declare const Timer: Schema.Struct<{
++    readonly job: Schema.String;
++    readonly version: Schema.Int;
++    readonly key: Schema.String;
++    readonly input: Schema.Codec<Schema.Json, Schema.Json, never, never>;
++    readonly rule: Schema.Union<readonly [Schema.Struct<{
++        readonly kind: Schema.Literal<"cron">;
++        readonly expression: Schema.NonEmptyString;
++        readonly timezone: Schema.NonEmptyString;
++    }>, Schema.Struct<{
++        readonly kind: Schema.Literal<"interval">;
++        readonly everyMs: Schema.Int;
++    }>, Schema.Struct<{
++        readonly kind: Schema.Literal<"once">;
++        readonly at: Schema.Int;
++    }>]>;
++    readonly misfire: Schema.optionalKey<Schema.Literals<readonly ["skip", "catch_up_once", "catch_up_all"]>>;
++    readonly catchUpLimit: Schema.optionalKey<Schema.Int>;
++    readonly expiresAfterMs: Schema.optionalKey<Schema.Int>;
++}>;
++/**
++ * App-scoped schedule operations. The service supplies the actor and installation.
++ * @stability unstable
++ * @category schemas
++ * @since 0.0.1
++ */
++export declare const TimerCommand: Schema.Union<readonly [Schema.TaggedStruct<"Register", {
++    readonly timer: Schema.Struct<{
++        readonly job: Schema.String;
++        readonly version: Schema.Int;
++        readonly key: Schema.String;
++        readonly input: Schema.Codec<Schema.Json, Schema.Json, never, never>;
++        readonly rule: Schema.Union<readonly [Schema.Struct<{
++            readonly kind: Schema.Literal<"cron">;
++            readonly expression: Schema.NonEmptyString;
++            readonly timezone: Schema.NonEmptyString;
++        }>, Schema.Struct<{
++            readonly kind: Schema.Literal<"interval">;
++            readonly everyMs: Schema.Int;
++        }>, Schema.Struct<{
++            readonly kind: Schema.Literal<"once">;
++            readonly at: Schema.Int;
++        }>]>;
++        readonly misfire: Schema.optionalKey<Schema.Literals<readonly ["skip", "catch_up_once", "catch_up_all"]>>;
++        readonly catchUpLimit: Schema.optionalKey<Schema.Int>;
++        readonly expiresAfterMs: Schema.optionalKey<Schema.Int>;
++    }>;
++}>, Schema.TaggedStruct<"Replace", {
++    readonly timer: Schema.Struct<{
++        readonly job: Schema.String;
++        readonly version: Schema.Int;
++        readonly key: Schema.String;
++        readonly input: Schema.Codec<Schema.Json, Schema.Json, never, never>;
++        readonly rule: Schema.Union<readonly [Schema.Struct<{
++            readonly kind: Schema.Literal<"cron">;
++            readonly expression: Schema.NonEmptyString;
++            readonly timezone: Schema.NonEmptyString;
++        }>, Schema.Struct<{
++            readonly kind: Schema.Literal<"interval">;
++            readonly everyMs: Schema.Int;
++        }>, Schema.Struct<{
++            readonly kind: Schema.Literal<"once">;
++            readonly at: Schema.Int;
++        }>]>;
++        readonly misfire: Schema.optionalKey<Schema.Literals<readonly ["skip", "catch_up_once", "catch_up_all"]>>;
++        readonly catchUpLimit: Schema.optionalKey<Schema.Int>;
++        readonly expiresAfterMs: Schema.optionalKey<Schema.Int>;
++    }>;
++    readonly revision: Schema.Int;
++}>, Schema.TaggedStruct<"CancelTimer", {
++    readonly key: Schema.String;
++    readonly revision: Schema.Int;
++}>, Schema.TaggedStruct<"InspectTimer", {
++    readonly key: Schema.String;
++}>, Schema.TaggedStruct<"PreviewTimer", {
++    readonly rule: Schema.Union<readonly [Schema.Struct<{
++        readonly kind: Schema.Literal<"cron">;
++        readonly expression: Schema.NonEmptyString;
++        readonly timezone: Schema.NonEmptyString;
++    }>, Schema.Struct<{
++        readonly kind: Schema.Literal<"interval">;
++        readonly everyMs: Schema.Int;
++    }>, Schema.Struct<{
++        readonly kind: Schema.Literal<"once">;
++        readonly at: Schema.Int;
++    }>]>;
++}>]>;
++/**
++ * The committed cursor and revision. No arguments or authorization proofs are returned.
++ * @stability unstable
++ * @category schemas
++ * @since 0.0.1
++ */
++export declare const TimerStatus: Schema.Struct<{
++    readonly id: Schema.String;
++    readonly revision: Schema.Int;
++    readonly job: Schema.String;
++    readonly paused: Schema.Boolean;
++    readonly deleted: Schema.Boolean;
++    readonly nextAt: Schema.NullOr<Schema.Int>;
++    readonly rule: Schema.Union<readonly [Schema.Struct<{
++        readonly kind: Schema.Literal<"cron">;
++        readonly expression: Schema.NonEmptyString;
++        readonly timezone: Schema.NonEmptyString;
++    }>, Schema.Struct<{
++        readonly kind: Schema.Literal<"interval">;
++        readonly everyMs: Schema.Int;
++    }>, Schema.Struct<{
++        readonly kind: Schema.Literal<"once">;
++        readonly at: Schema.Int;
++    }>]>;
++    readonly misfire: Schema.Literals<readonly ["skip", "catch_up_once", "catch_up_all"]>;
++    readonly expiresAfterMs: Schema.NullOr<Schema.Int>;
++    readonly lastSkippedAt: Schema.NullOr<Schema.Int>;
++    readonly skipReason: Schema.NullOr<Schema.String>;
++}>;
++/**
++ * Each row of the app-owned public.envoyos_restore view supplies one future timer
++ * or identifies one pending outbox row. File IDs refer to this installation's objects.
++ * @stability unstable
++ * @category schemas
++ * @since 0.0.1
++ */
++export declare const RestoreWork: Schema.Union<readonly [Schema.TaggedStruct<"Timer", {
++    readonly timer: Schema.Struct<{
++        readonly job: Schema.String;
++        readonly version: Schema.Int;
++        readonly key: Schema.String;
++        readonly input: Schema.Codec<Schema.Json, Schema.Json, never, never>;
++        readonly rule: Schema.Union<readonly [Schema.Struct<{
++            readonly kind: Schema.Literal<"cron">;
++            readonly expression: Schema.NonEmptyString;
++            readonly timezone: Schema.NonEmptyString;
++        }>, Schema.Struct<{
++            readonly kind: Schema.Literal<"interval">;
++            readonly everyMs: Schema.Int;
++        }>, Schema.Struct<{
++            readonly kind: Schema.Literal<"once">;
++            readonly at: Schema.Int;
++        }>]>;
++        readonly misfire: Schema.optionalKey<Schema.Literals<readonly ["skip", "catch_up_once", "catch_up_all"]>>;
++        readonly catchUpLimit: Schema.optionalKey<Schema.Int>;
++        readonly expiresAfterMs: Schema.optionalKey<Schema.Int>;
++    }>;
++    readonly files: Schema.$Array<Schema.String>;
++}>, Schema.TaggedStruct<"Intent", {
++    readonly id: Schema.String;
++    readonly files: Schema.$Array<Schema.String>;
++}>]>;
+diff --git a/dist/Jobs.js b/dist/Jobs.js
+index 2eb4236618d9a714aa86ea625a39271bb01f8d36..0d3ec15f6d3d5cecf2c87760abaa9b294af6d3ba 100644
+--- a/dist/Jobs.js
++++ b/dist/Jobs.js
+@@ -18,6 +18,28 @@ const contract = Schema.JsonObject.check(Schema.makeFilter((schema) => {
+ }));
+ const version = Schema.Int.check(Schema.isBetween({ minimum: 1, maximum: 2147483647 }));
+ const job = capability.check(Schema.makeFilter((name) => !["report.generate", "search.repair", "image.checksum", "demo.echo"].includes(name) || "Reserved job name"));
++/**
++ * Zoned calendar, anchored interval or absolute UTC millisecond instant.
++ * @stability unstable
++ * @category schemas
++ * @since 0.0.1
++ */
++export const ScheduleRule = Schema.Union([
++    Schema.Struct({
++        kind: Schema.Literal("cron"),
++        expression: Schema.NonEmptyString.check(Schema.isMaxLength(128)),
++        timezone: Schema.NonEmptyString.check(Schema.isMaxLength(128))
 +    }),
-+    summary: Schema.optionalKey(summary.check(Schema.makeFilter((value) => {
-+        const json = JSON.stringify(value);
-+        return json !== undefined && new TextEncoder().encode(json).length <= 8192;
-+    })))
++    Schema.Struct({
++        kind: Schema.Literal("interval"),
++        everyMs: Schema.Int.check(Schema.isBetween({ minimum: 1000, maximum: 31536000000 }))
++    }),
++    Schema.Struct({ kind: Schema.Literal("once"), at: Schema.Int.check(Schema.isGreaterThan(0)) })
++]);
++const missed = Schema.Literals(["skip", "catch_up_once", "catch_up_all"]);
++const limit = Schema.Int.check(Schema.isBetween({ minimum: 1, maximum: 50 }));
++const expiry = Schema.Int.check(Schema.isBetween({ minimum: 1, maximum: 31536000000 }));
++const recurring = ScheduleRule.check(Schema.makeFilter((rule) => rule.kind !== "once" || "Expected a recurring rule"));
+ /**
+  * Signed job contracts. A release can only request capabilities granted by the owner.
+  * @stability unstable
+@@ -34,11 +56,26 @@ export const Declaration = Schema.Struct({
+     concurrency: Schema.Int.check(Schema.isBetween({ minimum: 1, maximum: 32 })),
+     /** Run once per UTC interval while a worker is connected. The input must accept an empty object. */
+     intervalMinutes: Schema.optionalKey(Schema.Int.check(Schema.isBetween({ minimum: 1, maximum: 1440 }))),
++    retrySafe: Schema.optionalKey(Schema.Boolean),
++    /** Permit the authenticated application backend to dispatch its own committed intents. */
++    outbox: Schema.optionalKey(Schema.Boolean),
++    recurring: Schema.optionalKey(Schema.Struct({
++        rule: recurring,
++        misfire: Schema.optionalKey(missed),
++        catchUpLimit: Schema.optionalKey(limit),
++        expiresAfterMs: Schema.optionalKey(expiry)
++    })),
+     optionalCapabilities: Schema.optionalKey(Schema.Array(capability)),
+     capabilities: Schema.optionalKey(Schema.Array(capability))
+ }).check(Schema.makeFilter((job) => {
+-    if (!job.intervalMinutes)
++    if (job.intervalMinutes && job.recurring)
++        return "Only one recurring rule is allowed";
++    if (!job.intervalMinutes && !job.recurring)
+         return true;
++    if (job.recurring && job.capabilities?.includes("notifications.send") &&
++        (!job.recurring.misfire || !job.recurring.expiresAfterMs)) {
++        return "Scheduled notifications require an expiry and a missed-run policy";
++    }
+     const schema = SchemaRepresentation.fromJsonSchemaDocument(JsonSchema.fromSchemaDraft2020_12(job.input));
+     return Schema.is(schema)({}) || "Periodic jobs must accept an empty input object";
+ }));
+@@ -98,6 +135,12 @@ const id = Schema.String.check(Schema.isUUID());
+  */
+ export const Assignment = Schema.Struct({
+     owner: id,
++    installation: id,
++    installationRevision: version,
++    restoreGeneration: version,
++    operationKey: Schema.NonEmptyString,
++    inputDigest: Schema.NonEmptyString,
++    schedule: Schema.optionalKey(Schema.Struct({ id, revision: version, scheduledAt: Schema.NullOr(Schema.Int) })),
+     tool: Schema.optionalKey(Schema.Struct({ client: id, tool: Schema.String, write: Schema.Boolean })),
+     telegram: Schema.optionalKey(Schema.Struct({ link: id, photo: Schema.optionalKey(Schema.Literal(true)) })),
+     id,
+@@ -109,7 +152,58 @@ export const Assignment = Schema.Struct({
+     traceId: Schema.NullOr(Schema.String),
+     parentSpanId: Schema.NullOr(Schema.String)
+ });
++/**
++ * One worker advertises its free slots. The availability cursor never authorizes a run.
++ * @stability unstable
++ * @category schemas
++ * @since 0.1.0
++ */
++export const Availability = Schema.Struct({
++    capacity: Schema.Int.check(Schema.isBetween({ minimum: 1, maximum: 32 })),
++    observed: Schema.Int.check(Schema.isGreaterThanOrEqualTo(0))
 +});
++/**
++ * A wake with no assignments asks the coordinator to check again.
++ * @stability unstable
++ * @category schemas
++ * @since 0.1.0
++ */
++export const Batch = Schema.Struct({
++    generation: Availability.fields.observed,
++    assignments: Schema.Array(Assignment).check(Schema.isMaxLength(8))
++});
+ const lease = { id, generation: version };
++const step = Schema.String.check(Schema.isPattern(/^[a-z][a-z0-9._:-]{0,95}$/));
++/**
++ * A step starts before application code runs. Only a confirmed result permits advancement.
++ * @stability unstable
++ * @category schemas
++ * @since 0.0.1
++ */
++export const JournalAction = Schema.Union([
++    Schema.TaggedStruct("Begin", {
++        name: step,
++        mode: Schema.Literals(["safe", "deduplicated", "external"]),
++        digest: Schema.String.check(Schema.isPattern(/^[a-f0-9]{64}$/))
++    }),
++    Schema.TaggedStruct("Delay", { name: step, until: Schema.Int }),
++    Schema.TaggedStruct("Commit", { name: step, result: Schema.Json }),
++    Schema.TaggedStruct("Stop", {
++        name: step,
++        reason: Schema.Literals(["retryable", "refused", "uncertain", "cancelled"])
++    })
++]);
++/**
++ * Keys remain stable across attempts. A paused assignment has surrendered its slot.
++ * @stability unstable
++ * @category schemas
++ * @since 0.0.1
++ */
++export const JournalReply = Schema.Union([
++    Schema.TaggedStruct("Execute", { key: Schema.NonEmptyString }),
++    Schema.TaggedStruct("Recorded", { result: Schema.Json }),
++    Schema.TaggedStruct("Suspended", {})
++]);
+ /**
+  * Every request is authenticated using the installed backend credential.
+  * @stability unstable
+@@ -122,11 +216,14 @@ export const Command = Schema.Struct({
+     release: Schema.String,
+     worker: id,
+     operation: Schema.Union([
+-        Schema.TaggedStruct("Claim", {}),
++        Schema.TaggedStruct("Claim", { availability: Schema.optionalKey(Availability) }),
+         Schema.TaggedStruct("Renew", lease),
++        Schema.TaggedStruct("Journal", { ...lease, action: JournalAction }),
++        Schema.TaggedStruct("Deliver", { owner: id, revision: version, request: Submission }),
+         Schema.TaggedStruct("Service", {
+             ...lease,
+             capability: Schema.Literals([
++                "jobs.run",
+                 "notifications.send",
+                 "events.publish",
+                 "telegram.commands",
+@@ -159,3 +256,60 @@ export const Result = Schema.Struct({
+     output: Schema.Json,
+     failure: Schema.NullOr(Schema.String)
+ });
++/**
++ * A one-off delivery requires an explicit lateness budget. Recurring maintenance defaults to latest only.
++ * @stability unstable
++ * @category schemas
++ * @since 0.0.1
++ */
++export const Timer = Schema.Struct({
++    ...Submission.fields,
++    rule: ScheduleRule,
++    misfire: Schema.optionalKey(missed),
++    catchUpLimit: Schema.optionalKey(limit),
++    expiresAfterMs: Schema.optionalKey(expiry)
++}).check(Schema.makeFilter((timer) => timer.rule.kind !== "once" || (timer.misfire !== undefined && timer.expiresAfterMs !== undefined) ||
++    "Choose an expiry and a missed-run policy for a one-off delivery"));
++/**
++ * App-scoped schedule operations. The service supplies the actor and installation.
++ * @stability unstable
++ * @category schemas
++ * @since 0.0.1
++ */
++export const TimerCommand = Schema.Union([
++    Schema.TaggedStruct("Register", { timer: Timer }),
++    Schema.TaggedStruct("Replace", { timer: Timer, revision: version }),
++    Schema.TaggedStruct("CancelTimer", { key: Submission.fields.key, revision: version }),
++    Schema.TaggedStruct("InspectTimer", { key: Submission.fields.key }),
++    Schema.TaggedStruct("PreviewTimer", { rule: ScheduleRule })
++]);
++/**
++ * The committed cursor and revision. No arguments or authorization proofs are returned.
++ * @stability unstable
++ * @category schemas
++ * @since 0.0.1
++ */
++export const TimerStatus = Schema.Struct({
++    id,
++    revision: version,
++    job,
++    paused: Schema.Boolean,
++    deleted: Schema.Boolean,
++    nextAt: Schema.NullOr(Schema.Int),
++    rule: ScheduleRule,
++    misfire: missed,
++    expiresAfterMs: Schema.NullOr(Schema.Int),
++    lastSkippedAt: Schema.NullOr(Schema.Int),
++    skipReason: Schema.NullOr(Schema.String)
++});
++/**
++ * Each row of the app-owned public.envoyos_restore view supplies one future timer
++ * or identifies one pending outbox row. File IDs refer to this installation's objects.
++ * @stability unstable
++ * @category schemas
++ * @since 0.0.1
++ */
++export const RestoreWork = Schema.Union([
++    Schema.TaggedStruct("Timer", { timer: Timer, files: Schema.Array(id) }),
++    Schema.TaggedStruct("Intent", { id, files: Schema.Array(id) })
++]);
+diff --git a/dist/Session.d.ts b/dist/Session.d.ts
+index a0f9b80bcc10f391f4fbbe85a0083c165c27eea3..8705915094479ac70b702a3e5fafc9a9ef8a1415 100644
 --- a/dist/Session.d.ts
 +++ b/dist/Session.d.ts
-@@ -76,3 +76,27 @@
+@@ -76,3 +76,27 @@ export declare const sessionGroup: <const Id extends string>(id: Id) => HttpApiG
      readonly _tag: Schema.tag<"Unavailable">;
      requestId: Schema.String;
  }>>, never, never>, false>;
@@ -143,3 +919,33 @@
 +    }>;
 +    readonly summary: Schema.optionalKey<S["Rebuild"]>;
 +}>;
+diff --git a/dist/Session.js b/dist/Session.js
+index ca45f08e1142ff8358b0994e1cec9a77937c160e..86b8d824ef3b83216bdf4c4ef6710314f1d97c7b 100644
+--- a/dist/Session.js
++++ b/dist/Session.js
+@@ -42,3 +42,25 @@ export const sessionEndpoint = HttpApiEndpoint.get("session", "/session", {
+  * @since 0.0.1
+  */
+ export const sessionGroup = (id) => HttpApiGroup.make(id).add(sessionEndpoint);
++/**
++ * Decode a verified launch with the product's own summary. The revision identifies
++ * the grant. Display edits use their separate optimistic concurrency revision.
++ * @stability unstable
++ * @category schemas
++ * @since 0.0.1
++ */
++export const bootstrapSchema = (summary) => Schema.Struct({
++    version: Schema.Literal(1),
++    ...Session.fields,
++    installation: Schema.NonEmptyString,
++    grants: Schema.Array(Schema.NonEmptyString).check(Schema.isMaxLength(128)),
++    revision: Schema.NonEmptyString,
++    display: Schema.Struct({
++        revision: Schema.Int.check(Schema.isGreaterThanOrEqualTo(0)),
++        values: Schema.Record(Schema.String, Schema.Json)
++    }),
++    summary: Schema.optionalKey(summary.check(Schema.makeFilter((value) => {
++        const json = JSON.stringify(value);
++        return json !== undefined && new TextEncoder().encode(json).length <= 8192;
++    })))
++});

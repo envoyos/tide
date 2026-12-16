@@ -6,13 +6,11 @@ import * as Context from "effect/Context"
 import * as Effect from "effect/Effect"
 import * as Layer from "effect/Layer"
 import * as Schema from "effect/Schema"
-import * as Workflow from "effect/workflow/Workflow"
-import { measuredWorkflow } from "../../platform/engine/Measured.ts"
+import { Accounts } from "../accounts/Accounts.ts"
 import { ModelJobs } from "../ai/ModelJobs.ts"
 import { PostCards } from "../posts/PostCards.ts"
 import { Posting } from "../suggestions/Posting.ts"
 import { Suggestions } from "../suggestions/Suggestions.ts"
-import { MatchAsk } from "../telegram/Matches.ts"
 
 /**
  * How sure the judge must be to confirm a match itself; below it, Home asks the owner.
@@ -73,7 +71,7 @@ export const judgePrompt = (
  * @category models
  * @since 0.0.1
  */
-export type Judged = "confirmed" | "left" | "skipped"
+export type Judged = "confirmed" | "left" | "skipped" | "stale"
 
 /**
  * Settles an unsure match on Haiku (`matchJudge`): the suggestion's effective draft against each candidate post's text
@@ -84,23 +82,30 @@ export type Judged = "confirmed" | "left" | "skipped"
  * @since 0.0.1
  */
 export class MatchJudge extends Context.Service<MatchJudge, {
-  readonly judge: (userId: UserId, id: SuggestionId) => Effect.Effect<Judged>
+  readonly judge: (userId: UserId, id: SuggestionId, expected?: string) => Effect.Effect<Judged>
 }>()("@envoyos/tide-server/MatchJudge") {
   static readonly layer = Layer.effect(
     MatchJudge,
     Effect.gen(function*() {
+      const accounts = yield* Accounts
       const jobs = yield* ModelJobs
       const suggestions = yield* Suggestions
       const posting = yield* Posting
       const cards = yield* PostCards
 
-      const judge = Effect.fn("MatchJudge.judge")(function*(userId: UserId, id: SuggestionId) {
+      const judge = Effect.fn("MatchJudge.judge")(function*(userId: UserId, id: SuggestionId, expected?: string) {
         const { suggestion } = yield* suggestions.get(userId, id)
         const candidates = suggestion.match?.candidates ?? []
         if (!isOpen(suggestion.status) || suggestion.match?.confidence !== "unsure" || candidates.length === 0) {
           return "skipped" as const
         }
+        const active = Effect.gen(function*() {
+          const account = yield* accounts.get(userId, suggestion.accountId)
+          return account.archivedAt === null && (!expected || candidates.some((row) => row.postId === expected))
+        })
+        if (!(yield* active)) return "stale" as const
         const found = yield* cards.cards(userId, candidates.map((candidate) => candidate.postId))
+        if (expected && !found.has(expected as XPostId)) return "stale" as const
         const listed = candidates.flatMap((candidate) => {
           const card = found.get(candidate.postId)
           return card === undefined ? [] : [
@@ -117,6 +122,9 @@ export class MatchJudge extends Context.Service<MatchJudge, {
         const candidate = candidates.find((each) => each.postId === verdict.postId)
         if (candidate === undefined || verdict.confidence < SURE) return "left" as const
 
+        if (!(yield* active) || !(yield* cards.cards(userId, [candidate.postId])).has(candidate.postId)) {
+          return "stale" as const
+        }
         const by = { kind: "model", job: "matchJudge", model: outcome.model } as const
         return yield* posting.confirmPost(userId, by, id, candidate.postId as XPostId, verdict.why).pipe(
           Effect.as("confirmed" as const),
@@ -137,30 +145,3 @@ export class MatchJudge extends Context.Service<MatchJudge, {
     })
   )
 }
-
-/**
- * One unsure match judged, keyed by the suggestion and its candidates, so each set is judged once. Started by
- * `Publishing` when a capture leaves a match unsure.
- *
- * @stability unstable
- * @category operations
- * @since 0.0.1
- */
-export const JudgeMatch = Workflow.make("tide.JudgeMatch", {
-  payload: { userId: Schema.String, suggestionId: Schema.String, candidates: Schema.String },
-  idempotencyKey: ({ suggestionId, candidates }) => `${suggestionId}:${candidates}`
-})
-
-/**
- * `JudgeMatch`'s handler.
- *
- * @stability unstable
- * @category operations
- * @since 0.0.1
- */
-export const JudgeMatchLive = JudgeMatch.toLayer(
-  Effect.fnUntraced(function*({ userId, suggestionId }) {
-    const result = yield* (yield* MatchJudge).judge(userId as UserId, suggestionId as SuggestionId)
-    if (result !== "confirmed") yield* (yield* MatchAsk).send(userId as UserId, suggestionId as SuggestionId)
-  }, measuredWorkflow("JudgeMatch"))
-)

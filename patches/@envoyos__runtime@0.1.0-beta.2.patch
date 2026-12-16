@@ -177,22 +177,67 @@ index 0000000000000000000000000000000000000000..c2b28a77c21e4b61f8d35a00902c64e3
 +    return { release: manifest.release, files: new Map(files.map((file) => ["/" + file.path, file])) };
 +}
 diff --git a/dist/Installed.d.ts b/dist/Installed.d.ts
-index ba1c44e47ba585a2c04be38df3788e16749a1f40..b04c44f7bade9f582432a083c577acd2ec5dcaa8 100644
+index ba1c44e47ba585a2c04be38df3788e16749a1f40..aa556934dcff4579c4759bc41c780982a45708ee 100644
 --- a/dist/Installed.d.ts
 +++ b/dist/Installed.d.ts
-@@ -6,8 +6,8 @@
+@@ -6,7 +6,7 @@
  import { AccessDenied } from "@envoyos/sdk/Access";
  import { type BrowserSession, Reply } from "@envoyos/sdk/Installation";
  import { Config, Context, Effect, Layer, Schema, Stream } from "effect";
 -import { HttpClient, HttpRouter, HttpServerRequest } from "effect/http";
--import { IssuerUnavailable } from "./ServiceResponse.ts";
 +import { HttpRouter, HttpServerRequest } from "effect/http";
-+import { IssuerUnavailable } from "./ServiceResponse.js";
+ import { IssuerUnavailable } from "./ServiceResponse.ts";
  export { IssuerUnavailable };
  type Decision = Extract<typeof Reply.Type, {
-     _tag: "Check";
-@@ -105,6 +105,13 @@ export declare const installed: (manifest: {
-             }[];
+@@ -64,6 +64,25 @@ export declare const installed: (manifest: {
+             readonly path: string;
+         }[];
+         readonly widgets?: readonly ({
++            readonly id: string;
++            readonly name: string;
++            readonly path: string;
++            readonly kind: "list";
++            readonly rows: readonly {
++                readonly label: string;
++                readonly value: string;
++            }[];
++        } | {
++            readonly id: string;
++            readonly name: string;
++            readonly path: string;
++            readonly kind: "shortcuts";
++            readonly links: readonly {
++                readonly id: string;
++                readonly name: string;
++                readonly path: string;
++            }[];
++        } | {
+             readonly id: string;
+             readonly name: string;
+             readonly path: string;
+@@ -84,27 +103,15 @@ export declare const installed: (manifest: {
+             readonly caption?: string;
+             readonly kind: "trend";
+             readonly points: readonly number[];
+-        } | {
+-            readonly id: string;
+-            readonly name: string;
+-            readonly path: string;
+-            readonly kind: "list";
+-            readonly rows: readonly {
+-                readonly label: string;
+-                readonly value: string;
+-            }[];
+-        } | {
+-            readonly id: string;
+-            readonly name: string;
+-            readonly path: string;
+-            readonly kind: "shortcuts";
+-            readonly links: readonly {
+-                readonly id: string;
+-                readonly name: string;
+-                readonly path: string;
+-            }[];
          })[];
      };
 +    readonly settings?: readonly {
@@ -205,7 +250,32 @@ index ba1c44e47ba585a2c04be38df3788e16749a1f40..b04c44f7bade9f582432a083c577acd2
      readonly resources?: readonly {
          readonly name: string;
          readonly label: string;
-@@ -153,6 +160,13 @@ export declare const installed: (manifest: {
+@@ -122,6 +129,24 @@ export declare const installed: (manifest: {
+         readonly attempts: number;
+         readonly concurrency: number;
+         readonly intervalMinutes?: number;
++        readonly retrySafe?: boolean;
++        readonly outbox?: boolean;
++        readonly recurring?: {
++            readonly rule: {
++                readonly kind: "cron";
++                readonly expression: string;
++                readonly timezone: string;
++            } | {
++                readonly kind: "interval";
++                readonly everyMs: number;
++            } | {
++                readonly kind: "once";
++                readonly at: number;
++            };
++            readonly misfire?: "catch_up_all" | "catch_up_once" | "skip";
++            readonly catchUpLimit?: number;
++            readonly expiresAfterMs?: number;
++        };
+         readonly optionalCapabilities?: readonly string[];
+         readonly capabilities?: readonly string[];
+     }[];
+@@ -153,6 +178,13 @@ export declare const installed: (manifest: {
          readonly required: readonly string[];
          readonly optional: readonly string[];
      };
@@ -219,7 +289,7 @@ index ba1c44e47ba585a2c04be38df3788e16749a1f40..b04c44f7bade9f582432a083c577acd2
  }, options?: {
      allowGuests?: boolean;
  } | undefined) => Effect.Effect<{
-@@ -203,4 +217,4 @@ export declare const installed: (manifest: {
+@@ -203,4 +235,4 @@ export declare const installed: (manifest: {
          readonly invoke: (operation: string, resource: string, payload: Schema.Json) => Effect.Effect<Schema.Json, AccessDenied | IssuerUnavailable>;
          readonly check: (operation: string, resource: string) => Effect.Effect<Decision, AccessDenied | IssuerUnavailable>;
      };
@@ -353,12 +423,1050 @@ index 0000000000000000000000000000000000000000..c9c3fa91d19ae64194b1a8238bc0e1ae
 +    const { address, mode } = yield* issuerTransport(issuer);
 +    return (route, input) => client.execute(HttpClientRequest.post(address + "/installed/" + route).pipe(HttpClientRequest.bearerToken(credential), HttpClientRequest.bodyJsonUnsafe(input))).pipe(Effect.provideService(FetchHttpClient.RequestInit, { redirect: "error" }), Effect.withSpan("Issuer." + route, { attributes: { transport: mode } }));
 +});
+diff --git a/dist/Jobs.d.ts b/dist/Jobs.d.ts
+index 59e45a5689d4c621d9ae0b0ec852797e0c9279ee..574744675aaf385b5619ab6f6f7271449864183a 100644
+--- a/dist/Jobs.d.ts
++++ b/dist/Jobs.d.ts
+@@ -1,5 +1,5 @@
+ import { ServiceError } from "@envoyos/sdk/Intelligence";
+-import { type Submission } from "@envoyos/sdk/Jobs";
++import { type ScheduleRule, type Submission, type Timer } from "@envoyos/sdk/Jobs";
+ import { Effect, Schema } from "effect";
+ import { InstalledSession } from "./Installed.ts";
+ /**
+@@ -39,3 +39,165 @@ export declare const inspect: (id: string) => Effect.Effect<{
+  * @since 0.0.1
+  */
+ export declare const cancel: (id: string) => Effect.Effect<void, Schema.SchemaError | ServiceError, InstalledSession>;
++type Request = typeof Timer.Type;
++/**
++ * Preview up to five UTC instants using the same calendar policy as Core.
++ * @stability unstable
++ * @category queries
++ * @since 0.0.1
++ */
++export declare const previewSchedule: (rule: typeof ScheduleRule.Type) => Effect.Effect<readonly number[], Schema.SchemaError | ServiceError, InstalledSession>;
++/**
++ * Schedule one delivery at a UTC millisecond instant. Expiry is measured from that instant.
++ * @stability unstable
++ * @category operations
++ * @since 0.0.1
++ */
++export declare const schedule: ({ at, ...request }: Omit<Request, "rule" | "misfire" | "expiresAfterMs"> & {
++    readonly at: number;
++    readonly misfire: "skip" | "catch_up_once";
++    readonly expiresAfterMs: number;
++}) => Effect.Effect<{
++    readonly id: string;
++    readonly revision: number;
++    readonly job: string;
++    readonly paused: boolean;
++    readonly deleted: boolean;
++    readonly nextAt: number | null;
++    readonly rule: {
++        readonly kind: "cron";
++        readonly expression: string;
++        readonly timezone: string;
++    } | {
++        readonly kind: "interval";
++        readonly everyMs: number;
++    } | {
++        readonly kind: "once";
++        readonly at: number;
++    };
++    readonly misfire: "catch_up_all" | "catch_up_once" | "skip";
++    readonly expiresAfterMs: number | null;
++    readonly lastSkippedAt: number | null;
++    readonly skipReason: string | null;
++}, Schema.SchemaError | ServiceError, InstalledSession>;
++/**
++ * Register a calendar or interval schedule once per stable application key.
++ * @stability unstable
++ * @category operations
++ * @since 0.0.1
++ */
++export declare const recurring: (timer: Request & {
++    readonly rule: Exclude<Request["rule"], {
++        kind: "once";
++    }>;
++}) => Effect.Effect<{
++    readonly id: string;
++    readonly revision: number;
++    readonly job: string;
++    readonly paused: boolean;
++    readonly deleted: boolean;
++    readonly nextAt: number | null;
++    readonly rule: {
++        readonly kind: "cron";
++        readonly expression: string;
++        readonly timezone: string;
++    } | {
++        readonly kind: "interval";
++        readonly everyMs: number;
++    } | {
++        readonly kind: "once";
++        readonly at: number;
++    };
++    readonly misfire: "catch_up_all" | "catch_up_once" | "skip";
++    readonly expiresAfterMs: number | null;
++    readonly lastSkippedAt: number | null;
++    readonly skipReason: string | null;
++}, Schema.SchemaError | ServiceError, InstalledSession>;
++/**
++ * Replace a timer only if its current revision matches. Pending old assignments lose authority.
++ * @stability unstable
++ * @category operations
++ * @since 0.0.1
++ */
++export declare const replaceSchedule: (timer: Request, revision: number) => Effect.Effect<{
++    readonly id: string;
++    readonly revision: number;
++    readonly job: string;
++    readonly paused: boolean;
++    readonly deleted: boolean;
++    readonly nextAt: number | null;
++    readonly rule: {
++        readonly kind: "cron";
++        readonly expression: string;
++        readonly timezone: string;
++    } | {
++        readonly kind: "interval";
++        readonly everyMs: number;
++    } | {
++        readonly kind: "once";
++        readonly at: number;
++    };
++    readonly misfire: "catch_up_all" | "catch_up_once" | "skip";
++    readonly expiresAfterMs: number | null;
++    readonly lastSkippedAt: number | null;
++    readonly skipReason: string | null;
++}, Schema.SchemaError | ServiceError, InstalledSession>;
++/**
++ * Read the current timer revision, cursor and most recent skip.
++ * @stability unstable
++ * @category queries
++ * @since 0.0.1
++ */
++export declare const inspectSchedule: (key: string) => Effect.Effect<{
++    readonly id: string;
++    readonly revision: number;
++    readonly job: string;
++    readonly paused: boolean;
++    readonly deleted: boolean;
++    readonly nextAt: number | null;
++    readonly rule: {
++        readonly kind: "cron";
++        readonly expression: string;
++        readonly timezone: string;
++    } | {
++        readonly kind: "interval";
++        readonly everyMs: number;
++    } | {
++        readonly kind: "once";
++        readonly at: number;
++    };
++    readonly misfire: "catch_up_all" | "catch_up_once" | "skip";
++    readonly expiresAfterMs: number | null;
++    readonly lastSkippedAt: number | null;
++    readonly skipReason: string | null;
++}, Schema.SchemaError | ServiceError, InstalledSession>;
++/**
++ * Cancel a timer by key and expected revision, fencing any earlier occurrence.
++ * @stability unstable
++ * @category operations
++ * @since 0.0.1
++ */
++export declare const cancelSchedule: (key: string, revision: number) => Effect.Effect<{
++    readonly id: string;
++    readonly revision: number;
++    readonly job: string;
++    readonly paused: boolean;
++    readonly deleted: boolean;
++    readonly nextAt: number | null;
++    readonly rule: {
++        readonly kind: "cron";
++        readonly expression: string;
++        readonly timezone: string;
++    } | {
++        readonly kind: "interval";
++        readonly everyMs: number;
++    } | {
++        readonly kind: "once";
++        readonly at: number;
++    };
++    readonly misfire: "catch_up_all" | "catch_up_once" | "skip";
++    readonly expiresAfterMs: number | null;
++    readonly lastSkippedAt: number | null;
++    readonly skipReason: string | null;
++}, Schema.SchemaError | ServiceError, InstalledSession>;
++export {};
+diff --git a/dist/Jobs.js b/dist/Jobs.js
+index 82436711968eaffe17b74e38f0500cdefbc7528c..0c4e7be9100b5dfba651190869ef5ca70a3208b7 100644
+--- a/dist/Jobs.js
++++ b/dist/Jobs.js
+@@ -1,11 +1,11 @@
+ /**
+- * Owner-session job operations. Worker credentials never enter the browser.
++ * Owner-session and leased worker job operations. Worker credentials never enter the browser.
+  * @stability unstable
+  * @since 0.0.1
+  */
+ import { AccessDenied } from "@envoyos/sdk/Access";
+ import { ServiceError } from "@envoyos/sdk/Intelligence";
+-import { Result } from "@envoyos/sdk/Jobs";
++import { Result, TimerStatus } from "@envoyos/sdk/Jobs";
+ import { Effect, Schema } from "effect";
+ import { InstalledSession } from "./Installed.js";
+ const invoke = Effect.fnUntraced(function* (resource, payload) {
+@@ -38,3 +38,46 @@ export const inspect = (id) => invoke(id, { _tag: "Inspect" }).pipe(Effect.flatM
+  * @since 0.0.1
+  */
+ export const cancel = (id) => invoke(id, { _tag: "Cancel" }).pipe(Effect.flatMap(Schema.decodeUnknownEffect(Schema.Literal(true))), Effect.asVoid);
++const status = Schema.decodeUnknownEffect(TimerStatus);
++/**
++ * Preview up to five UTC instants using the same calendar policy as Core.
++ * @stability unstable
++ * @category queries
++ * @since 0.0.1
++ */
++export const previewSchedule = (rule) => invoke("preview", { _tag: "PreviewTimer", rule }).pipe(Effect.flatMap(Schema.decodeUnknownEffect(Schema.Array(Schema.Int))));
++/**
++ * Schedule one delivery at a UTC millisecond instant. Expiry is measured from that instant.
++ * @stability unstable
++ * @category operations
++ * @since 0.0.1
++ */
++export const schedule = ({ at, ...request }) => invoke(request.job, { _tag: "Register", timer: { ...request, rule: { kind: "once", at } } }).pipe(Effect.flatMap(status));
++/**
++ * Register a calendar or interval schedule once per stable application key.
++ * @stability unstable
++ * @category operations
++ * @since 0.0.1
++ */
++export const recurring = (timer) => invoke(timer.job, { _tag: "Register", timer }).pipe(Effect.flatMap(status));
++/**
++ * Replace a timer only if its current revision matches. Pending old assignments lose authority.
++ * @stability unstable
++ * @category operations
++ * @since 0.0.1
++ */
++export const replaceSchedule = (timer, revision) => invoke(timer.job, { _tag: "Replace", timer, revision }).pipe(Effect.flatMap(status));
++/**
++ * Read the current timer revision, cursor and most recent skip.
++ * @stability unstable
++ * @category queries
++ * @since 0.0.1
++ */
++export const inspectSchedule = (key) => invoke(key, { _tag: "InspectTimer", key }).pipe(Effect.flatMap(status));
++/**
++ * Cancel a timer by key and expected revision, fencing any earlier occurrence.
++ * @stability unstable
++ * @category operations
++ * @since 0.0.1
++ */
++export const cancelSchedule = (key, revision) => invoke(key, { _tag: "CancelTimer", key, revision }).pipe(Effect.flatMap(status));
+diff --git a/dist/Outbox.d.ts b/dist/Outbox.d.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..cd06dc142f836e9f93289d8bd2ef48644c97d14a
+--- /dev/null
++++ b/dist/Outbox.d.ts
+@@ -0,0 +1,151 @@
++import { Effect, Schema } from "effect";
++import { SqlClient } from "effect/sql";
++/**
++ * Append once to the application's migration history. No Core connection is required.
++ * @stability unstable
++ * @category migrations
++ * @since 0.0.1
++ */
++export declare const migration = "\nDO $$ BEGIN\nCREATE TABLE job_outbox (\n  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),\n  installation uuid NOT NULL, owner_id uuid NOT NULL, revision integer NOT NULL,\n  job text NOT NULL, operation_key text NOT NULL, digest bytea NOT NULL, request jsonb,\n  attempts integer NOT NULL DEFAULT 0, lease uuid, due bigint, reason text,\n  run_id uuid, acknowledged bigint,\n  UNIQUE (installation, owner_id, job, operation_key)\n);\nCREATE INDEX job_outbox_due ON job_outbox (installation, due, id) WHERE due IS NOT NULL;\nCREATE INDEX job_outbox_ack ON job_outbox (acknowledged) WHERE acknowledged IS NOT NULL;\nCREATE TABLE job_receipts (\n  run_id uuid, step text, digest text NOT NULL, deadline bigint NOT NULL, result jsonb NOT NULL,\n  PRIMARY KEY (run_id, step)\n);\nCREATE INDEX job_receipts_expiry ON job_receipts (deadline);\nEND $$";
++/**
++ * Bind a reference-only job request to the owner and installation revision that authorized the domain write.
++ * @stability unstable
++ * @category schemas
++ * @since 0.0.1
++ */
++export declare const Intent: Schema.Struct<{
++    readonly installation: Schema.String;
++    readonly owner: Schema.String;
++    readonly revision: Schema.Int;
++    readonly request: Schema.Struct<{
++        readonly job: Schema.String;
++        readonly version: Schema.Int;
++        readonly key: Schema.String;
++        readonly input: Schema.Codec<Schema.Json, Schema.Json, never, never>;
++    }>;
++}>;
++/**
++ * Persist references only. Never pass credentials or personal content as job input.
++ * @stability unstable
++ * @category models
++ * @since 0.0.1
++ */
++export type Intent = typeof Intent.Type;
++declare const OutboxError_base: Schema.Class<OutboxError, Schema.TaggedStruct<"OutboxError", {
++    readonly reason: Schema.Literals<readonly ["Unavailable", "Limited", "Denied", "Invalid", "Conflict"]>;
++}>, import("effect/Cause").YieldableError>;
++/**
++ * A transport refusal or a local replay that cannot be applied safely.
++ * @stability unstable
++ * @category errors
++ * @since 0.0.1
++ */
++export declare class OutboxError extends OutboxError_base {
++}
++/**
++ * Send an intent to Core using the current installation credential. Return its stable run UUID.
++ * @stability unstable
++ * @category models
++ * @since 0.0.1
++ */
++export type Deliver<R = never> = (intent: Intent) => Effect.Effect<string, OutboxError, R>;
++/**
++ * Commit a job intent inside the same SqlClient transaction as the domain change.
++ * Repeating the same key and request is safe. Changing the request or revision conflicts.
++ * @stability unstable
++ * @category operations
++ * @since 0.0.1
++ */
++export declare const enqueue: (intent: {
++    readonly installation: string;
++    readonly owner: string;
++    readonly revision: number;
++    readonly request: {
++        readonly job: string;
++        readonly version: number;
++        readonly key: string;
++        readonly input: Schema.Json;
++    };
++}) => Effect.Effect<undefined, OutboxError | import("effect/sql/SqlError").SqlError, SqlClient.SqlClient>;
++/**
++ * Return the latest disposition without exposing inputs. Due times are UTC milliseconds.
++ * @stability unstable
++ * @category queries
++ * @since 0.0.1
++ */
++export declare const inspect: (intent: {
++    readonly installation: string;
++    readonly owner: string;
++    readonly revision: number;
++    readonly request: {
++        readonly job: string;
++        readonly version: number;
++        readonly key: string;
++        readonly input: Schema.Json;
++    };
++}) => Effect.Effect<{
++    status: "pending" | "acknowledged" | "refused";
++    attempts: number;
++    reason: OutboxError["reason"] | null;
++    due: number | null;
++    run: string | null;
++} | null, OutboxError | import("effect/sql/SqlError").SqlError, SqlClient.SqlClient>;
++/**
++ * After review, requeue the exact refused intent. Core still verifies the original authorization.
++ * @stability unstable
++ * @category operations
++ * @since 0.0.1
++ */
++export declare const retry: (intent: {
++    readonly installation: string;
++    readonly owner: string;
++    readonly revision: number;
++    readonly request: {
++        readonly job: string;
++        readonly version: number;
++        readonly key: string;
++        readonly input: Schema.Json;
++    };
++}) => Effect.Effect<undefined, OutboxError | import("effect/sql/SqlError").SqlError, SqlClient.SqlClient>;
++/**
++ * Claim at most four pending submissions outside any business transaction. A lost response
++ * retries the same key. An interrupted claim becomes available again after 30 seconds.
++ * @stability unstable
++ * @category operations
++ * @since 0.0.1
++ */
++export declare const dispatch: <R>(installation: string, deliver: Deliver<R>) => Effect.Effect<number, OutboxError | import("effect/sql/SqlError").SqlError, R | SqlClient.SqlClient>;
++/**
++ * Run in the app's worker scope after migration verification. Back off to five seconds when idle.
++ * Prune expired records at startup and hourly. Database outages leave claims recoverable.
++ * @stability unstable
++ * @category operations
++ * @since 0.0.1
++ */
++export declare const run: <R>(installation: string, deliver: Deliver<R>) => Effect.Effect<never, OutboxError, R | SqlClient.SqlClient>;
++/**
++ * Commit a local SQL mutation and its JSON receipt together. Use the original run deadline in
++ * UTC milliseconds and a digest that identifies the step input. Never perform network I/O here.
++ * Retrying before the deadline returns the validated result without repeating the mutation.
++ * @stability unstable
++ * @category operations
++ * @since 0.0.1
++ */
++export declare const once: <A extends Schema.Json, E, R>(key: {
++    readonly run: string;
++    readonly step: string;
++    readonly digest: string;
++    readonly deadline: number;
++}, schema: Schema.Codec<A, A, never, never>, effect: Effect.Effect<A, E, R>) => Effect.Effect<A, E | OutboxError | Schema.SchemaError | import("effect/sql/SqlError").SqlError, R | SqlClient.SqlClient>;
++/**
++ * Delete at most 100 acknowledgments and 100 expired step receipts per call, with a 30-day
++ * grace period. Pending and refused submissions always remain available for review.
++ * @stability unstable
++ * @category maintenance
++ * @since 0.0.1
++ */
++export declare const prune: () => Effect.Effect<{
++    acknowledgments: number;
++    receipts: number;
++}, import("effect/sql/SqlError").SqlError, SqlClient.SqlClient>;
++export {};
+diff --git a/dist/Outbox.js b/dist/Outbox.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..f8a359156090d669388b5668e5c90846db8f069c
+--- /dev/null
++++ b/dist/Outbox.js
+@@ -0,0 +1,256 @@
++/**
++ * Durable job submissions and atomic local effects in the application's PostgreSQL database.
++ * @stability unstable
++ * @since 0.0.1
++ */
++import { Submission } from "@envoyos/sdk/Jobs";
++import { Clock, Effect, Option, Result, Schema } from "effect";
++import { SqlClient } from "effect/sql";
++/**
++ * Append once to the application's migration history. No Core connection is required.
++ * @stability unstable
++ * @category migrations
++ * @since 0.0.1
++ */
++export const migration = `
++DO $$ BEGIN
++CREATE TABLE job_outbox (
++  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
++  installation uuid NOT NULL, owner_id uuid NOT NULL, revision integer NOT NULL,
++  job text NOT NULL, operation_key text NOT NULL, digest bytea NOT NULL, request jsonb,
++  attempts integer NOT NULL DEFAULT 0, lease uuid, due bigint, reason text,
++  run_id uuid, acknowledged bigint,
++  UNIQUE (installation, owner_id, job, operation_key)
++);
++CREATE INDEX job_outbox_due ON job_outbox (installation, due, id) WHERE due IS NOT NULL;
++CREATE INDEX job_outbox_ack ON job_outbox (acknowledged) WHERE acknowledged IS NOT NULL;
++CREATE TABLE job_receipts (
++  run_id uuid, step text, digest text NOT NULL, deadline bigint NOT NULL, result jsonb NOT NULL,
++  PRIMARY KEY (run_id, step)
++);
++CREATE INDEX job_receipts_expiry ON job_receipts (deadline);
++END $$`;
++const identifier = Schema.String.check(Schema.isUUID());
++/**
++ * Bind a reference-only job request to the owner and installation revision that authorized the domain write.
++ * @stability unstable
++ * @category schemas
++ * @since 0.0.1
++ */
++export const Intent = Schema.Struct({
++    installation: identifier,
++    owner: identifier,
++    revision: Submission.fields.version,
++    request: Submission
++});
++/**
++ * A transport refusal or a local replay that cannot be applied safely.
++ * @stability unstable
++ * @category errors
++ * @since 0.0.1
++ */
++export class OutboxError extends Schema.TaggedError()("OutboxError", {
++    reason: Schema.Literals(["Unavailable", "Limited", "Denied", "Invalid", "Conflict"])
++}) {
++}
++const validate = Effect.fnUntraced(function* (intent) {
++    const { installation, owner, request, revision } = yield* Schema.decodeUnknownEffect(Intent, {
++        onExcessProperty: "error"
++    })(intent).pipe(Effect.mapError(() => new OutboxError({ reason: "Invalid" })));
++    const body = JSON.stringify(request);
++    if (Buffer.byteLength(body) > 65536)
++        return yield* new OutboxError({ reason: "Invalid" });
++    // jsonb normalizes object key order. A successful acknowledgment can discard the input.
++    const sql = yield* SqlClient.SqlClient;
++    const digest = sql `sha256(convert_to(jsonb_build_array(${revision}::integer, ${body}::jsonb)::text, 'UTF8'))`;
++    const match = sql `installation=${installation} AND owner_id=${owner} AND job=${request.job}
++    AND operation_key=${request.key} AND digest=${digest}`;
++    return { sql, installation, owner, request, revision, body, digest, match };
++});
++/**
++ * Commit a job intent inside the same SqlClient transaction as the domain change.
++ * Repeating the same key and request is safe. Changing the request or revision conflicts.
++ * @stability unstable
++ * @category operations
++ * @since 0.0.1
++ */
++export const enqueue = Effect.fn("Outbox.enqueue")(function* (intent) {
++    const { sql, installation, owner, request, revision, body, digest, match } = yield* validate(intent);
++    if (Option.isNone(yield* Effect.serviceOption(sql.transactionService))) {
++        return yield* new OutboxError({ reason: "Invalid" });
++    }
++    const now = yield* Clock.currentTimeMillis;
++    const [created] = yield* sql `
++    INSERT INTO job_outbox (installation,owner_id,revision,job,operation_key,digest,request,due)
++    VALUES (${installation},${owner},${revision},${request.job},${request.key},${digest},${body}::jsonb,${now})
++    ON CONFLICT (installation,owner_id,job,operation_key) DO NOTHING RETURNING id`;
++    if (created)
++        return;
++    const [same] = yield* sql `SELECT id FROM job_outbox WHERE ${match}`;
++    if (!same)
++        return yield* new OutboxError({ reason: "Conflict" });
++});
++/**
++ * Return the latest disposition without exposing inputs. Due times are UTC milliseconds.
++ * @stability unstable
++ * @category queries
++ * @since 0.0.1
++ */
++export const inspect = Effect.fn("Outbox.inspect")(function* (intent) {
++    const { sql, match } = yield* validate(intent);
++    const rows = yield* sql `SELECT CASE WHEN run_id IS NOT NULL THEN 'acknowledged'
++      WHEN due IS NULL THEN 'refused' ELSE 'pending' END AS status,
++    attempts,reason,due::float8 AS due,run_id AS run FROM job_outbox WHERE ${match}`;
++    return rows.at(0) ?? null;
++});
++/**
++ * After review, requeue the exact refused intent. Core still verifies the original authorization.
++ * @stability unstable
++ * @category operations
++ * @since 0.0.1
++ */
++export const retry = Effect.fn("Outbox.retry")(function* (intent) {
++    const { sql, match } = yield* validate(intent);
++    const now = yield* Clock.currentTimeMillis;
++    const [reset] = yield* sql `UPDATE job_outbox
++    SET attempts=0, reason=NULL, due=${now}
++    WHERE ${match} AND due IS NULL AND run_id IS NULL RETURNING id`;
++    if (!reset)
++        return yield* new OutboxError({ reason: "Conflict" });
++});
++const send = Effect.fnUntraced(function* (claim, deliver) {
++    if (claim.attempts > 8)
++        return yield* new OutboxError({ reason: "Unavailable" });
++    const intent = yield* Schema.decodeUnknownEffect(Intent)(claim).pipe(Effect.mapError(() => new OutboxError({ reason: "Invalid" })));
++    const run = yield* deliver(intent).pipe(Effect.timeoutOrElse({
++        duration: "10 seconds",
++        orElse: () => Effect.fail(new OutboxError({ reason: "Unavailable" }))
++    }));
++    if (!Schema.is(identifier)(run))
++        return yield* new OutboxError({ reason: "Unavailable" });
++    return run;
++});
++/**
++ * Claim at most four pending submissions outside any business transaction. A lost response
++ * retries the same key. An interrupted claim becomes available again after 30 seconds.
++ * @stability unstable
++ * @category operations
++ * @since 0.0.1
++ */
++export const dispatch = Effect.fn("Outbox.dispatch")(function* (installation, deliver) {
++    const sql = yield* SqlClient.SqlClient;
++    if (!Schema.is(identifier)(installation) || Option.isSome(yield* Effect.serviceOption(sql.transactionService))) {
++        return yield* new OutboxError({ reason: "Invalid" });
++    }
++    const now = yield* Clock.currentTimeMillis;
++    const claims = yield* sql `
++    WITH ready AS (
++      SELECT id FROM job_outbox WHERE installation=${installation} AND due<=${now}
++      ORDER BY due,id LIMIT 4 FOR UPDATE SKIP LOCKED
++    )
++    UPDATE job_outbox AS jobs SET lease=gen_random_uuid(),due=${now + 30000},attempts=jobs.attempts+1
++    FROM ready WHERE jobs.id=ready.id
++    RETURNING jobs.id,lease,attempts,installation,owner_id AS owner,revision,request`;
++    yield* Effect.forEach(claims, (claim) => Effect.gen(function* () {
++        const result = yield* Effect.result(send(claim, deliver));
++        const settled = yield* Clock.currentTimeMillis;
++        const current = sql `id=${claim.id} AND lease=${claim.lease}`;
++        if (Result.isSuccess(result)) {
++            yield* sql `UPDATE job_outbox SET run_id=${result.success}, acknowledged=${settled},
++        due=NULL, reason=NULL, request=NULL, lease=NULL WHERE ${current}`;
++            return;
++        }
++        const reason = result.failure.reason;
++        const again = claim.attempts < 8 && (reason === "Limited" || reason === "Unavailable");
++        const due = again ? settled + 1000 * 2 ** (claim.attempts - 1) : null;
++        yield* sql `UPDATE job_outbox SET reason=${reason}, due=${due}, lease=NULL WHERE ${current}`;
++    }), { concurrency: 4, discard: true });
++    return claims.length;
++});
++/**
++ * Run in the app's worker scope after migration verification. Back off to five seconds when idle.
++ * Prune expired records at startup and hourly. Database outages leave claims recoverable.
++ * @stability unstable
++ * @category operations
++ * @since 0.0.1
++ */
++export const run = Effect.fn("Outbox.run")(function* (installation, deliver) {
++    let wait = 250;
++    let nextPrune = 0;
++    while (true) {
++        const count = yield* dispatch(installation, deliver).pipe(Effect.catchTag("SqlError", () => Effect.logWarning("Job outbox unavailable").pipe(Effect.as(0))));
++        const now = yield* Clock.currentTimeMillis;
++        if (now >= nextPrune) {
++            const removed = yield* prune().pipe(Effect.catchTag("SqlError", () => Effect.logWarning("Job receipt cleanup unavailable").pipe(Effect.as(null))));
++            const backlog = removed && (removed.acknowledgments === 100 || removed.receipts === 100);
++            nextPrune = now + (backlog ? 5000 : 3600000);
++        }
++        wait = count > 0 ? 250 : Math.min(wait * 2, 5000);
++        if (count < 4)
++            yield* Effect.sleep(wait);
++    }
++});
++const receipt = Schema.Struct({
++    run: identifier,
++    step: Submission.fields.key,
++    digest: Schema.NonEmptyString.check(Schema.isMaxLength(256)),
++    deadline: Schema.Int
++});
++/**
++ * Commit a local SQL mutation and its JSON receipt together. Use the original run deadline in
++ * UTC milliseconds and a digest that identifies the step input. Never perform network I/O here.
++ * Retrying before the deadline returns the validated result without repeating the mutation.
++ * @stability unstable
++ * @category operations
++ * @since 0.0.1
++ */
++export const once = Effect.fn("Outbox.once")(function* (key, schema, effect) {
++    if (!Schema.is(receipt)(key))
++        return yield* new OutboxError({ reason: "Invalid" });
++    const { run, step, digest, deadline } = key;
++    const sql = yield* SqlClient.SqlClient;
++    return yield* sql.withTransaction(Effect.gen(function* () {
++        // Serializing before the first lookup also protects a receipt that does not yet exist.
++        yield* sql `SELECT pg_advisory_xact_lock(hashtextextended(${run + ":" + step}, 0))`;
++        if ((yield* Clock.currentTimeMillis) >= deadline)
++            return yield* new OutboxError({ reason: "Denied" });
++        const [previous] = yield* sql `
++      SELECT digest,deadline::float8 AS deadline,result FROM job_receipts WHERE run_id=${run} AND step=${step}`;
++        if (previous) {
++            if (previous.digest !== digest || previous.deadline !== deadline) {
++                return yield* new OutboxError({ reason: "Conflict" });
++            }
++            return yield* Schema.decodeUnknownEffect(schema)(previous.result);
++        }
++        const value = yield* effect;
++        const encoded = yield* Schema.encodeEffect(schema)(value);
++        const body = JSON.stringify(encoded);
++        if (Buffer.byteLength(body) > 16384)
++            return yield* new OutboxError({ reason: "Invalid" });
++        if ((yield* Clock.currentTimeMillis) >= deadline)
++            return yield* new OutboxError({ reason: "Denied" });
++        yield* sql `INSERT INTO job_receipts (run_id,step,digest,deadline,result)
++      VALUES (${run},${step},${digest},${deadline},${body}::jsonb)`;
++        return value;
++    }));
++});
++/**
++ * Delete at most 100 acknowledgments and 100 expired step receipts per call, with a 30-day
++ * grace period. Pending and refused submissions always remain available for review.
++ * @stability unstable
++ * @category maintenance
++ * @since 0.0.1
++ */
++export const prune = Effect.fn("Outbox.prune")(function* () {
++    const sql = yield* SqlClient.SqlClient;
++    const before = (yield* Clock.currentTimeMillis) - 30 * 86400000;
++    const acks = yield* sql `DELETE FROM job_outbox WHERE id IN (
++    SELECT id FROM job_outbox WHERE acknowledged < ${before}
++    ORDER BY acknowledged LIMIT 100 FOR UPDATE SKIP LOCKED
++  ) RETURNING id`;
++    const receipts = yield* sql `DELETE FROM job_receipts WHERE (run_id,step) IN (
++    SELECT run_id,step FROM job_receipts WHERE deadline < ${before}
++    ORDER BY deadline LIMIT 100 FOR UPDATE SKIP LOCKED
++  ) RETURNING run_id`;
++    return { acknowledgments: acks.length, receipts: receipts.length };
++});
+diff --git a/dist/OutboxDelivery.d.ts b/dist/OutboxDelivery.d.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..350342e21db19c2f4cbf0dbe9bc0410372802f52
+--- /dev/null
++++ b/dist/OutboxDelivery.d.ts
+@@ -0,0 +1,311 @@
++import { Config, Effect, Schema } from "effect";
++import { OutboxError } from "./Outbox.ts";
++/**
++ * Build the sender for Outbox.dispatch. The configured credential stays outside the app transaction.
++ * @stability unstable
++ * @category constructors
++ * @since 0.0.1
++ */
++export declare const sender: (manifest: {
++    readonly format: 1;
++    readonly id: string;
++    readonly name: string;
++    readonly description: string;
++    readonly version: string;
++    readonly icon?: string;
++    readonly surfaces?: readonly ("api" | "web" | "worker")[];
++    readonly desktop?: {
++        readonly shortcuts?: readonly {
++            readonly id: string;
++            readonly name: string;
++            readonly path: string;
++        }[];
++        readonly commands?: readonly {
++            readonly id: string;
++            readonly name: string;
++            readonly path: string;
++        }[];
++        readonly widgets?: readonly ({
++            readonly id: string;
++            readonly name: string;
++            readonly path: string;
++            readonly kind: "list";
++            readonly rows: readonly {
++                readonly label: string;
++                readonly value: string;
++            }[];
++        } | {
++            readonly id: string;
++            readonly name: string;
++            readonly path: string;
++            readonly kind: "shortcuts";
++            readonly links: readonly {
++                readonly id: string;
++                readonly name: string;
++                readonly path: string;
++            }[];
++        } | {
++            readonly id: string;
++            readonly name: string;
++            readonly path: string;
++            readonly kind?: "text";
++            readonly text: string;
++        } | {
++            readonly id: string;
++            readonly name: string;
++            readonly path: string;
++            readonly value: string;
++            readonly caption?: string;
++            readonly kind: "metric";
++        } | {
++            readonly id: string;
++            readonly name: string;
++            readonly path: string;
++            readonly value: string;
++            readonly caption?: string;
++            readonly kind: "trend";
++            readonly points: readonly number[];
++        })[];
++    };
++    readonly settings?: readonly {
++        readonly key: string;
++        readonly label: string;
++        readonly kind: "boolean" | "duration" | "extension-origin" | "number" | "secret" | "select" | "text" | "url";
++        readonly required: boolean;
++        readonly choices?: readonly string[];
++    }[];
++    readonly resources?: readonly {
++        readonly name: string;
++        readonly label: string;
++    }[];
++    readonly jobs?: readonly {
++        readonly name: string;
++        readonly version: number;
++        readonly input: {
++            readonly [x: string]: Schema.Json;
++        };
++        readonly output: {
++            readonly [x: string]: Schema.Json;
++        };
++        readonly timeout: number;
++        readonly attempts: number;
++        readonly concurrency: number;
++        readonly intervalMinutes?: number;
++        readonly retrySafe?: boolean;
++        readonly outbox?: boolean;
++        readonly recurring?: {
++            readonly rule: {
++                readonly kind: "cron";
++                readonly expression: string;
++                readonly timezone: string;
++            } | {
++                readonly kind: "interval";
++                readonly everyMs: number;
++            } | {
++                readonly kind: "once";
++                readonly at: number;
++            };
++            readonly misfire?: "catch_up_all" | "catch_up_once" | "skip";
++            readonly catchUpLimit?: number;
++            readonly expiresAfterMs?: number;
++        };
++        readonly optionalCapabilities?: readonly string[];
++        readonly capabilities?: readonly string[];
++    }[];
++    readonly events?: readonly {
++        readonly name: string;
++        readonly version: number;
++        readonly resource: string;
++        readonly fields: readonly string[];
++    }[];
++    readonly tools?: readonly {
++        readonly name: string;
++        readonly job: string;
++        readonly description: string;
++        readonly risk: "read" | "write";
++    }[];
++    readonly notifications?: readonly string[];
++    readonly telegram?: readonly {
++        readonly command: string;
++        readonly job: string;
++    }[];
++    readonly intelligence?: readonly {
++        readonly role: string;
++        readonly title: string;
++        readonly modes: readonly ("embedding" | "structured" | "text" | "vision")[];
++        readonly streaming: boolean;
++        readonly tools: boolean;
++    }[];
++    readonly capabilities: {
++        readonly required: readonly string[];
++        readonly optional: readonly string[];
++    };
++    readonly database?: {
++        readonly minimum: number;
++        readonly recommended: number;
++        readonly listeners: number;
++        readonly workflows: number;
++        readonly requiresIssuer: boolean;
++    };
++}) => Effect.Effect<{
++    installation: string;
++    deliver: (intent: {
++        readonly installation: string;
++        readonly owner: string;
++        readonly revision: number;
++        readonly request: {
++            readonly job: string;
++            readonly version: number;
++            readonly key: string;
++            readonly input: Schema.Json;
++        };
++    }) => Effect.Effect<string, OutboxError, never>;
++}, Config.ConfigError | OutboxError, import("effect/http/HttpClient").HttpClient>;
++/**
++ * Run one bounded dispatcher beside the installed worker, after verifying migrations.
++ * @stability unstable
++ * @category operations
++ * @since 0.0.1
++ */
++export declare const dispatchOutbox: (manifest: {
++    readonly format: 1;
++    readonly id: string;
++    readonly name: string;
++    readonly description: string;
++    readonly version: string;
++    readonly icon?: string;
++    readonly surfaces?: readonly ("api" | "web" | "worker")[];
++    readonly desktop?: {
++        readonly shortcuts?: readonly {
++            readonly id: string;
++            readonly name: string;
++            readonly path: string;
++        }[];
++        readonly commands?: readonly {
++            readonly id: string;
++            readonly name: string;
++            readonly path: string;
++        }[];
++        readonly widgets?: readonly ({
++            readonly id: string;
++            readonly name: string;
++            readonly path: string;
++            readonly kind: "list";
++            readonly rows: readonly {
++                readonly label: string;
++                readonly value: string;
++            }[];
++        } | {
++            readonly id: string;
++            readonly name: string;
++            readonly path: string;
++            readonly kind: "shortcuts";
++            readonly links: readonly {
++                readonly id: string;
++                readonly name: string;
++                readonly path: string;
++            }[];
++        } | {
++            readonly id: string;
++            readonly name: string;
++            readonly path: string;
++            readonly kind?: "text";
++            readonly text: string;
++        } | {
++            readonly id: string;
++            readonly name: string;
++            readonly path: string;
++            readonly value: string;
++            readonly caption?: string;
++            readonly kind: "metric";
++        } | {
++            readonly id: string;
++            readonly name: string;
++            readonly path: string;
++            readonly value: string;
++            readonly caption?: string;
++            readonly kind: "trend";
++            readonly points: readonly number[];
++        })[];
++    };
++    readonly settings?: readonly {
++        readonly key: string;
++        readonly label: string;
++        readonly kind: "boolean" | "duration" | "extension-origin" | "number" | "secret" | "select" | "text" | "url";
++        readonly required: boolean;
++        readonly choices?: readonly string[];
++    }[];
++    readonly resources?: readonly {
++        readonly name: string;
++        readonly label: string;
++    }[];
++    readonly jobs?: readonly {
++        readonly name: string;
++        readonly version: number;
++        readonly input: {
++            readonly [x: string]: Schema.Json;
++        };
++        readonly output: {
++            readonly [x: string]: Schema.Json;
++        };
++        readonly timeout: number;
++        readonly attempts: number;
++        readonly concurrency: number;
++        readonly intervalMinutes?: number;
++        readonly retrySafe?: boolean;
++        readonly outbox?: boolean;
++        readonly recurring?: {
++            readonly rule: {
++                readonly kind: "cron";
++                readonly expression: string;
++                readonly timezone: string;
++            } | {
++                readonly kind: "interval";
++                readonly everyMs: number;
++            } | {
++                readonly kind: "once";
++                readonly at: number;
++            };
++            readonly misfire?: "catch_up_all" | "catch_up_once" | "skip";
++            readonly catchUpLimit?: number;
++            readonly expiresAfterMs?: number;
++        };
++        readonly optionalCapabilities?: readonly string[];
++        readonly capabilities?: readonly string[];
++    }[];
++    readonly events?: readonly {
++        readonly name: string;
++        readonly version: number;
++        readonly resource: string;
++        readonly fields: readonly string[];
++    }[];
++    readonly tools?: readonly {
++        readonly name: string;
++        readonly job: string;
++        readonly description: string;
++        readonly risk: "read" | "write";
++    }[];
++    readonly notifications?: readonly string[];
++    readonly telegram?: readonly {
++        readonly command: string;
++        readonly job: string;
++    }[];
++    readonly intelligence?: readonly {
++        readonly role: string;
++        readonly title: string;
++        readonly modes: readonly ("embedding" | "structured" | "text" | "vision")[];
++        readonly streaming: boolean;
++        readonly tools: boolean;
++    }[];
++    readonly capabilities: {
++        readonly required: readonly string[];
++        readonly optional: readonly string[];
++    };
++    readonly database?: {
++        readonly minimum: number;
++        readonly recommended: number;
++        readonly listeners: number;
++        readonly workflows: number;
++        readonly requiresIssuer: boolean;
++    };
++}) => Effect.Effect<never, Config.ConfigError | OutboxError, import("effect/http/HttpClient").HttpClient | import("effect/sql/SqlClient").SqlClient>;
+diff --git a/dist/OutboxDelivery.js b/dist/OutboxDelivery.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..af2fcd247eba6ef9456ff2451858991cf0f64798
+--- /dev/null
++++ b/dist/OutboxDelivery.js
+@@ -0,0 +1,54 @@
++import { Config, Effect, Schema } from "effect";
++import { randomUUID } from "node:crypto";
++import { issuerClient } from "./IssuerTransport.js";
++import { OutboxError, run } from "./Outbox.js";
++/**
++ * Build the sender for Outbox.dispatch. The configured credential stays outside the app transaction.
++ * @stability unstable
++ * @category constructors
++ * @since 0.0.1
++ */
++export const sender = Effect.fn("Outbox.sender")(function* (manifest) {
++    const issuer = yield* Config.schema(Schema.NonEmptyString, "ENVOYOS_ISSUER");
++    const installation = yield* Config.schema(Schema.String.check(Schema.isUUID()), "ENVOYOS_INSTALLATION");
++    const credential = yield* Config.Redacted("ENVOYOS_CREDENTIAL");
++    if (!URL.canParse(issuer) || new URL(issuer).origin !== issuer || !issuer.startsWith("https://api.")) {
++        return yield* new OutboxError({ reason: "Invalid" });
++    }
++    const post = yield* issuerClient(issuer, credential);
++    const worker = randomUUID();
++    const deliver = Effect.fnUntraced(function* (intent) {
++        if (intent.installation !== installation)
++            return yield* new OutboxError({ reason: "Denied" });
++        const response = yield* post("worker", {
++            installation,
++            worker,
++            application: manifest.id,
++            release: manifest.version,
++            operation: { _tag: "Deliver", owner: intent.owner, revision: intent.revision, request: intent.request }
++        });
++        if (response.status !== 200) {
++            return yield* new OutboxError({
++                reason: response.status === 409 ? "Conflict" : response.status === 429 ?
++                    "Limited" :
++                    response.status === 422
++                        ? "Invalid"
++                        : response.status === 401 || response.status === 403
++                            ? "Denied"
++                            : "Unavailable"
++            });
++        }
++        return yield* Schema.decodeUnknownEffect(Schema.String.check(Schema.isUUID()))(yield* response.json);
++    }, Effect.timeout("18 seconds"), Effect.mapError((error) => error instanceof OutboxError ? error : new OutboxError({ reason: "Unavailable" })));
++    return { installation, deliver };
++});
++/**
++ * Run one bounded dispatcher beside the installed worker, after verifying migrations.
++ * @stability unstable
++ * @category operations
++ * @since 0.0.1
++ */
++export const dispatchOutbox = Effect.fn("Worker.dispatchOutbox")(function* (manifest) {
++    const { installation, deliver } = yield* sender(manifest);
++    return yield* run(installation, deliver);
++});
 diff --git a/dist/Readiness.d.ts b/dist/Readiness.d.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..ebbe80eb71d9e1410b9fb4408663fe863de39831
+index 0000000000000000000000000000000000000000..ca6f44305b3003b5a1577d326f792dc01473ee07
 --- /dev/null
 +++ b/dist/Readiness.d.ts
-@@ -0,0 +1,168 @@
+@@ -0,0 +1,186 @@
 +/**
 + * Test the same restricted pool used for requests. Keep diagnostics inside the container.
 + * @stability unstable
@@ -368,7 +1476,7 @@ index 0000000000000000000000000000000000000000..ebbe80eb71d9e1410b9fb4408663fe86
 +import type { Manifest } from "@envoyos/sdk/Application";
 +import { Config, Effect, Layer } from "effect";
 +import { HttpRouter } from "effect/http";
-+import type { MigrationError } from "./Database.js";
++import type { MigrationError } from "./Database.ts";
 +/** @internal */
 +type Capability = "unknown" | "disabled" | "available" | "unavailable";
 +/** @internal */
@@ -395,6 +1503,25 @@ index 0000000000000000000000000000000000000000..ebbe80eb71d9e1410b9fb4408663fe86
 +            readonly id: string;
 +            readonly name: string;
 +            readonly path: string;
++            readonly kind: "list";
++            readonly rows: readonly {
++                readonly label: string;
++                readonly value: string;
++            }[];
++        } | {
++            readonly id: string;
++            readonly name: string;
++            readonly path: string;
++            readonly kind: "shortcuts";
++            readonly links: readonly {
++                readonly id: string;
++                readonly name: string;
++                readonly path: string;
++            }[];
++        } | {
++            readonly id: string;
++            readonly name: string;
++            readonly path: string;
 +            readonly kind?: "text";
 +            readonly text: string;
 +        } | {
@@ -412,25 +1539,6 @@ index 0000000000000000000000000000000000000000..ebbe80eb71d9e1410b9fb4408663fe86
 +            readonly caption?: string;
 +            readonly kind: "trend";
 +            readonly points: readonly number[];
-+        } | {
-+            readonly id: string;
-+            readonly name: string;
-+            readonly path: string;
-+            readonly kind: "list";
-+            readonly rows: readonly {
-+                readonly label: string;
-+                readonly value: string;
-+            }[];
-+        } | {
-+            readonly id: string;
-+            readonly name: string;
-+            readonly path: string;
-+            readonly kind: "shortcuts";
-+            readonly links: readonly {
-+                readonly id: string;
-+                readonly name: string;
-+                readonly path: string;
-+            }[];
 +        })[];
 +    };
 +    readonly settings?: readonly {
@@ -457,6 +1565,24 @@ index 0000000000000000000000000000000000000000..ebbe80eb71d9e1410b9fb4408663fe86
 +        readonly attempts: number;
 +        readonly concurrency: number;
 +        readonly intervalMinutes?: number;
++        readonly retrySafe?: boolean;
++        readonly outbox?: boolean;
++        readonly recurring?: {
++            readonly rule: {
++                readonly kind: "cron";
++                readonly expression: string;
++                readonly timezone: string;
++            } | {
++                readonly kind: "interval";
++                readonly everyMs: number;
++            } | {
++                readonly kind: "once";
++                readonly at: number;
++            };
++            readonly misfire?: "catch_up_all" | "catch_up_once" | "skip";
++            readonly catchUpLimit?: number;
++            readonly expiresAfterMs?: number;
++        };
 +        readonly optionalCapabilities?: readonly string[];
 +        readonly capabilities?: readonly string[];
 +    }[];
@@ -630,14 +1756,14 @@ index 0000000000000000000000000000000000000000..077420c88ee65a79bb6a683a2f2f3f91
 +    }));
 +}
 diff --git a/dist/Server.d.ts b/dist/Server.d.ts
-index c02545a7fb3df0516388e184c6826a12a666064e..f974b99e00b0a203f6ced2f80ee3a513f8a18c0d 100644
+index c02545a7fb3df0516388e184c6826a12a666064e..e4c934caf3316b54604635355c6e130321722429 100644
 --- a/dist/Server.d.ts
 +++ b/dist/Server.d.ts
 @@ -1,6 +1,7 @@
  import type { Manifest } from "@envoyos/sdk/Application";
  import { Config, Layer } from "effect";
  import { HttpRouter } from "effect/http";
-+export { assetDelivery, verifiedAssets } from "./Assets.js";
++export { assetDelivery, verifiedAssets } from "./Assets.ts";
  /**
   * Bind to loopback until HOST is set. Closing the scope drains in-flight requests.
   * @stability unstable
@@ -652,7 +1778,7 @@ index c02545a7fb3df0516388e184c6826a12a666064e..f974b99e00b0a203f6ced2f80ee3a513
 - * @since 0.0.1
 - */
 -export declare const health: ({ id, version, format }: Manifest) => Layer.Layer<never, never, HttpRouter.HttpRouter>;
-+export { health } from "./Readiness.js";
++export { health } from "./Readiness.ts";
  /**
   * Serve a built Vite entry and its flat assets directory alongside same-origin API routes.
   * @stability unstable
@@ -789,20 +1915,92 @@ index 874fc27778cc556e2d0635567d20ca1194320f7c..38d6d300213be40d1b6260da0b1aba84
 +    return response.stream.pipe(Stream.decodeText(), Stream.splitLines, Stream.timeoutOrElse({ duration: "3 minutes", orElse: () => Stream.fail(new IssuerUnavailable()) }), Stream.mapEffect((line) => Schema.decodeUnknownEffect(Schema.fromJsonString(Schema.Json))(line)), Stream.mapEffect((value) => readValue(value, binding)), Stream.mapError(() => new IssuerUnavailable()));
  }
 diff --git a/dist/Worker.d.ts b/dist/Worker.d.ts
-index d90a1b06e0bb2e96be32743a695ad703c1510679..bebf2ab130a6f6b8889017371efec012f243a707 100644
+index d90a1b06e0bb2e96be32743a695ad703c1510679..d9fc20a018a651ec4e86c29fe70fc76e31ef33e9 100644
 --- a/dist/Worker.d.ts
 +++ b/dist/Worker.d.ts
-@@ -1,7 +1,6 @@
- import { Assignment } from "@envoyos/sdk/Jobs";
+@@ -1,6 +1,5 @@
+-import { Assignment } from "@envoyos/sdk/Jobs";
++import { type Assignment } from "@envoyos/sdk/Jobs";
  import { Cause, Config, Effect, Schema, Tracer } from "effect";
 -import { HttpClient } from "effect/http";
--import { InstalledSession } from "./Installed.ts";
-+import { InstalledSession } from "./Installed.js";
+ import { InstalledSession } from "./Installed.ts";
  declare const WorkerError_base: Schema.Class<WorkerError, Schema.TaggedStruct<"WorkerError", {
      readonly reason: Schema.Literals<readonly ["Configuration", "Denied", "LeaseLost", "Rejected", "Unavailable"]>;
- }>, Cause.YieldableError>;
-@@ -115,6 +114,13 @@ export declare const run: <R>(manifest: {
-             }[];
+@@ -22,6 +21,16 @@ export declare class WorkerError extends WorkerError_base {
+  */
+ export declare const service: (assignment: {
+     readonly owner: string;
++    readonly installation: string;
++    readonly installationRevision: number;
++    readonly restoreGeneration: number;
++    readonly operationKey: string;
++    readonly inputDigest: string;
++    readonly schedule?: {
++        readonly id: string;
++        readonly revision: number;
++        readonly scheduledAt: number | null;
++    };
+     readonly tool?: {
+         readonly client: string;
+         readonly tool: string;
+@@ -48,7 +57,7 @@ export declare const service: (assignment: {
+  */
+ export type Work<R = never> = (assignment: typeof Assignment.Type) => Effect.Effect<Schema.Json, unknown, R>;
+ /**
+- * Claim jobs over outbound HTTPS with one long poll per slot. Interrupt the effect to shut down. A refused claim stops
++ * Claim jobs over outbound HTTPS with one cancellable wait per worker. Interrupt the effect to shut down. A refused claim stops
+  * every slot with `Denied`. A refusal for one run ends only that run's lease.
+  * @stability unstable
+  * @category operations
+@@ -74,6 +83,25 @@ export declare const run: <R>(manifest: {
+             readonly path: string;
+         }[];
+         readonly widgets?: readonly ({
++            readonly id: string;
++            readonly name: string;
++            readonly path: string;
++            readonly kind: "list";
++            readonly rows: readonly {
++                readonly label: string;
++                readonly value: string;
++            }[];
++        } | {
++            readonly id: string;
++            readonly name: string;
++            readonly path: string;
++            readonly kind: "shortcuts";
++            readonly links: readonly {
++                readonly id: string;
++                readonly name: string;
++                readonly path: string;
++            }[];
++        } | {
+             readonly id: string;
+             readonly name: string;
+             readonly path: string;
+@@ -94,27 +122,15 @@ export declare const run: <R>(manifest: {
+             readonly caption?: string;
+             readonly kind: "trend";
+             readonly points: readonly number[];
+-        } | {
+-            readonly id: string;
+-            readonly name: string;
+-            readonly path: string;
+-            readonly kind: "list";
+-            readonly rows: readonly {
+-                readonly label: string;
+-                readonly value: string;
+-            }[];
+-        } | {
+-            readonly id: string;
+-            readonly name: string;
+-            readonly path: string;
+-            readonly kind: "shortcuts";
+-            readonly links: readonly {
+-                readonly id: string;
+-                readonly name: string;
+-                readonly path: string;
+-            }[];
          })[];
      };
 +    readonly settings?: readonly {
@@ -815,11 +2013,37 @@ index d90a1b06e0bb2e96be32743a695ad703c1510679..bebf2ab130a6f6b8889017371efec012
      readonly resources?: readonly {
          readonly name: string;
          readonly label: string;
-@@ -163,5 +169,12 @@ export declare const run: <R>(manifest: {
+@@ -132,6 +148,24 @@ export declare const run: <R>(manifest: {
+         readonly attempts: number;
+         readonly concurrency: number;
+         readonly intervalMinutes?: number;
++        readonly retrySafe?: boolean;
++        readonly outbox?: boolean;
++        readonly recurring?: {
++            readonly rule: {
++                readonly kind: "cron";
++                readonly expression: string;
++                readonly timezone: string;
++            } | {
++                readonly kind: "interval";
++                readonly everyMs: number;
++            } | {
++                readonly kind: "once";
++                readonly at: number;
++            };
++            readonly misfire?: "catch_up_all" | "catch_up_once" | "skip";
++            readonly catchUpLimit?: number;
++            readonly expiresAfterMs?: number;
++        };
+         readonly optionalCapabilities?: readonly string[];
+         readonly capabilities?: readonly string[];
+     }[];
+@@ -163,5 +197,12 @@ export declare const run: <R>(manifest: {
          readonly required: readonly string[];
          readonly optional: readonly string[];
      };
 -}, handlers: Readonly<Record<string, Work<R>>>, capacity?: number | undefined) => Effect.Effect<undefined, Config.ConfigError | Schema.SchemaError | WorkerError, HttpClient.HttpClient | Exclude<Exclude<Exclude<R, InstalledSession>, never>, Tracer.ParentSpan>>;
+-export {};
 +    readonly database?: {
 +        readonly minimum: number;
 +        readonly recommended: number;
@@ -827,24 +2051,38 @@ index d90a1b06e0bb2e96be32743a695ad703c1510679..bebf2ab130a6f6b8889017371efec012
 +        readonly workflows: number;
 +        readonly requiresIssuer: boolean;
 +    };
-+}, handlers: Readonly<Record<string, Work<R>>>, capacity?: number | undefined) => Effect.Effect<undefined, Config.ConfigError | Schema.SchemaError | WorkerError, import("effect/http/HttpClient").HttpClient | Exclude<Exclude<Exclude<R, InstalledSession>, never>, Tracer.ParentSpan>>;
- export {};
++}, handlers: Readonly<Record<string, Work<R>>>, capacity?: number | undefined) => Effect.Effect<never, Config.ConfigError | Schema.SchemaError | WorkerError, import("effect/http/HttpClient").HttpClient | Exclude<Exclude<Exclude<Exclude<Exclude<R, InstalledSession>, never>, never>, Tracer.ParentSpan>, import("effect/Scope").Scope>>;
++export { dispatchOutbox, sender } from "./OutboxDelivery.ts";
 diff --git a/dist/Worker.js b/dist/Worker.js
-index e0a287a178f504752010c54afc7ec89cbe8d4169..49f89b09a78a19c13585350e5cca9519daee065a 100644
+index e0a287a178f504752010c54afc7ec89cbe8d4169..5385f3edd2c069bb0a1698f6f06d4ce3d33ec6dc 100644
 --- a/dist/Worker.js
 +++ b/dist/Worker.js
-@@ -7,8 +7,9 @@ import { AccessDenied } from "@envoyos/sdk/Access";
+@@ -5,10 +5,12 @@
+  */
+ import { AccessDenied } from "@envoyos/sdk/Access";
  import { ServiceError } from "@envoyos/sdk/Intelligence";
- import { Assignment, Command, leaseMs } from "@envoyos/sdk/Jobs";
- import { Cause, Clock, Config, Context, Effect, Exit, Option, Redacted, Schema, Stream, Tracer } from "effect";
+-import { Assignment, Command, leaseMs } from "@envoyos/sdk/Jobs";
+-import { Cause, Clock, Config, Context, Effect, Exit, Option, Redacted, Schema, Stream, Tracer } from "effect";
 -import { FetchHttpClient, HttpClient, HttpClientRequest } from "effect/http";
++import { Batch, Command, leaseMs } from "@envoyos/sdk/Jobs";
++import { Cause, Clock, Config, Context, Effect, Exit, Option, Queue, Random, Redacted, Schema, Stream, Tracer } from "effect";
  import { randomUUID } from "node:crypto";
 +import { issuerClient } from "./IssuerTransport.js";
 +import { workers } from "./Readiness.js";
++import { journal, StepFailure, Suspended } from "./Workflow.js";
  import { InstalledSession, IssuerUnavailable } from "./Installed.js";
  import { readStream, readValue } from "./ServiceResponse.js";
  /**
-@@ -56,7 +57,7 @@ export const run = Effect.fn("Worker.run")(function* (manifest, handlers, capaci
+@@ -46,7 +48,7 @@ export const service = Effect.fn("Worker.service")(function* (assignment, capabi
+     return result;
+ });
+ /**
+- * Claim jobs over outbound HTTPS with one long poll per slot. Interrupt the effect to shut down. A refused claim stops
++ * Claim jobs over outbound HTTPS with one cancellable wait per worker. Interrupt the effect to shut down. A refused claim stops
+  * every slot with `Denied`. A refusal for one run ends only that run's lease.
+  * @stability unstable
+  * @category operations
+@@ -56,7 +58,7 @@ export const run = Effect.fn("Worker.run")(function* (manifest, handlers, capaci
      const issuer = yield* Config.schema(Schema.NonEmptyString, "ENVOYOS_ISSUER");
      const installation = yield* Config.schema(Schema.String.check(Schema.isUUID()), "ENVOYOS_INSTALLATION");
      const credential = yield* Config.Redacted("ENVOYOS_CREDENTIAL");
@@ -853,7 +2091,7 @@ index e0a287a178f504752010c54afc7ec89cbe8d4169..49f89b09a78a19c13585350e5cca9519
      const worker = randomUUID();
      const origin = Option.getOrUndefined(yield* Config.option(Config.NonEmptyString("ENVOYOS_ORIGIN")));
      const binding = { issuer, installation, origin, application: manifest.id };
-@@ -67,13 +68,13 @@ export const run = Effect.fn("Worker.run")(function* (manifest, handlers, capaci
+@@ -67,13 +69,13 @@ export const run = Effect.fn("Worker.run")(function* (manifest, handlers, capaci
          return yield* new WorkerError({ reason: "Configuration" });
      }
      const request = Effect.fnUntraced(function* (operation) {
@@ -869,7 +2107,7 @@ index e0a287a178f504752010c54afc7ec89cbe8d4169..49f89b09a78a19c13585350e5cca9519
          if (response.status !== 200) {
              return yield* new WorkerError({
                  reason: response.status === 401 || response.status === 403
-@@ -86,7 +87,11 @@ export const run = Effect.fn("Worker.run")(function* (manifest, handlers, capaci
+@@ -86,21 +88,17 @@ export const run = Effect.fn("Worker.run")(function* (manifest, handlers, capaci
              });
          }
          return response;
@@ -882,3 +2120,255 @@ index e0a287a178f504752010c54afc7ec89cbe8d4169..49f89b09a78a19c13585350e5cca9519
      const send = Effect.fnUntraced(function* (operation) {
          const response = yield* request(operation);
          return yield* response.json;
+     }, (effect, operation) => Effect.timeout(effect, operation._tag === "Service" ? "3 minutes" : "18 seconds"), Effect.mapError((error) => error instanceof WorkerError ? error : new WorkerError({ reason: "Unavailable" })));
+-    const step = Effect.gen(function* () {
+-        let confirmedAt = yield* Clock.currentTimeMillis;
+-        const reply = yield* send({ _tag: "Claim" });
+-        if (reply === null)
+-            return;
+-        const assignment = yield* Schema.decodeUnknownEffect(Assignment)(reply);
+-        const { id, generation, job, version, deadline, traceId, parentSpanId } = assignment;
+-        if (!manifest.jobs?.some((item) => item.name === job && item.version === version)) {
+-            return yield* new WorkerError({ reason: "Configuration" });
+-        }
++    const execute = Effect.fnUntraced(function* (assignment, confirmedAt) {
++        const { id, generation, job, deadline, traceId, parentSpanId } = assignment;
+         const remaining = deadline - (yield* Clock.currentTimeMillis);
+         if (remaining <= 0)
+             return;
+@@ -123,7 +121,7 @@ export const run = Effect.fn("Worker.run")(function* (manifest, handlers, capaci
+         const session = InstalledSession.of({
+             installation,
+             name: manifest.name,
+-            revision: generation,
++            revision: assignment.installationRevision,
+             actor: { id: assignment.owner, kind: "owner", fresh: false },
+             csrf: "",
+             check: () => Effect.fail(new AccessDenied()),
+@@ -153,7 +151,7 @@ export const run = Effect.fn("Worker.run")(function* (manifest, handlers, capaci
+                 return readStream(response, binding);
+             }))
+         });
+-        const perform = Effect.suspend(() => handlers[job](assignment)).pipe(Effect.provideService(InstalledSession, session), Effect.provideService(transport, send), Effect.withSpan("Worker." + job, {
++        const perform = Effect.suspend(() => handlers[job](assignment)).pipe(Effect.provideService(InstalledSession, session), Effect.provideService(transport, send), Effect.provideService(journal, (action) => send({ _tag: "Journal", id, generation, action })), Effect.withSpan("Worker." + job, {
+             kind: "consumer",
+             attributes: { runId: id, operationId: id, workerId: worker, attempt: generation, installationId: installation },
+             ...(traceId && parentSpanId && /^(?!0{32}$)[a-f0-9]{32}$/.test(traceId) &&
+@@ -166,19 +164,36 @@ export const run = Effect.fn("Worker.run")(function* (manifest, handlers, capaci
+         const result = yield* Effect.raceFirst(perform, renew);
+         if (Exit.isFailure(result)) {
+             const error = Option.getOrUndefined(Cause.findErrorOption(result.cause));
+-            const denied = error instanceof AccessDenied ||
++            if (error instanceof Suspended)
++                return;
++            const denied = error instanceof AccessDenied || error instanceof StepFailure && error.reason !== "retryable" ||
+                 (error instanceof WorkerError || error instanceof ServiceError) && error.reason === "Denied";
+             yield* settle({ _tag: "Fail", id, generation, retry: !denied });
+             return;
+         }
+         yield* settle({ _tag: "Complete", id, generation, output: result.value });
+-    }).pipe(Effect.catch((error) => {
+-        if (error instanceof WorkerError && error.reason === "LeaseLost")
+-            return Effect.void;
+-        if (error instanceof WorkerError && error.reason === "Unavailable") {
+-            return Effect.logWarning("Worker transport unavailable").pipe(Effect.andThen(Effect.sleep("5 seconds")));
++    });
++    const completed = yield* Queue.unbounded();
++    let free = capacity;
++    let observed = 0;
++    const dispatch = Effect.gen(function* () {
++        free += (yield* Queue.takeBetween(completed, free === 0 ? 1 : 0, capacity)).length;
++        const sent = yield* Clock.currentTimeMillis;
++        const reply = yield* send({ _tag: "Claim", availability: { capacity: free, observed } });
++        const batch = yield* Schema.decodeUnknownEffect(Batch)(reply);
++        if (batch.assignments.length > free ||
++            batch.assignments.some(({ job, version, installation: target }) => target !== installation ||
++                !manifest.jobs?.some((item) => item.name === job && item.version === version)))
++            return yield* new WorkerError({ reason: "Configuration" });
++        observed = batch.generation;
++        free -= batch.assignments.length;
++        for (const assignment of batch.assignments) {
++            yield* execute(assignment, sent).pipe(Effect.catch((error) => error.reason === "LeaseLost" ? Effect.void : Effect.logWarning("Worker settlement unavailable")), Effect.ensuring(Queue.offer(completed, undefined)), Effect.forkScoped);
+         }
+-        return Effect.fail(error);
+-    }), Effect.forever);
+-    yield* Effect.forEach(Array.from({ length: capacity }), () => step, { concurrency: capacity, discard: true });
++    }).pipe(Effect.catchIf((error) => error instanceof WorkerError && error.reason === "Unavailable", () => Effect.gen(function* () {
++        yield* Effect.logWarning("Worker transport unavailable");
++        yield* Effect.sleep(yield* Random.nextIntBetween(2000, 5001));
++    })), Effect.forever);
++    return yield* Effect.scoped(dispatch);
+ });
++export { dispatchOutbox, sender } from "./OutboxDelivery.js";
+diff --git a/dist/Workflow.d.ts b/dist/Workflow.d.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..b2d7c1f4f91cf56f011b8ad741265dbde12f77e1
+--- /dev/null
++++ b/dist/Workflow.d.ts
+@@ -0,0 +1,55 @@
++/**
++ * Replayable, sequential steps inside an installed worker. Keep personal content in the app database.
++ * @stability unstable
++ * @since 0.0.1
++ */
++import { JournalAction } from "@envoyos/sdk/Jobs";
++import { Cause, Context, Effect, Schema } from "effect";
++declare const StepFailure_base: Schema.Class<StepFailure, Schema.TaggedStruct<"StepFailure", {
++    readonly reason: Schema.Literals<readonly ["retryable", "refused", "uncertain", "cancelled"]>;
++}>, Cause.YieldableError>;
++/**
++ * Report retryable only if the effect did not happen. An uncertain send requires owner review.
++ * @stability unstable
++ * @category errors
++ * @since 0.0.1
++ */
++export declare class StepFailure extends StepFailure_base {
++}
++declare const Suspended_base: Schema.Class<Suspended, Schema.TaggedStruct<"Suspended", {}>, Cause.YieldableError>;
++/** @internal */
++export declare class Suspended extends Suspended_base {
++}
++/** @internal */
++export declare const journal: Context.Reference<((action: typeof JournalAction.Type) => Effect.Effect<unknown, Error>) | undefined>;
++/**
++ * Run a repeatable computation or an app transaction protected by a local receipt.
++ * Use a distinct stable name per batch. Completed results must fit in 4096 JSON bytes.
++ * @stability unstable
++ * @category operations
++ * @since 0.0.1
++ */
++export declare const step: <A extends Schema.Json, E, R>(name: string, input: Schema.Json, schema: Schema.Codec<A>, effect: Effect.Effect<A, E, R>) => Effect.Effect<A, E | Error | Schema.SchemaError, R>;
++/**
++ * Use only when the provider honors the supplied key for the full run lifetime.
++ * @stability unstable
++ * @category operations
++ * @since 0.0.1
++ */
++export declare const deduplicated: <A extends Schema.Json, E, R>(name: string, input: Schema.Json, schema: Schema.Codec<A>, perform: (key: string) => Effect.Effect<A, E, R>) => Effect.Effect<A, E | Error | Schema.SchemaError, R>;
++/**
++ * Record before a send without provider deduplication. Unclassified failures pause for review.
++ * Owner confirmation records null, so this step cannot return provider data.
++ * @stability unstable
++ * @category operations
++ * @since 0.0.1
++ */
++export declare const external: <E, R>(name: string, input: Schema.Json, effect: Effect.Effect<unknown, E, R>) => Effect.Effect<null, E | Error | Schema.SchemaError, R>;
++/**
++ * Surrender the worker until a stable UTC millisecond instant before the run deadline.
++ * @stability unstable
++ * @category operations
++ * @since 0.0.1
++ */
++export declare const delayUntil: (name: string, until: number) => Effect.Effect<void, Error | Schema.SchemaError, never>;
++export {};
+diff --git a/dist/Workflow.js b/dist/Workflow.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..a6e8181237fc727d493bdc44f855a07d2161d0db
+--- /dev/null
++++ b/dist/Workflow.js
+@@ -0,0 +1,86 @@
++/**
++ * Replayable, sequential steps inside an installed worker. Keep personal content in the app database.
++ * @stability unstable
++ * @since 0.0.1
++ */
++import { JournalAction, JournalReply } from "@envoyos/sdk/Jobs";
++import { Cause, Context, Effect, Exit, Option, Schema } from "effect";
++import { createHash } from "node:crypto";
++/**
++ * Report retryable only if the effect did not happen. An uncertain send requires owner review.
++ * @stability unstable
++ * @category errors
++ * @since 0.0.1
++ */
++export class StepFailure extends Schema.TaggedError()("StepFailure", {
++    reason: Schema.Literals(["retryable", "refused", "uncertain", "cancelled"])
++}) {
++}
++/** @internal */
++export class Suspended extends Schema.TaggedError()("Suspended", {}) {
++}
++/** @internal */
++export const journal = Context.Reference("@envoyos/runtime/Workflow/journal", { defaultValue: () => undefined });
++const send = Effect.fnUntraced(function* (action) {
++    const request = yield* journal;
++    if (!request || !Schema.is(JournalAction)(action))
++        return yield* new StepFailure({ reason: "refused" });
++    const reply = yield* Schema.decodeUnknownEffect(JournalReply)(yield* request(action));
++    if (reply._tag === "Suspended")
++        return yield* new Suspended();
++    return reply;
++});
++const digest = (input) => createHash("sha256").update(JSON.stringify(input, (_, value) => value && typeof value === "object" && !Array.isArray(value)
++    ? Object.fromEntries(Object.entries(value).sort(([left], [right]) => left < right ? -1 : left > right ? 1 : 0))
++    : value)).digest("hex");
++const execute = Effect.fnUntraced(function* (name, input, mode, schema, perform) {
++    const begin = yield* send({ _tag: "Begin", name, mode, digest: digest(input) });
++    if (begin._tag === "Recorded")
++        return yield* Schema.decodeUnknownEffect(schema)(begin.result);
++    const exit = yield* Effect.exit(Effect.suspend(() => perform(begin.key)));
++    if (Exit.isFailure(exit)) {
++        const error = Option.getOrUndefined(Cause.findErrorOption(exit.cause));
++        // An unclassified provider failure can be replayed with its key. If the budget
++        // runs out, settlement leaves the outcome uncertain instead of claiming it failed.
++        if (mode === "deduplicated" && !(error instanceof StepFailure))
++            return yield* Effect.failCause(exit.cause);
++        const reason = error instanceof StepFailure ? error.reason : mode === "external" ? "uncertain" : "retryable";
++        yield* send({ _tag: "Stop", name, reason });
++        return yield* new Suspended();
++    }
++    const result = yield* Schema.encodeEffect(schema)(exit.value);
++    if (Buffer.byteLength(JSON.stringify(result)) > 4096)
++        return yield* new StepFailure({ reason: "refused" });
++    yield* send({ _tag: "Commit", name, result });
++    return exit.value;
++});
++/**
++ * Run a repeatable computation or an app transaction protected by a local receipt.
++ * Use a distinct stable name per batch. Completed results must fit in 4096 JSON bytes.
++ * @stability unstable
++ * @category operations
++ * @since 0.0.1
++ */
++export const step = (name, input, schema, effect) => execute(name, input, "safe", schema, () => effect);
++/**
++ * Use only when the provider honors the supplied key for the full run lifetime.
++ * @stability unstable
++ * @category operations
++ * @since 0.0.1
++ */
++export const deduplicated = (name, input, schema, perform) => execute(name, input, "deduplicated", schema, perform);
++/**
++ * Record before a send without provider deduplication. Unclassified failures pause for review.
++ * Owner confirmation records null, so this step cannot return provider data.
++ * @stability unstable
++ * @category operations
++ * @since 0.0.1
++ */
++export const external = (name, input, effect) => execute(name, input, "external", Schema.Null, () => Effect.as(effect, null));
++/**
++ * Surrender the worker until a stable UTC millisecond instant before the run deadline.
++ * @stability unstable
++ * @category operations
++ * @since 0.0.1
++ */
++export const delayUntil = (name, until) => Effect.asVoid(send({ _tag: "Delay", name, until }));
+diff --git a/package.json b/package.json
+index 9605f4621e2ff42b886d1317e02e1cad58d6f597..9b04ed082c3df0730fcf7da38dc804939ecf9880 100644
+--- a/package.json
++++ b/package.json
+@@ -86,6 +86,14 @@
+     "./Telemetry": {
+       "types": "./dist/Telemetry.d.ts",
+       "default": "./dist/Telemetry.js"
++    },
++    "./Workflow": {
++      "types": "./dist/Workflow.d.ts",
++      "default": "./dist/Workflow.js"
++    },
++    "./Outbox": {
++      "types": "./dist/Outbox.d.ts",
++      "default": "./dist/Outbox.js"
+     }
+   },
+   "dependencies": {

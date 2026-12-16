@@ -4,10 +4,9 @@ import { and, count, eq } from "drizzle-orm"
 import * as Duration from "effect/Duration"
 import * as Effect from "effect/Effect"
 import * as Option from "effect/Option"
+import { TestClock } from "effect/testing"
 import { CaptureParsing } from "../../../../src/modules/capture/CaptureParsing.ts"
 import { Captures } from "../../../../src/modules/capture/Captures.ts"
-import { ParseCapture } from "../../../../src/modules/capture/ParseCapture.ts"
-import { RebuildCaptures } from "../../../../src/modules/capture/RebuildCaptures.ts"
 import { Rebuilds } from "../../../../src/modules/capture/Rebuilds.ts"
 import { captures as capturesTable } from "../../../../src/modules/capture/tables.ts"
 import { posts } from "../../../../src/modules/posts/tables.ts"
@@ -16,6 +15,7 @@ import { ObjectStorage } from "../../../../src/platform/storage/ObjectStorage.ts
 import { responseRecord, upload } from "../../../fixtures/Captures.ts"
 import { ownerFixture } from "../../../fixtures/Users.ts"
 import { TestFeatures } from "../../../utils/TestFeatures.ts"
+import { drain } from "../../../utils/TestWork.ts"
 
 const device = "device_01m9d3xr80f8dr5gymwqvafe69" as DeviceId
 const ALL = { from: null, to: null, belowVersion: null, statuses: [] }
@@ -28,7 +28,7 @@ layer(TestFeatures)("Rebuilds", (it) => {
     const storage = yield* ObjectStorage
     const { user } = yield* ownerFixture
     const receipt = yield* (yield* Captures).receive(user.id, device, upload([responseRecord("HomeTimeline")]))
-    yield* ParseCapture.execute({ userId: user.id, captureId: receipt.captureId })
+    yield* drain(user.id, "capture.parse")
     const [row] = yield* db.select().from(capturesTable).where(
       eq(capturesTable.id, receipt.captureId as `capture_${string}`)
     )
@@ -47,15 +47,29 @@ layer(TestFeatures)("Rebuilds", (it) => {
   })
 
   describe("create", () => {
+    it.effect("resumes from the next committed cursor after a full batch", () => Effect.gen(function*() {
+      const { user } = yield* ownerFixture
+      const captures = yield* Captures
+      const service = yield* Rebuilds
+      for (let n = 0; n < 26; n++) {
+        yield* captures.receive(user.id, device, upload([responseRecord("TweetDetail", { body: "{}" })]))
+      }
+      const rebuild = yield* service.create(user.id, ALL, { dryRun: false })
+      yield* TestClock.withLive(drain(user.id, "capture.rebuild", undefined, 1))
+      assert.strictEqual((yield* service.get(user.id, rebuild.id))?.done, 25)
+      yield* service.runSlice(user.id, rebuild.id, 0, 25, Duration.zero)
+      assert.strictEqual(yield* drain(user.id, "capture.rebuild"), 1)
+      const last = yield* service.get(user.id, rebuild.id)
+      assert.deepStrictEqual([last?.status, last?.done], ["done", 26])
+    }))
     it.effect("captures last read by a parser below 2, or in a status: only those, oldest first", () =>
       Effect.gen(function*() {
         const db = yield* Database
         const captures = yield* Captures
         const { user } = yield* ownerFixture
         const old = yield* captures.receive(user.id, device, upload([responseRecord("HomeTimeline")]))
-        const fresh = yield* captures.receive(user.id, device, upload([responseRecord("TweetDetail")]))
-        yield* ParseCapture.execute({ userId: user.id, captureId: old.captureId })
-        yield* ParseCapture.execute({ userId: user.id, captureId: fresh.captureId })
+        yield* captures.receive(user.id, device, upload([responseRecord("TweetDetail")]))
+        yield* drain(user.id, "capture.parse")
         // What a capture read before parser versions were kept holds, as the migration left it.
         yield* db.update(capturesTable).set({ parserVersion: 1 }).where(and(
           eq(capturesTable.userId, user.id as `user_${string}`),
@@ -87,7 +101,7 @@ layer(TestFeatures)("Rebuilds", (it) => {
         const rebuilds = yield* Rebuilds
         const rebuild = yield* rebuilds.create(user.id, { ...ALL, statuses: ["failed"] }, { dryRun: true })
 
-        yield* RebuildCaptures.execute({ userId: user.id, rebuildId: rebuild.id, pauseMs: 0 })
+        yield* drain(user.id, "capture.rebuild")
         const done = yield* rebuilds.get(user.id, rebuild.id)
         const [capture] = yield* (yield* Database).select({ status: capturesTable.status }).from(capturesTable)
           .where(eq(capturesTable.id, captureId as `capture_${string}`))
@@ -105,7 +119,7 @@ layer(TestFeatures)("Rebuilds", (it) => {
         const rebuilds = yield* Rebuilds
         const rebuild = yield* rebuilds.create(user.id, { ...ALL, statuses: ["failed"] }, { dryRun: false })
 
-        yield* RebuildCaptures.execute({ userId: user.id, rebuildId: rebuild.id, pauseMs: 0 })
+        yield* drain(user.id, "capture.rebuild")
         const done = yield* rebuilds.get(user.id, rebuild.id)
         const [capture] = yield* (yield* Database).select({ status: capturesTable.status }).from(capturesTable)
           .where(eq(capturesTable.id, captureId as `capture_${string}`))
@@ -119,8 +133,8 @@ layer(TestFeatures)("Rebuilds", (it) => {
         const captures = yield* Captures
         const rebuilds = yield* Rebuilds
         const { user } = yield* ownerFixture
-        const receipt = yield* captures.receive(user.id, device, upload([responseRecord("HomeTimeline")]))
-        yield* ParseCapture.execute({ userId: user.id, captureId: receipt.captureId })
+        yield* captures.receive(user.id, device, upload([responseRecord("HomeTimeline")]))
+        yield* drain(user.id, "capture.parse")
         const rebuild = yield* rebuilds.create(user.id, ALL, { dryRun: false })
 
         yield* rebuilds.runSlice(user.id, rebuild.id, 0, 25, Duration.zero)

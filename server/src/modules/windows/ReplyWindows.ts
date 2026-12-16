@@ -50,7 +50,7 @@ const SUGGESTION_LIFE = Duration.hours(24)
  * @since 0.0.1
  */
 export class ReplyWindows extends Context.Service<ReplyWindows, {
-  /** One window, run by the workflow: gate, quiet, cap, triage, draft, ping. */
+  /** One window, run by the job: gate, quiet, cap, triage, draft, ping. */
   readonly open: (userId: UserId, accountId: AccountId, postId: XPostId) => Effect.Effect<WindowDecision | null>
   /** Open windows (pinged, suggestion still open), the soonest to close first; one account's, or every account's. */
   readonly list: (
@@ -112,11 +112,11 @@ export class ReplyWindows extends Context.Service<ReplyWindows, {
 
       const open = Effect.fn("ReplyWindows.open")(function*(userId: UserId, accountId: AccountId, postId: XPostId) {
         const [row] = yield* db.select().from(replyWindows).where(rowKey(userId, accountId, postId)).pipe(Effect.orDie)
-        // Judged once: a workflow run again after a restart finds its decision.
+        // Judged once: a job run again after a restart finds its decision.
         if (row === undefined || row.decision !== null) return row?.decision ?? null
         const account = yield* accounts.get(userId, accountId).pipe(Effect.orDie)
         const card = (yield* cards.cards(userId, [postId])).get(postId)
-        if (card === undefined || card.author === null || account.xUserId === null) {
+        if (card === undefined || card.author === null || account.archivedAt !== null || account.xUserId === null) {
           return yield* decide(userId, accountId, postId, "skip", "postGone")
         }
         const user = yield* settings.get(userId)
@@ -223,6 +223,10 @@ export class ReplyWindows extends Context.Service<ReplyWindows, {
         // against `pings.perDay` and lists the window as open. `Duplicate` means this window's key was already sent.
         // Telegram down or unlinked is a skip, never retried.
         const closesAt = DateTime.addDuration(card.post.createdAt, WINDOW_TARGET_AGE)
+        if (
+          (yield* accounts.get(userId, accountId).pipe(Effect.orDie)).archivedAt !== null ||
+          !(yield* cards.cards(userId, [postId])).has(postId)
+        ) return yield* decide(userId, accountId, postId, "skip", "postGone")
         const outcome = yield* notifications.send(
           userId,
           windowPing({ account, author: card.author, post: card.post, suggestion, closesAt, now })

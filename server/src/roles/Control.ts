@@ -1,5 +1,6 @@
+import { type Assignment, make } from "@envoyos/sdk/Jobs"
 import { lte } from "drizzle-orm"
-import { Cause, Clock, Cron, Effect } from "effect"
+import { Clock, Duration, Effect, Schema } from "effect"
 import { BriefCron, CaptureNudgeCron, ProposalsCron, ResultsAlertsCron, XChangedCron } from "../modules/alerts/Crons.ts"
 import { BriefTextCron } from "../modules/brief/MorningBriefText.ts"
 import { CapturesRetentionCron, ResumeCaptures } from "../modules/capture/RetentionCron.ts"
@@ -14,11 +15,30 @@ import { TaggerCron } from "../modules/tags/Tagger.ts"
 import { ActionsSweepCron } from "../modules/telegram/TelegramActions.ts"
 import { WindowClaims } from "../modules/windows/WindowClaims.ts"
 import { Database } from "../platform/db/Database.ts"
+import { measuredCron } from "../platform/engine/Measured.ts"
 import { IdempotencySweep } from "../platform/http/Idempotency.ts"
 import { transfers } from "../platform/storage/tables.ts"
-import { schedulesEnabled } from "./Schedules.ts"
+import { optional, storage } from "./Intents.ts"
 
 const crons = [
+  measuredCron({
+    name: "storage.transfers",
+    cron: "* * * * *",
+    skipIfOlderThan: Duration.minutes(10),
+    execute: Effect.gen(function*() {
+      const now = yield* Clock.currentTimeMillis
+      yield* (yield* Database).delete(transfers).where(lte(transfers.expires, now))
+    })
+  }),
+  measuredCron({
+    name: "windows.resume",
+    cron: "* * * * *",
+    skipIfOlderThan: Duration.minutes(10),
+    execute: Effect.gen(function*() {
+      const windows = yield* WindowClaims
+      for (const user of yield* (yield* Notifications).recipients) yield* windows.resume(user)
+    })
+  }),
   ActionsSweepCron,
   IdempotencySweep,
   CapturesRetentionCron,
@@ -40,47 +60,42 @@ const crons = [
   HealthDailyCron
 ] as const
 
-/**
- * Runs `work` and logs any failure or defect under `name` instead of passing it on, so one broken cron never skips the
- * crons after it. Interruption passes through.
- *
- * @internal
- */
-export const isolated = <E, R>(name: string, work: Effect.Effect<void, E, R>) =>
-  work.pipe(
-    Effect.catchCauseIf(
-      (cause) => !Cause.hasInterrupts(cause),
-      (cause) => Effect.logError("Tide cron failed", cause).pipe(Effect.annotateLogs({ cron: name }))
-    )
-  )
+/** @internal */
+export const schedules = crons.map(({ name, cron, expiry }) => make({
+  name,
+  version: 1,
+  concurrency: 1,
+  timeout: 600000,
+  attempts: 1,
+  input: Schema.Struct({ scheduled: Schema.optionalKey(Schema.Boolean) }),
+  output: Schema.Boolean,
+  recurring: {
+    rule: { kind: "cron", expression: cron, timezone: "UTC" },
+    misfire: "catch_up_once",
+    expiresAfterMs: expiry
+  },
+  capabilities: ["capture.retention", "suggestions.media.cleanup"].includes(name) ? storage : [],
+  optionalCapabilities: [
+      "storage.transfers",
+      "http.idempotency",
+      "telegram.actionssweep",
+      "capture.retention",
+      "capture.resume",
+      "suggestions.media.cleanup",
+      "memory.expire",
+      "windows.resume",
+      "people.stats"
+    ].includes(name)
+    ? []
+    : optional
+}))
 
-/**
- * One leased tick per UTC minute. Use the original submission time even when a worker claims it late.
- * @stability unstable
- * @category operations
- * @since 0.0.1
- */
-export const tick = Effect.fn("Tide.tick")(function*(minute: number) {
+/** @internal */
+export const scheduled = Effect.fnUntraced(function*(assignment: typeof Assignment.Type) {
+  const task = crons.find((entry) => entry.name === assignment.job)
+  if (!task) return false
+  const instant = assignment.schedule?.scheduledAt
   const now = yield* Clock.currentTimeMillis
-  yield* isolated("storage.transfers", (yield* Database).delete(transfers).where(lte(transfers.expires, now)))
-  if (!(yield* schedulesEnabled)) return
-  const instant = Math.floor(minute / 60000) * 60000
-  if (instant > now || now - instant > 600000) return
-  yield* isolated(
-    "windows.resume",
-    Effect.gen(function*() {
-      const windows = yield* WindowClaims
-      for (const userId of yield* (yield* Notifications).recipients) yield* windows.resume(userId)
-    })
-  )
-  for (const entry of crons) {
-    if (!Cron.match(entry.cron, new Date(instant))) continue
-    // A generator keeps each entry's own services; the generic helper would infer only the first entry's.
-    yield* isolated(
-      entry.name,
-      Effect.gen(function*() {
-        yield* entry.execute
-      })
-    )
-  }
+  if (instant != null && instant <= now && now - instant <= task.expiry) yield* task.execute
+  return true
 })

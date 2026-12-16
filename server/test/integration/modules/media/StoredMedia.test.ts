@@ -6,7 +6,6 @@ import { eq } from "drizzle-orm"
 import * as Effect from "effect/Effect"
 import * as Option from "effect/Option"
 import { Accounts } from "../../../../src/modules/accounts/Accounts.ts"
-import { CopyOwnMedia } from "../../../../src/modules/media/CopyOwnMedia.ts"
 import { StoredMedia } from "../../../../src/modules/media/StoredMedia.ts"
 import { storedMedia } from "../../../../src/modules/media/tables.ts"
 import { Database } from "../../../../src/platform/db/Database.ts"
@@ -18,6 +17,7 @@ import { ingest } from "../../../utils/TestCaptures.ts"
 import { TestFeatures } from "../../../utils/TestFeatures.ts"
 import { GONE, IMAGE } from "../../../utils/TestHttp.ts"
 import { StorageLimits } from "../../../utils/TestStores.ts"
+import { drain } from "../../../utils/TestWork.ts"
 
 // @pezenabibefefu's thread in the `TweetDetail` fixture: their posts with one, two, two and one images.
 const AUTHOR = { id: "25161893", handle: "pezenabibefefu" }
@@ -161,7 +161,7 @@ layer(TestFeatures)("StoredMedia", (it) => {
         yield* (yield* Accounts).create(user.id, accountInput(AUTHOR.handle))
 
         yield* ingest(user.id, [responseRecord("TweetDetail", { viewer: AUTHOR })])
-        yield* Effect.forEach(thread, (post) => CopyOwnMedia.execute({ userId: user.id, post }))
+        yield* drain(user.id, "media.copy")
         const rows = yield* db.select().from(storedMedia).where(eq(storedMedia.userId, user.id as `user_${string}`))
 
         assert.strictEqual(rows.length, 6)

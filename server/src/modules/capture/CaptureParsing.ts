@@ -3,7 +3,7 @@ import { LiveEvent } from "@envoyos/tide-domain/events/LiveEvent"
 import type { AccountId, CaptureId, UserId, XUserId } from "@envoyos/tide-domain/Ids"
 import { pageKindOf } from "@envoyos/tide-x/Pages"
 import { PARSER_VERSION } from "@envoyos/tide-x/ParserVersion"
-import { and, eq, inArray } from "drizzle-orm"
+import { and, eq } from "drizzle-orm"
 import * as Cause from "effect/Cause"
 import * as Context from "effect/Context"
 import * as Data from "effect/Data"
@@ -13,17 +13,16 @@ import * as Layer from "effect/Layer"
 import * as Option from "effect/Option"
 import * as Predicate from "effect/Predicate"
 import * as Result from "effect/Result"
-import * as WorkflowEngine from "effect/workflow/WorkflowEngine"
 import { gunzipSync } from "node:zlib"
 import { Database, type Transaction } from "../../platform/db/Database.ts"
 import { ObjectStorage } from "../../platform/storage/ObjectStorage.ts"
+import { Intents } from "../../roles/Intents.ts"
 import { Accounts } from "../accounts/Accounts.ts"
 import { Activity } from "../activity/Activity.ts"
 import { Analytics } from "../analytics/Analytics.ts"
 import { Engagement } from "../engagement/Engagement.ts"
 import { LiveEvents } from "../events/LiveEvents.ts"
-import { CopyOwnMedia } from "../media/CopyOwnMedia.ts"
-import { storedMedia } from "../media/tables.ts"
+
 import { People } from "../people/People.ts"
 import { PeopleStats } from "../people/PeopleStats.ts"
 import { Posts } from "../posts/Posts.ts"
@@ -117,7 +116,7 @@ export class CaptureParsing extends Context.Service<CaptureParsing, {
       const engagement = yield* Engagement
       const analytics = yield* Analytics
       const trends = yield* Trends
-      const engine = yield* WorkflowEngine.WorkflowEngine
+      const queue = yield* Intents
       const publishing = yield* Publishing
       const posting = yield* Posting
       const peopleStats = yield* PeopleStats
@@ -359,6 +358,7 @@ export class CaptureParsing extends Context.Service<CaptureParsing, {
             capturedTo: times.length === 0 ? null : DateTime.makeUnsafe(Math.max(...times)),
             flags: read.skew === 0 ? [] : ["clockSkew"]
           }).where(owned(userId, captureId))
+          for (const post of written.rows.ownMedia) yield* queue(userId, "media.copy", { post: post.id })
           return { ...written, status }
         })).pipe(Effect.orDie)
 
@@ -390,22 +390,6 @@ export class CaptureParsing extends Context.Service<CaptureParsing, {
           userId,
           LiveEvent.cases.CaptureParsed.make({ captureId, accounts: [...new Set(found.values())] })
         )
-
-        // Copies of the user's own posts' images, for posts with any not copied yet.
-        if (rows.ownMedia.length > 0) {
-          const copied = yield* db.select({ xPostId: storedMedia.xPostId, n: storedMedia.n }).from(storedMedia).where(
-            and(
-              eq(storedMedia.userId, userId as `user_${string}`),
-              inArray(storedMedia.xPostId, rows.ownMedia.map((post) => post.id))
-            )
-          ).pipe(Effect.orDie)
-          for (const post of rows.ownMedia) {
-            if (copied.filter((row) => row.xPostId === post.id).length >= post.media.length) continue
-            yield* CopyOwnMedia.execute({ userId, post }, { discard: true }).pipe(
-              Effect.provideService(WorkflowEngine.WorkflowEngine, engine)
-            )
-          }
-        }
 
         return { status, failures, quarantined } satisfies ParseOutcome
       })

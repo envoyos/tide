@@ -7,7 +7,6 @@ import { gzipSync } from "node:zlib"
 import { CaptureParsing } from "../../../../src/modules/capture/CaptureParsing.ts"
 import { CaptureRestore, RestoreNeedsDevice } from "../../../../src/modules/capture/CaptureRestore.ts"
 import { Captures } from "../../../../src/modules/capture/Captures.ts"
-import { ParseCapture } from "../../../../src/modules/capture/ParseCapture.ts"
 import { captures } from "../../../../src/modules/capture/tables.ts"
 import { posts } from "../../../../src/modules/posts/tables.ts"
 import { Database } from "../../../../src/platform/db/Database.ts"
@@ -15,6 +14,7 @@ import { ObjectStorage } from "../../../../src/platform/storage/ObjectStorage.ts
 import { captureIdAt, responseRecord, upload } from "../../../fixtures/Captures.ts"
 import { ownerFixture } from "../../../fixtures/Users.ts"
 import { TestFeatures } from "../../../utils/TestFeatures.ts"
+import { drain } from "../../../utils/TestWork.ts"
 
 const uploader = "device_01m9d3xr80f8dr5gymwqvafe69" as DeviceId
 const restorer = "device_01m9d3xr80f8dr5gymwqvafe70" as DeviceId
@@ -28,7 +28,7 @@ layer(TestFeatures)("CaptureRestore", (it) => {
         const db = yield* Database
         const { user } = yield* ownerFixture
         const receipt = yield* (yield* Captures).receive(user.id, uploader, upload([responseRecord("HomeTimeline")]))
-        yield* ParseCapture.execute({ userId: user.id, captureId: receipt.captureId })
+        yield* drain(user.id, "capture.parse")
         const [received] = yield* db.delete(captures).where(eq(captures.id, receipt.captureId as `capture_${string}`))
           .returning()
 
@@ -58,7 +58,7 @@ layer(TestFeatures)("CaptureRestore", (it) => {
         const db = yield* Database
         const { user } = yield* ownerFixture
         const receipt = yield* (yield* Captures).receive(user.id, uploader, upload([responseRecord("HomeTimeline")]))
-        yield* ParseCapture.execute({ userId: user.id, captureId: receipt.captureId })
+        yield* drain(user.id, "capture.parse")
         yield* db.delete(captures).where(eq(captures.id, receipt.captureId as `capture_${string}`))
         yield* (yield* CaptureRestore).restore({ userId: user.id, dryRun: false })
 
@@ -72,7 +72,7 @@ layer(TestFeatures)("CaptureRestore", (it) => {
         const db = yield* Database
         const { user } = yield* ownerFixture
         const receipt = yield* (yield* Captures).receive(user.id, uploader, upload([responseRecord("HomeTimeline")]))
-        yield* ParseCapture.execute({ userId: user.id, captureId: receipt.captureId })
+        yield* drain(user.id, "capture.parse")
         yield* db.delete(captures).where(eq(captures.id, receipt.captureId as `capture_${string}`))
 
         const report = yield* (yield* CaptureRestore).restore({ userId: user.id, dryRun: true })
@@ -123,7 +123,7 @@ layer(TestFeatures)("CaptureRestore", (it) => {
         const { user: before } = yield* ownerFixture
         const { user: after } = yield* ownerFixture
         const receipt = yield* (yield* Captures).receive(before.id, uploader, upload([responseRecord("HomeTimeline")]))
-        yield* ParseCapture.execute({ userId: before.id, captureId: receipt.captureId })
+        yield* drain(before.id, "capture.parse")
         const [original] = yield* db.select().from(captures)
           .where(eq(captures.id, receipt.captureId as `capture_${string}`))
 
@@ -148,7 +148,7 @@ layer(TestFeatures)("CaptureRestore", (it) => {
         const db = yield* Database
         const { user } = yield* ownerFixture
         const receipt = yield* (yield* Captures).receive(user.id, uploader, upload([responseRecord("HomeTimeline")]))
-        yield* ParseCapture.execute({ userId: user.id, captureId: receipt.captureId })
+        yield* drain(user.id, "capture.parse")
         yield* db.delete(captures).where(eq(captures.id, receipt.captureId as `capture_${string}`))
         const key = `users/${user.id}/captures/2026-12-10/${captureIdAt(DECEMBER_10)}.json.gz`
         yield* storage.put(key, { body: gzipSync("not json"), contentType: "application/gzip" })

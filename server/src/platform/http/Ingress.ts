@@ -6,7 +6,7 @@
 import { type installed, InstalledSession } from "@envoyos/runtime/Installed"
 import { sessionCookie } from "@envoyos/tide-domain/Auth"
 import { ContractVersion, contractVersionHeader } from "@envoyos/tide-domain/Contract"
-import { Effect, Stream } from "effect"
+import { Effect, Schema, Stream } from "effect"
 import { HttpBody, HttpRouter, HttpServerRequest, HttpServerResponse } from "effect/http"
 import { fromString, toUUID } from "typeid-js"
 
@@ -102,7 +102,19 @@ export const ingress = (
           return extensionRequest ? cors(response) : response
         }
 
-        const session = auth.background(toUUID(fromString(principal.success.id, "user")))
+        const backend = auth.background(toUUID(fromString(principal.success.id, "user")))
+        let revision = 0
+        if (path === "/tide/ingest" && request.method === "POST") {
+          const current = yield* backend.invoke("services.background", "revision", null).pipe(
+            Effect.flatMap(Schema.decodeUnknownEffect(Schema.Int)),
+            Effect.result
+          )
+          if (current._tag === "Failure" || current.success < 1) {
+            return cors(noStore(HttpServerResponse.empty({ status: 503 })))
+          }
+          revision = current.success
+        }
+        const session = { ...backend, revision }
         const response = noStore(yield* Effect.provideService(route, InstalledSession, session))
         const result = extensionRequest ? cors(response) : response
         const { body } = result

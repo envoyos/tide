@@ -5,12 +5,12 @@ import { and, eq } from "drizzle-orm"
 import * as Clock from "effect/Clock"
 import * as Effect from "effect/Effect"
 import * as Option from "effect/Option"
+import { SqlClient } from "effect/sql"
 import { TestClock } from "effect/testing"
 import { gunzipSync } from "node:zlib"
 import { Accounts } from "../../../../src/modules/accounts/Accounts.ts"
 import { CaptureParsing, UNREADABLE_RECORDS } from "../../../../src/modules/capture/CaptureParsing.ts"
 import { Captures } from "../../../../src/modules/capture/Captures.ts"
-import { ParseCapture } from "../../../../src/modules/capture/ParseCapture.ts"
 import {
   captureOperations,
   captures as capturesTable,
@@ -21,12 +21,14 @@ import { posts, sightings } from "../../../../src/modules/posts/tables.ts"
 import { Users } from "../../../../src/modules/users/Users.ts"
 import { Database } from "../../../../src/platform/db/Database.ts"
 import { ObjectStorage } from "../../../../src/platform/storage/ObjectStorage.ts"
+import { reference } from "../../../../src/roles/Intents.ts"
 import { accountInput } from "../../../fixtures/Accounts.ts"
 import { responseRecord, upload, uploadOf, VIEWER, xResponse } from "../../../fixtures/Captures.ts"
 import { ownerFixture } from "../../../fixtures/Users.ts"
 import { ingest, rowsOf } from "../../../utils/TestCaptures.ts"
 import { TestFeatures } from "../../../utils/TestFeatures.ts"
 import { StorageLimits } from "../../../utils/TestStores.ts"
+import { drain } from "../../../utils/TestWork.ts"
 
 const device = "device_01m9d3xr80f8dr5gymwqvafe69" as DeviceId
 const signedIn = { capturedAt: Date.UTC(2026, 11, 9, 10), viewerId: VIEWER.id }
@@ -48,6 +50,29 @@ layer(TestFeatures)("Captures, raw first", (it) => {
     }))
 
   describe("receive", () => {
+    it.effect("rolls references back with their capture and only restores committed outstanding work", () =>
+      Effect.gen(function*() {
+        const sql = yield* SqlClient.SqlClient
+        const { user } = yield* ownerFixture
+        const owner = reference(user.id)
+        const service = yield* Captures
+        const payload = upload([responseRecord("TweetDetail")])
+        const pending =
+          sql`SELECT request->'input' AS input FROM job_outbox WHERE owner_id=${owner} AND job='capture.parse'`
+        const aborted = yield* Effect.flip(
+          sql.withTransaction(service.receive(user.id, device, payload).pipe(Effect.andThen(Effect.fail("abort"))))
+        )
+        assert.strictEqual(aborted, "abort")
+        assert.deepStrictEqual(yield* pending, [])
+        const receipt = yield* service.receive(user.id, device, payload)
+        assert.isFalse(receipt.duplicate)
+        assert.deepStrictEqual(yield* pending, [{ input: { capture: reference(receipt.captureId) } }])
+        const inventory =
+          sql`SELECT work->>'_tag' AS kind FROM envoyos_restore JOIN job_outbox o ON o.id::text=work->>'id' WHERE owner_id=${owner}`
+        assert.deepStrictEqual(yield* inventory, [{ kind: "Intent" }])
+        yield* drain(user.id, "capture.parse")
+        assert.deepStrictEqual(yield* inventory, [])
+      }))
     it.effect("quota refusals preserve the batch for a retry and surface the same conflict for profile photos", () =>
       Effect.gen(function*() {
         const { user } = yield* ownerFixture
@@ -62,8 +87,8 @@ layer(TestFeatures)("Captures, raw first", (it) => {
           "storageFull"
         )
         limits.delete(user.id)
-        const receipt = yield* captures.receive(user.id, device, batch)
-        yield* ParseCapture.execute({ userId: user.id, captureId: receipt.captureId })
+        yield* captures.receive(user.id, device, batch)
+        yield* drain(user.id, "capture.parse")
       }))
 
     it.effect("a record tide can't read yet: kept as it came, the rest parsed, the capture partial", () =>
@@ -78,7 +103,7 @@ layer(TestFeatures)("Captures, raw first", (it) => {
           device,
           upload([responseRecord("HomeTimeline"), story as never])
         )
-        yield* ParseCapture.execute({ userId: user.id, captureId: receipt.captureId })
+        yield* drain(user.id, "capture.parse")
         const [row] = yield* db.select().from(capturesTable).where(
           eq(capturesTable.id, receipt.captureId as `capture_${string}`)
         )
@@ -103,7 +128,7 @@ layer(TestFeatures)("Captures, raw first", (it) => {
           device,
           uploadOf({ batchId: crypto.randomUUID(), extension: "9.9.9", records: [{ kind: "story", ...signedIn }] })
         )
-        yield* ParseCapture.execute({ userId: user.id, captureId: receipt.captureId })
+        yield* drain(user.id, "capture.parse")
         const [row] = yield* db.select().from(capturesTable).where(
           eq(capturesTable.id, receipt.captureId as `capture_${string}`)
         )
@@ -214,7 +239,7 @@ layer(TestFeatures)("Captures, raw first", (it) => {
           device,
           uploadOf({ batchId: crypto.randomUUID(), extension: "0.2.0", sentAt: now + 3_600_000, records: [record] })
         )
-        yield* ParseCapture.execute({ userId: user.id, captureId: receipt.captureId })
+        yield* drain(user.id, "capture.parse")
         const [row] = yield* db.select().from(capturesTable).where(
           eq(capturesTable.id, receipt.captureId as `capture_${string}`)
         )
@@ -259,7 +284,7 @@ layer(TestFeatures)("Captures, raw first", (it) => {
         const storage = yield* ObjectStorage
         const { user } = yield* ownerFixture
         const receipt = yield* (yield* Captures).receive(user.id, device, upload([responseRecord("HomeTimeline")]))
-        yield* ParseCapture.execute({ userId: user.id, captureId: receipt.captureId })
+        yield* drain(user.id, "capture.parse")
         const [row] = yield* db.select().from(capturesTable).where(
           eq(capturesTable.id, receipt.captureId as `capture_${string}`)
         )

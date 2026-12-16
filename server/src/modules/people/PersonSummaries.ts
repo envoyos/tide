@@ -5,7 +5,6 @@ import { isNull } from "drizzle-orm"
 import type * as Prompt from "effect/ai/Prompt"
 import * as Array from "effect/Array"
 import * as Context from "effect/Context"
-import * as Cron from "effect/Cron"
 import * as DateTime from "effect/DateTime"
 import * as Duration from "effect/Duration"
 import * as Effect from "effect/Effect"
@@ -247,7 +246,7 @@ export class PersonSummaries extends Context.Service<PersonSummaries, {
  */
 export const PersonSummariesCron = measuredCron({
   name: "people.summaries",
-  cron: Cron.parseUnsafe("0 3 * * 0"),
+  cron: "0 3 * * 0",
   execute: PersonSummaries.use((summaries) => Effect.asVoid(summaries.sweep)),
   skipIfOlderThan: Duration.hours(6)
 })

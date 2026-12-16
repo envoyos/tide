@@ -32,16 +32,15 @@ import * as DateTime from "effect/DateTime"
 import * as Duration from "effect/Duration"
 import * as Effect from "effect/Effect"
 import * as Layer from "effect/Layer"
-import * as WorkflowEngine from "effect/workflow/WorkflowEngine"
 import { fromString, toUUID, typeid } from "typeid-js"
 import { Database, type Transaction } from "../../platform/db/Database.ts"
 import { before, cursorOf, DEFAULT_PAGE_SIZE, type Page, pageOf } from "../../platform/db/Keyset.ts"
+import { Intents, reference } from "../../roles/Intents.ts"
 import { Accounts } from "../accounts/Accounts.ts"
 import { LiveEvents } from "../events/LiveEvents.ts"
 import { ExperimentArms } from "../experiments/ExperimentArms.ts"
 import { reminders } from "../plan/tables.ts"
 import { posts } from "../posts/tables.ts"
-import { DeliverReminder } from "../reminders/DeliverReminder.ts"
 import { UserSettings } from "../settings/UserSettings.ts"
 import { Related } from "./Related.ts"
 import { cancelReminders, isOpenTargetTaken, owned, record, SuggestionMoves } from "./SuggestionMoves.ts"
@@ -150,7 +149,7 @@ export class Suggestions extends Context.Service<Suggestions, {
       const db = yield* Database
       const accounts = yield* Accounts
       const settings = yield* UserSettings
-      const engine = yield* WorkflowEngine.WorkflowEngine
+      const queue = yield* Intents
       const live = yield* LiveEvents
       const related = yield* Related
       const arms = yield* ExperimentArms
@@ -364,12 +363,9 @@ export class Suggestions extends Context.Service<Suggestions, {
                 status: "pending",
                 createdAt: now
               })
+              yield* queue(userId, "reminder.arm", { reminder: reference(reminderId), wait: 0 })
             })
           })
-
-          yield* DeliverReminder.execute({ userId, reminderId }, { discard: true }).pipe(
-            Effect.provideService(WorkflowEngine.WorkflowEngine, engine)
-          )
 
           // The limits are advice: the account's other originals around then, scheduled or posted, against this one.
           const account = yield* accounts.get(userId, suggestion.accountId).pipe(Effect.orDie)

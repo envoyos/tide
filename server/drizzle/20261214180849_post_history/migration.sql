@@ -1,1 +1,0 @@
-ALTER TABLE "post_metrics" ADD COLUMN "unknown_counts" text[] DEFAULT '{}'::text[] NOT NULL;

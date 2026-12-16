@@ -1,5 +1,4 @@
 import type { UserId } from "@envoyos/tide-domain/Ids"
-import * as Cron from "effect/Cron"
 import * as Duration from "effect/Duration"
 import * as Effect from "effect/Effect"
 import { measuredCron } from "../../platform/engine/Measured.ts"
@@ -28,7 +27,7 @@ const forEachRecipient = Effect.fnUntraced(
  */
 export const BriefCron = measuredCron({
   name: "alerts.brief",
-  cron: Cron.parseUnsafe("*/15 * * * *"),
+  cron: "*/15 * * * *",
   execute: forEachRecipient("brief", (alerts, userId) => alerts.brief(userId)),
   skipIfOlderThan: Duration.minutes(10)
 })
@@ -42,7 +41,7 @@ export const BriefCron = measuredCron({
  */
 export const ProposalsCron = measuredCron({
   name: "telegram.proposals",
-  cron: Cron.parseUnsafe("*/15 * * * *"),
+  cron: "*/15 * * * *",
   execute: forEachRecipient("proposals", (alerts, userId) => alerts.proposals(userId)),
   skipIfOlderThan: Duration.minutes(10)
 })
@@ -56,7 +55,7 @@ export const ProposalsCron = measuredCron({
  */
 export const ResultsAlertsCron = measuredCron({
   name: "alerts.results",
-  cron: Cron.parseUnsafe("20 * * * *"),
+  cron: "20 * * * *",
   execute: forEachRecipient("results", (alerts, userId) => alerts.milestones(userId)),
   skipIfOlderThan: Duration.minutes(30)
 })
@@ -70,7 +69,7 @@ export const ResultsAlertsCron = measuredCron({
  */
 export const CaptureNudgeCron = measuredCron({
   name: "alerts.captureNudge",
-  cron: Cron.parseUnsafe("10,40 * * * *"),
+  cron: "10,40 * * * *",
   execute: forEachRecipient("captureNudge", (alerts, userId) => alerts.captureNudge(userId)),
   skipIfOlderThan: Duration.minutes(15)
 })
@@ -84,7 +83,7 @@ export const CaptureNudgeCron = measuredCron({
  */
 export const XChangedCron = measuredCron({
   name: "alerts.xChanged",
-  cron: Cron.parseUnsafe("7,22,37,52 * * * *"),
+  cron: "7,22,37,52 * * * *",
   execute: Effect.gen(function*() {
     const drift = yield* DriftAlerts
     const users = yield* (yield* Notifications).recipients

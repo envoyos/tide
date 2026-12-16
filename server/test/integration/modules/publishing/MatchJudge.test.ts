@@ -4,7 +4,6 @@ import * as ChatTest from "effect/chat/ChatTest"
 import * as DateTime from "effect/DateTime"
 import * as Effect from "effect/Effect"
 import { Accounts } from "../../../../src/modules/accounts/Accounts.ts"
-import { JudgeMatch } from "../../../../src/modules/publishing/MatchJudge.ts"
 import { Publishing } from "../../../../src/modules/publishing/Publishing.ts"
 import { Suggestions } from "../../../../src/modules/suggestions/Suggestions.ts"
 import { MatchAsk } from "../../../../src/modules/telegram/Matches.ts"
@@ -16,6 +15,7 @@ import { linkedUser } from "../../../fixtures/Telegram.ts"
 import { RecordedModel } from "../../../utils/RecordedModel.ts"
 import { ingest, savePosts } from "../../../utils/TestCaptures.ts"
 import { TestFeatures } from "../../../utils/TestFeatures.ts"
+import { drain } from "../../../utils/TestWork.ts"
 
 const ME = { id: "1000000000000000001", handle: "sample123" }
 const OWNER = { kind: "owner" } as const
@@ -49,7 +49,7 @@ layer(TestFeatures)("MatchJudge", (it) => {
   })
   const judged = Effect.fnUntraced(function*(userId: UserId, suggestionId: SuggestionId) {
     yield* (yield* Publishing).posted(userId, [POSTED])
-    yield* JudgeMatch.execute({ userId, suggestionId, candidates: POSTED.id })
+    yield* drain(userId, "match.judge")
     return (yield* (yield* Suggestions).get(userId, suggestionId)).suggestion
   })
 

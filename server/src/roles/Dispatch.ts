@@ -3,10 +3,10 @@ import * as Cause from "effect/Cause"
 import * as Effect from "effect/Effect"
 import * as Schema from "effect/Schema"
 
-import { maintenance } from "../Application.ts"
 import { runTool } from "../modules/mcp/Installed.ts"
 import { runCommand, telegramJob } from "../modules/telegram/Bot.ts"
-import { tick } from "./Control.ts"
+import { scheduled } from "./Control.ts"
+import { work } from "./Workers.ts"
 
 /**
  * A job handler died. Its side effects are unknown, so the host retries it only within the job's declared `attempts`.
@@ -41,7 +41,7 @@ export const containDefects =
     )
 
 /**
- * Runs one claimed assignment. Every job with side effects declares one attempt, so a failure here is never sent again.
+ * Runs one claimed assignment. Only jobs with safe replay semantics opt into retries.
  *
  * @stability unstable
  * @category operations
@@ -49,10 +49,8 @@ export const containDefects =
  */
 export const dispatch = Effect.fn("Tide.dispatch")(
   function*(assignment: typeof Assignment.Type) {
-    if (assignment.job === maintenance.name) {
-      yield* tick(assignment.deadline - maintenance.timeout)
-      return true
-    }
+    if (yield* scheduled(assignment)) return true
+    if (yield* work(assignment.owner, assignment.job, assignment.input)) return true
     if (assignment.job === telegramJob.name) return yield* runCommand(assignment)
     return yield* runTool(assignment)
   },

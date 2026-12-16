@@ -4,7 +4,7 @@
  * @since 0.0.1
  */
 import { Manifest } from "@envoyos/sdk/Application"
-import { make } from "@envoyos/sdk/Jobs"
+
 import { TideRelease } from "@envoyos/tide-domain/Contract"
 import { NotificationKind } from "@envoyos/tide-domain/notifications/Notification"
 import { Schema } from "effect"
@@ -12,28 +12,8 @@ import { Schema } from "effect"
 import { toolJobs, tools } from "./modules/mcp/Installed.ts"
 import { telegram, telegramJob } from "./modules/telegram/Bot.ts"
 
-const storage = [
-  "storage.objects.read",
-  "storage.objects.write",
-  "storage.objects.reserve",
-  "storage.objects.publish",
-  "storage.objects.delete"
-]
-const optional = ["notifications.send", "telegram.commands", "intelligence.use"]
-
-/** @internal */
-export const maintenance = make({
-  name: "maintenance.tick",
-  version: 1,
-  timeout: 600000,
-  attempts: 1,
-  concurrency: 1,
-  intervalMinutes: 1,
-  input: Schema.Struct({ scheduled: Schema.optionalKey(Schema.Boolean) }),
-  output: Schema.Boolean,
-  capabilities: storage,
-  optionalCapabilities: optional
-})
+import { schedules } from "./roles/Control.ts"
+import { optional, storage, workerJobs } from "./roles/Intents.ts"
 
 /** @internal */
 const declaration = Schema.decodeUnknownSync(Manifest)({
@@ -56,11 +36,11 @@ const declaration = Schema.decodeUnknownSync(Manifest)({
   notifications: [...NotificationKind.literals, "conversation"],
   telegram,
   tools,
-  jobs: [...toolJobs, telegramJob, maintenance]
+  jobs: [...toolJobs, telegramJob, ...workerJobs, ...schedules]
 })
 
 /** @internal */
 export const application = {
   ...declaration,
-  database: { minimum: 5, recommended: 8, listeners: 1, workflows: 1, requiresIssuer: true }
+  database: { minimum: 2, recommended: 4, listeners: 0, workflows: 0, requiresIssuer: true }
 }

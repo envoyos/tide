@@ -8,13 +8,12 @@ import * as Context from "effect/Context"
 import * as DateTime from "effect/DateTime"
 import * as Effect from "effect/Effect"
 import * as Layer from "effect/Layer"
-import * as WorkflowEngine from "effect/workflow/WorkflowEngine"
 import { Database } from "../../platform/db/Database.ts"
+import { Intents } from "../../roles/Intents.ts"
 import { captureOperations, captures, unknownOperations } from "../capture/tables.ts"
 import { type Message, Notifications } from "../notifications/Notifications.ts"
 import { notificationLog } from "../notifications/tables.ts"
 import { UserSettings } from "../settings/UserSettings.ts"
-import { TriageDrift } from "./DriftTriage.ts"
 
 /** Drift looks at the captures of the last two days. */
 const WINDOW_DAYS = 2
@@ -43,7 +42,7 @@ export class DriftAlerts extends Context.Service<DriftAlerts, {
       const db = yield* Database
       const settings = yield* UserSettings
       const notifications = yield* Notifications
-      const engine = yield* WorkflowEngine.WorkflowEngine
+      const queue = yield* Intents
 
       const xChanged = Effect.fn("DriftAlerts.xChanged")(function*(userId: UserId) {
         const owner = userId as `user_${string}`
@@ -125,13 +124,11 @@ export class DriftAlerts extends Context.Service<DriftAlerts, {
         let sent = 0
         for (const { broken, ...message } of messages) {
           const outcome = yield* notifications.send(userId, message)
-          if (outcome._tag !== "Sent") continue
-          sent += 1
+          if (outcome._tag === "Sent") sent += 1
+          else if (outcome._tag !== "Duplicate") continue
           if (broken === undefined) continue
           // The server's model says what moved, once per alert, as a follow-up.
-          yield* TriageDrift.execute({ userId, key: message.key, operation: broken }, { discard: true }).pipe(
-            Effect.provideService(WorkflowEngine.WorkflowEngine, engine)
-          )
+          yield* queue(userId, "drift.triage", { key: message.key, operation: broken })
         }
         return sent
       }, Effect.catchTag("Unavailable", () => Effect.succeed(0)))

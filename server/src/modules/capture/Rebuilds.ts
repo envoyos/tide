@@ -9,6 +9,7 @@ import * as Effect from "effect/Effect"
 import * as Layer from "effect/Layer"
 import { typeid } from "typeid-js"
 import { Database } from "../../platform/db/Database.ts"
+import { Intents, reference } from "../../roles/Intents.ts"
 import { CaptureParsing } from "./CaptureParsing.ts"
 import { captures, rebuilds } from "./tables.ts"
 
@@ -69,7 +70,7 @@ export const sampleOf = <A>(ids: ReadonlyArray<A>, count: number): ReadonlyArray
  * @since 0.0.1
  */
 export class Rebuilds extends Context.Service<Rebuilds, {
-  /** A new rebuild of the captures `selection` picks (a dry run reads `sample` of them); not started. */
+  /** A new rebuild of the captures `selection` picks (a dry run reads `sample` of them), queued atomically. */
   readonly create: (
     userId: UserId,
     selection: RebuildSelection,
@@ -85,8 +86,6 @@ export class Rebuilds extends Context.Service<Rebuilds, {
   ) => Effect.Effect<void>
   /** A dry run's reading of its sample, rolled back, its report kept on the rebuild. */
   readonly dryRun: (userId: UserId, id: RebuildId) => Effect.Effect<void>
-  /** Ends the rebuild: done, or failed with why. */
-  readonly finish: (userId: UserId, id: RebuildId, error: string | null) => Effect.Effect<void>
   readonly get: (userId: UserId, id: RebuildId) => Effect.Effect<Rebuild | undefined>
   /** The user's latest rebuilds, newest first. */
   readonly list: (userId: UserId) => Effect.Effect<ReadonlyArray<Rebuild>>
@@ -95,6 +94,7 @@ export class Rebuilds extends Context.Service<Rebuilds, {
     Rebuilds,
     Effect.gen(function*() {
       const db = yield* Database
+      const queue = yield* Intents
       const parsing = yield* CaptureParsing
       const owned = (userId: UserId, id: RebuildId) =>
         and(eq(rebuilds.userId, userId as `user_${string}`), eq(rebuilds.id, id as `rebuild_${string}`))
@@ -117,22 +117,25 @@ export class Rebuilds extends Context.Service<Rebuilds, {
         )).orderBy(asc(captures.receivedAt), asc(captures.id)).pipe(Effect.orDie)
         const ids = selected.map((row) => row.id as string)
 
-        const [row] = yield* db.insert(rebuilds).values({
-          userId: userId as `user_${string}`,
-          id: typeid("rebuild").toString() as `rebuild_${string}`,
-          dryRun: options.dryRun,
-          status: "running",
-          selection,
-          captureIds: options.dryRun ? [...sampleOf(ids, options.sample ?? DRY_RUN_SAMPLE)] : ids,
-          done: 0,
-          failed: 0,
-          parserVersion: PARSER_VERSION,
-          report: null,
-          error: null,
-          startedAt: yield* DateTime.now,
-          finishedAt: null
-        }).returning().pipe(Effect.orDie)
-        return toRebuild(row!)
+        return yield* db.transaction(Effect.fnUntraced(function*(tx) {
+          const [row] = yield* tx.insert(rebuilds).values({
+            userId: userId as `user_${string}`,
+            id: typeid("rebuild").toString() as `rebuild_${string}`,
+            dryRun: options.dryRun,
+            status: "running",
+            selection,
+            captureIds: options.dryRun ? [...sampleOf(ids, options.sample ?? DRY_RUN_SAMPLE)] : ids,
+            done: 0,
+            failed: 0,
+            parserVersion: PARSER_VERSION,
+            report: null,
+            error: null,
+            startedAt: yield* DateTime.now,
+            finishedAt: null
+          }).returning().pipe(Effect.orDie)
+          yield* queue(userId, "capture.rebuild", { rebuild: reference(row!.id), start: 0 })
+          return toRebuild(row!)
+        })).pipe(Effect.orDie)
       })
 
       const runSlice = Effect.fn("Rebuilds.runSlice")(function*(
@@ -144,6 +147,7 @@ export class Rebuilds extends Context.Service<Rebuilds, {
       ) {
         const row = yield* rowOf(userId, id)
         if (row === undefined) return
+        if (row.done !== start || row.status !== "running") return
         const slice = row.captureIds.slice(start, start + count)
         let failed = 0
         for (const [index, captureId] of slice.entries()) {
@@ -151,11 +155,20 @@ export class Rebuilds extends Context.Service<Rebuilds, {
           const outcome = yield* parsing.parse(userId, captureId as CaptureId)
           if (outcome?.status === "failed") failed += 1
         }
-        // The cursor only moves forward: a slice read again after a restart counts once.
-        yield* db.update(rebuilds).set({
-          done: sql`greatest(${rebuilds.done}, ${start + slice.length})`,
-          failed: sql`${rebuilds.failed} + ${row.done >= start + slice.length ? 0 : failed}`
-        }).where(owned(userId, id)).pipe(Effect.orDie)
+        // Commit progress and its continuation together. A concurrent replay cannot count failures twice.
+        const done = start + slice.length
+        const last = done >= row.captureIds.length
+        const now = yield* DateTime.now
+        yield* db.transaction(Effect.fnUntraced(function*(tx) {
+          const changed = yield* tx.update(rebuilds).set({
+            done,
+            failed: sql`${rebuilds.failed} + ${failed}`,
+            ...(last ? { status: "done" as const, finishedAt: now } : {})
+          }).where(and(owned(userId, id), eq(rebuilds.status, "running"), eq(rebuilds.done, start))).returning({
+            id: rebuilds.id
+          })
+          if (!last && changed.length) yield* queue(userId, "capture.rebuild", { rebuild: reference(id), start: done })
+        })).pipe(Effect.orDie)
       })
 
       const dryRun = Effect.fn("Rebuilds.dryRun")(function*(userId: UserId, id: RebuildId) {
@@ -182,13 +195,10 @@ export class Rebuilds extends Context.Service<Rebuilds, {
           }
         }
         report.tables = tables
-        yield* db.update(rebuilds).set({ report, done: report.sampled }).where(owned(userId, id)).pipe(Effect.orDie)
-      })
-
-      const finish = Effect.fn("Rebuilds.finish")(function*(userId: UserId, id: RebuildId, error: string | null) {
         yield* db.update(rebuilds).set({
-          status: error === null ? "done" : "failed",
-          error,
+          report,
+          done: report.sampled,
+          status: "done",
           finishedAt: yield* DateTime.now
         }).where(owned(userId, id)).pipe(Effect.orDie)
       })
@@ -204,7 +214,7 @@ export class Rebuilds extends Context.Service<Rebuilds, {
         return rows.map(toRebuild)
       })
 
-      return Rebuilds.of({ create, runSlice, dryRun, finish, get, list })
+      return Rebuilds.of({ create, runSlice, dryRun, get, list })
     })
   )
 }

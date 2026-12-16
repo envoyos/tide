@@ -10,7 +10,7 @@ import { fromUUID } from "typeid-js"
 import { StoredMedia } from "../../modules/media/StoredMedia.ts"
 
 import { bootstrapRoute } from "../../modules/auth/Bootstrap.ts"
-import { invalidation } from "../../modules/events/Invalidation.ts"
+
 import { ApiRoutes } from "../../roles/Api.ts"
 import { ingress } from "./Ingress.ts"
 
@@ -70,6 +70,6 @@ export const tideHttp = Effect.fn("Tide.http")(function*(manifest: Manifest) {
       preflight,
       ApiRoutes.pipe(Layer.provide(middleware))
     ),
-    access: Layer.merge(defects, invalidation)
+    access: defects
   }
 })

@@ -1,0 +1,108 @@
+/**
+ * Persist only references in the same PostgreSQL transaction as the domain write.
+ * @stability unstable
+ * @since 0.1.0
+ */
+import { InstalledSession } from "@envoyos/runtime/Installed"
+import { enqueue } from "@envoyos/runtime/Outbox"
+import { make } from "@envoyos/sdk/Jobs"
+import { Context, Effect, JsonSchema, Layer, Option, Schema, SchemaRepresentation } from "effect"
+import { SqlClient } from "effect/sql"
+import { createHash } from "node:crypto"
+import { fromString, toUUID } from "typeid-js"
+
+const uuid = Schema.String.check(Schema.isUUID())
+const text = Schema.NonEmptyString.check(Schema.isMaxLength(256))
+const wake = Schema.Struct({ reminder: uuid, wait: Schema.Int.check(Schema.isBetween({ minimum: 0, maximum: 5 })) })
+/** @internal */
+export const references = {
+  "capture.parse": Schema.Struct({ capture: uuid }),
+  "capture.rebuild": Schema.Struct({ rebuild: uuid, start: Schema.Int.check(Schema.isGreaterThanOrEqualTo(0)) }),
+  "media.copy": Schema.Struct({ post: text }),
+  "match.judge": Schema.Struct({ suggestion: uuid, post: text }),
+  "drift.triage": Schema.Struct({ key: text, operation: text }),
+  "window.open": Schema.Struct({ account: uuid, post: text }),
+  "reminder.arm": wake,
+  "reminder.deliver": wake
+}
+type Work = typeof references
+type Name = keyof Work
+/** @internal */
+export const storage = [
+  "storage.objects.read",
+  "storage.objects.write",
+  "storage.objects.reserve",
+  "storage.objects.publish",
+  "storage.objects.delete"
+]
+/** @internal */
+export const optional = ["notifications.send", "telegram.commands", "intelligence.use"]
+/** @internal */
+export const workerJobs = Object.entries(references).map(([name, input]) => {
+  const safe = ["capture.parse", "capture.rebuild", "media.copy", "reminder.arm"].includes(name)
+  const { schema, definitions } = Schema.toJsonSchemaDocument(input)
+  const contract = SchemaRepresentation.fromJsonSchemaDocument(
+    JsonSchema.fromSchemaDraft2020_12({ ...schema, $defs: definitions }),
+    { patterns: "ignore" }
+  )
+  return make({
+    name,
+    input: contract,
+    output: Schema.Boolean,
+    version: 1,
+    timeout: 600000,
+    attempts: safe ? 3 : 1,
+    retrySafe: safe,
+    concurrency: 1,
+    outbox: name !== "reminder.deliver",
+    capabilities: name.startsWith("reminder.")
+      ? ["jobs.run", "storage.objects.read"]
+      : name.startsWith("capture.") || name === "media.copy"
+      ? storage
+      : ["storage.objects.read"],
+    optionalCapabilities: name === "media.copy"
+      ? []
+      : name.startsWith("reminder.")
+      ? ["notifications.send", "telegram.commands"]
+      : optional
+  })
+})
+
+/** @internal */
+export const reference = (id: string) => toUUID(fromString(id))
+
+const writer = Effect.fnUntraced(function*(fixture?: string) {
+  const sql = yield* SqlClient.SqlClient
+  return Effect.fnUntraced(
+    function*<K extends Exclude<Name, "reminder.deliver">>(user: string, job: K, input: Work[K]["Type"]) {
+      const owner = reference(user)
+      const current = yield* Effect.serviceOption(InstalledSession)
+      const session = Option.getOrUndefined(current)
+      const installation = session?.installation ?? fixture
+      if (!installation || (session && (session.actor.kind !== "owner" || session.actor.id !== owner))) {
+        return yield* Effect.die("Missing job owner")
+      }
+      const revision = session
+        ? session.revision || (yield* session.invoke("services.background", "revision", null).pipe(Effect.orDie))
+        : 1
+      if (typeof revision !== "number" || revision < 1) return yield* Effect.die("Invalid installation revision")
+      const key = createHash("sha256").update(JSON.stringify(input)).digest("hex")
+      const request = { job, version: 1, key, input }
+      yield* sql.withTransaction(Effect.gen(function*() {
+        // A newer grant must never silently reauthorise an older intent.
+        const [existing] =
+          yield* sql`SELECT revision FROM job_outbox WHERE installation=${installation} AND owner_id=${owner} AND job=${job} AND operation_key=${key}`
+        if (!existing) {
+          yield* enqueue({ installation, owner, revision, request }).pipe(
+            Effect.provideService(SqlClient.SqlClient, sql)
+          )
+        }
+      })).pipe(Effect.orDie)
+    }
+  )
+})
+
+/** @internal */
+export class Intents extends Context.Service<Intents, Effect.Success<ReturnType<typeof writer>>>()("tide/Intents") {
+  static layer = (fixture?: string) => Layer.effect(Intents, writer(fixture))
+}

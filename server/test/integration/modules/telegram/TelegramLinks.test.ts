@@ -40,6 +40,11 @@ layer(TestFeatures)("TelegramLinks", (it) => {
       const assignment = {
         id: crypto.randomUUID(),
         generation: 1,
+        installation: crypto.randomUUID(),
+        installationRevision: 1,
+        restoreGeneration: 1,
+        operationKey: "key",
+        inputDigest: "digest",
         owner,
         job: "telegram.command",
         version: 1,
@@ -113,6 +118,11 @@ layer(TestFeatures)("TelegramLinks", (it) => {
       const assignment = {
         id: crypto.randomUUID(),
         generation: 1,
+        installation: crypto.randomUUID(),
+        installationRevision: 1,
+        restoreGeneration: 1,
+        operationKey: "key",
+        inputDigest: "digest",
         owner,
         job: "telegram.command",
         version: 1,

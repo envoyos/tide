@@ -4,7 +4,6 @@ import { and, desc, eq, isNull, lt, or, sql } from "drizzle-orm"
 import type * as Prompt from "effect/ai/Prompt"
 import * as Array from "effect/Array"
 import * as Context from "effect/Context"
-import * as Cron from "effect/Cron"
 import * as DateTime from "effect/DateTime"
 import * as Duration from "effect/Duration"
 import * as Effect from "effect/Effect"
@@ -161,7 +160,7 @@ export class Tagger extends Context.Service<Tagger, {
  */
 export const TaggerCron = measuredCron({
   name: "tags.nightly",
-  cron: Cron.parseUnsafe("30 2 * * *"),
+  cron: "30 2 * * *",
   execute: Tagger.use((tagger) => Effect.asVoid(tagger.sweep)),
   skipIfOlderThan: Duration.hours(2)
 })
