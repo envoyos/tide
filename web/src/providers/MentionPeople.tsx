@@ -3,7 +3,7 @@ import {
   type MentionPeople,
   MentionPeopleProvider,
   type MentionPerson
-} from "@envoyos/tide-ui/tide/post/mention-hover-card"
+} from "@envoyos/tide-ui/tide/post/mention-people"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import type { ReactNode } from "react"
 import { personAtom } from "../atoms/people.ts"

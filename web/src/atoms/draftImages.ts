@@ -2,7 +2,7 @@ import type { MediaId, SuggestionId } from "@envoyos/tide-domain/Ids"
 import * as Effect from "effect/Effect"
 import * as Atom from "effect/reactivity/Atom"
 import { storageReactivityKey, suggestionsReactivityKey, TideApiClient } from "../lib/api/client.ts"
-import { uploadImage } from "../lib/api/imageUpload.ts"
+import { transfer } from "../lib/api/imageUpload.ts"
 
 /** Short-lived links to a draft's images, in order, keyed by their ids joined with commas. */
 export const draftImagesAtom = Atom.family((ids: string) =>
@@ -34,6 +34,7 @@ export const uploadImageAtom = Atom.family((_key: string) =>
   TideApiClient.runtime.fn(
     Effect.fnUntraced(function*(input: ImageUpload) {
       const client = yield* TideApiClient
+      const uploadImage = yield* transfer
       const contentType = input.file.type as "image/png" | "image/jpeg" | "image/webp" | "image/gif"
       const upload = yield* client.suggestions.upload({
         params: { id: input.id },

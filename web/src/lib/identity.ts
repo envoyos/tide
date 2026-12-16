@@ -1,36 +1,34 @@
-/**
- * Apply the authenticated installation's display name before loading product routes.
- * @stability unstable
- * @since 0.0.1
- */
 import { installation } from "@envoyos/react/Branding"
-import { BrowserSession } from "@envoyos/sdk/Installation"
+import { bootstrap } from "@envoyos/sdk/Client"
+import { bootstrapSchema } from "@envoyos/sdk/Session"
+import { Launch } from "@envoyos/tide-domain/Launch"
 import { Effect, Schema } from "effect"
-import { FetchHttpClient, HttpClient } from "effect/http"
 
 const configured = installation?.apps.tide
 export let brand: Partial<NonNullable<typeof configured>> | undefined = configured
 export let appName = brand?.name === "Tide" ? "tide" : brand?.name ?? "tide"
 
-export const readIdentity = Effect.gen(function*() {
-  const response = yield* HttpClient.get(location.origin + "/auth/session")
-
-  if (response.status === 403) return "guest"
-  if (response.status === 401) return "signedOut"
-  if (response.status !== 200) return "unavailable"
-
-  const session = yield* Schema.decodeUnknownEffect(BrowserSession)(yield* response.json)
-  if (session.actor.kind !== "owner") return "guest"
-
-  appName = session.name === "Tide" ? "tide" : session.name
-
-  if (session.icon) {
-    brand = { ...configured, name: session.name, icon: session.icon }
-    document.querySelector("link[rel=\"icon\"]")?.setAttribute("href", session.icon)
+export const readIdentity = Effect.fn("Tide.readIdentity")(function*(url: string, pending?: Promise<Response | null>) {
+  const result = yield* Effect.result(bootstrap(bootstrapSchema(Schema.Json), url, pending))
+  if (result._tag === "Failure") {
+    switch (result.failure._tag) {
+      case "Forbidden":
+        return "guest"
+      case "Unauthorized":
+        return "signedOut"
+      case "StaleRelease":
+        return "outdated"
+      case "Unavailable":
+        return "unavailable"
+    }
   }
-
-  return session
-}).pipe(
-  Effect.provideService(FetchHttpClient.RequestInit, { credentials: "same-origin", redirect: "error" }),
-  Effect.provide(FetchHttpClient.layer)
-)
+  const session = result.success
+  if (session.actor.kind !== "owner") return "guest"
+  const summary = yield* Schema.decodeUnknownEffect(Launch)(session.summary)
+  appName = summary.name === "Tide" ? "tide" : summary.name
+  if (summary.icon) {
+    brand = { ...configured, name: summary.name, icon: summary.icon }
+    document.querySelector("link[rel=\"icon\"]")?.setAttribute("href", summary.icon)
+  }
+  return { ...session, summary }
+})

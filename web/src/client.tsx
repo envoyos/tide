@@ -4,35 +4,95 @@ import { Effect } from "effect"
 import { StrictMode } from "react"
 import { createRoot } from "react-dom/client"
 
+import { accountScopeAtom } from "./atoms/accounts.ts"
 import { Access } from "./components/Access.tsx"
-import { bind } from "./lib/atomRegistry.ts"
+import { bind, browserRegistry, discardGrant } from "./lib/atomRegistry.ts"
 import { appName, readIdentity } from "./lib/identity.ts"
+import { seed } from "./lib/launch.ts"
 import { restoreRoute } from "./lib/returnRoute.ts"
 import { Preferences } from "./providers/Preferences.tsx"
 
 initializeTheme("account")
-const root = createRoot(document.getElementById("root")!)
+const container = document.getElementById("root")!
+const root = createRoot(container)
 
-const mount = Effect.fn("Tide.mount")(function*(principal: string, csrf: string, revision: string) {
-  const { getRouter } = yield* Effect.tryPromise(() => import("./router.tsx"))
-  const Boundary = bind(principal, csrf, revision)
-  const router = getRouter()
+const routerCode = Effect.tryPromise(() => import("./router.tsx"))
+const mount = Effect.fn("Tide.mount")(
+  function*(
+    principal: string,
+    csrf: string,
+    revision: string,
+    { getRouter }: Effect.Success<typeof routerCode>,
+    session?: Exclude<Effect.Success<ReturnType<typeof readIdentity>>, string>
+  ) {
+    const Boundary = bind(principal, csrf, revision)
+    if (session) {
+      seed(browserRegistry, {
+        current: session.summary.current,
+        ...(session.summary.accounts ? { accounts: session.summary.accounts } : {}),
+        ...(session.summary.settings ? { settings: session.summary.settings } : {}),
+        preferences: session.display.values
+      })
+      browserRegistry.set(accountScopeAtom, session.summary.selected)
+    }
+    const router = getRouter()
 
-  // TanStack Router owns the title after the authenticated app mounts.
-  document.head.querySelector("title")?.remove()
+    // TanStack Router owns the title after the authenticated app mounts.
+    document.head.querySelector("title")?.remove()
 
-  root.render(
-    <StrictMode>
-      <Boundary denied={<Access />}>
-        <Preferences>
-          <RouterProvider router={router} />
-        </Preferences>
-      </Boundary>
-    </StrictMode>
-  )
-})
+    root.render(
+      <StrictMode>
+        <Boundary denied={<Access />}>
+          <Preferences>
+            <RouterProvider router={router} />
+          </Preferences>
+        </Boundary>
+      </StrictMode>
+    )
+  }
+)
 
-const start = Effect.gen(function*() {
+function watchGrant(url: string, session: Exclude<Effect.Success<ReturnType<typeof readIdentity>>, string>) {
+  const controller = new AbortController()
+  const check = Effect.gen(function*() {
+    const next = yield* readIdentity(url).pipe(Effect.catch(() => Effect.succeed("unavailable" as const)))
+    if (controller.signal.aborted) return
+    if (next === "unavailable" && !container.hidden) return
+    if (typeof next === "string") {
+      controller.abort()
+      discardGrant()
+      root.render(<Access reason={next} />)
+    } else if (
+      next.actor.id !== session.actor.id || next.installation !== session.installation ||
+      next.revision !== session.revision || next.csrf !== session.csrf
+    ) {
+      controller.abort()
+      discardGrant()
+      location.reload()
+      return
+    }
+    container.hidden = false
+  })
+  const options = { signal: controller.signal }
+  let checking = false
+  const revalidate = () => {
+    if (checking || document.hidden) return
+    checking = true
+    Effect.runFork(check.pipe(Effect.ensuring(Effect.sync(() => {
+      checking = false
+    }))))
+  }
+  window.addEventListener("online", revalidate, options)
+  document.addEventListener("visibilitychange", revalidate, options)
+  window.addEventListener("pagehide", (event) => {
+    if (event.persisted) container.hidden = true
+  }, options)
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted) revalidate()
+  }, options)
+}
+
+const start = Effect.fn("Tide.start")(function*(url: string, pending?: Promise<Response | null>) {
   if (import.meta.env.DEV) {
     const { previewScenario } = yield* Effect.tryPromise(() => import("./preview/activation.ts"))
     const scenario = previewScenario()
@@ -41,20 +101,24 @@ const start = Effect.gen(function*() {
       const { install } = yield* Effect.tryPromise(() => import("./preview/install.ts"))
       install(scenario)
 
-      return yield* mount("preview", "", scenario)
+      return yield* mount("preview", "", scenario, yield* routerCode)
     }
 
     if (location.hostname === "localhost") return root.render(<Access />)
   }
 
-  const session = yield* readIdentity
+  const [session, code] = yield* Effect.all([readIdentity(url, pending), routerCode], { concurrency: 2 })
   if (typeof session === "string") return root.render(<Access reason={session} />)
 
   yield* restoreRoute
-  yield* mount(session.actor.id, session.csrf, session.installation + ":" + session.revision)
+  yield* mount(session.actor.id, session.csrf, session.installation + ":" + session.revision, code, session)
+  watchGrant(url, session)
 })
 
 // The static title names the Home page; until the router owns it, the tab names the app, as Access does.
 document.title = appName
-root.render(<main role="status" className="grid min-h-dvh place-content-center">Opening {appName}…</main>)
-Effect.runFork(start.pipe(Effect.catch(() => Effect.sync(() => root.render(<Access reason="unavailable" />)))))
+export function openWorkspace(url: string, pending?: Promise<Response | null>) {
+  Effect.runFork(
+    start(url, pending).pipe(Effect.catch(() => Effect.sync(() => root.render(<Access reason="unavailable" />))))
+  )
+}

@@ -1,0 +1,145 @@
+--- a/dist/Client.js
++++ b/dist/Client.js
+@@ -3,7 +3,7 @@
+  * @stability unstable
+  * @since 0.0.1
+  */
+-import { Effect } from "effect";
++import { Effect, Predicate, Schema } from "effect";
+ import { FetchHttpClient, HttpClient } from "effect/http";
+ import { HttpApi, HttpApiClient } from "effect/http-api";
+ import { sessionGroup } from "./Session.js";
+@@ -25,3 +25,35 @@
+     const client = yield* HttpApiClient.make(api, { baseUrl, transformClient: credentials });
+     return yield* client.app.session();
+ });
++/**
++ * Distinguish a session transition from a policy decision or temporary failure.
++ * Supply a schema from bootstrapSchema and the trusted application URL.
++ * @stability unstable
++ * @category operations
++ * @since 0.0.1
++ */
++export const bootstrap = Effect.fn("App.bootstrap")(function* (schema, url, pending) {
++    const response = yield* Effect.tryPromise((signal) => pending ?? fetch(url, {
++        credentials: "include",
++        redirect: "error",
++        cache: "no-store",
++        signal
++    }));
++    if (response?.status === 401)
++        return yield* Effect.fail({ _tag: "Unauthorized" });
++    if (response?.status === 403)
++        return yield* Effect.fail({ _tag: "Forbidden" });
++    if (response?.status === 409)
++        return yield* Effect.fail({ _tag: "StaleRelease" });
++    if (!response?.ok)
++        return yield* Effect.fail({ _tag: "Unavailable" });
++    const body = yield* Effect.tryPromise(() => response.json());
++    if (Predicate.isObject(body) && "version" in body && body.version !== 1) {
++        return yield* Effect.fail({ _tag: "StaleRelease" });
++    }
++    return yield* Schema.decodeUnknownEffect(schema)(body);
++}, Effect.timeout("10 seconds"), Effect.mapError((error) => {
++    if (error._tag === "Unauthorized" || error._tag === "Forbidden" || error._tag === "StaleRelease")
++        return error;
++    return { _tag: "Unavailable" };
++}));
+--- a/dist/Client.d.ts
++++ b/dist/Client.d.ts
+@@ -3,7 +3,7 @@
+  * @stability unstable
+  * @since 0.0.1
+  */
+-import { Effect } from "effect";
++import { Effect, Schema } from "effect";
+ import { HttpClient } from "effect/http";
+ /**
+  * Include the browser cookie only when calling a trusted platform origin.
+@@ -25,7 +25,7 @@
+         readonly fresh: boolean;
+     };
+     readonly csrf: string;
+-}, import("effect/http/HttpClientError").HttpClientError | import("effect/Schema").SchemaError | {
++}, import("effect/http/HttpClientError").HttpClientError | Schema.SchemaError | {
+     readonly _tag: "Unauthorized";
+ } | {
+     readonly _tag: "PayloadTooLarge";
+@@ -37,3 +37,19 @@
+     readonly _tag: "Unavailable";
+     readonly requestId: string;
+ }, HttpClient.HttpClient>;
++/**
++ * Distinguish a session transition from a policy decision or temporary failure.
++ * Supply a schema from bootstrapSchema and the trusted application URL.
++ * @stability unstable
++ * @category operations
++ * @since 0.0.1
++ */
++export declare const bootstrap: <S extends Schema.Decoder<unknown>>(schema: S, url: string, pending?: Promise<Response | null> | undefined) => Effect.Effect<S["Type"], {
++    readonly _tag: "Unauthorized";
++} | {
++    readonly _tag: "Forbidden";
++} | {
++    readonly _tag: "StaleRelease";
++} | {
++    readonly _tag: "Unavailable";
++}, S["DecodingServices"]>;
+--- a/dist/Session.js
++++ b/dist/Session.js
+@@ -42,3 +42,25 @@
+  * @since 0.0.1
+  */
+ export const sessionGroup = (id) => HttpApiGroup.make(id).add(sessionEndpoint);
++/**
++ * Decode a verified launch with the product's own summary. The revision identifies
++ * the grant. Display edits use their separate optimistic concurrency revision.
++ * @stability unstable
++ * @category schemas
++ * @since 0.0.1
++ */
++export const bootstrapSchema = (summary) => Schema.Struct({
++    version: Schema.Literal(1),
++    ...Session.fields,
++    installation: Schema.NonEmptyString,
++    grants: Schema.Array(Schema.NonEmptyString).check(Schema.isMaxLength(128)),
++    revision: Schema.NonEmptyString,
++    display: Schema.Struct({
++        revision: Schema.Int.check(Schema.isGreaterThanOrEqualTo(0)),
++        values: Schema.Record(Schema.String, Schema.Json)
++    }),
++    summary: Schema.optionalKey(summary.check(Schema.makeFilter((value) => {
++        const json = JSON.stringify(value);
++        return json !== undefined && new TextEncoder().encode(json).length <= 8192;
++    })))
++});
+--- a/dist/Session.d.ts
++++ b/dist/Session.d.ts
+@@ -76,3 +76,27 @@
+     readonly _tag: Schema.tag<"Unavailable">;
+     requestId: Schema.String;
+ }>>, never, never>, false>;
++/**
++ * Decode a verified launch with the product's own summary. The revision identifies
++ * the grant. Display edits use their separate optimistic concurrency revision.
++ * @stability unstable
++ * @category schemas
++ * @since 0.0.1
++ */
++export declare const bootstrapSchema: <S extends Schema.Schema<Schema.Json>>(summary: S) => Schema.Struct<{
++    readonly actor: Schema.Struct<{
++        readonly id: Schema.NonEmptyString;
++        readonly kind: Schema.Literals<readonly ["owner", "guest"]>;
++        readonly fresh: Schema.Boolean;
++    }>;
++    readonly csrf: Schema.NonEmptyString;
++    readonly version: Schema.Literal<1>;
++    readonly installation: Schema.NonEmptyString;
++    readonly grants: Schema.$Array<Schema.NonEmptyString>;
++    readonly revision: Schema.NonEmptyString;
++    readonly display: Schema.Struct<{
++        readonly revision: Schema.Int;
++        readonly values: Schema.$Record<Schema.String, Schema.Codec<Schema.Json, Schema.Json, never, never>>;
++    }>;
++    readonly summary: Schema.optionalKey<S["Rebuild"]>;
++}>;

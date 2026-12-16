@@ -3,7 +3,6 @@ import { type ChangeEvent, type KeyboardEvent, useCallback, useEffect, useId, us
 import { MessageSquareTextIcon } from "lucide-react"
 
 import { Button } from "../../button.tsx"
-import { cn } from "../../lib/cn.ts"
 import { Textarea } from "../../textarea.tsx"
 import { FeedbackPopover, type FeedbackProps } from "./feedback-popover.tsx"
 
@@ -89,18 +88,5 @@ function NoteBody({ previous, onSave, onClose }: Omit<NoteDialogProps, keyof Fee
         </Button>
       </div>
     </>
-  )
-}
-
-/** The newest note under a suggestion's draft, small and muted; nothing without one. */
-export function NoteLine({ note, className }: { readonly note: string | null; readonly className?: string }) {
-  if (note === null) return null
-  return (
-    <p className={cn("flex items-start gap-2 text-[13px] leading-[18px] text-fg-muted text-pretty", className)}>
-      <MessageSquareTextIcon aria-hidden="true" className="mt-px size-3.5 shrink-0 text-icon" />
-      <span className="min-w-0">
-        <span className="font-medium">Note for your agent:</span> <span className="whitespace-pre-wrap">{note}</span>
-      </span>
-    </p>
   )
 }

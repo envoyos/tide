@@ -2,8 +2,8 @@ import { createFileRoute, useLocation } from "@tanstack/react-router"
 import { useState } from "react"
 import { AskSheet } from "../features/ask/components/AskSheet.tsx"
 import { homeWaitingAtom } from "../features/home/atoms/home.ts"
+import { SettingsOrigin } from "../features/settings/model/origin.ts"
 import { SETTINGS_SECTIONS } from "../features/settings/model/sections.ts"
-import { SettingsOrigin } from "../features/settings/screens/SettingsFrame.tsx"
 import { AppShell } from "../features/shell/screens/AppShell.tsx"
 
 // The palette's Settings group: each section, matched by what it holds too.

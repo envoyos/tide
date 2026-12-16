@@ -13,6 +13,7 @@ import {
   LightbulbIcon,
   ListOrderedIcon,
   MessageCircleIcon,
+  MessageSquareTextIcon,
   PenLineIcon,
   QuoteIcon
 } from "lucide-react"
@@ -25,7 +26,6 @@ import { ReplyBody } from "../replies/reply-row.tsx"
 import { composeUrl } from "./compose-url.ts"
 import type { PreviewImage } from "./draft-preview.tsx"
 import { Expiry } from "./expiry.tsx"
-import { NoteLine } from "./note-dialog.tsx"
 import { OriginalBody } from "./original-row.tsx"
 import { type RowActionHandlers, RowActions } from "./row-actions.tsx"
 
@@ -197,5 +197,21 @@ export function SuggestionRow({
         <NoteLine note={suggestion.lastNote} />
       </div>
     </motion.article>
+  )
+}
+
+/** Where each kind is edited: short ones in place, long ones in a dialog. */
+export const editsInline = (kind: SuggestionKind): boolean =>
+  kind === "reply" || kind === "mentionReply" || kind === "quote" || kind === "post"
+
+function NoteLine({ note, className }: { readonly note: string | null; readonly className?: string }) {
+  if (note === null) return null
+  return (
+    <p className={cn("flex items-start gap-2 text-[13px] leading-[18px] text-fg-muted text-pretty", className)}>
+      <MessageSquareTextIcon aria-hidden="true" className="mt-px size-3.5 shrink-0 text-icon" />
+      <span className="min-w-0">
+        <span className="font-medium">Note for your agent:</span> <span className="whitespace-pre-wrap">{note}</span>
+      </span>
+    </p>
   )
 }

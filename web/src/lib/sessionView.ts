@@ -5,7 +5,7 @@ import * as Option from "effect/Option"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 
 /**
- * `loading` before the first answer; `signedIn` with the user (kept while a later read fails for another reason);
+ * `loading` before the first answer; `signedIn` with the user;
  * `signIn` for a visitor never signed in here; `signedOut` when a session shown on this page ended (expired, or
  * signed out elsewhere); `outdated` when this build is older than the server's contract; `unreachable` otherwise.
  */
@@ -26,6 +26,6 @@ export const sessionView = (result: AsyncResult.AsyncResult<SignedIn, { readonly
   const shown = Option.isSome(result.previousSuccess)
   if (error?._tag === "Unauthenticated") return shown ? { _tag: "signedOut" } : { _tag: "signIn" }
   if (error?._tag === "ClientOutdated") return { _tag: "outdated" }
-  if (shown) return { _tag: "signedIn", signedIn: result.previousSuccess.value.value }
+  if (error?._tag === "Forbidden") return { _tag: "signedOut" }
   return { _tag: "unreachable" }
 }

@@ -1,6 +1,6 @@
 import { useHaptics } from "@envoyos/tide-ui/haptics"
 import { cn } from "@envoyos/tide-ui/lib/cn"
-import { Figure } from "@envoyos/tide-ui/tide/figure"
+
 import { Menu01Icon } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
 import { Link, useRouterState } from "@tanstack/react-router"
@@ -54,7 +54,7 @@ function Tab(
           aria-label={`${count} waiting`}
           className="absolute top-0.5 left-[calc(50%+8px)] flex h-4 min-w-4 items-center justify-center rounded-full bg-accent-solid px-1 text-[10px] font-semibold text-white tabular"
         >
-          <Figure value={count} />
+          {count}
         </span>
       )}
     </Link>

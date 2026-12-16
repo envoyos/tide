@@ -36,3 +36,4 @@ allowBuilds:
   lefthook: false
 patchedDependencies:
   "@envoyos/runtime@0.1.0-beta.2": patches/@envoyos__runtime@0.1.0-beta.2.patch
+  "@envoyos/sdk@0.1.0-beta.2": patches/@envoyos__sdk@0.1.0-beta.2.patch

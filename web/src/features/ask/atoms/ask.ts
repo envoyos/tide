@@ -14,7 +14,7 @@ import {
   suggestionsReactivityKey,
   TideApiClient
 } from "../../../lib/api/client.ts"
-import { uploadImage } from "../../../lib/api/imageUpload.ts"
+import { transfer } from "../../../lib/api/imageUpload.ts"
 import { pageOfKey, pagesFamily } from "../../../lib/paging.ts"
 
 /** Conversations: the list of past asks, which every turn renames or moves up. */
@@ -102,6 +102,7 @@ export const runAtom = TideApiClient.runtime.fn(
 export const uploadScreenshotAtom = TideApiClient.runtime.fn(
   Effect.fnUntraced(function*(file: File) {
     const client = yield* TideApiClient
+    const uploadImage = yield* transfer
     const contentType = file.type as "image/png" | "image/jpeg" | "image/webp"
     const upload = yield* client.ask.uploadScreenshot({ payload: { contentType, bytes: file.size } })
     yield* uploadImage(upload.url, file)

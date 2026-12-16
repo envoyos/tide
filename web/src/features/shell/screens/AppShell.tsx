@@ -1,17 +1,22 @@
 import { useAtomMount, useAtomValue } from "@effect/atom-react/Hooks"
 import { Sheet, SheetBody, SheetContent, SheetHeader, SheetTitle } from "@envoyos/tide-ui/sheet"
+import { useHotkey } from "@tanstack/react-hotkeys"
 import { Outlet } from "@tanstack/react-router"
 import type * as Atom from "effect/reactivity/Atom"
 import { type ReactNode, useCallback, useState } from "react"
+import { deferred } from "../../../components/Deferred.tsx"
 import { SignedIn } from "../../../components/SignedIn.tsx"
 import { useSendKeptDones } from "../../../hooks/useWaitingDone.ts"
 import { liveEventAtom } from "../../../lib/live.ts"
 import { MentionPeopleSource } from "../../../providers/MentionPeople.tsx"
 import { BottomTabs } from "../components/BottomTabs.tsx"
-import { CommandPalette, type PaletteLink } from "../components/CommandPalette.tsx"
+import type { PaletteLink } from "../components/CommandPalette.tsx"
 import { ConnectionNote } from "../components/ConnectionNote.tsx"
 import { GoToShortcuts } from "../components/GoToShortcuts.tsx"
 import { Sidebar } from "../components/Sidebar.tsx"
+import { PALETTE_HOTKEY } from "../model/navigation.ts"
+
+const CommandPalette = deferred(async () => (await import("../components/CommandPalette.tsx")).CommandPalette)
 
 interface ShellProps {
   /** How many suggestions wait, from the route, which owns Home's data; read only once someone is signed in. */
@@ -37,6 +42,12 @@ function Frame({ waitingCountAtom, links, ask }: ShellProps) {
     setMenu(false)
     setSearching(true)
   }, [])
+  const [loaded, setLoaded] = useState(false)
+  if (searching && !loaded) setLoaded(true)
+  useHotkey(PALETTE_HOTKEY, () => setSearching((value) => !value))
+  useHotkey("/", () => {
+    if (!document.querySelector("[data-table-search]")) search()
+  }, { enabled: !searching, conflictBehavior: "allow" })
   useAtomMount(liveEventAtom)
   useSendKeptDones()
 
@@ -64,7 +75,7 @@ function Frame({ waitingCountAtom, links, ask }: ShellProps) {
           </SheetBody>
         </SheetContent>
       </Sheet>
-      <CommandPalette open={searching} onOpenChange={setSearching} links={links} />
+      {loaded && <CommandPalette open={searching} onOpenChange={setSearching} links={links} />}
       <GoToShortcuts />
       {ask}
     </div>

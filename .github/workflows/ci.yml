@@ -31,6 +31,8 @@ jobs:
       - run: pnpm --filter @envoyos/tide-extension exec playwright install --with-deps chromium --only-shell
       - run: pnpm --filter @envoyos/tide-extension test --project browser
       - run: pnpm --filter @envoyos/tide-ui test --project browser
+      - name: Report cold Home dependencies and compressed size
+        run: node scripts/launch.ts
       - run: pnpm --filter @envoyos/tide-uikit build
       - run: pnpm --filter @envoyos/tide-uikit build:artifact
 

@@ -7,13 +7,12 @@ import { effectiveDraft } from "@envoyos/tide-domain/suggestions/Lifecycle"
 import type { Suggestion } from "@envoyos/tide-domain/suggestions/Suggestion"
 import { postLimit } from "@envoyos/tide-domain/text/PostLength"
 import type { EditorImages } from "@envoyos/tide-ui/tide/suggestions/editor-images"
-import { NoteDialog } from "@envoyos/tide-ui/tide/suggestions/note-dialog"
 import type { RowActionHandlers } from "@envoyos/tide-ui/tide/suggestions/row-actions"
-import { ScheduleDialog } from "@envoyos/tide-ui/tide/suggestions/schedule-dialog"
-import { SkipDialog, type SkipFeedback } from "@envoyos/tide-ui/tide/suggestions/skip-dialog"
-import { editsInline, SuggestionEditor } from "@envoyos/tide-ui/tide/suggestions/suggestion-editor"
+import { deferred } from "./Deferred.tsx"
+
+import type { SkipFeedback } from "@envoyos/tide-ui/tide/suggestions/skip-dialog"
 import type { DraftImage } from "@envoyos/tide-ui/tide/suggestions/suggestion-images"
-import { type RowOutcome, SuggestionRow } from "@envoyos/tide-ui/tide/suggestions/suggestion-row"
+import { editsInline, type RowOutcome, SuggestionRow } from "@envoyos/tide-ui/tide/suggestions/suggestion-row"
 import { toast } from "@envoyos/tide-ui/toast"
 import * as DateTime from "effect/DateTime"
 import * as Effect from "effect/Effect"
@@ -26,9 +25,14 @@ import { askSheetAtom } from "../atoms/askSheet.ts"
 import { draftImagesAtom, removeImageAtom, uploadImageAtom } from "../atoms/draftImages.ts"
 import { targetOfAtom } from "../atoms/posts.ts"
 import { useAccountRef } from "../hooks/useAccountRef.ts"
-import { useScheduleSlots } from "../hooks/useScheduleSlots.ts"
+import { SuggestionEditor } from "./DraftEditor.tsx"
+
 import { useSuggestionMoves } from "../hooks/useSuggestionMoves.ts"
 import { uploadProblem } from "../lib/api/imageUpload.ts"
+
+const ScheduleDialog = deferred(async () => (await import("./ScheduleSuggestion.tsx")).ScheduleSuggestion)
+const SkipDialog = deferred(async () => (await import("@envoyos/tide-ui/tide/suggestions/skip-dialog")).SkipDialog)
+const NoteDialog = deferred(async () => (await import("@envoyos/tide-ui/tide/suggestions/note-dialog")).NoteDialog)
 
 const NO_IMAGES = Atom.make(AsyncResult.success<Array<DraftImage>>([]))
 
@@ -57,7 +61,7 @@ export function SuggestionRowWithMoves(
   const ref = useAccountRef(account)
   const target = useAtomValue(targetOfAtom(suggestion))
   const moves = useSuggestionMoves(suggestion, account, timeZone)
-  const { slots, shading } = useScheduleSlots(account.id)
+
   const [open, setOpen] = useState<Open>(null)
   const [leaving, setLeaving] = useState<RowOutcome>(null)
 
@@ -167,25 +171,28 @@ export function SuggestionRowWithMoves(
         {...(editing && inline ? { editor } : {})}
       />
       {editing && !inline ? editor : null}
-      <ScheduleDialog
-        open={open === "schedule"}
-        onOpenChange={toggle}
-        slots={slots}
-        {...(shading === undefined ? {} : { shading })}
-        until={until}
-        scheduledAt={scheduledAt}
-        onSchedule={scheduleAt}
-        timeZone={timeZone}
-        title={isOriginal(suggestion.kind) ? "Schedule it" : "Schedule a reminder"}
-      />
-      <SkipDialog anchor={anchor} open={open === "skip"} onOpenChange={toggle} onSkip={skipWith} />
-      <NoteDialog
-        anchor={anchor}
-        open={open === "note"}
-        onOpenChange={toggle}
-        previous={suggestion.lastNote}
-        onSave={note}
-      />
+      {open === "schedule" && (
+        <ScheduleDialog
+          open
+          account={account.id}
+          onOpenChange={toggle}
+          until={until}
+          scheduledAt={scheduledAt}
+          onSchedule={scheduleAt}
+          timeZone={timeZone}
+          title={isOriginal(suggestion.kind) ? "Schedule it" : "Schedule a reminder"}
+        />
+      )}
+      {open === "skip" && <SkipDialog anchor={anchor} open onOpenChange={toggle} onSkip={skipWith} />}
+      {open === "note" && (
+        <NoteDialog
+          anchor={anchor}
+          open
+          onOpenChange={toggle}
+          previous={suggestion.lastNote}
+          onSave={note}
+        />
+      )}
     </>
   )
 }

@@ -1,11 +1,17 @@
 import type { Settings } from "@envoyos/tide-domain/settings/Settings"
 import * as Effect from "effect/Effect"
+import * as Atom from "effect/reactivity/Atom"
 import { liveReactivityKey, settingsReactivityKey, TideApiClient } from "../lib/api/client.ts"
+import { duringRefresh, take } from "../lib/launch.ts"
 
 /** The user's time zone, quiet hours and notification settings. */
-export const settingsAtom = TideApiClient.query("settings", "get", {
-  reactivityKeys: [settingsReactivityKey, liveReactivityKey]
-})
+export const settingsAtom = TideApiClient.runtime.atom((get) => {
+  const initial = take(get.registry, "settings")
+  return initial === undefined ? TideApiClient.use((client) => client.settings.get()) : Effect.succeed(initial)
+}).pipe(
+  TideApiClient.runtime.factory.withReactivity([settingsReactivityKey, liveReactivityKey]),
+  Atom.map(duringRefresh)
+)
 
 /** What a settings change may carry; each part is given whole. */
 export type SettingsUpdate = Partial<

@@ -1,14 +1,21 @@
 import type { AccountXProfile } from "@envoyos/tide-domain/accounts/Account"
+import * as Effect from "effect/Effect"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import * as Atom from "effect/reactivity/Atom"
 import { type AccountScope, accountsInScope, ALL_ACCOUNTS } from "../lib/accountScope.ts"
 import { accountsReactivityKey, liveReactivityKey, TideApiClient } from "../lib/api/client.ts"
+import { duringRefresh, take } from "../lib/launch.ts"
 
 /** The user's active X accounts, oldest first. */
-export const accountsAtom = TideApiClient.query("accounts", "list", {
-  query: {},
-  reactivityKeys: [accountsReactivityKey, liveReactivityKey]
-})
+export const accountsAtom = TideApiClient.runtime.atom((get) => {
+  const initial = take(get.registry, "accounts")
+  return initial === undefined
+    ? TideApiClient.use((client) => client.accounts.list({ query: {} }))
+    : Effect.succeed(initial)
+}).pipe(
+  TideApiClient.runtime.factory.withReactivity([accountsReactivityKey, liveReactivityKey]),
+  Atom.map(duringRefresh)
+)
 
 /** Each active account with its followers (now and a week ago), last capture and last analytics. */
 export const accountOverviewsAtom = TideApiClient.query("accounts", "overview", {

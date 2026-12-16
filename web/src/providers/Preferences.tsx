@@ -9,9 +9,11 @@ import { bindTheme } from "@envoyos/tide-ui/theme"
 import { toast } from "@envoyos/tide-ui/toast"
 import { Exit, type Schema } from "effect"
 import { AsyncResult } from "effect/reactivity"
-import { type ReactNode, useCallback, useEffect, useMemo } from "react"
+import { type ReactNode, useCallback, useEffect, useMemo, useRef } from "react"
 
+import { accountScopeAtom } from "../atoms/accounts.ts"
 import { preferencesAtom, savePreferenceAtom } from "../atoms/session.ts"
+import { browserRegistry } from "../lib/atomRegistry.ts"
 
 /**
  * Reload display settings on reconnect. Changes persist only for this owner.
@@ -22,12 +24,16 @@ import { preferencesAtom, savePreferenceAtom } from "../atoms/session.ts"
 export function Preferences({ children }: { children: ReactNode }) {
   const result = useAtomValue(preferencesAtom)
   const save = useAtomSet(savePreferenceAtom, { mode: "promiseExit" })
+  const pending = useRef(Promise.resolve())
   const set = useCallback((key: string, value: Schema.Json) => {
-    void save({ payload: { key, value }, reactivityKeys: ["preferences"] }).then((exit) => {
+    // Serialize rapid changes so the last account selection survives out-of-order replies.
+    pending.current = pending.current.then(async () => {
+      const exit = await save({ payload: { key, value }, reactivityKeys: ["preferences"] })
       if (Exit.isFailure(exit)) toast.error({ title: "Couldn't save display settings" })
     })
   }, [save])
 
+  useEffect(() => browserRegistry.subscribe(accountScopeAtom, (ids) => set("accounts.selected", [...ids])), [set])
   const store = useMemo(() => ({ values: AsyncResult.isSuccess(result) ? result.value : {}, set }), [result, set])
 
   useEffect(() => {

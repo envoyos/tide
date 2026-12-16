@@ -4,7 +4,7 @@ import * as Option from "effect/Option"
 import * as Schema from "effect/Schema"
 import { useCallback } from "react"
 import { useDocumentTitle } from "usehooks-ts"
-import { accountOverviewsAtom, scopedAccountsAtom } from "../../atoms/accounts.ts"
+import { scopedAccountsAtom } from "../../atoms/accounts.ts"
 import { settingsAtom } from "../../atoms/settings.ts"
 import { scopedOpenSuggestionsAtom } from "../../atoms/suggestions.ts"
 import { homeWaitingAtom } from "../../features/home/atoms/home.ts"
@@ -23,7 +23,6 @@ export const Route = createFileRoute("/_app/suggestions")({
   loader: () =>
     preload([
       scopedAccountsAtom,
-      accountOverviewsAtom,
       settingsAtom,
       scopedOpenSuggestionsAtom
     ]),

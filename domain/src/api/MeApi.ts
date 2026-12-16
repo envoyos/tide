@@ -36,7 +36,7 @@ export class MeApi extends HttpApiGroup.make("me").add(
     payload: Schema.Struct({
       key: Schema.String.check(
         Schema.isPattern(
-          /^(?:theme|accent|suggestions\.order|health\.hidden|table\.growth\.(?:posts|topPosts)\.(?:sort|hidden))$/
+          /^(?:theme|accent|accounts\.selected|suggestions\.order|health\.hidden|table\.growth\.(?:posts|topPosts)\.(?:sort|hidden))$/
         )
       ),
       value: Schema.Json.check(Schema.makeFilter((value) => JSON.stringify(value).length <= 16384))

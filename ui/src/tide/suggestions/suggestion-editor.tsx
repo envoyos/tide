@@ -473,9 +473,7 @@ const TITLES: Readonly<Record<SuggestionKind, string>> = {
   visual: "Edit the visual"
 }
 
-/** Where each kind is edited: short ones in place, long ones in a dialog. */
-export const editsInline = (kind: SuggestionKind): boolean =>
-  kind === "reply" || kind === "mentionReply" || kind === "quote" || kind === "post"
+export { editsInline } from "./suggestion-row.tsx"
 
 export interface SuggestionEditorProps {
   readonly kind: SuggestionKind

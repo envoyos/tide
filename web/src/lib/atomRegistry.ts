@@ -22,6 +22,8 @@ export const preload = (atoms: ReadonlyArray<Atom.Atom<AsyncResult.AsyncResult<u
     discard: true
   }).pipe(Effect.timeoutOption("1 second"), Effect.asVoid, Effect.runPromise)
 
+export const discardGrant = () => grant.revoke()
+
 export const leaveSession = (path: string): void => {
   grant.revoke()
   window.location.replace(path)

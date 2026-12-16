@@ -2,12 +2,12 @@ import { buttonVariants } from "@envoyos/tide-ui/button"
 import { Dialog, DialogClose, DialogContent, DialogTitle } from "@envoyos/tide-ui/dialog"
 import { Link, Outlet, useRouter, useRouterState } from "@tanstack/react-router"
 import { ArrowLeftIcon, XIcon } from "lucide-react"
-import { createContext, use, useCallback } from "react"
+import { use, useCallback } from "react"
 import { useMediaQuery } from "usehooks-ts"
 import { AccountLinks, isAccountSection, SettingsList } from "../components/SettingsNav.tsx"
 import { sectionAt } from "../model/sections.ts"
 
-export const SettingsOrigin = createContext<number | null>(null)
+import { SettingsOrigin } from "../model/origin.ts"
 
 export function SettingsFrame() {
   const router = useRouter()

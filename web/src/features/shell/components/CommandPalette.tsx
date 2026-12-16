@@ -15,7 +15,7 @@ import { Kbd, KbdGroup } from "@envoyos/tide-ui/kbd"
 import { type ThemePreference, useTheme } from "@envoyos/tide-ui/theme"
 import { AccountAvatar } from "@envoyos/tide-ui/tide/account-avatar"
 import { HugeiconsIcon } from "@hugeicons/react"
-import { formatForDisplay, useHotkey } from "@tanstack/react-hotkeys"
+import { formatForDisplay } from "@tanstack/react-hotkeys"
 import { type LinkProps, useNavigate } from "@tanstack/react-router"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import {
@@ -36,7 +36,7 @@ import { useAccountRef } from "../../../hooks/useAccountRef.ts"
 import { ALL_ACCOUNTS } from "../../../lib/accountScope.ts"
 import { accountUrl } from "../../../lib/api/origins.ts"
 import { appName } from "../../../lib/identity.ts"
-import { MORE, PALETTE_HOTKEY, type Screen, SCREENS, VIEWS } from "../model/navigation.ts"
+import { MORE, type Screen, SCREENS, VIEWS } from "../model/navigation.ts"
 import { RunCycleDialog } from "./RunCycleDialog.tsx"
 import { SCREEN_ICONS } from "./screenIcons.tsx"
 
@@ -93,14 +93,6 @@ export function CommandPalette({
   const accounts = AsyncResult.isSuccess(accountsResult) ? accountsResult.value : NO_ACCOUNTS
   const openAsk = useAtomSet(askSheetAtom)
   const [cycling, setCycling] = useState(false)
-
-  const toggle = useCallback(() => onOpenChange(!open), [onOpenChange, open])
-  const show = useCallback(() => {
-    if (!document.querySelector("[data-table-search]")) onOpenChange(true)
-  }, [onOpenChange])
-  const whileClosed = useMemo(() => ({ enabled: !open, conflictBehavior: "allow" as const }), [open])
-  useHotkey(PALETTE_HOTKEY, toggle)
-  useHotkey("/", show, whileClosed)
 
   const run = useCallback((value: unknown) => {
     onOpenChange(false)

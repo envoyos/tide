@@ -7,8 +7,10 @@ import { useMediaQuery } from "usehooks-ts"
 import { accountsAtom, scopedAccountsAtom } from "../../../atoms/accounts.ts"
 import { type AskOpening, askSheetAtom } from "../../../atoms/askSheet.ts"
 import { AppMark } from "../../../components/Brand.tsx"
+import { deferred } from "../../../components/Deferred.tsx"
 import { appName } from "../../../lib/identity.ts"
-import { AskConversation } from "./AskConversation.tsx"
+
+const AskConversation = deferred(async () => (await import("./AskConversation.tsx")).AskConversation)
 
 const NO_ACCOUNTS: ReadonlyArray<Account> = []
 

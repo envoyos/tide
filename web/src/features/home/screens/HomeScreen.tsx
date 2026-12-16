@@ -3,7 +3,6 @@ import { useAtomRefresh, useAtomValue } from "@effect/atom-react/Hooks"
 import type { Account } from "@envoyos/tide-domain/accounts/Account"
 import { textOf } from "@envoyos/tide-domain/suggestions/Draft"
 import { effectiveDraft } from "@envoyos/tide-domain/suggestions/Lifecycle"
-import { Sparkline } from "@envoyos/tide-ui/chart"
 import { Empty } from "@envoyos/tide-ui/empty"
 import { Skeleton } from "@envoyos/tide-ui/skeleton"
 import { AccountAvatar } from "@envoyos/tide-ui/tide/account-avatar"
@@ -18,13 +17,15 @@ import { settingsAtom } from "../../../atoms/settings.ts"
 import { scopedOpenSuggestionsAtom } from "../../../atoms/suggestions.ts"
 import { scopedWaitingAtom, waitingKey } from "../../../atoms/waiting.ts"
 import { CaptureSetup } from "../../../components/CaptureSetup.tsx"
+import { deferred } from "../../../components/Deferred.tsx"
 import { Page } from "../../../components/layout/Page.tsx"
 import { useAccountRefs } from "../../../hooks/useAccountRef.ts"
 import { useNow } from "../../../hooks/useNow.ts"
 import { SAMPLE_ACCOUNTS } from "../../../lib/samples.ts"
 import { Conversation } from "../components/Conversation.tsx"
-import { inTab, isLive } from "../model/home.ts"
+import { inOrder, inTab, isLive } from "../model/home.ts"
 
+const Sparkline = deferred(async () => (await import("@envoyos/tide-ui/chart")).Sparkline)
 const users = <UsersIcon />
 const loadingDate = (
   <Skeleton loading>
@@ -130,6 +131,7 @@ function Overview(
   const retryOpen = useAtomRefresh(scopedOpenSuggestionsAtom)
   const now = date.getTime()
   const review = AsyncResult.isSuccess(open) ? inTab(open.value, "all").filter((item) => isLive(item, now)) : undefined
+  const first = review && inOrder(review, "priority")[0]
   const rows = useMemo(() =>
     accounts.map((account) => {
       const overview = AsyncResult.isSuccess(profiles)
@@ -167,75 +169,82 @@ function Overview(
             </Link>
           </div>
         </div>
-        {AsyncResult.isFailure(profiles) ?
-          <LoadProblem onRetry={retryProfiles}>Couldn't load account activity.</LoadProblem> :
-          (
-            <Skeleton loading={pending || !AsyncResult.isSuccess(profiles)} label="Loading account activity">
-              <div className="grid min-w-0 gap-3 max-sm:flex max-sm:snap-x max-sm:snap-mandatory max-sm:overflow-x-auto max-sm:[scrollbar-width:none] sm:grid-cols-[repeat(auto-fit,minmax(min(100%,280px),1fr))]">
-                {rows.map(({ account, overview, history, search }) => {
-                  const ref = refs.get(account.id)!
-                  const followers = overview?.followers
-                  const previous = overview?.followersWeekAgo
-                  const change = followers != null && previous != null ? followers - previous : null
-                  const count = AsyncResult.isSuccess(waiting)
-                    ? waiting.value.filter((entry) => entry.accountId === account.id).length
-                    : undefined
-                  const suggestions = review?.filter((entry) => entry.accountId === account.id).length
-                  return (
-                    <article
-                      key={account.id}
-                      className="grid min-w-0 gap-4 rounded-2xl bg-bg-2 p-4 max-sm:w-[88%] max-sm:shrink-0 max-sm:snap-start max-sm:only:w-full sm:p-5"
-                    >
-                      <div className="flex min-h-[2.45rem] min-w-0 items-center gap-3">
-                        <AccountAvatar account={ref} size="md" />
-                        <div className="min-w-0">
-                          <h3 className="truncate text-[15px] font-bold">{ref.name || "@" + account.handle}</h3>
-                          {ref.name && <p className="truncate text-[13px] text-fg-muted">@{account.handle}</p>}
-                        </div>
-                      </div>
-                      <div className="flex min-w-0 items-end justify-between gap-3">
-                        <div>
-                          <p className="text-[13px] text-fg-muted">Followers</p>
-                          <div className="flex items-baseline gap-2 tabular">
-                            <strong className="text-[28px] leading-9 tracking-tight">
-                              {followers == null ? "—" : number.format(followers)}
-                            </strong>
-                            {change !== null && (
-                              <span
-                                className={"text-[13px] font-medium " +
-                                  (change > 0 ? "text-valid-fg" : change < 0 ? "text-danger-fg" : "text-fg-muted")}
-                              >
-                                {signed.format(change)} in 7d
-                              </span>
-                            )}
-                          </div>
-                        </div>
-                        {history.length > 1 && (
-                          <div className="w-2/5 min-w-0 max-w-52">
-                            <Sparkline values={history} height={48} label="Followers over 7 days" />
-                          </div>
+        {first && (
+          <Link
+            to="/suggestions"
+            search={{ order: "priority", show: "all" }}
+            className="block truncate text-sm text-fg-muted focus-ring"
+          >
+            Review next · {textOf(effectiveDraft(first))}
+          </Link>
+        )}
+        {AsyncResult.isFailure(profiles) &&
+          <LoadProblem onRetry={retryProfiles}>Couldn't load account activity.</LoadProblem>}
+        <Skeleton loading={pending} label="Loading account activity">
+          <div className="grid min-w-0 gap-3 max-sm:flex max-sm:snap-x max-sm:snap-mandatory max-sm:overflow-x-auto max-sm:[scrollbar-width:none] sm:grid-cols-[repeat(auto-fit,minmax(min(100%,280px),1fr))]">
+            {rows.map(({ account, overview, history, search }) => {
+              const ref = refs.get(account.id)!
+              const followers = overview?.followers
+              const previous = overview?.followersWeekAgo
+              const change = followers != null && previous != null ? followers - previous : null
+              const count = AsyncResult.isSuccess(waiting)
+                ? waiting.value.filter((entry) => entry.accountId === account.id).length
+                : undefined
+              const suggestions = review?.filter((entry) => entry.accountId === account.id).length
+              return (
+                <article
+                  key={account.id}
+                  className="grid min-w-0 gap-4 rounded-2xl bg-bg-2 p-4 max-sm:w-[88%] max-sm:shrink-0 max-sm:snap-start max-sm:only:w-full sm:p-5"
+                >
+                  <div className="flex min-h-[2.45rem] min-w-0 items-center gap-3">
+                    <AccountAvatar account={ref} size="md" />
+                    <div className="min-w-0">
+                      <h3 className="truncate text-[15px] font-bold">{ref.name || "@" + account.handle}</h3>
+                      {ref.name && <p className="truncate text-[13px] text-fg-muted">@{account.handle}</p>}
+                    </div>
+                  </div>
+                  <div className="flex min-w-0 items-end justify-between gap-3">
+                    <div>
+                      <p className="text-[13px] text-fg-muted">Followers</p>
+                      <div className="flex items-baseline gap-2 tabular">
+                        <strong className="text-[28px] leading-9 tracking-tight">
+                          {followers == null ? "—" : number.format(followers)}
+                        </strong>
+                        {change !== null && (
+                          <span
+                            className={"text-[13px] font-medium " +
+                              (change > 0 ? "text-valid-fg" : change < 0 ? "text-danger-fg" : "text-fg-muted")}
+                          >
+                            {signed.format(change)} in 7d
+                          </span>
                         )}
                       </div>
-                      <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] text-fg-muted">
-                        <Link
-                          className="inline-flex items-center gap-1.5 rounded-sm hover:text-accent-700 focus-ring"
-                          to="/people"
-                          search={search}
-                        >
-                          <MessageCircleIcon className="size-4" />
-                          <strong className="min-w-[1ch] text-fg tabular">{count}</strong> waiting
-                        </Link>
-                        <span className="inline-flex items-center gap-1.5">
-                          <InboxIcon className="size-4" />
-                          <strong className="min-w-[2ch] text-right text-fg tabular">{suggestions}</strong> to review
-                        </span>
+                    </div>
+                    {history.length > 1 && (
+                      <div className="w-2/5 min-w-0 max-w-52">
+                        <Sparkline values={history} height={48} label="Followers over 7 days" />
                       </div>
-                    </article>
-                  )
-                })}
-              </div>
-            </Skeleton>
-          )}
+                    )}
+                  </div>
+                  <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] text-fg-muted">
+                    <Link
+                      className="inline-flex items-center gap-1.5 rounded-sm hover:text-accent-700 focus-ring"
+                      to="/people"
+                      search={search}
+                    >
+                      <MessageCircleIcon className="size-4" />
+                      <strong className="min-w-[1ch] text-fg tabular">{count}</strong> waiting
+                    </Link>
+                    <span className="inline-flex items-center gap-1.5">
+                      <InboxIcon className="size-4" />
+                      <strong className="min-w-[2ch] text-right text-fg tabular">{suggestions}</strong> to review
+                    </span>
+                  </div>
+                </article>
+              )
+            })}
+          </div>
+        </Skeleton>
       </section>
       <div className="grid min-w-0 items-start gap-8 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] xl:gap-14">
         <section className="min-w-0">
