@@ -2,6 +2,18 @@
 
 Tide is an independent EnvoyOS application. Read [the setup guide](README.md) and the README beside the code you change. Check the working tree first. Preserve the Tide name, artwork and license notices.
 
+## Product direction and priorities
+
+Tide is an Effect v4 and TypeScript app for the EnvoyOS personal OS. Build it against Core through the public EnvoyOS SDK. Keep Tide's product rules, UI, data and migrations here. Use Core for identity, permissions, AI, storage, search, execution, notifications and telemetry as each shared contract lands. Take missing shared capabilities to the platform roadmap. Avoid building a second platform inside Tide.
+
+Follow the 20-phase personal OS roadmap in order.
+
+1. Complete and verify all 20 infrastructure phases, including the Tide work and reference fixtures each phase requires. Fix correctness issues as they arise.
+2. Improve Console's UI and fix its remaining bugs. Do the same for Tide.
+3. Then build new daily-use apps such as Notes and Drive.
+
+If a request would take us off this course, say no to the detour. Explain what it would delay and recommend the next step on the roadmap. Treat a deliberate change to the product goal as a separate decision and update this guidance explicitly.
+
 ## Ownership
 
 - Keep the release declaration in [Application.ts](server/src/Application.ts). Keep the public SDK and runtime as versioned dependencies. Never resolve packages through a sibling checkout or import host internals.
