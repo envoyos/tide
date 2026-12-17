@@ -88,7 +88,7 @@ layer(TestFeatures)("TelegramLinks", (it) => {
             assert.strictEqual(op, "notifications.send")
             assert.strictEqual(resource, "conversation")
             messages.push(payload)
-            return { id: crypto.randomUUID() }
+            return { id: crypto.randomUUID(), occurrence: crypto.randomUUID(), recordedAt: 0 }
           }),
           check: () => Effect.die("unexpected check")
         })
@@ -184,7 +184,7 @@ layer(TestFeatures)("TelegramLinks", (it) => {
             if (op === "telegram.commands" && resource === "link") return { link, linkedAt: 0 }
             assert.strictEqual(op, "notifications.send")
             sent.push(payload as typeof Alert.Type)
-            return { id: crypto.randomUUID() }
+            return { id: crypto.randomUUID(), occurrence: crypto.randomUUID(), recordedAt: 0 }
           }),
           check: () => Effect.die("unexpected check")
         })

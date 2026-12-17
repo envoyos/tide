@@ -1,8 +1,8 @@
 diff --git a/dist/Application.d.ts b/dist/Application.d.ts
-index d44b7659f9aa64a4ca5c3f8766b99ac4f249d03d..4e71ee5fb0b1bbbafc8bb8bca6b6d3bc7d6e718f 100644
+index d44b7659f9aa64a4ca5c3f8766b99ac4f249d03d..b047a532901618ad82dffb4e56e84c79ba2081ae 100644
 --- a/dist/Application.d.ts
 +++ b/dist/Application.d.ts
-@@ -127,6 +127,31 @@ export declare const Desktop: Schema.Struct<{
+@@ -127,6 +127,38 @@ export declare const Desktop: Schema.Struct<{
          }>>;
      }>]>>>;
  }>;
@@ -31,10 +31,25 @@ index d44b7659f9aa64a4ca5c3f8766b99ac4f249d03d..4e71ee5fb0b1bbbafc8bb8bca6b6d3bc
 +    readonly workflows: Schema.Int;
 +    readonly requiresIssuer: Schema.Boolean;
 +}>;
++/**
++ * Infrastructure required by an installation, independent of its user interface.
++ * @stability unstable
++ * @category schemas
++ * @since 0.0.1
++ */
++export declare const Profile: Schema.Literals<readonly ["static", "data", "background"]>;
  /**
   * The application version is independent of the manifest wire version.
   * @stability unstable
-@@ -194,6 +219,13 @@ export declare const Manifest: Schema.Struct<{
+@@ -136,6 +168,7 @@ export declare const Desktop: Schema.Struct<{
+ export declare const Manifest: Schema.Struct<{
+     readonly format: Schema.Literal<1>;
+     readonly id: Schema.String;
++    readonly profile: Schema.optionalKey<Schema.Literals<readonly ["static", "data", "background"]>>;
+     readonly name: Schema.NonEmptyString;
+     readonly description: Schema.NonEmptyString;
+     readonly version: Schema.String;
+@@ -194,6 +227,13 @@ export declare const Manifest: Schema.Struct<{
              }>>;
          }>]>>>;
      }>>;
@@ -48,7 +63,7 @@ index d44b7659f9aa64a4ca5c3f8766b99ac4f249d03d..4e71ee5fb0b1bbbafc8bb8bca6b6d3bc
      readonly resources: Schema.optionalKey<Schema.$Array<Schema.Struct<{
          readonly name: Schema.String;
          readonly label: Schema.NonEmptyString;
-@@ -207,6 +239,24 @@ export declare const Manifest: Schema.Struct<{
+@@ -207,6 +247,24 @@ export declare const Manifest: Schema.Struct<{
          readonly attempts: Schema.Int;
          readonly concurrency: Schema.Int;
          readonly intervalMinutes: Schema.optionalKey<Schema.Int>;
@@ -73,7 +88,7 @@ index d44b7659f9aa64a4ca5c3f8766b99ac4f249d03d..4e71ee5fb0b1bbbafc8bb8bca6b6d3bc
          readonly optionalCapabilities: Schema.optionalKey<Schema.$Array<Schema.String>>;
          readonly capabilities: Schema.optionalKey<Schema.$Array<Schema.String>>;
      }>>>;
-@@ -238,6 +288,13 @@ export declare const Manifest: Schema.Struct<{
+@@ -238,6 +296,17 @@ export declare const Manifest: Schema.Struct<{
          readonly required: Schema.$Array<Schema.String>;
          readonly optional: Schema.$Array<Schema.String>;
      }>;
@@ -84,29 +99,30 @@ index d44b7659f9aa64a4ca5c3f8766b99ac4f249d03d..4e71ee5fb0b1bbbafc8bb8bca6b6d3bc
 +        readonly workflows: Schema.Int;
 +        readonly requiresIssuer: Schema.Boolean;
 +    }>>;
++    readonly access: Schema.optionalKey<Schema.Struct<{
++        readonly actions: Schema.$Array<Schema.String>;
++        readonly tester: Schema.Boolean;
++    }>>;
  }>;
  /**
   * Validated public application metadata.
-@@ -265,12 +322,12 @@ export declare const Application: {
+@@ -263,8 +332,10 @@ export declare const Application: {
+  * @category operations
+  * @since 0.0.1
   */
- export declare const discover: <A extends Manifest>(application: A, name: NoInfer<A["capabilities"]["optional" | "required"][number]>) => Effect.Effect<{
+-export declare const discover: <A extends Manifest>(application: A, name: NoInfer<A["capabilities"]["optional" | "required"][number]>) => Effect.Effect<{
++export declare const discover: <A extends Manifest>(application: A, name: NoInfer<A["capabilities"]["optional" | "required"][number]>, resource?: string | undefined) => Effect.Effect<{
      readonly _tag: "Available";
--} | {
--    readonly _tag: "NotConfigured";
- } | {
-     readonly _tag: "Denied";
- } | {
-     readonly _tag: "Expired";
 +} | {
-+    readonly _tag: "NotConfigured";
++    readonly _tag: "Disabled";
  } | {
-     readonly _tag: "QuotaExceeded";
+     readonly _tag: "NotConfigured";
  } | {
 diff --git a/dist/Application.js b/dist/Application.js
-index 733c9f6ea767447e3497200a3413741428d73904..8368ce2692c6f05d2cce24336a74ad28d8cd1ee7 100644
+index 733c9f6ea767447e3497200a3413741428d73904..a669bdbd5951011f6af09977c9867e6a277a0488 100644
 --- a/dist/Application.js
 +++ b/dist/Application.js
-@@ -74,6 +74,34 @@ export const Desktop = Schema.Struct({
+@@ -74,6 +74,41 @@ export const Desktop = Schema.Struct({
      commands: Schema.optionalKey(desktopLinks),
      widgets: Schema.optionalKey(Schema.Array(DesktopWidget).check(Schema.isMaxLength(8), uniqueDesktopIds))
  });
@@ -138,10 +154,24 @@ index 733c9f6ea767447e3497200a3413741428d73904..8368ce2692c6f05d2cce24336a74ad28
 +    requiresIssuer: Schema.Boolean
 +}).check(Schema.makeFilter((p) => p.minimum <= p.recommended && p.listeners + p.workflows < p.minimum ||
 +    "Invalid database reservations or recommendation"));
++/**
++ * Infrastructure required by an installation, independent of its user interface.
++ * @stability unstable
++ * @category schemas
++ * @since 0.0.1
++ */
++export const Profile = Schema.Literals(["static", "data", "background"]);
  /**
   * The application version is independent of the manifest wire version.
   * @stability unstable
-@@ -89,6 +117,7 @@ export const Manifest = Schema.Struct({
+@@ -83,12 +118,14 @@ export const Desktop = Schema.Struct({
+ export const Manifest = Schema.Struct({
+     format: Schema.Literal(1),
+     id: applicationId,
++    profile: Schema.optionalKey(Profile),
+     name: displayName,
+     description: Schema.NonEmptyString.check(Schema.isMaxLength(512)),
+     version: Schema.String.check(Schema.isPattern(/^(?:0|[1-9]\d*)(?:\.(?:0|[1-9]\d*)){2}(?:-[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*)?$/)),
      icon: Schema.optionalKey(Schema.String.check(Schema.isPattern(/^\/[a-zA-Z0-9_-]+\.(?:png|svg|webp)$/))),
      surfaces: Schema.optionalKey(Schema.Array(Schema.Literals(["web", "worker", "api"]))),
      desktop: Schema.optionalKey(Desktop),
@@ -149,28 +179,106 @@ index 733c9f6ea767447e3497200a3413741428d73904..8368ce2692c6f05d2cce24336a74ad28
      resources: Schema.optionalKey(Schema.Array(Schema.Struct({ name: Schema.String.check(Schema.isPattern(/^[a-z][a-z0-9_-]{0,63}$/)), label: displayName }))),
      jobs: Schema.optionalKey(Declarations),
      events: Schema.optionalKey(Topics),
-@@ -102,8 +131,19 @@ export const Manifest = Schema.Struct({
+@@ -102,9 +139,51 @@ export const Manifest = Schema.Struct({
          streaming: Schema.Boolean,
          tools: Schema.Boolean
      })).check(Schema.isMaxLength(64))),
 -    capabilities: Schema.Struct({ required: names, optional: names })
 -}).check(Schema.makeFilter(({ capabilities, resources, surfaces, desktop, intelligence, jobs, events, tools, notifications, telegram }) => {
 +    capabilities: Schema.Struct({ required: names, optional: names }),
-+    database: Schema.optionalKey(DatabaseProfile)
-+}).check(Schema.makeFilter(({ id, settings, capabilities, resources, surfaces, desktop, intelligence, jobs, events, tools, notifications, telegram }) => {
++    database: Schema.optionalKey(DatabaseProfile),
++    access: Schema.optionalKey(Schema.Struct({ actions: names, tester: Schema.Boolean }))
++}).check(Schema.makeFilter(({ id, profile, database, access, settings, capabilities, resources, surfaces, desktop, intelligence, jobs, events, tools, notifications, telegram }) => {
 +    if (settings) {
 +        const prefix = id.toUpperCase().replaceAll("-", "_") + "_";
 +        if (new Set(settings.map((field) => field.key)).size !== settings.length)
 +            return "Duplicate setting";
 +        for (const field of settings) {
++            if (field.choices && new Set(field.choices).size !== field.choices.length)
++                return "Duplicate setting choice";
 +            if (!field.key.startsWith(prefix) || (field.kind === "select") !== !!field.choices) {
 +                return "Invalid app setting";
 +            }
 +        }
 +    }
      const all = [...capabilities.required, ...capabilities.optional];
++    if (access) {
++        if (!database || !surfaces?.includes("api") || !access.actions.some((action) => /\.(read|list)$/.test(action))) {
++            return "Workspace access requires an API, database and read action";
++        }
++        if (new Set(access.actions).size !== access.actions.length ||
++            access.actions.some((action) => !all.includes(action) ||
++                /^(storage|intelligence|connections|agents|notifications|services|jobs|telemetry|events|search|mcp|telegram)\./
++                    .test(action))) {
++            return "Workspace actions must be distinct app operations";
++        }
++    }
++    if (profile === "static") {
++        if (surfaces?.length !== 1 || surfaces[0] !== "web")
++            return "Static apps require only the web surface";
++        if (database || settings || jobs || events || tools || notifications || telegram || intelligence ||
++            resources || all.length)
++            return "Static apps cannot declare server resources or grants";
++    }
++    else if (profile) {
++        if (!database || !surfaces?.includes("api"))
++            return "Server apps require an API and a database profile";
++        if (profile === "data" && (surfaces.includes("worker") || jobs || all.includes("jobs.run"))) {
++            return "Choose the background profile to run jobs";
++        }
++        if (profile === "background" && (!surfaces.includes("worker") || !jobs?.length)) {
++            return "Background apps require a worker and declared jobs";
++        }
++    }
      if (new Set(all).size !== all.length)
          return "Declare each capability once";
+     for (const [grant, entries] of [
+@@ -173,9 +252,9 @@ export const Application = {
+  * @category operations
+  * @since 0.0.1
+  */
+-export const discover = Effect.fnUntraced(function* (application, name) {
++export const discover = Effect.fnUntraced(function* (application, name, resource) {
+     const { required, optional } = application.capabilities;
+     if (!required.includes(name) && !optional.includes(name))
+         return { _tag: "Denied" };
+-    return yield* (yield* Discovery).lookup(name);
++    return yield* (yield* Discovery).lookup(name, resource);
+ });
+diff --git a/dist/Capability.d.ts b/dist/Capability.d.ts
+index ebfdeec7295b7c96322ed43dfec73eb62d55cc43..8424fc7783600a5e74dd38439b93a0de42359de4 100644
+--- a/dist/Capability.d.ts
++++ b/dist/Capability.d.ts
+@@ -17,7 +17,7 @@ export declare const capability: Schema.String;
+  * @category schemas
+  * @since 0.0.1
+  */
+-export declare const Availability: Schema.Union<readonly [Schema.TaggedStruct<"Available", {}>, Schema.TaggedStruct<"NotConfigured", {}>, Schema.TaggedStruct<"Denied", {}>, Schema.TaggedStruct<"Expired", {}>, Schema.TaggedStruct<"QuotaExceeded", {}>, Schema.TaggedStruct<"Unavailable", {}>]>;
++export declare const Availability: Schema.Union<readonly [Schema.TaggedStruct<"Available", {}>, Schema.TaggedStruct<"Disabled", {}>, Schema.TaggedStruct<"NotConfigured", {}>, Schema.TaggedStruct<"Denied", {}>, Schema.TaggedStruct<"Expired", {}>, Schema.TaggedStruct<"QuotaExceeded", {}>, Schema.TaggedStruct<"Unavailable", {}>]>;
+ /**
+  * Current state of a declared capability.
+  * @stability unstable
+@@ -26,7 +26,7 @@ export declare const Availability: Schema.Union<readonly [Schema.TaggedStruct<"A
+  */
+ export type Availability = typeof Availability.Type;
+ declare const Discovery_base: Context.ServiceClass<Discovery, "@envoyos/sdk/Discovery", {
+-    readonly lookup: (name: string) => Effect.Effect<Availability>;
++    readonly lookup: (name: string, resource?: string) => Effect.Effect<Availability>;
+ }>;
+ /**
+  * Resolve the latest availability for the active installation, app and actor.
+diff --git a/dist/Capability.js b/dist/Capability.js
+index d55835c48220074183f3de6b051d9ef1336a3323..5db99c08555dcc45d9e4b0f9fae4a8e0e8633222 100644
+--- a/dist/Capability.js
++++ b/dist/Capability.js
+@@ -19,6 +19,7 @@ export const capability = Schema.String.check(Schema.isPattern(/^[a-z][a-z0-9_-]
+  */
+ export const Availability = Schema.Union([
+     Schema.TaggedStruct("Available", {}),
++    Schema.TaggedStruct("Disabled", {}),
+     Schema.TaggedStruct("NotConfigured", {}),
+     Schema.TaggedStruct("Denied", {}),
+     Schema.TaggedStruct("Expired", {}),
 diff --git a/dist/Client.d.ts b/dist/Client.d.ts
 index a81719453b63eefd91618f9644d060bc3f09d40d..c8975e86b482acaa1d23680c6e9d51e8ef72350f 100644
 --- a/dist/Client.d.ts
@@ -262,6 +370,213 @@ index e049e3167bc315cbca4096ec556acf1fdfbf49b2..eae04baba6e6e81c9ee3947a1285b5a5
 +        return error;
 +    return { _tag: "Unavailable" };
 +}));
+diff --git a/dist/Identifiers.d.ts b/dist/Identifiers.d.ts
+index f9f930fab8de05c805b6277c3fef2ca0ed76afd4..5f2007d485c77ed1a51213f3b9baa817cd80973c 100644
+--- a/dist/Identifiers.d.ts
++++ b/dist/Identifiers.d.ts
+@@ -25,3 +25,10 @@ export declare const applicationId: Schema.String;
+  * @since 0.0.1
+  */
+ export declare const modelName: Schema.String;
++/**
++ * Generate one UUID per logical mutation. Persist it with the request and reuse it on retry.
++ * @stability unstable
++ * @category schemas
++ * @since 0.0.1
++ */
++export declare const OperationId: Schema.String;
+diff --git a/dist/Identifiers.js b/dist/Identifiers.js
+index b3698cd652969241caf1b8d7aafbd554372f13b8..c5bbf67976dd2dfcbcc1bb5d440629df1f916a9c 100644
+--- a/dist/Identifiers.js
++++ b/dist/Identifiers.js
+@@ -54,3 +54,10 @@ export const applicationId = Schema.String.check(Schema.isPattern(/^[a-z](?:[a-z
+  * @since 0.0.1
+  */
+ export const modelName = Schema.String.check(Schema.isPattern(/^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$/));
++/**
++ * Generate one UUID per logical mutation. Persist it with the request and reuse it on retry.
++ * @stability unstable
++ * @category schemas
++ * @since 0.0.1
++ */
++export const OperationId = Schema.String.check(Schema.isUUID());
+diff --git a/dist/Installation.d.ts b/dist/Installation.d.ts
+index 2d5ad12090e414f1a68d996e753998bdc26c0e82..1209bb0e907f6ee7d4fa22942ee8490ad4cb96c0 100644
+--- a/dist/Installation.d.ts
++++ b/dist/Installation.d.ts
+@@ -10,7 +10,15 @@ import { Schema } from "effect";
+  * @category schemas
+  * @since 0.0.1
+  */
+-export declare const Exchange: Schema.Union<readonly [Schema.TaggedStruct<"Begin", {
++export declare const Exchange: Schema.Union<readonly [Schema.TaggedStruct<"Discover", {
++    readonly installation: Schema.String;
++    readonly application: Schema.String;
++    readonly issuer: Schema.NonEmptyString;
++    readonly origin: Schema.NonEmptyString;
++    readonly token: Schema.String;
++    readonly operation: Schema.String;
++    readonly resource: Schema.optionalKey<Schema.NonEmptyString>;
++}>, Schema.TaggedStruct<"Begin", {
+     readonly installation: Schema.String;
+     readonly application: Schema.String;
+     readonly issuer: Schema.NonEmptyString;
+@@ -65,6 +73,14 @@ export declare const BrowserSession: Schema.Struct<{
+     }>;
+     readonly csrf: Schema.NonEmptyString;
+     readonly installation: Schema.String;
++    readonly grant: Schema.optionalKey<Schema.Struct<{
++        readonly id: Schema.String;
++        readonly workspace: Schema.NonEmptyString;
++        readonly actions: Schema.$Array<Schema.String>;
++        readonly tester: Schema.Boolean;
++        readonly expires: Schema.Int;
++        readonly revision: Schema.Int;
++    }>>;
+     readonly revision: Schema.Int;
+     readonly name: Schema.NonEmptyString;
+     readonly icon: Schema.optionalKey<Schema.String>;
+@@ -75,7 +91,13 @@ export declare const BrowserSession: Schema.Struct<{
+  * @category schemas
+  * @since 0.0.1
+  */
+-export declare const Reply: Schema.Union<readonly [Schema.TaggedStruct<"Data", {
++export declare const Reply: Schema.Union<readonly [Schema.TaggedStruct<"Discover", {
++    readonly installation: Schema.String;
++    readonly application: Schema.String;
++    readonly issuer: Schema.NonEmptyString;
++    readonly origin: Schema.NonEmptyString;
++    readonly availability: Schema.Union<readonly [Schema.TaggedStruct<"Available", {}>, Schema.TaggedStruct<"Disabled", {}>, Schema.TaggedStruct<"NotConfigured", {}>, Schema.TaggedStruct<"Denied", {}>, Schema.TaggedStruct<"Expired", {}>, Schema.TaggedStruct<"QuotaExceeded", {}>, Schema.TaggedStruct<"Unavailable", {}>]>;
++}>, Schema.TaggedStruct<"Data", {
+     readonly installation: Schema.String;
+     readonly application: Schema.String;
+     readonly issuer: Schema.NonEmptyString;
+@@ -106,6 +128,14 @@ export declare const Reply: Schema.Union<readonly [Schema.TaggedStruct<"Data", {
+     readonly issuer: Schema.NonEmptyString;
+     readonly origin: Schema.NonEmptyString;
+     readonly installation: Schema.String;
++    readonly grant: Schema.optionalKey<Schema.Struct<{
++        readonly id: Schema.String;
++        readonly workspace: Schema.NonEmptyString;
++        readonly actions: Schema.$Array<Schema.String>;
++        readonly tester: Schema.Boolean;
++        readonly expires: Schema.Int;
++        readonly revision: Schema.Int;
++    }>>;
+     readonly revision: Schema.Int;
+     readonly name: Schema.NonEmptyString;
+     readonly icon: Schema.optionalKey<Schema.String>;
+diff --git a/dist/Installation.js b/dist/Installation.js
+index 085ca522d9e4c1be52989d39a36d8ff794e1a893..e06434e490447e078653079a44076cd6369d8902 100644
+--- a/dist/Installation.js
++++ b/dist/Installation.js
+@@ -5,7 +5,7 @@
+  */
+ import { Schema } from "effect";
+ import { displayName, Manifest } from "./Application.js";
+-import { capability } from "./Capability.js";
++import { Availability, capability } from "./Capability.js";
+ import { applicationId } from "./Identifiers.js";
+ import { Session } from "./Session.js";
+ const token = Schema.String.check(Schema.isPattern(/^[a-zA-Z0-9_-]{43}$/));
+@@ -22,6 +22,12 @@ const binding = {
+  * @since 0.0.1
+  */
+ export const Exchange = Schema.Union([
++    Schema.TaggedStruct("Discover", {
++        ...binding,
++        token,
++        operation: capability,
++        resource: Schema.optionalKey(Schema.NonEmptyString.check(Schema.isTrimmed(), Schema.isMaxLength(512)))
++    }),
+     Schema.TaggedStruct("Begin", { ...binding, challenge: token }),
+     Schema.TaggedStruct("Exchange", { ...binding, state: token, code: token, verifier: token }),
+     Schema.TaggedStruct("Session", { ...binding, token }),
+@@ -51,6 +57,14 @@ export const Exchange = Schema.Union([
+ export const BrowserSession = Schema.Struct({
+     installation: binding.installation,
+     ...Session.fields,
++    grant: Schema.optionalKey(Schema.Struct({
++        id: binding.installation,
++        workspace: Schema.NonEmptyString.check(Schema.isPattern(/^[a-z][a-z0-9-]{0,47}$/)),
++        actions: Schema.Array(capability),
++        tester: Schema.Boolean,
++        expires: Schema.Int,
++        revision: Schema.Int
++    })),
+     revision: Schema.Int,
+     name: displayName,
+     icon: Manifest.fields.icon
+@@ -62,6 +76,7 @@ export const BrowserSession = Schema.Struct({
+  * @since 0.0.1
+  */
+ export const Reply = Schema.Union([
++    Schema.TaggedStruct("Discover", { ...binding, availability: Availability }),
+     Schema.TaggedStruct("Data", { ...binding, allowed: Schema.Boolean, value: Schema.Json }),
+     Schema.TaggedStruct("Begin", { ...binding, state: token, home: Schema.NonEmptyString }),
+     Schema.TaggedStruct("Exchange", { ...binding, token }),
+diff --git a/dist/Intelligence.d.ts b/dist/Intelligence.d.ts
+index 94f7e679d966a7ff70794918f9a1077f326659a6..4a230f12ee5affbdf54c3066cc18b51f10d522d8 100644
+--- a/dist/Intelligence.d.ts
++++ b/dist/Intelligence.d.ts
+@@ -5,6 +5,8 @@
+  */
+ import { Context, Effect, Layer, Schema, Stream } from "effect";
+ declare const ServiceError_base: Schema.Class<ServiceError, Schema.TaggedStruct<"ServiceError", {
++    readonly charge: Schema.optionalKey<Schema.Literals<readonly ["uncharged", "unresolved"]>>;
++    readonly receipt: Schema.optionalKey<Schema.String>;
+     readonly constraint: Schema.optionalKey<Schema.Struct<{
+         readonly id: Schema.String;
+         readonly kind: Schema.String;
+@@ -56,6 +58,8 @@ export declare const Prompt: Schema.Struct<{
+  * @since 0.0.1
+  */
+ export declare const Generation: Schema.Struct<{
++    readonly model: Schema.NonEmptyString;
++    readonly charge: Schema.Literals<readonly ["settled", "unresolved"]>;
+     readonly id: Schema.String;
+     readonly profile: Schema.String;
+     readonly revision: Schema.Int;
+@@ -101,6 +105,8 @@ export declare const Chunk: Schema.Union<readonly [Schema.Struct<{
+ }>, Schema.Struct<{
+     readonly type: Schema.Literal<"completed">;
+     readonly result: Schema.Struct<{
++        readonly model: Schema.NonEmptyString;
++        readonly charge: Schema.Literals<readonly ["settled", "unresolved"]>;
+         readonly id: Schema.String;
+         readonly profile: Schema.String;
+         readonly revision: Schema.Int;
+diff --git a/dist/Intelligence.js b/dist/Intelligence.js
+index a626274d5837c3585ad385adfe875e444d2a34b6..f305add32a7d6311236b68e7f48a68c9633f9918 100644
+--- a/dist/Intelligence.js
++++ b/dist/Intelligence.js
+@@ -12,6 +12,8 @@ import { modelName } from "./Identifiers.js";
+  * @since 0.0.1
+  */
+ export class ServiceError extends Schema.TaggedError()("ServiceError", {
++    charge: Schema.optionalKey(Schema.Literals(["uncharged", "unresolved"])),
++    receipt: Schema.optionalKey(Schema.String),
+     constraint: Schema.optionalKey(Schema.Struct({ id: Schema.String, kind: Schema.String, period: Schema.String, resetsAt: Schema.Int })),
+     reason: Schema.Literals([
+         "Invalid",
+@@ -69,6 +71,8 @@ const proposal = Schema.Struct({ id: Schema.String, name: modelName, input: Sche
+  * @since 0.0.1
+  */
+ export const Generation = Schema.Struct({
++    model: Schema.NonEmptyString,
++    charge: Schema.Literals(["settled", "unresolved"]),
+     id: Schema.String,
+     profile: modelName,
+     revision: Schema.Int,
+@@ -213,7 +217,7 @@ export function testLayer(roles) {
+                 return Effect.fail(response);
+             const window = { spentMicros: 0, capMicros: null, paused: false };
+             return Effect.succeed({
+-                model: response?.profile ?? null,
++                model: response?.model ?? null,
+                 ...(response ? { assignment: { profile: response.profile, revision: response.revision } } : {}),
+                 day: window,
+                 month: window,
 diff --git a/dist/Jobs.d.ts b/dist/Jobs.d.ts
 index 5ca3ee09401709d3437ebb2b21acb3862dab4d57..2cd992a9ccc5c797b873d4823aab7462533fb0ae 100644
 --- a/dist/Jobs.d.ts
@@ -887,6 +1202,81 @@ index 2eb4236618d9a714aa86ea625a39271bb01f8d36..0d3ec15f6d3d5cecf2c87760abaa9b29
 +    Schema.TaggedStruct("Timer", { timer: Timer, files: Schema.Array(id) }),
 +    Schema.TaggedStruct("Intent", { id, files: Schema.Array(id) })
 +]);
+diff --git a/dist/Notifications.d.ts b/dist/Notifications.d.ts
+index ed0f3bfc2ed4becc9b625e4315cea8d4851761fe..15f8c5e1dc340afe46c5d66e833e3fb85e0aefea 100644
+--- a/dist/Notifications.d.ts
++++ b/dist/Notifications.d.ts
+@@ -33,10 +33,20 @@ export declare const Alert: Schema.Struct<{
+         }>>>;
+     }>>;
+ }>;
++/**
++ * Durable inbox acceptance. A retry returns the original occurrence and timestamp, even after grouping.
++ * Channel delivery is asynchronous and private to the owner.
++ * @stability unstable
++ * @category schemas
++ * @since 0.0.1
++ */
++export declare const Receipt: Schema.Struct<{
++    readonly id: Schema.String;
++    readonly occurrence: Schema.String;
++    readonly recordedAt: Schema.Int;
++}>;
+ declare const Notifications_base: Context.ServiceClass<Notifications, "@envoyos/sdk/Notifications", {
+-    readonly send: (alert: typeof Alert.Type) => Effect.Effect<{
+-        readonly id: string;
+-    }, ServiceError>;
++    readonly send: (alert: typeof Alert.Type) => Effect.Effect<typeof Receipt.Type, ServiceError>;
+ }>;
+ /**
+  * The returned ID points to the owner's grouped inbox item, independent of provider acceptance.
+diff --git a/dist/Notifications.js b/dist/Notifications.js
+index 0f8d9f506562dff879cf800e6dd3b0785da1192f..9eb7494fd65c40761c1c4ac0ebe1707b3aee0e68 100644
+--- a/dist/Notifications.js
++++ b/dist/Notifications.js
+@@ -28,6 +28,18 @@ export const Alert = Schema.Struct({
+     group: Schema.optionalKey(modelName),
+     interaction: Schema.optionalKey(Interaction)
+ });
++/**
++ * Durable inbox acceptance. A retry returns the original occurrence and timestamp, even after grouping.
++ * Channel delivery is asynchronous and private to the owner.
++ * @stability unstable
++ * @category schemas
++ * @since 0.0.1
++ */
++export const Receipt = Schema.Struct({
++    id: Schema.String.check(Schema.isUUID()),
++    occurrence: Schema.String.check(Schema.isUUID()),
++    recordedAt: Schema.Int
++});
+ /**
+  * The returned ID points to the owner's grouped inbox item, independent of provider acceptance.
+  * @stability unstable
+diff --git a/dist/Portability.d.ts b/dist/Portability.d.ts
+index cd79478a1fd00ab2122d4ce8ee84db6b2e822f3c..8edf1ff2e241b92c65ba9fab50e14c3a73391696 100644
+--- a/dist/Portability.d.ts
++++ b/dist/Portability.d.ts
+@@ -106,6 +106,7 @@ export declare const Archive: Schema.Struct<{
+  */
+ export declare const Report: Schema.Struct<{
+     readonly destination: Schema.String;
++    readonly bytesRequired: Schema.Int;
+     readonly review: Schema.String;
+     readonly records: Schema.$Array<Schema.Struct<{
+         readonly origin: Schema.Struct<{
+diff --git a/dist/Portability.js b/dist/Portability.js
+index 52c73c5b4be803d880a93f3b1b39f8e17fa6253f..e2c601156ca9a0d7e2ce44ebb2c466c433af9656 100644
+--- a/dist/Portability.js
++++ b/dist/Portability.js
+@@ -53,6 +53,7 @@ export const Archive = Schema.Struct({ manifest: Manifest, sha256: digest });
+  */
+ export const Report = Schema.Struct({
+     destination: Reference.fields.installation,
++    bytesRequired: Schema.Int.check(Schema.isGreaterThanOrEqualTo(0)),
+     review: digest,
+     records: Schema.Array(Schema.Struct({
+         origin: Reference,
 diff --git a/dist/Session.d.ts b/dist/Session.d.ts
 index a0f9b80bcc10f391f4fbbe85a0083c165c27eea3..8705915094479ac70b702a3e5fafc9a9ef8a1415 100644
 --- a/dist/Session.d.ts
@@ -949,3 +1339,278 @@ index ca45f08e1142ff8358b0994e1cec9a77937c160e..86b8d824ef3b83216bdf4c4ef6710314
 +        return json !== undefined && new TextEncoder().encode(json).length <= 8192;
 +    })))
 +});
+diff --git a/dist/Sharing.d.ts b/dist/Sharing.d.ts
+index 6a39ad857a80542cae696a92173183962caea5b4..97b1637dda15ffec5d9dc58db0302a06d10a70b8 100644
+--- a/dist/Sharing.d.ts
++++ b/dist/Sharing.d.ts
+@@ -28,3 +28,89 @@ export declare const Link: Schema.Struct<{
+     readonly id: Schema.String;
+     readonly token: Schema.NonEmptyString;
+ }>;
++/**
++ * Owner-approved JPEG previews encoded as base64 without a URL prefix.
++ * @stability unstable
++ * @category schemas
++ * @since 0.0.1
++ */
++export declare const DocumentImages: Schema.$Array<Schema.String>;
++/**
++ * Revision is the SHA-256 hex digest of JSON.stringify([title, content, images]).
++ * Omit the third element for a plain text document.
++ * @stability unstable
++ * @category schemas
++ * @since 0.0.1
++ */
++export declare const DocumentView: Schema.Struct<{
++    readonly revision: Schema.String;
++    readonly title: Schema.NonEmptyString;
++    readonly content: Schema.String;
++    readonly images: Schema.optionalKey<Schema.$Array<Schema.String>>;
++}>;
++/**
++ * A private grant defaults to a frozen preview. Expiry is in Unix milliseconds.
++ * @stability unstable
++ * @category schemas
++ * @since 0.0.1
++ */
++export declare const DocumentGrant: Schema.Struct<{
++    readonly expiresAt: Schema.Int;
++    readonly limit: Schema.optionalKey<Schema.Int>;
++    readonly passphrase: Schema.optionalKey<Schema.String>;
++    readonly guestId: Schema.optionalKey<Schema.String>;
++    readonly live: Schema.optionalKey<Schema.Boolean>;
++    readonly actions: Schema.optionalKey<Schema.NonEmptyArray<Schema.Literals<readonly ["preview", "download", "comment"]>>>;
++}>;
++/**
++ * Versioned recipient contract bound to one installation, declared resource and record.
++ * @stability unstable
++ * @category schemas
++ * @since 0.0.1
++ */
++export declare const DocumentDescriptor: Schema.Struct<{
++    readonly format: Schema.Literal<1>;
++    readonly renderer: Schema.Literal<"document">;
++    readonly installation: Schema.String;
++    readonly resource: Schema.String;
++    readonly id: Schema.String;
++    readonly revision: Schema.String;
++    readonly actions: Schema.NonEmptyArray<Schema.Literals<readonly ["preview", "download", "comment"]>>;
++    readonly live: Schema.Boolean;
++    readonly expiresAt: Schema.Int;
++}>;
++/**
++ * Short-lived server request. The receiver authenticates the exact serialized bytes before querying the app.
++ * @stability unstable
++ * @category schemas
++ * @since 0.0.1
++ */
++export declare const DocumentQuery: Schema.Struct<{
++    readonly descriptor: Schema.Struct<{
++        readonly format: Schema.Literal<1>;
++        readonly renderer: Schema.Literal<"document">;
++        readonly installation: Schema.String;
++        readonly resource: Schema.String;
++        readonly id: Schema.String;
++        readonly revision: Schema.String;
++        readonly actions: Schema.NonEmptyArray<Schema.Literals<readonly ["preview", "download", "comment"]>>;
++        readonly live: Schema.Boolean;
++        readonly expiresAt: Schema.Int;
++    }>;
++    readonly nonce: Schema.String;
++    readonly at: Schema.Int;
++}>;
++/**
++ * Owner inventory excludes link secrets and recipient session identifiers.
++ * @stability unstable
++ * @category schemas
++ * @since 0.0.1
++ */
++export declare const DocumentShares: Schema.$Array<Schema.Struct<{
++    readonly id: Schema.String;
++    readonly live: Schema.Boolean;
++    readonly expiresAt: Schema.Int;
++    readonly uses: Schema.Int;
++    readonly actions: Schema.NonEmptyArray<Schema.Literals<readonly ["preview", "download", "comment"]>>;
++    readonly comments: Schema.$Array<Schema.String>;
++}>>;
+diff --git a/dist/Sharing.js b/dist/Sharing.js
+index 182879b3bb79dd8cd2fa6096d84d29a11798f636..a5cd8a3700f2368e2587a734bf77162334a7c307 100644
+--- a/dist/Sharing.js
++++ b/dist/Sharing.js
+@@ -25,3 +25,78 @@ export const Grant = Schema.Struct({
+  * @since 0.0.1
+  */
+ export const Link = Schema.Struct({ id: Schema.String.check(Schema.isUUID()), token: Schema.NonEmptyString });
++const id = Schema.String.check(Schema.isUUID());
++const revision = Schema.String.check(Schema.isPattern(/^[a-f0-9]{64}$/));
++const documentActions = Schema.NonEmptyArray(Schema.Literals(["preview", "download", "comment"])).check(Schema.isMaxLength(3));
++/**
++ * Owner-approved JPEG previews encoded as base64 without a URL prefix.
++ * @stability unstable
++ * @category schemas
++ * @since 0.0.1
++ */
++export const DocumentImages = Schema.Array(Schema.String.check(Schema.isMaxLength(350000), Schema.isBase64(), Schema.isPattern(/^\/9j\//))).check(Schema.isBetweenLength(1, 4));
++/**
++ * Revision is the SHA-256 hex digest of JSON.stringify([title, content, images]).
++ * Omit the third element for a plain text document.
++ * @stability unstable
++ * @category schemas
++ * @since 0.0.1
++ */
++export const DocumentView = Schema.Struct({
++    revision,
++    title: Schema.NonEmptyString.check(Schema.isMaxLength(200)),
++    content: Schema.String.check(Schema.isMaxLength(100000)),
++    images: Schema.optionalKey(DocumentImages)
++});
++/**
++ * A private grant defaults to a frozen preview. Expiry is in Unix milliseconds.
++ * @stability unstable
++ * @category schemas
++ * @since 0.0.1
++ */
++export const DocumentGrant = Schema.Struct({
++    ...Grant.fields,
++    actions: Schema.optionalKey(documentActions)
++});
++/**
++ * Versioned recipient contract bound to one installation, declared resource and record.
++ * @stability unstable
++ * @category schemas
++ * @since 0.0.1
++ */
++export const DocumentDescriptor = Schema.Struct({
++    format: Schema.Literal(1),
++    renderer: Schema.Literal("document"),
++    installation: id,
++    resource: Schema.String.check(Schema.isPattern(/^[a-z][a-z0-9_-]{0,63}$/)),
++    id,
++    revision,
++    actions: documentActions,
++    live: Schema.Boolean,
++    expiresAt: Schema.Int
++});
++/**
++ * Short-lived server request. The receiver authenticates the exact serialized bytes before querying the app.
++ * @stability unstable
++ * @category schemas
++ * @since 0.0.1
++ */
++export const DocumentQuery = Schema.Struct({
++    descriptor: DocumentDescriptor,
++    nonce: id,
++    at: Schema.Int
++});
++/**
++ * Owner inventory excludes link secrets and recipient session identifiers.
++ * @stability unstable
++ * @category schemas
++ * @since 0.0.1
++ */
++export const DocumentShares = Schema.Array(Schema.Struct({
++    id,
++    live: Schema.Boolean,
++    expiresAt: Schema.Int,
++    uses: Schema.Int,
++    actions: documentActions,
++    comments: Schema.Array(Schema.String)
++}));
+diff --git a/dist/Storage.d.ts b/dist/Storage.d.ts
+index e4516780f0a3a54f8859171345568a857f6d5ad5..ac5472cd0f9e3b4d3e79b284aacc5eca9af2b5fc 100644
+--- a/dist/Storage.d.ts
++++ b/dist/Storage.d.ts
+@@ -71,3 +71,27 @@ export declare const Capacity: Schema.Struct<{
+     readonly retained: Schema.Int;
+     readonly limit: Schema.Int;
+ }>;
++declare const StorageFailure_base: Schema.Class<StorageFailure, Schema.TaggedStruct<"StorageFailure", {
++    readonly reason: Schema.Literals<readonly ["Invalid", "Conflict", "QuotaExceeded", "Expired", "Incomplete", "Rejected", "Integrity", "NotConfigured", "Unavailable"]>;
++}>, import("effect/Cause").YieldableError>;
++/**
++ * Storage refusal without provider details. Re-sign an expired link, resume incomplete
++ * transfers by key, and use a new key after rejection or integrity failure.
++ * @stability unstable
++ * @category errors
++ * @since 0.0.1
++ */
++export declare class StorageFailure extends StorageFailure_base {
++}
++/**
++ * A temporary bearer URL and expected digest. Keep the URL out of logs and caches.
++ * @stability unstable
++ * @category schemas
++ * @since 0.0.1
++ */
++export declare const SignedDownload: Schema.Struct<{
++    readonly url: Schema.NonEmptyString;
++    readonly bytes: Schema.Int;
++    readonly sha256: Schema.String;
++}>;
++export {};
+diff --git a/dist/Storage.js b/dist/Storage.js
+index 55041b60c2e54629c22c27f42a9e6b96f80a6504..576239a691bbffa53aad4751e4bfec199a958df8 100644
+--- a/dist/Storage.js
++++ b/dist/Storage.js
+@@ -69,3 +69,31 @@ export const Capacity = Schema.Struct({
+     retained: Schema.Int,
+     limit: Schema.Int
+ });
++/**
++ * Storage refusal without provider details. Re-sign an expired link, resume incomplete
++ * transfers by key, and use a new key after rejection or integrity failure.
++ * @stability unstable
++ * @category errors
++ * @since 0.0.1
++ */
++export class StorageFailure extends Schema.TaggedError()("StorageFailure", {
++    reason: Schema.Literals([
++        "Invalid",
++        "Conflict",
++        "QuotaExceeded",
++        "Expired",
++        "Incomplete",
++        "Rejected",
++        "Integrity",
++        "NotConfigured",
++        "Unavailable"
++    ])
++}) {
++}
++/**
++ * A temporary bearer URL and expected digest. Keep the URL out of logs and caches.
++ * @stability unstable
++ * @category schemas
++ * @since 0.0.1
++ */
++export const SignedDownload = Schema.Struct({ url: Schema.NonEmptyString, bytes: file.bytes, sha256: digest });
+diff --git a/dist/Sync.js b/dist/Sync.js
+index 9d4d1ca7fc1eb9c45f7d27c65b34647eb281c88a..14b221a40f76db2f9c810c2f4ee33a70918ed3f3 100644
+--- a/dist/Sync.js
++++ b/dist/Sync.js
+@@ -4,6 +4,7 @@
+  * @since 0.0.1
+  */
+ import { Schema } from "effect";
++import { OperationId } from "./Identifiers.js";
+ const uuid = Schema.String.check(Schema.isUUID());
+ const offset = Schema.Int.check(Schema.isGreaterThanOrEqualTo(0));
+ /**
+@@ -28,7 +29,7 @@ export const Pull = Schema.Struct({ device: uuid, cursor: Schema.NullOr(Cursor)
+  */
+ export const Mutation = Schema.Struct({
+     device: uuid,
+-    operation: uuid,
++    operation: OperationId,
+     id: uuid,
+     base: offset,
+     value: Schema.Json
+@@ -58,7 +59,7 @@ export const Changes = Schema.Struct({
+  * @since 0.0.1
+  */
+ export const Outcome = Schema.Union([
+-    Schema.TaggedStruct("Accepted", { operation: uuid, revision: offset }),
++    Schema.TaggedStruct("Accepted", { operation: OperationId, revision: offset }),
+     Schema.TaggedStruct("Conflict", { attempted: Mutation, current: Schema.NullOr(Document) })
+ ]);
+ /**

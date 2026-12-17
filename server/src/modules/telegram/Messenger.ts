@@ -4,7 +4,8 @@
  * @since 0.0.1
  */
 import { InstalledSession } from "@envoyos/runtime/Installed"
-import { Alert } from "@envoyos/sdk/Notifications"
+import { notifications } from "@envoyos/runtime/Notifications"
+import { Alert, Notifications } from "@envoyos/sdk/Notifications"
 import { Context, DateTime, Effect, Layer, Option, Schema } from "effect"
 import type { Ops } from "effect/chat/ChatAdapter"
 import { ChatError, Transport } from "effect/chat/ChatError"
@@ -31,7 +32,7 @@ export class Messenger extends Context.Service<Messenger, {
     const post: Messenger["Service"]["post"] = Effect.fn("Tide.notify")(
       function*(thread, content) {
         const installed = yield* Effect.serviceOption(InstalledSession)
-        if (Option.isNone(installed)) {
+        if (Option.isNone(installed) || installed.value.actor.kind !== "owner" || installed.value.grant) {
           return yield* new ChatError({
             platform: thread.platform,
             op: "post",
@@ -39,6 +40,10 @@ export class Messenger extends Context.Service<Messenger, {
           })
         }
 
+        const inbox = yield* Effect.service(Notifications).pipe(
+          Effect.provide(notifications),
+          Effect.provideService(InstalledSession, installed.value)
+        )
         const { notification, actions = [] } = content
         const category = notification?.category ?? "conversation"
         const dedupe = notification
@@ -76,9 +81,7 @@ export class Messenger extends Context.Service<Messenger, {
             ...(thread.id !== "inbox" && (!notification || index === 0) && { interaction })
           })
 
-          const result = yield* installed.value.invoke("notifications.send", category, alert)
-          if (typeof result === "string") id = result
-          else id = (yield* Schema.decodeUnknownEffect(Schema.Struct({ id: Schema.String }))(result)).id
+          id = (yield* inbox.send(alert)).id
         }
 
         return { thread, id, timestamp: yield* DateTime.now }

@@ -152,7 +152,7 @@ export class Models extends Context.Service<
       if (Option.isSome(provided)) return provided.value
 
       const session = yield* Effect.serviceOption(InstalledSession)
-      if (Option.isNone(session)) return
+      if (Option.isNone(session) || session.value.grant || session.value.actor.kind !== "owner") return
 
       return yield* Effect.service(Intelligence).pipe(
         Effect.provide(services),

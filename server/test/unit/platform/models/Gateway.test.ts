@@ -10,6 +10,8 @@ import { Models } from "../../../../src/platform/models/Models.ts"
 
 const generation = {
   id: "request",
+  model: "answered-by",
+  charge: "settled" as const,
   profile: "writer",
   revision: 3,
   provider: "local",
@@ -55,6 +57,7 @@ it.effect("pins an assigned role, keeps the system instruction separate and forw
 
     assert.strictEqual(response.value.title, "Draft")
     assert.strictEqual(response.content.find((part) => part.type === "finish")?.metadata.costMicros, 42)
+    assert.strictEqual(response.content.find((part) => part.type === "finish")?.metadata.model, "answered-by")
     assert.strictEqual(response.usage.inputTokens.total, 42)
   }).pipe(Effect.provide(Models.layer), Effect.provide(testLayer({ drafting: generation }))))
 
@@ -91,7 +94,7 @@ it.effect("retries a rate-limited call with the same key and answers", () =>
           generate: (prompt) => {
             keys.push(prompt.key)
             return keys.length === 1
-              ? Effect.fail(new ServiceError({ reason: "Limited" }))
+              ? Effect.fail(new ServiceError({ reason: "Limited", charge: "uncharged" }))
               : Effect.succeed({ ...generation, object: { title: "Draft" } })
           }
         })
@@ -105,7 +108,7 @@ it.effect("retries a rate-limited call with the same key and answers", () =>
     assert.strictEqual(keys[0], keys[1])
   }).pipe(Effect.provide(Models.layer), Effect.provide(testLayer({ drafting: generation }))))
 
-it.effect("does not retry a call the host could not answer", () =>
+it.effect("does not retry even a limited call when its charge is unresolved", () =>
   Effect.gen(function*() {
     const service = yield* Intelligence
     const models = yield* Models
@@ -118,7 +121,7 @@ it.effect("does not retry a call the host could not answer", () =>
           ...service,
           generate: () => {
             calls++
-            return Effect.fail(new ServiceError({ reason: "Unavailable" }))
+            return Effect.fail(new ServiceError({ reason: "Limited", charge: "unresolved" }))
           }
         })
       )

@@ -46,6 +46,7 @@ layer(TestFeatures)("Notifications", (it) => {
       const { user } = yield* ownerFixture
       const { user: other } = yield* ownerFixture
       const owner = toUUID(fromString(user.id, "user"))
+      const receipt = crypto.randomUUID()
       const sent: Array<unknown> = []
       yield* (yield* UserSettings).update(user.id, { quietHours: null })
       const message = { kind: "brief" as const, key: "brief:today", accountId: null, markdown: "Today" }
@@ -56,7 +57,7 @@ layer(TestFeatures)("Notifications", (it) => {
         assert.deepStrictEqual(yield* notifications.send(user.id, message), {
           _tag: "Sent",
           chatId: "inbox",
-          messageId: "receipt"
+          messageId: receipt
         })
         assert.lengthOf(sent, 1)
         assert.notProperty(sent[0], "interaction")
@@ -74,7 +75,7 @@ layer(TestFeatures)("Notifications", (it) => {
             assert.strictEqual(op, "notifications.send")
             assert.strictEqual(resource, "brief")
             sent.push(payload)
-            return { id: "receipt" }
+            return { id: receipt, occurrence: crypto.randomUUID(), recordedAt: 0 }
           })
         })
       )

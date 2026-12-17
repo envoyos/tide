@@ -63,13 +63,17 @@ export class ModelJobs extends Context.Service<ModelJobs, {
           const response = info.role === "small"
             ? yield* models.small(request)
             : yield* models.draftOnce(request, options.effort === undefined ? {} : { effort: options.effort })
-          const charge = response.content.find((part) => part.type === "finish")?.metadata.costMicros
+          const metadata = response.content.find((part) => part.type === "finish")?.metadata
+          const charge = metadata?.costMicros
 
           return {
             _tag: "Answered",
             value: response.value,
-            // The user's resolved ids: the layer's own are role names that stand in until a model is assigned.
-            model: info.role === "small" ? models.smallModel : models.draftModel,
+            model: typeof metadata?.model === "string"
+              ? metadata.model
+              : info.role === "small"
+              ? models.smallModel
+              : models.draftModel,
             costMicros: typeof charge === "number" ? charge : 0
           } as const
         }).pipe(Effect.withSpan("ModelJobs.generate", { attributes: { "tide.model.job": job } }))

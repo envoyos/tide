@@ -25,7 +25,7 @@ function failure(error: ServiceError) {
     module: "Intelligence",
     method: error.reason === "Budget" ? "budget" : "generate",
     // The host refused before dispatch: the only reason a retry may follow.
-    reason: error.reason === "Limited"
+    reason: error.reason === "Limited" && error.charge === "uncharged"
       ? new AiError.RateLimitError({})
       : new AiError.InvalidRequestError({ description: error.reason })
   })
@@ -37,7 +37,12 @@ function finish(result: typeof Generation.Type): Response.FinishPartEncoded {
   return {
     type: "finish",
     reason: result.tools.length ? "tool-calls" : "stop",
-    metadata: { costMicros: result.cost ?? result.reserved },
+    metadata: {
+      model: result.model,
+      charge: result.charge,
+      receipt: result.id,
+      costMicros: result.cost ?? result.reserved
+    },
     usage: {
       inputTokens: { total: usage?.input, cacheRead: usage?.cached, cacheWrite: usage?.cacheWrite },
       outputTokens: { total: usage?.output, reasoning: usage?.reasoning }

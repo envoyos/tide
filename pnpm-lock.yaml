@@ -203,8 +203,8 @@ catalogs:
       version: 8.4.2
 
 patchedDependencies:
-  '@envoyos/runtime@0.1.0-beta.2': eab8eb814028bbbd4bd18151e2c2d60ad882a6c87342ccff637e00de799aeccb
-  '@envoyos/sdk@0.1.0-beta.2': eb4f950a537396441c5d28a469b62e60ad70371ca82ec5d6b26b3ec068df3ef1
+  '@envoyos/runtime@0.1.0-beta.2': f0455d9412477602e7b0c2893b0ef930f22c8d95061fdbf90d03749af13c5681
+  '@envoyos/sdk@0.1.0-beta.2': b4757a9d5b3657654c747a43aa5099ada84214f541c4ac865dd507de18adbbbc
 
 importers:
 
@@ -215,10 +215,10 @@ importers:
         version: 4.2.1(effect@4.2.1)(redis@6.4.0)
       '@envoyos/runtime':
         specifier: 0.1.0-beta.2
-        version: 0.1.0-beta.2(patch_hash=eab8eb814028bbbd4bd18151e2c2d60ad882a6c87342ccff637e00de799aeccb)(effect@4.2.1)(redis@6.4.0)
+        version: 0.1.0-beta.2(patch_hash=f0455d9412477602e7b0c2893b0ef930f22c8d95061fdbf90d03749af13c5681)(effect@4.2.1)(redis@6.4.0)
       '@envoyos/sdk':
         specifier: 0.1.0-beta.2
-        version: 0.1.0-beta.2(patch_hash=eb4f950a537396441c5d28a469b62e60ad70371ca82ec5d6b26b3ec068df3ef1)(effect@4.2.1)
+        version: 0.1.0-beta.2(patch_hash=b4757a9d5b3657654c747a43aa5099ada84214f541c4ac865dd507de18adbbbc)(effect@4.2.1)
       '@envoyos/tide-server':
         specifier: workspace:*
         version: link:server
@@ -334,10 +334,10 @@ importers:
         version: 4.2.1(effect@4.2.1)
       '@envoyos/runtime':
         specifier: 0.1.0-beta.2
-        version: 0.1.0-beta.2(patch_hash=eab8eb814028bbbd4bd18151e2c2d60ad882a6c87342ccff637e00de799aeccb)(effect@4.2.1)(redis@6.4.0)
+        version: 0.1.0-beta.2(patch_hash=f0455d9412477602e7b0c2893b0ef930f22c8d95061fdbf90d03749af13c5681)(effect@4.2.1)(redis@6.4.0)
       '@envoyos/sdk':
         specifier: 0.1.0-beta.2
-        version: 0.1.0-beta.2(patch_hash=eb4f950a537396441c5d28a469b62e60ad70371ca82ec5d6b26b3ec068df3ef1)(effect@4.2.1)
+        version: 0.1.0-beta.2(patch_hash=b4757a9d5b3657654c747a43aa5099ada84214f541c4ac865dd507de18adbbbc)(effect@4.2.1)
       '@envoyos/tide-domain':
         specifier: workspace:*
         version: link:../domain
@@ -508,7 +508,7 @@ importers:
         version: 0.1.0-beta.2(@effect/atom-react@4.2.1(effect@4.2.1)(react@19.3.1)(scheduler@0.28.0))(effect@4.2.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@envoyos/sdk':
         specifier: 0.1.0-beta.2
-        version: 0.1.0-beta.2(patch_hash=eb4f950a537396441c5d28a469b62e60ad70371ca82ec5d6b26b3ec068df3ef1)(effect@4.2.1)
+        version: 0.1.0-beta.2(patch_hash=b4757a9d5b3657654c747a43aa5099ada84214f541c4ac865dd507de18adbbbc)(effect@4.2.1)
       '@envoyos/tide-domain':
         specifier: workspace:*
         version: link:../domain
@@ -3299,17 +3299,17 @@ snapshots:
   '@envoyos/react@0.1.0-beta.2(@effect/atom-react@4.2.1(effect@4.2.1)(react@19.3.1)(scheduler@0.28.0))(effect@4.2.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@effect/atom-react': 4.2.1(effect@4.2.1)(react@19.3.1)(scheduler@0.28.0)
-      '@envoyos/sdk': 0.1.0-beta.2(patch_hash=eb4f950a537396441c5d28a469b62e60ad70371ca82ec5d6b26b3ec068df3ef1)(effect@4.2.1)
+      '@envoyos/sdk': 0.1.0-beta.2(patch_hash=b4757a9d5b3657654c747a43aa5099ada84214f541c4ac865dd507de18adbbbc)(effect@4.2.1)
       effect: 4.2.1
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
       usehooks-ts: 3.1.1(react@19.3.1)
 
-  '@envoyos/runtime@0.1.0-beta.2(patch_hash=eab8eb814028bbbd4bd18151e2c2d60ad882a6c87342ccff637e00de799aeccb)(effect@4.2.1)(redis@6.4.0)':
+  '@envoyos/runtime@0.1.0-beta.2(patch_hash=f0455d9412477602e7b0c2893b0ef930f22c8d95061fdbf90d03749af13c5681)(effect@4.2.1)(redis@6.4.0)':
     dependencies:
       '@effect/platform-node': 4.2.1(effect@4.2.1)(redis@6.4.0)
       '@effect/sql-pg': 4.2.1(effect@4.2.1)
-      '@envoyos/sdk': 0.1.0-beta.2(patch_hash=eb4f950a537396441c5d28a469b62e60ad70371ca82ec5d6b26b3ec068df3ef1)(effect@4.2.1)
+      '@envoyos/sdk': 0.1.0-beta.2(patch_hash=b4757a9d5b3657654c747a43aa5099ada84214f541c4ac865dd507de18adbbbc)(effect@4.2.1)
       '@types/node': 26.6.12
       effect: 4.2.1
     transitivePeerDependencies:
@@ -3317,7 +3317,7 @@ snapshots:
       - redis
       - utf-8-validate
 
-  '@envoyos/sdk@0.1.0-beta.2(patch_hash=eb4f950a537396441c5d28a469b62e60ad70371ca82ec5d6b26b3ec068df3ef1)(effect@4.2.1)':
+  '@envoyos/sdk@0.1.0-beta.2(patch_hash=b4757a9d5b3657654c747a43aa5099ada84214f541c4ac865dd507de18adbbbc)(effect@4.2.1)':
     dependencies:
       effect: 4.2.1
 

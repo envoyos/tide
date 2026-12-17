@@ -5,9 +5,9 @@
  */
 import { InstalledSession } from "@envoyos/runtime/Installed"
 import * as Storage from "@envoyos/runtime/Storage"
+import { StorageFailure } from "@envoyos/sdk/Storage"
 import { and, eq, gt, isNotNull, sql } from "drizzle-orm"
 import { Clock, Context, Effect, Layer, Option } from "effect"
-import { HttpClient } from "effect/http"
 import { createHash, randomUUID } from "node:crypto"
 import { fromString, toUUID } from "typeid-js"
 import { capabilities } from "../Capabilities.ts"
@@ -115,23 +115,31 @@ export class ObjectStorage extends Context.Service<ObjectStorage, {
       Effect.gen(function*() {
         const db = yield* Database
         const config = yield* AppConfig
-        const client = yield* HttpClient.HttpClient
         const run = <A, E>(
           key: string,
           operation: string,
-          action: Effect.Effect<A, E, InstalledSession | Database | AppConfig | HttpClient.HttpClient>
+          action: Effect.Effect<A, E, InstalledSession | Database | AppConfig>
         ) => Effect.gen(function*() {
           const session = yield* Effect.serviceOption(InstalledSession)
           const id = toUUID(fromString(key.split("/")[1], "user"))
-          if (Option.isSome(session) && (session.value.actor.kind !== "owner" || session.value.actor.id !== id)) {
+          if (
+            Option.isSome(session) &&
+            (session.value.grant || session.value.actor.kind !== "owner" || session.value.actor.id !== id)
+          ) {
             return yield* new StorageError({ operation, cause: "owner" })
           }
           return yield* action.pipe(
             Effect.provideService(InstalledSession, Option.getOrElse(session, () => background(id))),
             Effect.provideService(Database, db),
             Effect.provideService(AppConfig, config),
-            Effect.provideService(HttpClient.HttpClient, client),
-            Effect.mapError((cause) => cause instanceof StorageError ? cause : new StorageError({ operation, cause }))
+            Effect.mapError((cause) =>
+              cause instanceof StorageError
+                ? cause
+                : new StorageError({
+                  operation: cause instanceof StorageFailure && cause.reason === "QuotaExceeded" ? "quota" : operation,
+                  cause
+                })
+            )
           )
         })
         const usage = Effect.gen(function*() {

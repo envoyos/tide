@@ -4,8 +4,7 @@
  * @since 0.0.1
  */
 import * as Storage from "@envoyos/runtime/Storage"
-import { Effect, Schema } from "effect"
-import { HttpBody, HttpClient, HttpClientRequest } from "effect/http"
+import { Effect, Schema, Stream } from "effect"
 import { createHash } from "node:crypto"
 
 import type { StoredObject } from "./ObjectStorage.ts"
@@ -26,19 +25,7 @@ export const write = Effect.fn("Tide.write")(
     }
     if (body.length <= 1024 ** 2) return yield* Storage.upload("files", { ...input, body })
 
-    const transfer = yield* Storage.reserve("files", { ...input, sha256, bytes: body.length })
-    if (transfer.partSize <= 0 || transfer.sha256 !== sha256 || transfer.bytes !== body.length) {
-      return yield* new IntegrityError()
-    }
-    const client = yield* HttpClient.HttpClient
-    for (let offset = 0, number = 1; offset < body.length; offset += transfer.partSize, number++) {
-      if (transfer.received.includes(number)) continue
-      const { url } = yield* Storage.sign("files", transfer.id, number)
-      const part = body.subarray(offset, offset + transfer.partSize)
-      const response = yield* client.execute(HttpClientRequest.put(url, { body: HttpBody.uint8Array(part) }))
-      if (response.status < 200 || response.status >= 300) return yield* new IntegrityError()
-    }
-    return yield* Storage.publish("files", transfer.id)
+    return yield* Storage.uploadStream("files", { ...input, sha256, bytes: body.length }, Stream.succeed(body))
   }
 )
 
