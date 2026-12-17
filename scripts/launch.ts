@@ -27,7 +27,8 @@ await build({
           weights.set(name, (weights.get(name) ?? 0) + mod.renderedLength)
           if (
             /\/(AskConversation|CommandPalette|SettingsFrame|suggestion-editor|ScheduleSuggestion)\.tsx$/.test(id) ||
-            id.endsWith("/web/src/lib/api/transfer.ts")
+            id.endsWith("/web/src/lib/api/transfer.ts") ||
+            /\/web\/src\/features\/(trial|review)\//.test(id)
           ) {
             throw new Error("Unexpected startup dependency: " + id)
           }

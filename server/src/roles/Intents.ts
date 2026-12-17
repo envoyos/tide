@@ -79,7 +79,9 @@ const writer = Effect.fnUntraced(function*(fixture?: string) {
       const current = yield* Effect.serviceOption(InstalledSession)
       const session = Option.getOrUndefined(current)
       const installation = session?.installation ?? fixture
-      if (!installation || (session && (session.actor.kind !== "owner" || session.actor.id !== owner))) {
+      if (
+        !installation || (session && (session.grant || session.actor.kind !== "owner" || session.actor.id !== owner))
+      ) {
         return yield* Effect.die("Missing job owner")
       }
       const revision = session

@@ -1,16 +1,22 @@
 import { Effect } from "effect"
 
 const key = "tide.returnRoute"
+let owner: string | undefined
 
 export const rememberRoute = () =>
-  Effect.runSync(Effect.option(Effect.try(() => sessionStorage.setItem(key, location.href))))
+  Effect.runSync(Effect.option(Effect.try(() => {
+    if (owner) sessionStorage.setItem(key, JSON.stringify({ owner, href: location.href }))
+  })))
 
-export const restoreRoute = Effect.option(Effect.try(() => {
-  const saved = sessionStorage.getItem(key)
-  sessionStorage.removeItem(key)
-
-  if (!saved || location.pathname !== "/" || location.search || location.hash) return
-
-  const route = new URL(saved)
-  if (route.origin === location.origin) history.replaceState(null, "", route.href)
-}))
+export function restoreRoute(scope?: string) {
+  owner = scope
+  return Effect.option(Effect.try(() => {
+    const saved = sessionStorage.getItem(key)
+    sessionStorage.removeItem(key)
+    if (!scope || !saved || location.pathname !== "/" || location.search || location.hash) return
+    const value = JSON.parse(saved)
+    if (value.owner !== scope || typeof value.href !== "string") return
+    const route = new URL(value.href)
+    if (route.origin === location.origin) history.replaceState(null, "", route.href)
+  }))
+}

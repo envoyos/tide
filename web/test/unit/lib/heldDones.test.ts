@@ -1,6 +1,8 @@
 import { afterEach, assert, beforeEach, describe, it, vi } from "@effect/vitest"
 import { AccountId, XUserId } from "@envoyos/tide-domain/Ids"
-import { holdDone, keepHeldDones, releaseDone, takeKeptDones } from "../../../src/lib/heldDones.ts"
+import { Effect } from "effect"
+import { holdDone, keepHeldDones, releaseDone, scopeDones, takeKeptDones } from "../../../src/lib/heldDones.ts"
+import { rememberRoute, restoreRoute } from "../../../src/lib/returnRoute.ts"
 
 const done = {
   accountId: AccountId.make("account_01jf8zq3m27ab8c4d5e6f7g8ha"),
@@ -15,6 +17,7 @@ const stored = new Map<string, string>()
 
 beforeEach(() => {
   vi.useFakeTimers()
+  scopeDones("installation:owner:1")
   stored.clear()
   vi.stubGlobal("window", page)
   vi.stubGlobal("sessionStorage", {
@@ -92,4 +95,43 @@ describe("keepHeldDones", () => {
 
     assert.deepStrictEqual(takeKeptDones(NOW), [])
   })
+})
+
+it("never replays a held action into another installation or trial", () => {
+  const send = vi.fn()
+  holdDone("a", done, 6000, send)
+  keepHeldDones(NOW)
+  scopeDones("next:owner:1")
+  assert.deepStrictEqual(takeKeptDones(NOW), [])
+  holdDone("a", done, 6000, send)
+  scopeDones()
+  page.dispatchEvent(new Event("pagehide"))
+  vi.advanceTimersByTime(7000)
+  assert.strictEqual(send.mock.calls.length, 0)
+})
+
+it("restores a return URL once for the same owner, and drops it on a switch", () => {
+  const origin = "https://tide.example.org"
+  const home = { origin, pathname: "/", href: origin + "/" }
+  const route = origin + "/library?q=private"
+  const replaceState = vi.fn()
+  vi.stubGlobal("history", { replaceState })
+  vi.stubGlobal("location", home)
+  const restore = (owner?: string) => Effect.runSync(restoreRoute(owner))
+  const keep = () => {
+    restore("one")
+    vi.stubGlobal("location", { ...home, href: route })
+    rememberRoute()
+    vi.stubGlobal("location", home)
+  }
+  keep()
+  restore("two")
+  keep()
+  restore()
+  restore("one")
+  assert.strictEqual(replaceState.mock.calls.length, 0)
+  keep()
+  restore("one")
+  restore("one")
+  assert.deepStrictEqual(replaceState.mock.calls, [[null, "", route]])
 })

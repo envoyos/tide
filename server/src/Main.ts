@@ -15,8 +15,10 @@ import { FetchHttpClient, HttpRouter } from "effect/http"
 import { application } from "./Application.ts"
 import { AppConfig } from "./config/AppConfig.ts"
 import { history } from "./Migrations.ts"
+import { expireReviews } from "./modules/review/Reviews.ts"
 import { Messenger } from "./modules/telegram/Messenger.ts"
 import { TelegramLinks } from "./modules/telegram/TelegramLinks.ts"
+import { expireTrials } from "./modules/trial/Workspace.ts"
 import { capabilities } from "./platform/Capabilities.ts"
 import { Database } from "./platform/db/Database.ts"
 import { Idempotency } from "./platform/http/Idempotency.ts"
@@ -24,7 +26,6 @@ import { tideHttp } from "./platform/http/Installed.ts"
 import { Models } from "./platform/models/Models.ts"
 import { RateLimiterLive } from "./platform/ratelimit/RateLimits.ts"
 import { ObjectStorage } from "./platform/storage/ObjectStorage.ts"
-import { mediaRoutes } from "./platform/storage/Transfers.ts"
 import { dispatch } from "./roles/Dispatch.ts"
 import { FeaturesLive } from "./roles/Features.ts"
 import { Intents } from "./roles/Intents.ts"
@@ -55,7 +56,7 @@ const program = Effect.gen(function*() {
     history: ["/activity", "/asks", "/calendar", "/growth", "/home", "/library", "/people", "/settings", "/suggestions"]
   })
   const http = HttpRouter.serve(
-    Layer.mergeAll(routes, mediaRoutes, health(application, journal, { capabilities: () => capabilities }), pages),
+    Layer.mergeAll(routes, health(application, journal, { capabilities: () => capabilities }), pages),
     {
       disableLogger: true
     }
@@ -70,7 +71,11 @@ const program = Effect.gen(function*() {
     }),
     Effect.catch(() => Effect.logError("Tide worker requires repair"))
   )
-  return yield* Effect.all([Layer.launch(http), dispatchOutbox(application), polling], {
+  const cleanup = Effect.all([
+    expireTrials.pipe(Effect.catch(() => Effect.logError("Trial cleanup failed"))),
+    expireReviews.pipe(Effect.catch(() => Effect.logError("Review cleanup failed")))
+  ], { discard: true }).pipe(Effect.repeat(Schedule.spaced("1 hour")))
+  return yield* Effect.all([Layer.launch(http), dispatchOutbox(application), polling, cleanup], {
     concurrency: "unbounded",
     discard: true
   }).pipe(Effect.provide(services))

@@ -1,3 +1,5 @@
+import { InstalledSession } from "@envoyos/runtime/Installed"
+import { AccessDenied } from "@envoyos/sdk/Access"
 import type { Assignment } from "@envoyos/sdk/Jobs"
 import * as Cause from "effect/Cause"
 import * as Effect from "effect/Effect"
@@ -49,6 +51,10 @@ export const containDefects =
  */
 export const dispatch = Effect.fn("Tide.dispatch")(
   function*(assignment: typeof Assignment.Type) {
+    const session = yield* InstalledSession
+    if (session.grant || session.actor.kind !== "owner" || session.actor.id !== assignment.owner) {
+      return yield* new AccessDenied()
+    }
     if (yield* scheduled(assignment)) return true
     if (yield* work(assignment.owner, assignment.job, assignment.input)) return true
     if (assignment.job === telegramJob.name) return yield* runCommand(assignment)

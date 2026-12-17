@@ -11,6 +11,7 @@ import {
   CopyIcon,
   EllipsisIcon,
   ExternalLinkIcon,
+  LinkIcon,
   MessageSquareTextIcon,
   PencilIcon,
   SparklesIcon,
@@ -46,6 +47,7 @@ const NOTE_ICON = <MessageSquareTextIcon />
 const COPY_ICON = <CopyIcon />
 const SKIP_ICON = <XIcon />
 const WITHDRAWN_ICON = <BanIcon />
+const REVIEW_ICON = <LinkIcon />
 const ASK_ICON = <SparklesIcon />
 
 /** The moves a row offers; a missing one hides its item. */
@@ -59,6 +61,7 @@ export interface RowActionHandlers {
   readonly onPosted?: (() => unknown) | undefined
   /** Opens the editor. */
   readonly onEdit?: (() => void) | undefined
+  readonly onReview?: (() => void) | undefined
   /** Opens the note dialog. */
   readonly onNote?: (() => void) | undefined
   /** Opens the skip dialog. */
@@ -242,6 +245,9 @@ export function RowActions({
             null}
           <DropdownMenuSeparator />
           <DropdownMenuGroup>
+            {handlers.onReview && allowed.length > 0 && (
+              <DropdownMenuItem icon={REVIEW_ICON} onSelect={handlers.onReview}>Share for review…</DropdownMenuItem>
+            )}
             <DropdownMenuItem icon={COPY_ICON} onSelect={copy} {...key("c")}>Copy text</DropdownMenuItem>
             {onSkip === undefined ?
               null :

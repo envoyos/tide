@@ -224,6 +224,15 @@ CREATE TABLE "devices" (
 	CONSTRAINT "devices_pkey" PRIMARY KEY("user_id","id")
 );
 --> statement-breakpoint
+CREATE TABLE "draft_reviews" (
+	"id" uuid PRIMARY KEY,
+	"user_id" uuid NOT NULL,
+	"suggestion_id" uuid NOT NULL,
+	"expires_at" timestamp with time zone NOT NULL,
+	"view" jsonb NOT NULL,
+	"media" jsonb NOT NULL
+);
+--> statement-breakpoint
 CREATE TABLE "experiments" (
 	"user_id" uuid,
 	"id" uuid,
@@ -673,6 +682,16 @@ CREATE TABLE "trends" (
 	CONSTRAINT "trends_pkey" PRIMARY KEY("user_id","capture_id","account_id","name")
 );
 --> statement-breakpoint
+CREATE TABLE "trial_workspaces" (
+	"installation" uuid,
+	"actor" uuid,
+	"grant" uuid,
+	"expires" bigint NOT NULL,
+	"revision" integer NOT NULL,
+	"drafts" jsonb NOT NULL,
+	CONSTRAINT "trial_workspaces_pkey" PRIMARY KEY("installation","actor","grant")
+);
+--> statement-breakpoint
 CREATE TABLE "unknown_operations" (
 	"user_id" uuid,
 	"capture_id" uuid,
@@ -759,6 +778,8 @@ CREATE INDEX "conversation_messages_user_conversation_created_idx" ON "conversat
 CREATE INDEX "conversations_user_updated_idx" ON "conversations" ("user_id","updated_at");--> statement-breakpoint
 CREATE INDEX "cycles_user_started_idx" ON "cycles" ("user_id","started_at");--> statement-breakpoint
 CREATE UNIQUE INDEX "cycles_user_running_idx" ON "cycles" ("user_id") WHERE "status" = 'running';--> statement-breakpoint
+CREATE INDEX "draft_reviews_user_suggestion_idx" ON "draft_reviews" ("user_id","suggestion_id");--> statement-breakpoint
+CREATE INDEX "draft_reviews_expires_idx" ON "draft_reviews" ("expires_at");--> statement-breakpoint
 CREATE UNIQUE INDEX "experiments_user_account_running_idx" ON "experiments" ("user_id","account_id") WHERE "status" = 'running';--> statement-breakpoint
 CREATE INDEX "interactions_user_account_at_idx" ON "interactions" ("user_id","account_id","at");--> statement-breakpoint
 CREATE INDEX "memory_user_scope_account_status_idx" ON "memory" ("user_id","scope","account_id","status");--> statement-breakpoint
@@ -804,6 +825,7 @@ CREATE INDEX "suggestions_user_cycle_idx" ON "suggestions" ("user_id","cycle_id"
 CREATE INDEX "suggestions_user_experiment_idx" ON "suggestions" ("user_id","experiment_id");--> statement-breakpoint
 CREATE INDEX "telegram_actions_expires_idx" ON "telegram_actions" ("expires_at");--> statement-breakpoint
 CREATE INDEX "trends_user_account_at_idx" ON "trends" ("user_id","account_id","at");--> statement-breakpoint
+CREATE INDEX "trial_workspaces_expiry" ON "trial_workspaces" ("expires");--> statement-breakpoint
 CREATE INDEX "unknown_operations_user_operation_idx" ON "unknown_operations" ("user_id","operation");--> statement-breakpoint
 CREATE INDEX "unknown_operations_user_seen_idx" ON "unknown_operations" ("user_id","seen_at");--> statement-breakpoint
 CREATE INDEX "views_user_account_at_idx" ON "views" ("user_id","account_id","at");--> statement-breakpoint
@@ -836,6 +858,8 @@ ALTER TABLE "cycles" ADD CONSTRAINT "cycles_user_id_users_id_fkey" FOREIGN KEY (
 ALTER TABLE "device_pairings" ADD CONSTRAINT "device_pairings_user_id_users_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE;--> statement-breakpoint
 ALTER TABLE "device_pairings" ADD CONSTRAINT "device_pairings_user_id_device_id_devices_user_id_id_fkey" FOREIGN KEY ("user_id","device_id") REFERENCES "devices"("user_id","id");--> statement-breakpoint
 ALTER TABLE "devices" ADD CONSTRAINT "devices_user_id_users_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE;--> statement-breakpoint
+ALTER TABLE "draft_reviews" ADD CONSTRAINT "draft_reviews_user_id_users_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE;--> statement-breakpoint
+ALTER TABLE "draft_reviews" ADD CONSTRAINT "draft_reviews_user_id_suggestion_id_suggestions_user_id_id_fkey" FOREIGN KEY ("user_id","suggestion_id") REFERENCES "suggestions"("user_id","id") ON DELETE CASCADE;--> statement-breakpoint
 ALTER TABLE "experiments" ADD CONSTRAINT "experiments_user_id_users_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE;--> statement-breakpoint
 ALTER TABLE "experiments" ADD CONSTRAINT "experiments_user_id_account_id_accounts_user_id_id_fkey" FOREIGN KEY ("user_id","account_id") REFERENCES "accounts"("user_id","id") ON DELETE CASCADE;--> statement-breakpoint
 ALTER TABLE "experiments" ADD CONSTRAINT "experiments_user_id_lesson_id_memory_user_id_id_fkey" FOREIGN KEY ("user_id","lesson_id") REFERENCES "memory"("user_id","id");--> statement-breakpoint

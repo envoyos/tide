@@ -8,7 +8,7 @@ export function Access({ reason = "signedOut" }: { reason?: "outdated" | "guest"
   const action = reason === "outdated" ?
     { href: location.href, message: "Tide was updated.", label: "Reload" } :
     reason === "guest"
-    ? { href: accountUrl, message: "Only the owner can open this workspace.", label: "Switch account" }
+    ? { href: accountUrl, message: "This account has no active Tide invitation.", label: "Switch account" }
     : reason === "unavailable"
     ? { href: location.href, message: "We couldn’t reach your workspace.", label: "Try again" }
     : {

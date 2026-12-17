@@ -18,6 +18,7 @@ const HANDLERS = {
   onPosted: vi.fn(),
   onEdit: vi.fn(),
   onNote: vi.fn(),
+  onReview: vi.fn(),
   onSkip: vi.fn()
 }
 
@@ -43,6 +44,7 @@ describe("RowActions", () => {
       "I posted it",
       "Edit",
       "Note for your agent",
+      "Share for review…",
       "Copy text",
       "Skip…"
     ])
@@ -55,6 +57,7 @@ describe("RowActions", () => {
       "I posted it",
       "Edit",
       "Note for your agent",
+      "Share for review…",
       "Copy text",
       "Skip…"
     ])
@@ -67,6 +70,7 @@ describe("RowActions", () => {
       "I posted it",
       "Edit",
       "Note for your agent",
+      "Share for review…",
       "Copy text",
       "Skip…"
     ])

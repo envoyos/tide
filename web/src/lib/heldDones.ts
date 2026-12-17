@@ -11,13 +11,16 @@ export interface HeldDone {
   readonly handle: string
 }
 
-const KeptDones = Schema.fromJsonString(Schema.Array(Schema.Struct({
-  accountId: AccountId,
-  xUserId: XUserId,
-  handle: Schema.String,
-  key: Schema.String,
-  at: Schema.Number
-})))
+const KeptDones = Schema.fromJsonString(Schema.Struct({
+  scope: Schema.String,
+  entries: Schema.Array(Schema.Struct({
+    accountId: AccountId,
+    xUserId: XUserId,
+    handle: Schema.String,
+    key: Schema.String,
+    at: Schema.Number
+  }))
+}))
 
 const held = new Map<string, {
   readonly done: HeldDone
@@ -26,6 +29,17 @@ const held = new Map<string, {
 }>()
 
 const storageKey = "tide.heldDones"
+
+let scope: string | undefined
+
+/** Cancel unsent work when the owner or installation changes. */
+export function scopeDones(next?: string) {
+  if (scope !== next) {
+    for (const key of held.keys()) releaseDone(key)
+  }
+  scope = next
+  if (!next) Effect.runSync(Effect.option(Effect.try(() => sessionStorage.removeItem(storageKey))))
+}
 
 // A Done kept across signing in is sent only this soon after: later, the person may have written again.
 const KEPT_MS = 15 * 60_000
@@ -70,8 +84,8 @@ export const releaseDone = (key: string): boolean => {
 export const keepHeldDones = (now: number): void => {
   const kept = [...held].map(([key, { done }]) => ({ ...done, key, at: now }))
   for (const key of held.keys()) releaseDone(key)
-  if (kept.length === 0) return
-  const value = Schema.encodeSync(KeptDones)(kept)
+  if (!scope || kept.length === 0) return
+  const value = Schema.encodeSync(KeptDones)({ scope, entries: kept })
   Effect.runSync(Effect.option(Effect.try(() => sessionStorage.setItem(storageKey, value))))
 }
 
@@ -88,6 +102,9 @@ export const takeKeptDones = (now: number): ReadonlyArray<{ readonly key: string
   )
   return Option.match(kept, {
     onNone: () => [],
-    onSome: (dones) => dones.flatMap(({ at, key, ...done }) => now - at <= KEPT_MS ? [{ key, done }] : [])
+    onSome: (dones) =>
+      dones.scope !== scope
+        ? []
+        : dones.entries.flatMap(({ at, key, ...done }) => now - at <= KEPT_MS ? [{ key, done }] : [])
   })
 }

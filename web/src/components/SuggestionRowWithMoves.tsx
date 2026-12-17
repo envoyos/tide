@@ -28,8 +28,10 @@ import { useAccountRef } from "../hooks/useAccountRef.ts"
 import { SuggestionEditor } from "./DraftEditor.tsx"
 
 import { useSuggestionMoves } from "../hooks/useSuggestionMoves.ts"
+import { apiConnectionAtom } from "../lib/api/client.ts"
 import { uploadProblem } from "../lib/api/imageUpload.ts"
 
+const ReviewDialog = deferred(async () => (await import("../features/review/ReviewDialog.tsx")).ReviewDialog)
 const ScheduleDialog = deferred(async () => (await import("./ScheduleSuggestion.tsx")).ScheduleSuggestion)
 const SkipDialog = deferred(async () => (await import("@envoyos/tide-ui/tide/suggestions/skip-dialog")).SkipDialog)
 const NoteDialog = deferred(async () => (await import("@envoyos/tide-ui/tide/suggestions/note-dialog")).NoteDialog)
@@ -39,7 +41,7 @@ const NO_IMAGES = Atom.make(AsyncResult.success<Array<DraftImage>>([]))
 /** The kinds whose drafts hold images. */
 const WITH_IMAGES = new Set(["post", "quote", "thread", "visual"])
 
-type Open = "schedule" | "skip" | "note" | "edit" | null
+type Open = "review" | "schedule" | "skip" | "note" | "edit" | null
 
 /**
  * A suggestion with every move it allows, wherever it shows (Home, the Calendar's sheet): the row, its moves through
@@ -58,6 +60,7 @@ export function SuggestionRowWithMoves(
     readonly timer?: ReactNode
   }
 ) {
+  const csrf = useAtomValue(apiConnectionAtom)?.csrf
   const ref = useAccountRef(account)
   const target = useAtomValue(targetOfAtom(suggestion))
   const moves = useSuggestionMoves(suggestion, account, timeZone)
@@ -117,11 +120,12 @@ export function SuggestionRowWithMoves(
     },
     onEdit: show("edit"),
     onNote: show("note"),
+    onReview: csrf ? show("review") : undefined,
     onSkip: show("skip"),
     onAsk: targetPostId === null ?
       undefined :
       () => openAsk({ _tag: "New", subject: { _tag: "Post", postId: targetPostId }, account: account.id })
-  }), [account.id, away, keep, openAsk, posted, show, suggestion.kind, targetPostId, unschedule])
+  }), [account.id, away, csrf, keep, openAsk, posted, show, suggestion.kind, targetPostId, unschedule])
 
   const scheduleAt = useCallback((at: Date) => {
     away("done")
@@ -171,6 +175,7 @@ export function SuggestionRowWithMoves(
         {...(editing && inline ? { editor } : {})}
       />
       {editing && !inline ? editor : null}
+      {open === "review" && csrf && <ReviewDialog suggestion={suggestion} csrf={csrf} onOpenChange={toggle} />}
       {open === "schedule" && (
         <ScheduleDialog
           open

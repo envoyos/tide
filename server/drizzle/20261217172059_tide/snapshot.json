@@ -2,7 +2,7 @@
   "type": "base",
   "version": "10",
   "dialect": "postgres",
-  "id": "8d1bd2a6-72dc-4788-a21a-1a80dd85809e",
+  "id": "c6704a62-1a58-42af-a066-a888f1278f5e",
   "prevIds": [
     "00000000-0000-0000-0000-000000000000"
   ],
@@ -308,6 +308,25 @@
         "n|type|public.devices",
         "n|rel|public.devices_pkey",
         "n|rel|public.devices_token_digest_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "draft_reviews"
+      ],
+      "writes": [
+        "s|tbl|public.draft_reviews",
+        "n|tbl|public.draft_reviews",
+        "e|tbl|public.draft_reviews",
+        "n|rel|public.draft_reviews",
+        "n|type|public.draft_reviews",
+        "n|rel|public.draft_reviews_pkey"
       ],
       "reads": [
         "n|sch|public"
@@ -984,6 +1003,25 @@
       "statementTarget": [
         "table",
         "public",
+        "trial_workspaces"
+      ],
+      "writes": [
+        "s|tbl|public.trial_workspaces",
+        "n|tbl|public.trial_workspaces",
+        "e|tbl|public.trial_workspaces",
+        "n|rel|public.trial_workspaces",
+        "n|type|public.trial_workspaces",
+        "n|rel|public.trial_workspaces_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
         "unknown_operations"
       ],
       "writes": [
@@ -1324,6 +1362,47 @@
         "n|tbl|public.cycles",
         "n|sch|public",
         "n|col|public.cycles.user_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "draft_reviews",
+        "draft_reviews_user_suggestion_idx"
+      ],
+      "writes": [
+        "s|idx|public.draft_reviews_user_suggestion_idx",
+        "n|idx|public.draft_reviews_user_suggestion_idx",
+        "e|idx|public.draft_reviews_user_suggestion_idx",
+        "n|rel|public.draft_reviews_user_suggestion_idx"
+      ],
+      "reads": [
+        "n|tbl|public.draft_reviews",
+        "n|sch|public",
+        "n|col|public.draft_reviews.user_id",
+        "n|col|public.draft_reviews.suggestion_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "draft_reviews",
+        "draft_reviews_expires_idx"
+      ],
+      "writes": [
+        "s|idx|public.draft_reviews_expires_idx",
+        "n|idx|public.draft_reviews_expires_idx",
+        "e|idx|public.draft_reviews_expires_idx",
+        "n|rel|public.draft_reviews_expires_idx"
+      ],
+      "reads": [
+        "n|tbl|public.draft_reviews",
+        "n|sch|public",
+        "n|col|public.draft_reviews.expires_at"
       ]
     },
     {
@@ -2285,6 +2364,26 @@
       "statementTarget": [
         "index",
         "public",
+        "trial_workspaces",
+        "trial_workspaces_expiry"
+      ],
+      "writes": [
+        "s|idx|public.trial_workspaces_expiry",
+        "n|idx|public.trial_workspaces_expiry",
+        "e|idx|public.trial_workspaces_expiry",
+        "n|rel|public.trial_workspaces_expiry"
+      ],
+      "reads": [
+        "n|tbl|public.trial_workspaces",
+        "n|sch|public",
+        "n|col|public.trial_workspaces.expires"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
         "unknown_operations",
         "unknown_operations_user_operation_idx"
       ],
@@ -3028,6 +3127,54 @@
         "n|col|public.devices.user_id",
         "n|col|public.users.id",
         "e|uniqueness|public.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "draft_reviews"
+      ],
+      "writes": [
+        "s|fk|public.draft_reviews.draft_reviews_user_id_users_id_fkey",
+        "n|fk|public.draft_reviews.draft_reviews_user_id_users_id_fkey",
+        "e|fk|public.draft_reviews.draft_reviews_user_id_users_id_fkey",
+        "n|con|public.draft_reviews.draft_reviews_user_id_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.draft_reviews",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.draft_reviews.user_id",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "draft_reviews"
+      ],
+      "writes": [
+        "s|fk|public.draft_reviews.draft_reviews_user_id_suggestion_id_suggestions_user_id_id_fkey",
+        "n|fk|public.draft_reviews.draft_reviews_user_id_suggestion_id_suggestions_user_id_id_fkey",
+        "e|fk|public.draft_reviews.draft_reviews_user_id_suggestion_id_suggestions_user_id_id_fkey",
+        "n|con|public.draft_reviews.draft_reviews_user_id_suggestion_id_suggestions_user_id_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.draft_reviews",
+        "n|sch|public",
+        "n|tbl|public.suggestions",
+        "n|sch|public",
+        "n|col|public.draft_reviews.user_id",
+        "n|col|public.draft_reviews.suggestion_id",
+        "n|col|public.suggestions.user_id",
+        "n|col|public.suggestions.id",
+        "e|uniqueness|public.suggestions.id.user_id"
       ]
     },
     {
@@ -4983,6 +5130,12 @@
     },
     {
       "schema": "public",
+      "name": "draft_reviews",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
       "name": "experiments",
       "isRlsEnabled": false,
       "entityType": "tables"
@@ -5188,6 +5341,12 @@
     {
       "schema": "public",
       "name": "trends",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "trial_workspaces",
       "isRlsEnabled": false,
       "entityType": "tables"
     },
@@ -7327,6 +7486,84 @@
       "type": "timestamp with time zone",
       "typeSchema": null,
       "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "draft_reviews",
+      "name": "id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "draft_reviews",
+      "name": "user_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "draft_reviews",
+      "name": "suggestion_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "draft_reviews",
+      "name": "expires_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "draft_reviews",
+      "name": "view",
+      "type": "jsonb",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "draft_reviews",
+      "name": "media",
+      "type": "jsonb",
+      "typeSchema": null,
+      "notNull": true,
       "dimensions": 0,
       "default": null,
       "generated": null,
@@ -11420,6 +11657,84 @@
     },
     {
       "schema": "public",
+      "table": "trial_workspaces",
+      "name": "installation",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "trial_workspaces",
+      "name": "actor",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "trial_workspaces",
+      "name": "grant",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "trial_workspaces",
+      "name": "expires",
+      "type": "bigint",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "trial_workspaces",
+      "name": "revision",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "trial_workspaces",
+      "name": "drafts",
+      "type": "jsonb",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
       "table": "unknown_operations",
       "name": "user_id",
       "type": "uuid",
@@ -12408,6 +12723,53 @@
       ],
       "isUnique": true,
       "where": "\"status\" = 'running'",
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "draft_reviews",
+      "name": "draft_reviews_user_suggestion_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "user_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "suggestion_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "draft_reviews",
+      "name": "draft_reviews_expires_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "expires_at",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
       "with": "",
       "method": "btree",
       "entityType": "indexes"
@@ -13720,6 +14082,26 @@
     },
     {
       "schema": "public",
+      "table": "trial_workspaces",
+      "name": "trial_workspaces_expiry",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "expires",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
       "table": "unknown_operations",
       "name": "unknown_operations_user_operation_idx",
       "nameExplicit": true,
@@ -14342,6 +14724,42 @@
       "schemaTo": "public",
       "tableTo": "users",
       "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "draft_reviews",
+      "name": "draft_reviews_user_id_users_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "user_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "users",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "draft_reviews",
+      "name": "draft_reviews_user_id_suggestion_id_suggestions_user_id_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "user_id",
+        "suggestion_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "suggestions",
+      "columnsTo": [
+        "user_id",
         "id"
       ],
       "onUpdate": "NO ACTION",
@@ -16287,6 +16705,18 @@
     },
     {
       "schema": "public",
+      "table": "trial_workspaces",
+      "name": "trial_workspaces_pkey",
+      "columns": [
+        "installation",
+        "actor",
+        "grant"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
       "table": "unknown_operations",
       "name": "unknown_operations_pkey",
       "columns": [
@@ -16345,6 +16775,16 @@
         "user_id",
         "account_id",
         "x_notification_id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "draft_reviews",
+      "name": "draft_reviews_pkey",
+      "columns": [
+        "id"
       ],
       "nameExplicit": false,
       "entityType": "pks"

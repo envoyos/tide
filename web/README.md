@@ -4,7 +4,7 @@ Run `pnpm preview` at the repository root. Open the [sample workspace](http://lo
 
 ## Sign in
 
-Follow the [Tide setup guide](../README.md) and launch Tide from Home. The installed server serves both the UI and its API. Direct visits start the sign-in flow through `/auth/login`. [Startup](src/open.ts) requests `/auth/bootstrap` while the browser loads the router. Private routes wait for a verified owner. The response includes the Tide profile, display preferences and selected accounts. When the account list or settings exceed the response budget, Tide loads them separately. The extension keeps using its device credentials. The [API client](src/lib/api/client.ts) sends the session's CSRF token and Tide contract version. Display preferences are stored with the owner in Tide's database.
+Follow the [Tide setup guide](../README.md) and launch Tide from Home. The installed server serves both the UI and its API. Direct visits start the sign-in flow through `/auth/login`. [Startup](src/open.ts) requests `/auth/bootstrap` while the browser loads the router. Production routes wait for a verified owner. Only a verified tester can load the separate [trial workspace](../server/ACCESS.md). A review opens on the Share site. The response includes the Tide profile, display preferences and selected accounts. When the account list or settings exceed the response budget, Tide loads them separately. The extension keeps using its device credentials. The [API client](src/lib/api/client.ts) sends the session's CSRF token and Tide contract version. Display preferences are stored with the owner in Tide's database.
 
 In Console, assign Tide's model roles for AI actions and connect Telegram for alerts. You can use Tide without either integration.
 

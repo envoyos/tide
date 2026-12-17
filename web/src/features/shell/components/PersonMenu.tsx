@@ -48,11 +48,14 @@ export function PersonMenu({ onNavigate }: { readonly onNavigate: (() => void) |
       <DropdownMenuTrigger
         variant="ghost"
         size="icon-sm"
-        aria-label={`${name}: settings, appearance and sign out`}
+        aria-label={`${name}, owner workspace: settings, appearance and sign out`}
         className="h-12 w-full justify-start gap-3 rounded-full px-3 md:max-lg:w-12 md:max-lg:justify-center md:max-lg:px-0"
       >
         <ProfileAvatar name={name} size="sm" />
-        <span className="truncate md:max-lg:hidden">{name}</span>
+        <span className="grid min-w-0 text-start md:max-lg:hidden">
+          <span className="truncate">{name}</span>
+          <span className="text-xs text-fg-muted">Owner workspace</span>
+        </span>
         <EllipsisIcon aria-hidden="true" className="ms-auto md:max-lg:hidden" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-[240px]">

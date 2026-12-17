@@ -7,11 +7,13 @@ import { Config, Effect, Layer, Schema } from "effect"
 import { HttpRouter, HttpServerResponse } from "effect/http"
 import { randomUUID } from "node:crypto"
 import { fromUUID } from "typeid-js"
-import { StoredMedia } from "../../modules/media/StoredMedia.ts"
 
 import { bootstrapRoute } from "../../modules/auth/Bootstrap.ts"
-
+import { StoredMedia } from "../../modules/media/StoredMedia.ts"
+import { reviewRoutes } from "../../modules/review/Routes.ts"
+import { trialRoutes } from "../../modules/trial/Routes.ts"
 import { ApiRoutes } from "../../roles/Api.ts"
+import { mediaRoutes } from "../storage/Transfers.ts"
 import { ingress } from "./Ingress.ts"
 
 /**
@@ -21,7 +23,8 @@ import { ingress } from "./Ingress.ts"
  * @since 0.0.1
  */
 export const tideHttp = Effect.fn("Tide.http")(function*(manifest: Manifest) {
-  const auth = yield* installed(manifest)
+  const testers = yield* Config.Boolean("TIDE_TESTERS").pipe(Config.withDefault(false))
+  const auth = yield* installed(manifest, { allowGuests: testers })
   const origin = yield* Config.NonEmptyString("ENVOYOS_ORIGIN")
   const extension = yield* Config.schema(
     Schema.String.check(Schema.isPattern(/^chrome-extension:\/\/[a-p]{32}$/)),
@@ -67,6 +70,9 @@ export const tideHttp = Effect.fn("Tide.http")(function*(manifest: Manifest) {
       auth.routes,
       bootstrapRoute(auth.owner),
       images,
+      mediaRoutes.pipe(Layer.provide(auth.protect)),
+      trialRoutes(auth),
+      reviewRoutes(auth.owner),
       preflight,
       ApiRoutes.pipe(Layer.provide(middleware))
     ),

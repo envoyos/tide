@@ -1,0 +1,245 @@
+import { assert, it } from "@effect/vitest"
+import { installed } from "@envoyos/runtime/Installed"
+import { Exchange } from "@envoyos/sdk/Installation"
+import { Inventory, ReviewLink } from "@envoyos/tide-domain/review/Review"
+import { eq } from "drizzle-orm"
+import { ConfigProvider, DateTime, Effect, Layer, Schema } from "effect"
+import { HttpClient, HttpClientResponse, HttpRouter } from "effect/http"
+import { createHash, createHmac, randomUUID } from "node:crypto"
+import { fromString, toUUID } from "typeid-js"
+
+import { application } from "../../../../src/Application.ts"
+import { Accounts } from "../../../../src/modules/accounts/Accounts.ts"
+import { expireReviews, resolveReview } from "../../../../src/modules/review/Reviews.ts"
+import { reviewRoutes } from "../../../../src/modules/review/Routes.ts"
+import { draftReviews } from "../../../../src/modules/review/tables.ts"
+import { SuggestionMedia } from "../../../../src/modules/suggestions/SuggestionMedia.ts"
+import { Suggestions } from "../../../../src/modules/suggestions/Suggestions.ts"
+import { Database } from "../../../../src/platform/db/Database.ts"
+import { ObjectStorage } from "../../../../src/platform/storage/ObjectStorage.ts"
+import { accountInput } from "../../../fixtures/Accounts.ts"
+import { ownerFixture } from "../../../fixtures/Users.ts"
+import { TestFeatures } from "../../../utils/TestFeatures.ts"
+import { IMAGE } from "../../../utils/TestHttp.ts"
+import { keyOfSignedUrl } from "../../../utils/TestStores.ts"
+
+const author = { kind: "owner" } as const
+const origin = "https://tide.example.org"
+const installation = randomUUID()
+const credential = randomUUID()
+const key = createHash("sha256").update(credential).digest("base64url")
+const issuer = "https://api.example.org"
+const binding = { installation, origin, issuer, application: "tide" }
+const csrf = randomUUID()
+const share = randomUUID()
+const token = randomUUID()
+const url = "https://share.example.org/#" + token
+const id = Schema.String.check(Schema.isUUID())
+const publish = Schema.Struct({
+  id,
+  revision: Schema.String,
+  options: Schema.Struct({ actions: Schema.Array(Schema.String), live: Schema.Boolean, expiresAt: Schema.Int })
+})
+const decode = <A, I>(response: Response, schema: Schema.Codec<A, I>) =>
+  Effect.promise(() => response.json()).pipe(Effect.flatMap(Schema.decodeUnknownEffect(schema)))
+
+it.live("only owners can publish a pinned excerpt, read comments and withdraw a review", () =>
+  Effect.gen(function*() {
+    const db = yield* Database
+    const storage = yield* ObjectStorage
+    const { user } = yield* ownerFixture
+    const account = yield* (yield* Accounts).create(user.id, accountInput("private123"))
+    const suggestions = yield* Suggestions
+    const draft = { kind: "visual", brief: "private prompt", caption: "Private lead. Approved sentence." } as const
+    const made = (yield* suggestions.create(
+      user.id,
+      author,
+      { account: account.id, kind: "visual", draft, why: "private analysis" },
+      { dryRun: false }
+    )).suggestion
+    yield* suggestions.note(user.id, author, made.id, "private comment")
+    const media = yield* SuggestionMedia
+    const upload = yield* media.upload(user.id, made.id, { contentType: "image/png", bytes: IMAGE.length })
+    yield* storage.put(keyOfSignedUrl(upload.url), { body: IMAGE, contentType: "image/png" })
+    yield* media.confirm(user.id, author, made.id, upload.mediaId, 0)
+    const path = "/reviews/" + made.id
+    const image = path + "/images/" + upload.mediaId
+    const userId = toUUID(fromString(user.id, "user"))
+    const sessions = {
+      owner: { id: userId, kind: "owner", fresh: false },
+      other: { id: randomUUID(), kind: "owner", fresh: false },
+      guest: { id: userId, kind: "guest", fresh: false }
+    }
+    const published: Array<typeof publish.Type> = []
+    let allowed = false
+    const calls: Array<string> = []
+    const client = HttpClient.make((request) => Effect.sync(() => {
+      assert.strictEqual(request.url, issuer + "/installed/session")
+      if (request.body._tag !== "Uint8Array") return assert.fail("Expected a JSON body")
+      const input = Schema.decodeUnknownSync(Schema.fromJsonString(Exchange))(
+        new TextDecoder().decode(request.body.body)
+      )
+      const reply = (output: object) =>
+        HttpClientResponse.fromWeb(request, Response.json({ ...binding, _tag: input._tag, ...output }))
+      if (input._tag === "Session") {
+        return reply({
+          actor: sessions[input.token.replace(/0+$/, "") as keyof typeof sessions],
+          name: "Tide",
+          revision: 1,
+          csrf
+        })
+      }
+      if (input._tag !== "Check" && input._tag !== "Data") return assert.fail("Unexpected external operation")
+      assert.strictEqual(input.operation, "sharing.documents")
+      assert.strictEqual(input.resource, "draft")
+      if (input._tag === "Check") {
+        return reply({ decision: allowed ? "allow" : "deny", reason: "grant", source: "test" })
+      }
+      const { action } = Schema.decodeUnknownSync(Schema.Struct({ action: Schema.String }))(input.payload)
+      calls.push(action)
+      if (action === "publish") {
+        published.push(Schema.decodeUnknownSync(publish)(input.payload))
+        return reply({ allowed, value: { id: share, token, url } })
+      }
+      if (action === "revoke") return reply({ allowed, value: true })
+      assert.strictEqual(action, "list")
+      const { options } = published[0]!
+      return reply({ allowed, value: [{ ...options, id: share, uses: 1, comments: ["Looks good."] }] })
+    }))
+    const serve = Effect.fnUntraced(function*(enabled: boolean) {
+      const config = ConfigProvider.layer(ConfigProvider.fromUnknown({
+        ENVOYOS_ISSUER: issuer,
+        ENVOYOS_ORIGIN: origin,
+        ENVOYOS_INSTALLATION: installation,
+        ENVOYOS_CREDENTIAL: credential,
+        ...(enabled ? { TIDE_DRAFT_REVIEWS: "true" } : {})
+      }))
+      const auth = yield* installed(application, { allowGuests: true }).pipe(
+        Effect.provideService(HttpClient.HttpClient, client),
+        Effect.provide(config)
+      )
+      const { handler, dispose } = HttpRouter.toWebHandler(
+        reviewRoutes(auth.owner).pipe(
+          Layer.provideMerge([Layer.succeed(Database, db), Layer.succeed(ObjectStorage, storage), config])
+        ),
+        { disableLogger: true }
+      )
+      yield* Effect.addFinalizer(() => Effect.promise(dispose))
+      return (method: string, route: string, actor: string, body?: unknown, headers: Record<string, string> = {}) =>
+        Effect.promise(() => handler(new Request(origin + route, {
+          method,
+          headers: {
+            host: new URL(origin).host,
+            "content-type": "application/json",
+            ...(actor ? { cookie: "__Host-installed=" + actor.padEnd(43, "0"), origin, "x-csrf": csrf } : {}),
+            ...headers
+          },
+          ...(body ? { body: JSON.stringify(body) } : {})
+        })))
+    })
+    const request = yield* serve(true)
+    const off = yield* serve(false)
+    const content = "Approved sentence."
+    const approval = { approved: true, content, comments: false, images: [] }
+    assert.strictEqual((yield* request("GET", path, "guest")).status, 403)
+    assert.strictEqual((yield* request("GET", image, "guest")).status, 403)
+    assert.strictEqual((yield* request("POST", path, "guest", approval)).status, 403)
+    assert.strictEqual((yield* request("POST", path, "owner", approval, { "x-csrf": "wrong" })).status, 403)
+    assert.strictEqual(
+      (yield* request("POST", path, "", approval, { authorization: "Bearer tide_extension_example" })).status,
+      403
+    )
+    assert.strictEqual((yield* request("POST", path, "owner", approval)).status, 403)
+    allowed = true
+    assert.strictEqual((yield* off("POST", path, "owner", approval)).status, 403)
+    assert.strictEqual((yield* request("POST", path, "other", approval)).status, 404)
+    assert.strictEqual((yield* request("GET", image, "other")).status, 404)
+    assert.strictEqual((yield* request("POST", path, "owner", { ...approval, approved: false })).status, 400)
+    assert.strictEqual((yield* request("POST", path, "owner", { ...approval, content: draft.brief })).status, 409)
+    assert.strictEqual((yield* request("POST", path, "owner", { ...approval, extra: "private" })).status, 400)
+    assert.deepStrictEqual(calls, [])
+
+    const textOnly = yield* request("POST", path, "owner", approval)
+    assert.strictEqual(textOnly.status, 201)
+    const text = published[0]!
+    assert.deepStrictEqual(text.options.actions, ["preview"])
+    assert.isFalse(text.options.live)
+    assert.deepStrictEqual(yield* resolveReview("draft", text.id), {
+      title: "Draft for review",
+      content,
+      revision: text.revision
+    })
+    assert.isUndefined(yield* resolveReview("files", text.id))
+    const preview = yield* request("GET", image, "owner")
+    assert.strictEqual(preview.status, 200)
+    assert.deepStrictEqual(new Uint8Array(yield* Effect.promise(() => preview.arrayBuffer())), IMAGE)
+    // An 8×8 black square from the browser canvas.
+    const jpeg =
+      "/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb/2wBDAAYEBAUEBAYFBQUGBgYHCQ4JCQgICRINDQoOFRIWFhUSFBQXGiEcFxgfGRQUHScdHyIjJSUlFhwpLCgkKyEkJST/2wBDAQYGBgkICREJCREkGBQYJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCT/wAARCAAIAAgDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAj/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFAEBAAAAAAAAAAAAAAAAAAAAAP/EABQRAQAAAAAAAAAAAAAAAAAAAAD/2gAMAwEAAhEDEQA/AJUAB//Z"
+    const selected = { ...approval, comments: true, images: [{ id: upload.mediaId, jpeg }] }
+    assert.strictEqual(
+      (yield* request("POST", path, "owner", {
+        ...selected,
+        images: [...selected.images, ...selected.images]
+      })).status,
+      404
+    )
+    const created = yield* request("POST", path, "owner", selected)
+    assert.strictEqual(created.status, 201)
+    const review = published[1]!
+    assert.deepStrictEqual(review.options.actions, ["preview", "comment"])
+    assert.isFalse(review.options.live)
+    assert.strictEqual((yield* decode(created, ReviewLink)).url, url)
+    const { id: reviewId, revision, options } = review
+    const title = "Draft for review"
+    const view = { content, title, revision, images: [jpeg] }
+    assert.strictEqual(revision, createHash("sha256").update(JSON.stringify([title, content, [jpeg]])).digest("hex"))
+    const query = {
+      nonce: randomUUID(),
+      at: Date.now(),
+      descriptor: {
+        ...options,
+        revision,
+        id: reviewId,
+        resource: "draft",
+        installation,
+        format: 1,
+        renderer: "document"
+      }
+    }
+    const proof = {
+      "x-envoyos-proof": createHmac("sha256", key).update("envoyos:document:1:" + JSON.stringify(query)).digest(
+        "base64url"
+      )
+    }
+    const resolver = "/envoyos/document"
+    assert.strictEqual((yield* request("POST", resolver, "", query)).status, 404)
+    assert.strictEqual((yield* request("POST", resolver, "owner", query, proof)).status, 404)
+    assert.strictEqual((yield* off("POST", resolver, "", query, proof)).status, 404)
+    const reply = yield* request("POST", resolver, "", query, proof)
+    assert.strictEqual(reply.status, 200)
+    assert.deepStrictEqual(yield* Effect.promise(() => reply.json()), { nonce: query.nonce, view })
+    assert.deepStrictEqual(calls, ["publish", "publish"])
+    const inventory = yield* decode(yield* off("GET", path, "owner"), Inventory)
+    assert.isFalse(inventory.enabled)
+    assert.strictEqual(inventory.remaining, 3)
+    assert.strictEqual(inventory.reviews[0]?.excerpt, content)
+    assert.deepStrictEqual(inventory.reviews[0]?.comments, ["Looks good."])
+    const remove = path + "/" + reviewId + "/" + share
+    assert.strictEqual((yield* request("DELETE", remove, "guest")).status, 403)
+    assert.strictEqual((yield* request("DELETE", remove, "other")).status, 404)
+    yield* media.remove(user.id, made.id, upload.mediaId)
+    assert.isUndefined(yield* resolveReview("draft", reviewId))
+    assert.strictEqual((yield* off("DELETE", remove, "owner")).status, 204)
+    assert.strictEqual(calls.at(-1), "revoke")
+    yield* suggestions.edit(user.id, author, made.id, { ...draft, caption: "Private revision" })
+    assert.strictEqual((yield* resolveReview("draft", text.id))?.content, content)
+    yield* suggestions.skip(user.id, author, made.id, [], undefined)
+    assert.isUndefined(yield* resolveReview("draft", text.id))
+    yield* db.update(draftReviews).set({ expiresAt: DateTime.makeUnsafe(0) }).where(eq(draftReviews.id, text.id))
+    yield* expireReviews
+    assert.deepStrictEqual(
+      yield* db.select().from(draftReviews).where(eq(draftReviews.userId, user.id as `user_${string}`)),
+      []
+    )
+  }).pipe(Effect.provide(TestFeatures)))

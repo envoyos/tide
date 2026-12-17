@@ -2,6 +2,8 @@
 
 [Main.ts](src/Main.ts) starts one process for the web app, API, capture ingestion and outbound worker. [Application.ts](src/Application.ts) declares its capabilities and jobs. The [HTTP boundary](src/platform/http/Installed.ts) checks installed sessions and paired extension requests before the [domain endpoints](../domain/src/Api.ts) run.
 
+See [Tide access](ACCESS.md) for owner, device, tester and review permissions.
+
 ## Run and migrate
 
 Follow the [installation instructions](../README.md) for runtime credentials and an isolated Tide database. Build from the repository root with `pnpm build`. Run `pnpm migrate` with the migration credential, then `pnpm start` with the runtime credential. Startup verifies the migration history before serving requests.
@@ -12,11 +14,11 @@ Change tables in the owning feature and expose them through [the schema](src/pla
 
 The runtime pool needs at least two connections. Use four by default. Run one replica. Live updates use local pub/sub. Allow two additional migration connections. The HTTP process answers `/health/live` with 204. Readiness at `/health` also requires a matching migration journal on the runtime pool and a reachable Core issuer. The worker, AI and storage report separately. Unknown means no recent operation has reported a result in this process.
 
-The pinned SDK and runtime patches bring the execution and readiness APIs to beta.2. Remove both when upgrading to published packages with these APIs. Use that CLI to sign a release. The older CLI rejects the new manifest. The signing script sets the minimum Core version to 0.1.0-beta.3 and the schema range to 1–1. Verify the first compatible version before publishing.
+The pinned SDK and runtime patches bring the execution, readiness, service, workspace and review APIs to beta.2. Remove both when upgrading to published packages with these APIs. Use that CLI to sign a release. The older CLI rejects the new manifest. The signing script sets the minimum Core version to 0.1.0-beta.3 and the schema range to 1–1. Verify the first compatible version before publishing.
 
 ## Settings
 
-The [installation instructions](../README.md) list the main `TIDE_*` settings. Two more affect security:
+The [installation instructions](../README.md) list the main `TIDE_*` settings. Two settings control [invitations and draft reviews](ACCESS.md). Two more affect security.
 
 - `TIDE_TRUSTED_PROXY_HOPS` is the number of proxies that append to `x-forwarded-for` in front of Tide. It defaults to 1, the EnvoyOS edge. Raise it for each extra proxy or CDN, or every client shares the nearest proxy's address and its pairing limit. Set 0 when Tide is exposed directly, or clients can choose their own address.
 - `TIDE_AUDIT_IP_SALT` keys the address hashes in audit events. Without it Tide picks a random salt at each start and logs a warning, so hashes from before a restart no longer match.
