@@ -30,6 +30,12 @@ Use descriptive imports and full module names. Inline short, single-use expressi
 
 Separate external and local imports, independent declarations and logical steps with blank lines. Add TSDoc to public APIs with a short purpose, stability, category and version. Document constraints that affect the caller. Keep generated route trees and migration snapshots generated.
 
+## Clean up local runs
+
+Track the processes, ports, Compose projects, build tags and scratch paths you create. On success, failure or interruption, stop temporary servers and containers and remove their unused networks, test images, build cache and disposable scratch copies. Keep a short verification record and any evidence needed to reproduce an open failure.
+
+Check ownership before deleting anything. Scope cleanup to the run using exact names, labels or a dedicated builder. Never prune the whole Docker host or remove shared caches, user data, volumes, credentials or backups. Leave services running only when requested. Check listeners, Docker resources and disk use before handoff. Report anything left behind and why.
+
 ## Verification
 
 Use the pinned Node and pnpm versions in [package.json](package.json). Run focused tests first. Before handoff, run `pnpm check` and `pnpm build`. Run `pnpm test:database` with Docker for persistence or worker changes. Test UI work in the affected browser project and preview. Check errors, empty states and denied access. Use fixtures for external sends. Never publish real posts during verification.
