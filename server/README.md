@@ -23,6 +23,8 @@ The [installation instructions](../README.md) list the main `TIDE_*` settings. T
 - `TIDE_TRUSTED_PROXY_HOPS` is the number of proxies that append to `x-forwarded-for` in front of Tide. It defaults to 1, the EnvoyOS edge. Raise it for each extra proxy or CDN, or every client shares the nearest proxy's address and its pairing limit. Set 0 when Tide is exposed directly, or clients can choose their own address.
 - `TIDE_AUDIT_IP_SALT` keys the address hashes in audit events. Without it Tide picks a random salt at each start and logs a warning, so hashes from before a restart no longer match.
 
+The [local development command](../README.md#develop-with-local-envoyos) sets `ENVOYOS_DEV_SEED=true` when you pass `--seed`. Tide honors it only at `https://tide.os.localhost` with an optional port. It adds sample drafts in the transaction that creates the owner. It never schedules a reminder or sends a post.
+
 ## Model access
 
 Grant `intelligence.use` and assign profiles to Tide in Console. Both profiles must permit confidential inputs and structured output. Drafting also requires text, vision, tools and streaming. Classification handles smaller jobs. Either role can be unavailable independently.

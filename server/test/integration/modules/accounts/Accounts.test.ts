@@ -2,7 +2,9 @@ import { assert, describe, layer } from "@effect/vitest"
 import { Conflict, NotFound } from "@envoyos/tide-domain/Errors"
 import type { AccountId, XUserId } from "@envoyos/tide-domain/Ids"
 import { and, eq } from "drizzle-orm"
-import * as Effect from "effect/Effect"
+import { ConfigProvider, Effect, Layer } from "effect"
+
+import { AppConfig } from "../../../../src/config/AppConfig.ts"
 import { Accounts } from "../../../../src/modules/accounts/Accounts.ts"
 import { Conversations } from "../../../../src/modules/ask/Conversations.ts"
 import { AuditLog } from "../../../../src/modules/audit/AuditLog.ts"
@@ -12,6 +14,7 @@ import { Memory } from "../../../../src/modules/memory/Memory.ts"
 import { memory } from "../../../../src/modules/memory/tables.ts"
 import { Suggestions } from "../../../../src/modules/suggestions/Suggestions.ts"
 import { suggestions } from "../../../../src/modules/suggestions/tables.ts"
+import { Users } from "../../../../src/modules/users/Users.ts"
 import { Database } from "../../../../src/platform/db/Database.ts"
 import { accountInput } from "../../../fixtures/Accounts.ts"
 import { ownerFixture, testClient } from "../../../fixtures/Users.ts"
@@ -20,6 +23,50 @@ import { TestFeatures } from "../../../utils/TestFeatures.ts"
 const missing = "account_01m9d7bkw0e00800000000007z" as AccountId
 
 layer(TestFeatures)("Accounts", (it) => {
+  const firstVisit = (origin: string, owner: string, seed?: boolean) =>
+    Users.pipe(
+      Effect.flatMap((users) => users.ensure(owner)),
+      Effect.provide(
+        Layer.fresh(Users.layer).pipe(
+          Layer.provide(AppConfig.layer(origin, "https://mcp.os.localhost/mcp")),
+          Layer.provide(ConfigProvider.layer(ConfigProvider.fromUnknown({ ENVOYOS_DEV_SEED: seed })))
+        )
+      )
+    )
+
+  it.effect("creates sample drafts once on concurrent first visits, then respects account deletion", () =>
+    Effect.gen(function*() {
+      const owner = crypto.randomUUID()
+      const visit = firstVisit("https://tide.os.localhost:24224", owner, true)
+      const [user] = yield* Effect.all([visit, visit], { concurrency: 2 })
+      const accounts = yield* Accounts
+      const drafts = yield* Suggestions
+      const list = yield* accounts.list(user.id)
+
+      assert.deepStrictEqual(list.map((account) => account.handle), ["tide_sample"])
+
+      const page = yield* drafts.list(user.id, { account: list[0]!.id, statuses: ["kept"] })
+      assert.deepStrictEqual(page.items.map((item) => item.kind).sort(), ["post", "post", "thread"])
+      const detail = yield* drafts.get(user.id, page.items[0]!.id)
+      assert.deepStrictEqual(detail.events.map((event) => event.data.kind).sort(), ["created", "kept"])
+
+      yield* accounts.remove(user.id, list[0]!.id, testClient)
+      yield* visit
+      assert.deepStrictEqual(yield* accounts.list(user.id), [])
+    }))
+
+  it.effect("leaves other installations and existing local owners empty even if seeding is requested", () =>
+    Effect.gen(function*() {
+      const accounts = yield* Accounts
+      const other = yield* firstVisit("https://tide.os.localhost.example.org", crypto.randomUUID(), true)
+      assert.deepStrictEqual(yield* accounts.list(other.id), [])
+
+      const owner = crypto.randomUUID()
+      const local = yield* firstVisit("https://tide.os.localhost", owner)
+      yield* firstVisit("https://tide.os.localhost", owner, true)
+      assert.deepStrictEqual(yield* accounts.list(local.id), [])
+    }))
+
   describe("create", () => {
     it.effect("an account with a role, main when none is given, not yet known to X or verified", () =>
       Effect.gen(function*() {

@@ -14,6 +14,7 @@ import * as Redacted from "effect/Redacted"
  */
 export class AppConfig extends Context.Service<AppConfig, {
   readonly publicOrigin: string
+  readonly seedLocalAccount: boolean
   readonly auditIpSalt: Redacted.Redacted
   /** Per-user limits. */
   readonly limits: {
@@ -32,6 +33,8 @@ export class AppConfig extends Context.Service<AppConfig, {
 
         return {
           publicOrigin,
+          seedLocalAccount: /^https:\/\/tide\.os\.localhost(?::\d+)?$/.test(publicOrigin) &&
+            (yield* Config.Boolean("ENVOYOS_DEV_SEED").pipe(Config.withDefault(false))),
           auditIpSalt: Option.getOrElse(auditIpSalt, () => Redacted.make(crypto.randomUUID())),
           limits: {
             accountsPerUser: yield* Config.Int("TIDE_LIMIT_ACCOUNTS_PER_USER").pipe(Config.withDefault(10))

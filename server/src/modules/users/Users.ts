@@ -9,9 +9,12 @@ import * as Effect from "effect/Effect"
 import * as Layer from "effect/Layer"
 import * as Option from "effect/Option"
 import { fromUUID } from "typeid-js"
+
+import { AppConfig } from "../../config/AppConfig.ts"
 import { Database } from "../../platform/db/Database.ts"
 import { ObjectStorage } from "../../platform/storage/ObjectStorage.ts"
 import { uploadFailure } from "../../platform/storage/StorageError.ts"
+import { sampleAccount } from "./SampleAccount.ts"
 import { users } from "./tables.ts"
 
 const toUser = (row: typeof users.$inferSelect) =>
@@ -37,6 +40,7 @@ export class Users extends Context.Service<Users, {
     Users,
     Effect.gen(function*() {
       const db = yield* Database
+      const config = yield* AppConfig
       const storage = yield* ObjectStorage
       const notFound = (id: UserId) => new NotFound({ resource: "user", id })
 
@@ -58,13 +62,22 @@ export class Users extends Context.Service<Users, {
         const existing = yield* get(id).pipe(Effect.option)
         if (Option.isSome(existing)) return existing.value
 
-        yield* db.insert(users).values({
-          id: id as `user_${string}`,
-          name: "Owner",
-          createdAt: yield* DateTime.now
-        }).onConflictDoNothing()
+        const now = yield* DateTime.now
+        const created = yield* db.transaction(Effect.fnUntraced(function*(tx) {
+          const [row] = yield* tx.insert(users).values({
+            id: id as `user_${string}`,
+            name: "Owner",
+            createdAt: now
+          }).onConflictDoNothing().returning()
 
-        return yield* get(id)
+          // Concurrent requests can both miss the initial read. Only the winner can seed the account.
+          if (row && config.seedLocalAccount && config.limits.accountsPerUser > 0) {
+            yield* sampleAccount(tx, id, now)
+          }
+          return row
+        }))
+
+        return created ? toUser(created) : yield* get(id)
       }, Effect.orDie)
 
       const photoKey = (id: UserId) => `users/${id}/profile/avatar.jpg`

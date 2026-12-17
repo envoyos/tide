@@ -2,6 +2,19 @@
 
 Tide is a private workspace for the X accounts you track. Pair the [extension](extension/README.md) to capture activity while you browse. Review posts and people, save drafts, plan reminders and match published posts against captures. Posting stays in X. Tide never sends a post on your behalf.
 
+## Develop with local EnvoyOS
+
+Keep the EnvoyOS and Tide checkouts side by side. From the EnvoyOS root, run the following commands with Docker running.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm dev --app ../tide --full --seed
+```
+
+Enroll the owner on the printed Home URL, then open Tide from Home. The local HTTPS site uses real sessions and saves changes in Tide's database. Edit `web/src` or `ui/src` for live UI changes. For an isolated browser preview, run `pnpm preview` in Tide instead.
+
+On the owner's first visit, `--seed` adds the fictional account `tide_sample` and three drafts to the Calendar tray. Omit it to start empty. Later starts keep your changes, even if you remove the sample account. To test the [extension](extension/README.md#load-and-pair), use a separate Chromium profile and pair with the printed Tide HTTPS address, including the port.
+
 ## Build from source
 
 Use Node 26.15.0, pnpm 12.29.0 and Docker. Use the signed EnvoyOS CLI matching the exact SDK version in [package.json](package.json).
