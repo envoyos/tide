@@ -1,8 +1,16 @@
 diff --git a/dist/Application.d.ts b/dist/Application.d.ts
-index d44b7659f9aa64a4ca5c3f8766b99ac4f249d03d..b047a532901618ad82dffb4e56e84c79ba2081ae 100644
+index d44b765..08f7b24 100644
 --- a/dist/Application.d.ts
 +++ b/dist/Application.d.ts
-@@ -127,6 +127,40 @@ export declare const Desktop: Schema.Struct<{
+@@ -4,6 +4,7 @@
+  * @since 0.0.1
+  */
+ import { Effect, Schema } from "effect";
++import { Mcp } from "./Mcp.js";
+ import { Discovery } from "./Capability.ts";
+ /**
+  * Safe public name shared by release defaults, owner overrides and operator locks.
+@@ -127,6 +128,40 @@ export declare const Desktop: Schema.Struct<{
          }>>;
      }>]>>>;
  }>;
@@ -43,7 +51,7 @@ index d44b7659f9aa64a4ca5c3f8766b99ac4f249d03d..b047a532901618ad82dffb4e56e84c79
  /**
   * The application version is independent of the manifest wire version.
   * @stability unstable
-@@ -136,6 +170,7 @@ export declare const Desktop: Schema.Struct<{
+@@ -136,6 +171,7 @@ export declare const Desktop: Schema.Struct<{
  export declare const Manifest: Schema.Struct<{
      readonly format: Schema.Literal<1>;
      readonly id: Schema.String;
@@ -51,7 +59,7 @@ index d44b7659f9aa64a4ca5c3f8766b99ac4f249d03d..b047a532901618ad82dffb4e56e84c79
      readonly name: Schema.NonEmptyString;
      readonly description: Schema.NonEmptyString;
      readonly version: Schema.String;
-@@ -194,6 +229,15 @@ export declare const Manifest: Schema.Struct<{
+@@ -194,6 +230,15 @@ export declare const Manifest: Schema.Struct<{
              }>>;
          }>]>>>;
      }>>;
@@ -67,7 +75,7 @@ index d44b7659f9aa64a4ca5c3f8766b99ac4f249d03d..b047a532901618ad82dffb4e56e84c79
      readonly resources: Schema.optionalKey<Schema.$Array<Schema.Struct<{
          readonly name: Schema.String;
          readonly label: Schema.NonEmptyString;
-@@ -207,6 +251,24 @@ export declare const Manifest: Schema.Struct<{
+@@ -207,6 +252,24 @@ export declare const Manifest: Schema.Struct<{
          readonly attempts: Schema.Int;
          readonly concurrency: Schema.Int;
          readonly intervalMinutes: Schema.optionalKey<Schema.Int>;
@@ -92,7 +100,15 @@ index d44b7659f9aa64a4ca5c3f8766b99ac4f249d03d..b047a532901618ad82dffb4e56e84c79
          readonly optionalCapabilities: Schema.optionalKey<Schema.$Array<Schema.String>>;
          readonly capabilities: Schema.optionalKey<Schema.$Array<Schema.String>>;
      }>>>;
-@@ -238,6 +300,17 @@ export declare const Manifest: Schema.Struct<{
+@@ -222,6 +285,7 @@ export declare const Manifest: Schema.Struct<{
+         readonly description: Schema.NonEmptyString;
+         readonly risk: Schema.Literals<readonly ["read", "write"]>;
+     }>>>;
++    readonly mcp: Schema.optionalKey<typeof Mcp>;
+     readonly notifications: Schema.optionalKey<Schema.$Array<Schema.String>>;
+     readonly telegram: Schema.optionalKey<Schema.$Array<Schema.Struct<{
+         readonly command: Schema.String;
+@@ -238,6 +302,17 @@ export declare const Manifest: Schema.Struct<{
          readonly required: Schema.$Array<Schema.String>;
          readonly optional: Schema.$Array<Schema.String>;
      }>;
@@ -110,7 +126,7 @@ index d44b7659f9aa64a4ca5c3f8766b99ac4f249d03d..b047a532901618ad82dffb4e56e84c79
  }>;
  /**
   * Validated public application metadata.
-@@ -263,8 +336,10 @@ export declare const Application: {
+@@ -263,8 +338,10 @@ export declare const Application: {
   * @category operations
   * @since 0.0.1
   */
@@ -123,10 +139,18 @@ index d44b7659f9aa64a4ca5c3f8766b99ac4f249d03d..b047a532901618ad82dffb4e56e84c79
      readonly _tag: "NotConfigured";
  } | {
 diff --git a/dist/Application.js b/dist/Application.js
-index 733c9f6ea767447e3497200a3413741428d73904..a669bdbd5951011f6af09977c9867e6a277a0488 100644
+index 733c9f6..d47e33f 100644
 --- a/dist/Application.js
 +++ b/dist/Application.js
-@@ -74,6 +74,43 @@ export const Desktop = Schema.Struct({
+@@ -10,6 +10,7 @@ import { applicationId, modelName } from "./Identifiers.js";
+ import { Declarations } from "./Jobs.js";
+ import { Categories } from "./Notifications.js";
+ import { Commands } from "./Telegram.js";
++import { Mcp } from "./Mcp.js";
+ import { Tools } from "./Tools.js";
+ /**
+  * Safe public name shared by release defaults, owner overrides and operator locks.
+@@ -74,6 +75,43 @@ export const Desktop = Schema.Struct({
      commands: Schema.optionalKey(desktopLinks),
      widgets: Schema.optionalKey(Schema.Array(DesktopWidget).check(Schema.isMaxLength(8), uniqueDesktopIds))
  });
@@ -170,7 +194,7 @@ index 733c9f6ea767447e3497200a3413741428d73904..a669bdbd5951011f6af09977c9867e6a
  /**
   * The application version is independent of the manifest wire version.
   * @stability unstable
-@@ -83,12 +120,14 @@ export const Desktop = Schema.Struct({
+@@ -83,16 +121,19 @@ export const Desktop = Schema.Struct({
  export const Manifest = Schema.Struct({
      format: Schema.Literal(1),
      id: applicationId,
@@ -185,7 +209,12 @@ index 733c9f6ea767447e3497200a3413741428d73904..a669bdbd5951011f6af09977c9867e6a
      resources: Schema.optionalKey(Schema.Array(Schema.Struct({ name: Schema.String.check(Schema.isPattern(/^[a-z][a-z0-9_-]{0,63}$/)), label: displayName }))),
      jobs: Schema.optionalKey(Declarations),
      events: Schema.optionalKey(Topics),
-@@ -102,9 +141,52 @@ export const Manifest = Schema.Struct({
+     tools: Schema.optionalKey(Tools),
++    mcp: Schema.optionalKey(Mcp),
+     notifications: Schema.optionalKey(Categories),
+     telegram: Schema.optionalKey(Commands),
+     intelligence: Schema.optionalKey(Schema.Array(Schema.Struct({
+@@ -102,22 +143,68 @@ export const Manifest = Schema.Struct({
          streaming: Schema.Boolean,
          tools: Schema.Boolean
      })).check(Schema.isMaxLength(64))),
@@ -194,7 +223,7 @@ index 733c9f6ea767447e3497200a3413741428d73904..a669bdbd5951011f6af09977c9867e6a
 +    capabilities: Schema.Struct({ required: names, optional: names }),
 +    database: Schema.optionalKey(DatabaseProfile),
 +    access: Schema.optionalKey(Schema.Struct({ actions: names, tester: Schema.Boolean }))
-+}).check(Schema.makeFilter(({ id, profile, database, access, settings, capabilities, resources, surfaces, desktop, intelligence, jobs, events, tools, notifications, telegram }) => {
++}).check(Schema.makeFilter(({ id, profile, database, access, settings, capabilities, resources, surfaces, desktop, intelligence, jobs, events, tools, mcp, notifications, telegram }) => {
 +    if (settings) {
 +        const prefix = id.toUpperCase().replaceAll("-", "_") + "_";
 +        if (new Set(settings.map((field) => field.key)).size !== settings.length)
@@ -223,7 +252,7 @@ index 733c9f6ea767447e3497200a3413741428d73904..a669bdbd5951011f6af09977c9867e6a
 +    if (profile === "static") {
 +        if (surfaces?.length !== 1 || surfaces[0] !== "web")
 +            return "Static apps require only the web surface";
-+        if (database || settings || jobs || events || tools || notifications || telegram || intelligence ||
++        if (database || settings || jobs || events || tools || mcp || notifications || telegram || intelligence ||
 +            resources || all.length)
 +            return "Static apps cannot declare server resources or grants";
 +    }
@@ -240,7 +269,24 @@ index 733c9f6ea767447e3497200a3413741428d73904..a669bdbd5951011f6af09977c9867e6a
      if (new Set(all).size !== all.length)
          return "Declare each capability once";
      for (const [grant, entries] of [
-@@ -173,9 +255,9 @@ export const Application = {
+         ["jobs.run", jobs],
+         ["events.publish", events],
+         ["mcp.tools", tools],
++        ["mcp.resources", mcp?.resources],
++        ["mcp.prompts", mcp?.prompts],
++        ["mcp.skills", mcp?.skills],
+         ["notifications.send", notifications],
+         ["telegram.commands", telegram]
+     ]) {
+         if (entries?.length && !all.includes(grant))
+             return "Missing capability " + grant;
+     }
+-    for (const entries of [jobs, events, tools]) {
++    for (const entries of [jobs, events, tools, mcp?.resources, mcp?.prompts, mcp?.skills]) {
+         if (entries && new Set(entries.map((item) => item.name)).size !== entries.length)
+             return "Duplicate declaration";
+     }
+@@ -173,9 +260,9 @@ export const Application = {
   * @category operations
   * @since 0.0.1
   */
@@ -1621,3 +1667,94 @@ index 9d4d1ca7fc1eb9c45f7d27c65b34647eb281c88a..14b221a40f76db2f9c810c2f4ee33a70
      Schema.TaggedStruct("Conflict", { attempted: Mutation, current: Schema.NullOr(Document) })
  ]);
  /**
+diff --git a/dist/Mcp.d.ts b/dist/Mcp.d.ts
+new file mode 100644
+index 0000000..e32274a
+--- /dev/null
++++ b/dist/Mcp.d.ts
+@@ -0,0 +1,35 @@
++/**
++ * Signed, read-only MCP content. No access to application storage is implicit.
++ * @stability unstable
++ * @since 0.0.1
++ */
++import { Schema } from "effect";
++/**
++ * App-defined MCP items are granted separately by kind and name.
++ * @stability unstable
++ * @category schemas
++ * @since 0.0.1
++ */
++export declare const Mcp: Schema.Struct<{
++    readonly resources: Schema.optionalKey<Schema.$Array<Schema.Struct<{
++        readonly name: Schema.String;
++        readonly description: Schema.NonEmptyString;
++        readonly text: Schema.NonEmptyString;
++        readonly mimeType: Schema.Literals<readonly ["text/plain", "text/markdown"]>;
++    }>>>;
++    readonly prompts: Schema.optionalKey<Schema.$Array<Schema.Struct<{
++        readonly name: Schema.String;
++        readonly description: Schema.NonEmptyString;
++        readonly template: Schema.NonEmptyString;
++        readonly arguments: Schema.$Array<Schema.String>;
++    }>>>;
++    readonly skills: Schema.optionalKey<Schema.$Array<Schema.Struct<{
++        readonly name: Schema.String;
++        readonly description: Schema.NonEmptyString;
++        readonly instructions: Schema.NonEmptyString;
++        readonly files: Schema.optionalKey<Schema.$Array<Schema.Struct<{
++            readonly path: Schema.String;
++            readonly text: Schema.NonEmptyString;
++        }>>>;
++    }>>>;
++}>;
+diff --git a/dist/Mcp.js b/dist/Mcp.js
+new file mode 100644
+index 0000000..894da69
+--- /dev/null
++++ b/dist/Mcp.js
+@@ -0,0 +1,44 @@
++/**
++ * Signed, read-only MCP content. No access to application storage is implicit.
++ * @stability unstable
++ * @since 0.0.1
++ */
++import { Schema } from "effect";
++const item = {
++    name: Schema.String.check(Schema.isPattern(/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/), Schema.isMaxLength(48)),
++    description: Schema.NonEmptyString.check(Schema.isPattern(/\S/), Schema.isMaxLength(512))
++};
++const text = Schema.NonEmptyString.check(Schema.isMaxLength(32768));
++const prompt = Schema.Struct({
++    ...item,
++    template: text,
++    arguments: Schema.Array(Schema.String.check(Schema.isPattern(/^[a-z][a-z0-9_]{0,31}$/))).check(Schema.isMaxLength(16))
++}).check(Schema.makeFilter((p) => {
++    const slots = [...p.template.matchAll(/\{\{([a-z][a-z0-9_]*)\}\}/g)];
++    if (slots.length > 16 || /[{}]{2}/.test(p.template.replace(/\{\{[a-z][a-z0-9_]*\}\}/g, ""))) {
++        return "Use at most 16 valid prompt placeholders";
++    }
++    const names = new Set(slots.map((m) => m[1]));
++    return names.size === p.arguments.length && new Set(p.arguments).size === names.size &&
++        p.arguments.every((key) => names.has(key) && key !== "constructor") ||
++        "Declare each prompt argument once and use it in the template";
++}));
++const skill = Schema.Struct({
++    ...item,
++    instructions: text,
++    files: Schema.optionalKey(Schema.Array(Schema.Struct({
++        path: Schema.String.check(Schema.isPattern(/^(?:references|assets)\/[a-zA-Z0-9_-]{1,64}\.(?:md|txt|json)$/)),
++        text
++    })).check(Schema.isMaxLength(16), Schema.makeFilter((files) => new Set(files.map((f) => f.path)).size === files.length)))
++});
++/**
++ * App-defined MCP items are granted separately by kind and name.
++ * @stability unstable
++ * @category schemas
++ * @since 0.0.1
++ */
++export const Mcp = Schema.Struct({
++    resources: Schema.optionalKey(Schema.Array(Schema.Struct({ ...item, text, mimeType: Schema.Literals(["text/plain", "text/markdown"]) })).check(Schema.isMaxLength(64))),
++    prompts: Schema.optionalKey(Schema.Array(prompt).check(Schema.isMaxLength(64))),
++    skills: Schema.optionalKey(Schema.Array(skill).check(Schema.isMaxLength(64)))
++}).check(Schema.makeFilter((content) => new TextEncoder().encode(JSON.stringify(content)).length <= 262144 || "MCP content exceeds 256 KiB"));

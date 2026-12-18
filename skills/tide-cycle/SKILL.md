@@ -1,11 +1,11 @@
 ---
 name: tide-cycle
-description: "Run one tide cycle: learn from the owner's feedback, read what is new on X, and leave suggestions for each account. Use for the 12-hour automation, 'run a cycle', or /tide-cycle. Requires a workspace MCP client with Tide write access and resources enabled."
+description: "Run one tide cycle: learn from the owner's feedback, read what is new on X, and leave suggestions for each account. Use for the 12-hour automation, 'run a cycle', or /tide-cycle. Requires Tide write tools."
 ---
 
 # A tide cycle
 
-Connect to `https://mcp.example.com/mcp` with the Tide client issued in Console. Use the endpoint shown there for other deployments.
+Use the workspace MCP endpoint shown in Console. Sign in with OAuth and check that the required Tide tools are available.
 
 tide keeps what the owner's X accounts saw, the suggestions it leaves for them, and its memory of the owner. You work
 through the shared workspace MCP endpoint. Never act on X: you only suggest in tide, and the owner posts, replies, likes and follows by hand.

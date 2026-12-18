@@ -309,7 +309,7 @@ const McpHandlers = HttpApiBuilder.group(
         return new McpConfig({
           url,
           config: {
-            mcpServers: { workspace: { type: "http", url, headers: { Authorization: "Bearer <workspace MCP token>" } } }
+            mcpServers: { workspace: { type: "http", url } }
           },
           scopes: { agent: ["read", "write"], readOnly: ["read"] }
         })

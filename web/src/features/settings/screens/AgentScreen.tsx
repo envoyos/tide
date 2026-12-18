@@ -56,7 +56,7 @@ const timesWords = (times: ReadonlyArray<string>): string => {
 
 /**
  * The agent: its recent cycles with what each did, when cycles run and what happens when one is missed, and how to
- * connect it from T3 Code (the MCP config, the skills, the two automations and a workspace MCP token).
+ * connect it from T3 Code (the MCP config, the skills, the two automations and OAuth).
  */
 export function AgentScreen() {
   const settings = useAtomValue(settingsAtom)
@@ -82,12 +82,14 @@ export function AgentScreen() {
       </SettingsSection>
       <SettingsSection
         title="Connect T3 Code"
-        description={`Add ${appName} as an MCP server, then install the skills.`}
+        description={`Add the workspace MCP server, then sign in and approve ${appName} access.`}
       >
-        <AgentToken />
+        <McpAccess />
         <Loaded atom={mcpConfigAtom} sample={SAMPLE_CONFIG} what="the agent's config">{renderConfig}</Loaded>
         <div className="grid gap-2 py-3.5">
-          <span className="text-[14px] leading-5 font-medium text-fg">Install skills from the repository root</span>
+          <span className="text-[14px] leading-5 font-medium text-fg">
+            If your client can’t load MCP skills, run this from the Tide repository root.
+          </span>
           <CopyField value={SKILLS} label="the skills command" />
         </div>
         <SettingsRow
@@ -109,13 +111,13 @@ export function AgentScreen() {
   )
 }
 
-function AgentToken() {
+function McpAccess() {
   return (
     <SettingsRow
       icon={KEY}
       title="MCP access"
       stack
-      description={`Create a ${appName} client in the console. Use a separate token for each agent.`}
+      description={`Choose ${appName} tools and skills in Console. For scheduled runs, select Stay connected.`}
     >
       <a
         href={mcpUrl}
@@ -130,7 +132,7 @@ function AgentToken() {
 function renderConfig(config: McpConfig) {
   return (
     <div className="grid gap-2 py-3.5 shadow-[inset_0_-1px_0_var(--color-hairline)]">
-      <span className="text-[14px] leading-5 font-medium text-fg">Its config</span>
+      <span className="text-[14px] leading-5 font-medium text-fg">Server configuration</span>
       <CopyField value={JSON.stringify(config.config, null, 2)} label="the config" block />
     </div>
   )

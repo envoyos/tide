@@ -3,10 +3,9 @@
  * @stability unstable
  * @since 0.0.1
  */
-import { NodeFileSystem } from "@effect/platform-node"
-import { KIND_GUIDE } from "@envoyos/tide-domain/suggestions/Kinds"
-import { Effect, FileSystem, Schema } from "effect"
-import { fileURLToPath } from "node:url"
+import { Effect, Schema } from "effect"
+
+import { guides } from "./Content.ts"
 
 /** @internal */
 export const Guide = Schema.Struct({
@@ -16,10 +15,5 @@ export const Guide = Schema.Struct({
 /** @internal */
 export const readGuide = Effect.fn("Tide.Mcp.guide")(function*(input: Schema.Json) {
   const { topic } = yield* Schema.decodeUnknownEffect(Guide, { onExcessProperty: "error" })(input)
-  if (topic === "kinds") return Object.entries(KIND_GUIDE).map(([kind, guide]) => "- " + kind + ": " + guide).join("\n")
-
-  const path = topic === "safety" || topic === "x-algorithm" ?
-    "../../../assets/rules/" + topic + ".md" :
-    "../../../../skills/" + topic + "/SKILL.md"
-  return yield* (yield* FileSystem.FileSystem).readFileString(fileURLToPath(new URL(path, import.meta.url)))
-}, Effect.provide(NodeFileSystem.layer))
+  return guides[topic]
+})

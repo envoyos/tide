@@ -14,7 +14,7 @@ Change tables in the owning feature and expose them through [the schema](src/pla
 
 The runtime pool needs at least two connections. Use four by default. Run one replica. Live updates use local pub/sub. Allow two additional migration connections. The HTTP process answers `/health/live` with 204. Readiness at `/health` also requires a matching migration journal on the runtime pool and a reachable Core issuer. The worker, AI and storage report separately. Unknown means no recent operation has reported a result in this process.
 
-The pinned SDK and runtime patches bring signed extension settings, execution, readiness, service, workspace and review APIs to beta.2. Remove both when upgrading to published packages with these APIs. Use that CLI to sign a release. The older CLI rejects the new manifest. The signing script sets the minimum Core version to 0.1.0-beta.3 and the schema range to 1–1. Verify the first compatible version before publishing.
+The pinned SDK and runtime patches bring signed MCP content, extension settings, execution, readiness, service, workspace and review APIs to beta.2. Remove both when upgrading to published packages with these APIs. Use that CLI to sign a release. The older CLI rejects the new manifest. The signing script sets the minimum Core version to 0.1.0-beta.3 and the schema range to 1–1. Verify the first compatible version before publishing.
 
 ## Settings
 

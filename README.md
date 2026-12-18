@@ -53,7 +53,15 @@ envoyos app install release.json --apply "$APPROVAL" --publisher "$FINGERPRINT"
 
 The plan includes storage, job, background and trial permissions. Invitations and draft reviews are off by default. See [tester and reviewer access](server/ACCESS.md) for the settings and limits. Background access lets Tide act for the owner after the browser closes, including paired-device requests and scheduled work. Review the grant before installation. The installer provisions a dedicated database and runs migrations with a separate login.
 
-Add only the optional grants you need to the plan with `--grant intelligence.use,notifications.send,telegram.commands,mcp.tools,telemetry.emit,sharing.documents`. Configure AI in Console. Both roles need confidential inputs and structured output. Drafting also needs text, vision, tools and streaming. Set the app budget there. For Telegram, grant both commands and notifications and link the owner. Authorize individual MCP tools on a scoped client.
+Add only the optional grants you need to the plan with `--grant intelligence.use,notifications.send,telegram.commands,mcp.tools,mcp.resources,mcp.skills,mcp.prompts,telemetry.emit,sharing.documents`. Configure AI in Console. Both roles need confidential inputs and structured output. Drafting also needs text, vision, tools and streaming. Set the app budget there. For Telegram, grant both commands and notifications and link the owner.
+
+### MCP access
+
+Connect an OAuth client to the workspace MCP URL and approve its Tide permissions in Console. Choose **Stay connected** for scheduled runs. The client must support token refresh.
+
+- Skills include `tide-chat`, `tide-cycle` and `tide-weekly`. Approve the tools a skill needs separately.
+- Resources cover safety, X ranking and suggestion formats. The `tide.guide` tool can also read these guides and all three skill files.
+- Prompts include `draft-post` (account and topic), `review-mentions` and `weekly-review` (account). They ask for a response in chat using read tools.
 
 Before applying a CLI installation, put raw settings in `state/applications/<project>/<installation-id>/settings.env` with owner-only access. On a manual installation set them on the application container. Set `TIDE_EXTENSION_ORIGIN` to `chrome-extension://jcbcablfcefaegbmofdcnejcilajdpif` for the new unpacked Chromium extension. Older builds use the ID shown in `chrome://extensions`. Until then extension access is disabled. Keep `TIDE_AUDIT_IP_SALT` private and stable. The account limit defaults to ten. Override it with `TIDE_LIMIT_ACCOUNTS_PER_USER`. Manage recurring work in EnvoyOS Console. This beta requires a fresh Tide database and a Core build supporting durable jobs, timers and app recovery.
 

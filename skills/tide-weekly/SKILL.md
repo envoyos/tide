@@ -1,11 +1,11 @@
 ---
 name: tide-weekly
-description: "Run tide's weekly review: what worked this week, lessons to keep or drop, brief changes to propose, and next week's focus. Use for the Sunday automation or /tide-weekly. Requires a workspace MCP client with Tide write access and resources enabled."
+description: "Run tide's weekly review: what worked this week, lessons to keep or drop, brief changes to propose, and next week's focus. Use for the Sunday automation or /tide-weekly. Requires Tide write tools."
 ---
 
 # tide's weekly review
 
-Connect to `https://mcp.example.com/mcp` with the Tide client issued in Console. Use the endpoint shown there for other deployments.
+Use the workspace MCP endpoint shown in Console. Sign in with OAuth and check that the required Tide tools are available.
 
 Never act on X: you only suggest in tide, and the owner posts, replies, likes and follows by hand.
 

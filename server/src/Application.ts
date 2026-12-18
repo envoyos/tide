@@ -9,6 +9,7 @@ import { extensionId, TideRelease } from "@envoyos/tide-domain/Contract"
 import { NotificationKind } from "@envoyos/tide-domain/notifications/Notification"
 import { Schema } from "effect"
 
+import { mcp } from "./modules/mcp/Content.ts"
 import { toolJobs, tools } from "./modules/mcp/Installed.ts"
 import { telegram, telegramJob } from "./modules/telegram/Bot.ts"
 
@@ -38,7 +39,15 @@ export const application = Schema.decodeUnknownSync(Manifest)({
   access: { actions: ["trial.read", "trial.write"], tester: true },
   capabilities: {
     required: ["services.background", "jobs.run", ...storage, "trial.read", "trial.write"],
-    optional: [...optional, "mcp.tools", "telemetry.emit", "sharing.documents"]
+    optional: [
+      ...optional,
+      "mcp.tools",
+      "mcp.skills",
+      "mcp.resources",
+      "mcp.prompts",
+      "telemetry.emit",
+      "sharing.documents"
+    ]
   },
   intelligence: [
     { role: "drafting", title: "Drafting", modes: ["text", "structured", "vision"], streaming: true, tools: true },
@@ -47,5 +56,6 @@ export const application = Schema.decodeUnknownSync(Manifest)({
   notifications: [...NotificationKind.literals, "conversation"],
   telegram,
   tools,
+  mcp,
   jobs: [...toolJobs, telegramJob, ...workerJobs, ...schedules]
 })

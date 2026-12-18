@@ -8,7 +8,7 @@ import { Authentication } from "../Auth.ts"
 import { Forbidden } from "../Errors.ts"
 
 /**
- * The shared endpoint and client configuration. Replace the placeholder with the one-time token from Console.
+ * The shared endpoint and client configuration. The client starts OAuth at the workspace endpoint.
  *
  * @stability unstable
  * @category models
