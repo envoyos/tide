@@ -57,7 +57,7 @@ Add only the optional grants you need to the plan with `--grant intelligence.use
 
 ### MCP access
 
-Connect an OAuth client to the workspace MCP URL and approve its Tide permissions in Console. Choose **Stay connected** for scheduled runs. The client must support token refresh.
+Connect an OAuth client to the workspace MCP URL and approve its Tide permissions in Console. For scheduled runs, use a client that refreshes OAuth tokens automatically.
 
 - Skills include `tide-chat`, `tide-cycle` and `tide-weekly`. Approve the tools a skill needs separately.
 - Resources cover safety, X ranking and suggestion formats. The `tide.guide` tool can also read these guides and all three skill files.

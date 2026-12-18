@@ -117,7 +117,7 @@ function McpAccess() {
       icon={KEY}
       title="MCP access"
       stack
-      description={`Choose ${appName} tools and skills in Console. For scheduled runs, select Stay connected.`}
+      description={`Choose ${appName} permissions in Console. Scheduled runs need a client that refreshes OAuth tokens.`}
     >
       <a
         href={mcpUrl}
