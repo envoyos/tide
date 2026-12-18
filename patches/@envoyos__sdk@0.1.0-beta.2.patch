@@ -2,7 +2,7 @@ diff --git a/dist/Application.d.ts b/dist/Application.d.ts
 index d44b7659f9aa64a4ca5c3f8766b99ac4f249d03d..b047a532901618ad82dffb4e56e84c79ba2081ae 100644
 --- a/dist/Application.d.ts
 +++ b/dist/Application.d.ts
-@@ -127,6 +127,38 @@ export declare const Desktop: Schema.Struct<{
+@@ -127,6 +127,40 @@ export declare const Desktop: Schema.Struct<{
          }>>;
      }>]>>>;
  }>;
@@ -17,6 +17,8 @@ index d44b7659f9aa64a4ca5c3f8766b99ac4f249d03d..b047a532901618ad82dffb4e56e84c79
 +    readonly label: Schema.NonEmptyString;
 +    readonly kind: Schema.Literals<readonly ["text", "secret", "url", "boolean", "number", "select", "extension-origin", "duration"]>;
 +    readonly required: Schema.Boolean;
++    readonly extensionId: Schema.optionalKey<Schema.String>;
++    readonly generated: Schema.optionalKey<Schema.Literal<true>>;
 +    readonly choices: Schema.optionalKey<Schema.$Array<Schema.NonEmptyString>>;
 +}>;
 +/** Signed runtime pool requirements. Leave at least one connection for foreground requests.
@@ -41,7 +43,7 @@ index d44b7659f9aa64a4ca5c3f8766b99ac4f249d03d..b047a532901618ad82dffb4e56e84c79
  /**
   * The application version is independent of the manifest wire version.
   * @stability unstable
-@@ -136,6 +168,7 @@ export declare const Desktop: Schema.Struct<{
+@@ -136,6 +170,7 @@ export declare const Desktop: Schema.Struct<{
  export declare const Manifest: Schema.Struct<{
      readonly format: Schema.Literal<1>;
      readonly id: Schema.String;
@@ -49,7 +51,7 @@ index d44b7659f9aa64a4ca5c3f8766b99ac4f249d03d..b047a532901618ad82dffb4e56e84c79
      readonly name: Schema.NonEmptyString;
      readonly description: Schema.NonEmptyString;
      readonly version: Schema.String;
-@@ -194,6 +227,13 @@ export declare const Manifest: Schema.Struct<{
+@@ -194,6 +229,15 @@ export declare const Manifest: Schema.Struct<{
              }>>;
          }>]>>>;
      }>>;
@@ -58,12 +60,14 @@ index d44b7659f9aa64a4ca5c3f8766b99ac4f249d03d..b047a532901618ad82dffb4e56e84c79
 +        readonly label: Schema.NonEmptyString;
 +        readonly kind: Schema.Literals<readonly ["text", "secret", "url", "boolean", "number", "select", "extension-origin", "duration"]>;
 +        readonly required: Schema.Boolean;
++        readonly extensionId: Schema.optionalKey<Schema.String>;
++        readonly generated: Schema.optionalKey<Schema.Literal<true>>;
 +        readonly choices: Schema.optionalKey<Schema.$Array<Schema.NonEmptyString>>;
 +    }>>>;
      readonly resources: Schema.optionalKey<Schema.$Array<Schema.Struct<{
          readonly name: Schema.String;
          readonly label: Schema.NonEmptyString;
-@@ -207,6 +247,24 @@ export declare const Manifest: Schema.Struct<{
+@@ -207,6 +251,24 @@ export declare const Manifest: Schema.Struct<{
          readonly attempts: Schema.Int;
          readonly concurrency: Schema.Int;
          readonly intervalMinutes: Schema.optionalKey<Schema.Int>;
@@ -88,7 +92,7 @@ index d44b7659f9aa64a4ca5c3f8766b99ac4f249d03d..b047a532901618ad82dffb4e56e84c79
          readonly optionalCapabilities: Schema.optionalKey<Schema.$Array<Schema.String>>;
          readonly capabilities: Schema.optionalKey<Schema.$Array<Schema.String>>;
      }>>>;
-@@ -238,6 +296,17 @@ export declare const Manifest: Schema.Struct<{
+@@ -238,6 +300,17 @@ export declare const Manifest: Schema.Struct<{
          readonly required: Schema.$Array<Schema.String>;
          readonly optional: Schema.$Array<Schema.String>;
      }>;
@@ -106,7 +110,7 @@ index d44b7659f9aa64a4ca5c3f8766b99ac4f249d03d..b047a532901618ad82dffb4e56e84c79
  }>;
  /**
   * Validated public application metadata.
-@@ -263,8 +332,10 @@ export declare const Application: {
+@@ -263,8 +336,10 @@ export declare const Application: {
   * @category operations
   * @since 0.0.1
   */
@@ -122,7 +126,7 @@ diff --git a/dist/Application.js b/dist/Application.js
 index 733c9f6ea767447e3497200a3413741428d73904..a669bdbd5951011f6af09977c9867e6a277a0488 100644
 --- a/dist/Application.js
 +++ b/dist/Application.js
-@@ -74,6 +74,41 @@ export const Desktop = Schema.Struct({
+@@ -74,6 +74,43 @@ export const Desktop = Schema.Struct({
      commands: Schema.optionalKey(desktopLinks),
      widgets: Schema.optionalKey(Schema.Array(DesktopWidget).check(Schema.isMaxLength(8), uniqueDesktopIds))
  });
@@ -137,6 +141,8 @@ index 733c9f6ea767447e3497200a3413741428d73904..a669bdbd5951011f6af09977c9867e6a
 +    label: displayName,
 +    kind: Schema.Literals(["text", "secret", "url", "boolean", "number", "select", "extension-origin", "duration"]),
 +    required: Schema.Boolean,
++    extensionId: Schema.optionalKey(Schema.String.check(Schema.isPattern(/^[a-p]{32}$/))),
++    generated: Schema.optionalKey(Schema.Literal(true)),
 +    choices: Schema.optionalKey(Schema.Array(displayName).check(Schema.isMinLength(1), Schema.isMaxLength(32)))
 +});
 +const connections = Schema.Int.check(Schema.isBetween({ minimum: 1, maximum: 64 }));
@@ -164,7 +170,7 @@ index 733c9f6ea767447e3497200a3413741428d73904..a669bdbd5951011f6af09977c9867e6a
  /**
   * The application version is independent of the manifest wire version.
   * @stability unstable
-@@ -83,12 +118,14 @@ export const Desktop = Schema.Struct({
+@@ -83,12 +120,14 @@ export const Desktop = Schema.Struct({
  export const Manifest = Schema.Struct({
      format: Schema.Literal(1),
      id: applicationId,
@@ -179,7 +185,7 @@ index 733c9f6ea767447e3497200a3413741428d73904..a669bdbd5951011f6af09977c9867e6a
      resources: Schema.optionalKey(Schema.Array(Schema.Struct({ name: Schema.String.check(Schema.isPattern(/^[a-z][a-z0-9_-]{0,63}$/)), label: displayName }))),
      jobs: Schema.optionalKey(Declarations),
      events: Schema.optionalKey(Topics),
-@@ -102,9 +139,51 @@ export const Manifest = Schema.Struct({
+@@ -102,9 +141,52 @@ export const Manifest = Schema.Struct({
          streaming: Schema.Boolean,
          tools: Schema.Boolean
      })).check(Schema.isMaxLength(64))),
@@ -196,7 +202,8 @@ index 733c9f6ea767447e3497200a3413741428d73904..a669bdbd5951011f6af09977c9867e6a
 +        for (const field of settings) {
 +            if (field.choices && new Set(field.choices).size !== field.choices.length)
 +                return "Duplicate setting choice";
-+            if (!field.key.startsWith(prefix) || (field.kind === "select") !== !!field.choices) {
++            if (!field.key.startsWith(prefix) || (field.kind === "select") !== !!field.choices ||
++                (field.kind === "extension-origin") !== !!field.extensionId || (field.generated && field.kind !== "secret")) {
 +                return "Invalid app setting";
 +            }
 +        }
@@ -233,7 +240,7 @@ index 733c9f6ea767447e3497200a3413741428d73904..a669bdbd5951011f6af09977c9867e6a
      if (new Set(all).size !== all.length)
          return "Declare each capability once";
      for (const [grant, entries] of [
-@@ -173,9 +252,9 @@ export const Application = {
+@@ -173,9 +255,9 @@ export const Application = {
   * @category operations
   * @since 0.0.1
   */

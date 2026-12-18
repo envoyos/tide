@@ -14,14 +14,14 @@ Change tables in the owning feature and expose them through [the schema](src/pla
 
 The runtime pool needs at least two connections. Use four by default. Run one replica. Live updates use local pub/sub. Allow two additional migration connections. The HTTP process answers `/health/live` with 204. Readiness at `/health` also requires a matching migration journal on the runtime pool and a reachable Core issuer. The worker, AI and storage report separately. Unknown means no recent operation has reported a result in this process.
 
-The pinned SDK and runtime patches bring the execution, readiness, service, workspace and review APIs to beta.2. Remove both when upgrading to published packages with these APIs. Use that CLI to sign a release. The older CLI rejects the new manifest. The signing script sets the minimum Core version to 0.1.0-beta.3 and the schema range to 1–1. Verify the first compatible version before publishing.
+The pinned SDK and runtime patches bring signed extension settings, execution, readiness, service, workspace and review APIs to beta.2. Remove both when upgrading to published packages with these APIs. Use that CLI to sign a release. The older CLI rejects the new manifest. The signing script sets the minimum Core version to 0.1.0-beta.3 and the schema range to 1–1. Verify the first compatible version before publishing.
 
 ## Settings
 
 The [installation instructions](../README.md) list the main `TIDE_*` settings. Two settings control [invitations and draft reviews](ACCESS.md). Two more affect security.
 
 - `TIDE_TRUSTED_PROXY_HOPS` is the number of proxies that append to `x-forwarded-for` in front of Tide. It defaults to 1, the EnvoyOS edge. Raise it for each extra proxy or CDN, or every client shares the nearest proxy's address and its pairing limit. Set 0 when Tide is exposed directly, or clients can choose their own address.
-- `TIDE_AUDIT_IP_SALT` keys the address hashes in audit events. Without it Tide picks a random salt at each start and logs a warning, so hashes from before a restart no longer match.
+- `TIDE_AUDIT_IP_SALT` keys the address hashes in audit events. Console creates it once per installation. On manual installs, supply a stable random value. Without it Tide picks a random salt at each start and logs a warning, so earlier hashes no longer match.
 
 The [local development command](../README.md#develop-with-local-envoyos) sets `ENVOYOS_DEV_SEED=true` when you pass `--seed`. Tide honors it only at `https://tide.os.localhost` with an optional port. It adds sample drafts in the transaction that creates the owner. It never schedules a reminder or sends a post.
 

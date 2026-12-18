@@ -7,7 +7,7 @@ The extension captures activity while you browse X. It can display suggestions, 
 For a release build, follow the [installation and upgrade steps](../README.md#upgrade-the-extension). Start at step 2 below after loading the verified zip.
 
 1. Run `pnpm --filter @envoyos/tide-extension build` at the repository root. In Chromium's extension settings, enable **Developer mode**, choose **Load unpacked**, and select `extension/dist`.
-2. Copy the extension ID. Set `TIDE_EXTENSION_ORIGIN=chrome-extension://<id>` on the Tide server and restart it. Without this setting, extension requests are denied.
+2. Check that Chromium shows `jcbcablfcefaegbmofdcnejcilajdpif`. Console sets the trusted origin from the signed release. Local development uses the extension key. For a manual install, set `TIDE_EXTENSION_ORIGIN=chrome-extension://jcbcablfcefaegbmofdcnejcilajdpif` on the Tide server and restart it. Without this setting, extension requests are denied.
 3. In Tide, open **Settings**, then **Devices**. Choose **Pair the extension**. Name the browser. The code works once and expires in ten minutes.
 4. Open the extension popup. Enter your Tide address, such as `https://tide.example.com`, and the code. Choose **Pair** and grant access to that host. The device receives `ingest`, `read`, and `ask` permissions. Read access covers the owner's other X accounts too.
 5. Browse X and select **Upload now**. Check the last capture in Tide's extension settings. Reload the extension and refresh your X tabs after each rebuild.

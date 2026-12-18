@@ -1,13 +1,14 @@
 import { assert, it } from "@effect/vitest"
 import { installed, InstalledSession } from "@envoyos/runtime/Installed"
-import { Application } from "@envoyos/sdk/Application"
 import { ContractVersion, contractVersionHeader } from "@envoyos/tide-domain/Contract"
 import { DeviceId, UserId } from "@envoyos/tide-domain/Ids"
 import { ConfigProvider, Effect, Layer, Option } from "effect"
 import { FetchHttpClient, HttpRouter, HttpServerResponse } from "effect/http"
-import { randomUUID } from "node:crypto"
+import { createHash, randomUUID } from "node:crypto"
 import { fromUUID } from "typeid-js"
 
+import { manifest } from "../../../../../extension/manifest.ts"
+import { application } from "../../../../src/Application.ts"
 import { Devices } from "../../../../src/modules/devices/Devices.ts"
 import { BodyLimitMiddleware } from "../../../../src/platform/http/BodyLimit.ts"
 import { LiveCredentials } from "../../../../src/platform/http/Caller.ts"
@@ -16,16 +17,15 @@ import { ingress } from "../../../../src/platform/http/Ingress.ts"
 it.effect("checks extension origin, protocol and credentials before dispatching a paired request", () =>
   Effect.gen(function*() {
     const origin = "https://tide.example.org"
-    const extension = "chrome-extension://" + "a".repeat(32)
+    const key = manifest(application.version).key
+    const digest = createHash("sha256").update(Buffer.from(key, "base64")).digest("hex").slice(0, 32)
+    const id = digest.replace(/./g, (digit) => String.fromCharCode(97 + parseInt(digit, 16)))
+    const field = application.settings?.find((field) => field.key === "TIDE_EXTENSION_ORIGIN")
+
+    assert.strictEqual(field?.extensionId, id)
+    const extension = "chrome-extension://" + id
     const owner = randomUUID()
-    const auth = yield* installed(Application.make({
-      id: "tide",
-      name: "Tide",
-      description: "Tide",
-      version: "0.0.1",
-      surfaces: ["web"],
-      capabilities: { required: [], optional: [] }
-    })).pipe(
+    const auth = yield* installed(application).pipe(
       Effect.provide(FetchHttpClient.layer),
       Effect.provide(ConfigProvider.layer(ConfigProvider.fromUnknown({
         ENVOYOS_ISSUER: "https://api.example.org",
@@ -71,6 +71,8 @@ it.effect("checks extension origin, protocol and credentials before dispatching 
     assert.strictEqual((yield* request("OPTIONS", "/tide/me", preflightHeaders)).status, 403)
     const headers = { origin: extension, [contractVersionHeader]: String(ContractVersion) }
     assert.strictEqual((yield* request("POST", pair, { ...headers, origin: "https://other.example.org" })).status, 403)
+    const other = { ...headers, origin: "chrome-extension://" + "b".repeat(32) }
+    assert.strictEqual((yield* request("POST", pair, other)).status, 403)
     assert.strictEqual((yield* request("POST", pair, { origin: extension })).status, 426)
     assert.strictEqual((yield* request("POST", pair, { ...headers, "content-length": "999999" })).status, 413)
     assert.strictEqual((yield* request("POST", pair, headers)).status, 201)

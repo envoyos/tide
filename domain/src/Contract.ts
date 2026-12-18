@@ -22,6 +22,14 @@ export const ContractVersion = 3
 export const TideRelease = "0.1.0-beta.2"
 
 /**
+ * Chromium derives this ID from the public key in the unpacked extension manifest.
+ * @stability unstable
+ * @category constants
+ * @since 0.0.1
+ */
+export const extensionId = "jcbcablfcefaegbmofdcnejcilajdpif"
+
+/**
  * @stability unstable
  * @category constants
  * @since 0.0.1

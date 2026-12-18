@@ -2,6 +2,7 @@ import { useAtomValue } from "@effect/atom-react/Hooks"
 import type { Account } from "@envoyos/tide-domain/accounts/Account"
 import { type AccountCaptureHealth, CaptureHealth } from "@envoyos/tide-domain/capture/CaptureHealth"
 import { Rebuild } from "@envoyos/tide-domain/capture/Rebuild"
+import { extensionId } from "@envoyos/tide-domain/Contract"
 import { AccountId, RebuildId } from "@envoyos/tide-domain/Ids"
 import type { Settings } from "@envoyos/tide-domain/settings/Settings"
 import { Badge } from "@envoyos/tide-ui/badge"
@@ -14,6 +15,7 @@ import * as DateTime from "effect/DateTime"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { ArchiveIcon, Trash2Icon, TriangleAlertIcon } from "lucide-react"
 import { type ReactNode, useCallback, useMemo, useState } from "react"
+
 import { accountsAtom } from "../../../atoms/accounts.ts"
 import { settingsAtom } from "../../../atoms/settings.ts"
 import { useAccountRef } from "../../../hooks/useAccountRef.ts"
@@ -112,14 +114,22 @@ export function ExtensionScreen() {
               for a local build.
             </p>
           </Step>
-          <Step n={3} title="Allow this browser">
+          <Step n={3} title="Check the extension ID">
             <p>
-              Check the ID in Chromium. For the official build, set this value on the Tide server and restart it.
+              The ID in Chromium must match{" "}
+              <code className="font-mono text-fg">{extensionId}</code>. EnvoyOS Console sets the trusted origin when it
+              installs Tide.
             </p>
-            <CopyField
-              value="TIDE_EXTENSION_ORIGIN=chrome-extension://jcbcablfcefaegbmofdcnejcilajdpif"
-              label="the extension origin"
-            />
+            <details>
+              <summary className="cursor-pointer rounded-sm font-medium text-fg focus-ring">
+                Manual installation
+              </summary>
+              <p className="my-2">Set this value on the Tide server and restart it.</p>
+              <CopyField
+                value={"TIDE_EXTENSION_ORIGIN=chrome-extension://" + extensionId}
+                label="the extension origin"
+              />
+            </details>
           </Step>
           <Step n={4} title="Pair it">
             <p>

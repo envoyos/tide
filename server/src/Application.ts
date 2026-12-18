@@ -5,7 +5,7 @@
  */
 import { Manifest } from "@envoyos/sdk/Application"
 
-import { TideRelease } from "@envoyos/tide-domain/Contract"
+import { extensionId, TideRelease } from "@envoyos/tide-domain/Contract"
 import { NotificationKind } from "@envoyos/tide-domain/notifications/Notification"
 import { Schema } from "effect"
 
@@ -18,6 +18,7 @@ import { optional, storage, workerJobs } from "./roles/Intents.ts"
 /** @internal */
 export const application = Schema.decodeUnknownSync(Manifest)({
   format: 1,
+  profile: "background",
   id: "tide",
   name: "Tide",
   version: TideRelease,
@@ -27,8 +28,8 @@ export const application = Schema.decodeUnknownSync(Manifest)({
   settings: [
     { key: "TIDE_TESTERS", kind: "boolean", label: "Accept trial invitations", required: false },
     { key: "TIDE_DRAFT_REVIEWS", kind: "boolean", label: "Allow draft reviews", required: false },
-    { key: "TIDE_EXTENSION_ORIGIN", kind: "extension-origin", label: "Extension origin", required: false },
-    { key: "TIDE_AUDIT_IP_SALT", kind: "secret", label: "Audit address salt", required: false },
+    { key: "TIDE_EXTENSION_ORIGIN", kind: "extension-origin", extensionId, label: "Extension origin", required: true },
+    { key: "TIDE_AUDIT_IP_SALT", kind: "secret", label: "Audit address salt", required: true, generated: true },
     { key: "TIDE_LIMIT_ACCOUNTS_PER_USER", kind: "number", label: "Account limit", required: false },
     { key: "TIDE_TRUSTED_PROXY_HOPS", kind: "number", label: "Trusted proxy hops", required: false }
   ],
