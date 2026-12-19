@@ -4,7 +4,7 @@ set -euo pipefail
 image=${1:?Pass a local Tide image}
 name="tide-proof-$(openssl rand -hex 6)"
 cleanup() {
-  docker rm -f "$name-app" "$name-db" >/dev/null 2>&1 || true
+  docker rm -fv "$name-app" "$name-db" >/dev/null 2>&1 || true
   docker network rm "$name" >/dev/null
 }
 docker network create --internal "$name" >/dev/null
