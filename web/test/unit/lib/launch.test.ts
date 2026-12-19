@@ -1,8 +1,9 @@
 import { assert, it } from "@effect/vitest"
 import { Forbidden, RateLimited } from "@envoyos/tide-domain/Errors"
-import { Cause, Option } from "effect"
+import { Cause, Effect, Option } from "effect"
 import { AsyncResult, AtomRegistry } from "effect/reactivity"
 
+import { readIdentity } from "../../../src/lib/identity.ts"
 import { duringRefresh, seed, take } from "../../../src/lib/launch.ts"
 
 it("a later grant cannot reuse display preferences and a refresh cannot replay the launch snapshot", () => {
@@ -23,3 +24,11 @@ it("keeps the previous workspace through throttling and hides it when access is 
   assert.strictEqual(refresh(new RateLimited({ retryAfterSeconds: 1 })), previous)
   assert.isTrue(AsyncResult.isFailure(refresh(new Forbidden({ reason: "missingScope" }))))
 })
+
+it.effect("a throttled bootstrap reports a temporary outage", () =>
+  Effect.gen(function*() {
+    const response = Promise.resolve(new Response(null, { status: 429, headers: { "Retry-After": "3" } }))
+    const identity = yield* readIdentity("/auth/bootstrap", response)
+
+    assert.strictEqual(identity, "unavailable")
+  }))
