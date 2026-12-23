@@ -90,7 +90,9 @@ const start = Effect.fn("Tide.start")(function*(url: string, pending?: Promise<R
       const reason = response.status === 401 ? "signedOut" : response.status === 403 ? "guest" : "unavailable"
       return root.render(<Access reason={reason} />)
     }
-    const { openTrial, TrialBoundary } = yield* Effect.tryPromise(() => import("./features/trial/Session.tsx"))
+    const { openTrial, TrialBoundary } = yield* Effect.tryPromise(() =>
+      import("./features/trial/screens/TrialBoundary.tsx")
+    )
     const trial = yield* openTrial(response)
     scopeDones()
     yield* restoreRoute()

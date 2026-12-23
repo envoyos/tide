@@ -14,7 +14,7 @@ import { Textarea } from "@envoyos/tide-ui/textarea"
 import { format } from "date-fns"
 import { useEffect, useState } from "react"
 
-import { confirmed } from "./confirmation.ts"
+import { confirmed } from "../model/confirmation.ts"
 
 export interface TrialProps {
   readonly workspace: typeof Workspace.Type

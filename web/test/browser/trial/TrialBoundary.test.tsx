@@ -2,7 +2,7 @@ import { afterEach, assert, describe, expect, it, vi } from "@effect/vitest"
 import { act } from "react"
 import { page } from "vitest/browser"
 
-import { TrialBoundary } from "../../../src/features/trial/Session.tsx"
+import { TrialBoundary } from "../../../src/features/trial/screens/TrialBoundary.tsx"
 import { mount, unmountAll } from "../mount.ts"
 import { answered, serve } from "../server.ts"
 

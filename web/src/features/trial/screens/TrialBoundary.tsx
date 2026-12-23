@@ -3,7 +3,7 @@ import { type Change, TrialSession } from "@envoyos/tide-domain/trial/Workspace"
 import { Effect, Schema } from "effect"
 import { useEffect, useRef, useState } from "react"
 
-import { Trial } from "./Trial.tsx"
+import { TrialScreen } from "./TrialScreen.tsx"
 
 const endpoint = "/trial/workspace"
 const send = (url: string, init?: RequestInit) => Effect.tryPromise((signal) => fetch(url, {
@@ -138,5 +138,5 @@ export function TrialBoundary({ initial, close }: { initial: Session; close: (re
       )
     )
   }
-  return <Trial workspace={workspace} save={save} busy={busy} error={error} reconnecting={reconnecting} />
+  return <TrialScreen workspace={workspace} save={save} busy={busy} error={error} reconnecting={reconnecting} />
 }

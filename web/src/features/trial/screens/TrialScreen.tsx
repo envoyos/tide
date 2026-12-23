@@ -16,9 +16,9 @@ import {
 } from "lucide-react"
 import { useState } from "react"
 
-import { Page } from "../../components/layout/Page.tsx"
-import { DraftEditor, type TrialProps } from "./DraftEditor.tsx"
-import { Directory, Growth } from "./Examples.tsx"
+import { Page } from "../../../components/layout/Page.tsx"
+import { DraftEditor, type TrialProps } from "../components/DraftEditor.tsx"
+import { Directory, Growth } from "../components/Examples.tsx"
 
 const views = [
   ["Home", HouseIcon],
@@ -40,7 +40,7 @@ const dateTime = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeS
  * @category Components
  * @since 0.0.1
  */
-export function Trial(props: TrialProps) {
+export function TrialScreen(props: TrialProps) {
   return <TrialWorkspace key={`${props.workspace.id}-${props.workspace.writable}`} {...props} />
 }
 

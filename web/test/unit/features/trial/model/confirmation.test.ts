@@ -1,6 +1,6 @@
 import { assert, it } from "@effect/vitest"
 
-import { confirmed } from "../../../src/features/trial/confirmation.ts"
+import { confirmed } from "../../../../../src/features/trial/model/confirmation.ts"
 
 it("keeps a trial edit until a newer revision contains the submitted text and calendar time", () => {
   const draft = {
