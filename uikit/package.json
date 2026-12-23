@@ -5,10 +5,11 @@
   "description": "Documentation site for @envoyos/tide-ui: foundations, components and tide's screens with live demos",
   "type": "module",
   "scripts": {
-    "dev": "vite dev --port 4006",
+    "dev": "vite dev",
     "build": "vite build",
     "build:artifact": "vite build --mode artifact --outDir dist-artifact",
     "preview": "vite preview",
+    "preview:artifact": "vite preview --outDir dist-artifact",
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {

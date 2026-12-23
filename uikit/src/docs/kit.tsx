@@ -37,7 +37,7 @@ export function Section({
       <div className="flex flex-col gap-1.5">
         <h2
           id={anchor}
-          className="scroll-mt-24 text-[22px] leading-7 font-semibold tracking-[-0.02em] text-fg"
+          className="text-[22px] leading-7 font-semibold tracking-[-0.02em] text-fg"
         >
           <Link to="." hash={anchor} hashScrollIntoView={scroll} className="rounded-sm focus-ring">
             {title}

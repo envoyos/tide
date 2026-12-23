@@ -5,9 +5,14 @@
 
 @source "../../ui/src";
 
+/* Clears the 56px sticky header that only phones show, so a section scrolled into view is not hidden under it. */
 @layer base {
   html {
-    scroll-padding-top: 88px;
+    scroll-padding-top: 72px;
+
+    @variant md {
+      scroll-padding-top: 24px;
+    }
   }
 }
 
