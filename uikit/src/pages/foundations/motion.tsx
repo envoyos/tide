@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react"
 
-import { spring } from "@envoyos/tide-ui/lib/motion"
+import { duration, ease, spring, transition } from "@envoyos/tide-ui/lib/motion"
 import { motion } from "motion/react"
 
 import { Replay } from "../../docs/foundations-demo.tsx"
@@ -32,36 +32,27 @@ const PRINCIPLES = [
   }
 ] as const
 
-const DURATION_COLUMNS = ["Token", "Duration", "Curve", "Used for"] as const
+const DURATION_COLUMNS = ["Token", "Duration", "Preset", "Used for"] as const
 
-const DURATIONS = [
-  {
-    name: "instant",
-    type: "100ms",
-    default: "menus",
-    description: "Menus and tooltips."
-  },
-  {
-    name: "fast",
-    type: "150ms",
-    default: "fades",
-    description: "Backdrops, exits and colour changes."
-  },
-  { name: "base", type: "220ms", default: "swift", description: "Toggles, popovers and toasts." },
-  { name: "slow", type: "300ms", default: "swift", description: "Dialogs and sheets." },
-  {
-    name: "morph",
-    type: "400ms",
-    default: "snappy",
-    description: "Height changes and page swaps."
-  },
-  {
-    name: "reveal",
-    type: "800ms",
-    default: "overshoot",
-    description: "Rare moments, like a goal reached."
+const DURATION_USES: Readonly<Record<keyof typeof duration, string>> = {
+  instant: "Menus and tooltips.",
+  fast: "Backdrops, exits and color changes.",
+  base: "Toggles, popovers and toasts.",
+  slow: "Dialogs and sheets.",
+  morph: "Height changes and page swaps.",
+  reveal: "Rare moments, like a goal reached."
+}
+
+// Each row reads ui's own values: the duration, and the `transition` preset built on it, if one is.
+const DURATIONS = Object.entries(duration).map(([name, seconds]) => {
+  const preset = Object.entries(transition).find(([, value]) => value.duration === seconds)?.[0]
+  return {
+    name,
+    type: `${Math.round(seconds * 1000)}ms`,
+    ...(preset === undefined ? {} : { default: `transition.${preset}` }),
+    description: Object.entries(DURATION_USES).find(([token]) => token === name)?.[1] ?? ""
   }
-] as const
+})
 
 const SPRINGS = [
   { name: "snappy", value: spring.snappy, use: "Sliding pills, active indicators" },
@@ -96,11 +87,7 @@ function SpringLane({ name, value, use }: (typeof SPRINGS)[number]) {
 }
 
 const POP = { initial: { opacity: 0, scale: 0.4 }, animate: { opacity: 1, scale: 1 } } as const
-const POP_TRANSITIONS = [
-  { duration: 0.8, ease: [0.175, 0.885, 0.32, 1.275], delay: 0.1 },
-  { duration: 0.8, ease: [0.175, 0.885, 0.32, 1.275], delay: 0.2 },
-  { duration: 0.8, ease: [0.175, 0.885, 0.32, 1.275], delay: 0.3 }
-] as const
+const POP_TRANSITIONS = [0.1, 0.2, 0.3].map((delay) => ({ duration: duration.reveal, ease: ease.overshoot, delay }))
 const DOT_COLOURS = ["bg-sky", "bg-sun", "bg-leaf"] as const
 
 export default function MotionPage() {

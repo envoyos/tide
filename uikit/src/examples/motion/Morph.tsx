@@ -2,16 +2,7 @@ import { useCallback, useState } from "react"
 
 import { Button } from "@envoyos/tide-ui/button"
 import { MorphHeight, MorphSwap } from "@envoyos/tide-ui/morph"
-import {
-  Building2Icon,
-  CalendarIcon,
-  CalendarRangeIcon,
-  CheckIcon,
-  ChevronLeftIcon,
-  type LucideIcon,
-  UserIcon,
-  UsersIcon
-} from "lucide-react"
+import { BotIcon, CheckIcon, ChevronLeftIcon, EyeIcon, type LucideIcon, PencilIcon, PuzzleIcon } from "lucide-react"
 import { AnimatePresence, motion } from "motion/react"
 
 interface Choice {
@@ -19,33 +10,38 @@ interface Choice {
   readonly Icon: LucideIcon
   readonly title: string
   readonly detail: string
-  readonly price: string
+  readonly tag: string
 }
 
 const STEPS: ReadonlyArray<
   { readonly title: string; readonly action: string; readonly choices: ReadonlyArray<Choice> }
 > = [
   {
-    title: "Choose a plan",
+    title: "Connect a device",
     action: "Continue",
     choices: [
-      { id: "personal", Icon: UserIcon, title: "Personal", detail: "One seat, unlimited projects", price: "$8" },
-      { id: "team", Icon: UsersIcon, title: "Team", detail: "Up to 20 seats, shared workspaces", price: "$24" },
-      {
-        id: "enterprise",
-        Icon: Building2Icon,
-        title: "Enterprise",
-        detail: "SSO, audit logs and support",
-        price: "Custom"
-      }
+      { id: "extension", Icon: PuzzleIcon, title: "The extension", detail: "Reads X as you browse", tag: "Code" },
+      { id: "agent", Icon: BotIcon, title: "An agent", detail: "Claude or another MCP client", tag: "Token" }
     ]
   },
   {
-    title: "Billing",
-    action: "Confirm",
+    title: "What it may do",
+    action: "Make the device",
     choices: [
-      { id: "monthly", Icon: CalendarIcon, title: "Monthly", detail: "Cancel any time", price: "$24/mo" },
-      { id: "yearly", Icon: CalendarRangeIcon, title: "Yearly", detail: "Two months free", price: "$240/yr" }
+      {
+        id: "read",
+        Icon: EyeIcon,
+        title: "Read",
+        detail: "Accounts, captures, suggestions and results",
+        tag: "1 scope"
+      },
+      {
+        id: "write",
+        Icon: PencilIcon,
+        title: "Read and write",
+        detail: "Also suggestions, notes and plans",
+        tag: "2 scopes"
+      }
     ]
   }
 ]
@@ -77,7 +73,7 @@ function ChoiceRow({ choice, selected, onSelect }: {
           <span className="font-medium text-fg">{choice.title}</span>
           <span className="truncate text-[13px] text-fg-muted">{choice.detail}</span>
         </span>
-        <span className="text-sm font-medium text-fg tabular">{choice.price}</span>
+        <span className="text-sm font-medium text-fg tabular">{choice.tag}</span>
         <span
           className={`grid size-5 shrink-0 place-items-center rounded-full transition-colors ${
             selected ? "bg-accent-solid text-white" : "shadow-[inset_0_0_0_1.5px_var(--color-border-strong)]"
@@ -93,7 +89,7 @@ function ChoiceRow({ choice, selected, onSelect }: {
 export default function Morph() {
   const [step, setStep] = useState(0)
   const [direction, setDirection] = useState(1)
-  const [chosen, setChosen] = useState<ReadonlyArray<string>>(["team", "yearly"])
+  const [chosen, setChosen] = useState<ReadonlyArray<string>>(["agent", "write"])
   const forward = useCallback(() => {
     setDirection(1)
     setStep((value) => (value + 1) % STEPS.length)
