@@ -7,26 +7,38 @@ export const meta: PageMeta = {
   title: "Time picker",
   group: "Forms",
   order: 19,
-  lead: "Pick a time of day on a 24-hour clock, every quarter hour.",
+  lead: "Pick a time of day from a list, on a 12- or 24-hour clock.",
   uses: ["@ui-sdk/react/select"]
 }
 
 const PROPS = [
   { name: "value", type: "number | null", description: "Minutes after midnight; null before one is chosen." },
   { name: "onValueChange", type: "(minutes) => void", description: "Runs with the minutes after midnight chosen." },
-  {
-    name: "step",
-    type: "number",
-    default: "15",
-    description: "Whole minutes between the times offered. A value between them is listed too."
-  },
-  { name: "hourCycle", type: "12 | 24", default: "24", description: "Names times \"21:30\" or \"9:30 PM\"." },
+  { name: "step", type: "number", default: "15", description: "Minutes between the times offered." },
   {
     name: "isDisabled",
     type: "(minutes) => boolean",
     description: "Times that can't be chosen. They stay in the list, dimmed, so the day keeps its shape."
   },
+  {
+    name: "hourCycle",
+    type: "12 | 24",
+    default: "12",
+    description: "The clock the times are named on: \"9:30 PM\" or \"21:30\"."
+  },
+  {
+    name: "shading",
+    type: "(minutes) => number",
+    description: "How good each time is, from 0 to 1. Each time gets a short bar, fuller for the better ones."
+  },
   { name: "placeholder", type: "string", default: "\"Time\"", description: "Shown before a time is chosen." },
+  { name: "disabled", type: "boolean", default: "false", description: "Turns off the whole picker." },
+  {
+    name: "aria-label",
+    type: "string",
+    default: "\"Time\"",
+    description: "Names the picker. Say what the time is for."
+  },
   { name: "size", type: "\"sm\" | \"md\" | \"lg\"", default: "\"md\"", description: "The field's height." }
 ] as const
 
@@ -40,8 +52,8 @@ export default function TimePickerPage() {
       <Section title="Times that can't be chosen">
         <Preview height="lg" example={disabledTimes} />
         <Note>
-          The schedule dialog dims the times already past and, for a reply, those after it expires. A popover on
-          desktop, a sheet on small touch screens.
+          The schedule dialog dims the times already past and, for a reply, those after it expires. It opens as a
+          popover on desktop and as a sheet on small touch screens.
         </Note>
       </Section>
 
