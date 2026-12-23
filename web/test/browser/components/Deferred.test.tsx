@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "@effect/vitest"
 import { act, useState } from "react"
-import { page, userEvent } from "vitest/browser"
+import { page } from "vitest/browser"
 
 import { mount, unmountAll } from "../mount.ts"
 
@@ -35,7 +35,10 @@ describe("idle", () => {
     const Picker = picker()
     await act(async () => mount(document.createElement("div")).render(<Picker />))
 
-    await userEvent.click(page.getByRole("button", { name: "Accounts" }))
+    // A DOM click, not userEvent: Playwright finds the test frame by name, and at a file's first moments on a cold run it
+    // can still hold the previous file's frame, which the next step detaches.
+    const standIn = page.getByRole("button", { name: "Accounts" }).element()
+    await act(async () => standIn.dispatchEvent(new MouseEvent("click", { bubbles: true })))
 
     await expect.element(page.getByText("Menu, opened from its stand-in")).toBeVisible()
   })
