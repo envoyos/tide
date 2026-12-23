@@ -10,11 +10,14 @@ import {
   CommandList
 } from "@envoyos/tide-ui/command"
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@envoyos/tide-ui/dialog"
-import { Kbd, KbdGroup } from "@envoyos/tide-ui/kbd"
+import { Kbd } from "@envoyos/tide-ui/kbd"
 import { toast } from "@envoyos/tide-ui/toast"
+import { formatShortcut } from "@ui-sdk/core/shortcuts"
 import { FolderIcon, SearchIcon } from "lucide-react"
 
 import { PROJECTS } from "../../docs/samples/team.ts"
+
+const SHORTCUT = "mod+k"
 
 const FOLDER = <FolderIcon aria-hidden="true" />
 
@@ -26,13 +29,13 @@ export default function InButton() {
   }, [])
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger variant="soft" shortcut="mod+k" className="w-64 justify-start text-fg-muted">
+      <DialogTrigger variant="soft" shortcut={SHORTCUT} className="w-64 justify-start text-fg-muted">
         <SearchIcon aria-hidden="true" />
         Search projects
-        <KbdGroup className="ml-auto">
-          <Kbd size="sm">⌘</Kbd>
-          <Kbd size="sm">K</Kbd>
-        </KbdGroup>
+        {/* "mod" is Command on Apple platforms and Control elsewhere, so the cap shows the keys this platform binds. */}
+        <Kbd size="sm" className="ml-auto">
+          {formatShortcut(SHORTCUT)}
+        </Kbd>
       </DialogTrigger>
       <DialogContent showClose={false} className="mt-[12vh] mb-auto w-[min(480px,calc(100%-2rem))]">
         <DialogTitle className="sr-only">Search projects</DialogTitle>
