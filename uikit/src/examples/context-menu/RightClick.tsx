@@ -10,7 +10,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle
 } from "@envoyos/tide-ui/alert-dialog"
-import { Avatar } from "@envoyos/tide-ui/avatar"
+import { NameCard } from "@envoyos/tide-ui/card"
 import {
   ContextMenu,
   ContextMenuCheckboxItem,
@@ -24,7 +24,6 @@ import {
   ContextMenuSubTrigger,
   ContextMenuTrigger
 } from "@envoyos/tide-ui/context-menu"
-import { cn } from "@envoyos/tide-ui/lib/cn"
 import { toast } from "@envoyos/tide-ui/toast"
 import {
   BellIcon,
@@ -39,8 +38,6 @@ import {
   Trash2Icon
 } from "lucide-react"
 
-import { avatar, TEAM } from "../../docs/samples/team.ts"
-
 const PLUS = <PlusIcon aria-hidden="true" />
 const COPY = <CopyIcon aria-hidden="true" />
 const SHARE = <Share2Icon aria-hidden="true" />
@@ -50,7 +47,11 @@ const PAUSE = <PauseIcon aria-hidden="true" />
 const PLAY = <PlayIcon aria-hidden="true" />
 const TRASH = <Trash2Icon aria-hidden="true" />
 
-const MEMBERS = TEAM.slice(0, 4)
+const MEMBERS = 4
+
+// A grey that stays dark in both themes, so the card's white text keeps 4.5:1 while paused.
+const PAUSED_COLOR = "#5c5c5c"
+const ACTIVE_COLOR = "var(--color-accent-solid)"
 
 /** Resolves to whether the text landed, so the caller confirms only a real copy. */
 async function copyText(text: string) {
@@ -100,39 +101,24 @@ export default function RightClick() {
   return (
     <>
       <ContextMenu onAction={run}>
-        <ContextMenuTrigger
-          aria-label="Website, right-click for actions"
-          className={cn(
-            "flex h-[180px] w-[300px] flex-col justify-between rounded-[22px] p-[18px] text-white shadow-raised transition-colors",
-            paused ? "bg-fg-muted" : "bg-accent-solid"
-          )}
-        >
-          <span className="flex items-center justify-between">
-            <span className="grid size-7 place-items-center rounded-full bg-white/20">
-              {notifications ?
-                <BellIcon aria-label="Notifications on" className="size-4" /> :
-                <BellOffIcon aria-label="Notifications off" className="size-4" />}
-            </span>
-            <span className="rounded-full bg-white/20 px-2.5 py-1 text-[12px] font-semibold">
-              {paused ? "Paused" : "Active"}
-            </span>
-          </span>
-          <span className="flex items-end justify-between">
-            <span className="font-display text-[26px] leading-none font-semibold tracking-[-0.02em]">
-              Website
-            </span>
-            <span className="flex -space-x-1.5">
-              {MEMBERS.map((member) => (
-                <Avatar
-                  key={member.username}
-                  size="sm"
-                  name={member.name}
-                  src={avatar(member.username)}
-                  className="ring-2 ring-white/30"
-                />
-              ))}
-            </span>
-          </span>
+        <ContextMenuTrigger aria-label="Website, right-click for actions" className="w-[300px] rounded-[22px]">
+          <NameCard
+            name="Website"
+            color={paused ? PAUSED_COLOR : ACTIVE_COLOR}
+            count={MEMBERS}
+            mark={
+              <span className="grid size-7 place-items-center rounded-full bg-white/20">
+                {notifications ?
+                  <BellIcon role="img" aria-label="Notifications on" className="size-4" /> :
+                  <BellOffIcon role="img" aria-label="Notifications off" className="size-4" />}
+              </span>
+            }
+            status={
+              <span className="rounded-full bg-white/20 px-2.5 py-1 text-[12px] font-semibold">
+                {paused ? "Paused" : "Active"}
+              </span>
+            }
+          />
         </ContextMenuTrigger>
         <ContextMenuContent>
           <ContextMenuGroup>
