@@ -106,6 +106,10 @@ const STACK = cn(
   "@max-lg/table:[&_td:not([data-label])]:before:hidden @max-lg/table:[&_td:not([data-label])]:justify-start @max-lg/table:[&_td:not([data-label])]:pb-1.5 @max-lg/table:[&_td:not([data-label])]:text-left"
 )
 
+/**
+ * Every part names its role, because a stacked table changes `display`, which strips the implicit table roles in
+ * Safari.
+ */
 export function Table({ className, layout = "scroll", containerClassName, ...props }: TableProps) {
   return (
     <div
@@ -118,6 +122,7 @@ export function Table({ className, layout = "scroll", containerClassName, ...pro
       )}
     >
       <table
+        role="table"
         {...props}
         className={cn(
           "w-full caption-bottom border-separate border-spacing-0 text-[15px]",
@@ -132,6 +137,7 @@ export function Table({ className, layout = "scroll", containerClassName, ...pro
 export function TableHeader({ className, ...props }: ComponentProps<"thead">) {
   return (
     <thead
+      role="rowgroup"
       {...props}
       className={cn("sticky top-0 z-10 bg-bg/85 backdrop-blur-md dark:bg-bg-2/85", className)}
     />
@@ -139,13 +145,14 @@ export function TableHeader({ className, ...props }: ComponentProps<"thead">) {
 }
 
 export function TableBody({ className, ...props }: ComponentProps<"tbody">) {
-  return <tbody {...props} className={cn("[&>tr:last-child>td]:border-b-0", className)} />
+  return <tbody role="rowgroup" {...props} className={cn("[&>tr:last-child>td]:border-b-0", className)} />
 }
 
 /** A body row tints on hover; `data-selected` or `aria-selected` marks it chosen. */
 export function TableRow({ className, ...props }: ComponentProps<"tr">) {
   return (
     <tr
+      role="row"
       {...props}
       className={cn(
         "transition-colors duration-100 in-[tbody]:hover:bg-hover",
@@ -169,6 +176,7 @@ export type TableHeadProps = ComponentProps<"th"> & {
 export function TableHead({ className, sort, onSort, numeric = false, children, ...props }: TableHeadProps) {
   return (
     <th
+      role="columnheader"
       {...props}
       aria-sort={sort}
       className={cn(
@@ -212,6 +220,7 @@ export type TableCellProps = ComponentProps<"td"> & {
 export function TableCell({ className, numeric = false, label, ...props }: TableCellProps) {
   return (
     <td
+      role="cell"
       {...props}
       data-label={label}
       className={cn(
