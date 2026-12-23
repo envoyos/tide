@@ -211,6 +211,54 @@ describe("PostCalendar", () => {
     assert.deepStrictEqual(onSchedule.mock.calls, [["draft", new Date(2030, 0, 8, 10).getTime()]])
   })
 
+  it("a draft moved while its schedule is pending stays on the grid and moves after it", async () => {
+    let confirm: () => void = () => undefined
+    const onSchedule = vi.fn((_id: string, _at: number) => new Promise<void>((resolve) => (confirm = resolve)))
+    const onMove = vi.fn((_id: string, _at: number) => Promise.resolve())
+    const host = document.body.appendChild(
+      Object.assign(document.createElement("div"), { style: "width:800px;height:900px" })
+    )
+    await act(async () =>
+      mount(host).render(
+        <PostCalendar
+          {...CALENDAR}
+          posts={NO_POSTS}
+          drafts={DRAFTS}
+          date={LATER}
+          onMove={onMove}
+          onSchedule={onSchedule}
+        />
+      )
+    )
+    await act(async () => host.querySelector<HTMLElement>("[aria-controls]")!.click())
+    host.querySelector<HTMLElement>("[data-draft-id=draft]")!.focus()
+    await act(async () => userEvent.keyboard("{Enter}"))
+    await act(async () => userEvent.keyboard("{Enter}"))
+
+    const block = host.querySelector<HTMLElement>("[data-post-id=draft]")!
+    const column = host.querySelector("[data-day]")!.getBoundingClientRect()
+    const hourHeight = column.height / 4
+    // The new block animates in; grab it once it rests at 09:00
+    await vi.waitFor(() => assert.closeTo(block.getBoundingClientRect().top, column.top + hourHeight, 1))
+    const { left, top } = block.getBoundingClientRect()
+    const pointer = { bubbles: true, isPrimary: true, button: 0, pointerId: 1, pointerType: "mouse" }
+    await act(async () => {
+      block.dispatchEvent(new PointerEvent("pointerdown", { ...pointer, clientX: left + 10, clientY: top + 5 }))
+      const y = top + 5 + hourHeight
+      window.dispatchEvent(new PointerEvent("pointermove", { ...pointer, clientX: left + 10, clientY: y }))
+      window.dispatchEvent(new PointerEvent("pointerup", { ...pointer, clientX: left + 10, clientY: y }))
+    })
+    const shown = host.querySelector("[data-post-id=draft]")?.getAttribute("aria-label")?.split(", ")[1]
+    const early = onMove.mock.calls.length
+
+    await act(async () => confirm())
+
+    assert.deepStrictEqual(
+      [shown, early, onMove.mock.calls],
+      ["10:00", 0, [["draft", new Date(2030, 0, 8, 10).getTime()]]]
+    )
+  })
+
   it("Escape leaves a draft being placed in the tray", async () => {
     const onSchedule = vi.fn((_id: string, _at: number) => Promise.resolve())
     const host = document.body.appendChild(
