@@ -182,8 +182,7 @@ export class HealthExplain extends Context.Service<HealthExplain, {
         const users = yield* db.selectDistinct({ userId: accountsTable.userId }).from(accountsTable)
           .where(isNull(accountsTable.archivedAt)).pipe(Effect.orDie)
         let computed = 0
-        for (const { userId: id } of users) {
-          const userId = id as UserId
+        for (const { userId } of users) {
           yield* Effect.gen(function*() {
             const { timeZone } = yield* settings.get(userId)
             if (!hasPassed(now, timeZone, DAILY_AT)) return

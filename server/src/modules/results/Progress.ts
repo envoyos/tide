@@ -44,7 +44,6 @@ export class Progress extends Context.Service<Progress, {
       const settings = yield* UserSettings
 
       const done = Effect.fn("Progress.done")(function*(userId: UserId, account: Account) {
-        const owner = userId
         const { timeZone } = yield* settings.get(userId)
         const now = zonedOf(yield* DateTime.now, timeZone)
         const dayStart = DateTime.toUtc(DateTime.startOf(now, "day"))
@@ -54,7 +53,7 @@ export class Progress extends Context.Service<Progress, {
         const since = DateTime.min(weekStart, dayStart)
 
         const own = account.xUserId === null ? [] : yield* db.select({ post: posts.post }).from(posts).where(and(
-          eq(posts.userId, owner),
+          eq(posts.userId, userId),
           eq(posts.authorXUserId, account.xUserId),
           gte(posts.createdAt, since),
           isNull(posts.deletedAt),
@@ -73,7 +72,7 @@ export class Progress extends Context.Service<Progress, {
           postedPostId: suggestions.postedPostId,
           at: suggestions.postedAt
         }).from(suggestions).where(and(
-          eq(suggestions.userId, owner),
+          eq(suggestions.userId, userId),
           eq(suggestions.accountId, account.id),
           eq(suggestions.status, "posted"),
           gte(suggestions.postedAt, DateTime.min(monthStart, since)),

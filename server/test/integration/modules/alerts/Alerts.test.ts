@@ -1,5 +1,5 @@
 import { assert, describe, layer } from "@effect/vitest"
-import type { XPostId, XUserId } from "@envoyos/tide-domain/Ids"
+import { XPostId, XUserId } from "@envoyos/tide-domain/Ids"
 import * as ChatTest from "effect/chat/ChatTest"
 import * as DateTime from "effect/DateTime"
 import * as Effect from "effect/Effect"
@@ -63,15 +63,15 @@ layer(TestFeatures)("Alerts", (it) => {
         const chat = yield* ChatTest.ChatTest
         const accounts = yield* Accounts
         yield* accounts.create(user.id, accountInput("me"))
-        const me = "100" as XUserId
+        const me = XUserId.make("100")
         const account = (yield* accounts.identify(user.id, "me", me))!
-        const ana = fullPerson({ id: "201" as XUserId, handle: "ana" })
+        const ana = fullPerson({ id: XUserId.make("201"), handle: "ana" })
         yield* (yield* People).save(yield* Database, user.id, [{ user: ana, seenAt: yield* DateTime.now }])
         yield* savePosts(user.id, [plainPost({
-          id: "11" as XPostId,
+          id: XPostId.make("11"),
           authorId: ana.id,
-          conversationId: "11" as XPostId,
-          replyTo: { postId: "1" as XPostId, userId: me, handle: "me" },
+          conversationId: XPostId.make("11"),
+          replyTo: { postId: XPostId.make("1"), userId: me, handle: "me" },
           createdAt: DateTime.makeUnsafe(0)
         })])
         yield* (yield* PeopleStats).refresh(user.id, account.id)
@@ -81,7 +81,7 @@ layer(TestFeatures)("Alerts", (it) => {
         const reply = yield* chat.click(message!.id, "br")
         assert.deepStrictEqual(yield* (yield* TelegramActions).take(user.id, reply.value!), {
           _tag: "Action",
-          action: { _tag: "briefReply", accountId: account.id, postId: "11" as XPostId }
+          action: { _tag: "briefReply", accountId: account.id, postId: XPostId.make("11") }
         })
       }))
 

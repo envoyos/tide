@@ -45,7 +45,6 @@ export class DriftAlerts extends Context.Service<DriftAlerts, {
       const queue = yield* Intents
 
       const xChanged = Effect.fn("DriftAlerts.xChanged")(function*(userId: UserId) {
-        const owner = userId
         const now = yield* DateTime.now
         const day = dayOf(now.epochMilliseconds, (yield* settings.get(userId)).timeZone)
         const since = DateTime.subtract(now, { days: WINDOW_DAYS })
@@ -61,7 +60,7 @@ export class DriftAlerts extends Context.Service<DriftAlerts, {
           captures,
           and(eq(captures.userId, captureOperations.userId), eq(captures.id, captureOperations.captureId))
         ).where(and(
-          eq(captureOperations.userId, owner),
+          eq(captureOperations.userId, userId),
           eq(captureOperations.parserVersion, PARSER_VERSION),
           gte(captures.receivedAt, since)
         )).pipe(Effect.orDie)
@@ -84,7 +83,7 @@ export class DriftAlerts extends Context.Service<DriftAlerts, {
           // Read clean again: said once for the latest alert about it.
           const prefix = `xChanged:${operation.operation}:`
           const [alerted] = yield* db.select({ key: notificationLog.key }).from(notificationLog).where(and(
-            eq(notificationLog.userId, owner),
+            eq(notificationLog.userId, userId),
             sql`left(${notificationLog.key}, ${prefix.length}) = ${prefix}`
           )).orderBy(desc(notificationLog.sentAt)).limit(1).pipe(Effect.orDie)
           if (alerted === undefined) continue
@@ -102,7 +101,7 @@ export class DriftAlerts extends Context.Service<DriftAlerts, {
           first: min(unknownOperations.seenAt),
           kinds: sql<Array<string>>`array_agg(distinct ${unknownOperations.pageKind})`
         }).from(unknownOperations).where(and(
-          eq(unknownOperations.userId, owner),
+          eq(unknownOperations.userId, userId),
           isNotNull(unknownOperations.pageKind)
         )).groupBy(unknownOperations.operation).pipe(Effect.orDie)
         const recent = fresh.filter((row) =>

@@ -1,5 +1,5 @@
 import type { NotFound } from "@envoyos/tide-domain/Errors"
-import type { AccountId, UserId, XPostId } from "@envoyos/tide-domain/Ids"
+import { type AccountId, type UserId, XPostId } from "@envoyos/tide-domain/Ids"
 import type { PostCard } from "@envoyos/tide-domain/library/PostCard"
 import { type BestTimesGrid, bestTimesGridOf } from "@envoyos/tide-domain/results/BestTimes"
 import { ByTag, byTagOf, type TaggedOutcome } from "@envoyos/tide-domain/results/ByTag"
@@ -115,7 +115,6 @@ export class WhatWorks extends Context.Service<WhatWorks, {
       ) {
         const account = yield* accounts.get(userId, query.account)
         if (account.verifiedAt === null || account.xUserId === null) return []
-        const owner = userId
         const since = DateTime.subtractDuration(yield* DateTime.now, Duration.days(query.days))
 
         // Each post's latest analytics for the account, read once.
@@ -124,7 +123,7 @@ export class WhatWorks extends Context.Service<WhatWorks, {
           impressions: postAnalytics.impressions,
           metrics: postAnalytics.metrics
         }).from(postAnalytics).where(and(
-          eq(postAnalytics.userId, owner),
+          eq(postAnalytics.userId, userId),
           eq(postAnalytics.accountId, account.id)
         )).orderBy(postAnalytics.xPostId, desc(postAnalytics.capturedAt)).as("latest")
 
@@ -142,7 +141,7 @@ export class WhatWorks extends Context.Service<WhatWorks, {
           .leftJoin(postTags, and(eq(postTags.userId, posts.userId), eq(postTags.xPostId, posts.xPostId)))
           .leftJoin(latest, eq(latest.xPostId, posts.xPostId))
           .where(and(
-            eq(posts.userId, owner),
+            eq(posts.userId, userId),
             eq(posts.authorXUserId, account.xUserId),
             gte(posts.createdAt, since),
             isNull(posts.deletedAt),
@@ -150,7 +149,7 @@ export class WhatWorks extends Context.Service<WhatWorks, {
           )).orderBy(desc(posts.createdAt)).pipe(Effect.orDie)
 
         return rows.map((row): OwnOutcome => ({
-          postId: row.xPostId as XPostId,
+          postId: XPostId.make(row.xPostId),
           at: row.post.createdAt,
           kind: row.post.replyTo === null ? "original" : "reply",
           tags: row.hook === null || row.format === null || row.topics === null || row.length === null
@@ -220,13 +219,12 @@ export class WhatWorks extends Context.Service<WhatWorks, {
           kind,
           median(recent.filter((post) => post.kind === kind).map((post) => post.impressions))
         ]))
-        const owner = userId
         // What matched a suggestion has its relative outcome; and when each post was last repurposed.
         const matched = own.length === 0 ? [] : yield* db.select({
           postId: suggestions.postedPostId,
           relative: sql<number | null>`(${suggestions.outcome}->'relative'->>'impressions')::float8`
         }).from(suggestions).where(and(
-          eq(suggestions.userId, owner),
+          eq(suggestions.userId, userId),
           eq(suggestions.accountId, query.account),
           eq(suggestions.status, "posted")
         )).pipe(Effect.orDie)

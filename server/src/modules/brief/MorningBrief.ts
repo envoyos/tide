@@ -1,6 +1,6 @@
 import { BriefFacts, type BriefSection } from "@envoyos/tide-domain/brief/Brief"
 import type { NotFound } from "@envoyos/tide-domain/Errors"
-import type { AccountId, SuggestionId, UserId, XPostId, XUserId } from "@envoyos/tide-domain/Ids"
+import type { AccountId, UserId } from "@envoyos/tide-domain/Ids"
 import type { PostCard } from "@envoyos/tide-domain/library/PostCard"
 import { textOf } from "@envoyos/tide-domain/suggestions/Draft"
 import { effectiveDraft } from "@envoyos/tide-domain/suggestions/Lifecycle"
@@ -154,20 +154,20 @@ export class MorningBrief extends Context.Service<MorningBrief, {
               items: [
                 ...waitingPeople.items.map((waiting) => ({
                   text: `@${waiting.person.handle} is waiting for an answer: ${snippet(waiting.post.post.text)}`,
-                  postId: waiting.post.post.id as XPostId,
-                  xUserId: waiting.person.id as XUserId
+                  postId: waiting.post.post.id,
+                  xUserId: waiting.person.id
                 })),
                 ...followers.items.map((person) => ({
                   text: `@${person.profile.handle} followed you (${
                     person.profile.followers.toLocaleString("en")
                   } followers)`,
-                  xUserId: person.profile.id as XUserId
+                  xUserId: person.profile.id
                 })),
                 ...mentioned.items.map((mention) => ({
                   text: `${by(mention.card)} ${
                     mention.kind === "replied" ? "replied" : mention.kind === "quoted" ? "quoted you" : "mentioned you"
                   }: ${snippet(mention.card.post.text)}`,
-                  postId: mention.card.post.id as XPostId
+                  postId: mention.card.post.id
                 }))
               ]
             },
@@ -202,7 +202,7 @@ export class MorningBrief extends Context.Service<MorningBrief, {
                     ? ""
                     : wallTimeOf(row.at, timeZone)
                 } ${snippet(textOf(effectiveDraft(row)))}`.trim(),
-                suggestionId: row.id as SuggestionId
+                suggestionId: row.id
               }))
             }
           ]

@@ -86,25 +86,24 @@ export class Reminders extends Context.Service<Reminders, {
       const posting = yield* Posting
       const notifications = yield* Notifications
       const live = yield* LiveEvents
-      const owner = (userId: UserId) => userId
 
       const find = Effect.fnUntraced(function*(userId: UserId, id: ReminderId) {
         const [row] = yield* db.select().from(reminders).where(
-          and(eq(reminders.userId, owner(userId)), eq(reminders.id, id))
+          and(eq(reminders.userId, userId), eq(reminders.id, id))
         ).pipe(Effect.orDie)
         return row
       })
 
       const ofSuggestion = Effect.fn("Reminders.ofSuggestion")(function*(userId: UserId, suggestionId: SuggestionId) {
         const rows = yield* db.select().from(reminders).where(and(
-          eq(reminders.userId, owner(userId)),
+          eq(reminders.userId, userId),
           eq(reminders.suggestionId, suggestionId)
         )).orderBy(asc(reminders.createdAt), asc(reminders.id)).pipe(Effect.orDie)
         return rows.map((row) =>
           new Reminder({
-            id: row.id as ReminderId,
-            suggestionId: row.suggestionId as SuggestionId,
-            accountId: row.accountId as Reminder["accountId"],
+            id: row.id,
+            suggestionId: row.suggestionId,
+            accountId: row.accountId,
             at: row.at,
             status: row.status
           })
@@ -138,14 +137,14 @@ export class Reminders extends Context.Service<Reminders, {
 
       const cancel = (userId: UserId, id: ReminderId) =>
         db.update(reminders).set({ status: "cancelled" }).where(
-          and(eq(reminders.userId, owner(userId)), eq(reminders.id, id))
+          and(eq(reminders.userId, userId), eq(reminders.id, id))
         ).pipe(Effect.orDie)
 
       // Keep download tickets out of notification history. The owner redeems each link on Tide.
       const imagesOf = Effect.fnUntraced(function*(userId: UserId, mediaIds: ReadonlyArray<MediaId>) {
         if (mediaIds.length === 0) return []
         const rows = yield* db.select().from(storedMedia).where(and(
-          eq(storedMedia.userId, owner(userId)),
+          eq(storedMedia.userId, userId),
           inArray(storedMedia.id, mediaIds),
           isNotNull(storedMedia.confirmedAt)
         )).pipe(Effect.orDie)
@@ -179,7 +178,7 @@ export class Reminders extends Context.Service<Reminders, {
       const deliver = Effect.fn("Reminders.deliver")(function*(userId: UserId, id: ReminderId) {
         const reminder = yield* find(userId, id)
         if (reminder === undefined || reminder.status !== "pending") return { _tag: "Gone" } as const
-        const detail = yield* suggestions.get(userId, reminder.suggestionId as SuggestionId).pipe(Effect.option)
+        const detail = yield* suggestions.get(userId, reminder.suggestionId).pipe(Effect.option)
         if (
           Option.isNone(detail) || detail.value.suggestion.status !== "scheduled" ||
           (yield* accounts.get(userId, detail.value.suggestion.accountId).pipe(Effect.orDie)).archivedAt !== null
@@ -214,7 +213,7 @@ export class Reminders extends Context.Service<Reminders, {
           return { _tag: "Gone" } as const
         }
         yield* db.update(reminders).set({ status: "sent" }).where(
-          and(eq(reminders.userId, owner(userId)), eq(reminders.id, id))
+          and(eq(reminders.userId, userId), eq(reminders.id, id))
         ).pipe(Effect.orDie)
         yield* live.publish(
           userId,
@@ -230,14 +229,14 @@ export class Reminders extends Context.Service<Reminders, {
       const render = Effect.fn("Reminders.render")(function*(userId: UserId, id: ReminderId) {
         const reminder = yield* find(userId, id)
         if (reminder === undefined) return null
-        const detail = yield* suggestions.get(userId, reminder.suggestionId as SuggestionId).pipe(Effect.option)
+        const detail = yield* suggestions.get(userId, reminder.suggestionId).pipe(Effect.option)
         if (Option.isNone(detail)) return null
         return yield* compose(userId, reminder.at, detail.value.suggestion, 0)
       })
 
       const suggestionOf = Effect.fn("Reminders.suggestionOf")(function*(userId: UserId, id: ReminderId) {
         const reminder = yield* find(userId, id)
-        return reminder === undefined ? null : reminder.suggestionId as SuggestionId
+        return reminder === undefined ? null : reminder.suggestionId
       })
 
       const move = Effect.fn("Reminders.move")(function*(userId: UserId, id: ReminderId, to: "hour" | "tomorrow") {
@@ -250,7 +249,7 @@ export class Reminders extends Context.Service<Reminders, {
           : DateTime.isGreaterThan(tomorrow, now)
           ? tomorrow
           : DateTime.add(now, { days: 1 })
-        const moved = yield* suggestions.schedule(userId, BY_OWNER, reminder.suggestionId as SuggestionId, at).pipe(
+        const moved = yield* suggestions.schedule(userId, BY_OWNER, reminder.suggestionId, at).pipe(
           Effect.option
         )
         return Option.isSome(moved) ? at : null
@@ -263,7 +262,7 @@ export class Reminders extends Context.Service<Reminders, {
           const skipped = yield* suggestions.skip(
             userId,
             BY_OWNER,
-            reminder.suggestionId as SuggestionId,
+            reminder.suggestionId,
             [reason],
             undefined
           ).pipe(Effect.option)
@@ -274,7 +273,7 @@ export class Reminders extends Context.Service<Reminders, {
       const posted = Effect.fn("Reminders.posted")(function*(userId: UserId, id: ReminderId) {
         const reminder = yield* find(userId, id)
         if (reminder === undefined) return false
-        const done = yield* posting.post(userId, BY_OWNER, reminder.suggestionId as SuggestionId, {
+        const done = yield* posting.post(userId, BY_OWNER, reminder.suggestionId, {
           postId: null,
           postedAt: null,
           match: { by: "owner", similarity: null, confidence: "sure" }

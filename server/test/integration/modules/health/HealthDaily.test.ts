@@ -1,5 +1,5 @@
 import { assert, describe, layer } from "@effect/vitest"
-import type { XPostId, XUserId } from "@envoyos/tide-domain/Ids"
+import { XPostId, XUserId } from "@envoyos/tide-domain/Ids"
 import { dayOf } from "@envoyos/tide-domain/time/LocalClock"
 import * as ChatTest from "effect/chat/ChatTest"
 import * as DateTime from "effect/DateTime"
@@ -38,9 +38,9 @@ layer(TestFeatures)("HealthDaily", (it) => {
       Array.from({ length: 56 }, (_, n) => {
         const at = end - (Math.floor(n / 2) + 0.5) * DAY + (n % 2) * 3_600_000
         return plainPost({
-          id: `${now}${String(n).padStart(2, "0")}` as XPostId,
-          authorId: ME.id as XUserId,
-          conversationId: `${now}${String(n).padStart(2, "0")}` as XPostId,
+          id: XPostId.make(`${now}${String(n).padStart(2, "0")}`),
+          authorId: XUserId.make(ME.id),
+          conversationId: XPostId.make(`${now}${String(n).padStart(2, "0")}`),
           createdAt: DateTime.makeUnsafe(at),
           counts: { views: n < 14 ? 400 : 4000, likes: 1, replies: 0, reposts: 0, quotes: 0, bookmarks: 0 }
         })

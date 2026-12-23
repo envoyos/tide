@@ -1,6 +1,6 @@
 import { assert, describe, layer } from "@effect/vitest"
 import { BriefFacts } from "@envoyos/tide-domain/brief/Brief"
-import type { DeviceId } from "@envoyos/tide-domain/Ids"
+import { DeviceId } from "@envoyos/tide-domain/Ids"
 import { Day } from "@envoyos/tide-domain/time/LocalClock"
 import * as Effect from "effect/Effect"
 import { Accounts } from "../../../../src/modules/accounts/Accounts.ts"
@@ -12,7 +12,7 @@ import { ownerFixture } from "../../../fixtures/Users.ts"
 import { TestFeatures } from "../../../utils/TestFeatures.ts"
 
 const OWNER = { kind: "owner" } as const
-const LAPTOP = "device_01m9d3xr80f8dr5gymwqvafe69" as DeviceId
+const LAPTOP = DeviceId.make("device_01m9d3xr80f8dr5gymwqvafe69")
 const SAVE = { dryRun: false }
 const DAY = Day.make("2026-12-11")
 

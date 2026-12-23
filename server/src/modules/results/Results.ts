@@ -179,7 +179,6 @@ export class Results extends Context.Service<Results, {
       })
 
       const post = Effect.fn("Results.post")(function*(userId: UserId, xPostId: string) {
-        const owner = userId
         const card = (yield* cards.cards(userId, [xPostId])).get(xPostId)
         const account = card === undefined
           ? undefined
@@ -187,16 +186,16 @@ export class Results extends Context.Service<Results, {
         if (card === undefined || account === undefined) return yield* new NotFound({ resource: "post", id: xPostId })
 
         const metrics = yield* db.select().from(postMetrics).where(
-          and(eq(postMetrics.userId, owner), eq(postMetrics.xPostId, xPostId))
+          and(eq(postMetrics.userId, userId), eq(postMetrics.xPostId, xPostId))
         ).orderBy(asc(postMetrics.capturedAt)).pipe(Effect.orDie)
         const engaged = yield* db.select().from(interactions).where(and(
-          eq(interactions.userId, owner),
+          eq(interactions.userId, userId),
           eq(interactions.accountId, account.id),
           eq(interactions.xPostId, xPostId)
         )).orderBy(desc(interactions.at)).pipe(Effect.orDie)
         const people = yield* cards.people(userId, engaged.map((row) => row.xUserId))
         const [tagged] = yield* db.select().from(postTags).where(
-          and(eq(postTags.userId, owner), eq(postTags.xPostId, xPostId))
+          and(eq(postTags.userId, userId), eq(postTags.xPostId, xPostId))
         ).pipe(Effect.orDie)
 
         return new PostStory({
@@ -255,13 +254,12 @@ export class Results extends Context.Service<Results, {
         query: { readonly account: AccountId; readonly days?: number | undefined }
       ) {
         yield* accounts.get(userId, query.account)
-        const owner = userId
         const account = query.account
         const since = yield* windowStart(query.days ?? DEFAULT_DAYS.audience)
         const { timeZone } = yield* settings.get(userId)
 
         const hourly = yield* db.select().from(audienceHourly).where(and(
-          eq(audienceHourly.userId, owner),
+          eq(audienceHourly.userId, userId),
           eq(audienceHourly.accountId, account),
           eq(audienceHourly.metric, HEATMAP_METRIC),
           gte(audienceHourly.hour, since)
@@ -291,7 +289,7 @@ export class Results extends Context.Service<Results, {
           count: sql<number>`sum(${audienceBreakdown.count})`.mapWith(Number)
         })
           .from(audienceBreakdown).where(and(
-            eq(audienceBreakdown.userId, owner),
+            eq(audienceBreakdown.userId, userId),
             eq(audienceBreakdown.accountId, account),
             inArray(metric, [BREAKDOWN_METRIC, "Fav", "Share", "Bookmark", "Follow", "Reply", "Retweet", "ProfilePic"]),
             gte(audienceBreakdown.day, since)
@@ -320,7 +318,6 @@ export class Results extends Context.Service<Results, {
         if (me === null) return new Growth({ followers: [], markers: [] })
         const since = yield* windowStart(query.days ?? DEFAULT_DAYS.growth)
 
-        const owner = userId
         const id = query.account
         const activity = yield* db.select({
           day: accountDaily.day,
@@ -328,13 +325,13 @@ export class Results extends Context.Service<Results, {
           count: accountDaily.count
         })
           .from(accountDaily).where(and(
-            eq(accountDaily.userId, owner),
+            eq(accountDaily.userId, userId),
             eq(accountDaily.accountId, id),
             gte(accountDaily.day, since)
           )).pipe(Effect.orDie)
         const playback = yield* db.select({ day: videoDaily.day, metric: videoDaily.metric, count: videoDaily.count })
           .from(videoDaily).where(and(
-            eq(videoDaily.userId, owner),
+            eq(videoDaily.userId, userId),
             eq(videoDaily.accountId, id),
             gte(videoDaily.day, since)
           )).pipe(Effect.orDie)

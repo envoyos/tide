@@ -25,7 +25,7 @@ type Row = typeof accountHealthDaily.$inferSelect
 
 const toDay = (row: Row) =>
   new HealthDay({
-    accountId: row.accountId as AccountId,
+    accountId: row.accountId,
     day: row.day,
     reachMedian7d: row.reachMedian7d,
     reachMedian28d: row.reachMedian28d,
@@ -85,7 +85,6 @@ export class HealthDaily extends Context.Service<HealthDaily, {
         )
 
       const compute = Effect.fn("HealthDaily.compute")(function*(userId: UserId, accountId: AccountId, day: Day) {
-        const owner = userId
         const account = yield* accounts.get(userId, accountId).pipe(Effect.orDie)
         const { timeZone } = yield* settings.get(userId)
         const { end, start } = boundsOf(day, timeZone)
@@ -98,7 +97,7 @@ export class HealthDaily extends Context.Service<HealthDaily, {
           impressions: postAnalytics.impressions,
           metrics: postAnalytics.metrics
         }).from(postAnalytics).where(and(
-          eq(postAnalytics.userId, owner),
+          eq(postAnalytics.userId, userId),
           eq(postAnalytics.accountId, accountId),
           lt(postAnalytics.capturedAt, at(end))
         )).orderBy(postAnalytics.xPostId, desc(postAnalytics.capturedAt)).as("latest")
@@ -107,7 +106,7 @@ export class HealthDaily extends Context.Service<HealthDaily, {
           impressions: latest.impressions,
           metrics: latest.metrics
         }).from(posts).leftJoin(latest, eq(latest.xPostId, posts.xPostId)).where(and(
-          eq(posts.userId, owner),
+          eq(posts.userId, userId),
           eq(posts.authorXUserId, me),
           gte(posts.createdAt, at(end - 28 * DAY)),
           lt(posts.createdAt, at(end)),
@@ -129,7 +128,7 @@ export class HealthDaily extends Context.Service<HealthDaily, {
             Effect.succeed(undefined) :
             db.select({ followers: peopleSnapshots.followers }).from(peopleSnapshots)
               .where(and(
-                eq(peopleSnapshots.userId, owner),
+                eq(peopleSnapshots.userId, userId),
                 eq(peopleSnapshots.xUserId, me),
                 lte(peopleSnapshots.capturedAt, at(ms))
               )).orderBy(desc(peopleSnapshots.capturedAt)).limit(1).pipe(
@@ -139,14 +138,14 @@ export class HealthDaily extends Context.Service<HealthDaily, {
         const followersNow = yield* followersAt(end)
         const followersBefore = yield* followersAt(end - 7 * DAY)
         const unfollows = yield* db.select({ at: relationshipChanges.at }).from(relationshipChanges).where(and(
-          eq(relationshipChanges.userId, owner),
+          eq(relationshipChanges.userId, userId),
           eq(relationshipChanges.accountId, accountId),
           eq(relationshipChanges.change, "unfollowedBy"),
           gte(relationshipChanges.at, at(end - 28 * DAY)),
           lt(relationshipChanges.at, at(end))
         )).pipe(Effect.orDie)
         const [capture] = yield* db.select({ at: max(captures.receivedAt) }).from(captures).where(and(
-          eq(captures.userId, owner),
+          eq(captures.userId, userId),
           arrayContains(captures.accountIds, [accountId]),
           lt(captures.receivedAt, at(end))
         )).pipe(Effect.orDie)
@@ -188,7 +187,7 @@ export class HealthDaily extends Context.Service<HealthDaily, {
         const sameFlags = stored !== undefined &&
           stored.flags.map((flag) => flag.code).join() === flags.map((flag) => flag.code).join()
         const row = {
-          userId: owner,
+          userId,
           accountId,
           day,
           ...numbers,
@@ -221,10 +220,10 @@ export class HealthDaily extends Context.Service<HealthDaily, {
           eq(accountHealthDaily.userId, userId),
           gte(accountHealthDaily.day, yesterday)
         )).orderBy(accountHealthDaily.accountId, desc(accountHealthDaily.day)).pipe(Effect.orDie)
-        const active = new Set((yield* accounts.list(userId)).map((account) => account.id as string))
+        const active = new Set((yield* accounts.list(userId)).map((account) => account.id))
         return rows.filter((row) => row.flags.length > 0 && active.has(row.accountId)).map((row) =>
           new HealthToday({
-            accountId: row.accountId as AccountId,
+            accountId: row.accountId,
             day: row.day,
             flags: row.flags,
             explanation: row.explanation

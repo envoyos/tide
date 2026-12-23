@@ -91,13 +91,12 @@ export class MorningBriefText extends Context.Service<MorningBriefText, {
       const settings = yield* UserSettings
 
       const write = Effect.fn("MorningBriefText.write")(function*(userId: UserId) {
-        const owner = userId
         const { notifications, timeZone } = yield* settings.get(userId)
         const at = DateTime.addDuration(yield* DateTime.now, AHEAD)
         if (!hasPassed(at, timeZone, notifications.briefAt)) return false
         const day = dayOf(at.epochMilliseconds, timeZone)
         const [written] = yield* db.select({ day: morningBriefs.day }).from(morningBriefs)
-          .where(and(eq(morningBriefs.userId, owner), eq(morningBriefs.day, day))).pipe(Effect.orDie)
+          .where(and(eq(morningBriefs.userId, userId), eq(morningBriefs.day, day))).pipe(Effect.orDie)
         if (written !== undefined) return false
 
         const mine = yield* accountList.list(userId)
@@ -113,7 +112,7 @@ export class MorningBriefText extends Context.Service<MorningBriefText, {
         if (outcome._tag === "Skipped") return false
 
         const inserted = yield* db.insert(morningBriefs).values({
-          userId: owner,
+          userId,
           day,
           text: outcome.value.text.trim(),
           model: outcome.model,
@@ -131,7 +130,7 @@ export class MorningBriefText extends Context.Service<MorningBriefText, {
           .where(isNull(accounts.archivedAt)).pipe(Effect.orDie)
         let wrote = 0
         for (const { userId } of users) {
-          const done = yield* write(userId as UserId).pipe(
+          const done = yield* write(userId).pipe(
             Effect.catchCause((cause) =>
               Effect.as(Effect.logError("Writing the morning brief failed for a user", { userId }, cause), false)
             )
