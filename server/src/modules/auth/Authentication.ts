@@ -70,7 +70,10 @@ export const AuthenticationLive = Layer.effect(
   Effect.gen(function*() {
     const credentials = yield* LiveCredentials
     const authenticate: Authentication["Service"]["session"] = Effect.fnUntraced(function*(httpEffect) {
-      const caller = yield* credentials.resolve(yield* HttpServerRequest.HttpServerRequest)
+      // An outage dies here, where DefectReporting answers it as a retryable Unavailable.
+      const caller = yield* credentials.resolve(yield* HttpServerRequest.HttpServerRequest).pipe(
+        Effect.catchTag("DatabaseError", Effect.die)
+      )
       yield* Effect.annotateCurrentSpan("user.id", caller.id)
       return yield* Effect.provideService(httpEffect, CurrentUser, caller)
     })

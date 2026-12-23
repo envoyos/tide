@@ -41,7 +41,7 @@ export const originOf = (caller: McpCaller["Service"]): Origin =>
  * @since 0.0.1
  */
 export const callerContext = Effect.fn("Tide.Mcp.caller")(function*(owner: string, clientId: string) {
-  const user = yield* (yield* Users).ensure(owner)
+  const user = yield* (yield* Users).ensure(owner).pipe(Effect.orDie)
   const deviceId = DeviceId.make(fromUUID(clientId, "device"))
   const cycleId = yield* (yield* Cycles).current(user.id, deviceId)
   const client = "MCP " + clientId

@@ -12,6 +12,7 @@ import type * as HttpServerRequest from "effect/http/HttpServerRequest"
 import * as Layer from "effect/Layer"
 import * as Option from "effect/Option"
 import { createHash } from "node:crypto"
+import type { DatabaseError } from "../db/DatabaseError.ts"
 
 /**
  * A request's caller: its session's and its device token's hashes, if it has them, and its address.
@@ -47,7 +48,8 @@ const hashOf = (secret: string | undefined): string | null =>
 
 /**
  * Whether a session cookie's or a device token's secret names a live one. A port: the auth module answers it, so the
- * platform's middlewares key a caller by a session or device only once it is real.
+ * platform's middlewares key a caller by a session or device only once it is real. `DatabaseError` means it couldn't
+ * tell: the request limits then treat the caller as unchecked.
  *
  * @stability unstable
  * @category services
@@ -56,7 +58,7 @@ const hashOf = (secret: string | undefined): string | null =>
 export class LiveCredentials extends Context.Service<LiveCredentials, {
   readonly resolve: (
     request: HttpServerRequest.HttpServerRequest
-  ) => Effect.Effect<CurrentUser["Service"], Unauthenticated>
+  ) => Effect.Effect<CurrentUser["Service"], Unauthenticated | DatabaseError>
 }>()("@envoyos/tide-server/LiveCredentials") {}
 
 /**

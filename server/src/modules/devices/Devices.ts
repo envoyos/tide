@@ -14,6 +14,7 @@ import * as Option from "effect/Option"
 import { createHash, randomBytes } from "node:crypto"
 import { typeid } from "typeid-js"
 import { Database, type Transaction } from "../../platform/db/Database.ts"
+import { type DatabaseError, mapDatabaseErrors } from "../../platform/db/DatabaseError.ts"
 import { AuditLog, type Client } from "../audit/AuditLog.ts"
 import { LiveEvents } from "../events/LiveEvents.ts"
 import { users } from "../users/tables.ts"
@@ -93,8 +94,11 @@ export class Devices extends Context.Service<Devices, {
   readonly rename: (userId: UserId, id: DeviceId, name: string, client: Client) => Effect.Effect<Device, NotFound>
   /** Revokes one of the user's live devices: its token stops working at once. */
   readonly revoke: (userId: UserId, id: DeviceId, client: Client) => Effect.Effect<void, NotFound>
-  /** The live device behind `token`; marks it used and renews it for 30 days, at most once a minute. */
-  readonly live: (token: string) => Effect.Effect<Option.Option<LiveDevice>>
+  /**
+   * The live device behind `token`; marks it used and renews it for 30 days, at most once a minute. Fails with
+   * `DatabaseError` when the database can't answer, so a middleware can tell an outage from a bad token.
+   */
+  readonly live: (token: string) => Effect.Effect<Option.Option<LiveDevice>, DatabaseError>
 }>()("@envoyos/tide-server/Devices") {
   static readonly layer = Layer.effect(
     Devices,
@@ -265,7 +269,7 @@ export class Devices extends Context.Service<Devices, {
         }
 
         return Option.some({ userId: row.userId, id: row.id, name: row.name, scopes })
-      }, Effect.orDie)
+      }, mapDatabaseErrors)
 
       return Devices.of({ create, pairing, pair, list, rename, revoke, live })
     })

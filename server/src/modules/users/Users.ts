@@ -12,6 +12,7 @@ import { fromUUID } from "typeid-js"
 
 import { AppConfig } from "../../config/AppConfig.ts"
 import { Database } from "../../platform/db/Database.ts"
+import { type DatabaseError, mapDatabaseErrors } from "../../platform/db/DatabaseError.ts"
 import { ObjectStorage } from "../../platform/storage/ObjectStorage.ts"
 import { uploadFailure } from "../../platform/storage/StorageError.ts"
 import { sampleAccount } from "./SampleAccount.ts"
@@ -29,7 +30,8 @@ const toUser = (row: typeof users.$inferSelect) => new User({ id: row.id, name: 
 export class Users extends Context.Service<Users, {
   readonly preferences: (id: UserId) => Effect.Effect<Record<string, Schema.Json>>
   readonly setPreference: (id: UserId, key: string, value: Schema.Json) => Effect.Effect<void>
-  readonly ensure: (owner: string) => Effect.Effect<User>
+  /** The owner's user, made on first sight. Fails with `DatabaseError` when the database can't answer. */
+  readonly ensure: (owner: string) => Effect.Effect<User, DatabaseError>
   readonly get: (id: UserId) => Effect.Effect<User, NotFound>
   readonly photo: (id: UserId) => Effect.Effect<Uint8Array | null>
   readonly setPhoto: (id: UserId, image: Uint8Array | null) => Effect.Effect<void, Conflict>
@@ -43,10 +45,13 @@ export class Users extends Context.Service<Users, {
       const storage = yield* ObjectStorage
       const notFound = (id: UserId) => new NotFound({ resource: "user", id })
 
+      const find = (id: UserId) =>
+        db.select().from(users).where(eq(users.id, id)).pipe(Effect.map(([row]) => row && toUser(row)))
+
       const get = Effect.fn("Users.get")(function*(id: UserId) {
-        const [row] = yield* db.select().from(users).where(eq(users.id, id)).pipe(Effect.orDie)
-        if (row === undefined) return yield* notFound(id)
-        return toUser(row)
+        const user = yield* find(id).pipe(Effect.orDie)
+        if (user === undefined) return yield* notFound(id)
+        return user
       })
 
       const rename = Effect.fn("Users.rename")(function*(id: UserId, name: string) {
@@ -58,8 +63,8 @@ export class Users extends Context.Service<Users, {
 
       const ensure = Effect.fn("Users.ensure")(function*(owner: string) {
         const id = UserId.make(fromUUID(owner, "user"))
-        const existing = yield* get(id).pipe(Effect.option)
-        if (Option.isSome(existing)) return existing.value
+        const existing = yield* find(id)
+        if (existing !== undefined) return existing
 
         const now = yield* DateTime.now
         const created = yield* db.transaction(Effect.fnUntraced(function*(tx) {
@@ -76,8 +81,12 @@ export class Users extends Context.Service<Users, {
           return row
         }))
 
-        return created ? toUser(created) : yield* get(id)
-      }, Effect.orDie)
+        if (created !== undefined) return toUser(created)
+        // Another request made it first.
+        const made = yield* find(id)
+        if (made === undefined) return yield* Effect.die(notFound(id))
+        return made
+      }, mapDatabaseErrors)
 
       const photoKey = (id: UserId) => `users/${id}/profile/avatar.jpg`
       const photo = Effect.fn("Users.photo")(function*(id: UserId) {

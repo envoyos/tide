@@ -125,7 +125,7 @@ export const runCommand = Effect.fn("Tide.Telegram.dispatch")(function*(assignme
     return yield* new Forbidden({ reason: "missingScope" })
   }
 
-  const user = yield* (yield* Users).ensure(assignment.owner)
+  const user = yield* (yield* Users).ensure(assignment.owner).pipe(Effect.orDie)
   const address = yield* (yield* TelegramLinks).ofUser(user.id)
   if (address?.id !== identity.link) return yield* new Forbidden({ reason: "ownerOnly" })
 

@@ -125,8 +125,13 @@ export const ingress = (
         const revoked = Effect.gen(function*() {
           while (true) {
             yield* Effect.sleep("5 seconds")
-            const current = yield* devices.live(authorization.slice("Bearer ".length))
-            if (current._tag === "None") return
+            const current = yield* Effect.result(devices.live(authorization.slice("Bearer ".length)))
+            // Nothing can revoke a device while the database is down: keep streaming and check again.
+            if (current._tag === "Failure") {
+              yield* Effect.logWarning("A streaming device couldn't be checked", current.failure)
+              continue
+            }
+            if (current.success._tag === "None") return
           }
         })
         const stream = body.stream.pipe(
