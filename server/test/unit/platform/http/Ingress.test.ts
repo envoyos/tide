@@ -1,6 +1,6 @@
 import { assert, it } from "@effect/vitest"
 import { installed, InstalledSession, IssuerUnavailable } from "@envoyos/runtime/Installed"
-import { ContractVersion, contractVersionHeader } from "@envoyos/tide-domain/Contract"
+import { ContractVersion, contractVersionHeader } from "@envoyos/tide-domain/ContractVersion"
 import { Unavailable } from "@envoyos/tide-domain/Errors"
 import { DeviceId, UserId } from "@envoyos/tide-domain/Ids"
 import { ConfigProvider, Effect, Layer, Option, Schema } from "effect"

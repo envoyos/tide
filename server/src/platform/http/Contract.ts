@@ -1,11 +1,5 @@
-import {
-  ContractCheck,
-  ContractVersion,
-  contractVersionHeader,
-  DefectReporting,
-  MalformedIds,
-  RequestLimits
-} from "@envoyos/tide-domain/Contract"
+import { ContractCheck, DefectReporting, MalformedIds, RequestLimits } from "@envoyos/tide-domain/Contract"
+import { ContractVersion, contractVersionHeader } from "@envoyos/tide-domain/ContractVersion"
 import { ClientOutdated, Internal, NotFound, Unavailable } from "@envoyos/tide-domain/Errors"
 import * as Effect from "effect/Effect"
 import * as HttpApiMiddleware from "effect/http-api/HttpApiMiddleware"

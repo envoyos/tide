@@ -1,6 +1,6 @@
 import { credentials } from "@envoyos/sdk/Client"
 import { TideApi } from "@envoyos/tide-domain/Api"
-import { ContractVersion, contractVersionHeader } from "@envoyos/tide-domain/Contract"
+import { ContractVersion, contractVersionHeader } from "@envoyos/tide-domain/ContractVersion"
 import * as Effect from "effect/Effect"
 import { flow } from "effect/Function"
 import * as FetchHttpClient from "effect/http/FetchHttpClient"

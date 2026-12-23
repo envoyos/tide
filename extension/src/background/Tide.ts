@@ -1,7 +1,7 @@
 // tide's API as the extension calls it: the shared `TideApi` contract, so the server and the extension never disagree
 // on a route or a payload, at the connection's server, with its device token (none while pairing).
 import { TideApi } from "@envoyos/tide-domain/Api"
-import { ContractVersion, contractVersionHeader } from "@envoyos/tide-domain/Contract"
+import { ContractVersion, contractVersionHeader } from "@envoyos/tide-domain/ContractVersion"
 import * as Context from "effect/Context"
 import * as Effect from "effect/Effect"
 import * as HttpApiClient from "effect/http-api/HttpApiClient"

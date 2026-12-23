@@ -6,7 +6,7 @@
 import { type installed, InstalledSession } from "@envoyos/runtime/Installed"
 import { PrincipalId } from "@envoyos/sdk/Identifiers"
 import { sessionCookie } from "@envoyos/tide-domain/Auth"
-import { ContractVersion, contractVersionHeader } from "@envoyos/tide-domain/Contract"
+import { ContractVersion, contractVersionHeader } from "@envoyos/tide-domain/ContractVersion"
 import { Unavailable } from "@envoyos/tide-domain/Errors"
 import { Effect, Schema, Stream } from "effect"
 import { HttpBody, HttpRouter, HttpServerRequest, HttpServerResponse } from "effect/http"

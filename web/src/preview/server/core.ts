@@ -2,13 +2,8 @@ import { TideApi } from "@envoyos/tide-domain/Api"
 import { SignedIn } from "@envoyos/tide-domain/api/AuthApi"
 import { ServerVersion } from "@envoyos/tide-domain/api/SystemApi"
 import { Authentication, CurrentUser, SESSION_SCOPES } from "@envoyos/tide-domain/Auth"
-import {
-  ContractCheck,
-  ContractVersion,
-  DefectReporting,
-  MalformedIds,
-  RequestLimits
-} from "@envoyos/tide-domain/Contract"
+import { ContractCheck, DefectReporting, MalformedIds, RequestLimits } from "@envoyos/tide-domain/Contract"
+import { ContractVersion } from "@envoyos/tide-domain/ContractVersion"
 import { ClientOutdated, Unauthenticated } from "@envoyos/tide-domain/Errors"
 import { heartbeatInterval, LiveEvent } from "@envoyos/tide-domain/events/LiveEvent"
 import * as DateTime from "effect/DateTime"

@@ -1,7 +1,7 @@
 import { assert, layer } from "@effect/vitest"
 import { InstallationId, PrincipalId } from "@envoyos/sdk/Identifiers"
 import { bootstrapSchema } from "@envoyos/sdk/Session"
-import { ContractVersion } from "@envoyos/tide-domain/Contract"
+import { ContractVersion } from "@envoyos/tide-domain/ContractVersion"
 import { Launch } from "@envoyos/tide-domain/Launch"
 import { Context, Effect, Schema } from "effect"
 import { HttpRouter } from "effect/http"

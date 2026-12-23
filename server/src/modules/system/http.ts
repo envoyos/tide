@@ -1,6 +1,7 @@
 import { TideApi } from "@envoyos/tide-domain/Api"
 import { ServerVersion } from "@envoyos/tide-domain/api/SystemApi"
-import { ContractVersion, TideRelease } from "@envoyos/tide-domain/Contract"
+import { TideRelease } from "@envoyos/tide-domain/Contract"
+import { ContractVersion } from "@envoyos/tide-domain/ContractVersion"
 import * as DateTime from "effect/DateTime"
 import * as Effect from "effect/Effect"
 import * as HttpApiBuilder from "effect/http-api/HttpApiBuilder"

@@ -1,4 +1,4 @@
-import { ContractVersion } from "@envoyos/tide-domain/Contract"
+import { ContractVersion } from "@envoyos/tide-domain/ContractVersion"
 
 // The response belongs to this document only. Preview has its own in-memory session.
 const url = location.origin + "/auth/bootstrap?contract=" + ContractVersion

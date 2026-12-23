@@ -1,18 +1,11 @@
 /**
- * The version of the HTTP contract. Bump it when a change breaks clients built against the previous one; clients send
- * it in the `x-contract-version` header and are told to reload (the web app) or update (the extension) on a mismatch.
+ * The release, and the middleware every request passes before its endpoint runs. The contract version lives in
+ * `ContractVersion.ts`.
  *
  * @since 0.0.1
  */
 import * as HttpApiMiddleware from "effect/http-api/HttpApiMiddleware"
 import { ClientOutdated, Internal, NotFound, PayloadTooLarge, RateLimited, Unavailable } from "./Errors.ts"
-
-/**
- * @stability unstable
- * @category constants
- * @since 0.0.1
- */
-export const ContractVersion = 5
 
 /**
  * @stability unstable
@@ -30,14 +23,7 @@ export const TideRelease = "0.1.0-beta.2"
 export const extensionId = "jcbcablfcefaegbmofdcnejcilajdpif"
 
 /**
- * @stability unstable
- * @category constants
- * @since 0.0.1
- */
-export const contractVersionHeader = "x-contract-version"
-
-/**
- * Fails a request whose `x-contract-version` differs from {@link ContractVersion}. Requests without the header (curl,
+ * Fails a request whose `x-contract-version` differs from `ContractVersion`. Requests without the header (curl,
  * the docs page) pass.
  *
  * @stability unstable

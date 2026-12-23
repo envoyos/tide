@@ -1,7 +1,7 @@
 import { assert, it } from "@effect/vitest"
 import { Exchange } from "@envoyos/sdk/Installation"
 import { TideApi } from "@envoyos/tide-domain/Api"
-import { ContractVersion } from "@envoyos/tide-domain/Contract"
+import { ContractVersion } from "@envoyos/tide-domain/ContractVersion"
 import { UserId } from "@envoyos/tide-domain/Ids"
 import { TrialSession } from "@envoyos/tide-domain/trial/Workspace"
 import { eq, sql } from "drizzle-orm"
