@@ -6,9 +6,11 @@ import * as DateTime from "effect/DateTime"
 import * as Effect from "effect/Effect"
 import * as TestClock from "effect/testing/TestClock"
 import { Accounts } from "../../../../src/modules/accounts/Accounts.ts"
+import { postAnalytics } from "../../../../src/modules/analytics/tables.ts"
 import { HealthDaily } from "../../../../src/modules/health/HealthDaily.ts"
 import { HealthExplain } from "../../../../src/modules/health/HealthExplain.ts"
 import { UserSettings } from "../../../../src/modules/settings/UserSettings.ts"
+import { Database } from "../../../../src/platform/db/Database.ts"
 import { accountInput } from "../../../fixtures/Accounts.ts"
 import { responseRecord } from "../../../fixtures/Captures.ts"
 import { plainPost } from "../../../fixtures/Posts.ts"
@@ -33,20 +35,21 @@ layer(TestFeatures)("HealthDaily", (it) => {
     const now = (yield* DateTime.now).epochMilliseconds
     const yesterday = dayOf(now - DAY, ZONE)
     const end = Date.parse(`${dayOf(now, ZONE)}T00:00:00+05:30`)
+    const ids = Array.from({ length: 56 }, (_, n) => XPostId.make(`${now}${String(n).padStart(2, "0")}`))
     yield* savePosts(
       user.id,
-      Array.from({ length: 56 }, (_, n) => {
+      ids.map((id, n) => {
         const at = end - (Math.floor(n / 2) + 0.5) * DAY + (n % 2) * 3_600_000
         return plainPost({
-          id: XPostId.make(`${now}${String(n).padStart(2, "0")}`),
+          id,
           authorId: XUserId.make(ME.id),
-          conversationId: XPostId.make(`${now}${String(n).padStart(2, "0")}`),
+          conversationId: id,
           createdAt: DateTime.makeUnsafe(at),
           counts: { views: n < 14 ? 400 : 4000, likes: 1, replies: 0, reposts: 0, quotes: 0, bookmarks: 0 }
         })
       })
     )
-    return { user, thread, account, yesterday }
+    return { user, thread, account, yesterday, ids, end }
   })
 
   describe("compute", () => {
@@ -72,6 +75,28 @@ layer(TestFeatures)("HealthDaily", (it) => {
             newFlags: ["reachDrop"]
           }
         )
+      }))
+
+    it.effect("reads each post's latest analytics as of the day's end, not a later one", () =>
+      Effect.gen(function*() {
+        const { account, end, ids, user, yesterday } = yield* month
+        // The last week's posts: read at 800 impressions before the day ended, at 1 after.
+        yield* (yield* Database).insert(postAnalytics).values(
+          ids.slice(0, 14).flatMap((xPostId) =>
+            [[end - 60_000, 800], [end + 60_000, 1]].map(([at, impressions]) => ({
+              userId: user.id,
+              accountId: account.id,
+              xPostId,
+              capturedAt: DateTime.makeUnsafe(at!),
+              impressions: impressions!,
+              metrics: { Impressions: impressions!, Engagements: 8 }
+            }))
+          )
+        )
+
+        const { day } = yield* (yield* HealthDaily).compute(user.id, account.id, yesterday)
+
+        assert.deepStrictEqual([day.reachMedian7d, day.engagementRate7d], [800, 0.01])
       }))
   })
 

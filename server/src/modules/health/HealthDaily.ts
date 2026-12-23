@@ -91,21 +91,20 @@ export class HealthDaily extends Context.Service<HealthDaily, {
         const at = (ms: number) => DateTime.makeUnsafe(ms)
         const me = account.verifiedAt === null ? null : account.xUserId
 
-        // The account's own posts of 28 days to the day's end, with their latest numbers.
-        const latest = db.selectDistinctOn([postAnalytics.xPostId], {
-          xPostId: postAnalytics.xPostId,
-          impressions: postAnalytics.impressions,
-          metrics: postAnalytics.metrics
-        }).from(postAnalytics).where(and(
-          eq(postAnalytics.userId, userId),
-          eq(postAnalytics.accountId, accountId),
-          lt(postAnalytics.capturedAt, at(end))
-        )).orderBy(postAnalytics.xPostId, desc(postAnalytics.capturedAt)).as("latest")
+        // The account's own posts of 28 days to the day's end, each with its latest numbers by then: one index probe
+        // per post, not every snapshot of the account's history.
+        const latest = db.select({ impressions: postAnalytics.impressions, metrics: postAnalytics.metrics })
+          .from(postAnalytics).where(and(
+            eq(postAnalytics.userId, userId),
+            eq(postAnalytics.accountId, accountId),
+            eq(postAnalytics.xPostId, posts.xPostId),
+            lt(postAnalytics.capturedAt, at(end))
+          )).orderBy(desc(postAnalytics.capturedAt)).limit(1).as("latest")
         const own = me === null ? [] : yield* db.select({
           post: posts.post,
           impressions: latest.impressions,
           metrics: latest.metrics
-        }).from(posts).leftJoin(latest, eq(latest.xPostId, posts.xPostId)).where(and(
+        }).from(posts).leftJoinLateral(latest, sql`true`).where(and(
           eq(posts.userId, userId),
           eq(posts.authorXUserId, me),
           gte(posts.createdAt, at(end - 28 * DAY)),
