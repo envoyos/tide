@@ -21,6 +21,7 @@ import { askSheetAtom } from "../../../atoms/askSheet.ts"
 import { moveSuggestionAtom } from "../../../atoms/suggestions.ts"
 import { SuggestionEditor } from "../../../components/DraftEditor.tsx"
 import { useAccountRef } from "../../../hooks/useAccountRef.ts"
+import { useIsolatedWrite } from "../../../hooks/useIsolatedWrite.ts"
 import { keepAngleAtom } from "../atoms/ask.ts"
 
 const NOT_KEPT = "Keep needs the post captured: open it in X while the extension runs. Use copies the words."
@@ -40,8 +41,8 @@ export function AngleCard({ angle, conversation, account, subject }: {
   const keepable = !((angle.kind === "reply" || angle.kind === "quote") &&
     (subject?._tag === "Text" || subject?._tag === "Screenshot"))
   const ref = useAccountRef(account)
-  const keepAngle = useAtomSet(keepAngleAtom(angle.id), { mode: "promiseExit" })
-  const move = useAtomSet(moveSuggestionAtom(account.id), { mode: "promiseExit" })
+  const keepAngle = useIsolatedWrite(keepAngleAtom)
+  const move = useIsolatedWrite(useCallback(() => moveSuggestionAtom(account.id), [account.id]))
   const navigate = useNavigate()
   const setSheet = useAtomSet(askSheetAtom)
   const openSuggestions = useCallback(() => {

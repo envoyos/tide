@@ -29,10 +29,11 @@ import { askSheetAtom } from "../../../atoms/askSheet.ts"
 import { AppMark } from "../../../components/Brand.tsx"
 import { ListFooter } from "../../../components/ListFooter.tsx"
 import { useAccountRefs } from "../../../hooks/useAccountRef.ts"
+import { useIsolatedWrite } from "../../../hooks/useIsolatedWrite.ts"
 import { useNow } from "../../../hooks/useNow.ts"
 import { usePaged } from "../../../hooks/usePaged.ts"
 import { appName } from "../../../lib/identity.ts"
-import { askReactivityKey, conversationsAtom, deleteAtom } from "../atoms/ask.ts"
+import { conversationsAtom, deleteAtom } from "../atoms/ask.ts"
 
 const ICON = <MessagesSquareIcon />
 const TRASH = <Trash2Icon />
@@ -74,11 +75,11 @@ function Row(
   { conversation, account }: { readonly conversation: Conversation; readonly account: AccountRef | undefined }
 ) {
   const params = useMemo(() => ({ conversationId: conversation.id }), [conversation.id])
-  const remove = useAtomSet(deleteAtom(conversation.id), { mode: "promiseExit" })
+  const remove = useIsolatedWrite(deleteAtom)
   const [confirming, setConfirming] = useState(false)
   const ask = useCallback(() => setConfirming(true), [])
   const confirm = useCallback(async () => {
-    const exit = await remove({ params: { id: conversation.id }, reactivityKeys: [askReactivityKey] })
+    const exit = await remove(conversation.id)
     if (Exit.isSuccess(exit)) toast.success({ title: "Conversation deleted" })
     else toast.error({ title: "That conversation wasn't deleted", description: "Try again in a moment." })
   }, [conversation.id, remove])

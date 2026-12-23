@@ -24,9 +24,10 @@ export const openSuggestionsAtom = Atom.family((account: AccountId) =>
  * Moves one of an account's suggestions: the open list shows it at once, the server is told, and a refusal puts the
  * list back. Every move then reads suggestions and the plan again, so a restore or a rejected post (whose status only
  * the server knows) lands too. Succeeds with the posting limits a scheduled time breaks (advice only), and none for
- * the other moves.
+ * the other moves. A fresh atom for each move (`useIsolatedWrite`): moves to one shared atom interrupt each other, and
+ * the open list applies every move still running.
  */
-export const moveSuggestionAtom = Atom.family((account: AccountId) =>
+export const moveSuggestionAtom = (account: AccountId) =>
   Atom.optimisticFn(openSuggestionsAtom(account), {
     reducer: (current, move: SuggestionMove) =>
       AsyncResult.map(current, (page) => ({ ...page, items: afterMove(page.items, move) })),
@@ -77,7 +78,6 @@ export const moveSuggestionAtom = Atom.family((account: AccountId) =>
       { reactivityKeys: [suggestionsReactivityKey, planReactivityKey] }
     )
   })
-)
 
 /** Every open suggestion of the accounts shown, in one list; a failure of any account's list fails it. */
 export const scopedOpenSuggestionsAtom = Atom.make((get) =>

@@ -1,5 +1,4 @@
 import { TZDate } from "@date-fns/tz"
-import { useAtomSet } from "@effect/atom-react/Hooks"
 import type { Account } from "@envoyos/tide-domain/accounts/Account"
 import type { XPostId } from "@envoyos/tide-domain/Ids"
 import type { Draft } from "@envoyos/tide-domain/suggestions/Draft"
@@ -14,6 +13,7 @@ import * as Exit from "effect/Exit"
 import { useCallback, useMemo } from "react"
 import { moveSuggestionAtom } from "../atoms/suggestions.ts"
 import type { SuggestionMove } from "../lib/suggestionMoves.ts"
+import { useIsolatedWrite } from "./useIsolatedWrite.ts"
 
 const AGAIN = "Try again in a moment."
 
@@ -61,7 +61,7 @@ export interface SuggestionMoves {
 export function useSuggestionMoves(suggestion: Suggestion, account: Account, timeZone: string): SuggestionMoves {
   const { id } = suggestion
   const haptic = useHaptics()
-  const move = useAtomSet(moveSuggestionAtom(account.id), { mode: "promiseExit" })
+  const move = useIsolatedWrite(useCallback(() => moveSuggestionAtom(account.id), [account.id]))
 
   const run = useCallback(async (next: SuggestionMove) => {
     const exit = await move(next)

@@ -54,12 +54,26 @@ export const startAtom = TideApiClient.runtime.fn(
   { reactivityKeys: [askReactivityKey] }
 )
 
-export const deleteAtom = Atom.family((_id: ConversationId) => TideApiClient.mutation("ask", "delete"))
+// Deleting and keeping are fresh atoms, one per write (`useIsolatedWrite`): two writes to one shared atom interrupt the
+// first and hand both callers the second's result.
+
+/** Deletes a conversation; a fresh atom for each delete. */
+export const deleteAtom = () =>
+  TideApiClient.runtime.fn(
+    Effect.fnUntraced(function*(id: ConversationId) {
+      const client = yield* TideApiClient
+      yield* client.ask.delete({ params: { id } })
+    }),
+    { reactivityKeys: [askReactivityKey] }
+  )
 
 export const cancelRunAtom = TideApiClient.mutation("ask", "cancel")
 
-/** Keeps one angle as a suggestion (with `open`, X's link to post it; with `edited`, the owner's version). */
-export const keepAngleAtom = Atom.family((_angle: string) =>
+/**
+ * Keeps one angle as a suggestion (with `open`, X's link to post it; with `edited`, the owner's version); a fresh atom
+ * for each keep.
+ */
+export const keepAngleAtom = () =>
   TideApiClient.runtime.fn(
     Effect.fnUntraced(function*(input: {
       readonly conversation: ConversationId
@@ -80,7 +94,6 @@ export const keepAngleAtom = Atom.family((_angle: string) =>
     }),
     { reactivityKeys: [suggestionsReactivityKey] }
   )
-)
 
 /**
  * One turn over AG-UI: posts the input, then hands each event of its stream to `onEvent` until the run ends. Fails

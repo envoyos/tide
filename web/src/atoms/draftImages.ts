@@ -54,11 +54,12 @@ export const uploadImageAtom = Atom.family((_key: string) =>
   )
 )
 
-/** Takes an image out of a draft and deletes it. */
-export const removeImageAtom = TideApiClient.runtime.fn(
-  Effect.fnUntraced(function*(input: { readonly id: SuggestionId; readonly mediaId: MediaId }) {
-    const client = yield* TideApiClient
-    yield* client.suggestions.removeMedia({ params: { id: input.id, mediaId: input.mediaId } })
-  }),
-  { reactivityKeys: [suggestionsReactivityKey, storageReactivityKey] }
-)
+/** Takes an image out of a draft and deletes it; a fresh atom for each removal (`useIsolatedWrite`). */
+export const removeImageAtom = () =>
+  TideApiClient.runtime.fn(
+    Effect.fnUntraced(function*(input: { readonly id: SuggestionId; readonly mediaId: MediaId }) {
+      const client = yield* TideApiClient
+      yield* client.suggestions.removeMedia({ params: { id: input.id, mediaId: input.mediaId } })
+    }),
+    { reactivityKeys: [suggestionsReactivityKey, storageReactivityKey] }
+  )

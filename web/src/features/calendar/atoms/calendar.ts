@@ -116,23 +116,28 @@ export const suggestionAtom = Atom.family((id: SuggestionId) =>
 
 const CHANGED = [suggestionsReactivityKey, planReactivityKey]
 
+// The moves below are fresh atoms, one per write (`useIsolatedWrite`): two drags in a row to one shared atom would
+// interrupt the first, and its block would jump back.
+
 /** Schedules a suggestion at `at` (epoch milliseconds): a draft from the tray, or a post moved to a new time. */
-export const scheduleAtom = TideApiClient.runtime.fn(
-  Effect.fnUntraced(function*(input: { readonly id: SuggestionId; readonly at: number }) {
-    const client = yield* TideApiClient
-    return yield* client.suggestions.schedule({
-      params: { id: input.id },
-      payload: { at: DateTime.makeUnsafe(input.at) }
-    })
-  }),
-  { reactivityKeys: CHANGED }
-)
+export const scheduleAtom = () =>
+  TideApiClient.runtime.fn(
+    Effect.fnUntraced(function*(input: { readonly id: SuggestionId; readonly at: number }) {
+      const client = yield* TideApiClient
+      return yield* client.suggestions.schedule({
+        params: { id: input.id },
+        payload: { at: DateTime.makeUnsafe(input.at) }
+      })
+    }),
+    { reactivityKeys: CHANGED }
+  )
 
 /** Takes a scheduled suggestion off the calendar and back to the tray, cancelling its reminder. */
-export const unscheduleAtom = TideApiClient.runtime.fn(
-  Effect.fnUntraced(function*(id: SuggestionId) {
-    const client = yield* TideApiClient
-    return yield* client.suggestions.unschedule({ params: { id } })
-  }),
-  { reactivityKeys: CHANGED }
-)
+export const unscheduleAtom = () =>
+  TideApiClient.runtime.fn(
+    Effect.fnUntraced(function*(id: SuggestionId) {
+      const client = yield* TideApiClient
+      return yield* client.suggestions.unschedule({ params: { id } })
+    }),
+    { reactivityKeys: CHANGED }
+  )

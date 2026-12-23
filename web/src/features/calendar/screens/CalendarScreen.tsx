@@ -1,5 +1,5 @@
 import { TZDate } from "@date-fns/tz"
-import { useAtomRefresh, useAtomSet, useAtomValue } from "@effect/atom-react/Hooks"
+import { useAtomRefresh, useAtomValue } from "@effect/atom-react/Hooks"
 import { RegistryContext } from "@effect/atom-react/RegistryContext"
 import type { Account } from "@envoyos/tide-domain/accounts/Account"
 import { Conflict } from "@envoyos/tide-domain/Errors"
@@ -26,6 +26,7 @@ import { scopedAccountsAtom } from "../../../atoms/accounts.ts"
 import { scopedBestTimesAtom } from "../../../atoms/bestTimes.ts"
 import { settingsAtom } from "../../../atoms/settings.ts"
 import { CaptureSetup } from "../../../components/CaptureSetup.tsx"
+import { useIsolatedWrite } from "../../../hooks/useIsolatedWrite.ts"
 import { activityAt } from "../../../lib/bestTimes.ts"
 import { calendarAtom, type CalendarData, scheduleAtom, unscheduleAtom } from "../atoms/calendar.ts"
 import { OpenedPost } from "../components/OpenedPost.tsx"
@@ -164,8 +165,8 @@ function Calendar({
     const grid = grids.get(accountId)
     return grid === undefined ? 0 : activityAt(grid, at)
   }, [grids])
-  const schedule = useAtomSet(scheduleAtom, { mode: "promiseExit" })
-  const unschedule = useAtomSet(unscheduleAtom, { mode: "promiseExit" })
+  const schedule = useIsolatedWrite(scheduleAtom)
+  const unschedule = useIsolatedWrite(unscheduleAtom)
 
   // Each change resolves once the week read again holds it; a refusal says why and rejects, so the calendar rolls back
   const scheduleAt = useCallback(async (id: string, at: number, failed: string) => {

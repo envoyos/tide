@@ -16,6 +16,7 @@ import { editsInline, type RowOutcome, SuggestionRow } from "@envoyos/tide-ui/ti
 import { toast } from "@envoyos/tide-ui/toast"
 import * as DateTime from "effect/DateTime"
 import * as Effect from "effect/Effect"
+import * as Exit from "effect/Exit"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import * as Atom from "effect/reactivity/Atom"
 import * as AtomRegistry from "effect/reactivity/AtomRegistry"
@@ -25,6 +26,7 @@ import { askSheetAtom } from "../atoms/askSheet.ts"
 import { draftImagesAtom, removeImageAtom, uploadImageAtom } from "../atoms/draftImages.ts"
 import { targetOfAtom } from "../atoms/posts.ts"
 import { useAccountRef } from "../hooks/useAccountRef.ts"
+import { useIsolatedWrite } from "../hooks/useIsolatedWrite.ts"
 import { SuggestionEditor } from "./DraftEditor.tsx"
 
 import { useSuggestionMoves } from "../hooks/useSuggestionMoves.ts"
@@ -76,7 +78,7 @@ export function SuggestionRowWithMoves(
   const images = AsyncResult.isSuccess(stored) ? stored.value : waiting
 
   const registry = use(RegistryContext)
-  const removeImage = useAtomSet(removeImageAtom)
+  const removeImage = useIsolatedWrite(removeImageAtom)
   const { id } = suggestion
   const editorImages = useMemo((): EditorImages | undefined =>
     !WITH_IMAGES.has(suggestion.kind) ? undefined : {
@@ -93,7 +95,12 @@ export function SuggestionRowWithMoves(
           )
         ).finally(release)
       },
-      remove: (mediaId) => removeImage({ id, mediaId })
+      remove: (mediaId) =>
+        void removeImage({ id, mediaId }).then((exit) => {
+          if (Exit.isFailure(exit)) {
+            toast.error({ title: "Couldn't remove the image", description: "Try again in a moment." })
+          }
+        })
     }, [id, images, registry, removeImage, suggestion.kind])
 
   // The way out is set before the move, so the row's last render already knows which way it leaves.
