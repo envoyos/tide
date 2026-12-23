@@ -1,6 +1,6 @@
 import { type MouseEvent, useEffect, useRef } from "react"
 
-import { Link, Outlet, useLocation } from "@tanstack/react-router"
+import { Link, Outlet, useRouterState } from "@tanstack/react-router"
 
 import { HapticsProvider } from "@envoyos/tide-ui/haptics"
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@envoyos/tide-ui/sidebar"
@@ -24,14 +24,14 @@ function skipToContent(event: MouseEvent<HTMLAnchorElement>) {
  * the page they opened instead of at the top of the sidebar. The first load keeps the browser's own focus.
  */
 function useFocusOnNavigate() {
-  const pathname = useLocation({ select: (location) => location.pathname })
-  const first = useRef(true)
+  // The resolved location, not the pending one: it changes once the new page has rendered.
+  const pathname = useRouterState({ select: (state) => state.resolvedLocation?.pathname })
+  const previous = useRef(pathname)
 
   useEffect(() => {
-    if (first.current) {
-      first.current = false
-      return
-    }
+    const from = previous.current
+    previous.current = pathname
+    if (from === undefined || from === pathname) return
     const content = document.getElementById(CONTENT)
     const target = content?.querySelector<HTMLElement>("h1[tabindex]") ?? content
     target?.focus({ preventScroll: true })
