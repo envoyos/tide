@@ -16,8 +16,9 @@ const track = cva(
   {
     variants: {
       size: {
-        sm: "h-4 w-7",
-        md: "h-5 w-[34px]",
+        // A 24px tall tap target around the small and medium tracks (WCAG 2.5.8).
+        sm: "h-4 w-7 before:absolute before:-inset-y-1 before:inset-x-0",
+        md: "h-5 w-[34px] before:absolute before:-inset-y-0.5 before:inset-x-0",
         lg: "h-[26px] w-11"
       }
     },
@@ -27,7 +28,7 @@ const track = cva(
 
 /**
  * Pressing stretches the knob toward the travel direction, then it springs across. Widths are in px so
- * the travel lands exactly on the far edge.
+ * the travel lands exactly on the far edge. Right-to-left text starts the knob on the right, so it travels left.
  */
 const thumb = cva(
   "block rounded-full bg-white shadow-(--shadow-knob) transition-[translate,width] duration-300 ease-swift will-change-transform",
@@ -35,11 +36,11 @@ const thumb = cva(
     variants: {
       size: {
         sm:
-          "size-3 group-active/switch:w-3.5 group-data-checked/switch:translate-x-3 group-data-checked/switch:group-active/switch:translate-x-2.5",
+          "size-3 group-active/switch:w-3.5 group-data-checked/switch:translate-x-3 group-data-checked/switch:group-active/switch:translate-x-2.5 rtl:group-data-checked/switch:-translate-x-3 rtl:group-data-checked/switch:group-active/switch:-translate-x-2.5",
         md:
-          "size-4 group-active/switch:w-5 group-data-checked/switch:translate-x-3.5 group-data-checked/switch:group-active/switch:translate-x-2.5",
+          "size-4 group-active/switch:w-5 group-data-checked/switch:translate-x-3.5 group-data-checked/switch:group-active/switch:translate-x-2.5 rtl:group-data-checked/switch:-translate-x-3.5 rtl:group-data-checked/switch:group-active/switch:-translate-x-2.5",
         lg:
-          "size-[22px] group-active/switch:w-[27px] group-data-checked/switch:translate-x-[18px] group-data-checked/switch:group-active/switch:translate-x-[13px]"
+          "size-[22px] group-active/switch:w-[27px] group-data-checked/switch:translate-x-[18px] group-data-checked/switch:group-active/switch:translate-x-[13px] rtl:group-data-checked/switch:-translate-x-[18px] rtl:group-data-checked/switch:group-active/switch:-translate-x-[13px]"
       }
     },
     defaultVariants: { size: "md" }
