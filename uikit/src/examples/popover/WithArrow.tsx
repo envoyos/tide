@@ -10,7 +10,7 @@ export default function WithArrow() {
       <PopoverContent arrow side="top" className="w-[240px]">
         <PopoverTitle>Roles</PopoverTitle>
         <PopoverDescription>
-          Admins manage billing and members. Editors change projects. Viewers can only read.
+          Owners manage billing and members. Editors change projects. Viewers can only read.
         </PopoverDescription>
       </PopoverContent>
     </Popover>
