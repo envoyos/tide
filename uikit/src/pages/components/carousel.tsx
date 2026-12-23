@@ -64,7 +64,10 @@ export default function CarouselPage() {
         <Preview height="lg" example={severalPerPage} />
       </Section>
 
-      <Section title="Autoplay" lead="Rotates on its own and pauses on hover.">
+      <Section
+        title="Autoplay"
+        lead="Rotates on its own and pauses on hover or focus. It does not start when the reader prefers reduced motion."
+      >
         <Preview height="lg" example={autoplay} />
       </Section>
 
