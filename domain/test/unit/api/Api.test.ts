@@ -75,7 +75,6 @@ describe("TideApi", () => {
       "/tide/overlay",
       "/tide/people",
       "/tide/people/waiting",
-      "/tide/people/{handle}",
       "/tide/people/{handle}/history",
       "/tide/people/{xUserId}/done",
       "/tide/person/{handle}",
@@ -144,8 +143,7 @@ describe("TideApi", () => {
         })
       }
     })
-    // `people.get` predates `people.person`, which replaces it; `/people/waiting` shadows it for the handle `waiting`.
-    const shadowed = routes.filter((route) => route.name !== "people.get").flatMap((route) =>
+    const shadowed = routes.flatMap((route) =>
       routes.filter((other) =>
         other !== route && other.method === route.method && other.segments.length === route.segments.length &&
         route.segments.some((segment, i) => segment === ":handle" && /^[A-Za-z0-9_]{1,15}$/.test(other.segments[i]!)) &&

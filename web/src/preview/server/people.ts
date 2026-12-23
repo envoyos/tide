@@ -176,7 +176,6 @@ export const PeopleGroupLive = HttpApiBuilder.group(
           )
           return pageOf(found, query)
         }),
-      get: detail,
       person: detail,
       history: ({ params, query }) =>
         Effect.gen(function*() {

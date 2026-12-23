@@ -107,7 +107,7 @@ for (const scenario of SCENARIOS) {
           yield* client.library.search({ query: { media: "any" } })
           yield* client.library.saved({ query: {} })
           yield* client.people.search({ query: { q: "a" } })
-          yield* client.people.get({ params: { handle: "anabuilds" } })
+          yield* client.people.person({ params: { handle: "anabuilds" } })
           yield* Effect.forEach(accounts, (account) =>
             Effect.gen(function*() {
               const query = { account: account.id }
@@ -209,7 +209,7 @@ for (const scenario of SCENARIOS) {
                 })
               }
               for (const { person } of waiting.items) {
-                const detail = yield* client.people.get({ params: { handle: person.handle } })
+                const detail = yield* client.people.person({ params: { handle: person.handle } })
                 assert.strictEqual(detail.profile.id, person.id)
               }
               const first = waiting.items[0]
@@ -288,7 +288,7 @@ layer(PreviewApi.layer("newPerson"))("the new person's world", (it) => {
       const accounts = yield* client.accounts.list({ query: {} })
       const saved = yield* client.library.saved({ query: {} })
       const posts = yield* client.library.search({ query: {} })
-      const person = yield* client.people.get({ params: { handle: "anabuilds" } })
+      const person = yield* client.people.person({ params: { handle: "anabuilds" } })
       assert.deepStrictEqual(
         [accounts, saved.items, posts.items, person.standing],
         [[], [], [], {
