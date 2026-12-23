@@ -4,6 +4,8 @@ import type { Angle } from "@envoyos/tide-domain/ask/Angles"
 import { postIdOfLink } from "@envoyos/tide-domain/ask/Subjects"
 import type { AccountId } from "@envoyos/tide-domain/Ids"
 import type { MemoryEntry } from "@envoyos/tide-domain/memory/Memory"
+import { buttonVariants } from "@envoyos/tide-ui/button"
+import { Empty } from "@envoyos/tide-ui/empty"
 import { Spinner } from "@envoyos/tide-ui/spinner"
 import { AskComposer } from "@envoyos/tide-ui/tide/ask/ask-composer"
 import { AskThread, type AskTurnView } from "@envoyos/tide-ui/tide/ask/ask-thread"
@@ -50,6 +52,7 @@ const STARTERS: Readonly<Record<string, string>> = {
 }
 const STARTER_LABELS = Object.keys(STARTERS)
 const NO_CHIPS: ReadonlyArray<string> = []
+const BACK = <Link to="/asks" className={buttonVariants({ variant: "secondary" })}>Back to Ask</Link>
 
 // The reader follows the answer as it streams, unless they scrolled up to read.
 const FOLLOW_WITHIN = 80
@@ -174,6 +177,14 @@ export function AskConversation({ opening, accounts, defaultAccount, page = fals
           <Spinner label="Loading the conversation" className="mx-auto my-8" /> :
           state.load === "failed" ?
           <LoadProblem onRetry={reload} className="my-4">Couldn't load this conversation.</LoadProblem> :
+          state.load === "missing" ?
+          (
+            <Empty
+              title="This conversation doesn't exist"
+              description="It may have been deleted."
+              {...(page ? { actions: BACK } : {})}
+            />
+          ) :
           turns.length === 0 ?
           disabled ? null : state.subject !== null ?
             (

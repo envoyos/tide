@@ -5,6 +5,7 @@ import { page } from "vitest/browser"
 
 import { bind } from "../../../src/lib/atomRegistry.ts"
 import { install } from "../../../src/preview/install.ts"
+import { previewId } from "../../../src/preview/world/ids.ts"
 import { getRouter } from "../../../src/router.tsx"
 import { Route as HomeRoute } from "../../../src/routes/_app/home.tsx"
 import { mount, unmountAll } from "../mount.ts"
@@ -46,6 +47,14 @@ describe("a path the app can't show", () => {
     await expect.element(page.getByRole("heading", { name: "This page doesn't exist" })).toBeVisible()
     await expect.element(frame()).toBeInTheDocument()
     await expect.poll(() => document.title).toBe("Not found")
+  })
+
+  it("an Ask conversation that doesn't exist: says so, with the way back to Ask", async () => {
+    await open(`/asks/${previewId("conversation", 999_999)}`)
+
+    await expect.element(page.getByRole("heading", { name: "This conversation doesn't exist" })).toBeVisible()
+    await expect.element(page.getByRole("link", { name: "Back to Ask" })).toHaveAttribute("href", "/asks")
+    await expect.element(page.getByText("Couldn't load this conversation.")).not.toBeInTheDocument()
   })
 
   it("a screen that throws: shows the error screen inside the frame, without the error's text; Try again recovers", async () => {

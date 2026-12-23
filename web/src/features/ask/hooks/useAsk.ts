@@ -1,5 +1,6 @@
 import { useAtomSet } from "@effect/atom-react/Hooks"
 import type { Subject } from "@envoyos/tide-domain/ask/Conversation"
+import { NotFound } from "@envoyos/tide-domain/Errors"
 import type { AccountId, ConversationId } from "@envoyos/tide-domain/Ids"
 import { toast } from "@envoyos/tide-ui/toast"
 import type * as AgUiSchema from "effect/ai/AgUiSchema"
@@ -19,7 +20,8 @@ export interface AskState {
   readonly account: AccountId | null
   /** What the conversation is about. */
   readonly subject: Subject | null
-  readonly load: "loading" | "ready" | "failed"
+  /** `missing`: the server has no such conversation (deleted, or never made); trying again can't help. */
+  readonly load: "loading" | "ready" | "failed" | "missing"
   readonly turns: ReadonlyArray<Turn>
   /** The run streaming now. */
   readonly runId: string | null
@@ -80,8 +82,9 @@ export function useAsk(opening: AskOpening, defaultAccount: AccountId | null) {
             now
         )
       },
-      () => {
-        if (current) setState((now) => now.conversationId === id ? { ...now, load: "failed" } : now)
+      (error: unknown) => {
+        const load = error instanceof NotFound ? "missing" : "failed"
+        if (current) setState((now) => now.conversationId === id ? { ...now, load } : now)
       }
     )
     return () => {
