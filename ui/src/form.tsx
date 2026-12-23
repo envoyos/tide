@@ -292,7 +292,7 @@ export function FormSummary({ className, minErrors = 2, title = defaultTitle }: 
   const listed = entries.length >= minErrors ? entries : []
   const visible = formError !== undefined || listed.length > 0
   return (
-    <div role="alert" aria-live="assertive" className="empty:hidden">
+    <div role="alert" className="empty:hidden">
       <AnimatePresence initial={false}>
         {visible ?
           (
