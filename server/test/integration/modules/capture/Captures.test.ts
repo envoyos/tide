@@ -4,6 +4,7 @@ import type { DeviceId } from "@envoyos/tide-domain/Ids"
 import { and, eq } from "drizzle-orm"
 import * as Effect from "effect/Effect"
 import * as Option from "effect/Option"
+import { SqlClient } from "effect/sql"
 import * as TestClock from "effect/testing/TestClock"
 import { gunzipSync } from "node:zlib"
 import { Captures } from "../../../../src/modules/capture/Captures.ts"
@@ -11,9 +12,11 @@ import { captures as capturesTable } from "../../../../src/modules/capture/table
 import { UserSettings } from "../../../../src/modules/settings/UserSettings.ts"
 import { Database } from "../../../../src/platform/db/Database.ts"
 import { ObjectStorage } from "../../../../src/platform/storage/ObjectStorage.ts"
+import { reference } from "../../../../src/roles/Intents.ts"
 import { responseRecord, upload } from "../../../fixtures/Captures.ts"
 import { ownerFixture } from "../../../fixtures/Users.ts"
 import { TestFeatures } from "../../../utils/TestFeatures.ts"
+import { drain } from "../../../utils/TestWork.ts"
 
 const device = "device_01m9d3xr80f8dr5gymwqvafe69" as DeviceId
 
@@ -136,6 +139,30 @@ layer(TestFeatures)("Captures", (it) => {
         const error = yield* (yield* Captures).receive(user.id, device, upload([])).pipe(Effect.flip)
 
         assert.deepStrictEqual(error, new InvalidRequest({ field: "batch", problem: "invalid" }))
+      }))
+  })
+
+  describe("resume", () => {
+    it.effect("a capture whose parse run was lost: asked for again, and parsed", () =>
+      Effect.gen(function*() {
+        const sql = yield* SqlClient.SqlClient
+        const db = yield* Database
+        const { user } = yield* ownerFixture
+        const owner = reference(user.id)
+        const receipt = yield* (yield* Captures).receive(user.id, device, upload([responseRecord("HomeTimeline")]))
+        const id = receipt.captureId as `capture_${string}`
+        // Core took the intent, and its run ended without a parse; two hours on the capture is still stored. The
+        // capture is moved back rather than the clock forward, so no other suite's capture is due; the minute keeps
+        // the second ask from landing on the first one's millisecond.
+        yield* sql`UPDATE job_outbox SET run_id=gen_random_uuid(), due=NULL, acknowledged=0 WHERE owner_id=${owner}`
+        yield* sql`UPDATE captures SET dispatched_at=dispatched_at - interval '2 hours' WHERE id=${reference(id)}`
+        yield* TestClock.adjust("1 minute")
+
+        yield* (yield* Captures).resume
+        const parsed = yield* drain(user.id, "capture.parse")
+        const [row] = yield* db.select().from(capturesTable).where(eq(capturesTable.id, id))
+
+        assert.deepStrictEqual([parsed, row?.status], [1, "parsed"])
       }))
   })
 

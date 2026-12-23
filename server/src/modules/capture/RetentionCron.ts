@@ -18,7 +18,7 @@ export const CapturesRetentionCron = measuredCron({
 })
 
 /**
- * Redispatch stored batches after an interrupted upload.
+ * Asks again for the parse of stored batches whose run was lost, and of restored ones.
  *
  * @stability unstable
  * @category operations

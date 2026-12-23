@@ -74,7 +74,14 @@ export const reference = (id: string) => toUUID(fromString(id))
 const writer = Effect.fnUntraced(function*(fixture?: string) {
   const sql = yield* SqlClient.SqlClient
   return Effect.fnUntraced(
-    function*<K extends Exclude<Name, "reminder.deliver">>(user: string, job: K, input: Work[K]["Type"]) {
+    // The same input is asked for once: Core runs each key once. A `generation` asks for it again under a new key, for
+    // work whose earlier run ended without its result.
+    function*<K extends Exclude<Name, "reminder.deliver">>(
+      user: string,
+      job: K,
+      input: Work[K]["Type"],
+      generation?: number
+    ) {
       const owner = reference(user)
       const current = yield* Effect.serviceOption(InstalledSession)
       const session = Option.getOrUndefined(current)
@@ -88,7 +95,8 @@ const writer = Effect.fnUntraced(function*(fixture?: string) {
         ? session.revision || (yield* session.invoke("services.background", "revision", null).pipe(Effect.orDie))
         : 1
       if (typeof revision !== "number" || revision < 1) return yield* Effect.die("Invalid installation revision")
-      const key = createHash("sha256").update(JSON.stringify(input)).digest("hex")
+      const hash = createHash("sha256").update(JSON.stringify(input))
+      const key = (generation === undefined ? hash : hash.update("\n" + generation)).digest("hex")
       const request = { job, version: 1, key, input }
       yield* sql.withTransaction(Effect.gen(function*() {
         // A newer grant must never silently reauthorise an older intent.

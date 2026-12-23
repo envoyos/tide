@@ -5,9 +5,10 @@ import { type Conflict, InvalidRequest } from "@envoyos/tide-domain/Errors"
 import { type AccountId, type DeviceId, RequestId, type UserId } from "@envoyos/tide-domain/Ids"
 import { captureRule, isBackground } from "@envoyos/tide-x/Operations"
 import { PARSER_VERSION } from "@envoyos/tide-x/ParserVersion"
-import { and, desc, eq, gte, inArray, isNotNull, lt, sql } from "drizzle-orm"
+import { and, desc, eq, gte, inArray, isNotNull, isNull, lt, or, sql } from "drizzle-orm"
 import * as Context from "effect/Context"
 import * as DateTime from "effect/DateTime"
+import * as Duration from "effect/Duration"
 import * as Effect from "effect/Effect"
 import * as Layer from "effect/Layer"
 import * as Predicate from "effect/Predicate"
@@ -34,6 +35,16 @@ import { captureOperations, captures, unknownOperations } from "./tables.ts"
  * @since 0.0.1
  */
 export const MAX_UNZIPPED_BYTES = 64 * 1024 * 1024
+
+/**
+ * How long a stored capture waits after its parse was asked for before it is asked for again: longer than a parse's
+ * three attempts of ten minutes each.
+ *
+ * @stability unstable
+ * @category operations
+ * @since 0.1.0
+ */
+export const REDISPATCH_AFTER = Duration.hours(1)
 
 const invalid = (field: string, problem: InvalidRequest["problem"] = "invalid") =>
   new InvalidRequest({ field, problem })
@@ -68,8 +79,12 @@ export class Captures extends Context.Service<Captures, {
    * sends (each operation's drift, by the current parser), and requests tide doesn't read on pages it does.
    */
   readonly health: (userId: UserId) => Effect.Effect<CaptureHealth>
-  /** Deletes the captures of users who set a retention, past it, with their stored batches; returns how many. */
+  /**
+   * Asks again for the parse of every capture still `stored` {@link REDISPATCH_AFTER} after it was last asked for, and
+   * of restored ones never asked for, at most 100 a run.
+   */
   readonly resume: Effect.Effect<void>
+  /** Deletes the captures of users who set a retention, past it, with their stored batches; returns how many. */
   readonly sweep: Effect.Effect<number>
 }>()("@envoyos/tide-server/Captures") {
   static readonly layer = Layer.effect(
@@ -97,16 +112,36 @@ export class Captures extends Context.Service<Captures, {
         )
           .pipe(Effect.map((rows) => rows[0]), Effect.orDie)
 
-      const dispatch = (userId: string, captureId: string) =>
-        queue(userId, "capture.parse", { capture: reference(captureId) })
+      // Each dispatch is its own generation, so a capture asked for again after a lost run gets a run of its own.
+      const dispatch = (userId: string, captureId: string, at: DateTime.Utc) =>
+        queue(userId, "capture.parse", { capture: reference(captureId) }, at.epochMilliseconds)
 
       const resume = Effect.gen(function*() {
-        const cutoff = DateTime.subtract(yield* DateTime.now, { minutes: 2 })
+        const now = yield* DateTime.now
+        // Least recently asked for first, so captures whose parse keeps dying never hold back newer ones.
         const pending = yield* db.select({ userId: captures.userId, id: captures.id }).from(captures)
-          .where(and(eq(captures.status, "stored"), lt(captures.receivedAt, cutoff)))
-          .orderBy(captures.receivedAt).limit(100).pipe(Effect.orDie)
+          .where(and(
+            eq(captures.status, "stored"),
+            or(
+              isNull(captures.dispatchedAt),
+              lt(captures.dispatchedAt, DateTime.subtractDuration(now, REDISPATCH_AFTER))
+            )
+          ))
+          .orderBy(sql`${captures.dispatchedAt} ASC NULLS FIRST`).limit(100).pipe(Effect.orDie)
 
-        yield* Effect.forEach(pending, (row) => dispatch(row.userId, row.id), { concurrency: 4, discard: true })
+        yield* Effect.forEach(
+          pending,
+          (row) =>
+            db.transaction(Effect.fnUntraced(function*(tx) {
+              const [still] = yield* tx.update(captures).set({ dispatchedAt: now }).where(and(
+                eq(captures.userId, row.userId),
+                eq(captures.id, row.id),
+                eq(captures.status, "stored")
+              )).returning({ id: captures.id })
+              if (still !== undefined) yield* dispatch(row.userId, row.id, now)
+            })).pipe(Effect.orDie),
+          { concurrency: 4, discard: true }
+        )
       })
 
       const receive = Effect.fn("Captures.receive")(function*(userId: UserId, deviceId: DeviceId, upload: Uint8Array) {
@@ -177,9 +212,10 @@ export class Captures extends Context.Service<Captures, {
             storageKey,
             status: "stored",
             attributed: false,
-            flags: skewed ? ["clockSkew"] : []
+            flags: skewed ? ["clockSkew"] : [],
+            dispatchedAt: now
           }).onConflictDoNothing().returning().pipe(Effect.orDie)
-          if (created) yield* dispatch(userId, id)
+          if (created) yield* dispatch(userId, id, now)
           return created
         })).pipe(Effect.orDie)
         // The same batch arrived twice at once: the other upload stored it.

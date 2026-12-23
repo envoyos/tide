@@ -49,7 +49,8 @@ layer(TestFeatures)("CaptureRestore", (it) => {
           accountIds: [],
           capturedFrom: null,
           capturedTo: null,
-          flags: ["restored"]
+          flags: ["restored"],
+          dispatchedAt: null
         })
       }))
 

@@ -1,4 +1,5 @@
 import { RebuildReport, RebuildSelection } from "@envoyos/tide-domain/capture/Rebuild"
+import { sql } from "drizzle-orm"
 import { boolean, foreignKey, index, integer, pgTable, primaryKey, text, uniqueIndex } from "drizzle-orm/pg-core"
 import * as Schema from "effect/Schema"
 import { dateTimeUtc, jsonbSchema, typeId } from "../../platform/db/columns.ts"
@@ -14,7 +15,8 @@ import { userId } from "../users/tables.ts"
  * `attributed` is false while some record's X account isn't one of the user's accounts: adding that account re-parses
  * the batch. `account_ids` are the user's accounts its records belonged to, set by parsing: what capture health reads
  * per account. `captured_from` and `captured_to` span its records' times (clamped to when it arrived); `flags` notes
- * what was odd about it (`clockSkew`: records stamped after it arrived).
+ * what was odd about it (`clockSkew`: records stamped after it arrived). `dispatched_at` is when its parse was last
+ * asked for; null for a row restored from storage, which no parse was asked for yet.
  *
  * @stability unstable
  * @category operations
@@ -42,11 +44,13 @@ export const captures = pgTable("captures", {
   accountIds: text("account_ids").array().notNull().default([]),
   capturedFrom: dateTimeUtc("captured_from"),
   capturedTo: dateTimeUtc("captured_to"),
-  flags: text("flags").array().notNull().default([])
+  flags: text("flags").array().notNull().default([]),
+  dispatchedAt: dateTimeUtc("dispatched_at")
 }, (table) => [
   primaryKey({ columns: [table.userId, table.id] }),
   uniqueIndex("captures_user_batch_idx").on(table.userId, table.batchId),
-  index("captures_user_received_idx").on(table.userId, table.receivedAt)
+  index("captures_user_received_idx").on(table.userId, table.receivedAt),
+  index("captures_stored_idx").on(table.dispatchedAt).where(sql`${table.status} = 'stored'`)
 ])
 
 /**
