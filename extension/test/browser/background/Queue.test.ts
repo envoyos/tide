@@ -266,3 +266,88 @@ it("an earlier pairing's token, once its records went up: forgotten", async () =
     vi.unstubAllGlobals()
   }
 })
+
+it("a receipt this build can't read: the batch counts as stored, and the queue moves on", async () => {
+  stubChrome({ uploader: { connections: { a: { serverUrl: SERVER, token: TOKEN } }, current: "a" } })
+  try {
+    const result = await withUploader(
+      Effect.gen(function*() {
+        yield* (yield* Queue).add("a", [opened("https://x.com/home")])
+        yield* (yield* Uploader).sync(true)
+        return yield* (yield* Uploader).status
+      }),
+      async () => Response.json({ unexpected: true })
+    )
+    assert.deepStrictEqual([result.queued.records, result.setAside, result.retryAt], [0, 0, null])
+  } finally {
+    vi.unstubAllGlobals()
+  }
+})
+
+// Uploads in hours `from` to `to` (exclusive) of a day, once each, so no backoff holds one back.
+const uploadHourly = (from: number, to: number) =>
+  Effect.gen(function*() {
+    for (let hour = from; hour < to; hour++) {
+      vi.setSystemTime(Date.UTC(2026, 11, 9, hour))
+      yield* (yield* Uploader).sync(false)
+    }
+    return yield* (yield* Uploader).status
+  })
+
+it("a batch Tide keeps failing on: backed off, set aside after five tries so later ones go, sent again on Upload now", async () => {
+  stubChrome({ uploader: { connections: { a: { serverUrl: SERVER, token: TOKEN } }, current: "a" } })
+  vi.useFakeTimers({ toFake: ["Date"] })
+  let broken = true
+  try {
+    const [failing, setAside, resent] = await withUploader(
+      Effect.gen(function*() {
+        yield* (yield* Queue).add("a", [opened("https://x.com/home")])
+        const failing = yield* uploadHourly(0, 4)
+        const setAside = yield* uploadHourly(4, 5)
+        broken = false
+        yield* (yield* Uploader).sync(true)
+        return [failing, setAside, yield* (yield* Uploader).status] as const
+      }),
+      async (input) => {
+        if (new Request(input).url.endsWith("/ingest") && broken) return new Response("oops", { status: 500 })
+        return Response.json({
+          captureId: "capture_01m9d3xr80f8dr5gymwqvafe69",
+          kept: 1,
+          dropped: 0,
+          refused: 0,
+          duplicate: false,
+          quarantined: 0
+        })
+      }
+    )
+    assert.deepStrictEqual(
+      [failing.queued.records, failing.setAside, failing.connection, failing.retryAt !== null],
+      [1, 0, "failing", true]
+    )
+    assert.deepStrictEqual([setAside.queued.records, setAside.setAside], [0, 1])
+    assert.deepStrictEqual([resent.queued.records, resent.setAside, resent.lastUpload !== null], [0, 0, true])
+  } finally {
+    vi.useRealTimers()
+    vi.unstubAllGlobals()
+  }
+})
+
+it("Tide unreachable for longer than it takes to set a batch aside: the batch stays queued", async () => {
+  stubChrome({ uploader: { connections: { a: { serverUrl: SERVER, token: TOKEN } }, current: "a" } })
+  vi.useFakeTimers({ toFake: ["Date"] })
+  try {
+    const result = await withUploader(
+      Effect.gen(function*() {
+        yield* (yield* Queue).add("a", [opened("https://x.com/home")])
+        return yield* uploadHourly(0, 8)
+      }),
+      async () => {
+        throw new TypeError("Failed to fetch")
+      }
+    )
+    assert.deepStrictEqual([result.queued.records, result.setAside, result.connection], [1, 0, "unreachable"])
+  } finally {
+    vi.useRealTimers()
+    vi.unstubAllGlobals()
+  }
+})

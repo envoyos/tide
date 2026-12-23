@@ -5,6 +5,7 @@ import { EXTENSION_SCOPES } from "@envoyos/tide-domain/Auth"
 import type { PairingCode } from "@envoyos/tide-domain/devices/Pairing"
 import * as Context from "effect/Context"
 import * as Effect from "effect/Effect"
+import type * as HttpClientError from "effect/http/HttpClientError"
 import * as Layer from "effect/Layer"
 import * as Semaphore from "effect/Semaphore"
 import { readSettings, serverOrigin, type Settings, writeSettings } from "../shared/Settings.ts"
@@ -19,6 +20,14 @@ const UPLOAD_EARLY_BYTES = 2_000_000
 
 /** At most this many batches go up in one sync: the rest wait for the next alarm. */
 const BATCHES_PER_SYNC = 20
+
+/** A batch tide fails on this many times in a row is set aside, so the batches after it can go. */
+const SET_ASIDE_AFTER = 5
+
+// Tide, or the proxy in front of it, is down: not a failure of this batch, which waits as for no network.
+const isUnreachable = (error: HttpClientError.HttpClientError) =>
+  error.reason._tag === "TransportError" ||
+  (error.reason._tag === "StatusCodeError" && [502, 503, 504].includes(error.reason.response.status))
 
 const gzip = (text: string) =>
   Effect.promise(async () =>
@@ -173,6 +182,7 @@ export class Uploader extends Context.Service<Uploader, {
                   retryAt: null,
                   lastError: null,
                   batchRecords: null,
+                  failing: null,
                   connection: batch.connection === state.current ? "connected" : state.connection,
                   lastUpload: { at: now, kept: receipt.kept }
                 })
@@ -213,10 +223,48 @@ export class Uploader extends Context.Service<Uploader, {
                     error.retryAfter
                   ),
                   false
-                )
-            }),
-            Effect.catch(() => Effect.as(fail("Can't reach tide.", state.failures + 1), false))
+                ),
+              // Tide answered 2xx, so it stored the batch (once, by its id), in words this build can't read.
+              SchemaError: () =>
+                Effect.gen(function*() {
+                  yield* queue.complete(batch.batchId)
+                  yield* writeState({
+                    ...(yield* readState),
+                    failures: 0,
+                    retryAt: null,
+                    failing: null,
+                    connection: batch.connection === state.current ? "connected" : state.connection,
+                    lastError: {
+                      at: now,
+                      message: "Tide took an upload but answered in a newer way. Update the extension."
+                    }
+                  })
+                  return true
+                }),
+              Unavailable: () => Effect.as(fail("Can't reach tide.", state.failures + 1), false),
+              HttpClientError: (error) =>
+                isUnreachable(error)
+                  ? Effect.as(fail("Can't reach tide.", state.failures + 1), false)
+                  : Effect.as(failOn(batch, state), false),
+              Internal: () => Effect.as(failOn(batch, state), false),
+              NotFound: () => Effect.as(failOn(batch, state), false)
+            })
           )
+        })
+
+        // Tide failed on the batch: it waits as after any failure, and after `SET_ASIDE_AFTER` in a row is set aside.
+        const failOn = Effect.fnUntraced(function*(batch: PendingBatch, state: UploaderState) {
+          const times = state.failing?.batchId === batch.batchId ? state.failing.times + 1 : 1
+          const setAside = times >= SET_ASIDE_AFTER
+          if (setAside) yield* queue.setAside(batch.batchId)
+          yield* fail(
+            setAside
+              ? `Tide failed on ${batch.records.length.toLocaleString()} captures ${times} times, so they were set aside. Upload now to send them again.`
+              : "Tide couldn't take an upload.",
+            state.failures + 1,
+            "failing"
+          )
+          yield* writeState({ ...(yield* readState), failing: setAside ? null : { batchId: batch.batchId, times } })
         })
 
         // The batch goes back to the queue, and the next ones hold half as many records.
@@ -231,7 +279,7 @@ export class Uploader extends Context.Service<Uploader, {
           function*(
             message: string,
             failures: number,
-            connection: "unreachable" | "storageFull" | "rateLimited" = "unreachable",
+            connection: "unreachable" | "storageFull" | "rateLimited" | "failing" = "unreachable",
             retryAfterSeconds?: number
           ) {
             const now = Date.now()
@@ -260,6 +308,8 @@ export class Uploader extends Context.Service<Uploader, {
         const sync = (force: boolean) =>
           syncing.withPermits(1)(Effect.gen(function*() {
             if ((yield* Effect.promise(readSettings)).offline) return
+            // "Upload now" is how a batch set aside is sent again.
+            if (force) yield* queue.requeueSetAside
             yield* queue.trim(QUEUE_LIMIT_BYTES)
             const before = (yield* readState).lastUpload?.at
             for (let sent = 0; sent < BATCHES_PER_SYNC; sent++) {
@@ -300,7 +350,8 @@ export class Uploader extends Context.Service<Uploader, {
             lastUpload: state.lastUpload,
             lastError: state.lastError,
             retryAt: state.retryAt,
-            droppedOldest: totals.droppedOldest
+            droppedOldest: totals.droppedOldest,
+            setAside: totals.setAside
           } satisfies UploadStatus
         })
 

@@ -15,11 +15,12 @@ export interface KnownAccount {
 
 /**
  * Whether tide takes the token: none set, being checked, accepted, refused, tide couldn't be reached, its storage is
- * full, or it asked the extension to upload less for now.
+ * full, it asked the extension to upload less for now, or it failed on an upload it was sent.
  */
 export type Connection =
   | "storageFull"
   | "rateLimited"
+  | "failing"
   | "none"
   | "checking"
   | "connected"
@@ -46,6 +47,8 @@ export interface UploadStatus {
   readonly retryAt: number | null
   /** Records dropped because the queue grew past its limit (tide unreachable for days). */
   readonly droppedOldest: number
+  /** Records in batches tide kept failing on, set aside until "Upload now" sends them again. */
+  readonly setAside: number
 }
 
 export interface Status extends UploadStatus {

@@ -28,8 +28,11 @@ const uploadsOf = (status: Status, now: number): string => {
   const waiting = status.queued.records === 0
     ? "Nothing waiting to upload."
     : `${status.queued.records.toLocaleString()} waiting to upload.`
+  const setAside = status.setAside === 0
+    ? ""
+    : ` ${status.setAside.toLocaleString()} set aside after failing; Upload now sends them again.`
   const last = status.lastUpload === null ? "" : ` Last upload ${whenOf(status.lastUpload.at, now)}.`
-  return `${waiting}${last}`
+  return `${waiting}${setAside}${last}`
 }
 
 export function Popup() {

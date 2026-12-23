@@ -71,6 +71,12 @@ export const stateOf = (
         label: "Too many uploads",
         detail: `tide is taking fewer uploads for now. ${retryWords(status.retryAt, now)}`
       }
+    case "failing":
+      return {
+        tone: "paused",
+        label: "Upload failed",
+        detail: `${status.lastError?.message ?? "Tide couldn't take an upload."} ${retryWords(status.retryAt, now)}`
+      }
     case "unreachable":
       return { tone: "paused", label: "Can't reach tide", detail: retryWords(status.retryAt, now) }
     case "connected":

@@ -1,7 +1,8 @@
 // What waits to be uploaded, in IndexedDB so it survives the service worker stopping, the browser closing and days
 // offline. Records are queued under the connection (server and token) they were captured with; a batch is fixed once
 // formed, with its id, so a retry sends the same batch and tide stores it once. A queued record that names a private
-// page (an older build's) never goes up: it leaves the queue when the next batch is formed.
+// page (an older build's) never goes up: it leaves the queue when the next batch is formed. A batch tide keeps failing
+// on is set aside, with its id, so the ones after it can go; "Upload now" queues it again.
 import type { CaptureBatch } from "@envoyos/tide-domain/capture/Capture"
 import * as Context from "effect/Context"
 import * as Effect from "effect/Effect"
@@ -33,23 +34,44 @@ interface BatchRow {
   readonly seqs: ReadonlyArray<number>
 }
 
+interface SetAsideRow {
+  readonly seq?: number
+  readonly batchId: string
+  readonly connection: string
+  readonly bytes: number
+  readonly rows: ReadonlyArray<QueuedRow>
+}
+
 interface TotalsRow {
   readonly key: "totals"
   readonly records: number
   readonly bytes: number
   readonly droppedOldest: number
+  /** Records in batches set aside, and their bytes: neither counts as queued. */
+  readonly setAside: number
+  readonly setAsideBytes: number
 }
+
+/** Batches set aside take at most this much: past it the oldest go, counted as dropped. */
+const SET_ASIDE_LIMIT_BYTES = 64_000_000
 
 const RECORDS = "records"
 const BATCHES = "batches"
+const SET_ASIDE = "setAside"
 const STATS = "stats"
-const NO_TOTALS: TotalsRow = { key: "totals", records: 0, bytes: 0, droppedOldest: 0 }
+const NO_TOTALS: TotalsRow = { key: "totals", records: 0, bytes: 0, droppedOldest: 0, setAside: 0, setAsideBytes: 0 }
 
+// Version 2 added the batches set aside: a queue from before keeps its records.
 const open = (name: string) =>
-  openDatabase(name, 1, (db) => {
-    db.createObjectStore(RECORDS, { keyPath: "seq", autoIncrement: true }).createIndex("connection", "connection")
-    db.createObjectStore(BATCHES, { keyPath: "batchId" })
-    db.createObjectStore(STATS, { keyPath: "key" })
+  openDatabase(name, 2, (db) => {
+    if (!db.objectStoreNames.contains(RECORDS)) {
+      db.createObjectStore(RECORDS, { keyPath: "seq", autoIncrement: true }).createIndex("connection", "connection")
+      db.createObjectStore(BATCHES, { keyPath: "batchId" })
+      db.createObjectStore(STATS, { keyPath: "key" })
+    }
+    if (!db.objectStoreNames.contains(SET_ASIDE)) {
+      db.createObjectStore(SET_ASIDE, { keyPath: "seq", autoIncrement: true }).createIndex("connection", "connection")
+    }
   })
 
 /**
@@ -67,10 +89,14 @@ export class Queue extends Context.Service<Queue, {
   readonly complete: (batchId: string) => Effect.Effect<void>
   /** The batch is unformed again (tide found it too large): its records wait for a smaller batch. */
   readonly release: (batchId: string) => Effect.Effect<void>
+  /** Tide keeps failing on the batch: it leaves the queue, kept with its id, so the batches after it can go. */
+  readonly setAside: (batchId: string) => Effect.Effect<void>
+  /** Every batch set aside is queued again, with its id, to go before the rest. */
+  readonly requeueSetAside: Effect.Effect<void>
   /** Drops the oldest records not in a formed batch until the queue holds at most `maxBytes`. */
   readonly trim: (maxBytes: number) => Effect.Effect<number>
   readonly totals: Effect.Effect<Omit<TotalsRow, "key">>
-  /** The connections that have records waiting. */
+  /** The connections that have records waiting, queued or set aside. */
   readonly connections: Effect.Effect<ReadonlySet<string>>
 }>()("@envoyos/tide-extension/Queue") {
   /** The queue in IndexedDB database `name` (`tide` in the extension; a fresh one per test). */
@@ -92,8 +118,10 @@ export class Queue extends Context.Service<Queue, {
             return value
           })
 
-        const totalsOf = async (stats: IDBObjectStore) =>
-          ((await result(stats.get("totals"))) as TotalsRow) ?? NO_TOTALS
+        const totalsOf = async (stats: IDBObjectStore): Promise<TotalsRow> => ({
+          ...NO_TOTALS,
+          ...((await result(stats.get("totals"))) as TotalsRow | undefined)
+        })
 
         const add = Effect.fn("Queue.add")(function*(connection: string, records: ReadonlyArray<CaptureRecord>) {
           if (records.length === 0) return
@@ -220,6 +248,76 @@ export class Queue extends Context.Service<Queue, {
           })
         })
 
+        const setAside = Effect.fn("Queue.setAside")(function*(batchId: string) {
+          yield* transact([RECORDS, BATCHES, SET_ASIDE, STATS], async (transaction) => {
+            const queued = transaction.objectStore(RECORDS)
+            const batches = transaction.objectStore(BATCHES)
+            const aside = transaction.objectStore(SET_ASIDE)
+            const stats = transaction.objectStore(STATS)
+            const batch = (await result(batches.get(batchId))) as BatchRow | undefined
+            if (batch === undefined) return
+            const rows = ((await Promise.all(batch.seqs.map((seq) => result(queued.get(seq))))) as Array<
+              QueuedRow | undefined
+            >).filter((row) => row !== undefined)
+            for (const seq of batch.seqs) queued.delete(seq)
+            batches.delete(batchId)
+            const bytes = rows.reduce((sum, row) => sum + row.bytes, 0)
+            aside.add({ batchId, connection: batch.connection, bytes, rows } satisfies SetAsideRow)
+
+            const totals = await totalsOf(stats)
+            let setAsideRecords = totals.setAside + rows.length
+            let setAsideBytes = totals.setAsideBytes + bytes
+            let dropped = 0
+            // The oldest set aside go past the limit; the one just set aside stays, however large.
+            let cursor = await result(aside.openCursor())
+            while (cursor !== null && setAsideBytes > SET_ASIDE_LIMIT_BYTES) {
+              const oldest = cursor.value as SetAsideRow
+              if (oldest.batchId === batchId) break
+              cursor.delete()
+              setAsideRecords -= oldest.rows.length
+              setAsideBytes -= oldest.bytes
+              dropped += oldest.rows.length
+              cursor.continue()
+              cursor = await result(cursor.request as IDBRequest<IDBCursorWithValue | null>)
+            }
+            stats.put({
+              ...totals,
+              records: totals.records - rows.length,
+              bytes: totals.bytes - bytes,
+              droppedOldest: totals.droppedOldest + dropped,
+              setAside: setAsideRecords,
+              setAsideBytes
+            })
+          })
+        })
+
+        const requeueSetAside = transact([RECORDS, BATCHES, SET_ASIDE, STATS], async (transaction) => {
+          const queued = transaction.objectStore(RECORDS)
+          const batches = transaction.objectStore(BATCHES)
+          const aside = transaction.objectStore(SET_ASIDE)
+          const stats = transaction.objectStore(STATS)
+          const all = (await result(aside.getAll())) as Array<SetAsideRow>
+          if (all.length === 0) return
+          for (const batch of all) {
+            // Back under their own sequence numbers: older than what was queued since, so they go first.
+            for (const row of batch.rows) queued.put(row)
+            batches.put({
+              batchId: batch.batchId,
+              connection: batch.connection,
+              seqs: batch.rows.map((row) => row.seq!)
+            })
+          }
+          aside.clear()
+          const totals = await totalsOf(stats)
+          stats.put({
+            ...totals,
+            records: totals.records + totals.setAside,
+            bytes: totals.bytes + totals.setAsideBytes,
+            setAside: 0,
+            setAsideBytes: 0
+          })
+        }).pipe(Effect.withSpan("Queue.requeueSetAside"))
+
         const trim = Effect.fn("Queue.trim")(function*(maxBytes: number) {
           return yield* transact([RECORDS, BATCHES, STATS], async (transaction) => {
             const queued = transaction.objectStore(RECORDS)
@@ -261,21 +359,26 @@ export class Queue extends Context.Service<Queue, {
         })
 
         const connections = Effect.promise(async () => {
-          const index = db.transaction(RECORDS).objectStore(RECORDS).index("connection")
+          const transaction = db.transaction([RECORDS, SET_ASIDE])
           const keys = new Set<string>()
-          await new Promise<void>((resolve, reject) => {
-            const cursor = index.openKeyCursor(null, "nextunique")
-            cursor.onsuccess = () => {
-              if (cursor.result === null) return resolve()
-              keys.add(cursor.result.key as string)
-              cursor.result.continue()
-            }
-            cursor.onerror = () => reject(cursor.error)
-          })
+          const read = (index: IDBIndex) =>
+            new Promise<void>((resolve, reject) => {
+              const cursor = index.openKeyCursor(null, "nextunique")
+              cursor.onsuccess = () => {
+                if (cursor.result === null) return resolve()
+                keys.add(cursor.result.key as string)
+                cursor.result.continue()
+              }
+              cursor.onerror = () => reject(cursor.error)
+            })
+          await Promise.all([
+            read(transaction.objectStore(RECORDS).index("connection")),
+            read(transaction.objectStore(SET_ASIDE).index("connection"))
+          ])
           return keys
         })
 
-        return Queue.of({ add, next, complete, release, trim, totals, connections })
+        return Queue.of({ add, next, complete, release, setAside, requeueSetAside, trim, totals, connections })
       })
     )
 

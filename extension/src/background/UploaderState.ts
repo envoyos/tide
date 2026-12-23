@@ -19,6 +19,8 @@ export interface UploaderState {
   readonly lastError: UploadStatus["lastError"]
   /** After tide found a batch too large, the next batches hold at most this many records. */
   readonly batchRecords: number | null
+  /** The batch tide failed on (not unreachable, not refused) the last time, and how many times in a row. */
+  readonly failing: { readonly batchId: string; readonly times: number } | null
 }
 
 const NO_STATE: UploaderState = {
@@ -31,7 +33,8 @@ const NO_STATE: UploaderState = {
   retryAt: null,
   lastUpload: null,
   lastError: null,
-  batchRecords: null
+  batchRecords: null,
+  failing: null
 }
 
 const STORE = "state"
