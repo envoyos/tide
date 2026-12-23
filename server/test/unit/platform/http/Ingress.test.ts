@@ -1,8 +1,9 @@
 import { assert, it } from "@effect/vitest"
-import { installed, InstalledSession } from "@envoyos/runtime/Installed"
+import { installed, InstalledSession, IssuerUnavailable } from "@envoyos/runtime/Installed"
 import { ContractVersion, contractVersionHeader } from "@envoyos/tide-domain/Contract"
+import { Unavailable } from "@envoyos/tide-domain/Errors"
 import { DeviceId, UserId } from "@envoyos/tide-domain/Ids"
-import { ConfigProvider, Effect, Layer, Option } from "effect"
+import { ConfigProvider, Effect, Layer, Option, Schema } from "effect"
 import { FetchHttpClient, HttpRouter, HttpServerResponse } from "effect/http"
 import { createHash, randomUUID } from "node:crypto"
 import { fromUUID } from "typeid-js"
@@ -34,36 +35,41 @@ it.effect("checks extension origin, protocol and credentials before dispatching 
         ENVOYOS_INSTALLATION: randomUUID()
       })))
     )
-    const { preflight, middleware } = ingress(origin, extension, auth)
-    const routes = Layer.merge(
-      HttpRouter.add("POST", "/tide/devices/pair", Effect.succeed(HttpServerResponse.empty({ status: 201 }))),
-      HttpRouter.add(
-        "GET",
-        "/tide/devices/me",
-        Effect.gen(function*() {
-          const session = yield* Effect.serviceOption(InstalledSession)
-          return HttpServerResponse.text(Option.isSome(session) ? session.value.actor.id : "missing")
-        })
+    const serve = (dependencies: Pick<typeof auth, "owner" | "background">) => {
+      const { preflight, middleware } = ingress(origin, extension, dependencies)
+      const routes = Layer.mergeAll(
+        HttpRouter.add("POST", "/tide/devices/pair", Effect.succeed(HttpServerResponse.empty({ status: 201 }))),
+        HttpRouter.add("POST", "/tide/ingest", Effect.succeed(HttpServerResponse.empty({ status: 201 }))),
+        HttpRouter.add(
+          "GET",
+          "/tide/devices/me",
+          Effect.gen(function*() {
+            const session = yield* Effect.serviceOption(InstalledSession)
+            return HttpServerResponse.text(Option.isSome(session) ? session.value.actor.id : "missing")
+          })
+        )
+      ).pipe(
+        Layer.provide(BodyLimitMiddleware),
+        Layer.provide(middleware),
+        Layer.provide(Layer.mock(Devices, {})),
+        Layer.provide(Layer.succeed(LiveCredentials, {
+          resolve: () => Effect.succeed({
+            id: UserId.make(fromUUID(owner, "user")),
+            scopes: ["read"],
+            via: { _tag: "Device", device: DeviceId.make(fromUUID(randomUUID(), "device")) }
+          })
+        }))
       )
-    ).pipe(
-      Layer.provide(BodyLimitMiddleware),
-      Layer.provide(middleware),
-      Layer.provide(Layer.mock(Devices, {})),
-      Layer.provide(Layer.succeed(LiveCredentials, {
-        resolve: () => Effect.succeed({
-          id: UserId.make(fromUUID(owner, "user")),
-          scopes: ["read"],
-          via: { _tag: "Device", device: DeviceId.make(fromUUID(randomUUID(), "device")) }
-        })
-      }))
-    )
-
-    const { handler, dispose } = HttpRouter.toWebHandler(Layer.merge(routes, preflight), { disableLogger: true })
-    yield* Effect.addFinalizer(() => Effect.promise(dispose))
-    const request = (method: string, path: string, headers: Record<string, string>) =>
-      Effect.promise(() =>
-        handler(new Request(origin + path, { method, headers: { host: new URL(origin).host, ...headers } }))
-      )
+      return Effect.gen(function*() {
+        const { handler, dispose } = HttpRouter.toWebHandler(Layer.merge(routes, preflight), { disableLogger: true })
+        yield* Effect.addFinalizer(() => Effect.promise(dispose))
+        return (method: string, path: string, headers: Record<string, string>) =>
+          Effect.promise(() =>
+            handler(new Request(origin + path, { method, headers: { host: new URL(origin).host, ...headers } }))
+          )
+      })
+    }
+    const request = yield* serve(auth)
 
     const pair = "/tide/devices/pair"
     const preflightHeaders = { origin: extension, "access-control-request-method": "POST" }
@@ -84,4 +90,18 @@ it.effect("checks extension origin, protocol and credentials before dispatching 
     const response = yield* request("GET", path, device)
     assert.strictEqual(response.headers.get("access-control-allow-origin"), extension)
     assert.strictEqual(yield* Effect.promise(() => response.text()), owner)
+
+    // An issuer outage answers the declared, retryable `Unavailable`, which a client decodes.
+    const down = yield* serve({
+      owner: Effect.fail(new IssuerUnavailable()),
+      background: (id) => ({ ...auth.background(id), invoke: () => Effect.fail(new IssuerUnavailable()) })
+    })
+    const unavailable = new Unavailable({ dependency: "platform", retryAfterSeconds: null })
+    for (const outage of [yield* down("GET", path, {}), yield* down("POST", "/tide/ingest", device)]) {
+      assert.strictEqual(outage.status, 503)
+      assert.deepStrictEqual(
+        Schema.decodeUnknownSync(Unavailable)(yield* Effect.promise(() => outage.json())),
+        unavailable
+      )
+    }
   }))

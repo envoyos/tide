@@ -7,6 +7,7 @@ import { type installed, InstalledSession } from "@envoyos/runtime/Installed"
 import { PrincipalId } from "@envoyos/sdk/Identifiers"
 import { sessionCookie } from "@envoyos/tide-domain/Auth"
 import { ContractVersion, contractVersionHeader } from "@envoyos/tide-domain/Contract"
+import { Unavailable } from "@envoyos/tide-domain/Errors"
 import { Effect, Schema, Stream } from "effect"
 import { HttpBody, HttpRouter, HttpServerRequest, HttpServerResponse } from "effect/http"
 import { fromString, toUUID } from "typeid-js"
@@ -32,6 +33,11 @@ const allowed = (method: string, path: string) =>
 
 const deny = HttpServerResponse.empty({ status: 403 })
 const noStore = HttpServerResponse.setHeaders({ "cache-control": "no-store", "referrer-policy": "no-referrer" })
+// The issuer or the background service can't answer now: the declared error, so a client decodes it and retries.
+const unavailable = HttpServerResponse.jsonUnsafe(
+  Schema.encodeSync(Unavailable)(new Unavailable({ dependency: "platform", retryAfterSeconds: null })),
+  { status: 503 }
+)
 
 /**
  * Allow only the configured extension origin, its declared methods and its current wire protocol.
@@ -111,7 +117,7 @@ export const ingress = (
             Effect.result
           )
           if (current._tag === "Failure" || current.success < 1) {
-            return cors(noStore(HttpServerResponse.empty({ status: 503 })))
+            return cors(noStore(unavailable))
           }
           revision = current.success
         }
@@ -149,7 +155,7 @@ export const ingress = (
         return noStore(
           result.failure._tag === "AccessDenied"
             ? HttpServerResponse.jsonUnsafe({ _tag: "Unauthenticated" }, { status: 401 })
-            : HttpServerResponse.empty({ status: 503 })
+            : unavailable
         )
       }
 
