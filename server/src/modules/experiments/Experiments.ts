@@ -7,7 +7,7 @@ import {
   ExperimentState,
   isDue
 } from "@envoyos/tide-domain/experiments/Experiment"
-import type { AccountId, ExperimentId, MemoryId, UserId } from "@envoyos/tide-domain/Ids"
+import type { AccountId, ExperimentId, UserId } from "@envoyos/tide-domain/Ids"
 import type { Origin } from "@envoyos/tide-domain/Origin"
 import { median } from "@envoyos/tide-domain/results/Median"
 import { OpenStatus } from "@envoyos/tide-domain/suggestions/Lifecycle"
@@ -125,7 +125,9 @@ export class Experiments extends Context.Service<Experiments, {
       })
 
       const start = Effect.fn("Experiments.start")(function*(userId: UserId, input: ExperimentInput, _by: Origin) {
-        yield* accounts.get(userId, input.account)
+        const account = yield* accounts.get(userId, input.account)
+        // An archived account gets no new suggestions, so its experiment could never collect posts.
+        if (account.archivedAt !== null) return yield* new NotFound({ resource: "account", id: input.account })
         const now = yield* DateTime.now
         const [row] = yield* db.insert(experiments).values({
           userId: userId as `user_${string}`,
@@ -158,22 +160,22 @@ export class Experiments extends Context.Service<Experiments, {
         return toExperiment(row!)
       })
 
-      // Closes a running experiment; another status is `Conflict`.
+      // Closes a running experiment; another status is `Conflict`. The guarded update makes it the one close that wins.
       const close = Effect.fnUntraced(function*(
         userId: UserId,
         id: ExperimentId,
-        changes: { readonly status: "done" | "abandoned"; readonly verdict?: string; readonly lessonId?: MemoryId }
+        changes: { readonly status: "done" | "abandoned"; readonly verdict?: string }
       ) {
-        const row = yield* rowOf(userId, id)
-        if (row.status !== "running") return yield* new Conflict({ reason: "statusNotAllowed" })
         const [done] = yield* db.update(experiments).set({
           status: changes.status,
           finishedAt: yield* DateTime.now,
-          verdict: changes.verdict ?? null,
-          lessonId: (changes.lessonId ?? null) as `memory_${string}` | null
+          verdict: changes.verdict ?? null
         }).where(and(owned(userId, id), eq(experiments.status, "running"))).returning().pipe(Effect.orDie)
-        if (done === undefined) return yield* new Conflict({ reason: "statusNotAllowed" })
-        return toExperiment(done)
+        if (done === undefined) {
+          yield* rowOf(userId, id)
+          return yield* new Conflict({ reason: "statusNotAllowed" })
+        }
+        return done
       })
 
       const finish = Effect.fn("Experiments.finish")(function*(
@@ -185,24 +187,28 @@ export class Experiments extends Context.Service<Experiments, {
         const row = yield* rowOf(userId, id)
         if (row.status !== "running") return yield* new Conflict({ reason: "statusNotAllowed" })
         const { posted } = yield* stateOf(userId, toExperiment(row))
-        const lesson = input.lesson === undefined ? undefined : yield* memory.write(userId, by, {
-          ...input.lesson,
-          evidence: [
-            { type: "stat" as const, id },
-            ...posted.slice(0, 18).map((suggestion) => ({ type: "suggestion" as const, id: suggestion.id })),
-            ...(input.lesson.evidence ?? [])
-          ].slice(0, 20)
-        })
-        const experiment = yield* close(userId, id, {
-          status: "done",
-          verdict: input.verdict,
-          ...(lesson === undefined ? {} : { lessonId: lesson.id })
-        })
+        // Closing first holds the row, so a racing finish or abandon waits and then finds it closed: one lesson at most,
+        // and never one on an abandoned experiment. Memory's writes join this transaction.
+        const experiment = yield* db.transaction(Effect.fnUntraced(function*(tx) {
+          const done = yield* close(userId, id, { status: "done", verdict: input.verdict })
+          if (input.lesson === undefined) return toExperiment(done)
+          const lesson = yield* memory.write(userId, by, {
+            ...input.lesson,
+            evidence: [
+              { type: "stat" as const, id },
+              ...posted.slice(0, 18).map((suggestion) => ({ type: "suggestion" as const, id: suggestion.id })),
+              ...(input.lesson.evidence ?? [])
+            ].slice(0, 20)
+          })
+          const [linked] = yield* tx.update(experiments).set({ lessonId: lesson.id as `memory_${string}` })
+            .where(owned(userId, id)).returning().pipe(Effect.orDie)
+          return toExperiment(linked!)
+        })).pipe(Effect.catchTag("SqlError", Effect.die))
         return { experiment, state: (yield* stateOf(userId, experiment)).state }
       })
 
       const abandon = Effect.fn("Experiments.abandon")(function*(userId: UserId, id: ExperimentId) {
-        return yield* close(userId, id, { status: "abandoned" })
+        return toExperiment(yield* close(userId, id, { status: "abandoned" }))
       })
 
       const get = Effect.fn("Experiments.get")(function*(userId: UserId, id: ExperimentId) {

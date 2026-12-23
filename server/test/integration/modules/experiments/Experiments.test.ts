@@ -1,9 +1,10 @@
 import { assert, describe, layer } from "@effect/vitest"
-import { InvalidRequest } from "@envoyos/tide-domain/Errors"
+import { Conflict, InvalidRequest, NotFound } from "@envoyos/tide-domain/Errors"
 import type { ExperimentId } from "@envoyos/tide-domain/Ids"
 import * as Effect from "effect/Effect"
 import { Accounts } from "../../../../src/modules/accounts/Accounts.ts"
 import { Experiments } from "../../../../src/modules/experiments/Experiments.ts"
+import { Memory } from "../../../../src/modules/memory/Memory.ts"
 import { Suggestions } from "../../../../src/modules/suggestions/Suggestions.ts"
 import { accountInput } from "../../../fixtures/Accounts.ts"
 import { ownerFixture } from "../../../fixtures/Users.ts"
@@ -55,6 +56,51 @@ layer(TestFeatures)("Experiments", (it) => {
           new InvalidRequest({ field: "experiment.arm", problem: "notAllowed", expected: "question" })
         ])
         assert.deepStrictEqual(state.arms.map((arm) => [arm.name, arm.open]), [["question", 1], ["statement", 2]])
+      }))
+  })
+
+  describe("closing", () => {
+    it.effect("of two finishes at once, one closes the experiment and writes its lesson", () =>
+      Effect.gen(function*() {
+        const { user } = yield* ownerFixture
+        const experiments = yield* Experiments
+        const account = yield* (yield* Accounts).create(user.id, accountInput("me"))
+        const experiment = yield* experiments.start(user.id, {
+          account: account.id,
+          question: "Do question hooks beat statements?",
+          variable: "hook",
+          arms: ARMS
+        }, OWNER)
+        const finish = experiments.finish(user.id, experiment.id, {
+          verdict: "Questions win.",
+          lesson: { scope: "account", kind: "lesson", account: account.id, text: "Ask a question.", source: "outcome" }
+        }, OWNER).pipe(
+          Effect.map(({ experiment }) => experiment.lessonId !== null),
+          Effect.catchTag("Conflict", Effect.succeed)
+        )
+
+        const outcomes = yield* Effect.all([finish, finish], { concurrency: "unbounded" })
+        const lessons = yield* (yield* Memory).list(user.id, { statuses: ["active", "proposed", "retired"] })
+
+        assert.sameDeepMembers(outcomes, [true, new Conflict({ reason: "statusNotAllowed" })])
+        assert.deepStrictEqual(lessons.items.map((entry) => entry.text), ["Ask a question."])
+      }))
+
+    it.effect("an archived account starts none", () =>
+      Effect.gen(function*() {
+        const { user } = yield* ownerFixture
+        const accounts = yield* Accounts
+        const account = yield* accounts.create(user.id, accountInput("me"))
+        yield* accounts.archive(user.id, account.id)
+
+        const started = yield* (yield* Experiments).start(user.id, {
+          account: account.id,
+          question: "Do question hooks beat statements?",
+          variable: "hook",
+          arms: ARMS
+        }, OWNER).pipe(Effect.flip)
+
+        assert.deepStrictEqual(started, new NotFound({ resource: "account", id: account.id }))
       }))
   })
 })
