@@ -68,7 +68,12 @@ class Walk extends Data.Class<{ readonly userId: UserId; readonly account: Accou
 const WALKS = 64
 const WALK_TTL = Duration.minutes(5)
 
-const needsOf = (list: SmartList) => ({ read: list === "readNotEngaged", niche: list === "notableFollowers" })
+// The costly signals only some lists' rules read: posts read, the niche and followers 30 days ago.
+const needsOf = (list: SmartList) => ({
+  read: list === "readNotEngaged",
+  niche: list === "notableFollowers",
+  growth: list === "rising"
+})
 
 const listOrder = (a: Place, b: Place) =>
   b.at - a.at || b.followers - a.followers || (a.xUserId === b.xUserId ? 0 : a.xUserId < b.xUserId ? -1 : 1)
@@ -139,7 +144,7 @@ export class PeopleLists extends Context.Service<PeopleLists, {
         userId: UserId,
         account: Account,
         only: XUserId | undefined,
-        needs: { readonly read: boolean; readonly niche: boolean }
+        needs: { readonly read: boolean; readonly niche: boolean; readonly growth: boolean }
       ) {
         const now = yield* DateTime.now
         const ago = (days: number) => DateTime.subtractDuration(now, Duration.days(days))
@@ -151,15 +156,31 @@ export class PeopleLists extends Context.Service<PeopleLists, {
         const millisOf = (at: unknown) => sql<number | null>`(extract(epoch from ${at}) * 1000)::float8`
         // The account's actions on a person, or on their posts.
         const target = sql<XUserId | null>`coalesce(${actions.xUserId}, ${posts.authorXUserId})`
+        // Followers 30 days ago: the latest count from then or before, from the newest end of the person's snapshots.
+        const followersBefore = (owner: Column, person: Column) =>
+          sql<number | null>`(${
+            db.select({ followers: peopleSnapshots.followers }).from(peopleSnapshots).where(and(
+              eq(peopleSnapshots.userId, owner),
+              eq(peopleSnapshots.xUserId, person),
+              lte(peopleSnapshots.capturedAt, ago(GROWTH_DAYS))
+            )).orderBy(desc(peopleSnapshots.capturedAt)).limit(1)
+          })`
+        const nothing = sql<number | null>`null::int`
 
         // Independent reads, each on its own connection: the signals take as long as the slowest, not their sum.
         const { changes, fromAccount, fromThem, reading, standing } = yield* Effect.all(
           {
+            // Most people around the account stand towards it: their counts come joined, not looked up by id.
             standing: db.select({
               xUserId: relationships.xUserId,
               following: relationships.following,
-              followedBy: relationships.followedBy
-            }).from(relationships).where(
+              followedBy: relationships.followedBy,
+              followers: people.followers,
+              followersBefore: needs.growth ? followersBefore(relationships.userId, relationships.xUserId) : nothing
+            }).from(relationships).innerJoin(
+              people,
+              and(eq(people.userId, relationships.userId), eq(people.xUserId, relationships.xUserId))
+            ).where(
               and(
                 eq(relationships.userId, userId),
                 eq(relationships.accountId, account.id),
@@ -213,6 +234,8 @@ export class PeopleLists extends Context.Service<PeopleLists, {
           { concurrency: "unbounded" }
         )
 
+        const byId = <A extends { xUserId: XUserId | null }>(rows: ReadonlyArray<A>) =>
+          new Map(rows.flatMap((row) => row.xUserId === null ? [] : [[row.xUserId, row] as const]))
         const ids = new Set([
           ...standing.map((row) => row.xUserId),
           ...fromThem.map((row) => row.xUserId),
@@ -223,38 +246,26 @@ export class PeopleLists extends Context.Service<PeopleLists, {
         // The account itself is never in its own lists.
         if (account.xUserId !== null) ids.delete(account.xUserId)
         if (ids.size === 0) return new Map<XUserId, Signals>()
-        const wanted = [...ids]
 
-        // Counts for these people only, the ids as one array parameter: an index lookup each, however many people
-        // the user has around their other accounts.
-        const among = (column: Column) => sql`${column} = any(${sql.param(wanted)}::text[])`
-        const { before, profiles } = yield* Effect.all(
-          {
-            profiles: db.select({
-              xUserId: people.xUserId,
-              followers: sql<number>`(${people.profile}->>'followers')::int`
-            }).from(people).where(and(eq(people.userId, userId), among(people.xUserId))),
-            // Followers 30 days ago: the latest count from then or before.
-            before: db.selectDistinctOn([peopleSnapshots.xUserId], {
-              xUserId: peopleSnapshots.xUserId,
-              followers: peopleSnapshots.followers
-            }).from(peopleSnapshots).where(and(
-              eq(peopleSnapshots.userId, userId),
-              among(peopleSnapshots.xUserId),
-              lte(peopleSnapshots.capturedAt, ago(GROWTH_DAYS))
-            )).orderBy(peopleSnapshots.xUserId, desc(peopleSnapshots.capturedAt))
-          },
-          { concurrency: "unbounded" }
+        // The few people around the account who don't stand towards it: their counts by id, the ids as one array
+        // parameter.
+        const standings = byId(standing)
+        const unrelated = [...ids].filter((xUserId) => !standings.has(xUserId))
+        const others = unrelated.length === 0 ? [] : yield* db.select({
+          xUserId: people.xUserId,
+          followers: people.followers,
+          followersBefore: needs.growth ? followersBefore(people.userId, people.xUserId) : nothing
+        }).from(people).where(
+          and(eq(people.userId, userId), sql`${people.xUserId} = any(${sql.param(unrelated)}::text[])`)
         )
+        const counts = new Map([...standing, ...others].map((row) => [row.xUserId, row]))
 
         // Being in the niche matters only to followers between the two notable counts: read for them alone.
-        const followersOf = new Map(profiles.map((row) => [row.xUserId, row.followers]))
-        const maybeNotable = standing.flatMap((row) => {
-          const followers = followersOf.get(row.xUserId) ?? 0
-          return row.followedBy && followers >= THRESHOLDS.notableInNiche && followers < THRESHOLDS.notable
+        const maybeNotable = standing.flatMap((row) =>
+          row.followedBy && row.followers >= THRESHOLDS.notableInNiche && row.followers < THRESHOLDS.notable
             ? [row.xUserId]
             : []
-        })
+        )
         const pillars = needs.niche ? (yield* memory.brief(userId, account.id)).pillars : []
         const niche = !needs.niche || pillars.length === 0 || maybeNotable.length === 0 ?
           [] :
@@ -266,20 +277,15 @@ export class PeopleLists extends Context.Service<PeopleLists, {
             posts.authorXUserId
           )
 
-        const byId = <A extends { xUserId: XUserId | null }>(rows: ReadonlyArray<A>) =>
-          new Map(rows.flatMap((row) => row.xUserId === null ? [] : [[row.xUserId, row] as const]))
-        const standings = byId(standing)
         const theirs = byId(fromThem)
         const ours = byId(fromAccount)
         const reads = byId(reading)
-        const counts = byId(profiles)
-        const earlierCounts = byId(before)
         const topical = byId(niche)
         const changedAt = new Map(changes.map((row) => [`${row.change}:${row.xUserId}`, row.at]))
         const lastChange = (xUserId: XUserId, change: "followedBy" | "unfollowedBy") =>
           changedAt.get(`${change}:${xUserId}`) ?? null
 
-        return new Map(wanted.map((xUserId): [XUserId, Signals] => {
+        return new Map([...ids].map((xUserId): [XUserId, Signals] => {
           const them = theirs.get(xUserId)
           const us = ours.get(xUserId)
           const topicalRow = topical.get(xUserId)
@@ -288,7 +294,7 @@ export class PeopleLists extends Context.Service<PeopleLists, {
             follows: standings.get(xUserId)?.following ?? false,
             followedBy: standings.get(xUserId)?.followedBy ?? false,
             followers: counts.get(xUserId)?.followers ?? 0,
-            followersBefore: earlierCounts.get(xUserId)?.followers ?? null,
+            followersBefore: counts.get(xUserId)?.followersBefore ?? null,
             fromThem: { recent: them?.recent ?? 0, earlier: them?.earlier ?? 0 },
             fromAccount: { recent: us?.recent ?? 0, earlier: us?.earlier ?? 0 },
             read: reads.get(xUserId)?.read ?? 0,
@@ -302,7 +308,11 @@ export class PeopleLists extends Context.Service<PeopleLists, {
       }, Effect.orDie)
 
       const signals = Effect.fn("PeopleLists.signals")(function*(userId: UserId, accountId: AccountId, only?: XUserId) {
-        return yield* read(userId, yield* accounts.get(userId, accountId), only, { read: true, niche: true })
+        return yield* read(userId, yield* accounts.get(userId, accountId), only, {
+          read: true,
+          niche: true,
+          growth: true
+        })
       })
 
       // The members of `list`, in its order: every person's signals, then the list's rule.
@@ -352,26 +362,28 @@ export class PeopleLists extends Context.Service<PeopleLists, {
         const rest = after === undefined ? members : members.filter((member) => listOrder(member, after) > 0)
         const shown = rest.slice(0, size).map((member) => member.xUserId)
 
-        const profiles = shown.length === 0 ?
-          [] :
-          yield* db.select({ xUserId: people.xUserId, profile: people.profile })
-            .from(people).where(and(eq(people.userId, userId), inArray(people.xUserId, shown))).pipe(Effect.orDie)
-        const standings = yield* memory.standings(userId, shown, account.id)
-        const profileOf = new Map(profiles.map((row) => [row.xUserId, row.profile]))
-        // Posts read are shown for every list: for the page's people only, when the list's rule didn't need them all.
-        const readOf = new Map(
-          needs.read || shown.length === 0
-            ? rest.map((member) => [member.xUserId, member.signals.read] as const)
-            : (yield* readsOf(
-              userId,
-              account.id,
-              DateTime.subtractDuration(
-                DateTime.makeUnsafe(now),
-                Duration.days(RECENT_DAYS)
-              ),
-              shown
-            ).pipe(Effect.orDie)).map((row) => [row.xUserId, row.read] as const)
+        // The page's people: their profiles, standings and posts read, side by side. Posts read are shown for every
+        // list: for the page's people only, when the list's rule didn't need them all.
+        const { profiles, reading, standings } = yield* Effect.all(
+          {
+            profiles: shown.length === 0 ? Effect.succeed([]) : db.select({
+              xUserId: people.xUserId,
+              profile: people.profile
+            }).from(people).where(and(eq(people.userId, userId), inArray(people.xUserId, shown))).pipe(Effect.orDie),
+            standings: memory.standings(userId, shown, account.id),
+            reading: needs.read || shown.length === 0
+              ? Effect.succeed(rest.map((member) => ({ xUserId: member.xUserId, read: member.signals.read })))
+              : readsOf(
+                userId,
+                account.id,
+                DateTime.subtractDuration(DateTime.makeUnsafe(now), Duration.days(RECENT_DAYS)),
+                shown
+              ).pipe(Effect.orDie)
+          },
+          { concurrency: "unbounded" }
         )
+        const profileOf = new Map(profiles.map((row) => [row.xUserId, row.profile]))
+        const readOf = new Map(reading.map((row) => [row.xUserId, row.read]))
 
         return pageOf(
           rest,

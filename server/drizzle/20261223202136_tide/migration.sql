@@ -370,6 +370,7 @@ CREATE TABLE "people" (
 	"x_user_id" text,
 	"handle" text NOT NULL,
 	"profile" jsonb NOT NULL,
+	"followers" integer GENERATED ALWAYS AS ((profile->>'followers')::int) STORED NOT NULL,
 	"about" jsonb,
 	"first_seen_at" timestamp with time zone NOT NULL,
 	"updated_at" timestamp with time zone NOT NULL,
@@ -803,6 +804,7 @@ CREATE INDEX "memory_events_user_memory_idx" ON "memory_events" ("user_id","memo
 CREATE INDEX "memory_events_user_at_idx" ON "memory_events" ("user_id","at");--> statement-breakpoint
 CREATE INDEX "notification_log_user_day_idx" ON "notification_log" ("user_id","day");--> statement-breakpoint
 CREATE INDEX "people_user_handle_idx" ON "people" ("user_id",lower("handle"));--> statement-breakpoint
+CREATE INDEX "people_user_followers_idx" ON "people" ("user_id","x_user_id","followers");--> statement-breakpoint
 CREATE INDEX "people_stats_user_account_waiting_idx" ON "people_stats" ("user_id","account_id","waiting_since") WHERE "waiting_since" is not null;--> statement-breakpoint
 CREATE INDEX "people_stats_user_person_idx" ON "people_stats" ("user_id","x_user_id");--> statement-breakpoint
 CREATE INDEX "post_analytics_user_post_idx" ON "post_analytics" ("user_id","x_post_id");--> statement-breakpoint

@@ -18,6 +18,8 @@ export const people = pgTable("people", {
   xUserId: text("x_user_id").$type<XUserId>().notNull(),
   handle: text("handle").notNull(),
   profile: jsonbSchema(XUser)("profile").notNull(),
+  /** The profile's follower count, kept by Postgres so the smart lists read it without the profile; never written. */
+  followers: integer("followers").notNull().generatedAlwaysAs(sql`(profile->>'followers')::int`),
   /** "About this account", when a capture held it. */
   about: jsonbSchema(XAbout)("about"),
   firstSeenAt: dateTimeUtc("first_seen_at").notNull(),
@@ -25,7 +27,9 @@ export const people = pgTable("people", {
   parserVersion: parserVersion()
 }, (table) => [
   primaryKey({ columns: [table.userId, table.xUserId] }),
-  index("people_user_handle_idx").on(table.userId, sql`lower(${table.handle})`)
+  index("people_user_handle_idx").on(table.userId, sql`lower(${table.handle})`),
+  // Follower counts of thousands of people at once, from the index alone.
+  index("people_user_followers_idx").on(table.userId, table.xUserId, table.followers)
 ])
 
 /**

@@ -1,5 +1,7 @@
 import { assert, describe, layer } from "@effect/vitest"
 import { CaptureId, XPostId, XUserId } from "@envoyos/tide-domain/Ids"
+import { isInList, SMART_LISTS } from "@envoyos/tide-domain/people/SmartLists"
+import { XUser } from "@envoyos/tide-domain/x/XUser"
 import * as DateTime from "effect/DateTime"
 import * as Effect from "effect/Effect"
 import { Accounts } from "../../../../src/modules/accounts/Accounts.ts"
@@ -7,12 +9,14 @@ import { Activity } from "../../../../src/modules/activity/Activity.ts"
 import { Engagement } from "../../../../src/modules/engagement/Engagement.ts"
 import { Directory } from "../../../../src/modules/people/Directory.ts"
 import { People } from "../../../../src/modules/people/People.ts"
-import { PeopleLists } from "../../../../src/modules/people/PeopleLists.ts"
+import { PeopleLists, type Signals } from "../../../../src/modules/people/PeopleLists.ts"
 import { Database } from "../../../../src/platform/db/Database.ts"
 import { accountInput } from "../../../fixtures/Accounts.ts"
 import { responseRecord, VIEWER } from "../../../fixtures/Captures.ts"
+import { fullPerson } from "../../../fixtures/People.ts"
+import { plainPost } from "../../../fixtures/Posts.ts"
 import { ownerFixture } from "../../../fixtures/Users.ts"
-import { ingest } from "../../../utils/TestCaptures.ts"
+import { ingest, savePosts } from "../../../utils/TestCaptures.ts"
 import { TestFeatures } from "../../../utils/TestFeatures.ts"
 
 // The people around @viewer_one in the `HomeTimeline` fixture: three mutuals, two the account follows, three strangers.
@@ -20,6 +24,7 @@ const CONTACT = XUserId.make("50327717")
 const CONTACT_POST = XPostId.make("2130542264189972645")
 const DAY = 86_400_000
 const CAPTURE = CaptureId.make("capture_01m9d3xr80f8dr5gymwqvafe69")
+const ME = XUserId.make("100")
 
 layer(TestFeatures)("PeopleLists", (it) => {
   describe("list", () => {
@@ -38,18 +43,25 @@ layer(TestFeatures)("PeopleLists", (it) => {
         ])
       }))
 
-    it.effect("notable followers: the follower with over 5000 followers", () =>
+    it.effect("notable followers: the follower with over 5000 followers, until a later capture shows fewer", () =>
       Effect.gen(function*() {
         const { user } = yield* ownerFixture
         const account = yield* (yield* Accounts).create(user.id, accountInput(VIEWER.handle))
         yield* ingest(user.id, [responseRecord("HomeTimeline", { viewer: VIEWER })])
+        const lists = yield* PeopleLists
 
-        const page = yield* (yield* PeopleLists).list(user.id, "notableFollowers", { account: account.id })
+        const page = yield* lists.list(user.id, "notableFollowers", { account: account.id })
+        const notable = page.items[0]!.profile
+        yield* (yield* People).save(yield* Database, user.id, [{
+          user: XUser.make({ ...notable, followers: 4000 }),
+          seenAt: DateTime.makeUnsafe("2100-01-01T00:00:00Z")
+        }])
+        const after = yield* lists.list(user.id, "notableFollowers", { account: account.id })
 
-        assert.deepStrictEqual(page.items.map((person) => [person.profile.handle, person.profile.followers]), [[
-          "MuvirulodIsa",
-          14751
-        ]])
+        assert.deepStrictEqual(
+          [page.items.map((person) => [person.profile.handle, person.profile.followers]), after.items],
+          [[["MuvirulodIsa", 14751]], []]
+        )
       }))
 
     it.effect("someone who liked the account's posts twice this week, never answered: engages, unanswered", () =>
@@ -183,6 +195,151 @@ layer(TestFeatures)("PeopleLists", (it) => {
         const again = yield* lists.list(user.id, "mutuals", { account: account.id, pageSize: 2 })
 
         assert.deepStrictEqual(again.items.map((person) => person.profile.handle), ["ifarifatuta_fur", "dadinoti"])
+      }))
+
+    it.effect("every list over a varied crowd: the members and values the rules give over everyone's signals", () =>
+      Effect.gen(function*() {
+        const NOW = (yield* DateTime.now).epochMilliseconds
+        const ago = (days: number) => DateTime.makeUnsafe(NOW - days * DAY)
+        const db = yield* Database
+        const { user } = yield* ownerFixture
+        const accounts = yield* Accounts
+        yield* accounts.create(user.id, accountInput("me"))
+        const account = (yield* accounts.identify(user.id, "me", ME))!
+        const crowd = Array.from({ length: 30 }, (_, n) => ({ n, id: XUserId.make(String(300 + n)) }))
+        const person = (n: number, id: XUserId, followers: number) =>
+          fullPerson({ id, handle: `person${n}`, followers })
+
+        // Followers 40 days ago, and now: some grew enough to be rising, some are notable.
+        yield* (yield* People).save(db, user.id, [
+          ...crowd.map(({ id, n }) => ({ user: person(n, id, 400 + n * 300), seenAt: ago(40) })),
+          ...crowd.map(({ id, n }) => ({
+            user: person(n, id, n % 4 === 0 ? 400 + n * 600 : 400 + n * 300),
+            seenAt: ago(0)
+          }))
+        ])
+        // How they stand, and when that changed: followed or unfollowed the account at different days.
+        yield* (yield* People).relate(db, user.id, [
+          ...crowd.map(({ id, n }) => ({
+            accountId: account.id,
+            xUserId: id,
+            relationship: { following: n % 2 === 0, followedBy: n % 3 === 0 },
+            seenAt: ago(60)
+          })),
+          ...crowd.map(({ id, n }) => ({
+            accountId: account.id,
+            xUserId: id,
+            relationship: { following: n % 2 === 0, followedBy: n % 3 !== 0 },
+            seenAt: ago(n % 12)
+          }))
+        ])
+        // Their posts, some liked back by the account, some read.
+        yield* savePosts(
+          user.id,
+          crowd.flatMap(({ id, n }) =>
+            Array.from(
+              { length: n % 7 },
+              (_, post) => plainPost({ id: XPostId.make(`${n}0${post}`), authorId: id, createdAt: ago(n % 40) })
+            )
+          )
+        )
+        yield* (yield* Engagement).save(db, user.id, {
+          notifications: [],
+          interactions: crowd.flatMap(({ id, n }) =>
+            Array.from({ length: n % 5 }, (_, like) => ({
+              accountId: account.id,
+              xUserId: id,
+              kind: "liked",
+              xPostId: XPostId.make(`9${n}0${like}`),
+              at: ago(n % 3 === 2 ? 25 + like : like % 2 === 0 ? 2 + n % 3 : 25 + n % 20)
+            }))
+          )
+        })
+        let record = 0
+        yield* (yield* Activity).save(db, user.id, {
+          clicks: [],
+          watches: [],
+          searches: [],
+          sessions: [],
+          actions: crowd.flatMap(({ id, n }) =>
+            Array.from({ length: n % 7 === 1 ? 0 : n % 5 }, (_, like) => ({
+              accountId: account.id,
+              captureId: CAPTURE,
+              record: record++,
+              kind: like === 0 && n % 5 === 0 ? "follow" : "like",
+              xPostId: like === 0 && n % 5 === 0 ? null : XPostId.make(`${n}0${like % Math.max(1, n % 7)}`),
+              xUserId: like === 0 && n % 5 === 0 ? id : null,
+              text: null,
+              madePostId: null,
+              at: ago(n % 2 === 0 ? 1 + n % 10 : 30 + n % 15)
+            }))
+          ),
+          views: crowd.flatMap(({ n }) =>
+            Array.from({ length: n % 7 }, (_, post) => ({
+              accountId: account.id,
+              captureId: CAPTURE,
+              record: record++,
+              xPostId: XPostId.make(`${n}0${post}`),
+              dwellMs: 2000,
+              pageUrl: null,
+              at: ago(n % 9)
+            }))
+          )
+        })
+
+        const lists = yield* PeopleLists
+        const everyone = yield* lists.signals(user.id, account.id)
+        const activeAt = (signals: Signals) =>
+          Math.max(signals.lastInteractionAt ?? 0, signals.followedAt ?? 0, signals.unfollowedAt ?? 0)
+        const shown = (
+          id: XUserId,
+          signals: Pick<Signals, "follows" | "followedBy" | "read"> & {
+            readonly fromThem: number
+            readonly fromAccount: number
+            readonly lastInteractionAt: number | null
+          }
+        ) => [
+          id,
+          signals.follows,
+          signals.followedBy,
+          signals.fromThem,
+          signals.fromAccount,
+          signals.read,
+          signals.lastInteractionAt
+        ]
+
+        const listed = Object.fromEntries(
+          yield* Effect.forEach(
+            SMART_LISTS,
+            (list) =>
+              Effect.map(
+                lists.list(user.id, list, { account: account.id, pageSize: 100 }),
+                (page) =>
+                  [
+                    list,
+                    page.items.map((item) =>
+                      shown(item.profile.id, {
+                        ...item,
+                        lastInteractionAt: item.lastInteractionAt?.epochMilliseconds ?? null
+                      })
+                    )
+                  ] as const
+              )
+          )
+        )
+        const ruled = Object.fromEntries(SMART_LISTS.map((list) =>
+          [
+            list,
+            [...everyone].filter(([, signals]) => isInList(list, signals, NOW)).sort(([a, x], [b, y]) =>
+              activeAt(y) - activeAt(x) || y.followers - x.followers || (a < b ? -1 : 1)
+            ).map(([id, signals]) =>
+              shown(id, { ...signals, fromThem: signals.fromThem.recent, fromAccount: signals.fromAccount.recent })
+            )
+          ] as const
+        ))
+
+        assert.deepStrictEqual(listed, ruled)
+        assert.deepStrictEqual(SMART_LISTS.filter((list) => ruled[list]!.length === 0), [])
       }))
 
     it.effect("another user's account: NotFound", () =>

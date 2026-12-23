@@ -2,7 +2,11 @@
   "type": "base",
   "version": "10",
   "dialect": "postgres",
+<<<<<<<< HEAD:server/drizzle/20261223201213_tide/snapshot.json
   "id": "8f976b0c-84b2-4b80-adfa-08821f7cbfdb",
+========
+  "id": "70099497-17cc-4b77-a8d6-2a604872a744",
+>>>>>>>> 26be63b (perf(people): join smart lists' follower counts instead of looking them up by id):server/drizzle/20261223202136_tide/snapshot.json
   "prevIds": [
     "00000000-0000-0000-0000-000000000000"
   ],
@@ -1738,6 +1742,28 @@
         "n|tbl|public.people",
         "n|sch|public",
         "n|col|public.people.user_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "people",
+        "people_user_followers_idx"
+      ],
+      "writes": [
+        "s|idx|public.people_user_followers_idx",
+        "n|idx|public.people_user_followers_idx",
+        "e|idx|public.people_user_followers_idx",
+        "n|rel|public.people_user_followers_idx"
+      ],
+      "reads": [
+        "n|tbl|public.people",
+        "n|sch|public",
+        "n|col|public.people.user_id",
+        "n|col|public.people.x_user_id",
+        "n|col|public.people.followers"
       ]
     },
     {
@@ -9014,6 +9040,22 @@
     {
       "schema": "public",
       "table": "people",
+      "name": "followers",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": {
+        "as": "(profile->>'followers')::int",
+        "type": "stored"
+      },
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "people",
       "name": "about",
       "type": "jsonb",
       "typeSchema": null,
@@ -13453,6 +13495,40 @@
         {
           "value": "lower(\"handle\")",
           "isExpression": true,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "people",
+      "name": "people_user_followers_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "user_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "x_user_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "followers",
+          "isExpression": false,
           "asc": true,
           "nullsFirst": false,
           "opclass": null
