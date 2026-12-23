@@ -97,6 +97,37 @@ layer(TestFeatures)("TelegramLinks", (it) => {
       )
     }))
 
+  it.effect("lookups in one request ask Core for the link once", () =>
+    Effect.gen(function*() {
+      const { user } = yield* ownerFixture
+      const owner = PrincipalId.make(toUUID(fromString(user.id, "user")))
+      const link = crypto.randomUUID()
+      let asked = 0
+
+      const found = yield* Effect.gen(function*() {
+        const links = yield* TelegramLinks
+        return [yield* links.ofUser(user.id), yield* links.ofChat(link), yield* links.view(user.id)]
+      }).pipe(
+        Effect.provide(TelegramLinks.layer),
+        Effect.provideService(InstalledSession, {
+          actor: { id: owner, kind: "owner", fresh: false },
+          installation: InstallationId.make(crypto.randomUUID()),
+          revision: 1,
+          name: "Tide",
+          csrf: "test",
+          invoke: (op, resource) =>
+            Effect.sync(() => {
+              assert.deepStrictEqual([op, resource], ["telegram.commands", "link"])
+              asked += 1
+              return { link, linkedAt: 0 }
+            }),
+          check: () => Effect.die("unexpected check")
+        })
+      )
+
+      assert.deepStrictEqual([found.map((each) => each !== null && each !== undefined), asked], [[true, true, true], 1])
+    }))
+
   it.effect("open posts only the owner's preview in parts, with the buttons on the last; press reaches the button", () =>
     Effect.gen(function*() {
       const { user } = yield* ownerFixture
