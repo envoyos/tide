@@ -5,6 +5,7 @@
 import * as Context from "effect/Context"
 import * as Effect from "effect/Effect"
 import * as Layer from "effect/Layer"
+import { recordBytes } from "../background/Batches.ts"
 import type { CaptureRecord } from "../background/Queue.ts"
 import { publicPartOf } from "../capture/Privacy.ts"
 import { committed, openDatabase, result } from "../shared/IndexedDb.ts"
@@ -96,7 +97,7 @@ export class Archive extends Context.Service<Archive, {
             const stats = transaction.objectStore(STATS)
             let bytes = 0
             for (const record of records) {
-              const size = JSON.stringify(record).length
+              const size = recordBytes(record)
               bytes += size
               archived.add({ capturedAt: record.capturedAt, bytes: size, pinned, record } satisfies ArchivedRow)
             }

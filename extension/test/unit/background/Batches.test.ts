@@ -1,6 +1,7 @@
 import { assert, describe, it } from "@effect/vitest"
-import { fitsInBatch, isWanted, retryDelay } from "../../../src/background/Batches.ts"
+import { fitsInBatch, isWanted, recordBytes, retryDelay } from "../../../src/background/Batches.ts"
 import { DEFAULT_SETTINGS } from "../../../src/shared/Settings.ts"
+import { fixtureResponse } from "../../fixtures/Responses.ts"
 
 describe("isWanted", () => {
   const home = { kind: "response", operation: "HomeTimeline", method: "GET", status: 200, body: "{}" } as const
@@ -40,6 +41,13 @@ describe("fitsInBatch", () => {
     ] as const
   )("a record %s: %s", (_, batch, size, fits) => {
     assert.strictEqual(fitsInBatch(batch, size, limits), fits)
+  })
+})
+
+describe("recordBytes", () => {
+  it("a response whose body needs no escapes: its length as JSON", () => {
+    const record = { ...fixtureResponse("HomeTimeline"), body: "[1,2,3]" }
+    assert.strictEqual(recordBytes(record), JSON.stringify(record).length)
   })
 })
 

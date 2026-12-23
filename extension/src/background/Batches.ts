@@ -3,6 +3,7 @@
 import { MAX_BATCH_RECORDS } from "@envoyos/tide-domain/capture/Capture"
 import type { PageRecord } from "../capture/PageRecord.ts"
 import type { Settings } from "../shared/Settings.ts"
+import type { CaptureRecord } from "./Queue.ts"
 
 /** A batch's limits: tide takes at most 5000 records and 8 MB gzipped; JSON gzips to a tenth or less. */
 export const BATCH_LIMITS = { records: MAX_BATCH_RECORDS, bytes: 16_000_000 } as const
@@ -34,6 +35,15 @@ export const isWanted = (record: PageRecord, settings: Settings): boolean => {
   if (record.kind !== "response") return settings.captureInterface
   return settings.captureAnalytics || !isAnalytics(record.operation)
 }
+
+/**
+ * About how many bytes `record` takes as JSON, without serializing a response's body: the body's length, plus the rest
+ * of the record. The queue and the archive count records with it. Escaping a JSON body's quotes adds about a tenth.
+ */
+export const recordBytes = (record: CaptureRecord): number =>
+  record.kind === "response"
+    ? record.body.length + JSON.stringify({ ...record, body: "" }).length
+    : JSON.stringify(record).length
 
 /**
  * Whether a record of `size` bytes joins a batch that holds `batch` so far: while both of `limits` allow it, and always

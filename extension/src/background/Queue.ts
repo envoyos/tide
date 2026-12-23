@@ -8,7 +8,7 @@ import * as Effect from "effect/Effect"
 import * as Layer from "effect/Layer"
 import { publicPartOf } from "../capture/Privacy.ts"
 import { committed, openDatabase, result } from "../shared/IndexedDb.ts"
-import { fitsInBatch } from "./Batches.ts"
+import { fitsInBatch, recordBytes } from "./Batches.ts"
 
 /** A record as uploaded: stamped with when it was captured and as which X account. */
 export type CaptureRecord = CaptureBatch["records"][number]
@@ -102,7 +102,7 @@ export class Queue extends Context.Service<Queue, {
             const stats = transaction.objectStore(STATS)
             let bytes = 0
             for (const record of records) {
-              const size = JSON.stringify(record).length
+              const size = recordBytes(record)
               bytes += size
               queued.add({ connection, bytes: size, record } satisfies QueuedRow)
             }
