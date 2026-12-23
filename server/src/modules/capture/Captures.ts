@@ -23,7 +23,6 @@ import { Intents, reference } from "../../roles/Intents.ts"
 import { Accounts } from "../accounts/Accounts.ts"
 import { settings } from "../settings/tables.ts"
 import { fateOf } from "./BatchRecords.ts"
-import { CaptureParsing } from "./CaptureParsing.ts"
 import { CLOCK_SKEW_MS } from "./Readings.ts"
 import { accountCaptures, captureOperations, captures, unknownOperations } from "./tables.ts"
 
@@ -70,7 +69,10 @@ export class Captures extends Context.Service<Captures, {
     deviceId: DeviceId,
     upload: Uint8Array
   ) => Effect.Effect<IngestReceipt, InvalidRequest | Conflict | Unavailable>
-  /** Parses again the user's captures with records of X accounts they hadn't added: called when they add one. */
+  /**
+   * Asks again for the parse of the user's captures with records of X accounts they hadn't added: called when they add
+   * one, inside the transaction that adds it. Each capture is its own `capture.parse` job.
+   */
   readonly attributePending: (userId: UserId) => Effect.Effect<void>
   /**
    * How capture is going for each of the user's active accounts over the last week: the last batch, how many arrived,
@@ -92,7 +94,6 @@ export class Captures extends Context.Service<Captures, {
     Effect.gen(function*() {
       const db = yield* Database
       const storage = yield* ObjectStorage
-      const parsing = yield* CaptureParsing
       const accounts = yield* Accounts
       const queue = yield* Intents
 
@@ -229,12 +230,15 @@ export class Captures extends Context.Service<Captures, {
       })
 
       const attributePending = Effect.fn("Captures.attributePending")(function*(userId: UserId) {
-        const pending = yield* db.select({ id: captures.id }).from(captures).where(and(
-          eq(captures.userId, userId),
-          eq(captures.attributed, false),
-          inArray(captures.status, ["parsed", "partial"])
-        )).pipe(Effect.orDie)
-        for (const { id } of pending) yield* parsing.parse(userId, id)
+        const now = yield* DateTime.now
+        yield* db.transaction(Effect.fnUntraced(function*(tx) {
+          const pending = yield* tx.select({ id: captures.id }).from(captures).where(and(
+            eq(captures.userId, userId),
+            eq(captures.attributed, false),
+            inArray(captures.status, ["parsed", "partial"])
+          ))
+          for (const { id } of pending) yield* dispatch(userId, id, now)
+        })).pipe(Effect.orDie)
       })
 
       const sweep = Effect.gen(function*() {

@@ -6,6 +6,7 @@ import * as Effect from "effect/Effect"
 import * as Exit from "effect/Exit"
 import * as Layer from "effect/Layer"
 import { SqlClient } from "effect/sql"
+import * as TestClock from "effect/testing/TestClock"
 import { fromString, toUUID } from "typeid-js"
 import { Accounts } from "../../../../src/modules/accounts/Accounts.ts"
 import { CaptureParsing } from "../../../../src/modules/capture/CaptureParsing.ts"
@@ -22,6 +23,7 @@ import { plainPost } from "../../../fixtures/Posts.ts"
 import { ownerFixture } from "../../../fixtures/Users.ts"
 import { ingest, rowsOf, savePosts } from "../../../utils/TestCaptures.ts"
 import { TestFeatures } from "../../../utils/TestFeatures.ts"
+import { drain } from "../../../utils/TestWork.ts"
 
 const DEVICE = DeviceId.make("device_01m9d3xr80f8dr5gymwqvafe69")
 
@@ -269,9 +271,14 @@ layer(TestFeatures)("CaptureParsing", (it) => {
 
         yield* accounts.archive(user.id, full[0]!.id)
         yield* accounts.create(user.id, accountInput(VIEWER.handle))
+        // A later ask than the upload's, so its parse is a run of its own.
+        yield* TestClock.adjust("1 minute")
         yield* (yield* Captures).attributePending(user.id)
+        // Asked for as jobs, not parsed in the request.
+        const before = (yield* rowsOf(user.id)).sightings
+        yield* drain(user.id, "capture.parse")
 
-        assert.strictEqual((yield* rowsOf(user.id)).sightings, 5)
+        assert.deepStrictEqual([before, (yield* rowsOf(user.id)).sightings], [0, 5])
       }))
 
     it.effect("two users capture as the same X account: each gets their own account", () =>
