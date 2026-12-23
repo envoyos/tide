@@ -14,7 +14,7 @@ import {
 } from "@envoyos/tide-ui/dialog"
 import { Field, FieldError, FieldLabel } from "@envoyos/tide-ui/field"
 import { CopyField } from "@envoyos/tide-ui/tide/settings/copy-field"
-import { useForm } from "@tanstack/react-form"
+import { useForm, useStore } from "@tanstack/react-form"
 import * as Cause from "effect/Cause"
 import * as Exit from "effect/Exit"
 import * as Schema from "effect/Schema"
@@ -83,6 +83,11 @@ export function NewDeviceDialog({ open, onOpenChange }: {
     event.preventDefault()
     void form.handleSubmit()
   }, [form])
+  // The token is shown only once it is made, so the dialog stays open while it is being made.
+  const submitting = useStore(form.store, isSubmitting)
+  const change = useCallback((next: boolean) => {
+    if (next || !submitting) onOpenChange(next)
+  }, [onOpenChange, submitting])
   const close = useCallback(() => onOpenChange(false), [onOpenChange])
   // Once closed, the token is gone for good and the next dialog starts afresh.
   const settled = useCallback((isOpen: boolean) => {
@@ -93,8 +98,8 @@ export function NewDeviceDialog({ open, onOpenChange }: {
   }, [form])
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange} onOpenChangeComplete={settled}>
-      <DialogContent className="settings-surface sm:w-[480px]" showClose={made === null}>
+    <Dialog open={open} onOpenChange={change} onOpenChangeComplete={settled}>
+      <DialogContent className="settings-surface sm:w-[480px]" showClose={made === null && !submitting}>
         {made === null ?
           (
             <form noValidate onSubmit={submit}>
@@ -129,10 +134,8 @@ export function NewDeviceDialog({ open, onOpenChange }: {
                 {problem === null ? null : <p role="alert" className="text-[14px] text-danger-fg">{problem}</p>}
               </DialogBody>
               <DialogFooter>
-                <Button variant="secondary" onClick={close}>Cancel</Button>
-                <form.Subscribe selector={isSubmitting}>
-                  {(submitting) => <Button type="submit" loading={submitting}>Make the token</Button>}
-                </form.Subscribe>
+                <Button variant="secondary" disabled={submitting} onClick={close}>Cancel</Button>
+                <Button type="submit" loading={submitting}>Make the token</Button>
               </DialogFooter>
             </form>
           ) :
