@@ -28,9 +28,8 @@ const spendPeriod = ({ spentMicros, capMicros }: ModelsStatus["day"]) =>
 export const spendWords = (status: Pick<ModelsStatus, "day" | "month">): string =>
   `${spendPeriod(status.day)} today, ${spendPeriod(status.month)} this month.`
 
-/** A job's state in words: on, off, paused until a cap resets, or not built yet. */
-export const checkWords = (check: SpendCheck, later: boolean): string => {
-  if (later) return "Coming later"
+/** A job's state in words: on, off, or paused until a cap resets. */
+export const checkWords = (check: SpendCheck): string => {
   switch (check._tag) {
     case "Ok":
       return "On"
@@ -50,8 +49,6 @@ export interface JobRow {
   /** The owner's switch. */
   readonly on: boolean
   readonly words: string
-  /** A job a later phase turns on: shown, switched off and disabled. */
-  readonly later: boolean
 }
 
 export interface JobGroup {
@@ -75,15 +72,7 @@ export const jobGroups = (status: Pick<ModelsStatus, "jobs">): ReadonlyArray<Job
     jobs: status.jobs.flatMap(({ job, on, check }) => {
       const info = JOBS[job]
       if (info.tier !== tier) return []
-      const later = info.phase !== "07"
-      return [{
-        job,
-        label: info.label,
-        description: info.description,
-        on: on && !later,
-        words: checkWords(check, later),
-        later
-      }]
+      return [{ job, label: info.label, description: info.description, on, words: checkWords(check) }]
     })
   })).filter((group) => group.jobs.length > 0)
 

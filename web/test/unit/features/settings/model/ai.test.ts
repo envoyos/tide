@@ -15,7 +15,7 @@ describe("jobGroups", () => {
     ])
   })
 
-  it("groups jobs by tier in order", () => {
+  it("groups jobs by tier in order, with each job's own switch", () => {
     const groups = jobGroups({
       jobs: [
         { job: "tagger", on: true, check: { _tag: "Ok" } },
@@ -27,18 +27,18 @@ describe("jobGroups", () => {
     assert.deepStrictEqual(
       groups.map((group) => ({
         title: group.title,
-        jobs: group.jobs.map((job) => ({ job: job.job, on: job.on, words: job.words, later: job.later }))
+        jobs: group.jobs.map((job) => ({ job: job.job, on: job.on, words: job.words }))
       })),
       [
-        { title: "For you", jobs: [{ job: "ask", on: false, words: "Off", later: false }] },
+        { title: "For you", jobs: [{ job: "ask", on: false, words: "Off" }] },
         {
           title: "Between cycles",
           jobs: [
-            { job: "feedbackReasons", on: true, words: "On", later: false },
-            { job: "windowTriage", on: false, words: "Coming later", later: true }
+            { job: "feedbackReasons", on: true, words: "On" },
+            { job: "windowTriage", on: true, words: "On" }
           ]
         },
-        { title: "In the background", jobs: [{ job: "tagger", on: true, words: "On", later: false }] }
+        { title: "In the background", jobs: [{ job: "tagger", on: true, words: "On" }] }
       ]
     )
   })

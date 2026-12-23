@@ -48,8 +48,8 @@ export type ModelJob = typeof ModelJob.Type
 export type JobTier = 1 | 2 | 3
 
 /**
- * What one job is: its tier, its model (`draft` is Sonnet, `small` Haiku), its cache's lifetime, how Settings → AI
- * words it, and the phase that turns it on (later ones show as "Coming later").
+ * What one job is: its tier, its model (`draft` is Sonnet, `small` Haiku), its cache's lifetime, and how Settings → AI
+ * words it.
  *
  * @stability unstable
  * @category models
@@ -61,7 +61,6 @@ export interface JobInfo {
   readonly cacheTtl: "5m" | "1h"
   readonly label: string
   readonly description: string
-  readonly phase: "07" | "08" | "09"
 }
 
 /**
@@ -77,120 +76,105 @@ export const JOBS: Readonly<Record<ModelJob, JobInfo>> = {
     role: "draft",
     cacheTtl: "1h",
     label: "Ask tide",
-    description: "Answers what you ask about a post, with angles to reply or quote.",
-    phase: "07"
+    description: "Answers what you ask about a post, with angles to reply or quote."
   },
   askTitle: {
     tier: 3,
     role: "small",
     cacheTtl: "5m",
     label: "Names for your asks",
-    description: "Names each conversation after its first message.",
-    phase: "07"
+    description: "Names each conversation after its first message."
   },
   askNotes: {
     tier: 3,
     role: "small",
     cacheTtl: "5m",
     label: "Notes from your asks",
-    description: "Offers to remember what you tell it, for you to accept.",
-    phase: "07"
+    description: "Offers to remember what you tell it, for you to accept."
   },
   screenshotRead: {
     tier: 3,
     role: "draft",
     cacheTtl: "1h",
     label: "Reading screenshots",
-    description: "Reads a screenshot of a post you send into its author and text.",
-    phase: "07"
+    description: "Reads a screenshot of a post you send into its author and text."
   },
   draftCheck: {
     tier: 3,
     role: "small",
     cacheTtl: "5m",
     label: "Check with tide",
-    description: "Reads a draft against your preferences and lessons before you post it.",
-    phase: "07"
+    description: "Reads a draft against your preferences and lessons before you post it."
   },
   matchJudge: {
     tier: 3,
     role: "small",
     cacheTtl: "5m",
     label: "Matching your posts",
-    description: "Decides which post a suggestion became when the text alone isn't sure.",
-    phase: "07"
+    description: "Decides which post a suggestion became when the text alone isn't sure."
   },
   morningBrief: {
     tier: 3,
     role: "small",
     cacheTtl: "5m",
     label: "Morning brief",
-    description: "Writes the day's brief in a few plain lines.",
-    phase: "07"
+    description: "Writes the day's brief in a few plain lines."
   },
   windowTriage: {
     tier: 2,
     role: "small",
     cacheTtl: "5m",
     label: "Reply windows",
-    description: "Spots a fresh post from someone in your circles worth answering now.",
-    phase: "08"
+    description: "Spots a fresh post from someone in your circles worth answering now."
   },
   windowDraft: {
     tier: 2,
     role: "draft",
     cacheTtl: "1h",
     label: "Reply window drafts",
-    description: "Drafts two angles for a reply window and pings you.",
-    phase: "08"
+    description: "Drafts two angles for a reply window and pings you."
   },
   feedbackReasons: {
     tier: 2,
     role: "small",
     cacheTtl: "5m",
     label: "Why you skip and edit",
-    description: "Reads likely reasons from a skip or an edit, and proposes lessons from patterns.",
-    phase: "07"
+    description: "Reads likely reasons from a skip or an edit, and proposes lessons from patterns."
   },
   driftTriage: {
     tier: 2,
     role: "draft",
     cacheTtl: "5m",
     label: "When X changes",
-    description: "Says what moved when captures from X stop reading.",
-    phase: "07"
+    description: "Says what moved when captures from X stop reading."
   },
   tagger: {
     tier: 1,
     role: "small",
     cacheTtl: "5m",
     label: "Tags for your posts",
-    description: "Tags your posts and drafts by hook, format and topic, nightly.",
-    phase: "07"
+    description: "Tags your posts and drafts by hook, format and topic, nightly."
   },
   personSummary: {
     tier: 1,
     role: "small",
     cacheTtl: "5m",
     label: "Who they are",
-    description: "Proposes a short summary of people in your circles, weekly.",
-    phase: "07"
+    description: "Proposes a short summary of people in your circles, weekly."
   },
   healthExplain: {
     tier: 1,
     role: "draft",
     cacheTtl: "5m",
     label: "Account health",
-    description: "Explains what moved when an account's health flags a change.",
-    phase: "08"
+    description: "Explains what moved when an account's health flags a change."
   },
   lightRefresh: {
     tier: 1,
     role: "draft",
     cacheTtl: "5m",
     label: "Fallback cycle",
-    description: "Drafts mention replies when no cycle has run for a while, if the fallback is on.",
-    phase: "07"
+    description: "Drafts mention replies when no cycle has run for a while, if the fallback is on."
   }
 }
 

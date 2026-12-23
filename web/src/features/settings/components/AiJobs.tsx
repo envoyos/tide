@@ -31,14 +31,14 @@ function Job({ row, models, onSwitch }: {
       }
       description={row.description}
     >
-      <Switch aria-label={row.label} checked={row.on} disabled={row.later || !models} onCheckedChange={change} />
+      <Switch aria-label={row.label} checked={row.on} disabled={!models} onCheckedChange={change} />
     </SettingsRow>
   )
 }
 
 /**
  * A switch per job, grouped by when each stops as spend nears the caps: what you ask for, what runs between cycles,
- * and what can wait. Each says its state in words; jobs a later phase builds show switched off, "Coming later".
+ * and what can wait. Each says its state in words.
  */
 export function AiJobs({ status, settings, onChange }: {
   readonly status: ModelsStatus
