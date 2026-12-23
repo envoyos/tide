@@ -3,50 +3,88 @@ import { useCallback, useSyncExternalStore } from "react"
 import { MonitorIcon, MoonIcon, SunIcon } from "lucide-react"
 
 import { cn } from "./lib/cn.ts"
+import { ACCENT_STORAGE_KEY, DARK_QUERY, THEME_STORAGE_KEY } from "./lib/theme-boot.ts"
 import { SegmentedControl, SegmentedControlItem } from "./segmented-control.tsx"
 
 export type ThemePreference = "light" | "dark" | "system"
 
-const STORAGE_KEY = "tide-theme"
-const DARK_QUERY = "(prefers-color-scheme: dark)"
-
 const listeners = new Set<() => void>()
 
 let accountTheme = false
-let binding: { value: ThemePreference; change: (value: string) => void } | undefined
+// A choice storage refused to keep, for this page only.
+let pagePreference: ThemePreference | undefined
+// A choice shown before its binding's value catches up.
+let optimistic: ThemePreference | undefined
+let binding: { readonly value: ThemePreference; readonly change: (value: string) => void } | undefined
+let detach: (() => void) | undefined
 
-/** @stability unstable */
+const isPreference = (value: unknown): value is ThemePreference =>
+  value === "light" || value === "dark" || value === "system"
+
+/**
+ * Let a stored setting own the preference, such as the account's theme. Until the returned function runs, the theme
+ * reads `value` and choices call `change` instead of writing local storage. The value is also cached in local storage,
+ * so the boot script paints it on the next load before the account arrives. A `change` that throws reverts the theme.
+ * @stability unstable
+ */
 export function bindTheme(value: string, change: (value: string) => void) {
-  binding = { value: value === "dark" || value === "light" ? value : "system", change }
+  const bound = isPreference(value) ? value : "system"
+  binding = { value: bound, change }
+  optimistic = undefined
+
+  try {
+    localStorage.setItem(THEME_STORAGE_KEY, bound)
+  } catch {
+    // Without storage the next load falls back to the default theme.
+  }
+
   notify()
+
   return () => {
     binding = undefined
   }
 }
 
-function readPreference(): ThemePreference {
-  if (binding) return binding.value
-  const configured = document.documentElement.dataset.defaultTheme
-  const fallback = configured === "dark" || configured === "light" ? configured : "system"
-  if (accountTheme) return fallback
+function readStored(): ThemePreference | undefined {
   try {
-    const stored = localStorage.getItem(STORAGE_KEY)
-    return stored === "light" || stored === "dark" || stored === "system" ? stored : fallback
+    const stored = localStorage.getItem(THEME_STORAGE_KEY)
+
+    return isPreference(stored) ? stored : undefined
   } catch {
     // Storage can be blocked in private windows and sandboxed previews.
-    return fallback
+    return undefined
   }
+}
+
+function readPreference(): ThemePreference {
+  if (optimistic) return optimistic
+  if (binding) return binding.value
+  if (pagePreference) return pagePreference
+
+  const configured = document.documentElement.dataset.defaultTheme
+
+  return readStored() ?? (configured === "dark" || configured === "light" ? configured : "system")
 }
 
 function prefersDark(): boolean {
   return typeof matchMedia === "function" && matchMedia(DARK_QUERY).matches
 }
 
+function resolve(preference: ThemePreference): "light" | "dark" {
+  return preference === "dark" || (preference === "system" && prefersDark()) ? "dark" : "light"
+}
+
 function applyTheme(preference: ThemePreference): void {
-  const dark = preference === "dark" || (preference === "system" && prefersDark())
+  const dark = resolve(preference) === "dark"
   const root = document.documentElement
+  if (root.classList.contains("dark") === dark) return
+
+  // Surface and text transitions would otherwise cross at different speeds.
+  root.classList.add("switching-theme")
   root.classList.toggle("dark", dark)
   root.style.colorScheme = dark ? "dark" : "light"
+  void getComputedStyle(root).colorScheme
+  root.classList.remove("switching-theme")
 }
 
 function notify(): void {
@@ -56,21 +94,57 @@ function notify(): void {
 
 function subscribe(listener: () => void): () => void {
   listeners.add(listener)
-  const media = matchMedia(DARK_QUERY)
-  // The OS switching themes matters only while following the system.
-  media.addEventListener("change", notify)
-  window.addEventListener("storage", notify)
+
+  if (!detach) {
+    const media = matchMedia(DARK_QUERY)
+    // The OS switching themes matters only while following the system.
+    media.addEventListener("change", notify)
+    window.addEventListener("storage", notify)
+    detach = () => {
+      media.removeEventListener("change", notify)
+      window.removeEventListener("storage", notify)
+    }
+  }
+
   return () => {
     listeners.delete(listener)
-    media.removeEventListener("change", notify)
-    window.removeEventListener("storage", notify)
+    if (listeners.size > 0) return
+
+    detach?.()
+    detach = undefined
   }
+}
+
+function setPreference(next: ThemePreference): void {
+  if (binding) {
+    optimistic = next
+    notify()
+
+    try {
+      binding.change(next)
+    } catch (error) {
+      optimistic = undefined
+      notify()
+      throw error
+    }
+
+    return
+  }
+  if (accountTheme) return
+
+  try {
+    localStorage.setItem(THEME_STORAGE_KEY, next)
+    pagePreference = undefined
+  } catch {
+    pagePreference = next
+  }
+  notify()
 }
 
 function resolvedSnapshot(): string {
   const preference = readPreference()
-  const dark = preference === "dark" || (preference === "system" && prefersDark())
-  return `${preference}:${dark ? "dark" : "light"}`
+
+  return `${preference}:${resolve(preference)}`
 }
 
 /** The stored preference, the theme actually showing, and a setter that persists and applies it. */
@@ -81,21 +155,7 @@ export function useTheme(): {
 } {
   const snapshot = useSyncExternalStore(subscribe, resolvedSnapshot, () => "system:light")
   const [preference, resolved] = snapshot.split(":") as [ThemePreference, "light" | "dark"]
-  const setPreference = useCallback((next: ThemePreference) => {
-    if (binding) {
-      binding.change(next)
-      return
-    }
-    if (accountTheme) return
-    try {
-      if (next === "system") localStorage.removeItem(STORAGE_KEY)
-      else localStorage.setItem(STORAGE_KEY, next)
-    } catch {
-      // Without storage the choice lasts for this page only.
-    }
-    applyTheme(next)
-    for (const listener of listeners) listener()
-  }, [])
+
   return { preference, resolved, setPreference }
 }
 
@@ -133,12 +193,17 @@ export function ThemeSwitch({ className, labels = false }: { readonly className?
   )
 }
 
+/**
+ * Apply the theme before mounting controls, so their first transition starts on the right surface. With `"account"`,
+ * choices made before a binding arrives are ignored, and the cached account theme shows meanwhile.
+ * @stability unstable
+ */
 export function initializeTheme(source: "account" | "local" = "local") {
   accountTheme = source === "account"
   applyTheme(readPreference())
   if (accountTheme) return
   try {
-    document.documentElement.dataset.accent = localStorage.getItem("tide-accent") || "blue"
+    document.documentElement.dataset.accent = localStorage.getItem(ACCENT_STORAGE_KEY) || "blue"
   } catch {
     document.documentElement.dataset.accent = "blue"
   }

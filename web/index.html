@@ -3,7 +3,8 @@
   <head>
     <meta charset="utf-8" />
     <style>
-      [data-launch]{position:fixed;inset:0;display:grid;place-content:center;color-scheme:light dark;background:light-dark(#fff,#101012);color:light-dark(#171717,#fff)}
+      [data-launch]{position:fixed;inset:0;display:grid;place-content:center;background:#fff;color:#171717}
+      .dark [data-launch]{background:#101012;color:#fff}
       #root:not(:empty)+[data-launch]{display:none}
     </style>
     <link rel="preload" href="../ui/node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />

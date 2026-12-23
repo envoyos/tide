@@ -1,4 +1,5 @@
 import { assetDelivery } from "@envoyos/runtime/Server"
+import { themeBoot } from "@envoyos/tide-ui/lib/theme-boot"
 import tailwindcss from "@tailwindcss/vite"
 import { tanstackRouter } from "@tanstack/router-plugin/vite"
 import viteReact from "@vitejs/plugin-react"
@@ -11,7 +12,8 @@ export default defineConfig({
     assetDelivery(),
     tailwindcss(),
     tanstackRouter({ target: "react", autoCodeSplitting: true, quoteStyle: "double", semicolons: false }),
-    viteReact()
+    viteReact(),
+    themeBoot()
   ],
   server: { host: "localhost", port: 4005, strictPort: true },
   build: { outDir: "../dist/web", emptyOutDir: true }

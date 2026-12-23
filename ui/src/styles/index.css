@@ -252,6 +252,13 @@
   }
 }
 
+/* `theme.tsx` sets this for the one frame the theme flips in, so every surface and its text change together. */
+.switching-theme *,
+.switching-theme *::before,
+.switching-theme *::after {
+  transition: none !important;
+}
+
 @utility tabular {
   font-variant-numeric: tabular-nums;
 }
