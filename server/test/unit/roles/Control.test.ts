@@ -36,11 +36,17 @@ it("preserves a full week of maintenance instants and refuses overlapping runs",
     assert.strictEqual(job.attempts, 1)
     const expected = Cron.parseUnsafe(previous[job.name as keyof typeof previous], "UTC")
     const current = Cron.parseUnsafe(rule.expression, rule.timezone)
-    for (let i = 0; i < 10080; i++) {
-      const at = new Date(start + i * 60000)
-      if (Cron.match(expected, at) !== Cron.match(current, at)) {
-        assert.fail(job.name + " differs at " + at.toISOString())
-      }
-    }
+    assert.deepStrictEqual(week(current, start), week(expected, start), job.name)
   }
 })
+
+// Every instant a calendar fires in the week from `start`: two calendars agree on the week when these lists match.
+const week = (cron: Cron.Cron, start: number): ReadonlyArray<string> => {
+  const fires: Array<string> = []
+  // `sequence` yields the instants after the one given, so it starts a millisecond early to include `start`.
+  for (const at of Cron.sequence(cron, start - 1)) {
+    if (at.getTime() >= start + 7 * 24 * 60 * 60 * 1000) break
+    fires.push(at.toISOString())
+  }
+  return fires
+}
