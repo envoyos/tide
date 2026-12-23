@@ -14,7 +14,7 @@ import * as Layer from "effect/Layer"
 import * as Predicate from "effect/Predicate"
 import * as Result from "effect/Result"
 import * as Schema from "effect/Schema"
-import { gunzipSync, gzipSync } from "node:zlib"
+import * as Stream from "effect/Stream"
 import { typeid } from "typeid-js"
 import { Database } from "../../platform/db/Database.ts"
 import { ObjectStorage } from "../../platform/storage/ObjectStorage.ts"
@@ -23,6 +23,7 @@ import { Intents, reference } from "../../roles/Intents.ts"
 import { Accounts } from "../accounts/Accounts.ts"
 import { settings } from "../settings/tables.ts"
 import { fateOf } from "./BatchRecords.ts"
+import { gunzipText, gzipText } from "./Gzip.ts"
 import { CLOCK_SKEW_MS } from "./Readings.ts"
 import { accountCaptures, captureOperations, captures, unknownOperations } from "./tables.ts"
 
@@ -146,12 +147,13 @@ export class Captures extends Context.Service<Captures, {
       })
 
       const receive = Effect.fn("Captures.receive")(function*(userId: UserId, deviceId: DeviceId, upload: Uint8Array) {
-        const unzipped = Result.try({
-          try: () => gunzipSync(upload, { maxOutputLength: MAX_UNZIPPED_BYTES }).toString("utf8"),
-          catch: (error) => Predicate.hasProperty(error, "code") && error.code === "ERR_BUFFER_TOO_LARGE"
-        })
-        if (Result.isFailure(unzipped)) return yield* invalid("body", unzipped.failure ? "outOfRange" : "invalid")
-        const json = Result.try(() => JSON.parse(unzipped.success) as unknown)
+        const unzipped = yield* gunzipText(upload, MAX_UNZIPPED_BYTES).pipe(
+          Effect.catchTag(
+            "GzipError",
+            (error) => invalid("body", error.reason === "tooLarge" ? "outOfRange" : "invalid")
+          )
+        )
+        const json = Result.try(() => JSON.parse(unzipped) as unknown)
         if (Result.isFailure(json)) return yield* invalid("batch")
 
         // Only the envelope must read: each record is sorted on its own, so one tide can't read never costs the rest.
@@ -185,14 +187,22 @@ export class Captures extends Context.Service<Captures, {
           ? envelope.sentAt
           : undefined
         // The device and arrival time ride with the records, so `CaptureRestore` can rebuild this row from the bucket.
-        const body = gzipSync(JSON.stringify({
+        // Each record is written on its own as the zip takes it: the batch is never stringified whole.
+        const envelopeText = JSON.stringify({
           batchId,
           extension,
           deviceId,
           receivedAt: now.epochMilliseconds,
-          ...(sentAt === undefined ? {} : { sentAt }),
-          records: kept
-        }))
+          ...(sentAt === undefined ? {} : { sentAt })
+        })
+        const body = yield* gzipText(Stream.concat(
+          Stream.make(`${envelopeText.slice(0, -1)},"records":[`),
+          Stream.fromIterable(kept, { chunkSize: 16 }).pipe(
+            Stream.mapArray((chunk) => [chunk.map((record) => JSON.stringify(record)).join(",")]),
+            Stream.intersperse(","),
+            Stream.concat(Stream.make("]}"))
+          )
+        ))
         yield* storage.put(storageKey, { body, contentType: "application/gzip" }).pipe(Effect.catch(uploadFailure))
 
         // The browser's clock off from tide's: its records' times are moved by the difference when parsed.

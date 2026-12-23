@@ -6,10 +6,10 @@ import * as Effect from "effect/Effect"
 import * as Layer from "effect/Layer"
 import * as Result from "effect/Result"
 import * as Schema from "effect/Schema"
-import { gunzipSync } from "node:zlib"
 import { fromString, toUUID } from "typeid-js"
 import { Database } from "../../platform/db/Database.ts"
 import { ObjectStorage, type PublishedFile } from "../../platform/storage/ObjectStorage.ts"
+import { gunzipText } from "./Gzip.ts"
 import { captures } from "./tables.ts"
 
 /**
@@ -127,7 +127,8 @@ export class CaptureRestore extends Context.Service<CaptureRestore, {
         for (const { captureId, file } of listed) {
           const key = keyOf(captureId, createdAt(captureId))
           const object = yield* storage.read(from, file).pipe(Effect.orDie)
-          const json = Result.try(() => JSON.parse(gunzipSync(object.body).toString("utf8")) as unknown)
+          const text = yield* gunzipText(object.body).pipe(Effect.result)
+          const json = Result.flatMap(text, (value) => Result.try(() => JSON.parse(value) as unknown))
           if (Result.isFailure(json)) {
             broken.push({ key, why: "Not gzipped JSON" })
             continue

@@ -13,7 +13,6 @@ import * as Layer from "effect/Layer"
 import * as Option from "effect/Option"
 import * as Predicate from "effect/Predicate"
 import * as Result from "effect/Result"
-import { gunzipSync } from "node:zlib"
 import { Database, type Transaction } from "../../platform/db/Database.ts"
 import { fromQueryError, mapDatabaseErrors } from "../../platform/db/DatabaseError.ts"
 import { ObjectStorage } from "../../platform/storage/ObjectStorage.ts"
@@ -34,6 +33,7 @@ import { WindowClaims } from "../windows/WindowClaims.ts"
 import { accountRows } from "./AccountRows.ts"
 import { storedRecordsOf } from "./BatchRecords.ts"
 import { diffOf, snapshotOf } from "./CaptureDiff.ts"
+import { gunzipText } from "./Gzip.ts"
 import { firstFailureOf, MAX_SAMPLES, type OperationTally, type ReadCapture, readCapture } from "./Readings.ts"
 import { accountCaptures, captureOperations, captures, parseFailures, unknownOperations } from "./tables.ts"
 
@@ -137,7 +137,7 @@ export class CaptureParsing extends Context.Service<CaptureParsing, {
         }
         const found = object.success
         if (Option.isNone(found)) return { row, error: "The stored batch is gone" }
-        const text = Result.try(() => gunzipSync(found.value.body).toString("utf8"))
+        const text = yield* gunzipText(found.value.body).pipe(Effect.result)
         const json = Result.flatMap(text, (value) => Result.try(() => JSON.parse(value) as unknown))
         if (Result.isFailure(json)) return { row, error: "The stored batch isn't gzipped JSON" }
         const records = Predicate.hasProperty(json.success, "records") && Array.isArray(json.success.records)

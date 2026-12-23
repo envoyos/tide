@@ -6,8 +6,8 @@ import * as Effect from "effect/Effect"
 import * as Option from "effect/Option"
 import { SqlClient } from "effect/sql"
 import * as TestClock from "effect/testing/TestClock"
-import { gunzipSync } from "node:zlib"
-import { Captures } from "../../../../src/modules/capture/Captures.ts"
+import { gunzipSync, gzipSync } from "node:zlib"
+import { Captures, MAX_UNZIPPED_BYTES } from "../../../../src/modules/capture/Captures.ts"
 import { captures as capturesTable } from "../../../../src/modules/capture/tables.ts"
 import { UserSettings } from "../../../../src/modules/settings/UserSettings.ts"
 import { Database } from "../../../../src/platform/db/Database.ts"
@@ -130,6 +130,16 @@ layer(TestFeatures)("Captures", (it) => {
         )
 
         assert.deepStrictEqual(error, new InvalidRequest({ field: "body", problem: "invalid" }))
+      }))
+
+    it.effect("unzips past the limit: InvalidRequest, body out of range", () =>
+      Effect.gen(function*() {
+        const { user } = yield* ownerFixture
+        const bomb = gzipSync(Buffer.alloc(MAX_UNZIPPED_BYTES + 1, " "))
+
+        const error = yield* (yield* Captures).receive(user.id, device, bomb).pipe(Effect.flip)
+
+        assert.deepStrictEqual(error, new InvalidRequest({ field: "body", problem: "outOfRange" }))
       }))
 
     it.effect("not a batch: InvalidRequest, batch", () =>
