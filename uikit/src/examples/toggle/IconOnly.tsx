@@ -9,7 +9,7 @@ export default function IconOnly() {
       {SIZES.map((size) => (
         <div key={size} className="flex flex-col items-center gap-3">
           <div className="flex min-h-12 items-center justify-center">
-            <Toggle size={size} defaultPressed={size === "md"} aria-label="Favourite">
+            <Toggle size={size} defaultPressed={size === "md"} aria-label="Favorite">
               <ToggleIcon>
                 <StarIcon />
               </ToggleIcon>

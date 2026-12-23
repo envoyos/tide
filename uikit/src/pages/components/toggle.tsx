@@ -39,7 +39,7 @@ const PROPS = [
     name: "tone",
     type: "\"accent\" | \"danger\" | \"warning\"",
     default: "\"accent\"",
-    description: "The colour of a fill toggle's icon."
+    description: "The color of a fill toggle's icon."
   },
   { name: "size", type: "\"sm\" | \"md\" | \"lg\"", default: "\"md\"", description: "32, 40 or 48px." }
 ] as const

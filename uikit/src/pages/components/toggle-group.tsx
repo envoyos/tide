@@ -37,7 +37,7 @@ const PROPS = [
     name: "tone",
     type: "\"accent\" | \"danger\" | \"warning\"",
     default: "\"accent\"",
-    description: "The colour of a fill item's icon; also on one item."
+    description: "The color of a fill item's icon; also on one item."
   },
   { name: "size", type: "\"sm\" | \"md\" | \"lg\"", default: "\"md\"", description: "32, 40 or 48px items." },
   {

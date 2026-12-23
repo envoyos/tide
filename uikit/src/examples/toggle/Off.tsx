@@ -10,7 +10,7 @@ export default function Off() {
             <ToggleIcon>
               <StarIcon />
             </ToggleIcon>
-            Favourite
+            Favorite
           </Toggle>
         </div>
         <span className="font-mono text-[11px] text-fg-subtle">ghost</span>
@@ -45,11 +45,11 @@ export default function Off() {
       </div>
       <div className="flex flex-col items-center gap-3">
         <div className="flex min-h-12 items-center justify-center">
-          <Toggle variant="outline" disabled defaultPressed>
+          <Toggle variant="outline" disabled>
             Locked
           </Toggle>
         </div>
-        <span className="font-mono text-[11px] text-fg-subtle">disabled on</span>
+        <span className="font-mono text-[11px] text-fg-subtle">disabled</span>
       </div>
     </>
   )

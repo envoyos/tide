@@ -10,7 +10,7 @@ export default function Variants() {
             <ToggleIcon>
               <StarIcon />
             </ToggleIcon>
-            Favourite
+            Favorite
           </Toggle>
         </div>
         <span className="font-mono text-[11px] text-fg-subtle">ghost</span>
@@ -47,9 +47,11 @@ export default function Variants() {
       </div>
       <div className="flex flex-col items-center gap-3">
         <div className="flex min-h-12 items-center justify-center">
-          <Toggle disabled>Locked</Toggle>
+          <Toggle variant="outline" disabled defaultPressed>
+            Locked
+          </Toggle>
         </div>
-        <span className="font-mono text-[11px] text-fg-subtle">disabled</span>
+        <span className="font-mono text-[11px] text-fg-subtle">disabled on</span>
       </div>
     </>
   )
