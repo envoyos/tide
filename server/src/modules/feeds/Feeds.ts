@@ -58,7 +58,6 @@ export class Feeds extends Context.Service<Feeds, {
       const mix = Effect.fn("Feeds.mix")(function*(userId: UserId, query: Window) {
         const account = yield* accounts.get(userId, query.account)
         const { pillars } = yield* memory.brief(userId, account.id)
-        const owner = userId
         const id = query.account
         const from = yield* since(query.days ?? DEFAULT_DAYS.mix)
 
@@ -66,7 +65,7 @@ export class Feeds extends Context.Service<Feeds, {
         // from people the account follows, how many ads, and how many about each pillar. Rows per author, not per post.
         const latest = db.select({ xPostId: sightings.xPostId, promoted: sightings.promoted }).from(sightings).where(
           and(
-            eq(sightings.userId, owner),
+            eq(sightings.userId, userId),
             eq(sightings.accountId, id),
             eq(sightings.surface, "forYou"),
             gte(sightings.servedAt, from)
@@ -88,7 +87,7 @@ export class Feeds extends Context.Service<Feeds, {
               sql`, `
             )
           }]`).as("topics")
-        }).from(served).innerJoin(posts, and(eq(posts.userId, owner), eq(posts.xPostId, served.xPostId))).groupBy(
+        }).from(served).innerJoin(posts, and(eq(posts.userId, userId), eq(posts.xPostId, served.xPostId))).groupBy(
           posts.authorXUserId
         ).as("authors")
         // Relationships joined per author, after grouping: thousands of rows, not one per post.
@@ -101,7 +100,7 @@ export class Feeds extends Context.Service<Feeds, {
         }).from(authors).leftJoin(
           relationships,
           and(
-            eq(relationships.userId, owner),
+            eq(relationships.userId, userId),
             eq(relationships.accountId, id),
             eq(relationships.xUserId, authors.author)
           )
@@ -164,7 +163,6 @@ export class Feeds extends Context.Service<Feeds, {
 
       const recommended = Effect.fn("Feeds.recommendations")(function*(userId: UserId, query: Window) {
         yield* accounts.get(userId, query.account)
-        const owner = userId
         const id = query.account
         const rows = yield* db.select({
           xUserId: recommendations.xUserId,
@@ -179,7 +177,7 @@ export class Feeds extends Context.Service<Feeds, {
             eq(relationships.xUserId, recommendations.xUserId)
           )
         ).where(and(
-          eq(recommendations.userId, owner),
+          eq(recommendations.userId, userId),
           eq(recommendations.accountId, id),
           gte(recommendations.at, yield* since(query.days ?? DEFAULT_DAYS.recommendations))
         )).groupBy(recommendations.xUserId).orderBy(desc(count()), desc(max(recommendations.at))).pipe(Effect.orDie)

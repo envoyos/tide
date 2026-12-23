@@ -1,6 +1,6 @@
 import { assert, describe, layer } from "@effect/vitest"
 import { InvalidRequest } from "@envoyos/tide-domain/Errors"
-import type { CaptureId, DeviceId } from "@envoyos/tide-domain/Ids"
+import { DeviceId } from "@envoyos/tide-domain/Ids"
 import { and, eq } from "drizzle-orm"
 import * as Clock from "effect/Clock"
 import * as Effect from "effect/Effect"
@@ -30,7 +30,7 @@ import { TestFeatures } from "../../../utils/TestFeatures.ts"
 import { StorageLimits } from "../../../utils/TestStores.ts"
 import { drain } from "../../../utils/TestWork.ts"
 
-const device = "device_01m9d3xr80f8dr5gymwqvafe69" as DeviceId
+const device = DeviceId.make("device_01m9d3xr80f8dr5gymwqvafe69")
 const signedIn = { capturedAt: Date.UTC(2026, 11, 9, 10), viewerId: VIEWER.id }
 
 layer(TestFeatures)("Captures, raw first", (it) => {
@@ -290,7 +290,7 @@ layer(TestFeatures)("Captures, raw first", (it) => {
         )
         yield* storage.put(row!.storageKey, { body: new TextEncoder().encode("garbage"), contentType: "text/plain" })
 
-        const outcome = yield* (yield* CaptureParsing).parse(user.id, receipt.captureId as CaptureId)
+        const outcome = yield* (yield* CaptureParsing).parse(user.id, receipt.captureId)
 
         assert.deepStrictEqual(outcome, { status: "failed", failures: 0, quarantined: 0 })
       }))

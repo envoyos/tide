@@ -1,5 +1,5 @@
 import { assert, describe, layer } from "@effect/vitest"
-import type { SuggestionId, UserId, XPostId, XUserId } from "@envoyos/tide-domain/Ids"
+import { type SuggestionId, type UserId, XPostId, XUserId } from "@envoyos/tide-domain/Ids"
 import * as ChatTest from "effect/chat/ChatTest"
 import * as DateTime from "effect/DateTime"
 import * as Effect from "effect/Effect"
@@ -17,16 +17,16 @@ import { ingest, savePosts } from "../../../utils/TestCaptures.ts"
 import { TestFeatures } from "../../../utils/TestFeatures.ts"
 import { drain } from "../../../utils/TestWork.ts"
 
-const ME = { id: "1000000000000000001", handle: "sample123" }
+const ME = { id: XUserId.make("1000000000000000001"), handle: "sample123" }
 const OWNER = { kind: "owner" } as const
 // Half rewritten: matching on text alone is unsure.
 const DRAFT = "Typed errors made our retries boring and very calm"
 const POSTED = plainPost({
-  id: "601" as XPostId,
-  authorId: ME.id as XUserId,
+  id: XPostId.make("601"),
+  authorId: ME.id,
   text: "Typed errors made our retries boring and quite calm",
   displayRange: [0, 51],
-  conversationId: "601" as XPostId,
+  conversationId: XPostId.make("601"),
   createdAt: DateTime.makeUnsafe(3_600_000)
 })
 

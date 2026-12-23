@@ -99,7 +99,6 @@ export class Library extends Context.Service<Library, {
       const memory = yield* MemoryReads
 
       const search = Effect.fn("Library.search")(function*(userId: UserId, query: PostSearch) {
-        const owner = userId
         const named = [...new Set([...(query.account === undefined ? [] : [query.account]), ...(query.accounts ?? [])])]
         yield* Effect.forEach(named, (id) => accounts.get(userId, id), { discard: true })
         const cursor = yield* cursorOf(query.pageToken)
@@ -108,7 +107,7 @@ export class Library extends Context.Service<Library, {
         const anyOf = query.accounts
         const words = query.q?.trim() === "" ? undefined : query.q?.trim()
         const onPost = <T extends { userId: unknown; xPostId: unknown }>(table: T) =>
-          and(eq(table.userId as never, owner), eq(table.xPostId as never, posts.xPostId))
+          and(eq(table.userId as never, userId), eq(table.xPostId as never, posts.xPostId))
         const byAccount = <T extends { accountId: unknown }>(table: T) =>
           and(
             account === undefined ? undefined : eq(table.accountId as never, account),
@@ -153,14 +152,14 @@ export class Library extends Context.Service<Library, {
           : sql`${posts.search} @@ websearch_to_tsquery('english', ${words})`
 
         const filters = and(
-          eq(posts.userId, owner),
+          eq(posts.userId, userId),
           matching,
           query.author === undefined
             ? undefined
             : inArray(
               posts.authorXUserId,
               db.select({ id: people.xUserId }).from(people).where(and(
-                eq(people.userId, owner),
+                eq(people.userId, userId),
                 sql`lower(${people.handle}) = lower(${query.author.replace(/^@/, "")})`
               ))
             ),
@@ -209,10 +208,9 @@ export class Library extends Context.Service<Library, {
       })
 
       const get = Effect.fn("Library.get")(function*(userId: UserId, xPostId: string) {
-        const owner = userId
         const card = yield* cardOf(userId, xPostId)
         const onPost = <T extends typeof postMetrics | typeof sightings | typeof postStates>(table: T) =>
-          and(eq(table.userId, owner), eq(table.xPostId, xPostId))
+          and(eq(table.userId, userId), eq(table.xPostId, xPostId))
 
         const metrics = yield* db.select().from(postMetrics).where(onPost(postMetrics)).orderBy(
           asc(postMetrics.capturedAt)
@@ -230,7 +228,7 @@ export class Library extends Context.Service<Library, {
           metrics: metrics.map(({ capturedAt, ...counts }) => new MetricSnapshot({ at: capturedAt, ...counts })),
           sightings: served.map((row) =>
             new Sighting({
-              accountId: row.accountId as AccountId,
+              accountId: row.accountId,
               surface: row.surface as Surface,
               position: row.position,
               promoted: row.promoted,
@@ -239,7 +237,7 @@ export class Library extends Context.Service<Library, {
             })
           ),
           states: states.map((row) => ({
-            accountId: row.accountId as AccountId,
+            accountId: row.accountId,
             liked: row.liked,
             bookmarked: row.bookmarked,
             reposted: row.reposted
@@ -249,11 +247,10 @@ export class Library extends Context.Service<Library, {
       })
 
       const thread = Effect.fn("Library.thread")(function*(userId: UserId, xPostId: string) {
-        const owner = userId
         const card = yield* cardOf(userId, xPostId)
         const conversation = card.post.conversationId ?? card.post.id
         const rows = yield* db.select({ id: posts.xPostId }).from(posts).where(and(
-          eq(posts.userId, owner),
+          eq(posts.userId, userId),
           or(eq(posts.xPostId, conversation), sql`${posts.post}->>'conversationId' = ${conversation}`)
         )).orderBy(asc(posts.createdAt)).limit(THREAD_POSTS).pipe(Effect.orDie)
         const found = yield* cards.cards(userId, rows.map((row) => row.id))
@@ -326,11 +323,10 @@ export class Library extends Context.Service<Library, {
         userId: UserId,
         query: { readonly account: AccountId; readonly days?: number | undefined }
       ) {
-        const owner = userId
         yield* accounts.get(userId, query.account)
         const since = DateTime.subtractDuration(yield* DateTime.now, Duration.days(query.days ?? TRENDING_DAYS))
         const served = db.selectDistinct({ id: sightings.xPostId }).from(sightings).where(and(
-          eq(sightings.userId, owner),
+          eq(sightings.userId, userId),
           eq(sightings.accountId, query.account),
           gte(sightings.servedAt, since)
         ))
@@ -346,7 +342,7 @@ export class Library extends Context.Service<Library, {
           first: sql<ReadonlyArray<number | null>>`min(${point})`.as("first"),
           last: sql<ReadonlyArray<number | null>>`max(${point})`.as("last")
         }).from(postMetrics).where(and(
-          eq(postMetrics.userId, owner),
+          eq(postMetrics.userId, userId),
           gte(postMetrics.capturedAt, since),
           inArray(postMetrics.xPostId, served)
         )).groupBy(postMetrics.xPostId).having(sql`count(*) >= 2`).as("span")
@@ -384,7 +380,6 @@ export class Library extends Context.Service<Library, {
         readonly pageSize?: number | undefined
         readonly pageToken?: string | undefined
       }) {
-        const owner = userId
         const cursor = yield* cursorOf(query.pageToken)
         const size = query.pageSize ?? DEFAULT_PAGE_SIZE
 
@@ -393,7 +388,9 @@ export class Library extends Context.Service<Library, {
           xPostId: postStates.xPostId,
           accountId: postStates.accountId,
           updatedAt: postStates.updatedAt
-        }).from(postStates).where(and(eq(postStates.userId, owner), eq(postStates.bookmarked, true))).pipe(Effect.orDie)
+        }).from(postStates).where(and(eq(postStates.userId, userId), eq(postStates.bookmarked, true))).pipe(
+          Effect.orDie
+        )
 
         // Kept posts, the latest first: by their newest memory or their bookmark, whichever is later.
         const kept = new Map<string, { at: number; bookmarkedBy: Array<AccountId>; remembered: number }>()
@@ -403,7 +400,7 @@ export class Library extends Context.Service<Library, {
         for (const row of bookmarks) {
           const entry = kept.get(row.xPostId) ?? { at: 0, bookmarkedBy: [], remembered: 0 }
           entry.at = Math.max(entry.at, row.updatedAt.epochMilliseconds)
-          entry.bookmarkedBy.push(row.accountId as AccountId)
+          entry.bookmarkedBy.push(row.accountId)
           kept.set(row.xPostId, entry)
         }
         const ordered = [...kept].map(([id, entry]) => ({ id, ...entry })).sort((a, b) =>

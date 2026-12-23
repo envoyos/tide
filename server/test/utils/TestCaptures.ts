@@ -1,6 +1,6 @@
 import { drain } from "./TestWork.ts"
 // Captures in tests: uploading a batch and awaiting its parse, and counting what a user's captures wrote.
-import type { CaptureId, DeviceId, UserId } from "@envoyos/tide-domain/Ids"
+import { DeviceId, type UserId } from "@envoyos/tide-domain/Ids"
 import type { XPost } from "@envoyos/tide-domain/x/XPost"
 import { count, eq } from "drizzle-orm"
 import * as DateTime from "effect/DateTime"
@@ -12,13 +12,13 @@ import { postMetrics, posts, postStates, sightings } from "../../src/modules/pos
 import { Database } from "../../src/platform/db/Database.ts"
 import { upload } from "../fixtures/Captures.ts"
 
-const device = "device_01m9d3xr80f8dr5gymwqvafe69" as DeviceId
+const device = DeviceId.make("device_01m9d3xr80f8dr5gymwqvafe69")
 
 /** Commit and consume the capture before reading its domain records. */
 export const ingest = Effect.fnUntraced(function*(userId: UserId, records: Parameters<typeof upload>[0]) {
   const receipt = yield* (yield* Captures).receive(userId, device, upload(records))
   yield* drain(userId, "capture.parse")
-  return receipt.captureId as CaptureId
+  return receipt.captureId
 })
 
 /** Keeps `posts` as `userId`'s captures would: what a reply or quote can answer, an account's own posts. */
@@ -30,7 +30,6 @@ export const savePosts = Effect.fnUntraced(function*(userId: UserId, saved: Read
 /** How many rows of each kind `userId`'s captures wrote. */
 export const rowsOf = Effect.fnUntraced(function*(userId: UserId) {
   const db = yield* Database
-  const owner = userId
   const total = (
     table:
       | typeof posts
@@ -40,7 +39,7 @@ export const rowsOf = Effect.fnUntraced(function*(userId: UserId) {
       | typeof sightings
       | typeof postStates
       | typeof relationships
-  ) => db.select({ n: count() }).from(table).where(eq(table.userId, owner)).pipe(Effect.map((rows) => rows[0]!.n))
+  ) => db.select({ n: count() }).from(table).where(eq(table.userId, userId)).pipe(Effect.map((rows) => rows[0]!.n))
   return {
     posts: yield* total(posts),
     metrics: yield* total(postMetrics),

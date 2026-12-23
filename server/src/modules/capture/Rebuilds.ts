@@ -1,5 +1,5 @@
 import { Rebuild, type RebuildReport, type RebuildSelection } from "@envoyos/tide-domain/capture/Rebuild"
-import { type CaptureId, RebuildId, type UserId } from "@envoyos/tide-domain/Ids"
+import { RebuildId, type UserId } from "@envoyos/tide-domain/Ids"
 import { PARSER_VERSION } from "@envoyos/tide-x/ParserVersion"
 import { and, asc, desc, eq, gte, inArray, isNull, lt, or, sql } from "drizzle-orm"
 import * as Context from "effect/Context"
@@ -29,7 +29,7 @@ type Row = typeof rebuilds.$inferSelect
 
 const toRebuild = (row: Row) =>
   new Rebuild({
-    id: row.id as RebuildId,
+    id: row.id,
     dryRun: row.dryRun,
     status: row.status,
     selection: row.selection,
@@ -114,7 +114,7 @@ export class Rebuilds extends Context.Service<Rebuilds, {
             : or(isNull(captures.parserVersion), lt(captures.parserVersion, selection.belowVersion)),
           selection.statuses.length === 0 ? undefined : inArray(captures.status, [...selection.statuses])
         )).orderBy(asc(captures.receivedAt), asc(captures.id)).pipe(Effect.orDie)
-        const ids = selected.map((row) => row.id as string)
+        const ids = selected.map((row) => row.id)
 
         return yield* db.transaction(Effect.fnUntraced(function*(tx) {
           const [row] = yield* tx.insert(rebuilds).values({
@@ -151,7 +151,7 @@ export class Rebuilds extends Context.Service<Rebuilds, {
         let failed = 0
         for (const [index, captureId] of slice.entries()) {
           if (index > 0 && Duration.isGreaterThan(pause, Duration.zero)) yield* Effect.sleep(pause)
-          const outcome = yield* parsing.parse(userId, captureId as CaptureId)
+          const outcome = yield* parsing.parse(userId, captureId)
           if (outcome?.status === "failed") failed += 1
         }
         // Commit progress and its continuation together. A concurrent replay cannot count failures twice.
@@ -181,7 +181,7 @@ export class Rebuilds extends Context.Service<Rebuilds, {
         }
         const tables: Record<string, { added: number; changed: number }> = {}
         for (const captureId of row.captureIds) {
-          const diff = yield* parsing.preview(userId, captureId as CaptureId)
+          const diff = yield* parsing.preview(userId, captureId)
           if (diff === undefined) continue
           report.sampled += 1
           report.failuresBefore += diff.failuresBefore

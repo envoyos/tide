@@ -1,5 +1,5 @@
 import { assert, describe, layer } from "@effect/vitest"
-import type { XPostId, XUserId } from "@envoyos/tide-domain/Ids"
+import { XPostId, XUserId } from "@envoyos/tide-domain/Ids"
 import { XPost } from "@envoyos/tide-domain/x/XPost"
 import * as DateTime from "effect/DateTime"
 import * as Duration from "effect/Duration"
@@ -16,20 +16,20 @@ import { ingest, savePosts } from "../../../utils/TestCaptures.ts"
 import { TestFeatures } from "../../../utils/TestFeatures.ts"
 
 // The `CreateTweet` fixture: @sample123 replying "ogutu umin vam" to a post.
-const ME = { id: "1000000000000000001", handle: "sample123" }
+const ME = { id: XUserId.make("1000000000000000001"), handle: "sample123" }
 const REPLY = readOf([responseRecord("CreateTweet")]).posts[0]!.post
-const TARGET = "2130361565185044645" as XPostId
+const TARGET = XPostId.make("2130361565185044645")
 const OWNER = { kind: "owner" } as const
 const SAVE = { dryRun: false }
 
 // One of @sample123's own posts, `hours` after the test clock's start.
 const ownPost = (id: string, text: string, hours: number) =>
   plainPost({
-    id: id as XPostId,
-    authorId: ME.id as XUserId,
+    id: XPostId.make(id),
+    authorId: ME.id,
     text,
     displayRange: [0, [...text].length],
-    conversationId: id as XPostId,
+    conversationId: XPostId.make(id),
     createdAt: DateTime.makeUnsafe(hours * 3_600_000)
   })
 

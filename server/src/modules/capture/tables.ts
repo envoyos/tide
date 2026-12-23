@@ -1,5 +1,5 @@
 import { RebuildReport, RebuildSelection } from "@envoyos/tide-domain/capture/Rebuild"
-import type { CaptureId, DeviceId, RebuildId } from "@envoyos/tide-domain/Ids"
+import type { AccountId, CaptureId, DeviceId, RebuildId } from "@envoyos/tide-domain/Ids"
 import { sql } from "drizzle-orm"
 import { boolean, foreignKey, index, integer, pgTable, primaryKey, text, uniqueIndex } from "drizzle-orm/pg-core"
 import * as Schema from "effect/Schema"
@@ -42,7 +42,7 @@ export const captures = pgTable("captures", {
   parserVersion: integer("parser_version"),
   error: text("error"),
   attributed: boolean("attributed").notNull(),
-  accountIds: text("account_ids").array().notNull().default([]),
+  accountIds: text("account_ids").$type<AccountId>().array().notNull().default([]),
   capturedFrom: dateTimeUtc("captured_from"),
   capturedTo: dateTimeUtc("captured_to"),
   flags: text("flags").array().notNull().default([]),
@@ -151,7 +151,7 @@ export const rebuilds = pgTable("rebuilds", {
   dryRun: boolean("dry_run").notNull(),
   status: text("status", { enum: ["running", "done", "failed"] }).notNull(),
   selection: jsonbSchema(RebuildSelection)("selection").notNull(),
-  captureIds: text("capture_ids").array().notNull(),
+  captureIds: text("capture_ids").$type<CaptureId>().array().notNull(),
   done: integer("done").notNull(),
   failed: integer("failed").notNull(),
   parserVersion: integer("parser_version").notNull(),

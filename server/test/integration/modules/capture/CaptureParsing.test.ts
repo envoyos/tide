@@ -1,6 +1,6 @@
 import { assert, describe, layer } from "@effect/vitest"
 import { Handle } from "@envoyos/tide-domain/accounts/Account"
-import type { XPostId, XUserId } from "@envoyos/tide-domain/Ids"
+import { XPostId } from "@envoyos/tide-domain/Ids"
 import { and, eq } from "drizzle-orm"
 import * as Effect from "effect/Effect"
 import * as Layer from "effect/Layer"
@@ -122,7 +122,7 @@ layer(TestFeatures)("CaptureParsing", (it) => {
             colour: account.colour,
             verified: account.verifiedAt !== null
           })),
-          [{ handle: Handle.make(VIEWER.handle), xUserId: VIEWER.id as XUserId, colour: "#6461e8", verified: true }]
+          [{ handle: Handle.make(VIEWER.handle), xUserId: VIEWER.id, colour: "#6461e8", verified: true }]
         )
         assert.deepStrictEqual([capture?.attributed, capture?.accountIds], [true, [accounts[0]!.id]])
         assert.strictEqual((yield* rowsOf(user.id)).sightings, 5)
@@ -280,7 +280,7 @@ layer(TestFeatures)("CaptureParsing", (it) => {
         const { user } = yield* ownerFixture
         const account = yield* (yield* Accounts).create(user.id, accountInput(VIEWER.handle))
         yield* ingest(user.id, [responseRecord("UserByScreenName", { viewer: VIEWER })])
-        const own = plainPost({ id: "901" as XPostId, authorId: VIEWER.id as XUserId })
+        const own = plainPost({ id: XPostId.make("901"), authorId: VIEWER.id })
         yield* savePosts(user.id, [own])
         const { suggestion } = yield* (yield* Suggestions).create(
           user.id,

@@ -1,6 +1,6 @@
 import { assert, describe, layer } from "@effect/vitest"
 import { InvalidRequest } from "@envoyos/tide-domain/Errors"
-import type { DeviceId } from "@envoyos/tide-domain/Ids"
+import { DeviceId } from "@envoyos/tide-domain/Ids"
 import { and, eq } from "drizzle-orm"
 import * as Effect from "effect/Effect"
 import * as Option from "effect/Option"
@@ -18,7 +18,7 @@ import { ownerFixture } from "../../../fixtures/Users.ts"
 import { TestFeatures } from "../../../utils/TestFeatures.ts"
 import { drain } from "../../../utils/TestWork.ts"
 
-const device = "device_01m9d3xr80f8dr5gymwqvafe69" as DeviceId
+const device = DeviceId.make("device_01m9d3xr80f8dr5gymwqvafe69")
 
 layer(TestFeatures)("Captures", (it) => {
   describe("receive", () => {

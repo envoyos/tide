@@ -1,7 +1,7 @@
 // Capture batches for tests, from @envoyos/tide-x's fixtures (synthetic X responses and browsing records), as the extension
 // uploads them.
 import type { CaptureBatch } from "@envoyos/tide-domain/capture/Capture"
-import type { CaptureId } from "@envoyos/tide-domain/Ids"
+import { type CaptureId, XUserId } from "@envoyos/tide-domain/Ids"
 import * as DateTime from "effect/DateTime"
 import { readFileSync } from "node:fs"
 import * as Path from "node:path"
@@ -20,7 +20,7 @@ const fixture = (operation: string): { variables?: Record<string, unknown>; requ
 export const xResponse = (operation: string): string => JSON.stringify(fixture(operation).body, null, 2)
 
 /** The X account the test captures are signed in as: `@viewer_one`. */
-export const VIEWER = { id: "1100000000000000001", handle: "viewer_one" }
+export const VIEWER = { id: XUserId.make("1100000000000000001"), handle: "viewer_one" }
 
 type CaptureRecord = CaptureBatch["records"][number]
 

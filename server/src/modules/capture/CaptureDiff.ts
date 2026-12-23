@@ -76,23 +76,22 @@ export const snapshotOf = Effect.fnUntraced(function*(
   postIds: ReadonlyArray<string>,
   personIds: ReadonlyArray<string>
 ) {
-  const owner = userId
   const counts: Record<string, number> = {}
   for (const [name, table] of TABLES) {
     const [row] = yield* executor.select({ n: count() }).from(table)
-      .where(eq((table as typeof posts).userId, owner))
+      .where(eq((table as typeof posts).userId, userId))
     counts[name] = row?.n ?? 0
   }
   const postPrints = new Map<string, string>()
   for (const chunk of chunksOf(postIds, 500)) {
     const rows = yield* executor.select({ id: posts.xPostId, print: sql<string>`md5(${posts.post}::text)` })
-      .from(posts).where(and(eq(posts.userId, owner), inArray(posts.xPostId, chunk)))
+      .from(posts).where(and(eq(posts.userId, userId), inArray(posts.xPostId, chunk)))
     for (const row of rows) postPrints.set(row.id, row.print)
   }
   const personPrints = new Map<string, string>()
   for (const chunk of chunksOf(personIds, 500)) {
     const rows = yield* executor.select({ id: people.xUserId, print: sql<string>`md5(${people.profile}::text)` })
-      .from(people).where(and(eq(people.userId, owner), inArray(people.xUserId, chunk)))
+      .from(people).where(and(eq(people.userId, userId), inArray(people.xUserId, chunk)))
     for (const row of rows) personPrints.set(row.id, row.print)
   }
   return { counts, posts: postPrints, people: personPrints } satisfies Snapshot

@@ -64,13 +64,11 @@ export class Analytics extends Context.Service<Analytics, {
     Analytics,
     Analytics.of({
       save: Effect.fn("Analytics.save")(function*(executor: Executor, userId: UserId, rows: AnalyticsRows) {
-        const owner = userId
-
         // Each post's metrics, a row wherever they differ from the ones before them in time, wherever that is.
         const history = new Map<string, Array<{ at: number; value: Readonly<Record<string, number>> }>>()
         for (const chunk of chunksOf([...new Set(rows.posts.map((post) => post.xPostId))], CHUNK)) {
           const stored = yield* executor.select().from(postAnalytics)
-            .where(and(eq(postAnalytics.userId, owner), inArray(postAnalytics.xPostId, chunk)))
+            .where(and(eq(postAnalytics.userId, userId), inArray(postAnalytics.xPostId, chunk)))
           for (const row of stored) {
             const key = `${row.accountId}:${row.xPostId}`
             const list = history.get(key) ?? []
@@ -89,7 +87,7 @@ export class Analytics extends Context.Service<Analytics, {
           )
           if (changes.remove.length > 0) {
             yield* executor.delete(postAnalytics).where(and(
-              eq(postAnalytics.userId, owner),
+              eq(postAnalytics.userId, userId),
               eq(postAnalytics.accountId, accountId),
               eq(postAnalytics.xPostId, xPostId),
               inArray(postAnalytics.capturedAt, changes.remove.map((at) => DateTime.makeUnsafe(at)))
@@ -97,7 +95,7 @@ export class Analytics extends Context.Service<Analytics, {
           }
           for (const chunk of chunksOf(changes.insert, CHUNK)) {
             yield* executor.insert(postAnalytics).values(chunk.map((point) => ({
-              userId: owner,
+              userId,
               accountId,
               xPostId,
               capturedAt: DateTime.makeUnsafe(point.at),
@@ -120,7 +118,7 @@ export class Analytics extends Context.Service<Analytics, {
             const at = (value: T) => value.reportedAt?.epochMilliseconds ?? 0
             if (before === undefined || at(row) >= at(before)) latest.set(key(row), row)
           }
-          return chunksOf([...latest.values()].map((row) => ({ ...row, userId: owner } as never)), CHUNK)
+          return chunksOf([...latest.values()].map((row) => ({ ...row, userId } as never)), CHUNK)
         }
         // A later report of the same day or hour replaces the count; an earlier one, parsed later, doesn't.
         const count = {

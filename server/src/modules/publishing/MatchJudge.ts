@@ -82,7 +82,7 @@ export type Judged = "confirmed" | "left" | "skipped" | "stale"
  * @since 0.0.1
  */
 export class MatchJudge extends Context.Service<MatchJudge, {
-  readonly judge: (userId: UserId, id: SuggestionId, expected?: string) => Effect.Effect<Judged>
+  readonly judge: (userId: UserId, id: SuggestionId, expected?: XPostId) => Effect.Effect<Judged>
 }>()("@envoyos/tide-server/MatchJudge") {
   static readonly layer = Layer.effect(
     MatchJudge,
@@ -93,7 +93,7 @@ export class MatchJudge extends Context.Service<MatchJudge, {
       const posting = yield* Posting
       const cards = yield* PostCards
 
-      const judge = Effect.fn("MatchJudge.judge")(function*(userId: UserId, id: SuggestionId, expected?: string) {
+      const judge = Effect.fn("MatchJudge.judge")(function*(userId: UserId, id: SuggestionId, expected?: XPostId) {
         const { suggestion } = yield* suggestions.get(userId, id)
         const candidates = suggestion.match?.candidates ?? []
         if (!isOpen(suggestion.status) || suggestion.match?.confidence !== "unsure" || candidates.length === 0) {
@@ -105,7 +105,7 @@ export class MatchJudge extends Context.Service<MatchJudge, {
         })
         if (!(yield* active)) return "stale" as const
         const found = yield* cards.cards(userId, candidates.map((candidate) => candidate.postId))
-        if (expected && !found.has(expected as XPostId)) return "stale" as const
+        if (expected && !found.has(expected)) return "stale" as const
         const listed = candidates.flatMap((candidate) => {
           const card = found.get(candidate.postId)
           return card === undefined ? [] : [
@@ -126,7 +126,7 @@ export class MatchJudge extends Context.Service<MatchJudge, {
           return "stale" as const
         }
         const by = { kind: "model", job: "matchJudge", model: outcome.model } as const
-        return yield* posting.confirmPost(userId, by, id, candidate.postId as XPostId, verdict.why).pipe(
+        return yield* posting.confirmPost(userId, by, id, candidate.postId, verdict.why).pipe(
           Effect.as("confirmed" as const),
           // Settled meanwhile (the owner answered, or another capture matched it).
           Effect.catchTags({

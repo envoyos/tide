@@ -169,7 +169,7 @@ export class CaptureParsing extends Context.Service<CaptureParsing, {
         const records = [...read.responses.map(({ record }) => record), ...read.browsing.map(({ record }) => record)]
         const viewers = new Set(records.flatMap((record) => record.viewerId === null ? [] : [record.viewerId]))
         const found = new Map<string, AccountId>()
-        const handles = new Map<string, string>()
+        const handles = new Map<XUserId, string>()
         for (const viewer of viewers) {
           let account = mine.find((candidate) => candidate.xUserId === viewer)
           // A tab can still show the previous account after a switch. Prefer the profile for the signed-in ID.
@@ -185,10 +185,10 @@ export class CaptureParsing extends Context.Service<CaptureParsing, {
             continue
           }
           if (account === undefined && handle !== undefined) {
-            account = yield* accounts.identify(userId, handle, viewer as XUserId)
+            account = yield* accounts.identify(userId, handle, viewer)
           }
           if (account === undefined) continue
-          yield* accounts.verify(userId, viewer as XUserId, EXTENSION)
+          yield* accounts.verify(userId, viewer, EXTENSION)
           found.set(viewer, account.id)
         }
         return { found, handles, viewers }
@@ -204,12 +204,10 @@ export class CaptureParsing extends Context.Service<CaptureParsing, {
           readonly stored: ReturnType<typeof storedRecordsOf>
           readonly read: ReadCapture
         },
-        attribution: { readonly found: Map<string, AccountId>; readonly handles: Map<string, string> }
+        attribution: { readonly found: Map<string, AccountId>; readonly handles: Map<XUserId, string> }
       ) {
         const { read, stored } = loaded
         const { found, handles } = attribution
-        const owner = userId
-        const capture = captureId
         const known = (yield* accounts.list(userId)).map((account) => ({
           id: account.id,
           xUserId: account.xUserId,
@@ -221,7 +219,7 @@ export class CaptureParsing extends Context.Service<CaptureParsing, {
         // X accounts signed in that the user hasn't added are added here, so this capture's rows for them land too.
         for (const [viewer, handle] of handles) {
           if (found.has(viewer)) continue
-          const account = yield* accounts.adopt(tx, userId, { xUserId: viewer as XUserId, handle }, EXTENSION)
+          const account = yield* accounts.adopt(tx, userId, { xUserId: viewer, handle }, EXTENSION)
           if (account === undefined) continue
           found.set(viewer, account.id)
           if (!known.some((candidate) => candidate.id === account.id)) {
@@ -249,8 +247,8 @@ export class CaptureParsing extends Context.Service<CaptureParsing, {
         yield* trends.save(tx, userId, rows.trends)
         if (read.unknown.length > 0) {
           yield* tx.insert(unknownOperations).values(read.unknown.map(({ index, record }) => ({
-            userId: owner,
-            captureId: capture,
+            userId,
+            captureId,
             record: index,
             operation: record.operation,
             method: record.method,
@@ -275,15 +273,15 @@ export class CaptureParsing extends Context.Service<CaptureParsing, {
           if (tally.samples.length < MAX_SAMPLES) tally.samples.push(failure)
         }
         yield* tx.delete(captureOperations).where(
-          and(eq(captureOperations.userId, owner), eq(captureOperations.captureId, capture))
+          and(eq(captureOperations.userId, userId), eq(captureOperations.captureId, captureId))
         )
         yield* tx.delete(parseFailures).where(
-          and(eq(parseFailures.userId, owner), eq(parseFailures.captureId, capture))
+          and(eq(parseFailures.userId, userId), eq(parseFailures.captureId, captureId))
         )
         if (tallies.size > 0) {
           yield* tx.insert(captureOperations).values([...tallies].map(([operation, tally]) => ({
-            userId: owner,
-            captureId: capture,
+            userId,
+            captureId,
             operation,
             responses: tally.responses,
             items: tally.items,
@@ -294,8 +292,8 @@ export class CaptureParsing extends Context.Service<CaptureParsing, {
         }
         const receivedAt = loaded.row.receivedAt
         const failing = [...tallies].filter(([, tally]) => tally.failures > 0).map(([operation, tally]) => ({
-          userId: owner,
-          captureId: capture,
+          userId,
+          captureId,
           operation,
           parserVersion: PARSER_VERSION,
           count: tally.failures,
@@ -304,10 +302,9 @@ export class CaptureParsing extends Context.Service<CaptureParsing, {
           lastSeenAt: DateTime.makeUnsafe(tally.lastFailedAt ?? receivedAt.epochMilliseconds)
         }))
         if (stored.quarantined.length > 0) {
-          const at = receivedAt
           failing.push({
-            userId: owner,
-            captureId: capture,
+            userId,
+            captureId,
             operation: UNREADABLE_RECORDS,
             parserVersion: PARSER_VERSION,
             count: stored.quarantined.length,
@@ -315,8 +312,8 @@ export class CaptureParsing extends Context.Service<CaptureParsing, {
               path: `records[${index}]`,
               message: reason
             })),
-            firstSeenAt: at,
-            lastSeenAt: at
+            firstSeenAt: receivedAt,
+            lastSeenAt: receivedAt
           })
         }
         if (failing.length > 0) yield* tx.insert(parseFailures).values(failing)
@@ -384,7 +381,7 @@ export class CaptureParsing extends Context.Service<CaptureParsing, {
         // Who waits on the accounts: the people whose posts answered an account, and those the accounts answered.
         const accountOf = new Map(
           (yield* accounts.list(userId)).flatMap((account) =>
-            account.xUserId === null ? [] : [[account.xUserId as string, account.id] as const]
+            account.xUserId === null ? [] : [[account.xUserId, account.id] as const]
           )
         )
         yield* peopleStats.afterParse(userId, [

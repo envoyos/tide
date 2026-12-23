@@ -3,7 +3,7 @@ import { InstalledSession } from "@envoyos/runtime/Installed"
 import { AccessDenied } from "@envoyos/sdk/Access"
 import { InstallationId, PrincipalId } from "@envoyos/sdk/Identifiers"
 import { Reservation } from "@envoyos/sdk/Storage"
-import type { DeviceId, UserId } from "@envoyos/tide-domain/Ids"
+import { DeviceId, type UserId } from "@envoyos/tide-domain/Ids"
 import { eq } from "drizzle-orm"
 import * as Effect from "effect/Effect"
 import * as Layer from "effect/Layer"
@@ -24,8 +24,8 @@ import { ownerFixture } from "../../../fixtures/Users.ts"
 import { TestFeatures } from "../../../utils/TestFeatures.ts"
 import { drain } from "../../../utils/TestWork.ts"
 
-const uploader = "device_01m9d3xr80f8dr5gymwqvafe69" as DeviceId
-const restorer = "device_01m9d3xr80f8dr5gymwqvafe70" as DeviceId
+const uploader = DeviceId.make("device_01m9d3xr80f8dr5gymwqvafe69")
+const restorer = DeviceId.make("device_01m9d3xr80f8dr5gymwqvafe70")
 
 const DECEMBER_10 = Date.UTC(2026, 11, 10, 9)
 

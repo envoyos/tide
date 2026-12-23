@@ -1,5 +1,5 @@
 import { LiveEvent } from "@envoyos/tide-domain/events/LiveEvent"
-import type { AccountId, SuggestionId, UserId, XPostId } from "@envoyos/tide-domain/Ids"
+import { type AccountId, type SuggestionId, type UserId, XPostId } from "@envoyos/tide-domain/Ids"
 import { MATCHING, matchOf } from "@envoyos/tide-domain/matching/Match"
 import type { SuggestionKind } from "@envoyos/tide-domain/suggestions/Kinds"
 import { effectiveDraft, OpenStatus } from "@envoyos/tide-domain/suggestions/Lifecycle"
@@ -95,16 +95,15 @@ export class Publishing extends Context.Service<Publishing, {
 
       const posted = Effect.fn("Publishing.posted")(function*(userId: UserId, own: ReadonlyArray<XPost>) {
         if (own.length === 0) return []
-        const owner = userId
         const byAuthor = new Map(
           (yield* accounts.list(userId)).flatMap((account) =>
             account.xUserId === null || account.verifiedAt === null
               ? []
-              : [[account.xUserId as string, account.id] as const]
+              : [[account.xUserId, account.id] as const]
           )
         )
         const linked = new Set((yield* db.select({ id: suggestions.postedPostId }).from(suggestions).where(and(
-          eq(suggestions.userId, owner),
+          eq(suggestions.userId, userId),
           inArray(suggestions.postedPostId, own.map((post) => post.id))
         )).pipe(Effect.orDie)).map((row) => row.id))
 
@@ -115,7 +114,7 @@ export class Publishing extends Context.Service<Publishing, {
 
           // Open suggestions, and posted ones the owner said were posted with no post yet, made around the post.
           const candidates = yield* db.select().from(suggestions).where(and(
-            eq(suggestions.userId, owner),
+            eq(suggestions.userId, userId),
             eq(suggestions.accountId, account),
             or(
               inArray(suggestions.status, [...OpenStatus.literals]),
@@ -128,7 +127,7 @@ export class Publishing extends Context.Service<Publishing, {
           const rejected = yield* db.select({ id: suggestionEvents.suggestionId, data: suggestionEvents.data }).from(
             suggestionEvents
           ).where(and(
-            eq(suggestionEvents.userId, owner),
+            eq(suggestionEvents.userId, userId),
             eq(suggestionEvents.kind, "unposted"),
             inArray(suggestionEvents.suggestionId, candidates.map((row) => row.id))
           )).pipe(Effect.orDie)
@@ -144,10 +143,10 @@ export class Publishing extends Context.Service<Publishing, {
               chain: yield* chainOf(userId, post, own)
             },
             candidates.map((row) => ({
-              id: row.id as SuggestionId,
+              id: row.id,
               kind: row.kind,
               draft: effectiveDraft(row),
-              targetPostId: row.targetPostId as XPostId | null,
+              targetPostId: row.targetPostId === null ? null : XPostId.make(row.targetPostId),
               createdAt: row.createdAt.epochMilliseconds,
               postedWithoutPost: row.status === "posted"
             })),
@@ -189,11 +188,10 @@ export class Publishing extends Context.Service<Publishing, {
         postedAt: DateTime.Utc,
         stage: "h24" | "h72"
       ) {
-        const owner = userId
         const account = yield* accounts.get(userId, accountId).pipe(Effect.orDie)
         if (account.xUserId === null) return []
         const earlier = (yield* db.select({ post: posts.post }).from(posts).where(and(
-          eq(posts.userId, owner),
+          eq(posts.userId, userId),
           eq(posts.authorXUserId, account.xUserId),
           gte(posts.createdAt, DateTime.subtractDuration(postedAt, RELATIVE_WINDOW)),
           lt(posts.createdAt, postedAt)
@@ -202,7 +200,7 @@ export class Publishing extends Context.Service<Publishing, {
         )
         if (earlier.length === 0) return []
         const points = yield* db.select().from(postAnalytics).where(and(
-          eq(postAnalytics.userId, owner),
+          eq(postAnalytics.userId, userId),
           eq(postAnalytics.accountId, accountId),
           inArray(postAnalytics.xPostId, earlier.map((post) => post.id))
         )).orderBy(asc(postAnalytics.capturedAt)).pipe(Effect.orDie)
@@ -224,14 +222,13 @@ export class Publishing extends Context.Service<Publishing, {
         }>
       ) {
         if (points.length === 0) return
-        const owner = userId
         const posted = yield* db.select({ suggestion: suggestions, post: posts.post }).from(suggestions).innerJoin(
           posts,
           and(eq(posts.userId, suggestions.userId), eq(posts.xPostId, suggestions.postedPostId))
         ).where(and(
-          eq(suggestions.userId, owner),
+          eq(suggestions.userId, userId),
           eq(suggestions.status, "posted"),
-          inArray(suggestions.postedPostId, points.map((point) => point.xPostId as XPostId))
+          inArray(suggestions.postedPostId, points.map((point) => point.xPostId))
         )).pipe(Effect.orDie)
 
         for (const { post, suggestion } of posted) {
@@ -250,7 +247,7 @@ export class Publishing extends Context.Service<Publishing, {
           const metrics = metricsOf(latest.metrics, post.counts)
           const comparable = yield* comparableOf(
             userId,
-            suggestion.accountId as AccountId,
+            suggestion.accountId,
             post.id,
             suggestion.kind,
             postedAt,
@@ -259,7 +256,7 @@ export class Publishing extends Context.Service<Publishing, {
           const answered = suggestion.targetAuthorId === null || classOfKind(suggestion.kind) !== "reply"
             ? undefined
             : yield* db.select({ kind: interactions.kind }).from(interactions).where(and(
-              eq(interactions.userId, owner),
+              eq(interactions.userId, userId),
               eq(interactions.accountId, suggestion.accountId),
               eq(interactions.xUserId, suggestion.targetAuthorId),
               eq(interactions.xPostId, post.id),
@@ -277,7 +274,7 @@ export class Publishing extends Context.Service<Publishing, {
               }
             })
           }
-          yield* posting.measure(userId, suggestion.id as SuggestionId, outcome)
+          yield* posting.measure(userId, suggestion.id, outcome)
         }
       })
 

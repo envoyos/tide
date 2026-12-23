@@ -1,5 +1,5 @@
 import { assert, describe, layer } from "@effect/vitest"
-import type { CaptureId, DeviceId, UserId } from "@envoyos/tide-domain/Ids"
+import { DeviceId, type UserId } from "@envoyos/tide-domain/Ids"
 import { and, count, eq } from "drizzle-orm"
 import * as Duration from "effect/Duration"
 import * as Effect from "effect/Effect"
@@ -17,7 +17,7 @@ import { ownerFixture } from "../../../fixtures/Users.ts"
 import { TestFeatures } from "../../../utils/TestFeatures.ts"
 import { drain } from "../../../utils/TestWork.ts"
 
-const device = "device_01m9d3xr80f8dr5gymwqvafe69" as DeviceId
+const device = DeviceId.make("device_01m9d3xr80f8dr5gymwqvafe69")
 const ALL = { from: null, to: null, belowVersion: null, statuses: [] }
 
 layer(TestFeatures)("Rebuilds", (it) => {
@@ -35,9 +35,9 @@ layer(TestFeatures)("Rebuilds", (it) => {
     const batch = Option.getOrThrow(yield* storage.get(row!.storageKey))
     yield* storage.delete(row!.storageKey)
     yield* db.delete(posts).where(eq(posts.userId, user.id))
-    yield* (yield* CaptureParsing).parse(user.id, receipt.captureId as CaptureId)
+    yield* (yield* CaptureParsing).parse(user.id, receipt.captureId)
     yield* storage.put(row!.storageKey, { body: batch.body, contentType: "application/gzip" })
-    return { user, captureId: receipt.captureId as CaptureId }
+    return { user, captureId: receipt.captureId }
   })
 
   const postsOf = Effect.fnUntraced(function*(userId: UserId) {

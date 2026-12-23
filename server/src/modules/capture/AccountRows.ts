@@ -363,7 +363,7 @@ export const accountRows = (
   }
 
   // Who replied to, quoted or mentioned the user's accounts, wherever the capture saw their posts.
-  const authorOf = new Map(read.posts.map(({ post }) => [post.id, post.authorId as string]))
+  const authorOf = new Map(read.posts.map(({ post }) => [post.id, post.authorId]))
   for (const { post } of read.posts) {
     for (const account of accounts) {
       if (account.xUserId === null || post.authorId === account.xUserId) continue

@@ -2,7 +2,7 @@ import { IngestReceipt, MAX_BATCH_RECORDS } from "@envoyos/tide-domain/capture/C
 import { CAPTURE_HEALTH_DAYS, CaptureHealth, type OperationHealth } from "@envoyos/tide-domain/capture/CaptureHealth"
 import { driftOf } from "@envoyos/tide-domain/capture/Drift"
 import { type Conflict, InvalidRequest } from "@envoyos/tide-domain/Errors"
-import { type AccountId, CaptureId, type DeviceId, RequestId, type UserId } from "@envoyos/tide-domain/Ids"
+import { CaptureId, type DeviceId, RequestId, type UserId } from "@envoyos/tide-domain/Ids"
 import { captureRule, isBackground } from "@envoyos/tide-x/Operations"
 import { PARSER_VERSION } from "@envoyos/tide-x/ParserVersion"
 import { and, desc, eq, gte, inArray, isNotNull, isNull, lt, or, sql } from "drizzle-orm"
@@ -98,7 +98,7 @@ export class Captures extends Context.Service<Captures, {
 
       const receiptOf = (row: typeof captures.$inferSelect, duplicate: boolean) =>
         new IngestReceipt({
-          captureId: row.id as IngestReceipt["captureId"],
+          captureId: row.id,
           kept: row.kept,
           dropped: row.dropped,
           refused: row.refused,
@@ -234,7 +234,7 @@ export class Captures extends Context.Service<Captures, {
           eq(captures.attributed, false),
           inArray(captures.status, ["parsed", "partial"])
         )).pipe(Effect.orDie)
-        for (const { id } of pending) yield* parsing.parse(userId, id as IngestReceipt["captureId"])
+        for (const { id } of pending) yield* parsing.parse(userId, id)
       })
 
       const sweep = Effect.gen(function*() {
@@ -258,7 +258,6 @@ export class Captures extends Context.Service<Captures, {
       }).pipe(Effect.withSpan("Captures.sweep"))
 
       const health = Effect.fn("Captures.health")(function*(userId: UserId) {
-        const owner = userId
         const since = DateTime.subtract(yield* DateTime.now, { days: CAPTURE_HEALTH_DAYS })
         const active = yield* accounts.list(userId)
         // Keep the all-time last upload even when the account has been silent for the whole reporting week.
@@ -266,14 +265,14 @@ export class Captures extends Context.Service<Captures, {
         const last = yield* db.select({
           accountId,
           at: sql`max(${captures.receivedAt})`.mapWith(captures.receivedAt)
-        }).from(captures).where(eq(captures.userId, owner)).groupBy(accountId)
+        }).from(captures).where(eq(captures.userId, userId)).groupBy(accountId)
         const recent = yield* db.select({
           accountIds: captures.accountIds,
           receivedAt: captures.receivedAt,
           status: captures.status,
           attributed: captures.attributed,
           quarantined: captures.quarantined
-        }).from(captures).where(and(eq(captures.userId, owner), gte(captures.receivedAt, since)))
+        }).from(captures).where(and(eq(captures.userId, userId), gte(captures.receivedAt, since)))
         const operations = yield* db.select({
           accountIds: captures.accountIds,
           at: captures.capturedTo,
@@ -287,9 +286,9 @@ export class Captures extends Context.Service<Captures, {
         }).from(captureOperations).innerJoin(
           captures,
           and(eq(captures.userId, captureOperations.userId), eq(captures.id, captureOperations.captureId))
-        ).where(and(eq(captureOperations.userId, owner), gte(captures.receivedAt, since)))
+        ).where(and(eq(captureOperations.userId, userId), gte(captures.receivedAt, since)))
         const unknown = yield* db.select().from(unknownOperations).where(and(
-          eq(unknownOperations.userId, owner),
+          eq(unknownOperations.userId, userId),
           gte(unknownOperations.seenAt, since),
           isNotNull(unknownOperations.pageKind)
         )).orderBy(desc(unknownOperations.seenAt))
@@ -324,7 +323,7 @@ export class Captures extends Context.Service<Captures, {
               failing.set(row.operation, tally)
             }
             return {
-              accountId: account.id as AccountId,
+              accountId: account.id,
               lastCaptureAt: last.find((row) => row.accountId === account.id)?.at ?? null,
               captures: mine.length,
               failing: [...failing.values()].sort((a, b) => b.failures - a.failures)

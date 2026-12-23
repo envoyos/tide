@@ -1,4 +1,4 @@
-import { AccountId, CaptureId, SuggestionId, UserId, type XPostId } from "@envoyos/tide-domain/Ids"
+import { AccountId, CaptureId, SuggestionId, UserId, XPostId } from "@envoyos/tide-domain/Ids"
 import { and, eq, isNotNull, isNull } from "drizzle-orm"
 import { Effect, Schema } from "effect"
 import { fromUUID } from "typeid-js"
@@ -56,7 +56,7 @@ export const work = Effect.fn("Tide.work")(function*(owner: string, job: string,
     case "match.judge": {
       const { suggestion, post } = yield* read(references[job], input)
       const id = SuggestionId.make(fromUUID(suggestion, "suggestion"))
-      const result = yield* (yield* MatchJudge).judge(user, id, post)
+      const result = yield* (yield* MatchJudge).judge(user, id, XPostId.make(post))
       if (result !== "confirmed" && result !== "stale") yield* (yield* MatchAsk).send(user, id)
       break
     }

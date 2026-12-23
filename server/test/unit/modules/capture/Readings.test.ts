@@ -1,12 +1,12 @@
 import { assert, describe, it } from "@effect/vitest"
-import type { AccountId, CaptureId, XUserId } from "@envoyos/tide-domain/Ids"
+import { AccountId, CaptureId } from "@envoyos/tide-domain/Ids"
 import * as DateTime from "effect/DateTime"
 import { accountRows } from "../../../../src/modules/capture/AccountRows.ts"
 import { readCapture } from "../../../../src/modules/capture/Readings.ts"
 import { browsingRecords, readOf, RECEIVED_AT, responseRecord, VIEWER } from "../../../fixtures/Captures.ts"
 
-const ACCOUNT = "account_01m9d3xr80f8dr5gymwqvafe69" as AccountId
-const CAPTURE = "capture_01m9d3xr80f8dr5gymwqvafe69" as CaptureId
+const ACCOUNT = AccountId.make("account_01m9d3xr80f8dr5gymwqvafe69")
+const CAPTURE = CaptureId.make("capture_01m9d3xr80f8dr5gymwqvafe69")
 const SIGNED_IN = new Map([[VIEWER.id, ACCOUNT]])
 const MINE = [{ id: ACCOUNT, xUserId: VIEWER.id, verified: true }]
 const AT = DateTime.makeUnsafe(Date.UTC(2026, 11, 9, 10))
@@ -193,7 +193,7 @@ describe("accountRows", () => {
       how: "pushState",
       url: "https://x.com/home",
       capturedAt: at,
-      viewerId: VIEWER.id as XUserId
+      viewerId: VIEWER.id
     })
 
     const rows = accountRows(
