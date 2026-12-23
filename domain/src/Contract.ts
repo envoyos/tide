@@ -12,7 +12,7 @@ import { ClientOutdated, Internal, NotFound, PayloadTooLarge, RateLimited, Unava
  * @category constants
  * @since 0.0.1
  */
-export const ContractVersion = 3
+export const ContractVersion = 4
 
 /**
  * @stability unstable
