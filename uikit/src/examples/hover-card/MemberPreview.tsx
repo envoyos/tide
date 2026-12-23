@@ -3,7 +3,9 @@ import { Badge } from "@envoyos/tide-ui/badge"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@envoyos/tide-ui/hover-card"
 import { CalendarIcon } from "lucide-react"
 
-import { avatar } from "../../docs/samples/team.ts"
+import { avatar, teamMember } from "../../docs/samples/team.ts"
+
+const MEMBER = teamMember("shadcn")
 
 const STATS = [
   ["Projects", "3"],
@@ -16,19 +18,19 @@ export default function MemberPreview() {
     <div className="max-w-[420px] text-center text-[17px] leading-[26px] text-fg-muted">
       Assigned to{" "}
       <HoverCard>
-        <HoverCardTrigger href="#shadcn">@shadcn</HoverCardTrigger>
+        <HoverCardTrigger href={`#${MEMBER.username}`}>@{MEMBER.username}</HoverCardTrigger>
         <HoverCardContent>
           <div className="flex flex-col gap-4">
             <div className="flex items-center gap-3">
-              <Avatar name="shadcn" src={avatar("shadcn")} size="lg" />
+              <Avatar name={MEMBER.name} src={avatar(MEMBER.username)} size="lg" />
               <div className="min-w-0">
                 <p className="flex items-center gap-2 font-semibold tracking-[-0.01em]">
-                  shadcn
+                  {MEMBER.name}
                   <Badge size="sm" tone="live" dot>
                     Online
                   </Badge>
                 </p>
-                <p className="text-sm text-fg-muted">Design engineer</p>
+                <p className="text-sm text-fg-muted">{MEMBER.role}</p>
               </div>
             </div>
             <dl className="flex flex-col gap-2 text-sm">

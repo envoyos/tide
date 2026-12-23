@@ -3,9 +3,11 @@ import { Badge } from "@envoyos/tide-ui/badge"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@envoyos/tide-ui/hover-card"
 import { FolderIcon } from "lucide-react"
 
-import { avatar, TEAM } from "../../docs/samples/team.ts"
+import { avatar, TEAM, teamMember } from "../../docs/samples/team.ts"
 
 const CONTRIBUTORS = TEAM.slice(0, 5)
+
+const REVIEWER = teamMember("mikearnaldi")
 
 export default function WithArrow() {
   return (
@@ -42,13 +44,13 @@ export default function WithArrow() {
       </HoverCard>{" "}
       project, reviewed by{" "}
       <HoverCard>
-        <HoverCardTrigger href="#mikearnaldi">@mikearnaldi</HoverCardTrigger>
+        <HoverCardTrigger href={`#${REVIEWER.username}`}>@{REVIEWER.username}</HoverCardTrigger>
         <HoverCardContent side="top" arrow className="w-[260px]">
           <div className="flex items-center gap-3">
-            <Avatar name="Michael Arnaldi" src={avatar("mikearnaldi")} />
+            <Avatar name={REVIEWER.name} src={avatar(REVIEWER.username)} />
             <div className="min-w-0">
-              <p className="font-semibold">Michael Arnaldi</p>
-              <p className="text-sm text-fg-muted">Engineer, 9 tasks closed this week</p>
+              <p className="font-semibold">{REVIEWER.name}</p>
+              <p className="text-sm text-fg-muted">{REVIEWER.role}, 9 tasks closed this week</p>
             </div>
           </div>
         </HoverCardContent>
