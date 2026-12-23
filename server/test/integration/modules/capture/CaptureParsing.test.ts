@@ -1,9 +1,12 @@
 import { assert, describe, layer } from "@effect/vitest"
 import { Handle } from "@envoyos/tide-domain/accounts/Account"
-import { XPostId } from "@envoyos/tide-domain/Ids"
+import { DeviceId, XPostId } from "@envoyos/tide-domain/Ids"
 import { and, eq } from "drizzle-orm"
 import * as Effect from "effect/Effect"
+import * as Exit from "effect/Exit"
 import * as Layer from "effect/Layer"
+import { SqlClient } from "effect/sql"
+import { fromString, toUUID } from "typeid-js"
 import { Accounts } from "../../../../src/modules/accounts/Accounts.ts"
 import { CaptureParsing } from "../../../../src/modules/capture/CaptureParsing.ts"
 import { Captures } from "../../../../src/modules/capture/Captures.ts"
@@ -14,11 +17,13 @@ import { Suggestions } from "../../../../src/modules/suggestions/Suggestions.ts"
 import { WindowClaims } from "../../../../src/modules/windows/WindowClaims.ts"
 import { Database } from "../../../../src/platform/db/Database.ts"
 import { accountInput } from "../../../fixtures/Accounts.ts"
-import { responseRecord, VIEWER, xResponse } from "../../../fixtures/Captures.ts"
+import { responseRecord, upload, VIEWER, xResponse } from "../../../fixtures/Captures.ts"
 import { plainPost } from "../../../fixtures/Posts.ts"
 import { ownerFixture } from "../../../fixtures/Users.ts"
 import { ingest, rowsOf, savePosts } from "../../../utils/TestCaptures.ts"
 import { TestFeatures } from "../../../utils/TestFeatures.ts"
+
+const DEVICE = DeviceId.make("device_01m9d3xr80f8dr5gymwqvafe69")
 
 layer(TestFeatures)("CaptureParsing", (it) => {
   describe("parse", () => {
@@ -84,6 +89,60 @@ layer(TestFeatures)("CaptureParsing", (it) => {
         const [capture] = yield* db.select().from(captures).where(eq(captures.id, captureId))
 
         assert.deepStrictEqual([outcome?.status, capture?.status, capture?.error], ["parsed", "parsed", null])
+      }))
+
+    it.effect("a deadlock rolls the parse back once: it runs again and the capture is parsed", () =>
+      Effect.gen(function*() {
+        const db = yield* Database
+        const sql = yield* SqlClient.SqlClient
+        const { user } = yield* ownerFixture
+        const { captureId } = yield* (yield* Captures).receive(
+          user.id,
+          DEVICE,
+          upload([responseRecord("HomeTimeline", { viewer: VIEWER })])
+        )
+        // Only the first write of this capture's operations fails, as a lost deadlock would. Other tests share the table.
+        const name = sql.literal("deadlock_" + captureId)
+        yield* sql`CREATE SEQUENCE ${name}`
+        yield* sql`CREATE FUNCTION ${name}() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN
+          IF nextval('${name}') = 1 THEN RAISE EXCEPTION 'deadlock' USING ERRCODE = '40P01'; END IF;
+          RETURN NEW; END $$`
+        yield* sql`CREATE TRIGGER ${name} BEFORE INSERT ON capture_operations FOR EACH ROW
+          WHEN (NEW.capture_id = '${sql.literal(toUUID(fromString(captureId, "capture")))}') EXECUTE FUNCTION ${name}()`
+
+        const outcome = yield* (yield* CaptureParsing).parse(user.id, captureId).pipe(
+          Effect.ensuring(
+            sql`DROP FUNCTION ${name}() CASCADE`.pipe(Effect.andThen(sql`DROP SEQUENCE ${name}`), Effect.orDie)
+          )
+        )
+        const [capture] = yield* db.select().from(captures).where(eq(captures.id, captureId))
+
+        assert.deepStrictEqual([outcome?.status, capture?.status], ["parsed", "parsed"])
+      }))
+
+    it.effect("the database can't be reached: the parse dies and the capture stays stored for its job's retry", () =>
+      Effect.gen(function*() {
+        const db = yield* Database
+        const sql = yield* SqlClient.SqlClient
+        const { user } = yield* ownerFixture
+        const { captureId } = yield* (yield* Captures).receive(
+          user.id,
+          DEVICE,
+          upload([responseRecord("HomeTimeline", { viewer: VIEWER })])
+        )
+        const name = sql.literal("timeout_" + captureId)
+        yield* sql`CREATE FUNCTION ${name}() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN
+          RAISE EXCEPTION 'lock timeout' USING ERRCODE = '55P03'; END $$`
+        yield* sql`CREATE TRIGGER ${name} BEFORE INSERT ON capture_operations FOR EACH ROW
+          WHEN (NEW.capture_id = '${sql.literal(toUUID(fromString(captureId, "capture")))}') EXECUTE FUNCTION ${name}()`
+
+        const exit = yield* (yield* CaptureParsing).parse(user.id, captureId).pipe(
+          Effect.exit,
+          Effect.ensuring(sql`DROP FUNCTION ${name}() CASCADE`.pipe(Effect.orDie))
+        )
+        const [capture] = yield* db.select().from(captures).where(eq(captures.id, captureId))
+
+        assert.deepStrictEqual([Exit.hasDies(exit), capture?.status], [true, "stored"])
       }))
 
     it.effect("counts seen again unchanged add no history; changed, a row", () =>

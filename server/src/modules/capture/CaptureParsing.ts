@@ -15,6 +15,7 @@ import * as Predicate from "effect/Predicate"
 import * as Result from "effect/Result"
 import { gunzipSync } from "node:zlib"
 import { Database, type Transaction } from "../../platform/db/Database.ts"
+import { fromQueryError, mapDatabaseErrors } from "../../platform/db/DatabaseError.ts"
 import { ObjectStorage } from "../../platform/storage/ObjectStorage.ts"
 import { Intents } from "../../roles/Intents.ts"
 import { Accounts } from "../accounts/Accounts.ts"
@@ -207,7 +208,9 @@ export class CaptureParsing extends Context.Service<CaptureParsing, {
         attribution: { readonly found: Map<string, AccountId>; readonly handles: Map<XUserId, string> }
       ) {
         const { read, stored } = loaded
-        const { found, handles } = attribution
+        const { handles } = attribution
+        // A copy: the accounts adopted here go with the transaction if it rolls back.
+        const found = new Map(attribution.found)
         const known = (yield* accounts.list(userId)).map((account) => ({
           id: account.id,
           xUserId: account.xUserId,
@@ -319,7 +322,7 @@ export class CaptureParsing extends Context.Service<CaptureParsing, {
         if (failing.length > 0) yield* tx.insert(parseFailures).values(failing)
 
         const failures = [...tallies.values()].reduce((sum, tally) => sum + tally.failures, 0)
-        return { rows, failures, deleted }
+        return { rows, failures, deleted, found }
       })
 
       // Reads the capture and commits what it wrote; a stop here leaves the capture failed with why.
@@ -328,7 +331,7 @@ export class CaptureParsing extends Context.Service<CaptureParsing, {
         if (loaded === undefined) return undefined
         if ("error" in loaded) return yield* markFailed(userId, captureId, loaded.error)
 
-        const { found, handles, viewers } = yield* accountsOf(userId, loaded.read, false)
+        const attribution = yield* accountsOf(userId, loaded.read, false)
         const { read, stored } = loaded
         const quarantined = stored.quarantined.length
         const times = [
@@ -337,8 +340,8 @@ export class CaptureParsing extends Context.Service<CaptureParsing, {
         ]
         const now = yield* DateTime.now
 
-        const { deleted, failures, rows, status } = yield* db.transaction(Effect.fnUntraced(function*(tx) {
-          const written = yield* write(tx, userId, captureId, loaded, { found, handles })
+        const { deleted, failures, found, rows, status } = yield* db.transaction(Effect.fnUntraced(function*(tx) {
+          const written = yield* write(tx, userId, captureId, loaded, attribution)
           const status: CaptureStatus = stored.records.length === 0
             ? "quarantined"
             : written.failures > 0 || quarantined > 0
@@ -349,8 +352,8 @@ export class CaptureParsing extends Context.Service<CaptureParsing, {
             parsedAt: now,
             parserVersion: PARSER_VERSION,
             error: status === "quarantined" ? stored.quarantined[0]?.reason ?? null : null,
-            attributed: [...viewers].every((viewer) => found.has(viewer)),
-            accountIds: [...new Set(found.values())],
+            attributed: [...attribution.viewers].every((viewer) => written.found.has(viewer)),
+            accountIds: [...new Set(written.found.values())],
             quarantined,
             capturedFrom: times.length === 0 ? null : DateTime.makeUnsafe(Math.min(...times)),
             capturedTo: times.length === 0 ? null : DateTime.makeUnsafe(Math.max(...times)),
@@ -358,7 +361,13 @@ export class CaptureParsing extends Context.Service<CaptureParsing, {
           }).where(owned(userId, captureId))
           for (const post of written.rows.ownMedia) yield* queue(userId, "media.copy", { post: post.id })
           return { ...written, status }
-        })).pipe(Effect.orDie)
+        })).pipe(
+          mapDatabaseErrors,
+          // Parses of captures holding the same posts and people lock them in different orders: a lost deadlock rolls
+          // this one back whole, so it runs again.
+          Effect.retry({ while: (error) => error.reason === "contention", times: 3 }),
+          Effect.orDie
+        )
 
         return { status, failures, quarantined, committed: { deleted, rows, found, read } }
       })
@@ -404,9 +413,10 @@ export class CaptureParsing extends Context.Service<CaptureParsing, {
 
       const parse = Effect.fn("CaptureParsing.parse")(function*(userId: UserId, captureId: CaptureId) {
         const outcome = yield* commit(userId, captureId).pipe(
-          // A parse that stops leaves the capture failed with why; a rebuild reads it again. An interruption isn't one.
+          // A parse that stops leaves the capture failed with why; a rebuild reads it again. An interruption isn't one,
+          // nor is a database that can't be reached now: the capture stays stored for its job's retry.
           Effect.catchCause((cause) =>
-            Cause.hasInterruptsOnly(cause)
+            Cause.hasInterruptsOnly(cause) || fromQueryError(Cause.squash(cause))?.isRetryable
               ? Effect.failCause(cause)
               : markFailed(userId, captureId, Cause.pretty(cause))
           )
