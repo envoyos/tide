@@ -11,7 +11,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger
 } from "@envoyos/tide-ui/dropdown-menu"
-import { Kbd } from "@envoyos/tide-ui/kbd"
 import {
   Sidebar,
   SidebarContent,
@@ -298,10 +297,7 @@ function DemoPage({ active }: { readonly active: string }) {
       <header className="flex h-14 shrink-0 items-center gap-2 px-3 shadow-[inset_0_-1px_0_var(--color-hairline)]">
         <SidebarTrigger />
         <span className="text-[15px] font-semibold text-fg">{titleOf(active)}</span>
-        <span className="ms-auto hidden items-center gap-1.5 text-[13px] text-fg-subtle sm:flex">
-          {collapsed ? "Rail" : "Expanded"}, press <Kbd size="sm">⌘</Kbd>
-          <Kbd size="sm">B</Kbd>
-        </span>
+        <span className="ms-auto hidden text-[13px] text-fg-subtle sm:block">{collapsed ? "Rail" : "Expanded"}</span>
       </header>
       <div className="flex-1 overflow-y-auto p-4">
         {/* Profile, from the account menu, shows the signed-in member's own card. */}
