@@ -4,8 +4,8 @@ import * as Path from "node:path"
 
 const source = Path.join(import.meta.dirname, "../../../../src")
 
-// A cast to an ID's template type skips the branded column, so a value of the wrong kind reaches the query.
-const idCast = /as `[a-z]+_\$\{string\}`/g
+// A cast to an ID's template type or brand skips the branded column, so a value of the wrong kind reaches the query.
+const idCast = /as `[a-z]+_\$\{string\}`|\bas (?:\w+Id|Day|Handle|XHandle)\b/g
 
 it("casts no ID to its template type", () => {
   const found = Object.fromEntries(
