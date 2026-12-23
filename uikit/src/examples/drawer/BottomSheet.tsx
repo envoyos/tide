@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react"
+import { useCallback, useId, useState } from "react"
 
 import {
   Drawer,
@@ -11,6 +11,7 @@ import {
   DrawerTitle,
   DrawerTrigger
 } from "@envoyos/tide-ui/drawer"
+import { Item, ItemGroup } from "@envoyos/tide-ui/item"
 import { Switch } from "@envoyos/tide-ui/switch"
 import { toast } from "@envoyos/tide-ui/toast"
 import { SettingsIcon } from "lucide-react"
@@ -44,7 +45,7 @@ export default function BottomSheet() {
           <DrawerDescription>Changes apply to everyone on the project.</DrawerDescription>
         </DrawerHeader>
         <DrawerBody>
-          <ul className="overflow-hidden rounded-xl shadow-hairline">
+          <ItemGroup>
             {SETTINGS.map((setting) => (
               <SettingRow
                 key={setting.key}
@@ -55,7 +56,7 @@ export default function BottomSheet() {
                 onToggle={toggle}
               />
             ))}
-          </ul>
+          </ItemGroup>
         </DrawerBody>
         <DrawerFooter>
           <DrawerClose variant="primary" action={done}>Done</DrawerClose>
@@ -78,14 +79,13 @@ function SettingRow({
   readonly on: boolean
   readonly onToggle: (key: Setting, on: boolean) => void
 }) {
+  const hintId = useId()
   const change = useCallback((checked: boolean) => onToggle(setting, checked), [onToggle, setting])
   return (
-    <li className="flex min-h-16 items-center gap-3 px-4 py-2.5 [&+&]:shadow-[inset_0_1px_0_var(--color-hairline)]">
-      <div className="flex min-w-0 flex-1 flex-col">
-        <span className="font-medium">{label}</span>
-        <span className="text-sm text-fg-muted">{hint}</span>
-      </div>
-      <Switch checked={on} onCheckedChange={change} aria-label={label} />
-    </li>
+    <Item
+      title={label}
+      description={<span id={hintId}>{hint}</span>}
+      actions={<Switch checked={on} onCheckedChange={change} aria-label={label} aria-describedby={hintId} />}
+    />
   )
 }

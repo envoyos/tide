@@ -9,6 +9,7 @@ import {
   DrawerTitle,
   DrawerTrigger
 } from "@envoyos/tide-ui/drawer"
+import { Item, ItemGroup } from "@envoyos/tide-ui/item"
 import { UsersIcon } from "lucide-react"
 
 import { avatar, TEAM } from "../../docs/samples/team.ts"
@@ -29,21 +30,17 @@ export default function SnapPoints() {
           <DrawerDescription>Drag up or scroll to see everyone.</DrawerDescription>
         </DrawerHeader>
         <DrawerBody>
-          <ul className="overflow-hidden rounded-xl shadow-hairline">
+          <ItemGroup>
             {TEAM.map((member) => (
-              <li
+              <Item
                 key={member.username}
-                className="flex h-16 items-center gap-3 px-4 [&+&]:shadow-[inset_0_1px_0_var(--color-hairline)]"
-              >
-                <Avatar name={member.name} src={avatar(member.username)} size="sm" />
-                <div className="flex min-w-0 flex-1 flex-col">
-                  <span className="truncate font-medium">{member.name}</span>
-                  <span className="truncate text-sm text-fg-muted">{member.email}</span>
-                </div>
-                <span className="shrink-0 text-sm text-fg-muted">{member.role}</span>
-              </li>
+                media={<Avatar name={member.name} src={avatar(member.username)} size="sm" />}
+                title={member.name}
+                description={member.email}
+                actions={<span className="text-sm text-fg-muted">{member.role}</span>}
+              />
             ))}
-          </ul>
+          </ItemGroup>
         </DrawerBody>
       </DrawerContent>
     </Drawer>
