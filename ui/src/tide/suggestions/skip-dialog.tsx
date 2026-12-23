@@ -1,6 +1,6 @@
 import { type ChangeEvent, type KeyboardEvent, useCallback, useEffect, useId, useRef, useState } from "react"
 
-import type { SkipReason } from "@envoyos/tide-domain/suggestions/Lifecycle"
+import { NOTE_LIMIT, type SkipReason } from "@envoyos/tide-domain/suggestions/Lifecycle"
 import { CheckIcon, PlusIcon } from "lucide-react"
 
 import { Button } from "../../button.tsx"
@@ -21,9 +21,6 @@ export const SKIP_REASONS: ReadonlyArray<readonly [SkipReason, string]> = [
   ["notNow", "Not now"],
   ["other", "Other"]
 ]
-
-/** The most the user's own words on why can hold: what the server keeps. */
-const WHY_LIMIT = 2000
 
 /** Why the user skipped a suggestion: the reasons picked (none for a quick skip) and their own words, if any. */
 export interface SkipFeedback {
@@ -137,7 +134,7 @@ function SkipBody({ onSkip, onClose }: {
             value={why}
             onChange={write}
             onKeyDown={keys}
-            maxLength={WHY_LIMIT}
+            maxLength={NOTE_LIMIT}
             placeholder="Add a reason (optional)…"
             className="min-h-12 rounded-none bg-transparent! p-0 text-[15px] leading-5 caret-accent shadow-none! transition-none"
           />

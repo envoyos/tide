@@ -32,6 +32,28 @@ export const DRAFT_MEDIA = {
  */
 export const DRAFT_MEDIA_COUNT = 4
 
+/**
+ * The longest each draft field may be, in characters, and how many items each list holds. A post's text and a
+ * thread part follow `PREMIUM_POST_LIMIT`.
+ *
+ * @stability unstable
+ * @category constants
+ * @since 0.1.0
+ */
+export const DRAFT_LIMITS = {
+  angle: 280,
+  title: 300,
+  heading: 200,
+  body: 25_000,
+  hook: 280,
+  beat: 500,
+  length: 40,
+  brief: 2000,
+  threadParts: { min: 2, max: 25 },
+  articleParts: { min: 1, max: 100 },
+  beats: { min: 1, max: 20 }
+} as const
+
 const Text = (max: number) => Schema.String.check(Schema.isTrimmed(), Schema.isMinLength(1), Schema.isMaxLength(max))
 
 const Media = Schema.Array(MediaId).check(Schema.isMaxLength(DRAFT_MEDIA_COUNT), Schema.isUnique())
@@ -45,7 +67,7 @@ const Media = Schema.Array(MediaId).check(Schema.isMaxLength(DRAFT_MEDIA_COUNT),
  */
 export const ReplyDraft = Schema.Struct({
   kind: Schema.Literal("reply"),
-  angle: Text(280),
+  angle: Text(DRAFT_LIMITS.angle),
   text: Schema.optionalKey(Text(PREMIUM_POST_LIMIT))
 })
 
@@ -58,7 +80,7 @@ export const ReplyDraft = Schema.Struct({
  */
 export const MentionDraft = Schema.Struct({
   kind: Schema.Literal("mentionReply"),
-  angle: Text(280),
+  angle: Text(DRAFT_LIMITS.angle),
   text: Schema.optionalKey(Text(PREMIUM_POST_LIMIT))
 })
 
@@ -98,8 +120,8 @@ export const PostDraft = Schema.Struct({
 export const ThreadDraft = Schema.Struct({
   kind: Schema.Literal("thread"),
   parts: Schema.Array(Schema.Struct({ text: Text(PREMIUM_POST_LIMIT), media: Schema.optionalKey(Media) })).check(
-    Schema.isMinLength(2),
-    Schema.isMaxLength(25)
+    Schema.isMinLength(DRAFT_LIMITS.threadParts.min),
+    Schema.isMaxLength(DRAFT_LIMITS.threadParts.max)
   )
 })
 
@@ -112,10 +134,12 @@ export const ThreadDraft = Schema.Struct({
  */
 export const ArticleDraft = Schema.Struct({
   kind: Schema.Literal("article"),
-  title: Text(300),
-  parts: Schema.Array(Schema.Struct({ heading: Schema.optionalKey(Text(200)), text: Text(25_000) })).check(
-    Schema.isMinLength(1),
-    Schema.isMaxLength(100)
+  title: Text(DRAFT_LIMITS.title),
+  parts: Schema.Array(
+    Schema.Struct({ heading: Schema.optionalKey(Text(DRAFT_LIMITS.heading)), text: Text(DRAFT_LIMITS.body) })
+  ).check(
+    Schema.isMinLength(DRAFT_LIMITS.articleParts.min),
+    Schema.isMaxLength(DRAFT_LIMITS.articleParts.max)
   )
 })
 
@@ -129,9 +153,12 @@ export const ArticleDraft = Schema.Struct({
  */
 export const VideoIdeaDraft = Schema.Struct({
   kind: Schema.Literal("videoIdea"),
-  hook: Text(280),
-  beats: Schema.Array(Text(500)).check(Schema.isMinLength(1), Schema.isMaxLength(20)),
-  length: Schema.optionalKey(Text(40))
+  hook: Text(DRAFT_LIMITS.hook),
+  beats: Schema.Array(Text(DRAFT_LIMITS.beat)).check(
+    Schema.isMinLength(DRAFT_LIMITS.beats.min),
+    Schema.isMaxLength(DRAFT_LIMITS.beats.max)
+  ),
+  length: Schema.optionalKey(Text(DRAFT_LIMITS.length))
 })
 
 /**
@@ -143,7 +170,7 @@ export const VideoIdeaDraft = Schema.Struct({
  */
 export const VisualDraft = Schema.Struct({
   kind: Schema.Literal("visual"),
-  brief: Text(2000),
+  brief: Text(DRAFT_LIMITS.brief),
   caption: Schema.optionalKey(Text(PREMIUM_POST_LIMIT)),
   media: Schema.optionalKey(Media)
 })

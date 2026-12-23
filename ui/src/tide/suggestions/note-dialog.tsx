@@ -1,13 +1,11 @@
 import { type ChangeEvent, type KeyboardEvent, useCallback, useEffect, useId, useRef, useState } from "react"
 
+import { NOTE_LIMIT } from "@envoyos/tide-domain/suggestions/Lifecycle"
 import { MessageSquareTextIcon } from "lucide-react"
 
 import { Button } from "../../button.tsx"
 import { Textarea } from "../../textarea.tsx"
 import { FeedbackPopover, type FeedbackProps } from "./feedback-popover.tsx"
-
-/** The most a note holds: what the server keeps. */
-const NOTE_LIMIT = 2000
 
 export interface NoteDialogProps extends FeedbackProps {
   /** The newest note, shown above the field for context; `null` for none. */

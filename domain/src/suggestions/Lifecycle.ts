@@ -107,6 +107,15 @@ export type SkipReason = typeof SkipReason.Type
 export const RESTORE_WINDOW = Duration.days(7)
 
 /**
+ * The longest note, in characters, the owner leaves on a suggestion, alone or with a skip.
+ *
+ * @stability unstable
+ * @category constants
+ * @since 0.1.0
+ */
+export const NOTE_LIMIT = 2000
+
+/**
  * Every move a suggestion may make. `scheduled` to `scheduled` is a new time; `posted` goes back to the last open
  * status when the owner says it was not this post; `skipped` back to `proposed` is an undo.
  *

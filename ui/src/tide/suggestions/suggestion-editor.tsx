@@ -1,9 +1,10 @@
 import { type KeyboardEvent, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react"
 
 import type { MediaId } from "@envoyos/tide-domain/Ids"
-import { type Draft, sameDraft } from "@envoyos/tide-domain/suggestions/Draft"
+import { Draft, DRAFT_LIMITS, sameDraft } from "@envoyos/tide-domain/suggestions/Draft"
 import type { SuggestionKind } from "@envoyos/tide-domain/suggestions/Kinds"
 import { postLength, PREMIUM_POST_LIMIT } from "@envoyos/tide-domain/text/PostLength"
+import * as Schema from "effect/Schema"
 
 import { Button } from "../../button.tsx"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "../../dialog.tsx"
@@ -20,9 +21,7 @@ import {
 } from "./editor-fields.tsx"
 import { type EditorImages, ImagesField } from "./editor-images.tsx"
 
-/** What tide keeps of each field: the server refuses longer. */
-const MAX = { angle: 280, title: 300, heading: 200, body: 25_000 } as const
-const MAX_MORE = { hook: 280, beat: 500, length: 40, brief: 2000 } as const
+const isDraft = Schema.is(Draft)
 
 type Of<K extends Draft["kind"]> = Extract<Draft, { readonly kind: K }>
 
@@ -46,11 +45,12 @@ interface FrameProps {
   readonly counter?: ReactNode
 }
 
-/** The fields' box: Esc cancels and ⌘↩ saves from any field; Save waits for a change with nothing required empty. */
+/** The fields' box: Esc cancels and ⌘↩ saves from any field; Save waits for a change that decodes as a `Draft`. */
 function Frame({ next, draft, onSave, onCancel, children, counter }: FrameProps) {
   const box = useRef<HTMLFieldSetElement>(null)
   const [saving, setSaving] = useState(false)
-  const ready = !saving && next !== null && !sameDraft(next, draft)
+  // The server decodes the same schema: a draft it would refuse never saves
+  const ready = !saving && next !== null && isDraft(next) && !sameDraft(next, draft)
 
   // The first field takes focus as the editor opens, so typing starts at once.
   useEffect(() => {
@@ -132,10 +132,10 @@ function ReplyForm({ draft, limit, ...frame }: FormProps<Of<"reply"> | Of<"menti
     const kept = required(angle)
     return kept === null ? null : { kind: draft.kind, angle: kept, ...optional("text", text) }
   }, [angle, draft.kind, text])
-  const counter = useMemo(() => <Count length={postLength(angle)} limit={MAX.angle} />, [angle])
+  const counter = useMemo(() => <Count length={postLength(angle)} limit={DRAFT_LIMITS.angle} />, [angle])
   return (
     <Frame next={next} draft={draft} counter={counter} {...frame}>
-      <TextField label="Reply idea" value={angle} onChange={setAngle} maxLength={MAX.angle} lines="inline" />
+      <TextField label="Reply idea" value={angle} onChange={setAngle} maxLength={DRAFT_LIMITS.angle} lines="inline" />
       {showReply ?
         (
           <Field label="Ready reply" length={postLength(text)} limit={limit}>
@@ -240,7 +240,7 @@ function ThreadPost(
 const EMPTY_PART: ThreadPart = { text: "" }
 
 function ThreadForm({ draft, limit, images, ...frame }: FormProps<Of<"thread">> & WithImages) {
-  const list = useKeyedList(draft.parts, 2, 25)
+  const list = useKeyedList(draft.parts, DRAFT_LIMITS.threadParts.min, DRAFT_LIMITS.threadParts.max)
   const next = useMemo(() => {
     // Each part keeps its media as it moves.
     const parts = list.items.map(({ value }) => ({ ...value, text: value.text.trim() }))
@@ -301,11 +301,11 @@ function ArticleSection({ item, index, total, least, onChange, onMove, onRemove 
         label={`${label} heading`}
         value={item.value.heading}
         onChange={heading}
-        maxLength={MAX.heading}
+        maxLength={DRAFT_LIMITS.heading}
         lines="one"
         optional
       />
-      <TextField label={label} value={item.value.text} onChange={text} maxLength={MAX.body} />
+      <TextField label={label} value={item.value.text} onChange={text} maxLength={DRAFT_LIMITS.body} />
     </ListField>
   )
 }
@@ -313,7 +313,7 @@ function ArticleSection({ item, index, total, least, onChange, onMove, onRemove 
 function ArticleForm({ draft, ...frame }: FormProps<Of<"article">>) {
   const [title, setTitle] = useState(draft.title)
   const [sections] = useState(() => draft.parts.map((part) => ({ heading: part.heading ?? "", text: part.text })))
-  const list = useKeyedList(sections, 1, 100)
+  const list = useKeyedList(sections, DRAFT_LIMITS.articleParts.min, DRAFT_LIMITS.articleParts.max)
   const next = useMemo(() => {
     const kept = required(title)
     const parts = list.items.map(({ value }) => ({ ...optional("heading", value.heading), text: value.text.trim() }))
@@ -325,8 +325,8 @@ function ArticleForm({ draft, ...frame }: FormProps<Of<"article">>) {
   const addSection = useCallback(() => add(EMPTY_SECTION), [add])
   return (
     <Frame next={next} draft={draft} {...frame}>
-      <Field label="Title" length={[...title].length} limit={MAX.title}>
-        <TextField label="Title" value={title} onChange={setTitle} maxLength={MAX.title} lines="one" />
+      <Field label="Title" length={[...title].length} limit={DRAFT_LIMITS.title}>
+        <TextField label="Title" value={title} onChange={setTitle} maxLength={DRAFT_LIMITS.title} lines="one" />
       </Field>
       <ol className="flex flex-col gap-5">
         {list.items.map((item, index) => (
@@ -361,7 +361,7 @@ function Beat({ item, index, total, least, onChange, onMove, onRemove }: ItemPro
       onMove={onMove}
       onRemove={onRemove}
     >
-      <TextField label={label} value={item.value} onChange={change} maxLength={MAX_MORE.beat} lines="one" />
+      <TextField label={label} value={item.value} onChange={change} maxLength={DRAFT_LIMITS.beat} lines="one" />
     </ListField>
   )
 }
@@ -369,7 +369,7 @@ function Beat({ item, index, total, least, onChange, onMove, onRemove }: ItemPro
 function VideoForm({ draft, ...frame }: FormProps<Of<"videoIdea">>) {
   const [hook, setHook] = useState(draft.hook)
   const [length, setLength] = useState(draft.length ?? "")
-  const list = useKeyedList(draft.beats, 1, 20)
+  const list = useKeyedList(draft.beats, DRAFT_LIMITS.beats.min, DRAFT_LIMITS.beats.max)
   const next = useMemo(() => {
     const kept = required(hook)
     const beats = list.items.map(({ value }) => value.trim())
@@ -381,8 +381,8 @@ function VideoForm({ draft, ...frame }: FormProps<Of<"videoIdea">>) {
   const addBeat = useCallback(() => add(""), [add])
   return (
     <Frame next={next} draft={draft} {...frame}>
-      <Field label="Hook" length={postLength(hook)} limit={MAX_MORE.hook}>
-        <TextField label="Hook" value={hook} onChange={setHook} maxLength={MAX_MORE.hook} lines="few" />
+      <Field label="Hook" length={postLength(hook)} limit={DRAFT_LIMITS.hook}>
+        <TextField label="Hook" value={hook} onChange={setHook} maxLength={DRAFT_LIMITS.hook} lines="few" />
       </Field>
       <ol className="flex flex-col gap-3">
         {list.items.map((item, index) => (
@@ -404,7 +404,7 @@ function VideoForm({ draft, ...frame }: FormProps<Of<"videoIdea">>) {
           label="Length"
           value={length}
           onChange={setLength}
-          maxLength={MAX_MORE.length}
+          maxLength={DRAFT_LIMITS.length}
           lines="one"
           optional
         />
@@ -429,7 +429,7 @@ function VisualForm({ draft, limit, images, ...frame }: FormProps<Of<"visual">> 
   return (
     <Frame next={next} draft={draft} {...frame}>
       <Field label="Image to make">
-        <TextField label="Image to make" value={brief} onChange={setBrief} maxLength={MAX_MORE.brief} />
+        <TextField label="Image to make" value={brief} onChange={setBrief} maxLength={DRAFT_LIMITS.brief} />
       </Field>
       <Field label="Caption" length={postLength(caption)} limit={limit}>
         <TextField

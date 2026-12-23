@@ -16,7 +16,7 @@ import { Draft } from "../suggestions/Draft.ts"
 import { SuggestionEvent } from "../suggestions/Events.ts"
 import { SuggestionFeedback } from "../suggestions/Feedback.ts"
 import { SuggestionKind } from "../suggestions/Kinds.ts"
-import { Priority, SkipReason, SuggestionStatus } from "../suggestions/Lifecycle.ts"
+import { NOTE_LIMIT, Priority, SkipReason, SuggestionStatus } from "../suggestions/Lifecycle.ts"
 import { Suggestion, SuggestionInput } from "../suggestions/Suggestion.ts"
 
 /**
@@ -131,7 +131,7 @@ export const UPCOMING = 4
 
 const id = { id: SuggestionId }
 const errors = [Forbidden, NotFound, Conflict]
-const Note = Schema.String.check(Schema.isTrimmed(), Schema.isMinLength(1), Schema.isMaxLength(2000))
+const Note = Schema.String.check(Schema.isTrimmed(), Schema.isMinLength(1), Schema.isMaxLength(NOTE_LIMIT))
 
 /**
  * Suggestions for the user's accounts: made (with related facts; `dryRun` saves nothing), listed (newest first, by
