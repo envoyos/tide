@@ -1,9 +1,11 @@
 import { assert, layer } from "@effect/vitest"
+import { eq } from "drizzle-orm"
 import { Effect, Option } from "effect"
 import { TestClock } from "effect/testing"
-
 import { DEVICE_LIMIT, Devices } from "../../../../src/modules/devices/Devices.ts"
+import { devicePairings } from "../../../../src/modules/devices/tables.ts"
 import { Users } from "../../../../src/modules/users/Users.ts"
+import { Database } from "../../../../src/platform/db/Database.ts"
 import { ownerFixture, testClient } from "../../../fixtures/Users.ts"
 import { TestFeatures } from "../../../utils/TestFeatures.ts"
 
@@ -54,6 +56,40 @@ layer(TestFeatures)("Owner credentials", (it) => {
 
       yield* TestClock.adjust("31 days")
       assert.isTrue(Option.isNone(yield* devices.live(token)))
+    }))
+
+  it.effect("a token in use renews itself, and the list drops a device a month after it stopped", () =>
+    Effect.gen(function*() {
+      const devices = yield* Devices
+      const { user } = yield* ownerFixture
+      const { token, device } = yield* devices.create(user.id, { name: "Reader", scopes: ["read"] }, testClient)
+      const listed = Effect.map(devices.list(user.id), (all) => all.map((each) => each.name))
+
+      // Sixty days of use, each call within thirty days of the one before.
+      for (const _ of [1, 2, 3]) {
+        yield* TestClock.adjust("20 days")
+        assert.isTrue(Option.isSome(yield* devices.live(token)))
+      }
+      yield* devices.revoke(user.id, device.id, testClient)
+      yield* TestClock.adjust("29 days")
+      const recent = yield* listed
+      yield* TestClock.adjust("2 days")
+
+      assert.deepStrictEqual([recent, yield* listed], [["Reader"], []])
+    }))
+
+  it.effect("a new pairing code clears the user's run-out ones", () =>
+    Effect.gen(function*() {
+      const devices = yield* Devices
+      const db = yield* Database
+      const { user } = yield* ownerFixture
+      yield* devices.pairing(user.id, { name: "Old", scopes: ["ingest"] })
+      yield* TestClock.adjust("11 minutes")
+      yield* devices.pairing(user.id, { name: "New", scopes: ["ingest"] })
+
+      const rows = yield* db.select({ name: devicePairings.name }).from(devicePairings)
+        .where(eq(devicePairings.userId, user.id as `user_${string}`))
+      assert.deepStrictEqual(rows, [{ name: "New" }])
     }))
 
   it.effect("concurrent preference writes preserve other settings and remain isolated by owner", () =>

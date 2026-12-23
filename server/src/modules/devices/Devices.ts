@@ -4,9 +4,10 @@ import { Pairing, PAIRING_MINUTES, type PairingCode, pairingCodeFrom } from "@en
 import { Conflict, NotFound } from "@envoyos/tide-domain/Errors"
 import { LiveEvent } from "@envoyos/tide-domain/events/LiveEvent"
 import type { DeviceId, UserId } from "@envoyos/tide-domain/Ids"
-import { and, count, desc, eq, gt, isNull } from "drizzle-orm"
+import { and, count, desc, eq, gt, isNull, lte, or } from "drizzle-orm"
 import * as Context from "effect/Context"
 import * as DateTime from "effect/DateTime"
+import * as Duration from "effect/Duration"
 import * as Effect from "effect/Effect"
 import * as Layer from "effect/Layer"
 import * as Option from "effect/Option"
@@ -26,6 +27,12 @@ import { devicePairings, devices } from "./tables.ts"
  * @since 0.0.1
  */
 export const DEVICE_LIMIT = 20
+
+/** A token lives this long past its last use; each use renews it. */
+const TOKEN_LIFETIME = Duration.days(30)
+
+/** An inactive device stays listed this long after it was revoked or expired. */
+const LISTED_AFTER_INACTIVE = Duration.days(30)
 
 const digest = (value: string) => createHash("sha256").update(value).digest("hex")
 
@@ -81,12 +88,12 @@ export class Devices extends Context.Service<Devices, {
    * so a guess learns nothing.
    */
   readonly pair: (code: PairingCode, client: Client) => Effect.Effect<NewDevice, NotFound | Conflict>
-  /** The user's devices, newest first, revoked ones too. */
+  /** The user's devices, newest first: revoked and expired ones too, for 30 days. */
   readonly list: (userId: UserId) => Effect.Effect<ReadonlyArray<Device>>
   readonly rename: (userId: UserId, id: DeviceId, name: string, client: Client) => Effect.Effect<Device, NotFound>
   /** Revokes one of the user's live devices: its token stops working at once. */
   readonly revoke: (userId: UserId, id: DeviceId, client: Client) => Effect.Effect<void, NotFound>
-  /** The live device behind `token`; marks it used, at most once a minute. */
+  /** The live device behind `token`; marks it used and renews it for 30 days, at most once a minute. */
   readonly live: (token: string) => Effect.Effect<Option.Option<LiveDevice>>
 }>()("@envoyos/tide-server/Devices") {
   static readonly layer = Layer.effect(
@@ -123,7 +130,7 @@ export class Devices extends Context.Service<Devices, {
           name: input.name,
           scopes: [...input.scopes],
           tokenDigest: digest(token),
-          expiresAt: DateTime.add(now, { days: 30 }),
+          expiresAt: DateTime.addDuration(now, TOKEN_LIFETIME),
           createdAt: now
         }).returning()
 
@@ -154,6 +161,11 @@ export class Devices extends Context.Service<Devices, {
         const now = yield* DateTime.now
         const code = pairingCodeFrom(randomBytes(5))
         const expiresAt = DateTime.add(now, { minutes: PAIRING_MINUTES })
+        // Codes run out in minutes, so each new one clears the user's old ones and their rows can't pile up.
+        yield* db.delete(devicePairings).where(and(
+          eq(devicePairings.userId, userId as `user_${string}`),
+          lte(devicePairings.expiresAt, now)
+        )).pipe(Effect.orDie)
         yield* db.insert(devicePairings).values({
           userId: userId as `user_${string}`,
           id: typeid("pairing").toString() as `pairing_${string}`,
@@ -192,8 +204,12 @@ export class Devices extends Context.Service<Devices, {
 
       const list = Effect.fn("Devices.list")(function*(userId: UserId) {
         const now = yield* DateTime.now
-        const rows = yield* db.select().from(devices).where(eq(devices.userId, userId as `user_${string}`))
-          .orderBy(desc(devices.id))
+        const since = DateTime.subtractDuration(now, LISTED_AFTER_INACTIVE)
+        const rows = yield* db.select().from(devices).where(and(
+          eq(devices.userId, userId as `user_${string}`),
+          or(isNull(devices.revokedAt), gt(devices.revokedAt, since)),
+          gt(devices.expiresAt, since)
+        )).orderBy(desc(devices.id))
 
         return rows.map((row) => toDevice(row, now))
       }, Effect.orDie)
@@ -243,9 +259,11 @@ export class Devices extends Context.Service<Devices, {
         const scopes = row.scopes.filter((scope) => scope !== "admin")
         if (scopes.length === 0) return Option.none<LiveDevice>()
 
-        // At most one write a minute per device: every request reads it.
+        // At most one write a minute per device: every request reads it. Each write renews the token, so a device in
+        // use never needs a new one.
         if (row.lastUsedAt === null || DateTime.isLessThan(row.lastUsedAt, DateTime.subtract(now, { minutes: 1 }))) {
-          yield* db.update(devices).set({ lastUsedAt: now }).where(owned(row.userId as UserId, row.id as DeviceId))
+          yield* db.update(devices).set({ lastUsedAt: now, expiresAt: DateTime.addDuration(now, TOKEN_LIFETIME) })
+            .where(owned(row.userId as UserId, row.id as DeviceId))
         }
 
         return Option.some({ userId: row.userId as UserId, id: row.id as DeviceId, name: row.name, scopes })
