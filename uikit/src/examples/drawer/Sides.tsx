@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react"
+import { useCallback, useRef, useState } from "react"
 
 import { Avatar } from "@envoyos/tide-ui/avatar"
 import { Badge } from "@envoyos/tide-ui/badge"
@@ -135,29 +135,39 @@ function ActivityDrawer() {
   )
 }
 
+// The Drawer wraps both states, so it stays mounted when Resume swaps out its trigger, closes with its animation and
+// hands focus to Pause sync. Pausing brings the trigger back, so it takes focus itself.
 function SyncDrawer() {
   const [paused, setPaused] = useState(true)
+  const pausedHere = useRef(false)
+  const focusTrigger = useCallback((node: HTMLButtonElement | null) => {
+    if (node !== null && pausedHere.current) node.focus()
+  }, [])
   const resume = useCallback(() => {
     setPaused(false)
     toast.success("Sync resumed", { description: "12 queued changes are on their way." })
   }, [])
-  const pause = useCallback(() => setPaused(true), [])
-  if (!paused) {
-    return (
-      <span className="inline-flex items-center gap-2">
-        <Badge tone="live" dot="pulse">Syncing</Badge>
-        <Button variant="ghost" onClick={pause}>
-          Pause sync
-        </Button>
-      </span>
-    )
-  }
+  const pause = useCallback(() => {
+    pausedHere.current = true
+    setPaused(true)
+  }, [])
   return (
     <Drawer side="top">
-      <DrawerTrigger>
-        <RefreshCwIcon aria-hidden="true" />
-        Sync paused
-      </DrawerTrigger>
+      {paused ?
+        (
+          <DrawerTrigger ref={focusTrigger}>
+            <RefreshCwIcon aria-hidden="true" />
+            Sync paused
+          </DrawerTrigger>
+        ) :
+        (
+          <span className="inline-flex items-center gap-2">
+            <Badge tone="live" dot="pulse">Syncing</Badge>
+            <Button variant="ghost" onClick={pause}>
+              Pause sync
+            </Button>
+          </span>
+        )}
       <DrawerContent>
         <DrawerHeader className="pt-8 text-center">
           <DrawerTitle>Sync paused</DrawerTitle>
