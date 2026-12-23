@@ -6,7 +6,7 @@ import { progressOf } from "@envoyos/tide-domain/accounts/GoalProgress"
 import { TideApi } from "@envoyos/tide-domain/Api"
 import { McpConfig } from "@envoyos/tide-domain/api/McpApi"
 import { IngestReceipt } from "@envoyos/tide-domain/capture/Capture"
-import { Device, DeviceAccount, DeviceIdentity, NewDevice } from "@envoyos/tide-domain/devices/Device"
+import { DeviceAccount, DeviceIdentity, NewDevice } from "@envoyos/tide-domain/devices/Device"
 import { Pairing, PAIRING_MINUTES, pairingCodeFrom } from "@envoyos/tide-domain/devices/Pairing"
 import { Conflict, NotFound } from "@envoyos/tide-domain/Errors"
 import type { CaptureId, DeviceId } from "@envoyos/tide-domain/Ids"
@@ -24,8 +24,11 @@ import { nextNumber } from "../world/sequence.ts"
 import {
   archiveAccount,
   createAccount,
+  createDevice,
   deleteAccount,
+  renameDevice,
   renameProfile,
+  revokeDevice,
   setPhoto,
   setPreference,
   updateAccount,
@@ -191,10 +194,6 @@ const DevicesHandlers = HttpApiBuilder.group(
       const device = preview.world.devices.find((each) => each.id === id && each.revokedAt === null)
       return device === undefined ? Effect.fail(new NotFound({ resource: "device", id })) : Effect.succeed(device)
     }
-    const replace = (next: Device) =>
-      preview.update((world) => {
-        world.devices = world.devices.map((device) => device.id === next.id ? next : device)
-      })
 
     return handlers.handleAll({
       list: () => Effect.sync(() => preview.world.devices.filter((device) => device.revokedAt === null)),
@@ -219,18 +218,8 @@ const DevicesHandlers = HttpApiBuilder.group(
           if (world.devices.filter((device) => device.revokedAt === null).length >= 10) {
             return yield* new Conflict({ reason: "deviceLimit" })
           }
-          const device = new Device({
-            id: previewId("device", nextNumber(world)) as DeviceId,
-            userId: world.user.id,
-            name: payload.name,
-            scopes: payload.scopes,
-            createdAt: DateTime.makeUnsafe(Date.now()),
-            lastUsedAt: null,
-            revokedAt: null
-          })
-          preview.update((each) => {
-            each.devices = [...each.devices, device]
-          })
+          preview.act(createDevice(JSON.stringify({ name: payload.name, scopes: payload.scopes }), Date.now()))
+          const device = world.devices.at(-1)!
           return new NewDevice({ device, token: `tide_preview_${device.id}` })
         }),
       // A made-up code on the tab's clock, so its countdown runs from now; no extension ever uses it in preview.
@@ -242,14 +231,13 @@ const DevicesHandlers = HttpApiBuilder.group(
           })
         ),
       rename: ({ params, payload }) =>
-        Effect.map(find(params.id), (device) => {
-          const next = new Device({ ...device, name: payload.name })
-          replace(next)
-          return next
+        Effect.flatMap(find(params.id), (device) => {
+          preview.act(renameDevice(device.id, payload.name))
+          return find(device.id)
         }),
       revoke: ({ params }) =>
         Effect.map(find(params.id), (device) => {
-          replace(new Device({ ...device, revokedAt: DateTime.makeUnsafe(Date.now()) }))
+          preview.act(revokeDevice(device.id, Date.now()))
         })
     })
   })

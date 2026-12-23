@@ -39,6 +39,8 @@ export const actionTime = (at: Action["args"][number] | undefined): number => ty
 export interface ActionDef {
   readonly name: string
   readonly apply: Apply
+  /** The server tells the app nothing of this change (an Ask turn, a new device): the app reads it again itself. */
+  readonly quiet: boolean
 }
 
 /** A function that makes saved {@link Action}s of itself, with its definition for the store's registry. */
@@ -48,11 +50,14 @@ export interface DefinedAction {
 }
 
 /**
- * Defines an action: a change to the world, returning the live events that tell the app. List it in `ACTIONS`
- * (`actions.ts`) for the store to play it again after a reload.
+ * Defines an action: a change to the world, returning the live events that tell the app. With none, the live stream
+ * restarts so every live query reads, unless the action is `quiet`. List it in `ACTIONS` (`actions.ts`) for the
+ * store to play it again after a reload.
  */
-export const defineAction = (name: string, apply: Apply): DefinedAction =>
-  Object.assign((...args: Action["args"]): Action => ({ name, args }), { def: { name, apply } })
+export const defineAction = (name: string, apply: Apply, options?: { readonly quiet: boolean }): DefinedAction =>
+  Object.assign((...args: Action["args"]): Action => ({ name, args }), {
+    def: { name, apply, quiet: options?.quiet ?? false }
+  })
 
 const ACTIONS_KEY = "tide:preview:actions"
 
@@ -104,7 +109,7 @@ export class PreviewStore {
   world: World
   settings: Settings
   #actions: Array<SavedAction>
-  #definitions: ReadonlyMap<string, Apply>
+  #definitions: ReadonlyMap<string, ActionDef>
   #listeners = new Set<() => void>()
   #liveListeners = new Set<(event: LiveEvent | "bounce") => void>()
   #version = 0
@@ -115,12 +120,12 @@ export class PreviewStore {
     now = Date.now(),
     timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone
   ) {
-    this.#definitions = new Map(definitions.map((definition) => [definition.name, definition.apply]))
+    this.#definitions = new Map(definitions.map((definition) => [definition.name, definition]))
     this.scenario = scenario
     this.world = scenario === "newPerson" ?
       newPersonWorld(now, timeZone) :
       workspace(now, timeZone, (world, account, kind, at) => {
-        this.#definitions.get("arriveSuggestion")?.(world, account, kind, at)
+        this.#definitions.get("arriveSuggestion")?.apply(world, account, kind, at)
       })
 
     // Settings saved before a setting existed read it as its default.
@@ -129,20 +134,20 @@ export class PreviewStore {
     this.#actions = readJson<Array<SavedAction>>(ACTIONS_KEY, [])
     for (const action of this.#actions) {
       this.world.counter = action.counter
-      this.#definitions.get(action.name)?.(this.world, ...action.args)
+      this.#definitions.get(action.name)?.apply(this.world, ...action.args)
     }
   }
 
   /** Plays an action, saves it for reloads and tells the app what changed. */
   act(action: Action) {
-    const apply = this.#definitions.get(action.name)
-    if (apply === undefined) throw new Error(`No preview action "${action.name}"`)
+    const definition = this.#definitions.get(action.name)
+    if (definition === undefined) throw new Error(`No preview action "${action.name}"`)
     const counter = this.world.counter
-    const events = apply(this.world, ...action.args) ?? []
+    const events = definition.apply(this.world, ...action.args) ?? []
     this.#actions.push({ ...action, counter })
     sessionStorage.setItem(ACTIONS_KEY, JSON.stringify(this.#actions))
     // A change no live event names (an account added, settings) restarts the stream instead: every live query reads.
-    if (events.length === 0) this.bounce()
+    if (events.length === 0 && !definition.quiet) this.bounce()
     for (const event of events) this.emit(event)
     this.#changed()
   }

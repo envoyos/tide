@@ -1,7 +1,8 @@
-// What the app changes about the person's setup, kept across reloads: settings, and accounts added, edited, archived,
-// restored and deleted.
+// What the app changes about the person's setup, kept across reloads: settings, accounts added, edited, archived,
+// restored and deleted, and devices added, renamed and revoked.
 import { Account, type AccountChanges, type AccountInput } from "@envoyos/tide-domain/accounts/Account"
-import type { AccountId } from "@envoyos/tide-domain/Ids"
+import { Device } from "@envoyos/tide-domain/devices/Device"
+import type { AccountId, DeviceId } from "@envoyos/tide-domain/Ids"
 import { Settings } from "@envoyos/tide-domain/settings/Settings"
 import { Preferences } from "@envoyos/tide-domain/users/Preferences"
 import { User } from "@envoyos/tide-domain/users/User"
@@ -12,6 +13,9 @@ import { freshAccount } from "./cast.ts"
 import { previewId } from "./ids.ts"
 import { nextNumber } from "./sequence.ts"
 import { accountRecordOf, type World } from "./World.ts"
+
+// The server tells the app nothing of these changes: the app reads them again itself.
+const QUIET = { quiet: true }
 
 export const renameProfile = defineAction("renameProfile", (world, name) => {
   world.user = new User({ ...world.user, name: String(name) })
@@ -73,3 +77,40 @@ export const deleteAccount = defineAction("deleteAccount", (world, id) => {
   world.accounts = world.accounts.filter((record) => record.account.id !== id)
   world.suggestions = world.suggestions.filter((record) => record.suggestion.accountId !== (id as AccountId))
 })
+
+/** A device added from Settings (`input` as JSON: its name and scopes), at `at`. */
+export const createDevice = defineAction("createDevice", (world, json, at) => {
+  const input = JSON.parse(String(json)) as Pick<Device, "name" | "scopes">
+  world.devices = [
+    ...world.devices,
+    new Device({
+      id: previewId("device", nextNumber(world)) as DeviceId,
+      userId: world.user.id,
+      name: input.name,
+      scopes: input.scopes,
+      createdAt: DateTime.makeUnsafe(actionTime(at)),
+      lastUsedAt: null,
+      revokedAt: null
+    })
+  ]
+}, QUIET)
+
+const changeDevice = (world: World, id: unknown, change: (device: Device) => Partial<Device>) => {
+  world.devices = world.devices.map((device) =>
+    device.id === id ? new Device({ ...device, ...change(device) }) : device
+  )
+}
+
+/** A device renamed. */
+export const renameDevice = defineAction(
+  "renameDevice",
+  (world, id, name) => changeDevice(world, id, () => ({ name: String(name) as Device["name"] })),
+  QUIET
+)
+
+/** A device revoked at `at`. */
+export const revokeDevice = defineAction(
+  "revokeDevice",
+  (world, id, at) => changeDevice(world, id, () => ({ revokedAt: DateTime.makeUnsafe(actionTime(at)) })),
+  QUIET
+)

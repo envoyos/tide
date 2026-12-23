@@ -64,9 +64,9 @@ export interface World {
   telegram: TelegramLink | null
   /** What the person did on X with each captured account: sessions and everything in them (`activityLog.ts`). */
   readonly browsing: Map<AccountId, Browsing>
-  /** What tide knows, each entry with its history, oldest change first. Changes last for the tab, not a reload. */
+  /** What tide knows, each entry with its history, oldest change first. */
   readonly memory: Array<{ entry: MemoryEntry; events: Array<MemoryEvent> }>
-  /** Conversations with Ask tide, newest first. Like memory, what changes lasts for the tab, not a reload. */
+  /** Conversations with Ask tide, newest first. */
   asks: Array<AskRecord>
   /** What the server's models spent, by UTC day, job and model, newest first. */
   readonly spend: Array<SpendRow>

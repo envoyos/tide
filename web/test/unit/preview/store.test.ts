@@ -1,5 +1,7 @@
 import { assert, describe, it, layer } from "@effect/vitest"
+import type { LiveEvent } from "@envoyos/tide-domain/events/LiveEvent"
 import * as Effect from "effect/Effect"
+import * as Stream from "effect/Stream"
 import { ACTIONS } from "../../../src/preview/actions.ts"
 import { PreviewStore } from "../../../src/preview/store.ts"
 import { moveSuggestion } from "../../../src/preview/world/moves.ts"
@@ -57,6 +59,79 @@ layer(PreviewApi.layer("heavy"))("a reload of Heavy", (it) => {
       assert.deepStrictEqual(
         [statusOf(suggestion.id), statusOf(second.suggestion.id)],
         ["proposed", "kept"]
+      )
+    }))
+
+  it.effect("keeps memory the owner wrote and decided, and tells the app", () =>
+    Effect.gen(function*() {
+      const { client, store } = yield* PreviewApi
+      const changes: Array<LiveEvent | "bounce"> = []
+      const stop = store.onLive((event) => changes.push(event))
+      const written = yield* client.memory.create({
+        payload: { scope: "you", kind: "fact", text: "Ships on Fridays.", source: "owner" }
+      })
+      const proposed = store.world.memory.find(({ entry }) => entry.status === "proposed")!.entry
+      yield* client.memory.accept({ params: { id: proposed.id } })
+      yield* client.memory.update({ params: { id: written.id }, payload: { text: "Ships on Thursdays." } })
+      stop()
+
+      const reloaded = reload().world.memory
+      const entryOf = (id: string) => reloaded.find(({ entry }) => entry.id === id)
+      assert.deepStrictEqual(
+        [
+          entryOf(written.id)?.entry.text,
+          entryOf(written.id)?.events.map((event) => event.data.kind),
+          entryOf(proposed.id)?.entry.status,
+          changes.filter((event) => event !== "bounce" && event._tag === "Changed").length
+        ],
+        ["Ships on Thursdays.", ["created", "edited"], "active", 3]
+      )
+    }))
+
+  it.effect("keeps Ask's conversations and the turns in them", () =>
+    Effect.gen(function*() {
+      const { client, store } = yield* PreviewApi
+      const old = (yield* client.ask.conversations({ query: {} })).items.at(-1)
+      yield* client.ask.delete({ params: { id: old!.id } })
+      const started = yield* client.ask.start({ payload: { surface: "web" } })
+      store.set("outOfBudget", true)
+      const response = yield* client.ask.run({
+        payload: {
+          threadId: started.id,
+          runId: "run-reload",
+          messages: [{ id: "you-run-reload", role: "user", content: "What should I post today?" }],
+          tools: [],
+          context: []
+        }
+      })
+      yield* Stream.runDrain(response.body)
+      store.set("outOfBudget", false)
+      const live = yield* client.ask.thread({ params: { id: started.id } })
+
+      const asks = reload().world.asks
+      const kept = asks.find((record) => record.conversation.id === started.id)
+      assert.deepStrictEqual(
+        [
+          asks.some((record) => record.conversation.id === old!.id),
+          kept?.conversation.title,
+          kept?.messages.map((message) => message.id)
+        ],
+        [false, "What should I post today?", live.messages.map((message) => message.id)]
+      )
+    }))
+
+  it.effect("keeps devices added, renamed and revoked", () =>
+    Effect.gen(function*() {
+      const { client } = yield* PreviewApi
+      const [first] = yield* client.devices.list()
+      const { device } = yield* client.devices.create({ payload: { name: "CLI", scopes: ["read"] } })
+      yield* client.devices.rename({ params: { id: device.id }, payload: { name: "Laptop CLI" } })
+      yield* client.devices.revoke({ params: { id: first!.id } })
+
+      const devices = reload().world.devices.filter((each) => each.revokedAt === null)
+      assert.deepStrictEqual(
+        [devices.some((each) => each.id === first!.id), devices.find((each) => each.id === device.id)?.name],
+        [false, "Laptop CLI"]
       )
     }))
 })

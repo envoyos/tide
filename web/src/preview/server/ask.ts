@@ -4,8 +4,8 @@
 import { TideApi } from "@envoyos/tide-domain/Api"
 import { type DraftNote, KeptAngle } from "@envoyos/tide-domain/api/AskApi"
 import { MediaUpload } from "@envoyos/tide-domain/api/SuggestionsApi"
-import { draftOfAngle } from "@envoyos/tide-domain/ask/Angles"
-import { Conversation, ConversationThread, Message } from "@envoyos/tide-domain/ask/Conversation"
+import { draftOfAngle, MEMORY_EVENT } from "@envoyos/tide-domain/ask/Angles"
+import { ConversationThread } from "@envoyos/tide-domain/ask/Conversation"
 import { Conflict, InvalidRequest, ModelsOff, NotFound, OverBudget } from "@envoyos/tide-domain/Errors"
 import type { AccountId, ConversationId, MediaId } from "@envoyos/tide-domain/Ids"
 import { openInX } from "@envoyos/tide-domain/notifications/Messages"
@@ -18,14 +18,16 @@ import * as Effect from "effect/Effect"
 import * as HttpApiBuilder from "effect/http-api/HttpApiBuilder"
 import * as Stream from "effect/Stream"
 import {
-  addProposal,
-  CANNED_WORDS,
-  cannedTurn,
-  failedTurn,
-  newConversation,
-  wordsTurn,
-  yourMessage
-} from "../world/asks.ts"
+  type ConversationInput,
+  deleteConversation,
+  finishAsk,
+  proposeFromAsk,
+  sendAsk,
+  startConversation,
+  type TurnMode,
+  turnOf
+} from "../world/askActions.ts"
+import { CANNED_WORDS } from "../world/asks.ts"
 import { previewId } from "../world/ids.ts"
 import { keepAngle } from "../world/keepAngle.ts"
 import { nextNumber } from "../world/sequence.ts"
@@ -61,15 +63,6 @@ export const AskGroupLive = HttpApiBuilder.group(
       return record === undefined ? Effect.fail(new NotFound({ resource: "conversation", id })) : Effect.succeed(record)
     }
 
-    const touch = (record: (typeof preview.world.asks)[number], title: string | null) => {
-      record.conversation = new Conversation({
-        ...record.conversation,
-        title: record.conversation.title ?? title,
-        updatedAt: DateTime.makeUnsafe(Date.now())
-      })
-      preview.world.asks = [record, ...preview.world.asks.filter((each) => each !== record)]
-    }
-
     return handlers.handleAll({
       conversations: ({ query }) =>
         Effect.sync(() =>
@@ -84,13 +77,13 @@ export const AskGroupLive = HttpApiBuilder.group(
         ),
       start: ({ payload }) =>
         Effect.sync(() => {
-          const record = newConversation(preview.world, {
+          const input: ConversationInput = {
             account: payload.account ?? null,
             subject: payload.subject ?? null,
             intent: payload.intent ?? null
-          }, Date.now())
-          preview.update((world) => world.asks.unshift(record))
-          return record.conversation
+          }
+          preview.act(startConversation(JSON.stringify(input), Date.now()))
+          return preview.world.asks[0]!.conversation
         }),
       thread: ({ params }) =>
         Effect.map(
@@ -98,33 +91,31 @@ export const AskGroupLive = HttpApiBuilder.group(
           (record) => new ConversationThread({ conversation: record.conversation, messages: record.messages })
         ),
       delete: ({ params }) =>
-        Effect.flatMap(find(params.id), (record) =>
-          Effect.sync(() =>
-            preview.update((world) => {
-              world.asks = world.asks.filter((each) => each !== record)
-            })
-          )),
+        Effect.flatMap(
+          find(params.id),
+          (record) => Effect.sync(() => preview.act(deleteConversation(record.conversation.id)))
+        ),
       run: ({ payload }) =>
         Effect.gen(function*() {
           const record = yield* find(payload.threadId as ConversationId)
           if (running.has(record.conversation.id)) {
             return yield* new InvalidRequest({ field: "runId", problem: "notAllowed" })
           }
-          const { settings, world } = preview
-          const at = Date.now()
+          const { settings } = preview
+          const { models } = preview.world.settings
           const text = textOf(payload)
           const runId = payload.runId
           const id = record.conversation.id
-          record.messages.push(yourMessage(world, text, at))
-          touch(record, text.slice(0, 48) || "Screenshot")
-          const turn = settings.modelsOff || settings.draftingOff || !world.settings.models.on ||
-              world.settings.models.off.includes("ask") ?
-            wordsTurn(world, id, runId, CANNED_WORDS.off, at) :
-            settings.outOfBudget ?
-            wordsTurn(world, id, runId, CANNED_WORDS.overBudget, at) :
-            settings.askFails ?
-            failedTurn(world, id, runId, at) :
-            cannedTurn(world, record, runId, at)
+          const mode: TurnMode =
+            settings.modelsOff || settings.draftingOff || !models.on || models.off.includes("ask") ?
+              "off" :
+              settings.outOfBudget ?
+              "overBudget" :
+              settings.askFails ?
+              "failed" :
+              "canned"
+          preview.act(sendAsk(id, text, runId, mode, Date.now()))
+          const turn = turnOf(preview.world, runId)!
           running.set(id, runId)
 
           let ended = false
@@ -145,8 +136,8 @@ export const AskGroupLive = HttpApiBuilder.group(
             Stream.tap((event) =>
               Effect.sync(() => {
                 if (event.type === "RUN_FINISHED" || event.type === "RUN_ERROR") ended = true
-                if (event.type === "CUSTOM" && turn.proposal !== null && event.name === "tide.memoryProposal") {
-                  addProposal(world, turn.proposal)
+                if (event.type === "CUSTOM" && turn.proposal !== null && event.name === MEMORY_EVENT) {
+                  preview.act(proposeFromAsk(runId))
                 }
               })
             ),
@@ -155,11 +146,7 @@ export const AskGroupLive = HttpApiBuilder.group(
             Stream.ensuring(Effect.sync(() => {
               running.delete(id)
               const cut = cancelled.delete(runId) || !ended
-              const stored = cut
-                ? turn.messages.slice(0, 1).map((each) => new Message({ ...each, interrupted: true }))
-                : turn.messages
-              record.messages.push(...stored)
-              touch(record, null)
+              preview.act(finishAsk(id, runId, cut, Date.now()))
             }))
           )
           return yield* AgUiServer.handler(() => events)({ payload })

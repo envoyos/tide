@@ -1,5 +1,6 @@
 // Every action that changes the world, for the store to play saved ones again after a reload.
 import type { ActionDef } from "./store.ts"
+import { deleteConversation, finishAsk, proposeFromAsk, sendAsk, startConversation } from "./world/askActions.ts"
 import {
   abandonExperiment,
   finishExperiment,
@@ -10,13 +11,24 @@ import {
   someoneWaits
 } from "./world/growthActions.ts"
 import { keepAngle } from "./world/keepAngle.ts"
+import {
+  acceptMemory,
+  createMemory,
+  editMemory,
+  rejectMemory,
+  restoreMemory,
+  retireMemory
+} from "./world/memoryActions.ts"
 import { createSuggestion, moveSuggestion, setSuggestionImage } from "./world/moves.ts"
 import { makeUnsure, missCycles, startCycle } from "./world/session.ts"
 import {
   archiveAccount,
   createAccount,
+  createDevice,
   deleteAccount,
+  renameDevice,
   renameProfile,
+  revokeDevice,
   setPhoto,
   setPreference,
   updateAccount,
@@ -51,5 +63,19 @@ export const ACTIONS: ReadonlyArray<ActionDef> = [
   setTags,
   abandonExperiment,
   finishExperiment,
-  raiseHealthFlag
+  raiseHealthFlag,
+  createMemory,
+  editMemory,
+  acceptMemory,
+  rejectMemory,
+  retireMemory,
+  restoreMemory,
+  createDevice,
+  renameDevice,
+  revokeDevice,
+  startConversation,
+  deleteConversation,
+  sendAsk,
+  proposeFromAsk,
+  finishAsk
 ].map((action) => action.def)
