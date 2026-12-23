@@ -7,7 +7,7 @@ import type { PageMeta } from "../../registry.ts"
 export const meta: PageMeta = {
   title: "Timeline",
   group: "Display",
-  order: 11,
+  order: 10,
   lead: "A vertical feed of events.",
   uses: ["@ui-sdk/react/timeline"]
 }

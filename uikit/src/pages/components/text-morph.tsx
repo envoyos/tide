@@ -8,7 +8,7 @@ import type { PageMeta } from "../../registry.ts"
 export const meta: PageMeta = {
   title: "Text morph",
   group: "Display",
-  order: 1,
+  order: 2,
   lead: "Animates text changes letter by letter.",
   uses: ["torph"]
 }

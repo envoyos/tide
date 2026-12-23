@@ -22,7 +22,7 @@ import type { PageMeta } from "../../registry.ts"
 export const meta: PageMeta = {
   title: "Typography",
   group: "Display",
-  order: 1,
+  order: 3,
   lead: "Headings, body text and prose styles.",
   uses: []
 }

@@ -10,7 +10,7 @@ import type { PageMeta } from "../../registry.ts"
 export const meta: PageMeta = {
   title: "Avatar",
   group: "Display",
-  order: 2,
+  order: 4,
   lead: "A person's image, with an initial as fallback.",
   uses: ["@ui-sdk/react/avatar"]
 }

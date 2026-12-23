@@ -23,7 +23,7 @@ import type { PageMeta } from "../../registry.ts"
 export const meta: PageMeta = {
   title: "Pairing dialog",
   group: "Settings",
-  order: 2,
+  order: 3,
   lead:
     "Pairs the extension from Settings → Devices: a name and the extension's three scopes, then a one-time code with its countdown.",
   uses: ["@ui-sdk/react/dialog", "usehooks-ts"]

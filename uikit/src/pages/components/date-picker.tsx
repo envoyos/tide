@@ -8,7 +8,7 @@ import type { PageMeta } from "../../registry.ts"
 export const meta: PageMeta = {
   title: "Date picker",
   group: "Forms",
-  order: 19,
+  order: 21,
   lead: "Type a date or pick one.",
   uses: ["@ui-sdk/react/date-picker", "web-haptics"]
 }

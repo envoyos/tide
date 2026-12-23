@@ -8,7 +8,7 @@ import type { PageMeta } from "../../registry.ts"
 export const meta: PageMeta = {
   title: "Tabs",
   group: "Navigation",
-  order: 1,
+  order: 2,
   lead: "Switch between views of the same content.",
   uses: ["@ui-sdk/react/tabs"]
 }

@@ -8,7 +8,7 @@ import type { PageMeta } from "../../registry.ts"
 export const meta: PageMeta = {
   title: "Pagination",
   group: "Navigation",
-  order: 4,
+  order: 5,
   lead: "Moves between pages of results.",
   uses: ["@ui-sdk/react/pagination", "motion", "torph"]
 }

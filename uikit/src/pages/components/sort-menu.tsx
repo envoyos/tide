@@ -5,7 +5,7 @@ import type { PageMeta } from "../../registry.ts"
 export const meta: PageMeta = {
   title: "Sort menu",
   group: "Forms",
-  order: 20,
+  order: 24,
   lead: "How a list is ordered: a small quiet button naming the order in use, and a menu of every order.",
   uses: ["@ui-sdk/react/menu"]
 }

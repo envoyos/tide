@@ -20,7 +20,7 @@ import type { PageMeta } from "../../registry.ts"
 export const meta: PageMeta = {
   title: "Combobox",
   group: "Forms",
-  order: 16,
+  order: 17,
   lead: "Type to narrow a list, then pick.",
   uses: ["@ui-sdk/react/combobox", "web-haptics"]
 }

@@ -7,7 +7,7 @@ import type { PageMeta } from "../../registry.ts"
 export const meta: PageMeta = {
   title: "Table",
   group: "Display",
-  order: 8,
+  order: 7,
   lead: "Grouped lists and data tables."
 }
 

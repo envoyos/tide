@@ -11,7 +11,7 @@ import type { PageMeta } from "../../registry.ts"
 export const meta: PageMeta = {
   title: "Toggle group",
   group: "Forms",
-  order: 13,
+  order: 14,
   lead: "Toggles that share one value.",
   uses: ["@ui-sdk/react/toggle", "web-haptics"]
 }

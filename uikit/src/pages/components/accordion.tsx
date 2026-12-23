@@ -7,7 +7,7 @@ import type { PageMeta } from "../../registry.ts"
 export const meta: PageMeta = {
   title: "Accordion",
   group: "Display",
-  order: 6,
+  order: 5,
   lead: "Stacked panels that open one at a time or together.",
   uses: ["@ui-sdk/react/accordion"]
 }

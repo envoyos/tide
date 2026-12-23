@@ -7,7 +7,7 @@ import type { PageMeta } from "../../registry.ts"
 export const meta: PageMeta = {
   title: "Sheet",
   group: "Overlays",
-  order: 4,
+  order: 5,
   lead: "A panel that slides in from an edge.",
   uses: ["@ui-sdk/react/drawer"]
 }

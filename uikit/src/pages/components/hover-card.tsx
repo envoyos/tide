@@ -6,7 +6,7 @@ import type { PageMeta } from "../../registry.ts"
 export const meta: PageMeta = {
   title: "Hover card",
   group: "Overlays",
-  order: 6,
+  order: 7,
   lead: "A preview that opens when someone pauses on a link.",
   uses: ["@ui-sdk/react/hover-card"]
 }

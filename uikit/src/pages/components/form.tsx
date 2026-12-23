@@ -7,7 +7,7 @@ import type { PageMeta } from "../../registry.ts"
 export const meta: PageMeta = {
   title: "Form",
   group: "Forms",
-  order: 20,
+  order: 23,
   lead: "Validation, field errors, a summary and a pending submit button.",
   uses: ["@ui-sdk/react/field", "motion", "web-haptics"]
 }

@@ -7,7 +7,7 @@ import type { PageMeta } from "../../registry.ts"
 export const meta: PageMeta = {
   title: "Carousel",
   group: "Display",
-  order: 10,
+  order: 9,
   lead: "Slides you swipe or page through.",
   uses: ["@ui-sdk/react/carousel"]
 }

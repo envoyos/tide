@@ -16,7 +16,7 @@ import type { PageMeta } from "../../registry.ts"
 export const meta: PageMeta = {
   title: "Waiting row",
   group: "People",
-  order: 3,
+  order: 4,
   lead:
     "Someone waiting for an answer, on Home and People's Waiting tab: who, how long, what they wrote, the reply drafted for it, then Ask, Open in X and Done.",
   uses: []

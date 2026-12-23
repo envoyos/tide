@@ -8,7 +8,7 @@ import type { PageMeta } from "../../registry.ts"
 export const meta: PageMeta = {
   title: "Breadcrumb",
   group: "Navigation",
-  order: 3,
+  order: 4,
   lead: "Shows where you are in a tree of pages."
 }
 

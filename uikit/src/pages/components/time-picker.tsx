@@ -6,7 +6,7 @@ import type { PageMeta } from "../../registry.ts"
 export const meta: PageMeta = {
   title: "Time picker",
   group: "Forms",
-  order: 19,
+  order: 22,
   lead: "Pick a time of day from a list, on a 12- or 24-hour clock.",
   uses: ["@ui-sdk/react/select"]
 }

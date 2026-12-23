@@ -8,7 +8,7 @@ import type { PageMeta } from "../../registry.ts"
 export const meta: PageMeta = {
   title: "Slider",
   group: "Forms",
-  order: 14,
+  order: 15,
   lead: "Pick a number or range by dragging.",
   uses: ["@ui-sdk/react/slider", "web-haptics", "torph"]
 }

@@ -11,7 +11,7 @@ import type { PageMeta } from "../../registry.ts"
 export const meta: PageMeta = {
   title: "Select",
   group: "Forms",
-  order: 15,
+  order: 16,
   lead: "Pick one or more values from a list.",
   uses: ["@ui-sdk/react/select", "motion"]
 }

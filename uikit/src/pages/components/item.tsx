@@ -8,7 +8,7 @@ import type { PageMeta } from "../../registry.ts"
 export const meta: PageMeta = {
   title: "Item",
   group: "Display",
-  order: 9,
+  order: 8,
   lead: "A row with media, a title, a line under it and actions."
 }
 

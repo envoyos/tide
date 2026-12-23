@@ -7,7 +7,7 @@ import type { PageMeta } from "../../registry.ts"
 export const meta: PageMeta = {
   title: "Collapsible",
   group: "Display",
-  order: 7,
+  order: 6,
   lead: "One panel behind one trigger.",
   uses: ["@ui-sdk/react/collapsible"]
 }

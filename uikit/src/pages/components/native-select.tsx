@@ -8,7 +8,7 @@ import type { PageMeta } from "../../registry.ts"
 export const meta: PageMeta = {
   title: "Native select",
   group: "Forms",
-  order: 16,
+  order: 18,
   lead: "The browser's own select, styled like Input.",
   uses: ["@ui-sdk/react/field", "torph"]
 }

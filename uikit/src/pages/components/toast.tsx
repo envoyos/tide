@@ -8,7 +8,7 @@ import type { PageMeta } from "../../registry.ts"
 export const meta: PageMeta = {
   title: "Toast",
   group: "Overlays",
-  order: 7,
+  order: 8,
   lead: "Short messages that fade on their own.",
   uses: ["@ui-sdk/react/toast", "motion", "web-haptics"]
 }

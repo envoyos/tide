@@ -17,7 +17,7 @@ import type { PageMeta } from "../../registry.ts"
 export const meta: PageMeta = {
   title: "Autocomplete",
   group: "Forms",
-  order: 17,
+  order: 19,
   lead: "Free text with suggestions.",
   uses: ["@ui-sdk/react/autocomplete", "web-haptics"]
 }

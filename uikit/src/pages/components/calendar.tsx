@@ -7,7 +7,7 @@ import type { PageMeta } from "../../registry.ts"
 export const meta: PageMeta = {
   title: "Calendar",
   group: "Forms",
-  order: 18,
+  order: 20,
   lead: "Pick a day or a range.",
   uses: ["@ui-sdk/react/calendar", "motion", "web-haptics"]
 }

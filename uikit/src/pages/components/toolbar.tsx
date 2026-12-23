@@ -6,7 +6,7 @@ import type { PageMeta } from "../../registry.ts"
 export const meta: PageMeta = {
   title: "Toolbar",
   group: "Navigation",
-  order: 5,
+  order: 6,
   lead: "A strip of related controls with one tab stop.",
   uses: ["@ui-sdk/react/toolbar", "@ui-sdk/react/toggle"]
 }

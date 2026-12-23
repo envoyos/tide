@@ -5,7 +5,7 @@ import type { PageMeta } from "../../registry.ts"
 export const meta: PageMeta = {
   title: "Navigation menu",
   group: "Navigation",
-  order: 2,
+  order: 3,
   lead: "Site navigation with panels that morph between triggers.",
   uses: ["@ui-sdk/react/navigation-menu"]
 }

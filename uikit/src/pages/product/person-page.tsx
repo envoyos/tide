@@ -12,7 +12,7 @@ import type { PageMeta } from "../../registry.ts"
 export const meta: PageMeta = {
   title: "Person page",
   group: "People",
-  order: 2,
+  order: 3,
   lead:
     "A person on a list with what passed between you, the exchanges both ways, and how they stand with each account.",
   uses: ["date-fns"]
