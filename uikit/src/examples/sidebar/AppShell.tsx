@@ -5,9 +5,10 @@ import { Badge } from "@envoyos/tide-ui/badge"
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger
 } from "@envoyos/tide-ui/dropdown-menu"
@@ -39,7 +40,6 @@ import {
 import { Switch } from "@envoyos/tide-ui/switch"
 import { toast } from "@envoyos/tide-ui/toast"
 import {
-  CheckIcon,
   ChevronsUpDownIcon,
   CopyIcon,
   EllipsisIcon,
@@ -312,12 +312,10 @@ export function AppSidebar({ loading = false }: { readonly loading?: boolean }) 
   const [active, setActive] = useState("dashboard")
   const [company, setCompany] = useState<string>(COMPANIES[0])
   const [query, setQuery] = useState("")
-  const switchCompany = useCallback((value: string) => {
-    if (value === "new") {
-      addWorkspace()
-      return
+  const switchCompany = useCallback((value: string | null) => {
+    if (value !== null) {
+      setCompany(value)
     }
-    setCompany(value)
   }, [])
   const runAccount = useCallback((value: string) => {
     if (value === "signout") {
@@ -338,7 +336,7 @@ export function AppSidebar({ loading = false }: { readonly loading?: boolean }) 
     <>
       <Sidebar>
         <SidebarHeader>
-          <DropdownMenu onAction={switchCompany}>
+          <DropdownMenu>
             <DropdownMenuTrigger
               bare
               aria-label={`Switch workspace, now ${company}`}
@@ -356,17 +354,16 @@ export function AppSidebar({ loading = false }: { readonly loading?: boolean }) 
               />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start" className="w-[240px]">
-              <DropdownMenuGroup>
+              <DropdownMenuRadioGroup value={company} onValueChange={switchCompany}>
                 <DropdownMenuLabel>Workspaces</DropdownMenuLabel>
                 {COMPANIES.map((name) => (
-                  <DropdownMenuItem key={name} value={name}>
+                  <DropdownMenuRadioItem key={name} value={name} closeOnSelect>
                     {name}
-                    {name === company ? <CheckIcon aria-label="Current" className="ms-auto text-accent" /> : null}
-                  </DropdownMenuItem>
+                  </DropdownMenuRadioItem>
                 ))}
-              </DropdownMenuGroup>
+              </DropdownMenuRadioGroup>
               <DropdownMenuSeparator />
-              <DropdownMenuItem value="new" icon={PLUS}>
+              <DropdownMenuItem icon={PLUS} onSelect={addWorkspace}>
                 New workspace
               </DropdownMenuItem>
             </DropdownMenuContent>
