@@ -1,4 +1,4 @@
-import { type ComponentProps, type ReactNode, useEffect, useRef } from "react"
+import { type ComponentProps, type ReactNode, useCallback, useEffect, useRef } from "react"
 
 import {
   Field as FieldPrimitive,
@@ -32,8 +32,16 @@ export type FieldProps = Omit<ComponentProps<typeof FieldPrimitive>, "className"
  * Label, control, description and error in a column. Turning `invalid` on shakes the field and
  * buzzes an error haptic, once per change.
  */
-export function Field({ className, invalid, ...props }: FieldProps) {
-  const [scope, animate] = useAnimate<HTMLDivElement>()
+export function Field({ className, invalid, ref, ...props }: FieldProps) {
+  // The scoped `animate` still stops the shake on unmount; the element comes from our own ref so a caller's ref
+  // can be fed alongside it.
+  const [, animate] = useAnimate<HTMLDivElement>()
+  const scope = useRef<HTMLDivElement | null>(null)
+  const attach = useCallback((element: HTMLDivElement | null) => {
+    scope.current = element
+    if (typeof ref === "function") ref(element)
+    else if (ref) ref.current = element
+  }, [ref])
   const trigger = useHaptics()
   const reduced = useReducedMotion()
   const previous = useRef(invalid)
@@ -48,13 +56,13 @@ export function Field({ className, invalid, ...props }: FieldProps) {
     if (!reduced && scope.current) {
       void animate(scope.current, SHAKE, SHAKE_TIMING)
     }
-  }, [animate, invalid, reduced, scope, trigger])
+  }, [animate, invalid, reduced, trigger])
 
   return (
     <FieldPrimitive
       {...props}
       {...(invalid === undefined ? {} : { invalid })}
-      ref={scope}
+      ref={attach}
       className={cn("flex w-full flex-col gap-1.5", className)}
     />
   )
