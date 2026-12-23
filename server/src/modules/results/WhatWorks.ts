@@ -7,6 +7,7 @@ import { median } from "@envoyos/tide-domain/results/Median"
 import { isRepurposable } from "@envoyos/tide-domain/results/Repurpose"
 import { type SourceStat, sourceStatsOf } from "@envoyos/tide-domain/suggestions/SourceStats"
 import { partsOf } from "@envoyos/tide-domain/time/LocalClock"
+import type { XCounts } from "@envoyos/tide-domain/x/XPost"
 import { and, desc, eq, gte, inArray, isNull, sql } from "drizzle-orm"
 import * as Context from "effect/Context"
 import * as DateTime from "effect/DateTime"
@@ -44,8 +45,7 @@ const FINAL_HOURS = 72
 const BEST_TIMES_DAYS = 90
 const AUDIENCE_DAYS = 28
 
-const sumOf = (counts: { likes: number; replies: number; reposts: number; quotes: number; bookmarks: number }) =>
-  counts.likes + counts.replies + counts.reposts + counts.quotes + counts.bookmarks
+const sumOf = (counts: XCounts) => counts.likes + counts.replies + counts.reposts + counts.quotes + counts.bookmarks
 
 /**
  * What works for an account: its own posts by tag over 28 or 90 days, its suggestions by kind and source, and when to
@@ -126,9 +126,12 @@ export class WhatWorks extends Context.Service<WhatWorks, {
           )).orderBy(desc(postAnalytics.capturedAt)).limit(1).as("latest")
 
         const repurposed = yield* lastRepurposed(userId)
+        // What an outcome reads of each post, not the whole post: a 90-day read returns hundreds.
         const rows = yield* db.select({
           xPostId: posts.xPostId,
-          post: posts.post,
+          at: posts.createdAt,
+          isReply: sql<boolean>`${posts.post}->>'replyTo' is not null`,
+          counts: sql<XCounts>`${posts.post}->'counts'`,
           hook: postTags.hook,
           format: postTags.format,
           topics: postTags.topics,
@@ -148,15 +151,15 @@ export class WhatWorks extends Context.Service<WhatWorks, {
 
         return rows.map((row): OwnOutcome => ({
           postId: row.xPostId,
-          at: row.post.createdAt,
-          kind: row.post.replyTo === null ? "original" : "reply",
+          at: row.at,
+          kind: row.isReply ? "reply" : "original",
           tags: row.hook === null || row.format === null || row.topics === null || row.length === null
             ? null
             : { hook: row.hook, format: row.format, topics: row.topics, length: row.length },
           repurposed: repurposed.has(row.xPostId),
           // Without analytics, a post's views and counts stand in for them.
-          impressions: row.impressions ?? row.post.counts.views ?? 0,
-          engagements: row.metrics?.["Engagements"] ?? sumOf(row.post.counts),
+          impressions: row.impressions ?? row.counts.views ?? 0,
+          engagements: row.metrics?.["Engagements"] ?? sumOf(row.counts),
           follows: row.metrics?.["Follows"] ?? 0
         }))
       })
