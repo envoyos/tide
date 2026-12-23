@@ -5,12 +5,11 @@ import { Badge } from "@envoyos/tide-ui/badge"
 import { Pagination } from "@envoyos/tide-ui/pagination"
 import { TextMorph } from "torph/react"
 
+import { PRESENCE } from "../../docs/samples/status.ts"
 import { avatar, TEAM } from "../../docs/samples/team.ts"
 
 const PAGE_SIZE = 4
 const PAGES = Math.ceil(TEAM.length / PAGE_SIZE)
-
-const STATUS_TONE = { online: "live", away: "paused", offline: "neutral" } as const
 
 export default function Controlled() {
   const [page, setPage] = useState(1)
@@ -28,8 +27,8 @@ export default function Controlled() {
               <span className="truncate text-sm font-medium">{member.name}</span>
               <span className="truncate text-[13px] text-fg-muted">{member.role}</span>
             </span>
-            <Badge size="sm" tone={STATUS_TONE[member.status]} className="ms-auto capitalize">
-              {member.status}
+            <Badge size="sm" tone={PRESENCE[member.status].tone} className="ms-auto">
+              {PRESENCE[member.status].label}
             </Badge>
           </li>
         ))}

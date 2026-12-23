@@ -13,9 +13,8 @@ import {
 } from "@envoyos/tide-ui/toolbar"
 import { ArrowDownAZIcon, DownloadIcon, FilterIcon, LayoutGridIcon, ListIcon, PlusIcon } from "lucide-react"
 
+import { PROJECT_STATUS } from "../../docs/samples/status.ts"
 import { avatar, type Project, PROJECTS } from "../../docs/samples/team.ts"
-
-const STATUS_TONE = { active: "live", paused: "paused", archived: "neutral" } as const
 
 export default function Basic() {
   const [view, setView] = useState<"list" | "grid">("list")
@@ -122,8 +121,8 @@ export default function Basic() {
                     ? "flex items-center justify-between gap-2"
                     : "ms-auto flex items-center gap-3"}
                 >
-                  <Badge size="sm" tone={STATUS_TONE[project.status]} className="capitalize">
-                    {project.status}
+                  <Badge size="sm" tone={PROJECT_STATUS[project.status].tone}>
+                    {PROJECT_STATUS[project.status].label}
                   </Badge>
                   <span className="text-[13px] text-fg-subtle">{project.updated}</span>
                 </span>
