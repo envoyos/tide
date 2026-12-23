@@ -50,7 +50,7 @@ export class ModelJobs extends Context.Service<ModelJobs, {
         options: { readonly schema: S; readonly prompt: Prompt.RawInput; readonly effort?: Effort }
       ): Effect.Effect<JobOutcome<S["Type"]>, AiError.AiError | ModelsOff, S["DecodingServices"]> =>
         Effect.gen(function*() {
-          const models = routing.current ? yield* routing.current(userId) : routing
+          const models = yield* Models.active(routing, userId)
           const check = yield* spend.check(userId, job, models)
           if (check._tag !== "Ok") return { _tag: "Skipped", check } as const
 

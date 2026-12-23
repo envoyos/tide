@@ -48,7 +48,7 @@ import * as Ref from "effect/Ref"
 import * as Schema from "effect/Schema"
 import * as Stream from "effect/Stream"
 import { typeid } from "typeid-js"
-import { Models } from "../../platform/models/Models.ts"
+import { type ActiveModels, Models } from "../../platform/models/Models.ts"
 import { Spend } from "../ai/Spend.ts"
 import { MemoryContext } from "../memory/MemoryContext.ts"
 import { AskNotes } from "./AskNotes.ts"
@@ -174,8 +174,10 @@ export class Ask extends Context.Service<Ask, {
         const done = Effect.sync(() => runs.delete(input.runId)).pipe(Effect.andThen(release))
 
         const events = yield* Queue.unbounded<AgUiSchema.Event, Cause.Done>()
-        yield* turn({ userId, conversation, thread, subjectRead, messageId, text, stopped, input }).pipe(
-          Stream.runIntoQueue(events),
+        const answered = turn({ userId, conversation, thread, subjectRead, messageId, text, stopped, input }).pipe(
+          Stream.runIntoQueue(events)
+        )
+        yield* Models.pin(routing, userId, answered).pipe(
           Effect.ensuring(done),
           Effect.forkIn(scope)
         )
@@ -223,7 +225,7 @@ export class Ask extends Context.Service<Ask, {
           }))
 
         return Stream.unwrap(Effect.gen(function*() {
-          const models = routing.current ? yield* routing.current(userId) : routing
+          const models = yield* Models.active(routing, userId)
           if (!models.drafting) return say(SAY.notSetUp)
           const check = yield* spend.check(userId, "ask", models)
           if (check._tag === "Off") return say(SAY.off)
@@ -306,7 +308,7 @@ export class Ask extends Context.Service<Ask, {
         }
 
         function round(state: {
-          readonly models: Models["Service"]
+          readonly models: ActiveModels
           readonly step: number
           readonly prompt: Prompt.Prompt
           readonly caller: ToolCaller["Service"]

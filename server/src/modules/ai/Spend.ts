@@ -30,7 +30,6 @@ export class Spend extends Context.Service<Spend, {
     Effect.gen(function*() {
       const settings = yield* UserSettings
       const routing = yield* Models
-      const current = routing.current ?? (() => Effect.succeed(routing))
 
       const read = Effect.fn("Spend.read")(
         function*(userId: UserId, models: Availability) {
@@ -53,11 +52,11 @@ export class Spend extends Context.Service<Spend, {
       )
 
       const check = Effect.fn("Spend.check")(function*(userId: UserId, job: ModelJob, models?: Availability) {
-        return (yield* read(userId, models ?? (yield* current(userId)))).check(job)
+        return (yield* read(userId, models ?? (yield* Models.active(routing, userId)))).check(job)
       })
 
       const status = Effect.fn("Spend.status")(function*(userId: UserId) {
-        const models = yield* current(userId)
+        const models = yield* Models.active(routing, userId)
         const { day, month, check, on, paused, off } = yield* read(userId, models)
 
         return new ModelsStatus({

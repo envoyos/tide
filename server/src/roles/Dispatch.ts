@@ -5,8 +5,12 @@ import * as Cause from "effect/Cause"
 import * as Effect from "effect/Effect"
 import * as Schema from "effect/Schema"
 
+import { UserId } from "@envoyos/tide-domain/Ids"
+import { fromUUID } from "typeid-js"
+
 import { runTool } from "../modules/mcp/Installed.ts"
 import { runCommand, telegramJob } from "../modules/telegram/Bot.ts"
+import { Models } from "../platform/models/Models.ts"
 import { scheduled } from "./Control.ts"
 import { work } from "./Workers.ts"
 
@@ -55,10 +59,13 @@ export const dispatch = Effect.fn("Tide.dispatch")(
     if (session.grant || session.actor.kind !== "owner" || session.actor.id !== assignment.owner) {
       return yield* new AccessDenied()
     }
-    if (yield* scheduled(assignment)) return true
-    if (yield* work(assignment.owner, assignment.job, assignment.input)) return true
-    if (assignment.job === telegramJob.name) return yield* runCommand(assignment)
-    return yield* runTool(assignment)
+    const run = Effect.gen(function*() {
+      if (yield* scheduled(assignment)) return true
+      if (yield* work(assignment.owner, assignment.job, assignment.input)) return true
+      if (assignment.job === telegramJob.name) return yield* runCommand(assignment)
+      return yield* runTool(assignment)
+    })
+    return yield* Models.pin(yield* Models, UserId.make(fromUUID(assignment.owner, "user")), run)
   },
   (work, assignment) => containDefects(assignment.job)(work)
 )

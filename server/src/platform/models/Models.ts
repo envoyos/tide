@@ -57,7 +57,7 @@ const OFF = "Assign a compatible model to this role in Console."
  * @category services
  * @since 0.0.1
  */
-interface ActiveModels {
+export interface ActiveModels {
   readonly windows?: Pick<typeof Usage.Type, "day" | "month">
   readonly draftModel: string
   readonly smallModel: string
@@ -79,6 +79,11 @@ interface ActiveModels {
     effect: Effect.Effect<A, E, R>
   ) => Effect.Effect<A, E | AiError.AiError | ModelsOff, Exclude<R, LanguageModel.LanguageModel>>
 }
+
+// The models one job or turn resolved, shared by every call inside it.
+const Pinned = Context.Reference<
+  { readonly userId: UserId; readonly models: Effect.Effect<ActiveModels> } | undefined
+>("@envoyos/tide-server/Models/Pinned", { defaultValue: () => undefined })
 
 /**
  * Resolve provider changes at the start of each turn without switching models mid-stream.
@@ -134,6 +139,23 @@ export class Models extends Context.Service<
       small: small ? once(small.layer) : Models.off.small
     })
   }
+
+  /**
+   * Runs `effect` as one job or turn: the first model call in it reads the assignments and budget windows, and every
+   * later call reuses them. Core still enforces the caps on each call, so a job that crosses one meanwhile is refused.
+   */
+  static readonly pin = <A, E, R>(routing: Models["Service"], userId: UserId, effect: Effect.Effect<A, E, R>) =>
+    Effect.gen(function*() {
+      const models = yield* Effect.cached(routing.current ? routing.current(userId) : Effect.succeed(routing))
+      return yield* Effect.provideService(effect, Pinned, { userId, models })
+    })
+
+  /** The models of the current {@link Models.pin}, or resolved now outside one. */
+  static readonly active = Effect.fnUntraced(function*(routing: Models["Service"], userId: UserId) {
+    const pinned = yield* Pinned
+    if (pinned?.userId === userId) return yield* pinned.models
+    return routing.current ? yield* routing.current(userId) : routing
+  })
 
   static readonly off = Models.of({
     draftModel: "drafting",
