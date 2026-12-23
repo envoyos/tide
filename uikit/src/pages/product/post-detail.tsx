@@ -40,7 +40,7 @@ const SIGHTINGS = [
     at: ago(hours(5))
   })
 ]
-const OPENS = <a href="#post-page" aria-label="Open" />
+const OPENS = <a href="#post-page" />
 const CONTEXT = (
   <>
     <BookmarkIcon aria-hidden="true" />

@@ -23,7 +23,7 @@ const ZONE = "Europe/London"
 
 const NOW_DATE = new Date(NOW)
 const STANDING = [{ account: PERSONAL_REF, follows: true, followedBy: true }]
-const OPENS = <a href="#person-page" aria-label="Open" />
+const OPENS = <a href="#person-page" />
 const INTERACTIONS = [
   new Interaction({ direction: "fromThem", kind: "reply", at: ago(hours(3)), post: REPLY_POST, text: null }),
   new Interaction({
