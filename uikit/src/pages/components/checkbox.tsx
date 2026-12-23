@@ -9,7 +9,7 @@ export const meta: PageMeta = {
   group: "Forms",
   order: 9,
   lead: "Toggles one option, or a group.",
-  uses: ["@ui-sdk/react/checkbox", "motion", "web-haptics", "torph"]
+  uses: ["@ui-sdk/react/checkbox", "motion", "web-haptics"]
 }
 
 const PROPS = [

@@ -19,7 +19,7 @@ export const meta: PageMeta = {
   group: "Forms",
   order: 17,
   lead: "Free text with suggestions.",
-  uses: ["@ui-sdk/react/autocomplete", "motion"]
+  uses: ["@ui-sdk/react/autocomplete", "web-haptics"]
 }
 
 const MANY_DEPARTMENTS = [...DEPARTMENTS, "Cross-functional launch team for the next major release"]

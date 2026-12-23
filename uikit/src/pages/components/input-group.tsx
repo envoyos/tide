@@ -13,7 +13,7 @@ export const meta: PageMeta = {
   group: "Forms",
   order: 2,
   lead: "Icons, text and buttons inside one input.",
-  uses: ["@ui-sdk/react/input", "torph"]
+  uses: ["@ui-sdk/react/input"]
 }
 
 const PROPS = [

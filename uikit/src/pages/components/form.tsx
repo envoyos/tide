@@ -9,7 +9,7 @@ export const meta: PageMeta = {
   group: "Forms",
   order: 20,
   lead: "Validation, field errors, a summary and a pending submit button.",
-  uses: ["@ui-sdk/react/field"]
+  uses: ["@ui-sdk/react/field", "motion", "web-haptics"]
 }
 
 const PROPS = [

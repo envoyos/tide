@@ -10,7 +10,7 @@ export const meta: PageMeta = {
   group: "Forms",
   order: 19,
   lead: "Type a date or pick one.",
-  uses: ["@ui-sdk/react/date-picker", "torph"]
+  uses: ["@ui-sdk/react/date-picker", "web-haptics"]
 }
 
 // Built from local parts: toISOString would give tomorrow's date to evenings west of UTC.

@@ -9,7 +9,7 @@ export const meta: PageMeta = {
   group: "Forms",
   order: 18,
   lead: "Pick a day or a range.",
-  uses: ["@ui-sdk/react/calendar", "motion", "torph"]
+  uses: ["@ui-sdk/react/calendar", "motion", "web-haptics"]
 }
 
 const PROPS = [

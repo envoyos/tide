@@ -10,7 +10,7 @@ export const meta: PageMeta = {
   group: "Forms",
   order: 1,
   lead: "A text field.",
-  uses: ["@ui-sdk/react/input", "torph"]
+  uses: ["@ui-sdk/react/input"]
 }
 
 const PROPS = [

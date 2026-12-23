@@ -8,7 +8,7 @@ export const meta: PageMeta = {
   group: "Forms",
   order: 5,
   lead: "Names a control and focuses it when pressed.",
-  uses: ["@ui-sdk/react/label", "torph"]
+  uses: ["@ui-sdk/react/label"]
 }
 
 const PROPS = [

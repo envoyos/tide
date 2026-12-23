@@ -22,7 +22,7 @@ export const meta: PageMeta = {
   group: "Forms",
   order: 16,
   lead: "Type to narrow a list, then pick.",
-  uses: ["@ui-sdk/react/combobox", "motion"]
+  uses: ["@ui-sdk/react/combobox", "web-haptics"]
 }
 
 const projectLabel = (value: string) => PROJECT_OPTIONS.find((project) => project.value === value)?.label ?? value
