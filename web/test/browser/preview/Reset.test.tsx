@@ -1,0 +1,41 @@
+import { afterEach, expect, it, vi } from "@effect/vitest"
+import { act } from "react"
+import { page, userEvent } from "vitest/browser"
+import { ACTIONS } from "../../../src/preview/actions.ts"
+import { putBlob, readBlob } from "../../../src/preview/blobs.ts"
+import { Panel } from "../../../src/preview/panel/Panel.tsx"
+import { createPreviewStore } from "../../../src/preview/store.ts"
+import { startCycle } from "../../../src/preview/world/session.ts"
+import { mount, unmountAll } from "../mount.ts"
+
+// React flushes renders inside `act` only when told it runs under a test
+Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
+afterEach(unmountAll)
+
+it("a saved change that no longer plays: preview starts, says so, and Reset forgets changes and images", async () => {
+  sessionStorage.clear()
+  const store = createPreviewStore("heavy", ACTIONS, () => {})
+  store.act(startCycle(Date.now()))
+  // Made by an older preview: a suggestion saved in a shape this one can't read.
+  const saved = JSON.parse(sessionStorage.getItem("tide:preview:actions")!) as Array<{ counter: number }>
+  sessionStorage.setItem(
+    "tide:preview:actions",
+    JSON.stringify([...saved, {
+      name: "createSuggestion",
+      args: ["{\"account\":", Date.now()],
+      counter: saved[0]!.counter
+    }])
+  )
+  await putBlob("media_kept", new Blob(["image"], { type: "image/png" }))
+
+  const reload = vi.fn<() => void>()
+  const reloaded = createPreviewStore("heavy", ACTIONS, reload)
+  await act(async () => mount(document.createElement("div")).render(<Panel />))
+
+  await expect.element(page.getByText("1 saved change no longer applies")).toBeVisible()
+  expect(reloaded.actions.map((action) => action.name)).toEqual(["startCycle"])
+  await userEvent.click(page.getByRole("button", { name: "Reset changes" }))
+
+  await vi.waitFor(() => expect(reload).toHaveBeenCalledOnce())
+  expect([sessionStorage.getItem("tide:preview:actions"), await readBlob("media_kept")]).toEqual([null, undefined])
+})

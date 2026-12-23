@@ -26,8 +26,11 @@ const TAB_KEY = "tide:preview:tab"
 
 export function Panel() {
   const store = usePreview()
-  const [open, setOpen] = useState(false)
-  const [tab, setTab] = useState(() => sessionStorage.getItem(TAB_KEY) ?? "scenario")
+  // Saved changes that no longer play open the drawer on the scenario, where it offers the reset.
+  const [open, setOpen] = useState(store.dropped !== null)
+  const [tab, setTab] = useState(() =>
+    store.dropped !== null ? "scenario" : sessionStorage.getItem(TAB_KEY) ?? "scenario"
+  )
   const scenario = SCENARIOS.find((candidate) => candidate.id === store.scenario)!
   const Section = (SECTIONS.find((section) => section.id === tab) ?? SECTIONS[0]!).Section
   const changes = store.actions.length

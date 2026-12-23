@@ -104,13 +104,25 @@ const readJson = <A>(key: string, fallback: A): A => {
   }
 }
 
+const isSaved = (action: unknown): action is SavedAction => {
+  if (typeof action !== "object" || action === null) return false
+  const { name, args, counter } = action as Partial<SavedAction>
+  return typeof name === "string" && Array.isArray(args) && typeof counter === "number"
+}
+
 /** The preview tab's world and settings. */
 export class PreviewStore {
   readonly scenario: ScenarioId
   world: World
   settings: Settings
+  /**
+   * Saved changes that no longer play (made by an older preview, or unreadable): how many were dropped so the tab
+   * starts (the first that failed and every one after it), and why the first failed. The panel offers a reset.
+   */
+  readonly dropped: { readonly count: number; readonly reason: string } | null
   #actions: Array<SavedAction>
   #definitions: ReadonlyMap<string, ActionDef>
+  #reload: () => void
   #listeners = new Set<() => void>()
   #liveListeners = new Set<(event: LiveEvent | "bounce") => void>()
   #version = 0
@@ -119,24 +131,51 @@ export class PreviewStore {
     scenario: ScenarioId,
     definitions: ReadonlyArray<ActionDef>,
     now = Date.now(),
-    timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone
+    timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone,
+    reload = () => window.location.reload()
   ) {
     this.#definitions = new Map(definitions.map((definition) => [definition.name, definition]))
+    this.#reload = reload
     this.scenario = scenario
-    this.world = scenario === "newPerson" ?
-      newPersonWorld(now, timeZone) :
-      workspace(now, timeZone, (world, account, kind, at) => {
-        this.#definitions.get("arriveSuggestion")?.apply(world, account, kind, at)
-      })
+    const build = () => {
+      const world = scenario === "newPerson" ?
+        newPersonWorld(now, timeZone) :
+        workspace(now, timeZone, (world, account, kind, at) => {
+          this.#definitions.get("arriveSuggestion")?.apply(world, account, kind, at)
+        })
+      world.counter = ACTION_IDS
+      return world
+    }
 
     // Settings saved before a setting existed read it as its default.
     this.settings = { ...DEFAULT_SETTINGS, network: {}, ...readJson<Partial<Settings>>(SETTINGS_KEY, {}) }
-    this.world.counter = ACTION_IDS
-    this.#actions = readJson<Array<SavedAction>>(ACTIONS_KEY, [])
-    for (const action of this.#actions) {
-      this.world.counter = action.counter
-      this.#definitions.get(action.name)?.apply(this.world, ...action.args)
+    const saved = readJson<unknown>(ACTIONS_KEY, [])
+    const actions: ReadonlyArray<unknown> = Array.isArray(saved) ? saved : [saved]
+    this.world = build()
+    const { played, reason } = this.#play(actions)
+    this.#actions = actions.slice(0, played) as Array<SavedAction>
+    this.dropped = played === actions.length ? null : { count: actions.length - played, reason }
+    if (this.dropped === null) return
+    // The change that failed may have made part of itself: the world is built again from the ones that played.
+    this.world = build()
+    this.#play(this.#actions)
+    sessionStorage.setItem(ACTIONS_KEY, JSON.stringify(this.#actions))
+  }
+
+  // Plays saved actions in order until one is unreadable, unknown or throws: how many played, and why the next didn't.
+  #play(actions: ReadonlyArray<unknown>): { readonly played: number; readonly reason: string } {
+    for (const [played, action] of actions.entries()) {
+      if (!isSaved(action)) return { played, reason: "It can't be read." }
+      const definition = this.#definitions.get(action.name)
+      if (definition === undefined) return { played, reason: `Preview has no "${action.name}" change any more.` }
+      try {
+        this.world.counter = action.counter
+        definition.apply(this.world, ...action.args)
+      } catch (error) {
+        return { played, reason: `"${action.name}" failed: ${error instanceof Error ? error.message : String(error)}` }
+      }
     }
+    return { played: actions.length, reason: "" }
   }
 
   /** Plays an action, saves it for reloads and tells the app what changed. */
@@ -157,7 +196,7 @@ export class PreviewStore {
   async reset() {
     sessionStorage.removeItem(ACTIONS_KEY)
     await forgetBlobs()
-    window.location.reload()
+    this.#reload()
   }
 
   set<K extends Exclude<keyof Settings, "network">>(key: K, value: Settings[K]) {
@@ -219,15 +258,18 @@ export const previewStore = (): PreviewStore => {
   return current
 }
 
+/** Makes the tab's store; `reload` starts the page again after a reset (the page's own reload, but in tests). */
 export const createPreviewStore = (
   scenario: ScenarioId,
-  definitions: ReadonlyArray<ActionDef>
+  definitions: ReadonlyArray<ActionDef>,
+  reload?: () => void
 ): PreviewStore => {
   current = new PreviewStore(
     scenario,
     definitions,
     Date.now(),
-    Intl.DateTimeFormat().resolvedOptions().timeZone
+    Intl.DateTimeFormat().resolvedOptions().timeZone,
+    reload
   )
   return current
 }

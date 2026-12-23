@@ -1,4 +1,5 @@
 // Which world the tab shows, and starting it again or leaving it.
+import { Alert } from "@envoyos/tide-ui/alert"
 import { cn } from "@envoyos/tide-ui/lib/cn"
 import { useCallback } from "react"
 import { switchPreview } from "../../activation.ts"
@@ -34,9 +35,25 @@ export function ScenarioSection() {
   const changes = store.actions.length
   const reset = useCallback(() => store.reset(), [store])
   const leave = useCallback((scenario: ScenarioId | null) => switchPreview(scenario), [])
+  const { dropped } = store
+  const count = dropped?.count ?? 0
 
   return (
     <>
+      {dropped === null ? null : (
+        <div className="px-4 pt-4">
+          <Alert
+            tone="warning"
+            title={`${count} saved ${count === 1 ? "change no longer applies" : "changes no longer apply"}`}
+          >
+            <p>
+              Preview left {count === 1 ? "it" : "them"}{" "}
+              out, so the scenario may differ from what you saw. Reset changes to start it fresh.
+            </p>
+            <p className="mt-1 text-[12.5px] break-words">{dropped.reason}</p>
+          </Alert>
+        </div>
+      )}
       <Group title="Scenario" hint="Each starts fresh. What you change is kept across reloads until you reset.">
         <div className="grid gap-1.5">
           {SCENARIOS.map((scenario) => (
@@ -46,7 +63,7 @@ export function ScenarioSection() {
       </Group>
       <Group title="This tab" hint={`${changes} ${changes === 1 ? "change" : "changes"} on top of the scenario.`}>
         <div className="flex flex-wrap gap-2">
-          <Act value={null} run={reset} disabled={changes === 0}>Reset changes</Act>
+          <Act value={null} run={reset} disabled={changes === 0 && dropped === null}>Reset changes</Act>
           <Act value={null} run={reload}>Reload</Act>
           <Act value={null} run={leave} tone="danger-soft">Leave preview</Act>
         </div>
