@@ -1,5 +1,3 @@
-import { useState } from "react"
-
 import type { PersonStanding } from "@envoyos/tide-domain/people/Person"
 import { renderElement, type RenderProp } from "@ui-sdk/react/primitive"
 import { ClockIcon } from "lucide-react"
@@ -8,7 +6,7 @@ import { Avatar } from "../../avatar.tsx"
 import { Badge } from "../../badge.tsx"
 import { cn } from "../../lib/cn.ts"
 import { avatarSource } from "../post/media-sources.ts"
-import { postAge } from "../time-words.ts"
+import { waitingWords } from "../time-words.ts"
 import { RelationshipBadges, type Standing } from "./relationship-badges.tsx"
 import { StandingBadges } from "./standing-badges.tsx"
 
@@ -18,24 +16,14 @@ export interface PersonChipProps {
   readonly standing?: PersonStanding | null
   /** How they stand towards each of the owner's accounts on X. */
   readonly standings?: ReadonlyArray<Standing>
-  /** Since when they wait for an answer. */
-  readonly waitingSince?: Date | null
+  /** Since when they wait for an answer, read against `now`; `null` or left out draws no badge. */
+  readonly waiting?: { readonly since: Date; readonly now: Date } | null
   /** Where their name goes: their page in tide. */
   readonly href?: string
   /** Their page as a router's `<Link>`, so the name opens it without reloading the app; wins over `href`. */
   readonly link?: RenderProp
   readonly size?: "sm" | "md"
   readonly className?: string
-}
-
-const DAY = 86_400_000
-
-// "Waiting 5h" within a day, then whole days ("Waiting 2d"): a week is as long as anyone waits on the list.
-const waitingWords = (since: Date, now: Date): string => {
-  const days = Math.floor((now.getTime() - since.getTime()) / DAY)
-  if (days >= 1) return `Waiting ${days}d`
-  const age = postAge(since, now)
-  return age === "now" ? "Waiting" : `Waiting ${age}`
 }
 
 /**
@@ -47,13 +35,12 @@ export function PersonChip({
   person,
   standing = null,
   standings,
-  waitingSince = null,
+  waiting = null,
   href,
   link,
   size = "md",
   className
 }: PersonChipProps) {
-  const [opened] = useState(() => new Date())
   const pixels = size === "sm" ? 28 : 36
   return (
     <div className={cn("flex max-w-full min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1.5", className)}>
@@ -81,12 +68,12 @@ export function PersonChip({
       </span>
       <StandingBadges circle={standing?.circle ?? null} reply={standing?.reply ?? null} />
       {standings === undefined ? null : <RelationshipBadges standings={standings} />}
-      {waitingSince === null ?
+      {waiting === null ?
         null :
         (
           <Badge size="sm">
             <ClockIcon aria-hidden="true" />
-            {waitingWords(waitingSince, opened)}
+            {waitingWords(waiting.since, waiting.now)}
           </Badge>
         )}
     </div>

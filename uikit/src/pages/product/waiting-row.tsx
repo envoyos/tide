@@ -60,6 +60,7 @@ function States() {
           person={LENA}
           standing={INNER}
           waitingSince={new Date(opened - 5 * HOUR)}
+          now={new Date(opened)}
           text={REPLY_POST.post.text}
           postUrl="#waiting-row"
           href="#waiting-row"
@@ -74,6 +75,7 @@ function States() {
               person={KAITO}
               standing={CAREFUL}
               waitingSince={new Date(opened - 2 * 24 * HOUR)}
+              now={new Date(opened)}
               text="Example: did you ever write up how the migration went?"
               postUrl="#waiting-row"
               href="#waiting-row"

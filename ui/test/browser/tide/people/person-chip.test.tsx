@@ -1,6 +1,7 @@
 import { afterEach, assert, describe, it } from "@effect/vitest"
 import { act } from "react"
 
+import { PersonBadges } from "../../../../src/tide/overlay/person-badges.tsx"
 import { PersonChip } from "../../../../src/tide/people/person-chip.tsx"
 import { mount, unmountAll } from "../../mount.ts"
 
@@ -29,5 +30,18 @@ describe("PersonChip", () => {
     const badges = await badgesOf({ person: MIRA, standing: null })
 
     assert.deepStrictEqual(badges, [])
+  })
+
+  it("says how long they have waited by the given clock, as the overlay does", async () => {
+    const now = new Date("2026-12-11T12:00:00Z")
+    const since = new Date("2026-12-11T07:00:00Z")
+
+    const chip = await badgesOf({ person: MIRA, waiting: { since, now } })
+    const host = document.createElement("div")
+    const root = mount(host)
+    await act(async () => root.render(<PersonBadges circle={null} reply={null} waitingSince={since} now={now} />))
+
+    assert.deepStrictEqual(chip, ["Waiting 5h"])
+    assert.strictEqual(host.querySelector("[data-slot=badge]")?.textContent, "Waiting 5h")
   })
 })

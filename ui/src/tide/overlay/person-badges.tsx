@@ -4,14 +4,7 @@ import { HourglassIcon } from "lucide-react"
 import { Badge } from "../../badge.tsx"
 import { cn } from "../../lib/cn.ts"
 import { StandingBadges } from "../people/standing-badges.tsx"
-
-const HOUR_MS = 3_600_000
-
-// How long someone has waited, as short as a badge needs: "1 h" under a day, then whole days.
-const waitedOf = (since: Date, now: Date) => {
-  const hours = Math.max(1, Math.floor((now.getTime() - since.getTime()) / HOUR_MS))
-  return hours < 24 ? `${hours} h` : `${Math.floor(hours / 24)} d`
-}
+import { waitingWords } from "../time-words.ts"
 
 export interface PersonBadgesProps {
   readonly circle: PersonStanding["circle"]
@@ -24,7 +17,7 @@ export interface PersonBadgesProps {
 
 /**
  * Where a person stands, beside their name in X (a profile or a hover card): their circle, the reply rule, and
- * "Waiting 2 d" when they wait for an answer. Draws nothing when tide holds none of it.
+ * "Waiting 2d" when they wait for an answer. Draws nothing when tide holds none of it.
  *
  * @since 0.0.1
  * @category components
@@ -39,7 +32,7 @@ export function PersonBadges({ circle, reply, waitingSince, now, className }: Pe
       {waitingSince === null ? null : (
         <Badge tone="accent" size="sm">
           <HourglassIcon aria-hidden="true" />
-          Waiting {waitedOf(waitingSince, now)}
+          {waitingWords(waitingSince, now)}
         </Badge>
       )}
     </span>

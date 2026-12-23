@@ -47,7 +47,8 @@ const TIES: ReadonlyArray<Standing> = [
   { account: PERSONAL_REF, follows: true, followedBy: true },
   { account: PRODUCT_REF, follows: false, followedBy: true }
 ]
-const WAITING_SINCE = new Date(Date.now() - 3 * 60 * 60 * 1000)
+const NOW = new Date()
+const WAITING = { since: new Date(NOW.getTime() - 3 * 60 * 60 * 1000), now: NOW }
 const INNER: PersonStanding = { circle: "inner", reply: null }
 
 function States() {
@@ -91,7 +92,7 @@ export default function PersonChipPage() {
               person={MIRA}
               standing={INNER}
               standings={TIES}
-              waitingSince={WAITING_SINCE}
+              waiting={WAITING}
               size="sm"
             />
           </div>

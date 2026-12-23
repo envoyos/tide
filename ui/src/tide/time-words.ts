@@ -32,6 +32,19 @@ export const postAge = (at: Date, now: Date): string => {
   return format(at, isSameYear(at, now) ? "MMM d" : "MMM d, yyyy")
 }
 
+const DAY_MS = 86_400_000
+
+/**
+ * How long someone has waited for an answer, as a badge says it: "Waiting" for a moment, then "Waiting 12m",
+ * "Waiting 5h" within a day, then whole days ("Waiting 2d").
+ */
+export const waitingWords = (since: Date, now: Date): string => {
+  const days = Math.floor((now.getTime() - since.getTime()) / DAY_MS)
+  if (days >= 1) return `Waiting ${days}d`
+  const age = postAge(since, now)
+  return age === "now" ? "Waiting" : `Waiting ${age}`
+}
+
 /** What is left until `end`, in its two largest units: "2d 4h", "3h 12m", "12m", "45s"; `null` once it has passed. */
 export const timeLeft = (now: Date, end: Date): string | null => {
   if (end.getTime() <= now.getTime()) {

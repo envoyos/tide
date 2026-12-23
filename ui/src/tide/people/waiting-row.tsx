@@ -14,6 +14,8 @@ export interface WaitingRowProps {
   readonly standing: PersonStanding
   /** Since when they wait for an answer. */
   readonly waitingSince: Date
+  /** The clock their wait is read against; pass one that ticks so the wait stays true while shown. */
+  readonly now: Date
   /** What they wrote that waits for the answer, shown as one quoted line. */
   readonly text: string
   /** Their post on X. */
@@ -46,6 +48,7 @@ export function WaitingRow({
   person,
   standing,
   waitingSince,
+  now,
   text,
   postUrl,
   href,
@@ -68,7 +71,7 @@ export function WaitingRow({
         <PersonChip
           person={person}
           standing={standing}
-          waitingSince={waitingSince}
+          waiting={{ since: waitingSince, now }}
           size="sm"
           className="min-w-0 flex-1"
           {...(href === undefined ? {} : { href })}
