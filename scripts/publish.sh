@@ -51,11 +51,13 @@ digest=$(jq -er '."containerimage.descriptor".digest' "$RUNNER_TEMP/index.json")
 docker buildx imagetools inspect "$image@$digest" --raw |
   jq -e '[.manifests[].platform | select(.os == "linux") | .architecture] | sort == ["amd64", "arm64"]'
 
-# The clean baseline uses migration 1. Require a Core with durable app jobs and restore generations.
-envoyos app sign --key "$key" --image "$image@$digest" --minimum 1 --maximum 1 --platform 0.1.0-beta.3 --output release.json
-envoyos app inspect release.json | jq -e --arg image "$image@$digest" --arg version "$VERSION" '
+# The clean baseline uses migration 1. Require the Core release whose SDK and CLI CI built and tested against.
+platform=$(jq -er '.dependencies["@envoyos/sdk"]' package.json)
+[[ "$(envoyos --version)" == "envoyos v$platform" ]] || exit 1
+envoyos app sign --key "$key" --image "$image@$digest" --minimum 1 --maximum 1 --platform "$platform" --output release.json
+envoyos app inspect release.json | jq -e --arg image "$image@$digest" --arg version "$VERSION" --arg platform "$platform" '
   .release | .image == $image and .version == $version and .manifest.id == "tide"
-  and .schema == {"min":1,"max":1} and .platform.minimum == "0.1.0-beta.3"'
+  and .schema == {"min":1,"max":1} and .platform.minimum == $platform'
 sha256sum release.json extension.zip > checksums.txt
 openssl pkeyutl -sign -rawin -inkey "$key" -in checksums.txt -out checksums.sig
 openssl pkeyutl -verify -rawin -pubin -inkey publisher.pem -in checksums.txt -sigfile checksums.sig
