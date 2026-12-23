@@ -6,7 +6,7 @@ export const meta: PageMeta = {
   title: "Sort menu",
   group: "Forms",
   order: 20,
-  lead: "How a list is ordered: a small quiet button naming the order in use, and a menu of the others.",
+  lead: "How a list is ordered: a small quiet button naming the order in use, and a menu of every order.",
   uses: ["@ui-sdk/react/menu"]
 }
 
@@ -23,8 +23,8 @@ export default function SortMenuPage() {
       <Section title="Sorting a list">
         <Preview height="md" example={sortingList} />
         <Note>
-          Home sorts its suggestions with it, beside the page title. Quieter than a segmented control, so the title and
-          tabs lead; a sheet on small touch screens.
+          Home sorts its suggestions with it, next to the page title. It is quieter than a segmented control, so the
+          title and tabs lead. On small touch screens it opens as a sheet.
         </Note>
       </Section>
 
