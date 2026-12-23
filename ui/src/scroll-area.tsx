@@ -19,8 +19,9 @@ export type ScrollAreaProps = WithClass<Omit<ComponentProps<typeof ScrollAreaRoo
   readonly viewportClassName?: string
 }
 
+// Touch screens never hover, and the keyboard scrolls without the pointer, so there the bar rests at 40%.
 const SCROLLBAR =
-  "flex touch-none p-[3px] opacity-0 transition-opacity duration-300 select-none data-visible:opacity-100 data-visible:duration-100 data-[orientation=horizontal]:h-2.5 data-[orientation=horizontal]:flex-col data-[orientation=vertical]:w-2.5"
+  "flex touch-none p-[3px] opacity-0 transition-opacity duration-300 select-none data-visible:opacity-100 data-visible:duration-100 pointer-coarse:not-data-visible:opacity-40 group-has-focus-visible/scroll-area:not-data-visible:opacity-40 data-[orientation=horizontal]:h-2.5 data-[orientation=horizontal]:flex-col data-[orientation=vertical]:w-2.5"
 
 const THUMB = "relative flex-1 rounded-full bg-ink/22 transition-colors hover:bg-ink/36 data-dragging:bg-ink/45"
 
@@ -40,7 +41,7 @@ export function ScrollArea({
       type={type}
       className={cn(
         // The root clips its content, so the focused viewport's ring is drawn on the root instead.
-        "relative overflow-hidden [&:has(>:focus-visible)]:shadow-focus",
+        "group/scroll-area relative overflow-hidden [&:has(>:focus-visible)]:shadow-focus",
         className
       )}
     >
