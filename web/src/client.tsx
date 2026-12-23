@@ -7,6 +7,7 @@ import { createRoot } from "react-dom/client"
 import { accountScopeAtom } from "./atoms/accounts.ts"
 import { Access } from "./components/Access.tsx"
 import { bind, browserRegistry, discardGrant } from "./lib/atomRegistry.ts"
+import { watchGrant } from "./lib/grantWatch.ts"
 import { scopeDones } from "./lib/heldDones.ts"
 import { appName, readIdentity } from "./lib/identity.ts"
 import { seed } from "./lib/launch.ts"
@@ -53,54 +54,6 @@ const mount = Effect.fn("Tide.mount")(
   }
 )
 
-function watchGrant(url: string, session: Exclude<Effect.Success<ReturnType<typeof readIdentity>>, string>) {
-  const controller = new AbortController()
-  const check = Effect.gen(function*() {
-    const next = yield* readIdentity(url).pipe(Effect.catch(() => Effect.succeed("unavailable" as const)))
-    if (controller.signal.aborted) return
-    if (next === "unavailable" && !document.body.hidden) return
-    if (typeof next === "string") {
-      controller.abort()
-      scopeDones()
-      discardGrant()
-      document.title = appName
-      history.replaceState(null, "", "/")
-      root.render(<Access reason={next} />)
-    } else if (
-      next.actor.id !== session.actor.id || next.installation !== session.installation ||
-      next.revision !== session.revision || next.csrf !== session.csrf
-    ) {
-      controller.abort()
-      scopeDones()
-      discardGrant()
-      location.replace("/")
-      return
-    }
-    document.body.hidden = !controller.signal.aborted && document.hidden
-  })
-  const options = { signal: controller.signal }
-  let checking = false
-  const revalidate = () => {
-    if (checking || document.hidden) return
-    checking = true
-    Effect.runFork(check.pipe(Effect.ensuring(Effect.sync(() => {
-      checking = false
-    }))))
-  }
-  window.addEventListener("online", revalidate, options)
-  window.addEventListener("focus", revalidate, options)
-  document.addEventListener("visibilitychange", () => {
-    if (document.hidden) document.body.hidden = true
-    else revalidate()
-  }, options)
-  window.addEventListener("pagehide", (event) => {
-    if (event.persisted) document.body.hidden = true
-  }, options)
-  window.addEventListener("pageshow", (event) => {
-    if (event.persisted) revalidate()
-  }, options)
-}
-
 const start = Effect.fn("Tide.start")(function*(url: string, pending?: Promise<Response | null>) {
   if (import.meta.env.DEV) {
     const { previewScenario } = yield* Effect.tryPromise(() => import("./preview/activation.ts"))
@@ -138,11 +91,22 @@ const start = Effect.fn("Tide.start")(function*(url: string, pending?: Promise<R
     return root.render(<TrialBoundary initial={trial} close={(reason) => root.render(<Access reason={reason} />)} />)
   }
 
-  const scope = [session.installation, session.actor.id, session.revision].join(":")
-  scopeDones(scope)
-  yield* restoreRoute(scope)
+  // Held Dones belong to the owner, so a new release still sends them.
+  scopeDones([session.installation, session.actor.id].join(":"))
+  yield* restoreRoute([session.installation, session.actor.id, session.revision].join(":"))
   yield* mount(session.actor.id, session.csrf, session.installation + ":" + session.revision, code, session)
-  watchGrant(url, session)
+  watchGrant(readIdentity(url), session, {
+    end: (reason) => {
+      discardGrant()
+      document.title = appName
+      history.replaceState(null, "", "/")
+      root.render(<Access reason={reason} />)
+    },
+    reload: () => {
+      discardGrant()
+      location.replace("/")
+    }
+  })
 })
 
 // The static title names the Home page; until the router owns it, the tab names the app, as Access does.
