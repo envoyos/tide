@@ -117,7 +117,8 @@
   --shadow-menu: var(--elevation-menu);
   --shadow-knob: var(--elevation-knob);
   /* One step deeper than the accent, so the ring keeps 3:1 on white (the accent itself is 3.0:1). */
-  --shadow-focus: 0 0 0 2px var(--color-bg), 0 0 0 4px var(--color-accent-600);
+  --color-focus: var(--color-accent-600);
+  --shadow-focus: 0 0 0 2px var(--color-bg), 0 0 0 4px var(--color-focus);
 
   --ease-swift: cubic-bezier(0.175, 0.885, 0.32, 1.1);
   --ease-snappy: cubic-bezier(0.19, 1, 0.22, 1);
@@ -319,4 +320,6 @@
   --color-accent-solid: color-mix(in srgb, var(--swatch) 52%, black);
   --color-accent-solid-hover: color-mix(in srgb, var(--swatch) 44%, black);
   --color-x-link: var(--color-accent-700);
+  /* Yellow's 600 is 2.5:1 on white; every swatch's 700 clears 3:1 in both themes. */
+  --color-focus: var(--color-accent-700);
 }
