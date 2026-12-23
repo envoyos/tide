@@ -1,16 +1,24 @@
 import { type ComponentType, type ReactNode, useCallback, useMemo, useRef, useState } from "react"
 
+import { Link } from "@tanstack/react-router"
+
 import { cn } from "@envoyos/tide-ui/lib/cn"
 import { MorphHeight } from "@envoyos/tide-ui/morph"
 import { CheckIcon, CopyIcon } from "lucide-react"
-import { AnimatePresence, motion } from "motion/react"
+import { AnimatePresence, motion, useReducedMotion } from "motion/react"
 import { highlight } from "sugar-high"
 import { TextMorph } from "torph/react"
 
 import { copyText } from "./clipboard.ts"
 import { FADE, ICON_SWAP, ROTATE_SPRING } from "./motion.ts"
 
-/** A titled block on a page. The id makes it linkable. */
+const SMOOTH_SCROLL = { behavior: "smooth", block: "start" } as const
+const INSTANT_SCROLL = { behavior: "auto", block: "start" } as const
+
+/**
+ * A titled block on a page. Its heading links to the section through the router, not with a bare `#id` that the
+ * artifact build's hash routing would read as a route, so the section's address can be shared and Back returns to it.
+ */
 export function Section({
   title,
   id,
@@ -23,6 +31,7 @@ export function Section({
   readonly children: ReactNode
 }) {
   const anchor = id ?? title.toLowerCase().replaceAll(/[^a-z0-9]+/g, "-")
+  const scroll = useReducedMotion() ? INSTANT_SCROLL : SMOOTH_SCROLL
   return (
     <section aria-labelledby={anchor} className="flex flex-col gap-5">
       <div className="flex flex-col gap-1.5">
@@ -30,9 +39,9 @@ export function Section({
           id={anchor}
           className="scroll-mt-24 text-[22px] leading-7 font-semibold tracking-[-0.02em] text-fg"
         >
-          <a href={`#${anchor}`} className="outline-none focus-visible:underline">
+          <Link to="." hash={anchor} hashScrollIntoView={scroll} className="rounded-sm focus-ring">
             {title}
-          </a>
+          </Link>
         </h2>
         {lead ? <p className="max-w-[620px] text-[15px] leading-[22px] text-fg-muted">{lead}</p> : null}
       </div>
