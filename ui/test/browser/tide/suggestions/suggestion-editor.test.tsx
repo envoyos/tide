@@ -18,7 +18,14 @@ const render = async (props: Partial<SuggestionEditorProps>) => {
   const root = mount(host)
   await act(async () =>
     root.render(
-      <SuggestionEditor kind="thread" draft={THREAD} limit={280} onSave={vi.fn()} onCancel={vi.fn()} {...props} />
+      <SuggestionEditor
+        kind="thread"
+        draft={THREAD}
+        limit={280}
+        onSave={vi.fn(() => true)}
+        onCancel={vi.fn()}
+        {...props}
+      />
     )
   )
   const button = (name: string) =>
@@ -35,7 +42,7 @@ describe("SuggestionEditor", () => {
     const { host, button, field } = await render({
       kind: "reply",
       draft: { kind: "reply", angle: "Ask about retries." },
-      onSave: (draft) => saved.push(draft)
+      onSave: (draft) => saved.push(draft) > 0
     })
     assert.strictEqual(host.querySelectorAll("textarea").length, 1)
     await userEvent.click(button("Add a ready reply"))
@@ -46,7 +53,7 @@ describe("SuggestionEditor", () => {
   })
 
   it("a thread: moved, removed and added posts come back in their new order, trimmed", async () => {
-    const onSave = vi.fn()
+    const onSave = vi.fn(() => true)
     const { host, button } = await render({ onSave })
 
     await userEvent.click(button("Move post 3 up"))
@@ -85,7 +92,7 @@ describe("SuggestionEditor", () => {
   })
 
   it("edits an article's headings and parts", async () => {
-    const onSave = vi.fn()
+    const onSave = vi.fn(() => true)
     const { field, button } = await render({
       kind: "article",
       draft: { kind: "article", title: "Old title", parts: [{ text: "Body." }] },
@@ -106,7 +113,7 @@ describe("SuggestionEditor", () => {
   })
 
   it("edits a video idea's hook and beats", async () => {
-    const onSave = vi.fn()
+    const onSave = vi.fn(() => true)
     const { field, button } = await render({
       kind: "videoIdea",
       draft: { kind: "videoIdea", hook: "Old hook", beats: ["One"] },
@@ -128,7 +135,7 @@ describe("SuggestionEditor", () => {
   })
 
   it("edits a visual's brief and caption", async () => {
-    const onSave = vi.fn()
+    const onSave = vi.fn(() => true)
     const { field, button } = await render({
       kind: "visual",
       draft: { kind: "visual", brief: "A chart" },
@@ -147,7 +154,7 @@ describe("SuggestionEditor", () => {
   })
 
   it("an image added to a thread's second post uploads to that post and is saved with it", async () => {
-    const onSave = vi.fn()
+    const onSave = vi.fn(() => true)
     const sent = vi.fn((part: number) =>
       Effect.succeed({ id: MediaId.make(`media_01m9d3xr80f8dr5gymwqvafe6${part}`), url: "" })
     )
@@ -193,7 +200,7 @@ describe("SuggestionEditor", () => {
   })
 
   it("keeps both images when two uploads finish together", async () => {
-    const onSave = vi.fn()
+    const onSave = vi.fn(() => true)
     const first = MediaId.make("media_01m9d3xr80f8dr5gymwqvafe61")
     const second = MediaId.make("media_01m9d3xr80f8dr5gymwqvafe62")
     const images = {
@@ -212,7 +219,7 @@ describe("SuggestionEditor", () => {
 
   it("removing an image mid-transfer interrupts its upload, and it never joins the draft", async () => {
     const aborted = vi.fn()
-    const onSave = vi.fn()
+    const onSave = vi.fn(() => true)
     const images = {
       known: [],
       // A transfer that runs until it is interrupted, half sent.
@@ -251,6 +258,17 @@ describe("SuggestionEditor", () => {
       [sent.mock.calls.length, host.querySelector("[role=alert]")?.textContent],
       [0, "huge.png is over X's limit: 5 MB an image, 15 MB a GIF."]
     )
+  })
+
+  it("a save that fails keeps the edits, says so, and can be tried again", async () => {
+    const onSave = vi.fn(() => Promise.reject(new Error("offline")))
+    const { host, button, field } = await render({ kind: "post", draft: { kind: "post", text: "One" }, onSave })
+
+    await userEvent.fill(field("Post"), "Two")
+    await userEvent.click(button("Save"))
+
+    await expect.poll(() => host.querySelector("[role=alert]")?.textContent).toBe("That didn't go through. Try again.")
+    assert.deepStrictEqual([field("Post").value, button("Save").disabled], ["Two", false])
   })
 
   it("over the limit: the count says by how much", async () => {

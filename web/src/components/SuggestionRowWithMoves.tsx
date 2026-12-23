@@ -156,7 +156,9 @@ export function SuggestionRowWithMoves(
     return skip(feedback)
   }, [away, skip])
   const save = useCallback(async (draft: Draft) => {
-    if (await edit(draft)) setOpen((current) => current === "edit" ? null : current)
+    const saved = await edit(draft)
+    if (saved) setOpen((current) => current === "edit" ? null : current)
+    return saved
   }, [edit])
   const toggle = useCallback((next: boolean) => setOpen((current) => next ? current : null), [])
 

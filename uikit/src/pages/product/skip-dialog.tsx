@@ -17,11 +17,13 @@ export const meta: PageMeta = {
   uses: ["@ui-sdk/react/popover"]
 }
 
-const skipped = ({ reasons, note }: SkipFeedback) =>
+const skipped = ({ reasons, note }: SkipFeedback) => {
   toast.success({
     title: reasons.length === 0 && note === undefined ? "Skipped" : "Skipped, and your agent will read why",
     ...(note === undefined ? {} : { description: note })
   })
+  return true
+}
 
 function Demos() {
   const [anchor, setAnchor] = useState<HTMLElement | null>(null)

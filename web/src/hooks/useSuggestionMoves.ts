@@ -39,7 +39,8 @@ const KEPT_AS_IT_WAS: Readonly<Partial<Record<SuggestionMove["_tag"], string>>> 
 /** Every move on a suggestion, as a row, the calendar, a person's page or Ask offers them. */
 export interface SuggestionMoves {
   readonly keep: () => Promise<void>
-  readonly schedule: (at: Date) => Promise<void>
+  /** Resolves whether it was scheduled. */
+  readonly schedule: (at: Date) => Promise<boolean>
   readonly unschedule: () => Promise<void>
   /** "I posted it". */
   readonly posted: () => Promise<void>
@@ -47,7 +48,8 @@ export interface SuggestionMoves {
   readonly unpost: () => Promise<void>
   readonly confirmPost: (postId: XPostId) => Promise<void>
   readonly rejectPost: (postId: XPostId | null) => Promise<void>
-  readonly skip: (feedback: SkipFeedback) => Promise<void>
+  /** Resolves whether it was skipped. */
+  readonly skip: (feedback: SkipFeedback) => Promise<boolean>
   /** Undoes a skip, within the week it can be. */
   readonly restore: () => Promise<void>
   readonly edit: (draft: Draft) => Promise<boolean>
@@ -100,12 +102,13 @@ export function useSuggestionMoves(suggestion: Suggestion, account: Account, tim
       },
       schedule: async (at: Date) => {
         const warnings = await run({ _tag: "Schedule", id, timeZone, at: DateTime.fromDateUnsafe(at) })
-        if (warnings === undefined) return
+        if (warnings === undefined) return false
         toast.success({
           title: `Scheduled for ${format(new TZDate(at, timeZone), "EEE d MMM, HH:mm")}`,
           ...(warnings.length === 0 ? {} : { description: warnings.map((warning) => warning.message).join(" ") }),
           action: { label: "Unschedule", onAction: () => void unschedule() }
         })
+        return true
       },
       unschedule,
       posted: async () => {
@@ -127,13 +130,14 @@ export function useSuggestionMoves(suggestion: Suggestion, account: Account, tim
           reasons: feedback.reasons,
           ...(feedback.note === undefined ? {} : { note: feedback.note })
         })
-        if (skipped === undefined) return
+        if (skipped === undefined) return false
         toast.success({
           title: feedback.reasons.length === 0 && feedback.note === undefined
             ? "Skipped"
             : "Skipped. Your agent will read why.",
           action: { label: "Undo", onAction: () => void restore() }
         })
+        return true
       },
       restore,
       edit: async (draft: Draft) => {

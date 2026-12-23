@@ -6,12 +6,13 @@ import { MessageSquareTextIcon } from "lucide-react"
 import { Button } from "../../button.tsx"
 import { Textarea } from "../../textarea.tsx"
 import { FeedbackPopover, type FeedbackProps } from "./feedback-popover.tsx"
+import { type Submit, SubmitProblem, useSubmit } from "./feedback-submit.tsx"
 
 export interface NoteDialogProps extends FeedbackProps {
   /** The newest note, shown above the field for context; `null` for none. */
   readonly previous: string | null
-  /** Saves the note, trimmed; an empty one can't be saved. */
-  readonly onSave: (text: string) => unknown
+  /** Saves the note, trimmed; an empty one can't be saved. The dialog closes once it resolves `true` (`Submit`). */
+  readonly onSave: Submit<string>
 }
 
 /**
@@ -38,16 +39,10 @@ function NoteBody({ previous, onSave, onClose }: Omit<NoteDialogProps, keyof Fee
   useEffect(() => field.current?.focus(), [])
   const trimmed = text.trim()
   const write = useCallback((event: ChangeEvent<HTMLTextAreaElement>) => setText(event.target.value), [])
-  const [saving, setSaving] = useState(false)
-  const save = useCallback(async () => {
-    if (trimmed === "" || saving) return
-    setSaving(true)
-    try {
-      if (await onSave(trimmed) !== false) onClose()
-    } finally {
-      setSaving(false)
-    }
-  }, [onClose, onSave, saving, trimmed])
+  const { submitting: saving, failed, submit } = useSubmit(onSave, onClose)
+  const save = useCallback(() => {
+    if (trimmed !== "") void submit(trimmed)
+  }, [submit, trimmed])
   const keys = useCallback((event: KeyboardEvent<HTMLTextAreaElement>) => {
     if (event.key !== "Enter" || !(event.metaKey || event.ctrlKey)) return
     event.preventDefault()
@@ -79,6 +74,7 @@ function NoteBody({ previous, onSave, onClose }: Omit<NoteDialogProps, keyof Fee
           placeholder="Add a note…"
           className="min-h-12 rounded-none bg-transparent! p-0 text-[15px] leading-5 caret-accent shadow-none! transition-none"
         />
+        <SubmitProblem failed={failed} />
       </div>
       <div className="flex justify-end">
         <Button variant="primary" shape="pill" size="sm" loading={saving} disabled={trimmed === ""} onClick={save}>

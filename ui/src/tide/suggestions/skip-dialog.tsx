@@ -7,6 +7,7 @@ import { Button } from "../../button.tsx"
 import { cn } from "../../lib/cn.ts"
 import { Textarea } from "../../textarea.tsx"
 import { FeedbackPopover, type FeedbackProps } from "./feedback-popover.tsx"
+import { type Submit, SubmitProblem, useSubmit } from "./feedback-submit.tsx"
 
 /** Why a suggestion can be skipped, in the order the dialog offers them, as it words each. */
 export const SKIP_REASONS: ReadonlyArray<readonly [SkipReason, string]> = [
@@ -58,8 +59,8 @@ function ReasonChip({ reason, label, picked, onToggle }: {
 }
 
 export interface SkipDialogProps extends FeedbackProps {
-  /** Skips it with what was picked and written. */
-  readonly onSkip: (feedback: SkipFeedback) => unknown
+  /** Skips it with what was picked and written. The dialog closes once it resolves `true` (`Submit`). */
+  readonly onSkip: Submit<SkipFeedback>
   /** "Skip this reply", "Skip this post". */
   readonly title?: string
 }
@@ -97,13 +98,13 @@ function SkipBody({ onSkip, onClose }: {
     setPicked((current) => current.includes(reason) ? current.filter((each) => each !== reason) : [...current, reason])
   }, [])
   const write = useCallback((event: ChangeEvent<HTMLTextAreaElement>) => setWhy(event.target.value), [])
+  const { submitting, failed, submit } = useSubmit(onSkip, onClose)
   const skip = useCallback(() => {
     const note = why.trim()
     // Kept in the order the chips show, whatever order they were picked in.
     const reasons = SKIP_REASONS.flatMap(([reason]) => picked.includes(reason) ? [reason] : [])
-    onClose()
-    onSkip(note === "" ? { reasons } : { reasons, note })
-  }, [onClose, onSkip, picked, why])
+    void submit(note === "" ? { reasons } : { reasons, note })
+  }, [picked, submit, why])
   const keys = useCallback((event: KeyboardEvent<HTMLTextAreaElement>) => {
     if (event.key !== "Enter" || !(event.metaKey || event.ctrlKey)) return
     event.preventDefault()
@@ -131,6 +132,7 @@ function SkipBody({ onSkip, onClose }: {
           </label>
           <Textarea
             id={whyId}
+            readOnly={submitting}
             value={why}
             onChange={write}
             onKeyDown={keys}
@@ -139,10 +141,11 @@ function SkipBody({ onSkip, onClose }: {
             className="min-h-12 rounded-none bg-transparent! p-0 text-[15px] leading-5 caret-accent shadow-none! transition-none"
           />
         </div>
+        <SubmitProblem failed={failed} />
       </div>
 
       <div className="flex justify-end">
-        <Button variant="primary" shape="pill" size="sm" onClick={skip}>Skip</Button>
+        <Button variant="primary" shape="pill" size="sm" loading={submitting} onClick={skip}>Skip</Button>
       </div>
     </>
   )

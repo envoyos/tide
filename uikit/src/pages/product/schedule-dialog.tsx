@@ -35,7 +35,10 @@ const EXPIRES = hoursFromNow(6)
 const SCHEDULED = hoursFromNow(20)
 
 const SAID = new Intl.DateTimeFormat("en-US", { timeZone: ZONE, dateStyle: "medium", timeStyle: "short" })
-const said = (at: Date) => toast.success({ title: `Scheduled for ${SAID.format(at)}` })
+const said = (at: Date) => {
+  toast.success({ title: `Scheduled for ${SAID.format(at)}` })
+  return true
+}
 const unscheduled = () => toast.success({ title: "Back in the tray" })
 
 type Demo = "post" | "shaded" | "reply" | "loading" | "none" | "scheduled"

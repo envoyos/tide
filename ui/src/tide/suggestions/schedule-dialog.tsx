@@ -11,6 +11,7 @@ import { cn } from "../../lib/cn.ts"
 import { Skeleton } from "../../skeleton.tsx"
 import { TimePicker } from "../../time-picker.tsx"
 import { fromWallClock, toWallClock } from "../calendar/time-zone.ts"
+import { type Submit, SubmitProblem, useSubmit } from "./feedback-submit.tsx"
 import { whenPhrase, whenWords } from "./schedule-words.ts"
 
 /** A good time to post, and how active the account's audience is then (any scale; the busiest slot fills its bar). */
@@ -154,8 +155,8 @@ export interface ScheduleDialogProps {
   readonly until?: Date | null
   /** When it is scheduled now, to move it or take it off the calendar. */
   readonly scheduledAt?: Date | null
-  /** Schedules it at the time chosen. */
-  readonly onSchedule: (at: Date) => unknown
+  /** Schedules it at the time chosen. The dialog closes once it resolves `true` (`Submit`). */
+  readonly onSchedule: Submit<Date>
   /** Takes a scheduled one off the calendar; offered only with `scheduledAt`. */
   readonly onUnschedule?: () => unknown
   /** How good a time is to post, 0 to 1, from the best times grid: a bar beside each quarter hour in the time list. */
@@ -242,11 +243,10 @@ function ScheduleBody({
     [day, isOpen, timeZone]
   )
 
+  const { submitting, failed, submit } = useSubmit(onSchedule, onClose)
   const confirm = useCallback(() => {
-    if (chosen === null || !isOpen(chosen)) return
-    onClose()
-    onSchedule(chosen)
-  }, [chosen, isOpen, onClose, onSchedule])
+    if (chosen !== null && isOpen(chosen)) void submit(chosen)
+  }, [chosen, isOpen, submit])
   const unschedule = useCallback(() => {
     onClose()
     onUnschedule?.()
@@ -314,6 +314,7 @@ function ScheduleBody({
               {whenPhrase(toWallClock(until, timeZone), today, hourCycle)}.
             </p>
           )}
+        <SubmitProblem failed={failed} className="mt-4" />
       </div>
 
       <div className="flex shrink-0 flex-col gap-3 border-t border-hairline px-6 pt-4 pb-6 sm:flex-row sm:items-center">
@@ -339,7 +340,7 @@ function ScheduleBody({
               </Button>
             )}
           <DialogClose size="md" block={false}>Cancel</DialogClose>
-          <Button variant="primary" size="md" disabled={!ready} onClick={confirm}>
+          <Button variant="primary" size="md" loading={submitting} disabled={!ready} onClick={confirm}>
             {scheduledAt === null ? "Schedule" : "Move"}
           </Button>
         </div>

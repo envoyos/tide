@@ -57,7 +57,10 @@ const EXAMPLE_IMAGES: EditorImages = {
   remove: () => {}
 }
 
-const saved = () => toast.success({ title: "Saved your version", description: "Example: nothing changes." })
+const saved = () => {
+  toast.success({ title: "Saved your version", description: "Example: nothing changes." })
+  return true
+}
 const cancelled = () => toast({ title: "Cancelled" })
 
 function Kinds() {
@@ -80,7 +83,7 @@ function Kinds() {
   }, [])
   const save = useCallback(() => {
     setOpen(false)
-    saved()
+    return saved()
   }, [])
   if (entry === undefined) return null
   const presentation = choice === "kind" ? (editsInline(kind) ? "inline" : "dialog") : choice
@@ -128,7 +131,7 @@ function LongThread() {
   const hide = useCallback(() => setOpen(false), [])
   const save = useCallback(() => {
     setOpen(false)
-    saved()
+    return saved()
   }, [])
   return (
     <div className="flex w-full max-w-[560px] flex-col gap-4">

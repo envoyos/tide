@@ -133,17 +133,23 @@ export function AngleCard({ angle, conversation, account, subject }: {
   const edit = useCallback(() => setEditing(edited ?? draftOfAngle(angle)), [angle, edited])
   const cancel = useCallback(() => setEditing(null), [])
   const save = useCallback(async (draft: Draft) => {
-    setEditing(null)
-    if (!keepable) return setEdited(draft)
-    if (kept === null) return keep(false, draft)
+    if (!keepable || kept === null) {
+      setEditing(null)
+      if (!keepable) setEdited(draft)
+      // A keep that fails opens the editor again on the draft.
+      else await keep(false, draft)
+      return true
+    }
+    // The editor stays open on the edits until the server has them.
     const exit = await move({ _tag: "Edit", id: kept.id, draft })
     if (Exit.isFailure(exit)) {
       toast.error({ title: "That edit wasn't saved", description: "Try again in a moment." })
-      setEditing(draft)
-      return
+      return false
     }
+    setEditing(null)
     setEdited(draft)
     toast.success({ title: "Edit saved" })
+    return true
   }, [keep, keepable, kept, move])
 
   return (

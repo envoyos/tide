@@ -18,7 +18,10 @@ export const meta: PageMeta = {
   uses: ["@ui-sdk/react/popover", "@ui-sdk/react/textarea"]
 }
 
-const saved = (text: string) => toast.success({ title: "Note added", description: text })
+const saved = (text: string) => {
+  toast.success({ title: "Note added", description: text })
+  return true
+}
 
 function Demos() {
   const [anchor, setAnchor] = useState<HTMLElement | null>(null)

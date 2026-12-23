@@ -20,6 +20,7 @@ import {
   useKeyedList
 } from "./editor-fields.tsx"
 import { type EditorImages, ImagesField } from "./editor-images.tsx"
+import { type Submit, SubmitProblem, useSubmit } from "./feedback-submit.tsx"
 
 const isDraft = Schema.is(Draft)
 
@@ -39,7 +40,7 @@ interface FrameProps {
   /** The draft the fields make; `null` while a required field is empty. */
   readonly next: Draft | null
   readonly draft: Draft
-  readonly onSave: (draft: Draft) => unknown
+  readonly onSave: Submit<Draft>
   readonly onCancel: () => void
   readonly children: ReactNode
   readonly counter?: ReactNode
@@ -48,7 +49,8 @@ interface FrameProps {
 /** The fields' box: Esc cancels and ⌘↩ saves from any field; Save waits for a change that decodes as a `Draft`. */
 function Frame({ next, draft, onSave, onCancel, children, counter }: FrameProps) {
   const box = useRef<HTMLFieldSetElement>(null)
-  const [saving, setSaving] = useState(false)
+  // The caller closes the editor once a save is done.
+  const { submitting: saving, failed, submit } = useSubmit(onSave)
   // The server decodes the same schema: a draft it would refuse never saves
   const ready = !saving && next !== null && isDraft(next) && !sameDraft(next, draft)
 
@@ -57,15 +59,9 @@ function Frame({ next, draft, onSave, onCancel, children, counter }: FrameProps)
     box.current?.querySelector<HTMLElement>("input, textarea")?.focus()
   }, [])
 
-  const save = useCallback(async () => {
-    if (!ready) return
-    setSaving(true)
-    try {
-      await onSave(next)
-    } finally {
-      setSaving(false)
-    }
-  }, [next, onSave, ready])
+  const save = useCallback(() => {
+    if (ready) void submit(next)
+  }, [next, ready, submit])
   const keys = useCallback((event: KeyboardEvent<HTMLElement>) => {
     if (event.key === "Escape") {
       event.preventDefault()
@@ -84,6 +80,7 @@ function Frame({ next, draft, onSave, onCancel, children, counter }: FrameProps)
       <fieldset ref={box} disabled={saving} className={cn("flex min-w-0 flex-col", counter ? "gap-2" : "gap-4")}>
         <legend className="sr-only">Edit the draft</legend>
         {children}
+        <SubmitProblem failed={failed} />
         <div className="flex flex-wrap items-center gap-2">
           {counter ?
             <div className="me-auto">{counter}</div> :
@@ -484,8 +481,11 @@ export interface SuggestionEditorProps {
   readonly draft: Draft
   /** The longest post the account can make (280 without Premium). */
   readonly limit: number
-  /** Saves the owner's version: every text trimmed, nothing required empty. */
-  readonly onSave: (draft: Draft) => unknown
+  /**
+   * Saves the owner's version: every text trimmed, nothing required empty. On `false` or a rejection (`Submit`) the
+   * edits stay for another try; on `true` the caller closes the editor.
+   */
+  readonly onSave: Submit<Draft>
   readonly onCancel: () => void
   /** `inline` for reply, mention reply, quote and post; `dialog` for thread, article, video idea and visual. */
   readonly presentation?: "inline" | "dialog"

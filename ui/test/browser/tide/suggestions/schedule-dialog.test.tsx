@@ -1,4 +1,4 @@
-import { afterEach, assert, describe, it, vi } from "@effect/vitest"
+import { afterEach, assert, describe, expect, it, vi } from "@effect/vitest"
 import { act } from "react"
 import { userEvent } from "vitest/browser"
 
@@ -18,14 +18,17 @@ const LATER: ScheduleSlot = { at: new Date(start + 48 * HOUR), activity: 1 }
 
 const SLOTS = [SOONER, LATER]
 
-const render = async (until: Date | null) => {
-  const onSchedule = vi.fn()
+const render = async (
+  until: Date | null,
+  onSchedule: (at: Date) => boolean | PromiseLike<boolean> = vi.fn(() => true),
+  onOpenChange = vi.fn()
+) => {
   const root = mount(document.createElement("div"))
   await act(async () =>
     root.render(
       <ScheduleDialog
         open
-        onOpenChange={vi.fn()}
+        onOpenChange={onOpenChange}
         slots={SLOTS}
         until={until}
         timeZone="UTC"
@@ -37,7 +40,7 @@ const render = async (until: Date | null) => {
   const button = (name: string) =>
     [...document.querySelectorAll<HTMLButtonElement>("[role=dialog] button")]
       .find((element) => element.textContent?.trim() === name)!
-  return { onSchedule, slots, button }
+  return { onSchedule: vi.mocked(onSchedule), slots, button }
 }
 
 describe("ScheduleDialog", () => {
@@ -56,5 +59,21 @@ describe("ScheduleDialog", () => {
     await userEvent.click(button("Schedule"))
 
     assert.deepStrictEqual(onSchedule.mock.calls, [[LATER.at]])
+  })
+
+  it("a schedule that fails stays open on the time picked, says so, and can be tried again", async () => {
+    const onOpenChange = vi.fn()
+    const { slots, button } = await render(null, () => Promise.reject(new Error("offline")), onOpenChange)
+
+    await userEvent.click(slots[1]!)
+    await userEvent.click(button("Schedule"))
+
+    await expect.poll(() => document.querySelector("[role=dialog] [role=alert]")?.textContent).toBe(
+      "That didn't go through. Try again."
+    )
+    assert.deepStrictEqual(
+      [slots[1]!.getAttribute("aria-pressed"), button("Schedule").disabled, onOpenChange.mock.calls],
+      ["true", false, []]
+    )
   })
 })
