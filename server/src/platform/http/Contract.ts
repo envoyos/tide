@@ -1,4 +1,10 @@
-import { ContractCheck, ContractVersion, contractVersionHeader, MalformedIds } from "@envoyos/tide-domain/Contract"
+import {
+  ContractCheck,
+  ContractVersion,
+  contractVersionHeader,
+  MalformedIds,
+  RequestLimits
+} from "@envoyos/tide-domain/Contract"
 import { ClientOutdated, NotFound } from "@envoyos/tide-domain/Errors"
 import * as Effect from "effect/Effect"
 import * as HttpApiMiddleware from "effect/http-api/HttpApiMiddleware"
@@ -48,3 +54,13 @@ export const MalformedIdsLive = HttpApiMiddleware.layerSchemaErrorTransform(
       return yield* new NotFound({ resource: prefix > 0 ? id.slice(0, prefix) : name ?? "resource", id })
     })
 )
+
+/**
+ * The request limits run in front of the API (`withRequestLimits` in `roles/Api.ts`), so a refused request never
+ * reaches it: inside, the middleware only passes the request on.
+ *
+ * @stability unstable
+ * @category operations
+ * @since 0.1.0
+ */
+export const RequestLimitsLive = Layer.succeed(RequestLimits, (httpEffect) => httpEffect)

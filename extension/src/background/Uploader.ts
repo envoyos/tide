@@ -192,7 +192,7 @@ export class Uploader extends Context.Service<Uploader, {
                   false
                 ),
               InvalidRequest: (error) =>
-                // Too much in one batch: sent again in halves, as for a 413.
+                // Too much in one batch: sent again in halves, as for a body over the limit.
                 error.problem === "outOfRange" && batch.records.length > 1
                   ? Effect.as(halve(batch), true)
                   // A batch tide can't read never will be: it goes, so the ones after it can.
@@ -202,14 +202,10 @@ export class Uploader extends Context.Service<Uploader, {
                       fail("tide couldn't read a batch, so it was dropped.", 0)
                     ),
                     true
-                  )
+                  ),
+              PayloadTooLarge: () => Effect.as(halve(batch), true)
             }),
-            Effect.catch((error) => {
-              if (error._tag === "HttpClientError" && error.response?.status === 413) {
-                return Effect.as(halve(batch), true)
-              }
-              return Effect.as(fail("Can't reach tide.", state.failures + 1), false)
-            })
+            Effect.catch(() => Effect.as(fail("Can't reach tide.", state.failures + 1), false))
           )
         })
 
@@ -298,16 +294,11 @@ export class Uploader extends Context.Service<Uploader, {
             Effect.catchTags({
               ClientOutdated: () => Effect.succeed<PairOutcome>({ outcome: "outdated" }),
               NotFound: () => Effect.succeed<PairOutcome>({ outcome: "unknownCode" }),
-              Conflict: () => Effect.succeed<PairOutcome>({ outcome: "deviceLimit" })
+              Conflict: () => Effect.succeed<PairOutcome>({ outcome: "deviceLimit" }),
+              // Once an address has tried too many codes.
+              RateLimited: () => Effect.succeed<PairOutcome>({ outcome: "tooManyTries" })
             }),
-            // tide answers 429, outside the contract, once an address has tried too many codes.
-            Effect.catch((error) =>
-              Effect.succeed<PairOutcome>({
-                outcome: error._tag === "HttpClientError" && error.response?.status === 429
-                  ? "tooManyTries"
-                  : "unreachable"
-              })
-            )
+            Effect.catch(() => Effect.succeed<PairOutcome>({ outcome: "unreachable" }))
           )
           if (typeof redeemed !== "string") return redeemed
           // A token of a kind this build doesn't know.

@@ -1,5 +1,15 @@
 import { assert, describe, it } from "@effect/vitest"
-import { classOf } from "../../../../src/platform/ratelimit/RateLimits.ts"
+import { TideApi } from "@envoyos/tide-domain/Api"
+import { PairingCode } from "@envoyos/tide-domain/devices/Pairing"
+import { isRetryable, RateLimited } from "@envoyos/tide-domain/Errors"
+import { Effect, Layer } from "effect"
+import { HttpClient, HttpClientResponse, HttpRouter, HttpServerResponse } from "effect/http"
+import * as HttpApiClient from "effect/http-api/HttpApiClient"
+
+import { Callers, LiveCredentials } from "../../../../src/platform/http/Caller.ts"
+import { Idempotency } from "../../../../src/platform/http/Idempotency.ts"
+import { classOf, LIMITS, RateLimiterLive } from "../../../../src/platform/ratelimit/RateLimits.ts"
+import { withRequestLimits } from "../../../../src/roles/Api.ts"
 
 describe("classOf", () => {
   it.each(
@@ -18,3 +28,37 @@ describe("classOf", () => {
     assert.strictEqual(classOf(method, path), expected)
   })
 })
+
+it.effect("a typed client decodes a refused pairing as a retryable RateLimited", () =>
+  Effect.gen(function*() {
+    const routes = withRequestLimits(
+      HttpRouter.add("POST", "/tide/devices/pair", Effect.succeed(HttpServerResponse.empty({ status: 404 })))
+    ).pipe(
+      Layer.provide([Layer.mock(Idempotency)({}), RateLimiterLive]),
+      Layer.provide(Callers.layer),
+      Layer.provide(Layer.mock(LiveCredentials)({}))
+    )
+    const { dispose, handler } = HttpRouter.toWebHandler(routes, { disableLogger: true })
+    yield* Effect.addFinalizer(() => Effect.promise(dispose))
+
+    const client = yield* HttpApiClient.make(TideApi, { baseUrl: "https://tide.example.org" }).pipe(
+      Effect.provideService(
+        HttpClient.HttpClient,
+        HttpClient.make((request) =>
+          Effect.promise(async () =>
+            HttpClientResponse.fromWeb(
+              request,
+              await handler(new Request(request.url, { method: request.method, body: "{}" }))
+            )
+          )
+        )
+      )
+    )
+    const pair = client.pairing.pair({ payload: { code: PairingCode.make("ABCDEFGH") } }).pipe(Effect.flip)
+
+    for (let attempt = 0; attempt < LIMITS.pair.limit; attempt++) yield* pair
+    const refused = yield* pair
+
+    assert.instanceOf(refused, RateLimited)
+    assert.isTrue(isRetryable(refused))
+  }))

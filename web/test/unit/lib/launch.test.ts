@@ -21,7 +21,7 @@ it("keeps the previous workspace through throttling and hides it when access is 
   const previous = AsyncResult.success("account")
   const refresh = (error: RateLimited | Forbidden) =>
     duringRefresh(AsyncResult.failure(Cause.fail(error), { previousSuccess: Option.some(previous) }))
-  assert.strictEqual(refresh(new RateLimited({ retryAfterSeconds: 1 })), previous)
+  assert.strictEqual(refresh(new RateLimited({ retryAfter: 1 })), previous)
   assert.isTrue(AsyncResult.isFailure(refresh(new Forbidden({ reason: "missingScope" }))))
 })
 

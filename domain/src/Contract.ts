@@ -5,7 +5,7 @@
  * @since 0.0.1
  */
 import * as HttpApiMiddleware from "effect/http-api/HttpApiMiddleware"
-import { ClientOutdated, Internal, NotFound } from "./Errors.ts"
+import { ClientOutdated, Internal, NotFound, PayloadTooLarge, RateLimited } from "./Errors.ts"
 
 /**
  * @stability unstable
@@ -74,4 +74,18 @@ export class DefectReporting extends HttpApiMiddleware.Service<DefectReporting>(
 export class MalformedIds extends HttpApiMiddleware.Service<MalformedIds>()(
   "@envoyos/tide-domain/Contract/MalformedIds",
   { error: NotFound }
+) {}
+
+/**
+ * The refusals any request can get before its endpoint runs: too many requests of its kind ({@link RateLimited}) or a
+ * body over its route's limit ({@link PayloadTooLarge}). The server answers them in front of the API; declaring them
+ * here puts them in every endpoint's errors, so typed clients decode them.
+ *
+ * @stability unstable
+ * @category middleware
+ * @since 0.1.0
+ */
+export class RequestLimits extends HttpApiMiddleware.Service<RequestLimits>()(
+  "@envoyos/tide-domain/Contract/RequestLimits",
+  { error: [RateLimited, PayloadTooLarge] }
 ) {}

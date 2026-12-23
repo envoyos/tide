@@ -4,6 +4,7 @@
  *
  * @since 0.0.1
  */
+import { PayloadTooLarge, RateLimited } from "@envoyos/sdk/Errors"
 import * as Schema from "effect/Schema"
 import { CycleId, ExperimentId, MemoryId, SuggestionId } from "./Ids.ts"
 
@@ -153,15 +154,15 @@ export class ClientOutdated extends Schema.TaggedError<ClientOutdated>("@envoyos
 ) {}
 
 /**
+ * The platform's refusals before an endpoint runs, so one from the EnvoyOS host and one from Tide decode the same
+ * way: `RateLimited` (429, with a `retry-after` header and the seconds to wait in `retryAfter`) and `PayloadTooLarge`
+ * (413, a body over its route's limit).
+ *
  * @stability unstable
  * @category errors
- * @since 0.0.1
+ * @since 0.1.0
  */
-export class RateLimited extends Schema.TaggedError<RateLimited>("@envoyos/tide-domain/Errors/RateLimited")(
-  "RateLimited",
-  { retryAfterSeconds: Schema.Int },
-  { httpApiStatus: 429 }
-) {}
+export { PayloadTooLarge, RateLimited }
 
 /**
  * An unexpected failure on the server. The request id finds its logs.
@@ -228,7 +229,7 @@ export class OverBudget extends Schema.TaggedError<OverBudget>("@envoyos/tide-do
  * import { assert } from "@effect/vitest"
  * import { isRetryable, NotFound, RateLimited } from "@envoyos/tide-domain/Errors"
  *
- * assert.isTrue(isRetryable(RateLimited.make({ retryAfterSeconds: 30 })))
+ * assert.isTrue(isRetryable(RateLimited.make({ retryAfter: 30 })))
  * assert.isFalse(isRetryable(NotFound.make({ resource: "account", id: "x" })))
  * ```
  *

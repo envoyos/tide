@@ -261,6 +261,9 @@ importers:
 
   domain:
     dependencies:
+      '@envoyos/sdk':
+        specifier: 0.1.0-beta.3
+        version: 0.1.0-beta.3(effect@4.2.2)
       effect:
         specifier: 'catalog:'
         version: 4.2.2

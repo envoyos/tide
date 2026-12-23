@@ -1,7 +1,8 @@
 // Rate limits by class, as fixed windows through Effect's `RateLimiter`. Its store is in process (`ROLE=all` serves
 // every request); a deployment that splits `api` across processes swaps it for Valkey's (`layerStoreRedis`), as
-// bluechip does. A request past its class's limit is refused with `429` and `Retry-After`. If the store fails, reads
-// go through (with a warning) and everything else is refused.
+// bluechip does. A request past its class's limit is refused with the domain's `RateLimited` (`429`) and `Retry-After`.
+// If the store fails, reads go through (with a warning) and everything else is refused.
+import { RateLimited } from "@envoyos/tide-domain/Errors"
 import * as Duration from "effect/Duration"
 import * as Effect from "effect/Effect"
 import * as HttpRouter from "effect/http/HttpRouter"
@@ -10,6 +11,7 @@ import * as HttpServerResponse from "effect/http/HttpServerResponse"
 import * as Layer from "effect/Layer"
 import * as RateLimiter from "effect/persistence/RateLimiter"
 import * as Schema from "effect/Schema"
+
 import { Callers } from "../http/Caller.ts"
 
 /**
@@ -68,20 +70,8 @@ export const classOf = (method: string, path: string): RateClass | undefined => 
 }
 
 /**
- * A request past its class's limit, or one refused because the limits can't be checked.
- *
- * @stability unstable
- * @category services
- * @since 0.0.1
- */
-export class RateLimited extends Schema.TaggedError<RateLimited>("@envoyos/tide-server/RateLimits/RateLimited")(
-  "RateLimited",
-  { class: RateClass, retryAfterSeconds: Schema.Int, unavailable: Schema.Boolean }
-) {}
-
-/**
  * Consumes one of `subject`'s requests of `rateClass`: fails `RateLimited` past the limit, and when the store can't
- * be reached for anything but reads.
+ * be reached for anything but reads (retry in a minute).
  *
  * @stability unstable
  * @category operations
@@ -100,16 +90,12 @@ export const consume = Effect.fnUntraced(function*(rateClass: RateClass, subject
     Effect.catchTag("RateLimiterError", (error) => {
       if (error.reason._tag === "RateLimitExceeded") {
         return Effect.fail(
-          new RateLimited({
-            class: rateClass,
-            retryAfterSeconds: Math.max(1, Math.ceil(Duration.toSeconds(error.reason.retryAfter))),
-            unavailable: false
-          })
+          new RateLimited({ retryAfter: Math.max(1, Math.ceil(Duration.toSeconds(error.reason.retryAfter))) })
         )
       }
       return rateClass === "read"
         ? Effect.logWarning("Rate limits unavailable: a read went through unlimited", error)
-        : Effect.fail(new RateLimited({ class: rateClass, retryAfterSeconds: 60, unavailable: true }))
+        : Effect.fail(new RateLimited({ retryAfter: 60 }))
     })
   )
 })
@@ -122,6 +108,8 @@ export const consume = Effect.fnUntraced(function*(rateClass: RateClass, subject
  * @since 0.0.1
  */
 export const RateLimiterLive = RateLimiter.layer.pipe(Layer.provide(RateLimiter.layerStoreMemory))
+
+const encodeRefusal = Schema.encodeSync(RateLimited)
 
 /**
  * The API's limits, per request, before anything else runs.
@@ -148,16 +136,14 @@ export const RateLimitMiddleware = HttpRouter.middleware<{ provides: Callers }>(
           : caller.device ?? caller.session ?? caller.address
         return yield* consume(rateClass, subject).pipe(
           Effect.provideService(RateLimiter.RateLimiter, limiter),
-          Effect.andThen(httpEffect),
-          Effect.catchTag("RateLimited", (refused) =>
-            Effect.succeed(HttpServerResponse.jsonUnsafe(
-              {
-                _tag: "RateLimited",
-                class: refused.class,
-                message: refused.unavailable ? "Try again in a minute." : "Too many requests: try again shortly."
-              },
-              { status: 429, headers: { "retry-after": String(refused.retryAfterSeconds) } }
-            )))
+          Effect.matchEffect({
+            onFailure: (refused) =>
+              Effect.succeed(HttpServerResponse.jsonUnsafe(encodeRefusal(refused), {
+                status: 429,
+                headers: { "retry-after": String(refused.retryAfter ?? 60) }
+              })),
+            onSuccess: () => httpEffect
+          })
         )
       }).pipe(Effect.provideService(Callers, callers))
   })

@@ -6,6 +6,7 @@ import {
   Internal,
   InvalidRequest,
   NotFound,
+  PayloadTooLarge,
   RateLimited,
   Unauthenticated,
   Unavailable
@@ -27,6 +28,7 @@ describe("Errors", () => {
             NotFound,
             Conflict,
             ClientOutdated,
+            PayloadTooLarge,
             RateLimited,
             Internal,
             Unavailable
@@ -39,7 +41,7 @@ describe("Errors", () => {
 
     assert.deepStrictEqual(
       Object.keys(responses).filter((status) => status !== "204").sort(),
-      ["400", "401", "403", "404", "409", "426", "429", "500", "503"]
+      ["400", "401", "403", "404", "409", "413", "426", "429", "500", "503"]
     )
   })
 })

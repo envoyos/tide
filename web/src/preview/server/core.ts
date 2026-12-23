@@ -2,7 +2,13 @@ import { TideApi } from "@envoyos/tide-domain/Api"
 import { SignedIn } from "@envoyos/tide-domain/api/AuthApi"
 import { ServerVersion } from "@envoyos/tide-domain/api/SystemApi"
 import { Authentication, CurrentUser, SESSION_SCOPES } from "@envoyos/tide-domain/Auth"
-import { ContractCheck, ContractVersion, DefectReporting, MalformedIds } from "@envoyos/tide-domain/Contract"
+import {
+  ContractCheck,
+  ContractVersion,
+  DefectReporting,
+  MalformedIds,
+  RequestLimits
+} from "@envoyos/tide-domain/Contract"
 import { ClientOutdated, Unauthenticated } from "@envoyos/tide-domain/Errors"
 import { heartbeatInterval, LiveEvent } from "@envoyos/tide-domain/events/LiveEvent"
 import * as DateTime from "effect/DateTime"
@@ -29,6 +35,7 @@ export const MiddlewareLive = Layer.mergeAll(
   ),
   Layer.succeed(DefectReporting, (httpEffect) => httpEffect),
   Layer.succeed(MalformedIds, (httpEffect) => httpEffect),
+  Layer.succeed(RequestLimits, (httpEffect) => httpEffect),
   Layer.effect(
     Authentication,
     Effect.gen(function*() {

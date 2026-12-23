@@ -34,7 +34,7 @@ import { SuggestionsApi } from "./api/SuggestionsApi.ts"
 import { SystemApi } from "./api/SystemApi.ts"
 import { TelegramApi } from "./api/TelegramApi.ts"
 import { WindowsApi } from "./api/WindowsApi.ts"
-import { ContractCheck, DefectReporting, MalformedIds, TideRelease } from "./Contract.ts"
+import { ContractCheck, DefectReporting, MalformedIds, RequestLimits, TideRelease } from "./Contract.ts"
 
 /**
  * The contract shared by the server (handlers), the web app and the extension (typed clients). Groups are added by
@@ -78,6 +78,7 @@ export class TideApi extends HttpApi.make("tide")
   .middleware(DefectReporting)
   .middleware(MalformedIds)
   .middleware(ContractCheck)
+  .middleware(RequestLimits)
   .prefix("/tide")
   .annotateMerge(OpenApi.annotations({ title: "tide API", version: TideRelease }))
 {}

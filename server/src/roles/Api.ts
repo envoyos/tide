@@ -31,7 +31,7 @@ import { TelegramHandlers } from "../modules/telegram/http.ts"
 import { MeHandlers } from "../modules/users/http.ts"
 import { WindowsHandlers } from "../modules/windows/http.ts"
 import { BodyLimitMiddleware } from "../platform/http/BodyLimit.ts"
-import { ContractCheckLive, MalformedIdsLive } from "../platform/http/Contract.ts"
+import { ContractCheckLive, MalformedIdsLive, RequestLimitsLive } from "../platform/http/Contract.ts"
 import { IdempotencyMiddleware } from "../platform/http/Idempotency.ts"
 import { RateLimitMiddleware } from "../platform/ratelimit/RateLimits.ts"
 
@@ -68,7 +68,7 @@ const ApiHandlers = Layer.mergeAll(
   ExperimentsHandlers,
   OverlayHandlers
 ).pipe(
-  Layer.provideMerge(Layer.mergeAll(ContractCheckLive, MalformedIdsLive, AuthenticationLive))
+  Layer.provideMerge(Layer.mergeAll(ContractCheckLive, MalformedIdsLive, RequestLimitsLive, AuthenticationLive))
 )
 
 /**
