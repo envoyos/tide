@@ -17,20 +17,21 @@ const BUBBLE = [
 
 export type SliderProps = Omit<ComponentProps<typeof SliderRoot>, "className" | "children"> & {
   readonly className?: string
-  /** How the bubble above each thumb writes its value. */
+  /** How the bubble above each thumb writes its value. Screen readers announce the same text. */
   readonly formatValue?: (value: number) => string
-  /** One accessible name per thumb. */
+  /** One accessible name per thumb. Defaults to "Value" for one thumb and "Minimum" and "Maximum" for a range. */
   readonly thumbLabels?: ReadonlyArray<string>
 }
 
-const DEFAULT_LABELS = ["Value", "End"] as const
+const ONE_LABEL = ["Value"] as const
+const RANGE_LABELS = ["Minimum", "Maximum"] as const
 const plain = (value: number) => String(value)
 
 /** The thumb grows while dragged and a bubble with the value rides above it. */
 export function Slider({
   className,
-  formatValue = plain,
-  thumbLabels = DEFAULT_LABELS,
+  formatValue,
+  thumbLabels,
   onValueCommit,
   value,
   defaultValue,
@@ -40,6 +41,7 @@ export function Slider({
   const initial = value ?? defaultValue ?? 0
   const count = Array.isArray(initial) ? initial.length : 1
   const thumbs = useMemo(() => Array.from({ length: count }, (_, index) => index), [count])
+  const labels = thumbLabels ?? (count === 1 ? ONE_LABEL : RANGE_LABELS)
   const commit = useCallback<NonNullable<SliderProps["onValueCommit"]>>(
     (next, details) => {
       trigger("selection")
@@ -50,7 +52,7 @@ export function Slider({
   const bubble = useCallback(
     (state: { readonly thumbValue: number }) => (
       <span aria-hidden="true" className={BUBBLE}>
-        {formatValue(state.thumbValue)}
+        {(formatValue ?? plain)(state.thumbValue)}
       </span>
     ),
     [formatValue]
@@ -58,6 +60,7 @@ export function Slider({
 
   return (
     <SliderRoot
+      {...(formatValue === undefined ? {} : { format: formatValue })}
       {...props}
       {...(value === undefined ? {} : { value })}
       {...(defaultValue === undefined ? {} : { defaultValue })}
@@ -74,7 +77,7 @@ export function Slider({
             <SliderThumb
               key={index}
               index={index}
-              aria-label={thumbLabels[index] ?? `Thumb ${String(index + 1)}`}
+              aria-label={labels[index] ?? `Thumb ${String(index + 1)}`}
               className={cn(
                 "group/thumb size-5 rounded-full bg-white shadow-(--shadow-knob)",
                 "transition-[scale,box-shadow] duration-200 ease-swift hover:scale-110 data-dragging:scale-[1.25] motion-reduce:transition-none",
