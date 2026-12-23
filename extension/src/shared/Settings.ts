@@ -38,6 +38,7 @@ export interface Settings {
   readonly captureAnalytics: boolean
   /** Nothing is uploaded or sent while offline; every capture stays on this computer until cleared. */
   readonly offline: boolean
+  /** Off unless chosen: uploads keep a copy in Tide, and a second one here takes disk for little. */
   readonly keepLocal: KeepLocal
   /** Off entirely while offline: it would send post ids to tide. */
   readonly overlay: OverlaySettings
@@ -50,7 +51,7 @@ export const DEFAULT_SETTINGS: Settings = {
   captureInterface: true,
   captureAnalytics: true,
   offline: false,
-  keepLocal: "7d",
+  keepLocal: "off",
   overlay: { on: true, dots: true, ask: true, check: true, badges: true }
 }
 

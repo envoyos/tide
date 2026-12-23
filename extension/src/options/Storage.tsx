@@ -9,10 +9,11 @@ import {
   AlertDialogTitle
 } from "@envoyos/tide-ui/alert-dialog"
 import { Button } from "@envoyos/tide-ui/button"
-import { Field, FieldLabel } from "@envoyos/tide-ui/field"
+import { Field, FieldDescription, FieldLabel } from "@envoyos/tide-ui/field"
 import { NativeSelect, NativeSelectOption } from "@envoyos/tide-ui/native-select"
 import { Trash2Icon } from "lucide-react"
 import { type ChangeEvent, useCallback, useState } from "react"
+import { ARCHIVE_LIMIT_BYTES } from "../archive/Archive.ts"
 import { ask } from "../shared/Messages.ts"
 import type { KeepLocal, Settings } from "../shared/Settings.ts"
 import type { Status } from "../shared/Status.ts"
@@ -63,6 +64,9 @@ export function Storage({
             <NativeSelectOption key={option.value} value={option.value}>{option.label}</NativeSelectOption>
           ))}
         </NativeSelect>
+        <FieldDescription>
+          Off by default: uploads are kept in Tide. Up to {sizeOf(ARCHIVE_LIMIT_BYTES)}, the oldest go first.
+        </FieldDescription>
       </Field>
       <div className="flex items-center justify-between gap-4">
         <p className="text-sm">

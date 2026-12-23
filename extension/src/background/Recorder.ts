@@ -5,7 +5,7 @@ import { RECORD_VERSION } from "@envoyos/tide-domain/capture/Capture"
 import * as Context from "effect/Context"
 import * as Effect from "effect/Effect"
 import * as Layer from "effect/Layer"
-import { Archive } from "../archive/Archive.ts"
+import { Archive, ARCHIVE_LIMIT_BYTES } from "../archive/Archive.ts"
 import type { PageRecord } from "../capture/PageRecord.ts"
 import { publicPartOf } from "../capture/Privacy.ts"
 import { HOUR_MINUTES, todayOf } from "../shared/Counts.ts"
@@ -40,7 +40,7 @@ export class Recorder extends Context.Service<Recorder, {
     viewerHandle: string | undefined,
     pageViewerId: string | null
   ) => Effect.Effect<void>
-  /** Forgets kept records past the keep-local duration (never those captured offline) and old counts. */
+  /** Forgets kept records past the keep-local duration or the archive's size limit (never those captured offline) and old counts. */
   readonly sweep: Effect.Effect<void>
   readonly status: Effect.Effect<Status>
 }>()("@envoyos/tide-extension/Recorder") {
@@ -87,9 +87,10 @@ export class Recorder extends Context.Service<Recorder, {
       const sweep = Effect.gen(function*() {
         const settings = yield* Effect.promise(readSettings)
         const now = Date.now()
-        yield* archive.prune(
-          settings.keepLocal === "off" ? Number.POSITIVE_INFINITY : now - keepMsOf(settings.keepLocal)
-        )
+        yield* archive.prune({
+          before: settings.keepLocal === "off" ? Number.POSITIVE_INFINITY : now - keepMsOf(settings.keepLocal),
+          maxBytes: ARCHIVE_LIMIT_BYTES
+        })
         yield* tally.prune(now - TALLY_DAYS * 86_400_000, dayOf(now, offsetAt(now)))
       }).pipe(Effect.withSpan("Recorder.sweep"))
 

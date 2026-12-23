@@ -55,13 +55,26 @@ describe("Archive", () => {
       yield* archive.add([{ ...opened("https://x.com/offline"), capturedAt: at(2) }], true)
       yield* archive.add([{ ...opened("https://x.com/new"), capturedAt: at(10) }], false)
 
-      const dropped = yield* archive.prune(at(5))
+      const dropped = yield* archive.prune({ before: at(5), maxBytes: Number.POSITIVE_INFINITY })
       const page = yield* archive.page({ from: 0, to: at(60), viewerId: null, after: null, limit: 100 })
 
       assert.deepStrictEqual(
         [dropped, urlsOf(page.records), (yield* archive.totals).records],
         [1, ["https://x.com/offline", "https://x.com/new"], 2]
       )
+    }).pipe(Effect.provide(freshArchive())))
+
+  it.effect("pruned past its size limit: the oldest records not pinned go until it fits", () =>
+    Effect.gen(function*() {
+      const archive = yield* Archive
+      yield* archive.add([{ ...opened("https://x.com/offline"), capturedAt: at(1) }], true)
+      yield* archive.add([{ ...opened("https://x.com/old"), capturedAt: at(2) }], false)
+      yield* archive.add([{ ...opened("https://x.com/new"), capturedAt: at(3) }], false)
+
+      const dropped = yield* archive.prune({ before: 0, maxBytes: (yield* archive.totals).bytes - 1 })
+      const page = yield* archive.page({ from: 0, to: at(60), viewerId: null, after: null, limit: 100 })
+
+      assert.deepStrictEqual([dropped, urlsOf(page.records)], [1, ["https://x.com/offline", "https://x.com/new"]])
     }).pipe(Effect.provide(freshArchive())))
 
   it.effect("cleared: nothing kept, pinned or not", () =>

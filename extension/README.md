@@ -18,7 +18,7 @@ Device tokens expire after 30 days. Revoke a lost browser under **Devices**. Pai
 
 ## Control capture
 
-**Pause** stops new captures. **Offline** also disables uploads and the overlay. Offline captures remain on the computer until you clear them. Under **Keep captures here**, choose a retention period for the local archive. Use **Download** in the options page to save a compressed file with one JSON record per line. Treat exports as private.
+**Pause** stops new captures. **Offline** also disables uploads and the overlay. Offline captures remain on the computer until you clear them. Under **Keep captures here**, choose a retention period for a local copy. It is off by default and holds at most 256 MB; the oldest captures go first. Use **Download** in the options page to save a compressed file with one JSON record per line. Treat exports as private.
 
 [The hook](src/page/Hook.ts) checks [operation rules](../x/src/Operations.ts) before reading a response. Direct messages, credentials, and payments are excluded. Nothing is recorded on [private pages](../x/src/Pages.ts) such as messages, Grok, settings, sign-in, or payments: no responses, page visits, seen posts, clicks, or copied links. The background drops any record that names a private page, and the queue and the export skip such records kept by older builds. The [relay](src/relay.ts) records visible posts and interface activity. The background reads the signed-in account ID from X's `twid` cookie. It keeps the handle the page shows only when the page was opened as that same account, so a tab left open after switching accounts in another tab can't name the wrong account.
 
@@ -26,7 +26,7 @@ Device tokens expire after 30 days. Revoke a lost browser under **Devices**. Pai
 
 ## Keep or export captures
 
-Open extension options and choose **Offline** to keep captures on this computer without pairing or uploading. Offline mode keeps records until you clear them. When uploads are enabled, **Keep captures here** controls how long the local archive retains a copy.
+Open extension options and choose **Offline** to keep captures on this computer without pairing or uploading. Offline mode keeps records until you clear them. When uploads are enabled, **Keep captures here** controls how long the local archive retains a copy, up to 256 MB.
 
 Choose **Download** to export one account or all accounts for a time range. The [export](src/archive/Export.ts) writes compressed newline-delimited JSON. Each line holds one capture. Treat the archive as private and check the download before clearing local records.
 

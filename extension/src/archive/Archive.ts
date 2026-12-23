@@ -1,5 +1,5 @@
 // What the extension keeps on this computer, apart from the upload queue: every record captured, for as long as the
-// settings say (`keepLocal`), and for good while offline. The background writes it; the options page reads it to
+// settings say (`keepLocal`, off by default) and up to a size limit, and for good while offline. The background writes it; the options page reads it to
 // download a time range. Records captured offline are pinned: only clearing the archive removes them. A kept record that
 // names a private page (an older build's) is never read back out.
 import * as Context from "effect/Context"
@@ -36,6 +36,9 @@ export interface ArchivePage {
   readonly next: ArchivePosition | null
 }
 
+/** The most the archive keeps of records captured while uploading; past it the oldest go. Offline captures stay. */
+export const ARCHIVE_LIMIT_BYTES = 256_000_000
+
 const RECORDS = "records"
 const STATS = "stats"
 const NO_TOTALS: TotalsRow = { key: "totals", records: 0, bytes: 0 }
@@ -50,8 +53,11 @@ const open = (name: string) =>
 export class Archive extends Context.Service<Archive, {
   /** Keeps `records`; `pinned` ones (captured offline) outlive the keep-local duration. */
   readonly add: (records: ReadonlyArray<CaptureRecord>, pinned: boolean) => Effect.Effect<void>
-  /** Removes the records captured before `before` that aren't pinned, and returns how many went. */
-  readonly prune: (before: number) => Effect.Effect<number>
+  /**
+   * Removes the records that aren't pinned and were captured before `before`, then the oldest of the rest until the
+   * archive holds at most `maxBytes` (or only pinned records), and returns how many went.
+   */
+  readonly prune: (limits: { readonly before: number; readonly maxBytes: number }) => Effect.Effect<number>
   /** Removes every record. */
   readonly clear: Effect.Effect<void>
   readonly totals: Effect.Effect<{ readonly records: number; readonly bytes: number }>
@@ -106,30 +112,31 @@ export class Archive extends Context.Service<Archive, {
           })
         })
 
-        const prune = Effect.fn("Archive.prune")(function*(before: number) {
-          return yield* transact([RECORDS, STATS], "readwrite", async (transaction) => {
-            const stats = transaction.objectStore(STATS)
-            const index = transaction.objectStore(RECORDS).index("capturedAt")
-            let dropped = 0
-            let bytes = 0
-            let cursor = await result(index.openCursor(IDBKeyRange.upperBound(before, true)))
-            while (cursor !== null) {
-              const row = cursor.value as ArchivedRow
-              if (!row.pinned) {
-                cursor.delete()
-                dropped += 1
-                bytes += row.bytes
-              }
-              cursor.continue()
-              cursor = await result(cursor.request as IDBRequest<IDBCursorWithValue | null>)
-            }
-            if (dropped > 0) {
+        const prune = Effect.fn("Archive.prune")(
+          function*(limits: { readonly before: number; readonly maxBytes: number }) {
+            return yield* transact([RECORDS, STATS], "readwrite", async (transaction) => {
+              const stats = transaction.objectStore(STATS)
               const totals = await totalsOf(stats)
-              stats.put({ ...totals, records: totals.records - dropped, bytes: totals.bytes - bytes })
-            }
-            return dropped
-          })
-        })
+              let dropped = 0
+              let bytes = totals.bytes
+              // Oldest first: past the keep-local duration they all go, then as many as the size limit asks.
+              let cursor = await result(transaction.objectStore(RECORDS).index("capturedAt").openCursor())
+              while (cursor !== null) {
+                const row = cursor.value as ArchivedRow
+                if (row.capturedAt >= limits.before && bytes <= limits.maxBytes) break
+                if (!row.pinned) {
+                  cursor.delete()
+                  dropped += 1
+                  bytes -= row.bytes
+                }
+                cursor.continue()
+                cursor = await result(cursor.request as IDBRequest<IDBCursorWithValue | null>)
+              }
+              if (dropped > 0) stats.put({ ...totals, records: totals.records - dropped, bytes })
+              return dropped
+            })
+          }
+        )
 
         const clear = transact([RECORDS, STATS], "readwrite", async (transaction) => {
           transaction.objectStore(RECORDS).clear()
