@@ -39,6 +39,16 @@ const WITH_IMAGE: Draft = {
   media: [MediaId.make("media_01m9d3xr80f8dr5gymwqvafe69")]
 }
 
+// The last 12 characters of a TypeID are free, so a random tail never collides with the sample image's id.
+const TYPEID_ALPHABET = "0123456789abcdefghjkmnpqrstvwxyz"
+const exampleMediaId = () => {
+  const tail = Array.from(crypto.getRandomValues(new Uint8Array(12)), (byte) => TYPEID_ALPHABET[byte % 32]).join("")
+  return MediaId.make(`media_01m9d3xr80f8dr${tail}`)
+}
+
+// Links made for uploaded files, freed when the image is removed.
+const objectUrls = new Map<MediaId, string>()
+
 // An example upload: the file shows from the browser, in five steps of progress; nothing leaves the page.
 const EXAMPLE_IMAGES: EditorImages = {
   known: [{ id: MediaId.make("media_01m9d3xr80f8dr5gymwqvafe69"), url: scene("1015", 1200, 800) }],
@@ -49,14 +59,19 @@ const EXAMPLE_IMAGES: EditorImages = {
         step++
         onProgress(step / 5)
         if (step < 5) return void setTimeout(tick, 200)
-        resolve({
-          id: MediaId.make(`media_01m9d3xr80f8dr5gymwqvafe${crypto.randomUUID().slice(0, 2)}`),
-          url: URL.createObjectURL(file)
-        })
+        const id = exampleMediaId()
+        const url = URL.createObjectURL(file)
+        objectUrls.set(id, url)
+        resolve({ id, url })
       }
       setTimeout(tick, 200)
     }),
-  remove: () => {}
+  remove: (id) => {
+    const url = objectUrls.get(id)
+    if (url === undefined) return
+    URL.revokeObjectURL(url)
+    objectUrls.delete(id)
+  }
 }
 
 const saved = () => toast.success({ title: "Your version is saved" })
@@ -163,11 +178,13 @@ export default function SuggestionEditorPage() {
           <Kinds />
         </Preview>
         <Note>
-          A reply has its angle and an optional ready reply; a post or quote one field, counted as X counts it (a link
-          as 23) against the account's limit. A thread edits every post, added, removed and reordered; an article its
-          title and sections; a video idea its hook and beats; a visual its brief and caption. Save is off while nothing
-          changed or a field is empty. Esc cancels, ⌘↩ saves. On Home a reply, mention reply, quote or post opens in the
-          row with E; the others in a dialog, a sheet on phones.
+          A reply has its angle and an optional ready reply. A post or quote has one field, counted as X counts it (a
+          link as 23) against the account's limit. A thread edits every post: add, remove and reorder them. An article
+          edits its title and sections, a video idea its hook and beats, and a visual its brief and caption.
+        </Note>
+        <Note>
+          Save is off while nothing changed or a field is empty. Esc cancels and ⌘↩ saves. In Suggestions, E opens a
+          reply, mention reply, quote or post in the row. The others open in a dialog, or a sheet on phones.
         </Note>
       </Section>
 
@@ -194,7 +211,7 @@ export default function SuggestionEditorPage() {
           </div>
         </Preview>
         <Note>
-          Each image uploads with its progress under it and joins the saved draft once it arrives; a failed one can be
+          Each image uploads with its progress under it and joins the saved draft once it arrives. A failed one can be
           tried again or removed. Removing one deletes it. Example: these uploads stay in the page.
         </Note>
       </Section>
