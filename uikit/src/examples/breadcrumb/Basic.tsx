@@ -100,9 +100,6 @@ export default function Basic() {
       </Breadcrumb>
       <ul className="overflow-hidden rounded-xl bg-bg shadow-card">
         {(here.children ?? []).map((folder) => <FolderRow key={folder.name} folder={folder} onEnter={enter} />)}
-        {here.children === undefined ?
-          <li className="flex h-11 items-center justify-center text-sm text-fg-muted">This page has no subpages</li> :
-          null}
       </ul>
     </div>
   )
