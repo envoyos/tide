@@ -1,6 +1,6 @@
 import { assert, describe, layer } from "@effect/vitest"
 import { Conflict, Forbidden, NotEnoughSignals, NotFound } from "@envoyos/tide-domain/Errors"
-import type { DeviceId, XUserId } from "@envoyos/tide-domain/Ids"
+import { DeviceId, XUserId } from "@envoyos/tide-domain/Ids"
 import * as DateTime from "effect/DateTime"
 import * as Duration from "effect/Duration"
 import * as Effect from "effect/Effect"
@@ -13,7 +13,7 @@ import { ownerFixture } from "../../../fixtures/Users.ts"
 import { TestFeatures } from "../../../utils/TestFeatures.ts"
 
 const OWNER = { kind: "owner" } as const
-const CYCLE = { kind: "cycle", deviceId: "device_01m9d3xr80f8dr5gymwqvafe69" as DeviceId } as const
+const CYCLE = { kind: "cycle", deviceId: DeviceId.make("device_01m9d3xr80f8dr5gymwqvafe69") } as const
 
 layer(TestFeatures)("Memory", (it) => {
   describe("write", () => {
@@ -115,7 +115,7 @@ layer(TestFeatures)("Memory", (it) => {
     }))
 
   describe("what the owner wrote", () => {
-    const person = "7" as XUserId
+    const person = XUserId.make("7")
     const replyRule = (rule: "never" | "always") =>
       ({
         scope: "person",

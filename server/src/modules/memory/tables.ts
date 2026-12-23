@@ -1,4 +1,4 @@
-import type { AccountId, MemoryEventId, MemoryId } from "@envoyos/tide-domain/Ids"
+import type { AccountId, MemoryEventId, MemoryId, XPostId, XUserId } from "@envoyos/tide-domain/Ids"
 import { MemoryEventData, MemoryEventKind } from "@envoyos/tide-domain/memory/Events"
 import {
   BriefField,
@@ -33,8 +33,8 @@ export const memory = pgTable("memory", {
   id: typeId<MemoryId>("memory")("id").notNull(),
   scope: text("scope", { enum: MemoryScope.literals }).notNull(),
   accountId: typeId<AccountId>("account")("account_id"),
-  xUserId: text("x_user_id"),
-  postId: text("post_id"),
+  xUserId: text("x_user_id").$type<XUserId>(),
+  postId: text("post_id").$type<XPostId>(),
   kind: text("kind", { enum: MemoryKind.literals }).notNull(),
   field: text("field", { enum: [...BriefField.literals, ...PersonField.literals] }),
   text: text("text").notNull(),

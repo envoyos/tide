@@ -24,15 +24,13 @@ import {
 import { promotion, PROPOSED_TTL, retirement, seenAfter, statusOnArrival } from "@envoyos/tide-domain/memory/Promotion"
 import type { Origin } from "@envoyos/tide-domain/Origin"
 import { and, asc, desc, eq, inArray, isNotNull, isNull, lt, ne, sql } from "drizzle-orm"
-import { EffectDrizzleQueryError } from "drizzle-orm/effect-core"
-import * as Cause from "effect/Cause"
 import * as Context from "effect/Context"
 import * as DateTime from "effect/DateTime"
 import * as Effect from "effect/Effect"
 import * as Layer from "effect/Layer"
-import * as SqlError from "effect/sql/SqlError"
 import { fromString, toUUID, typeid } from "typeid-js"
 import { Database, type Transaction } from "../../platform/db/Database.ts"
+import { isUniqueViolation } from "../../platform/db/DatabaseError.ts"
 import { before, cursorOf, DEFAULT_PAGE_SIZE, type Page, pageOf } from "../../platform/db/Keyset.ts"
 import { Accounts } from "../accounts/Accounts.ts"
 import { LiveEvents } from "../events/LiveEvents.ts"
@@ -61,14 +59,8 @@ export interface MemoryQuery {
   readonly pageToken?: string | undefined
 }
 
-// Two writers making the same brief field active at once: the unique index refuses the second, which retries. Drizzle
-// wraps the client's failure in a `Cause`.
-const isFieldTaken = (error: unknown) => {
-  if (!(error instanceof EffectDrizzleQueryError) || !Cause.isCause(error.cause)) return false
-  const failure = Cause.squash(error.cause)
-  return SqlError.isSqlError(failure) && failure.reason._tag === "UniqueViolation" &&
-    failure.reason.constraint === "memory_user_brief_active_idx"
-}
+// Two writers making the same brief field active at once: the unique index refuses the second, which retries.
+const isFieldTaken = isUniqueViolation("memory_user_brief_active_idx")
 
 type Refusal = NotFound | Conflict | InvalidRequest | NotEnoughSignals | Forbidden
 
@@ -187,18 +179,21 @@ export class Memory extends Context.Service<Memory, {
         by: Origin,
         now: DateTime.Utc
       ) {
-        const user = userId
         const replaced = new Map<MemoryId, Origin>()
 
         if (isSingleValued(entry.field)) {
           const rows = yield* tx.select({ id: memory.id, author: memory.author }).from(memory).where(and(
-            eq(memory.userId, user),
+            eq(memory.userId, userId),
             eq(memory.status, "active"),
             eq(memory.scope, entry.scope),
             eq(memory.field, entry.field!),
             ne(memory.id, entry.id),
             entry.accountId === null ? isNull(memory.accountId) : eq(memory.accountId, entry.accountId),
-            entry.scope === "person" ? eq(memory.xUserId, entry.xUserId ?? "") : undefined
+            entry.scope !== "person"
+              ? undefined
+              : entry.xUserId === null
+              ? isNull(memory.xUserId)
+              : eq(memory.xUserId, entry.xUserId)
           )).for("update")
           for (const row of rows) replaced.set(row.id, row.author)
         }
@@ -217,7 +212,7 @@ export class Memory extends Context.Service<Memory, {
             userId,
             id,
             by,
-            { kind: "retired", why: "replaced", supersededBy: entry.id as MemoryId },
+            { kind: "retired", why: "replaced", supersededBy: entry.id },
             now
           )
         }
@@ -236,10 +231,10 @@ export class Memory extends Context.Service<Memory, {
             ? Effect.fail(new Conflict({ reason: "fieldTaken" }))
             : Effect.die(error))
 
-      const announce = (userId: UserId, ids: ReadonlyArray<string>, status: MemoryStatus) =>
+      const announce = (userId: UserId, ids: ReadonlyArray<MemoryId>, status: MemoryStatus) =>
         Effect.forEach(
           ids,
-          (id) => live.publish(userId, LiveEvent.cases.MemoryChanged.make({ memoryId: id as MemoryId, status })),
+          (id) => live.publish(userId, LiveEvent.cases.MemoryChanged.make({ memoryId: id, status })),
           {
             discard: true
           }
@@ -255,8 +250,8 @@ export class Memory extends Context.Service<Memory, {
           | {
             readonly set: Partial<Row>
             readonly event: MemoryEventData
-            readonly replaced?: ReadonlyArray<string>
-            readonly restored?: ReadonlyArray<string>
+            readonly replaced?: ReadonlyArray<MemoryId>
+            readonly restored?: ReadonlyArray<MemoryId>
           }
           | undefined,
           E
@@ -480,7 +475,7 @@ export class Memory extends Context.Service<Memory, {
               eq(memoryEvents.kind, "retired"),
               sql`${memoryEvents.data}->>'supersededBy' = ${row.id}`
             ))
-            const restored: Array<string> = []
+            const restored: Array<MemoryId> = []
             for (const { id: replacedId } of replaced) {
               const [old] = yield* tx.select().from(memory).where(owned(userId, replacedId)).for("update")
               const [event] = yield* latest(replacedId)
@@ -582,9 +577,9 @@ export class Memory extends Context.Service<Memory, {
         let expired = 0
         for (const { id, userId } of due) {
           const { moved } = yield* change(
-            userId as UserId,
+            userId,
             EXPIRY,
-            id as MemoryId,
+            id,
             Effect.fnUntraced(function*(_tx, row, at) {
               if (row.status === "active" && row.expiresAt !== null && DateTime.isLessThan(row.expiresAt, at)) {
                 return {

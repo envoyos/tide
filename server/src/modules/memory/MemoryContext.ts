@@ -143,7 +143,7 @@ export class MemoryContext extends Context.Service<MemoryContext, {
         function*(userId: UserId, account: Account, rows: ReadonlyArray<Row>, asked: ReadonlyArray<XPostId>) {
           const chosen = rows.filter((row) =>
             (row.kind === "example" && row.accountId === account.id) ||
-            (row.scope === "post" && row.postId !== null && asked.includes(row.postId as XPostId))
+            (row.scope === "post" && row.postId !== null && asked.includes(row.postId))
           )
           const ids = chosen.flatMap((row) =>
             row.postId !== null
@@ -197,13 +197,12 @@ export class MemoryContext extends Context.Service<MemoryContext, {
         rows: ReadonlyArray<Row>,
         asked: ReadonlyArray<XUserId> | undefined
       ) {
-        const user = userId
         const ids = asked ?? (account === null ? [] : (yield* db.selectDistinct({ id: posts.authorXUserId }).from(
           suggestions
         ).innerJoin(posts, and(eq(posts.userId, suggestions.userId), eq(posts.xPostId, suggestions.targetPostId)))
           .where(
             and(
-              eq(suggestions.userId, user),
+              eq(suggestions.userId, userId),
               eq(suggestions.accountId, account.id),
               inArray(suggestions.status, [...OpenStatus.literals]),
               inArray(suggestions.kind, ["reply", "mentionReply", "quote"])
@@ -213,7 +212,7 @@ export class MemoryContext extends Context.Service<MemoryContext, {
 
         const profiles = yield* db.select({ id: people.xUserId, handle: people.handle, profile: people.profile }).from(
           people
-        ).where(and(eq(people.userId, user), inArray(people.xUserId, [...ids])))
+        ).where(and(eq(people.userId, userId), inArray(people.xUserId, [...ids])))
 
         return ids.flatMap((id) => {
           const lines = rows.filter((row) =>

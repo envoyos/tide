@@ -1,6 +1,6 @@
 import { MemoryChange } from "@envoyos/tide-domain/api/MemoryApi"
 import type { InvalidRequest } from "@envoyos/tide-domain/Errors"
-import type { AccountId, UserId } from "@envoyos/tide-domain/Ids"
+import { type AccountId, type UserId, XUserId } from "@envoyos/tide-domain/Ids"
 import { type AccountBrief, briefOf } from "@envoyos/tide-domain/memory/Memory"
 import type { PersonStanding } from "@envoyos/tide-domain/people/Person"
 import { and, count, desc, eq, inArray, isNull, max, or, sql } from "drizzle-orm"
@@ -8,6 +8,7 @@ import * as Context from "effect/Context"
 import type * as DateTime from "effect/DateTime"
 import * as Effect from "effect/Effect"
 import * as Layer from "effect/Layer"
+import * as Schema from "effect/Schema"
 import { fromString, toUUID } from "typeid-js"
 import { Database } from "../../platform/db/Database.ts"
 import { before, cursorOf, DEFAULT_PAGE_SIZE, type Page, pageOf } from "../../platform/db/Keyset.ts"
@@ -69,13 +70,15 @@ export class MemoryReads extends Context.Service<MemoryReads, {
         xUserIds: ReadonlyArray<string>,
         account?: AccountId | undefined
       ) {
-        if (xUserIds.length === 0) return new Map<string, PersonStanding>()
+        // Callers pass ids read from tables that don't brand them; only a valid X id can match an entry.
+        const ids = xUserIds.filter(Schema.is(XUserId))
+        if (ids.length === 0) return new Map<string, PersonStanding>()
         const rows = yield* db.select({ xUserId: memory.xUserId, data: memory.data }).from(memory).where(and(
           mine(userId),
           eq(memory.scope, "person"),
           eq(memory.status, "active"),
           inArray(memory.field, ["circle", "reply"]),
-          inArray(memory.xUserId, [...xUserIds]),
+          inArray(memory.xUserId, ids),
           account === undefined
             ? isNull(memory.accountId)
             : or(isNull(memory.accountId), eq(memory.accountId, account))
@@ -135,7 +138,7 @@ export class MemoryReads extends Context.Service<MemoryReads, {
                 text: row.entry.text,
                 scope: row.entry.scope,
                 kind: row.entry.kind,
-                accountId: row.entry.accountId as AccountId | null
+                accountId: row.entry.accountId
               })
             )
         )

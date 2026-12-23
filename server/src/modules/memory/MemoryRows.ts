@@ -1,4 +1,3 @@
-import type { AccountId, MemoryEventId, MemoryId, XPostId, XUserId } from "@envoyos/tide-domain/Ids"
 import { MemoryEvent } from "@envoyos/tide-domain/memory/Events"
 import { MemoryEntry } from "@envoyos/tide-domain/memory/Memory"
 import type { memory, memoryEvents } from "./tables.ts"
@@ -21,11 +20,11 @@ export type Row = typeof memory.$inferSelect
  */
 export const toEntry = (row: Row) =>
   new MemoryEntry({
-    id: row.id as MemoryId,
+    id: row.id,
     scope: row.scope,
-    accountId: row.accountId as AccountId | null,
-    xUserId: row.xUserId as XUserId | null,
-    postId: row.postId as XPostId | null,
+    accountId: row.accountId,
+    xUserId: row.xUserId,
+    postId: row.postId,
     kind: row.kind,
     field: row.field,
     text: row.text,
@@ -36,7 +35,7 @@ export const toEntry = (row: Row) =>
     confidence: row.confidence,
     seenCount: row.seenCount,
     author: row.author,
-    supersedes: row.supersedes as MemoryId | null,
+    supersedes: row.supersedes,
     retireProposal: row.retireProposal,
     expiresAt: row.expiresAt,
     createdAt: row.createdAt,
@@ -53,8 +52,8 @@ export const toEntry = (row: Row) =>
  */
 export const toEvent = (row: typeof memoryEvents.$inferSelect) =>
   new MemoryEvent({
-    id: row.id as MemoryEventId,
-    memoryId: row.memoryId as MemoryId,
+    id: row.id,
+    memoryId: row.memoryId,
     at: row.at,
     by: row.by,
     data: row.data

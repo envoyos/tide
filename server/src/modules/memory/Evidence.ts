@@ -20,25 +20,24 @@ import { memoryEvents } from "./tables.ts"
  */
 export const checkEvidence = Effect.fnUntraced(
   function*(executor: Executor, userId: UserId, evidence: ReadonlyArray<Evidence>) {
-    const user = userId
     for (const item of evidence) {
       const id = item.id
       if (id === undefined || item.type === "message" || item.type === "stat") continue
       const found = item.type === "suggestion" && Schema.is(SuggestionId)(id)
         ? yield* executor.select({ id: suggestions.id }).from(suggestions).where(
-          and(eq(suggestions.userId, user), eq(suggestions.id, id))
+          and(eq(suggestions.userId, userId), eq(suggestions.id, id))
         )
         : item.type === "post" && Schema.is(XPostId)(id)
         ? yield* executor.select({ id: posts.xPostId }).from(posts).where(
-          and(eq(posts.userId, user), eq(posts.xPostId, id))
+          and(eq(posts.userId, userId), eq(posts.xPostId, id))
         )
         : item.type === "event" && Schema.is(SuggestionEventId)(id)
         ? yield* executor.select({ id: suggestionEvents.id }).from(suggestionEvents).where(
-          and(eq(suggestionEvents.userId, user), eq(suggestionEvents.id, id))
+          and(eq(suggestionEvents.userId, userId), eq(suggestionEvents.id, id))
         )
         : item.type === "event" && Schema.is(MemoryEventId)(id)
         ? yield* executor.select({ id: memoryEvents.id }).from(memoryEvents).where(
-          and(eq(memoryEvents.userId, user), eq(memoryEvents.id, id))
+          and(eq(memoryEvents.userId, userId), eq(memoryEvents.id, id))
         )
         : []
       if (found.length === 0) return yield* new NotFound({ resource: "evidence", id })
