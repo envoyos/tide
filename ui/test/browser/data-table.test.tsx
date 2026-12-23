@@ -1,6 +1,6 @@
 import { afterEach, assert, describe, it, vi } from "@effect/vitest"
 import { act } from "react"
-import { userEvent } from "vitest/browser"
+import { page, userEvent } from "vitest/browser"
 
 import { DataTable, dataTableColumns } from "../../src/data-table.tsx"
 import { mount, unmountAll } from "./mount.ts"
@@ -18,6 +18,28 @@ const COLUMNS = [dataTableColumns<Row>().accessor("name", { header: "Name" })]
 const ROWS: ReadonlyArray<Row> = [{ id: "a", name: "Alpha" }, { id: "b", name: "Beta" }]
 const rowId = (row: Row) => row.id
 
+const renderBulk = async (props: { readonly pageSize?: number }) => {
+  let acted: ReadonlyArray<string> = []
+  const host = document.createElement("div")
+  await act(async () =>
+    mount(host).render(
+      <DataTable
+        data={ROWS}
+        columns={COLUMNS}
+        getRowId={rowId}
+        label="Rows"
+        selectable
+        {...props}
+        bulkActions={(rows) => {
+          acted = rows.map((row) => row.original.id)
+          return null
+        }}
+      />
+    )
+  )
+  return { host, acted: () => acted }
+}
+
 describe("DataTable", () => {
   it("keeps keyboard focus in the table when the bulk bar clears the selection", async () => {
     const host = document.createElement("div")
@@ -31,5 +53,24 @@ describe("DataTable", () => {
     await vi.waitFor(() => assert.isNull(host.querySelector("[aria-label='Clear selection']")))
 
     assert.strictEqual(document.activeElement, host.querySelector("section[aria-label=Rows]"))
+  })
+
+  it("selects all rows on the current page only", async () => {
+    const { host, acted } = await renderBulk({ pageSize: 1 })
+
+    await userEvent.click(page.getByRole("checkbox", { name: "Select all rows on this page" }).element())
+
+    assert.deepStrictEqual([acted(), host.textContent?.includes("1 selected")], [["a"], true])
+  })
+
+  it("leaves rows the search hides out of the bulk action", async () => {
+    const { acted } = await renderBulk({})
+
+    await userEvent.click(page.getByRole("checkbox", { name: "Select row" }).nth(1).element())
+    await userEvent.fill(page.getByRole("textbox", { name: "Search" }).element(), "Alpha")
+    await vi.waitFor(() => assert.strictEqual(document.querySelectorAll("tbody tr").length, 1))
+    await userEvent.click(page.getByRole("checkbox", { name: "Select all rows" }).element())
+
+    assert.deepStrictEqual(acted(), ["a"])
   })
 })
