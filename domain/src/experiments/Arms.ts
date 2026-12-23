@@ -1,6 +1,5 @@
 /**
- * Keeping an experiment's arms even: the cycle writes for the arm with the fewest suggestions posted or open, and no arm
- * may lead the smallest by more than one.
+ * Keeping an experiment's arms even: the cycle writes only for an arm with the fewest suggestions posted or open.
  *
  * @since 0.0.1
  */
@@ -25,13 +24,15 @@ export const nextArm = (counts: ReadonlyArray<readonly [string, number]>): strin
   counts.reduce((best, each) => each[1] < best[1] ? each : best)[0]
 
 /**
- * Whether one more suggestion for `arm` keeps the arms even: after it, no arm leads the smallest by more than one.
+ * Whether one more suggestion for `arm` keeps the arms even: `arm` has no more posted plus open suggestions than any
+ * other. Some arm always qualifies, and `nextArm` names one, even after skipped or expired suggestions leave the arms
+ * further apart than one.
  *
  * @stability unstable
  * @category predicates
  * @since 0.0.1
  */
 export const armAllowed = (counts: ReadonlyArray<readonly [string, number]>, arm: string): boolean => {
-  const after = counts.map(([name, n]) => name === arm ? n + 1 : n)
-  return counts.some(([name]) => name === arm) && Math.max(...after) - Math.min(...after) <= 1
+  const own = counts.find(([name]) => name === arm)
+  return own !== undefined && counts.every(([, n]) => own[1] <= n)
 }

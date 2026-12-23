@@ -19,10 +19,28 @@ describe("armAllowed", () => {
       ["equal counts allow any arm", [["question", 2], ["statement", 2]], "statement", true],
       ["a lead of one allows the other arm", [["question", 3], ["statement", 2]], "statement", true],
       ["a lead of one refuses the leader", [["question", 3], ["statement", 2]], "question", false],
+      ["a lead of two allows the trailing arm", [["question", 3], ["statement", 0]], "statement", true],
+      ["a lead of two refuses the leader", [["question", 3], ["statement", 0]], "question", false],
+      [
+        "a trailing arm is refused while another trails further",
+        [["question", 3], ["statement", 1], ["list", 0]],
+        "statement",
+        false
+      ],
       ["an arm the experiment hasn't is refused", [["question", 2], ["statement", 2]], "list", false]
     ] as const
   )("%s", (_name, counts, arm, expected) => {
     assert.strictEqual(armAllowed(counts, arm), expected)
+  })
+
+  it.each(
+    [
+      [[["question", 3], ["statement", 0]]],
+      [[["question", 1], ["statement", 4], ["list", 2]]],
+      [[["question", 2], ["statement", 2]]]
+    ] as const
+  )("allows the arm nextArm names for %j", (counts) => {
+    assert.isTrue(armAllowed(counts, nextArm(counts)))
   })
 })
 
