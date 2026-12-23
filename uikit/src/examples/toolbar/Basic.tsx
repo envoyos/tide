@@ -14,7 +14,9 @@ import {
 import { ArrowDownAZIcon, DownloadIcon, FilterIcon, LayoutGridIcon, ListIcon, PlusIcon } from "lucide-react"
 
 import { PROJECT_STATUS } from "../../docs/samples/status.ts"
-import { avatar, type Project, PROJECTS } from "../../docs/samples/team.ts"
+import { avatar, type Project, PROJECTS, TEAM } from "../../docs/samples/team.ts"
+
+const nameOf = (username: string) => TEAM.find((member) => member.username === username)?.name ?? username
 
 export default function Basic() {
   const [view, setView] = useState<"list" | "grid">("list")
@@ -113,7 +115,7 @@ export default function Basic() {
                   "flex h-12 items-center gap-3 px-3 text-sm [&+&]:shadow-[inset_0_1px_0_var(--color-hairline)]"}
               >
                 <span className="flex items-center gap-2">
-                  <Avatar size="xs" name={project.owner} src={avatar(project.owner)} />
+                  <Avatar size="xs" name={nameOf(project.owner)} src={avatar(project.owner)} />
                   <span className="truncate text-sm font-medium">{project.name}</span>
                 </span>
                 <span
