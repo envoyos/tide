@@ -47,4 +47,24 @@ layer(TestFeatures)("Installed tools", (it) => {
     assert.isFalse(answer.failed)
     assert.include(answer.text, "[]")
   }))
+
+  it.effect("a memory written over MCP marks its evidence untrusted", () =>
+    Effect.gen(function*() {
+      const written = yield* runTool({
+        id: RunId.make(crypto.randomUUID()),
+        owner: PrincipalId.make(crypto.randomUUID()),
+        generation: 1,
+        installation: InstallationId.make(crypto.randomUUID()),
+        job: "mcp.memory_write",
+        version: 1,
+        input: { scope: "you", kind: "fact", text: "Posts from Berlin.", source: "agent" },
+        traceId: null,
+        parentSpanId: null,
+        deadline: 60000,
+        tool: { tool: "tide.memory_write", write: true, client: crypto.randomUUID() }
+      })
+
+      assert.isFalse(written.failed)
+      assert.deepStrictEqual(JSON.parse(written.text).evidence, [{ type: "message", untrusted: true }])
+    }))
 })

@@ -69,7 +69,7 @@ export const MemoryHandlers = MemoryTools.toLayer(Effect.gen(function*() {
     tide_memory_write: Effect.fnUntraced(function*({ account, person, ...input }, { toolCallId }) {
       const caller = yield* ToolCaller
       const named = yield* resolve(caller.userId, { account, person })
-      // Written after reading text from X: each piece of evidence says so, and the entry waits as a proposal.
+      // Written after reading text from X: each piece of evidence says so.
       const untrusted = yield* caller.untrustedBefore(toolCallId)
       const evidence = untrusted ?
         { evidence: (input.evidence ?? [{ type: "message" as const }]).map((each) => ({ ...each, untrusted: true })) } :

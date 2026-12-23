@@ -11,7 +11,7 @@ import type { Origin } from "../Origin.ts"
 /**
  * The caller of a tool: the user whose data it reads and writes, the origin its writes carry (`cycle` over MCP,
  * `ask` in Ask), and whether the model had read text from X when it made a call, so a memory it proposes then is
- * marked as from untrusted text. MCP answers false: the cycle agent runs in the owner's own client.
+ * marked as from untrusted text. MCP answers true: its calls share no session that could tell.
  *
  * @stability unstable
  * @category services

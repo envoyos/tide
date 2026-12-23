@@ -51,6 +51,7 @@ export const callerContext = Effect.fn("Tide.Mcp.caller")(function*(owner: strin
   return Context.make(McpCaller, caller).pipe(Context.add(ToolCaller, {
     userId: caller.userId,
     origin: originOf(caller),
-    untrustedBefore: () => Effect.succeed(false)
+    // Each tool call is its own run with no session to remember reads, and a cycle reads X before it writes.
+    untrustedBefore: () => Effect.succeed(true)
   }))
 })
