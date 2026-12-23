@@ -23,7 +23,14 @@ const PROPS = [
     default: "true",
     description: "Wrap from the last menu to the first."
   },
-  { name: "disabled", type: "boolean", default: "false", description: "Disable every trigger." }
+  { name: "disabled", type: "boolean", default: "false", description: "Disable every trigger." },
+  {
+    name: "modal",
+    type: "boolean | \"pointer\"",
+    default: "\"pointer\"",
+    description:
+      "For menus that set none. \"pointer\" closes on an outside press. True also traps focus and locks scroll."
+  }
 ] as const
 
 export default function MenubarPage() {
