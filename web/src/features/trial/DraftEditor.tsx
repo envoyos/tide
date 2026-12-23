@@ -21,6 +21,7 @@ export interface TrialProps {
   readonly save: (change: typeof Change.Type) => void
   readonly busy: boolean
   readonly error: string
+  readonly reconnecting: boolean
 }
 
 const localTime = (at: number) => format(at, "yyyy-MM-dd'T'HH:mm")

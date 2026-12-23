@@ -1,5 +1,6 @@
 import { playwright } from "@vitest/browser-playwright"
 import { defineConfig } from "vitest/config"
+import { answered, serve } from "./test/browser/commands/serve.ts"
 
 export default defineConfig({
   test: {
@@ -11,7 +12,13 @@ export default defineConfig({
         test: {
           name: "browser",
           include: ["test/browser/**/*.test.{ts,tsx}"],
-          browser: { enabled: true, provider: playwright(), headless: true, instances: [{ browser: "chromium" }] }
+          browser: {
+            enabled: true,
+            provider: playwright(),
+            headless: true,
+            instances: [{ browser: "chromium" }],
+            commands: { serve, answered }
+          }
         }
       }
     ]

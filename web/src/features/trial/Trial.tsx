@@ -45,7 +45,7 @@ export function Trial(props: TrialProps) {
 }
 
 function TrialWorkspace(props: TrialProps) {
-  const { workspace, busy, error } = props
+  const { workspace, busy, error, reconnecting } = props
   const { writable } = workspace
   const [account, setAccount] = useState<typeof trialAccounts[number]>(trialAccounts[0])
   const [section, setSection] = useState<typeof views[number][0]>("Home")
@@ -78,6 +78,7 @@ function TrialWorkspace(props: TrialProps) {
         <p className="text-sm text-fg-muted md:ml-auto">
           Fictional accounts · <span className="inline-block">Expires {dateTime.format(workspace.expires)}</span>
         </p>
+        <p role="status" className="text-sm text-fg-muted empty:hidden">{reconnecting && "Reconnecting…"}</p>
       </header>
       <div className="md:grid md:grid-cols-[232px_minmax(0,1fr)]">
         <aside className="border-b border-divider px-4 py-3 md:min-h-[calc(100dvh-4rem)] md:border-r md:border-b-0 md:py-5">
