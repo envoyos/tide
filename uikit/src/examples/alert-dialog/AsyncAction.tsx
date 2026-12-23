@@ -12,6 +12,7 @@ import {
   AlertDialogTrigger
 } from "@envoyos/tide-ui/alert-dialog"
 import { Button } from "@envoyos/tide-ui/button"
+import { Item, ItemGroup } from "@envoyos/tide-ui/item"
 import { toast } from "@envoyos/tide-ui/toast"
 import { KeyRoundIcon } from "lucide-react"
 
@@ -30,56 +31,50 @@ const KEYS: ReadonlyArray<ApiKey> = [
 
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
 
+// One AlertDialog serves every row, so it stays mounted when the revoked row leaves, closes with its animation and
+// hands focus to the next row.
 export default function AsyncAction() {
   const [keys, setKeys] = useState(KEYS)
+  const [target, setTarget] = useState<ApiKey | null>(null)
   const reset = useCallback(() => setKeys(KEYS), [])
+  const revoke = useCallback(async () => {
+    if (target === null) return
+    await wait(1400)
+    setKeys((list) => list.filter((item) => item.id !== target.id))
+    toast.success(`${target.name} key revoked`)
+  }, [target])
   return (
     <div className="flex w-full max-w-[440px] flex-col gap-3">
-      <ul className="overflow-hidden rounded-xl bg-bg shadow-hairline">
-        {keys.map((key) => <ApiKeyRow key={key.id} apiKey={key} onRevoked={setKeys} />)}
-        {keys.length === 0
-          ? <li className="flex h-14 items-center justify-center text-fg-muted">No API keys</li>
-          : null}
-      </ul>
-      {keys.length < KEYS.length ?
-        (
-          <Button variant="ghost" className="self-center" onClick={reset}>
-            Reset
-          </Button>
-        ) :
-        null}
-    </div>
-  )
-}
-
-function ApiKeyRow({
-  apiKey,
-  onRevoked
-}: {
-  readonly apiKey: ApiKey
-  readonly onRevoked: (update: (keys: ReadonlyArray<ApiKey>) => ReadonlyArray<ApiKey>) => void
-}) {
-  const revoke = useCallback(async () => {
-    await wait(1400)
-    onRevoked((list) => list.filter((item) => item.id !== apiKey.id))
-    toast.success(`${apiKey.name} key revoked`)
-  }, [apiKey, onRevoked])
-  return (
-    <li className="flex h-14 items-center gap-3 px-4 [&+&]:shadow-[inset_0_1px_0_var(--color-hairline)]">
-      <span className="grid size-8 shrink-0 place-items-center rounded-full bg-field text-icon-strong [&_svg]:size-4">
-        <KeyRoundIcon aria-hidden="true" />
-      </span>
-      <div className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate font-medium">
-          {apiKey.name} <span className="font-mono text-[13px] font-normal text-fg-muted">{apiKey.hint}</span>
-        </span>
-        <span className="truncate text-sm text-fg-muted">{apiKey.used}</span>
-      </div>
       <AlertDialog>
-        <AlertDialogTrigger variant="ghost" className="text-danger-fg">Revoke</AlertDialogTrigger>
+        <ItemGroup>
+          {keys.map((key) => (
+            <Item
+              key={key.id}
+              media={
+                <span className="grid size-8 place-items-center rounded-full bg-field text-icon-strong [&_svg]:size-4">
+                  <KeyRoundIcon aria-hidden="true" />
+                </span>
+              }
+              title={
+                <>
+                  {key.name} <span className="font-mono text-[13px] font-normal text-fg-muted">{key.hint}</span>
+                </>
+              }
+              description={key.used}
+              actions={
+                <AlertDialogTrigger variant="ghost" className="text-danger-fg" onClick={() => setTarget(key)}>
+                  Revoke
+                </AlertDialogTrigger>
+              }
+            />
+          ))}
+          {keys.length === 0
+            ? <div className="flex h-14 items-center justify-center text-fg-muted">No API keys</div>
+            : null}
+        </ItemGroup>
         <AlertDialogContent>
           <AlertDialogHeader icon={<KeyRoundIcon aria-hidden="true" />}>
-            <AlertDialogTitle>Revoke the {apiKey.name} key?</AlertDialogTitle>
+            <AlertDialogTitle>Revoke the {target?.name} key?</AlertDialogTitle>
             <AlertDialogDescription>Apps that use it stop working right away.</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -88,6 +83,13 @@ function ApiKeyRow({
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </li>
+      {keys.length < KEYS.length ?
+        (
+          <Button variant="ghost" className="self-center" onClick={reset}>
+            Reset
+          </Button>
+        ) :
+        null}
+    </div>
   )
 }

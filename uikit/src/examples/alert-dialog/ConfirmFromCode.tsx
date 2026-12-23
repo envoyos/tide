@@ -13,6 +13,7 @@ import {
 } from "@envoyos/tide-ui/alert-dialog"
 import { Avatar } from "@envoyos/tide-ui/avatar"
 import { Button } from "@envoyos/tide-ui/button"
+import { Item, ItemGroup } from "@envoyos/tide-ui/item"
 import { toast } from "@envoyos/tide-ui/toast"
 import { Trash2Icon } from "lucide-react"
 
@@ -27,16 +28,16 @@ export default function ConfirmFromCode() {
   const reset = useCallback(() => setMembers(MEMBERS), [])
   return (
     <div className="flex w-full max-w-[360px] flex-col gap-3">
-      <ul className="overflow-hidden rounded-xl bg-bg shadow-card">
+      <ItemGroup>
         {members.map((member) => <MemberRow key={member.username} member={member} onRemoved={setMembers} />)}
         {members.length === 0 ?
           (
-            <li className="flex h-14 items-center justify-center text-[15px] text-fg-muted">
+            <div className="flex h-14 items-center justify-center text-[15px] text-fg-muted">
               No members
-            </li>
+            </div>
           ) :
           null}
-      </ul>
+      </ItemGroup>
       {members.length < MEMBERS.length ?
         (
           <Button variant="ghost" className="self-center" onClick={reset}>
@@ -83,21 +84,21 @@ function MemberRow({
     })
   }, [member, onRemoved])
   return (
-    <li className="flex h-14 items-center gap-3 px-4 [&+&]:shadow-[inset_0_1px_0_var(--color-hairline)]">
-      <Avatar name={member.name} src={avatar(member.username)} size="sm" />
-      <div className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate font-medium">{member.name}</span>
-        <span className="truncate text-sm text-fg-muted">{member.role}</span>
-      </div>
-      <Button
-        variant="ghost"
-        size="icon"
-        className="text-icon hover:text-danger"
-        aria-label={`Remove ${member.name}`}
-        onClick={remove}
-      >
-        <Trash2Icon aria-hidden="true" />
-      </Button>
-    </li>
+    <Item
+      media={<Avatar name={member.name} src={avatar(member.username)} size="sm" />}
+      title={member.name}
+      description={member.role}
+      actions={
+        <Button
+          variant="ghost"
+          size="icon"
+          className="text-icon hover:text-danger"
+          aria-label={`Remove ${member.name}`}
+          onClick={remove}
+        >
+          <Trash2Icon aria-hidden="true" />
+        </Button>
+      }
+    />
   )
 }
