@@ -4,13 +4,12 @@ import * as Context from "effect/Context"
 import * as DateTime from "effect/DateTime"
 import * as Effect from "effect/Effect"
 import * as Layer from "effect/Layer"
-import * as Option from "effect/Option"
 import * as Result from "effect/Result"
 import * as Schema from "effect/Schema"
 import { gunzipSync } from "node:zlib"
 import { fromString, toUUID } from "typeid-js"
 import { Database } from "../../platform/db/Database.ts"
-import { ObjectStorage } from "../../platform/storage/ObjectStorage.ts"
+import { ObjectStorage, type PublishedFile } from "../../platform/storage/ObjectStorage.ts"
 import { captures } from "./tables.ts"
 
 /**
@@ -35,20 +34,20 @@ export class RestoreNeedsDevice
  * @since 0.0.1
  */
 export interface RestoreReport {
-  /** Objects under the user's `captures/` prefix. */
+  /** Stored batches among the user's files. */
   readonly objects: number
   /** Batches the user already has a row for: left alone. */
   readonly present: number
   /** Rows made. */
   readonly restored: number
-  /** Objects copied from another user's prefix to this user's. */
+  /** Batches copied from another user's files to this user's. */
   readonly copied: number
-  /** Objects that aren't a stored batch, by key, with why. Skipped; the rest still restore. */
+  /** Batches that don't read as one, by key, with why. Skipped; the rest still restore. */
   readonly broken: ReadonlyArray<{ readonly key: string; readonly why: string }>
 }
 
-// `users/<userId>/captures/<YYYY-MM-DD>/<captureId>.json.gz`, as `Captures.receive` stores a batch.
-const KEY = /^users\/[^/]+\/captures\/(\d{4}-\d{2}-\d{2})\/(capture_[0-9a-z]{26})\.json\.gz$/
+// `<captureId>.json.gz`: the name `Captures.receive` gives a batch's file, the last segment of its key.
+const NAME = /^(capture_[0-9a-z]{26})\.json\.gz$/
 
 // The batch as stored: the records tide kept, and the envelope around them. `deviceId` and `receivedAt` are missing
 // from batches stored before 2026-12-11.
@@ -65,11 +64,11 @@ const createdAt = (captureId: string) =>
   Number.parseInt(toUUID(fromString(captureId, "capture")).replaceAll("-", "").slice(0, 12), 16)
 
 /**
- * Rebuilds a user's `captures` rows from the batches in object storage, so a reset database gets every raw capture
- * back: each stored batch the user has no row for gets one, `stored` and flagged `restored`, for a rebuild
- * (`bin/reparse.ts --status stored`) to parse. Restoring again adds nothing. With `fromUserId`, the batches are read
- * from that user's prefix (the same person under the id they had before a reset) and copied to this user's; the
- * originals stay.
+ * Rebuilds a user's `captures` rows from the batches in Core storage, so a reset database gets every raw capture
+ * back. The batches are listed from Core, not Tide's key index, which the reset emptied too. Each stored batch the
+ * user has no row for gets its key back and a row, `stored` and flagged `restored`, which `Captures.resume` asks a
+ * parse for. Restoring again adds nothing. With `fromUserId`, the batches are read from that user's files (the same
+ * person under the id they had before a reset) and copied to this user's; the originals stay.
  *
  * @stability unstable
  * @category services
@@ -101,7 +100,10 @@ export class CaptureRestore extends Context.Service<CaptureRestore, {
         readonly dryRun: boolean
       }) {
         const from = options.fromUserId ?? options.userId
-        const listed = yield* storage.list(`users/${from}/captures/`).pipe(Effect.orDie)
+        const listed = (yield* storage.published(from).pipe(Effect.orDie)).flatMap((file) => {
+          const captureId = NAME.exec(file.name)?.[1]
+          return captureId === undefined ? [] : [{ file, captureId }]
+        })
         const present = new Set(
           (yield* db.select({ batchId: captures.batchId }).from(captures)
             .where(eq(captures.userId, options.userId as `user_${string}`)).pipe(Effect.orDie))
@@ -111,25 +113,21 @@ export class CaptureRestore extends Context.Service<CaptureRestore, {
         // Every batch read first, so a missing device fails the restore before anything is written.
         const broken: Array<{ readonly key: string; readonly why: string }> = []
         const missing: Array<{
+          readonly file: PublishedFile
           readonly key: string
-          readonly day: string
           readonly captureId: string
-          readonly bytes: number
           readonly batch: typeof StoredBatch.Type
         }> = []
         let already = 0
-        for (const { bytes, key } of listed) {
-          const parts = KEY.exec(key)
-          if (parts === null) {
-            broken.push({ key, why: "Not a stored batch's key" })
-            continue
-          }
-          const object = yield* storage.get(key).pipe(Effect.orDie)
-          if (Option.isNone(object)) {
-            broken.push({ key, why: "Gone since it was listed" })
-            continue
-          }
-          const json = Result.try(() => JSON.parse(gunzipSync(object.value.body).toString("utf8")) as unknown)
+        // The key `Captures.receive` gave the batch: under the day it arrived.
+        const keyOf = (captureId: string, receivedAt: number) =>
+          `users/${options.userId}/captures/${
+            DateTime.formatIso(DateTime.makeUnsafe(receivedAt)).slice(0, 10)
+          }/${captureId}.json.gz`
+        for (const { captureId, file } of listed) {
+          const key = keyOf(captureId, createdAt(captureId))
+          const object = yield* storage.read(from, file).pipe(Effect.orDie)
+          const json = Result.try(() => JSON.parse(gunzipSync(object.body).toString("utf8")) as unknown)
           if (Result.isFailure(json)) {
             broken.push({ key, why: "Not gzipped JSON" })
             continue
@@ -143,7 +141,12 @@ export class CaptureRestore extends Context.Service<CaptureRestore, {
             already += 1
             continue
           }
-          missing.push({ key, day: parts[1]!, captureId: parts[2]!, bytes, batch: batch.success })
+          missing.push({
+            file,
+            key: keyOf(captureId, batch.success.receivedAt ?? createdAt(captureId)),
+            captureId,
+            batch: batch.success
+          })
         }
 
         const deviceless = missing.filter(({ batch }) => batch.deviceId === undefined).length
@@ -163,16 +166,11 @@ export class CaptureRestore extends Context.Service<CaptureRestore, {
 
         let copied = 0
         let restored = 0
-        for (const { batch, bytes, captureId, day, key } of missing) {
-          const storageKey = `users/${options.userId}/captures/${day}/${captureId}.json.gz`
-          // Read again rather than held: a user's batches together can be far larger than one is.
-          if (from !== options.userId) {
-            const object = yield* storage.get(key).pipe(Effect.orDie)
-            if (Option.isNone(object)) {
-              broken.push({ key, why: "Gone since it was listed" })
-              continue
-            }
-            yield* storage.put(storageKey, object.value).pipe(Effect.orDie)
+        for (const { batch, captureId, file, key } of missing) {
+          if (from === options.userId) yield* storage.recover(key, file).pipe(Effect.orDie)
+          else {
+            // Read again rather than held: a user's batches together can be far larger than one is.
+            yield* storage.put(key, yield* storage.read(from, file).pipe(Effect.orDie)).pipe(Effect.orDie)
             copied += 1
           }
           yield* db.insert(captures).values({
@@ -187,8 +185,8 @@ export class CaptureRestore extends Context.Service<CaptureRestore, {
             dropped: 0,
             refused: 0,
             quarantined: 0,
-            bytes,
-            storageKey,
+            bytes: file.bytes,
+            storageKey: key,
             status: "stored",
             attributed: false,
             flags: ["restored"]

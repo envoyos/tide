@@ -31,7 +31,9 @@ export const write = Effect.fn("Tide.write")(
 )
 
 /** @internal */
-export const read = Effect.fn("Tide.read")(function*(row: typeof files.$inferSelect) {
+export const read = Effect.fn("Tide.read")(function*(
+  row: Pick<typeof files.$inferSelect, "id" | "bytes" | "sha256" | "contentType">
+) {
   const result = Buffer.alloc(row.bytes)
   for (let offset = 0; offset < row.bytes;) {
     const part = yield* Storage.readPart("files", row.id, offset)

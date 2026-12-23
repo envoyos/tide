@@ -1,8 +1,15 @@
 import { assert, describe, layer } from "@effect/vitest"
+import { InstalledSession } from "@envoyos/runtime/Installed"
+import { AccessDenied } from "@envoyos/sdk/Access"
+import { InstallationId, PrincipalId } from "@envoyos/sdk/Identifiers"
+import { Reservation } from "@envoyos/sdk/Storage"
 import type { DeviceId, UserId } from "@envoyos/tide-domain/Ids"
 import { eq } from "drizzle-orm"
 import * as Effect from "effect/Effect"
+import * as Layer from "effect/Layer"
 import * as Option from "effect/Option"
+import * as Schema from "effect/Schema"
+import { createHash, randomUUID } from "node:crypto"
 import { gzipSync } from "node:zlib"
 import { CaptureParsing } from "../../../../src/modules/capture/CaptureParsing.ts"
 import { CaptureRestore, RestoreNeedsDevice } from "../../../../src/modules/capture/CaptureRestore.ts"
@@ -11,6 +18,7 @@ import { captures } from "../../../../src/modules/capture/tables.ts"
 import { posts } from "../../../../src/modules/posts/tables.ts"
 import { Database } from "../../../../src/platform/db/Database.ts"
 import { ObjectStorage } from "../../../../src/platform/storage/ObjectStorage.ts"
+import { files } from "../../../../src/platform/storage/tables.ts"
 import { captureIdAt, responseRecord, upload } from "../../../fixtures/Captures.ts"
 import { ownerFixture } from "../../../fixtures/Users.ts"
 import { TestFeatures } from "../../../utils/TestFeatures.ts"
@@ -20,6 +28,66 @@ const uploader = "device_01m9d3xr80f8dr5gymwqvafe69" as DeviceId
 const restorer = "device_01m9d3xr80f8dr5gymwqvafe70" as DeviceId
 
 const DECEMBER_10 = Date.UTC(2026, 11, 10, 9)
+
+// Core's files for one owner, in memory, behind the real `ObjectStorage`: Tide's key index is its own table.
+const coreStorage = () => {
+  const stored = new Map<string, { readonly name: string; readonly mediaType: string; readonly body: Buffer }>()
+  const pending = new Map<string, typeof Reservation.Type & { body?: Buffer }>()
+  const sha256 = (body: Buffer) => createHash("sha256").update(body).digest("hex")
+  const invoke = (operation: string, _resource: string, payload: Schema.Json): Effect.Effect<Schema.Json> =>
+    Effect.sync((): Schema.Json => {
+      const input = payload as Record<string, never>
+      switch (operation) {
+        case "storage.objects.read": {
+          if ("capacity" in input) return { used: 0, reserved: 0, retained: 0, limit: 1_000_000_000 }
+          const { body } = stored.get(input.id)!
+          return { body: body.subarray(input.offset).toString("base64"), sha256: sha256(body), bytes: body.length }
+        }
+        case "storage.objects.reserve": {
+          const id = randomUUID()
+          pending.set(id, Schema.decodeUnknownSync(Reservation)(payload))
+          const { bytes } = pending.get(id)!
+          const transfer = { partSize: bytes, expiresAt: Date.now() + 60_000, state: "pending", received: [] }
+          return { id, objectId: id, bytes, sha256: pending.get(id)!.sha256, ...transfer }
+        }
+        case "storage.objects.write":
+          pending.get(input.id)!.body = Buffer.from(input.body, "base64")
+          return true
+        case "storage.objects.publish": {
+          const { body, mediaType, name } = pending.get(input.id)!
+          stored.set(input.id, { name, mediaType, body: body! })
+          return { id: input.id, name, mediaType, bytes: body!.length, sha256: sha256(body!), version: 1 }
+        }
+        case "storage.objects.list":
+          return {
+            items: [...stored].map(([id, { body, mediaType, name }]) => ({
+              id,
+              name,
+              mediaType,
+              bytes: body.length,
+              sha256: sha256(body),
+              version: 1,
+              rootId: id,
+              createdAt: 0
+            })),
+            next: null
+          }
+        default:
+          return assert.fail(operation)
+      }
+    })
+  return ObjectStorage.layer((owner) =>
+    InstalledSession.of({
+      installation: InstallationId.make(randomUUID()),
+      actor: { kind: "owner", id: PrincipalId.make(owner), fresh: false },
+      name: "Tide",
+      revision: 1,
+      csrf: "",
+      check: () => Effect.fail(new AccessDenied()),
+      invoke
+    })
+  )
+}
 
 layer(TestFeatures)("CaptureRestore", (it) => {
   describe("restore", () => {
@@ -52,6 +120,37 @@ layer(TestFeatures)("CaptureRestore", (it) => {
           flags: ["restored"],
           dispatchedAt: null
         })
+      }))
+
+    it.effect("a reset database: the batch found in Core storage, its row and key back", () =>
+      Effect.gen(function*() {
+        const db = yield* Database
+        const { user } = yield* ownerFixture
+        const storage = yield* ObjectStorage.pipe(Effect.provide(Layer.fresh(coreStorage())))
+        const key = `users/${user.id}/captures/2026-12-10/${captureIdAt(DECEMBER_10)}.json.gz`
+        const body = gzipSync(JSON.stringify({
+          batchId: randomUUID(),
+          extension: "0.1.0-test",
+          deviceId: uploader,
+          receivedAt: DECEMBER_10,
+          records: [responseRecord("HomeTimeline")]
+        }))
+        yield* storage.put(key, { body, contentType: "application/gzip" })
+        // The reset: Tide's key index is gone with its captures; Core still has the file.
+        yield* db.delete(files).where(eq(files.key, key))
+
+        const report = yield* Effect.gen(function*() {
+          return yield* (yield* CaptureRestore).restore({ userId: user.id, dryRun: false })
+        }).pipe(
+          Effect.provide(Layer.fresh(CaptureRestore.layer).pipe(Layer.provide(Layer.succeed(ObjectStorage, storage))))
+        )
+        const [row] = yield* db.select().from(captures).where(eq(captures.userId, user.id as `user_${string}`))
+
+        assert.deepStrictEqual(report, { objects: 1, present: 0, restored: 1, copied: 0, broken: [] })
+        assert.deepStrictEqual(
+          [row?.storageKey, Option.map(yield* storage.get(key), (object) => Buffer.from(object.body).equals(body))],
+          [key, Option.some(true)]
+        )
       }))
 
     it.effect("restored again: nothing more", () =>

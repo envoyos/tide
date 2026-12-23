@@ -5,7 +5,7 @@
  */
 import { InstalledSession } from "@envoyos/runtime/Installed"
 import * as Storage from "@envoyos/runtime/Storage"
-import { PrincipalId } from "@envoyos/sdk/Identifiers"
+import { type ObjectId, PrincipalId } from "@envoyos/sdk/Identifiers"
 import { StorageFailure } from "@envoyos/sdk/Storage"
 import { and, eq, gt, isNotNull, sql } from "drizzle-orm"
 import { Clock, Context, Effect, Layer, Option } from "effect"
@@ -74,6 +74,22 @@ export interface ListedObject {
 }
 
 /**
+ * A file as Core keeps it, found without Tide's key index: its Core id, name (the last segment of its key), size,
+ * digest and media type.
+ *
+ * @stability unstable
+ * @category models
+ * @since 0.1.0
+ */
+export interface PublishedFile {
+  readonly id: ObjectId
+  readonly name: string
+  readonly bytes: number
+  readonly sha256: string
+  readonly contentType: string
+}
+
+/**
  * The object store, by key (`users/<userId>/suggestions/<suggestionId>/<mediaId>.png`).
  *
  * @stability unstable
@@ -98,6 +114,15 @@ export class ObjectStorage extends Context.Service<ObjectStorage, {
     prefix: string,
     options?: { readonly pageSize?: number | undefined }
   ) => Effect.Effect<ReadonlyArray<ListedObject>, StorageError>
+  /**
+   * The newest version of each of `owner`'s files, listed from Core rather than Tide's key index: what a reset
+   * database still has.
+   */
+  readonly published: (owner: string) => Effect.Effect<ReadonlyArray<PublishedFile>, StorageError>
+  /** The bytes of `owner`'s file, read by its Core id. */
+  readonly read: (owner: string, file: PublishedFile) => Effect.Effect<StoredObject, StorageError>
+  /** Points `key` at `file` again when the key index lost it; a key that still points somewhere is left alone. */
+  readonly recover: (key: string, file: PublishedFile) => Effect.Effect<void, StorageError>
   /** Deletes every object whose key starts with `prefix` (a user's `users/<userId>/`); returns how many. */
   readonly deletePrefix: (prefix: string) => Effect.Effect<number, StorageError>
   /** A URL anyone holding it may download the object from, for `seconds`. */
@@ -252,11 +277,46 @@ export class ObjectStorage extends Context.Service<ObjectStorage, {
             )
               .orderBy(files.key)
           )
+        const published = (owner: string) =>
+          run(
+            "users/" + owner,
+            "list",
+            Effect.gen(function*() {
+              const newest = new Map<string, PublishedFile & { readonly version: number }>()
+              let cursor: string | undefined
+              do {
+                const page = yield* observeStorage(
+                  Storage.list("files", { limit: 200, ...(cursor === undefined ? {} : { cursor }) })
+                )
+                for (const item of page.items) {
+                  if ((newest.get(item.rootId)?.version ?? 0) >= item.version) continue
+                  const { bytes, id, mediaType, name, sha256, version } = item
+                  newest.set(item.rootId, { id, name, bytes, sha256, contentType: mediaType, version })
+                }
+                cursor = page.next ?? undefined
+              } while (cursor !== undefined)
+              return [...newest.values()].map(({ version: _version, ...file }) => file)
+            })
+          )
         return ObjectStorage.of({
           put,
           get,
           delete: remove,
           list,
+          published,
+          read: (owner, file) => run("users/" + owner, "get", observeStorage(read(file))),
+          recover: (key, file) =>
+            run(
+              key,
+              "put",
+              db.insert(files).values({
+                key,
+                id: file.id,
+                bytes: file.bytes,
+                contentType: file.contentType,
+                sha256: file.sha256
+              }).onConflictDoNothing()
+            ),
           head: (key) =>
             get(key).pipe(
               Effect.map(Option.map((item) => ({ bytes: item.body.length, contentType: item.contentType })))

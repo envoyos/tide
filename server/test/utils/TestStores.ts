@@ -1,5 +1,6 @@
 import { inject } from "@effect/vitest"
 import { database } from "@envoyos/runtime/Database"
+import type { ObjectId } from "@envoyos/sdk/Identifiers"
 import { ConfigProvider, Context, Effect, Layer, Option } from "effect"
 import { Database } from "../../src/platform/db/Database.ts"
 import { ObjectStorage, StorageError, type StoredObject } from "../../src/platform/storage/ObjectStorage.ts"
@@ -53,6 +54,23 @@ export const TestObjectStorage = Layer.syncContext(() => {
       ),
     delete: (key) => Effect.sync(() => remove(key)),
     list: (prefix) => Effect.sync(() => list(prefix).map((key) => ({ key, bytes: objects.get(key)!.body.length }))),
+    // Core's id for an object is its first key here.
+    published: (owner) =>
+      Effect.sync(() =>
+        list("users/" + owner + "/").filter((key) => !key.endsWith(".pending")).map((key) => {
+          const { body, contentType } = objects.get(key)!
+          return { id: key as ObjectId, name: key.split("/").at(-1)!, bytes: body.length, sha256: "", contentType }
+        })
+      ),
+    read: (_owner, file) =>
+      Effect.fromNullishOr(objects.get(file.id)).pipe(
+        Effect.mapError(() => new StorageError({ operation: "get", cause: "missing" }))
+      ),
+    recover: (key, file) =>
+      Effect.sync(() => {
+        const object = objects.get(file.id)
+        if (!objects.has(key) && object !== undefined) objects.set(key, object)
+      }),
     deletePrefix: (prefix) =>
       Effect.sync(() => {
         const keys = list(prefix)
