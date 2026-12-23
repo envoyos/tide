@@ -1,7 +1,8 @@
-import { useCallback, useState } from "react"
+import { useCallback, useLayoutEffect, useRef, useState } from "react"
 
 import { Button } from "@envoyos/tide-ui/button"
 import { Change, Figure } from "@envoyos/tide-ui/tide/figure"
+import { typography } from "@envoyos/tide-ui/typography"
 
 import { CodeBlock, Section } from "../../docs/kit.tsx"
 import type { PageMeta } from "../../registry.ts"
@@ -14,68 +15,57 @@ export const meta: PageMeta = {
   uses: ["Inter", "Inter Tight", "JetBrains Mono"]
 }
 
+// The styles come from ui's `typography`, and each spec is read off the rendered sample, so neither can drift.
 const SCALE = [
+  { name: "h1", className: typography.h1, sample: "Your week on X" },
+  { name: "h2", className: typography.h2, sample: "Suggestions" },
+  { name: "h3", className: typography.h3, sample: "Reply windows" },
+  { name: "h4", className: typography.h4, sample: "Connected devices" },
+  { name: "lead", className: typography.lead, sample: "What your agent drafted while you were away." },
   {
-    name: "Display",
-    spec: "Inter Tight 500, 72/78, −1.6",
-    className: "font-display text-[72px] leading-[78px] font-medium tracking-[-0.022em] text-fg",
-    sample: "Make it feel right."
+    name: "p",
+    className: typography.p,
+    sample: "tide reads what you see on X and drafts posts and replies for you to keep, edit or skip."
   },
-  {
-    name: "Headline",
-    spec: "Inter Tight 500, 44/48, −1.35",
-    className: "font-display text-[44px] leading-[48px] font-medium tracking-[-0.03em] text-fg",
-    sample: "Details that matter."
-  },
-  {
-    name: "Section",
-    spec: "Inter 600, 22/28, −0.44",
-    className: "text-[22px] leading-7 font-semibold tracking-[-0.02em]",
-    sample: "Overview"
-  },
-  {
-    name: "Title",
-    spec: "Inter 600, 18/22, −0.26",
-    className: "text-lg leading-[22px] font-semibold tracking-[-0.016em]",
-    sample: "Edit profile"
-  },
-  {
-    name: "Row",
-    spec: "Inter 500, 16/20, −0.13",
-    className: "text-base leading-5 font-medium tracking-[-0.008em]",
-    sample: "Jane Cooper"
-  },
-  {
-    name: "Button",
-    spec: "Inter 550, 16, −0.16",
-    className: "text-base font-[550] tracking-[-0.01em]",
-    sample: "Save changes"
-  },
-  {
-    name: "Body",
-    spec: "Inter 400, 16/24",
-    className: "text-base leading-6",
-    sample: "Good interfaces get out of the way, so people can do what they came to do."
-  },
-  {
-    name: "Caption",
-    spec: "Inter 400, 14/20, muted",
-    className: "text-sm leading-5 text-fg-muted",
-    sample: "Updated 12 minutes ago"
-  },
-  {
-    name: "Eyebrow",
-    spec: "Inter 600, 14/20",
-    className: "text-sm leading-5 font-semibold text-info",
-    sample: "New"
-  },
-  {
-    name: "Mono",
-    spec: "JetBrains Mono 400, 13/20",
-    className: "font-mono text-[13px] leading-5",
-    sample: "0×d8dA…6045"
-  }
+  { name: "large", className: typography.large, sample: "3 new suggestions" },
+  { name: "small", className: typography.small, sample: "Reply window closes in 2 hours" },
+  { name: "muted", className: typography.muted, sample: "Updated 12 minutes ago" },
+  { name: "mono", className: "font-mono text-[13px] leading-5 text-fg", sample: "0xd8dA…6045" }
 ] as const
+
+const px = (value: string) => `${Math.round(Number.parseFloat(value) * 100) / 100}`
+
+/** Family, weight, size/leading and tracking in px, as the browser computed them at this width. */
+function specOf(element: HTMLElement) {
+  const style = getComputedStyle(element)
+  const family = style.fontFamily.split(",")[0]?.replaceAll("\"", "").trim() ?? ""
+  const tracking = style.letterSpacing === "normal" ? "0" : px(style.letterSpacing)
+  return `${family} ${style.fontWeight}, ${px(style.fontSize)}/${px(style.lineHeight)}, ${tracking.replace("-", "−")}`
+}
+
+function ScaleRow({ name, className, sample }: (typeof SCALE)[number]) {
+  const [spec, setSpec] = useState("")
+  const sampleRef = useRef<HTMLParagraphElement>(null)
+  useLayoutEffect(() => {
+    const element = sampleRef.current
+    if (element === null) return
+    const measure = () => setSpec(specOf(element))
+    measure()
+    // h1 grows from the sm breakpoint, so the spec follows the width.
+    const observer = new ResizeObserver(measure)
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [])
+  return (
+    <div className="flex flex-col gap-2 px-6 py-6 sm:flex-row sm:items-baseline sm:justify-between sm:gap-8">
+      <p ref={sampleRef} className={`${className} min-w-0 text-balance`}>{sample}</p>
+      <div className="flex shrink-0 flex-col sm:items-end">
+        <span className="font-mono text-[13px] font-semibold text-fg">{name}</span>
+        <span className="font-mono text-[11px] text-fg-subtle">{spec}</span>
+      </div>
+    </div>
+  )
+}
 
 // Each press moves to the next value, so the digits roll both up and down.
 const VALUES = [4812, 5306, 4977, 12480, 9631] as const
@@ -114,19 +104,17 @@ export default function TypographyPage() {
     <>
       <Section title="Scale">
         <div className="flex flex-col divide-y divide-hairline rounded-2xl shadow-hairline">
-          {SCALE.map((row) => (
-            <div
-              key={row.name}
-              className="flex flex-col gap-2 px-6 py-6 sm:flex-row sm:items-baseline sm:justify-between sm:gap-8"
-            >
-              <p className={`${row.className} min-w-0 text-balance`}>{row.sample}</p>
-              <div className="flex shrink-0 flex-col sm:items-end">
-                <span className="text-[13px] font-semibold text-fg">{row.name}</span>
-                <span className="font-mono text-[11px] text-fg-subtle">{row.spec}</span>
-              </div>
-            </div>
-          ))}
+          {SCALE.map((row) => <ScaleRow key={row.name} {...row} />)}
         </div>
+        <p className="text-[15px] leading-[22px] text-fg-muted">
+          Text with no style takes the page's body: Inter at 16px, a line height of 1.4 and −0.008em tracking.
+        </p>
+        <CodeBlock
+          code={`import { TypographyH2, typography } from "@envoyos/tide-ui/typography"
+
+<TypographyH2>Suggestions</TypographyH2>
+<p className={typography.muted}>Updated 12 minutes ago</p>`}
+        />
       </Section>
 
       <Section title="Numbers" lead="Tabular figures, rolling by place value as they change.">
