@@ -269,27 +269,39 @@ export class Captures extends Context.Service<Captures, {
           (yield* db.select().from(accountCaptures).where(eq(accountCaptures.userId, userId)))
             .map((row) => [row.accountId, row.lastReceivedAt])
         )
+        const inWindow = and(eq(captures.userId, userId), gte(captures.receivedAt, since))
         const recent = yield* db.select({
+          id: captures.id,
           accountIds: captures.accountIds,
+          capturedTo: captures.capturedTo,
           receivedAt: captures.receivedAt,
           status: captures.status,
           attributed: captures.attributed,
           quarantined: captures.quarantined
-        }).from(captures).where(and(eq(captures.userId, userId), gte(captures.receivedAt, since)))
-        const operations = yield* db.select({
-          accountIds: captures.accountIds,
-          at: captures.capturedTo,
-          receivedAt: captures.receivedAt,
+        }).from(captures).where(inWindow)
+        const byId = new Map(recent.map((batch) => [batch.id, batch]))
+        // The window's captures' operations by their key, not a join PostgreSQL answers by reading every capture's
+        // operations.
+        const operations = (yield* db.select({
+          captureId: captureOperations.captureId,
           operation: captureOperations.operation,
           responses: captureOperations.responses,
           items: captureOperations.items,
           failures: captureOperations.failures,
           firstFailure: captureOperations.firstFailure,
           parserVersion: captureOperations.parserVersion
-        }).from(captureOperations).innerJoin(
-          captures,
-          and(eq(captures.userId, captureOperations.userId), eq(captures.id, captureOperations.captureId))
-        ).where(and(eq(captureOperations.userId, userId), gte(captures.receivedAt, since)))
+        }).from(captureOperations).where(and(
+          eq(captureOperations.userId, userId),
+          sql`${captureOperations.captureId} = any(array(${
+            db.select({ id: captures.id }).from(captures).where(inWindow)
+          }))`
+        ))).flatMap(({ captureId, ...row }) => {
+          // A capture received after `recent` was read waits for the next report.
+          const batch = byId.get(captureId)
+          return batch === undefined
+            ? []
+            : [{ ...row, accountIds: batch.accountIds, at: batch.capturedTo, receivedAt: batch.receivedAt }]
+        })
         const unknown = yield* db.select().from(unknownOperations).where(and(
           eq(unknownOperations.userId, userId),
           gte(unknownOperations.seenAt, since),

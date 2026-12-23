@@ -54,6 +54,28 @@ layer(TestFeatures)("Captures, raw first", (it) => {
       assert.strictEqual(newest?.lastCaptureAt?.epochMilliseconds, yield* Clock.currentTimeMillis)
     }))
 
+  it.effect("capture health counts the week's failing operations by account", () =>
+    Effect.gen(function*() {
+      const { user } = yield* ownerFixture
+      const account = yield* (yield* Accounts).create(user.id, accountInput(VIEWER.handle))
+      yield* ingest(user.id, [
+        responseRecord("HomeTimeline", { viewer: VIEWER }),
+        responseRecord("TweetDetail", { viewer: VIEWER, body: "{" })
+      ])
+
+      const health = yield* (yield* Captures).health(user.id)
+
+      assert.deepStrictEqual(
+        health.accounts.find((row) => row.accountId === account.id)?.failing.map((row) => [
+          row.operation,
+          row.responses,
+          row.failures
+        ]),
+        [["TweetDetail", 1, 1]]
+      )
+      assert.deepStrictEqual(health.drift.map((row) => [row.operation, row.failed]), [["TweetDetail", 1]])
+    }))
+
   describe("receive", () => {
     it.effect("rolls references back with their capture and only restores committed outstanding work", () =>
       Effect.gen(function*() {
