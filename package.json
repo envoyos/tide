@@ -9,6 +9,7 @@
     "build": "tsc -b && pnpm --filter @envoyos/tide-web build && pnpm --filter @envoyos/tide-extension build",
     "test": "vitest run",
     "test:database": "vitest run --config vitest.database.ts",
+    "bench:queries": "vitest run --config vitest.queries.ts",
     "check": "dprint check && oxlint --deny-warnings && pnpm typecheck && pnpm test",
     "db:generate": "drizzle-kit generate",
     "migrate": "node dist/server/Migrate.js",

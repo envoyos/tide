@@ -10,6 +10,8 @@ Follow the [installation instructions](../README.md) for runtime credentials and
 
 Change tables in the owning feature and expose them through [the schema](src/platform/db/schema.ts). Run `pnpm db:generate` and review the new SQL and snapshot. [Migrations.ts](src/Migrations.ts) includes the SDK outbox, receipts and restore inventory in the first migration. This beta replaces the previous baseline. Use a fresh Tide database. Check the result with `pnpm test:database` against disposable PostgreSQL in Docker.
 
+Run `pnpm bench:queries` with Docker to check query plans. It seeds a year of one active account into disposable PostgreSQL, calls each hot read through its service, and prints every statement's plan, time and buffers, slowest first. The volumes and why are in [Generator.ts](bench/seed/Generator.ts).
+
 ## Readiness
 
 The runtime pool needs at least two connections. Use four by default. Run one replica. Live updates use local pub/sub. Allow two additional migration connections. The HTTP process answers `/health/live` with 204. Readiness at `/health` also requires a matching migration journal on the runtime pool and a reachable Core issuer. The worker, AI and storage report separately. Unknown means no recent operation has reported a result in this process.
