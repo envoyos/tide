@@ -3,7 +3,9 @@ import type { ReactNode } from "react"
 import { SidebarProvider } from "@envoyos/tide-ui/sidebar"
 
 import { Preview, PropsTable, Section } from "../../docs/kit.tsx"
-import { DemoSidebar } from "../../docs/sidebar-demo.tsx"
+import appShell from "../../examples/sidebar/AppShell.tsx?example"
+// oxlint-disable-next-line import/no-duplicates -- the ?example import is the module's source, and the rail and loading demos reuse its sidebar
+import { AppSidebar } from "../../examples/sidebar/AppShell.tsx"
 import type { PageMeta } from "../../registry.ts"
 
 export const meta: PageMeta = {
@@ -96,57 +98,24 @@ export default function SidebarPage() {
   return (
     <>
       <Section title="Sidebar">
-        <Preview
-          stage="plain"
-          className="p-0! sm:p-0!"
-          code={`<SidebarProvider>
-  <Sidebar>
-    <SidebarHeader>…<SidebarSearch /></SidebarHeader>
-    <SidebarContent>
-      <SidebarGroup>
-        <SidebarGroupLabel><span>Workspace</span></SidebarGroupLabel>
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton isActive tooltip="Dashboard" render={<Link to="/today" />}>
-              <LayoutDashboardIcon /><span>Dashboard</span>
-            </SidebarMenuButton>
-            <SidebarMenuBadge variant="accent">12</SidebarMenuBadge>
-          </SidebarMenuItem>
-          <SidebarMenuItem collapsible>
-            <SidebarMenuButton tooltip="Projects"><FolderIcon /><span>Projects</span></SidebarMenuButton>
-            <SidebarMenuSub>…</SidebarMenuSub>
-          </SidebarMenuItem>
-        </SidebarMenu>
-      </SidebarGroup>
-    </SidebarContent>
-    <SidebarFooter>…</SidebarFooter>
-  </Sidebar>
-  <SidebarInset><SidebarTrigger />…</SidebarInset>
-</SidebarProvider>`}
-        >
-          <Frame>
-            <SidebarProvider contained storageKey={null} shortcut={false}>
-              <DemoSidebar />
-            </SidebarProvider>
-          </Frame>
-        </Preview>
+        <Preview className="p-0! sm:p-0!" example={appShell} />
       </Section>
 
       <Section title="Icon rail">
-        <Preview stage="plain" className="p-0! sm:p-0!">
+        <Preview className="p-0! sm:p-0!">
           <Frame>
             <SidebarProvider contained defaultOpen={false} storageKey={null} shortcut={false}>
-              <DemoSidebar />
+              <AppSidebar />
             </SidebarProvider>
           </Frame>
         </Preview>
       </Section>
 
       <Section title="Loading">
-        <Preview stage="plain" className="p-0! sm:p-0!">
+        <Preview className="p-0! sm:p-0!">
           <Frame>
             <SidebarProvider contained storageKey={null} shortcut={false}>
-              <DemoSidebar loading />
+              <AppSidebar loading />
             </SidebarProvider>
           </Frame>
         </Preview>
