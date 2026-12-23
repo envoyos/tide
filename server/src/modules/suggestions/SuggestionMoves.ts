@@ -8,13 +8,11 @@ import type { Origin } from "@envoyos/tide-domain/Origin"
 import type { SuggestionEventData } from "@envoyos/tide-domain/suggestions/Events"
 import { canMove, OpenStatus, type SuggestionStatus } from "@envoyos/tide-domain/suggestions/Lifecycle"
 import { and, eq, inArray } from "drizzle-orm"
-import { EffectDrizzleQueryError } from "drizzle-orm/effect-core"
-import * as Cause from "effect/Cause"
 import * as DateTime from "effect/DateTime"
 import * as Effect from "effect/Effect"
-import * as SqlError from "effect/sql/SqlError"
 import { typeid } from "typeid-js"
 import { Database, type Transaction } from "../../platform/db/Database.ts"
+import { isUniqueViolation } from "../../platform/db/DatabaseError.ts"
 import { LiveEvents } from "../events/LiveEvents.ts"
 import { reminders } from "../plan/tables.ts"
 import { type Row, toSuggestion } from "./SuggestionRows.ts"
@@ -88,19 +86,14 @@ export interface Step<E> {
 }
 
 /**
- * Whether a write failed because another suggestion is already open for the same account and post. The partial unique
- * index refuses it; Drizzle wraps the client's failure in a `Cause`.
+ * Whether a write failed because another suggestion is already open for the same account and post: the partial unique
+ * index refused it.
  *
  * @stability unstable
- * @category operations
+ * @category predicates
  * @since 0.0.1
  */
-export const isOpenTargetTaken = (error: unknown) => {
-  if (!(error instanceof EffectDrizzleQueryError) || !Cause.isCause(error.cause)) return false
-  const failure = Cause.squash(error.cause)
-  return SqlError.isSqlError(failure) && failure.reason._tag === "UniqueViolation" &&
-    failure.reason.constraint === "suggestions_user_account_open_target_idx"
-}
+export const isOpenTargetTaken = isUniqueViolation("suggestions_user_account_open_target_idx")
 
 const isRefusal = (error: unknown): error is NotFound | Conflict =>
   error instanceof NotFound || error instanceof Conflict
