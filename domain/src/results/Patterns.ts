@@ -4,6 +4,7 @@
  *
  * @since 0.0.1
  */
+import { median } from "./Median.ts"
 
 /**
  * One of the account's posts with its outcome: what it was, when (in the user's time zone), and how it did.
@@ -52,12 +53,8 @@ export interface PatternGroup {
  */
 export const MIN_GROUP_POSTS = 3
 
-const median = (values: ReadonlyArray<number>): number => {
-  if (values.length === 0) return 0
-  const sorted = [...values].sort((a, b) => a - b)
-  const middle = Math.floor(sorted.length / 2)
-  return sorted.length % 2 === 1 ? sorted[middle]! : (sorted[middle - 1]! + sorted[middle]!) / 2
-}
+// An account with no posts reads 0, so its patterns show zeros rather than nothing.
+const medianOr0 = (values: ReadonlyArray<number>): number => median(values) ?? 0
 
 const rateOf = (outcome: PostOutcome) => outcome.impressions === 0 ? 0 : outcome.engagements / outcome.impressions
 
@@ -94,8 +91,8 @@ export const lengthOf = (length: number) => length < 100 ? "short" : length < 28
 export const patternsOf = (outcomes: ReadonlyArray<PostOutcome>) => {
   const overall = {
     posts: outcomes.length,
-    medianImpressions: median(outcomes.map((outcome) => outcome.impressions)),
-    medianEngagementRate: median(outcomes.map(rateOf))
+    medianImpressions: medianOr0(outcomes.map((outcome) => outcome.impressions)),
+    medianEngagementRate: medianOr0(outcomes.map(rateOf))
   }
 
   const traits = (outcome: PostOutcome): ReadonlyArray<readonly [PatternGroup["dimension"], string]> => [
@@ -123,13 +120,13 @@ export const patternsOf = (outcomes: ReadonlyArray<PostOutcome>) => {
   const groups: Array<PatternGroup> = []
   for (const { dimension, members, value } of grouped.values()) {
     if (members.length < MIN_GROUP_POSTS) continue
-    const medianImpressions = median(members.map((member) => member.impressions))
+    const medianImpressions = medianOr0(members.map((member) => member.impressions))
     groups.push({
       dimension,
       value,
       posts: members.length,
       medianImpressions,
-      medianEngagementRate: median(members.map(rateOf)),
+      medianEngagementRate: medianOr0(members.map(rateOf)),
       lift: overall.medianImpressions === 0 ? 0 : medianImpressions / overall.medianImpressions
     })
   }

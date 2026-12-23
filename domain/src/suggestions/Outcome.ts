@@ -7,6 +7,7 @@
 import * as DateTime from "effect/DateTime"
 import * as Duration from "effect/Duration"
 import * as Schema from "effect/Schema"
+import { median } from "../results/Median.ts"
 import type { XCounts } from "../x/XPost.ts"
 
 /**
@@ -148,12 +149,6 @@ export const metricsOf = (analytics: Readonly<Record<string, number>>, counts: X
   }
 }
 
-const median = (values: ReadonlyArray<number>): number => {
-  const sorted = [...values].sort((a, b) => a - b)
-  const middle = Math.floor(sorted.length / 2)
-  return sorted.length % 2 === 1 ? sorted[middle]! : (sorted[middle - 1]! + sorted[middle]!) / 2
-}
-
 /**
  * The median of each metric over `posts`; `null` with fewer than `RELATIVE_MIN_POSTS`.
  *
@@ -163,7 +158,8 @@ const median = (values: ReadonlyArray<number>): number => {
  */
 export const mediansOf = (posts: ReadonlyArray<Metrics>): Metrics | null => {
   if (posts.length < RELATIVE_MIN_POSTS) return null
-  const of = (key: keyof Metrics) => median(posts.map((post) => post[key]))
+  // Never null: `posts` holds at least `RELATIVE_MIN_POSTS`.
+  const of = (key: keyof Metrics) => median(posts.map((post) => post[key]))!
   return {
     impressions: of("impressions"),
     engagements: of("engagements"),
