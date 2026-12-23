@@ -3,9 +3,9 @@ import { useCallback, useState } from "react"
 import { duration, ease, spring, transition } from "@envoyos/tide-ui/lib/motion"
 import { motion } from "motion/react"
 
-import { Replay } from "../../docs/foundations-demo.tsx"
 import { springOvershoot, Track } from "../../docs/foundations-track.tsx"
 import { CodeBlock, Preview, PropsTable, Section } from "../../docs/kit.tsx"
+import { Replay } from "../../docs/replay.tsx"
 import morph from "../../examples/motion/Morph.tsx?example"
 import type { PageMeta } from "../../registry.ts"
 

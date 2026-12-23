@@ -9,7 +9,7 @@ import {
 } from "@envoyos/tide-ui/autocomplete"
 
 import { Note, Preview, PropsTable, Section } from "../../docs/kit.tsx"
-import { DEPARTMENTS } from "../../docs/select-demo.tsx"
+import { DEPARTMENTS } from "../../docs/samples/select-options.tsx"
 import basic from "../../examples/autocomplete/Basic.tsx?example"
 import groups from "../../examples/autocomplete/Groups.tsx?example"
 import type { PageMeta } from "../../registry.ts"

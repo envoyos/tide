@@ -13,7 +13,7 @@ import {
   UploadIcon
 } from "lucide-react"
 
-import { avatar, PROJECTS, TEAM } from "./samples/team.ts"
+import { avatar, PROJECTS, TEAM } from "./team.ts"
 
 interface Option {
   readonly value: string

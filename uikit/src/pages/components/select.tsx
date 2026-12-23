@@ -2,7 +2,7 @@ import { Badge } from "@envoyos/tide-ui/badge"
 import { Select, SelectContent, SelectItem, SelectTrigger } from "@envoyos/tide-ui/select"
 
 import { Note, Preview, PropsTable, Section, Specimen } from "../../docs/kit.tsx"
-import { CREATE_OPTIONS } from "../../docs/select-demo.tsx"
+import { CREATE_OPTIONS } from "../../docs/samples/select-options.tsx"
 import basic from "../../examples/select/Basic.tsx?example"
 import groups from "../../examples/select/Groups.tsx?example"
 import searchAndMultiple from "../../examples/select/SearchAndMultiple.tsx?example"

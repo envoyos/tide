@@ -10,7 +10,7 @@ import {
 } from "@envoyos/tide-ui/combobox"
 
 import { Note, Preview, PropsTable, Section } from "../../docs/kit.tsx"
-import { PROJECT_OPTIONS } from "../../docs/select-demo.tsx"
+import { PROJECT_OPTIONS } from "../../docs/samples/select-options.tsx"
 import basic from "../../examples/combobox/Basic.tsx?example"
 import groups from "../../examples/combobox/Groups.tsx?example"
 import manyOptions from "../../examples/combobox/ManyOptions.tsx?example"
