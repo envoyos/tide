@@ -1,3 +1,6 @@
+import { ArrowLeftIcon, ArrowLeftRightIcon, ArrowRightIcon, type LucideIcon, MinusIcon } from "lucide-react"
+
+import { Badge, type BadgeProps } from "../../badge.tsx"
 import { cn } from "../../lib/cn.ts"
 import { AccountAvatar, type AccountRef } from "../account-avatar.tsx"
 
@@ -13,8 +16,24 @@ export interface Standing {
 /** No ties: the default for a person seen with no account's standing. */
 export const NO_STANDINGS: ReadonlyArray<Standing> = []
 
-const label = ({ follows, followedBy }: Standing): string | null =>
-  follows && followedBy ? "Mutual" : followedBy ? "Follows you" : follows ? "You follow" : null
+/** How a follow tie reads and looks wherever it shows: its words, badge tone and icon. */
+export interface Tie {
+  readonly kind: "mutual" | "followedBy" | "follows" | "none"
+  readonly label: string
+  readonly tone: NonNullable<BadgeProps["tone"]>
+  readonly icon: LucideIcon
+}
+
+const TIES: Readonly<Record<Tie["kind"], Tie>> = {
+  mutual: { kind: "mutual", label: "Mutual", tone: "live", icon: ArrowLeftRightIcon },
+  followedBy: { kind: "followedBy", label: "Follows you", tone: "accent", icon: ArrowLeftIcon },
+  follows: { kind: "follows", label: "You follow", tone: "neutral", icon: ArrowRightIcon },
+  none: { kind: "none", label: "No tie yet", tone: "neutral", icon: MinusIcon }
+}
+
+/** The tie between a person and an account, from who follows whom. */
+export const tieOf = ({ follows, followedBy }: Pick<Standing, "follows" | "followedBy">): Tie =>
+  TIES[follows && followedBy ? "mutual" : followedBy ? "followedBy" : follows ? "follows" : "none"]
 
 const sentence = ({ account, follows, followedBy }: Standing): string =>
   follows && followedBy ?
@@ -35,25 +54,21 @@ export function RelationshipBadges({
   readonly className?: string
 }) {
   const shown = standings.flatMap((standing) => {
-    const text = label(standing)
-    return text === null ? [] : [{ standing, text }]
+    const tie = tieOf(standing)
+    return tie.kind === "none" ? [] : [{ standing, tie }]
   })
   if (shown.length === 0) {
     return null
   }
   return (
     <ul className={cn("flex flex-wrap gap-1.5", className)}>
-      {shown.map(({ standing, text }) => (
-        <li
-          key={standing.account.id}
-          className={cn(
-            "inline-flex h-6 items-center gap-1.5 rounded-full ps-0.5 pe-2.5 text-[12px] leading-4 font-medium",
-            text === "Mutual" ? "bg-valid-tint text-valid-fg" : "bg-bg-3 text-fg-muted"
-          )}
-        >
-          <AccountAvatar account={standing.account} size="xs" />
-          <span className="sr-only">{sentence(standing)}</span>
-          <span aria-hidden="true">{text}</span>
+      {shown.map(({ standing, tie }) => (
+        <li key={standing.account.id} className="flex">
+          <Badge tone={tie.tone} className="h-6 ps-0.5 leading-4 font-medium">
+            <AccountAvatar account={standing.account} size="xs" />
+            <span className="sr-only">{sentence(standing)}</span>
+            <span aria-hidden="true">{tie.label}</span>
+          </Badge>
         </li>
       ))}
     </ul>

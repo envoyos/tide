@@ -3,26 +3,17 @@ import type { ReactNode } from "react"
 import type { PersonRelation } from "@envoyos/tide-domain/people/Person"
 import { formatDistanceStrict } from "date-fns"
 import * as DateTime from "effect/DateTime"
-import { ArrowLeftIcon, ArrowLeftRightIcon, ArrowRightIcon, MinusIcon } from "lucide-react"
 
+import { Badge } from "../../badge.tsx"
 import { cn } from "../../lib/cn.ts"
 import { AccountAvatar, type AccountRef } from "../account-avatar.tsx"
+import { tieOf } from "./relationship-badges.tsx"
 
 /** A change in how a person and an account follow each other. */
 export interface RelationChange {
   readonly change: "followed" | "unfollowed" | "followedBy" | "unfollowedBy"
   readonly at: Date
 }
-
-const TIE = {
-  mutual: { label: "Mutual", icon: ArrowLeftRightIcon, tone: "bg-valid-tint text-valid-fg" },
-  followedBy: { label: "Follows you", icon: ArrowLeftIcon, tone: "bg-accent-100 text-accent-700 dark:text-accent" },
-  follows: { label: "You follow", icon: ArrowRightIcon, tone: "bg-bg-3 text-fg-muted" },
-  none: { label: "No tie yet", icon: MinusIcon, tone: "bg-bg-3 text-fg-muted" }
-} as const
-
-const tieOf = ({ follows, followedBy }: Pick<PersonRelation, "follows" | "followedBy">) =>
-  follows && followedBy ? TIE.mutual : followedBy ? TIE.followedBy : follows ? TIE.follows : TIE.none
 
 const CHANGE: Readonly<Record<RelationChange["change"], string>> = {
   followed: "You followed them",
@@ -57,15 +48,10 @@ export function AccountRelation({
       <div className="flex min-w-0 items-center gap-2.5">
         <AccountAvatar account={account} size="sm" />
         <span className="min-w-0 flex-1 truncate text-[14px] leading-5 font-medium text-fg">@{account.handle}</span>
-        <span
-          className={cn(
-            "inline-flex h-6 shrink-0 items-center gap-1 rounded-full px-2.5 text-[12px] leading-4 font-semibold",
-            tie.tone
-          )}
-        >
-          <Icon aria-hidden="true" className="size-3.5" strokeWidth={2.25} />
+        <Badge tone={tie.tone} className="h-6 gap-1 leading-4">
+          <Icon aria-hidden="true" strokeWidth={2.25} />
           {tie.label}
-        </span>
+        </Badge>
       </div>
       {change === undefined ? null : (
         <p className="text-[13px] leading-[18px] text-fg-muted">
