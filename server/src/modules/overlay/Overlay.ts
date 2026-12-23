@@ -1,4 +1,4 @@
-import type { AccountId, SuggestionId, UserId, XPostId, XUserId } from "@envoyos/tide-domain/Ids"
+import { type UserId, type XPostId, XUserId } from "@envoyos/tide-domain/Ids"
 import {
   OVERLAY_ANGLE_CHARS,
   OverlayAccount,
@@ -49,7 +49,6 @@ export class Overlay extends Context.Service<Overlay, {
       }) {
         const postIds = [...new Set(query.postIds)]
         const handles = [...new Set(query.handles?.map((handle) => handle.toLowerCase()))]
-        const owner = userId
 
         const mine = yield* accounts.list(userId)
         const profiles = yield* cards.people(userId, mine.flatMap((a) => a.xUserId ? [a.xUserId] : []))
@@ -65,7 +64,7 @@ export class Overlay extends Context.Service<Overlay, {
           targetPostId: suggestions.targetPostId,
           postedPostId: suggestions.postedPostId
         }).from(suggestions).where(and(
-          eq(suggestions.userId, owner),
+          eq(suggestions.userId, userId),
           or(
             and(
               inArray(suggestions.targetPostId, [...postIds]),
@@ -84,8 +83,8 @@ export class Overlay extends Context.Service<Overlay, {
             new OverlayPost({
               postId,
               open: open === undefined ? null : {
-                suggestionId: open.id as SuggestionId,
-                accountId: open.accountId as AccountId,
+                suggestionId: open.id,
+                accountId: open.accountId,
                 kind: open.kind,
                 angle: angle.length > OVERLAY_ANGLE_CHARS ? `${angle.slice(0, OVERLAY_ANGLE_CHARS - 1)}…` : angle,
                 priority: open.priority,
@@ -93,14 +92,14 @@ export class Overlay extends Context.Service<Overlay, {
               },
               posted: posted === undefined ?
                 null :
-                { suggestionId: posted.id as SuggestionId, accountId: posted.accountId as AccountId }
+                { suggestionId: posted.id, accountId: posted.accountId }
             })
           ]
         })
 
         const found = handles.length === 0 ? [] : yield* db.select({ xUserId: people.xUserId, handle: people.handle })
           .from(people).where(and(
-            eq(people.userId, owner),
+            eq(people.userId, userId),
             inArray(sql<string>`lower(${people.handle})`, [...handles])
           )).pipe(Effect.orDie)
         const xUserIds = found.map((person) => person.xUserId)
@@ -111,7 +110,7 @@ export class Overlay extends Context.Service<Overlay, {
             accountId: peopleStats.accountId,
             since: peopleStats.waitingSince
           }).from(peopleStats).where(and(
-            eq(peopleStats.userId, owner),
+            eq(peopleStats.userId, userId),
             inArray(peopleStats.xUserId, xUserIds),
             isNotNull(peopleStats.waitingSince)
           )).pipe(Effect.orDie)
@@ -124,9 +123,9 @@ export class Overlay extends Context.Service<Overlay, {
           return [
             new OverlayPerson({
               handle: person.handle,
-              xUserId: person.xUserId as XUserId,
+              xUserId: XUserId.make(person.xUserId),
               ...standing,
-              waiting: waits.map((row) => ({ accountId: row.accountId as AccountId, since: row.since! }))
+              waiting: waits.map((row) => ({ accountId: row.accountId, since: row.since! }))
             })
           ]
         })
