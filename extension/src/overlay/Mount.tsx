@@ -4,7 +4,7 @@ import { isPrivatePage, pageKindOf } from "@envoyos/tide-x/Pages"
 import { createElement, type ReactNode } from "react"
 import { ask } from "../shared/Messages.ts"
 import type { View } from "../shared/Overlay.ts"
-import { authorOf } from "../shared/PostDom.ts"
+import { authorOf, TIDE_HOST } from "../shared/PostDom.ts"
 import type { OverlaySettings } from "../shared/Settings.ts"
 import { Actions } from "./Actions.tsx"
 import { AskPanel } from "./AskPanel.tsx"
@@ -22,15 +22,64 @@ const profileHandle = (element: Element) => {
   return path?.match(/^\/([a-zA-Z0-9_]{1,15})(?:\/|$)/)?.[1]?.toLowerCase()
 }
 
+// Where Ask goes on a post, and what it is: worked out once per post and again only after X changes the post.
+interface Placement {
+  readonly postId: XPostId
+  readonly author: string | undefined
+  readonly anchor: Element | null
+  readonly before: boolean
+}
+
+const placementOf = (element: Element): Placement | null => {
+  const postId = overlayPostId(element)
+  const bookmark = [...element.querySelectorAll(X.bookmark)].find((button) =>
+    button.closest(X.post) === element && !button.closest("[data-testid='quoteTweet']")
+  )
+  const actions = bookmark?.closest("[role='group']") ??
+    [...element.querySelectorAll(X.actions)].find((group) =>
+      group.closest(X.post) === element && !group.closest("[data-testid='quoteTweet']")
+    )
+  if ((!bookmark && !actions) || !postId) return null
+  // Keep the drop in the bookmark cluster even when X nests the button inside several wrappers.
+  let anchor = bookmark?.closest("button, [role='button']") ?? bookmark ?? actions ?? null
+  if (
+    bookmark?.matches("[data-engagement-action]") && bookmark.parentElement?.parentElement &&
+    bookmark.parentElement !== actions &&
+    getComputedStyle(bookmark.parentElement.parentElement).display === "flex"
+  ) {
+    anchor = bookmark.parentElement
+  } else if (bookmark) {
+    while (
+      anchor?.parentElement && anchor.parentElement !== actions &&
+      anchor.parentElement !== element &&
+      (getComputedStyle(anchor.parentElement).flexDirection === "column" ||
+        getComputedStyle(anchor.parentElement).overflowX === "hidden")
+    ) {
+      anchor = anchor.parentElement
+    }
+  }
+  return { postId, author: authorOf(element), anchor, before: !!bookmark }
+}
+
+// Whether `nodes` are only text (a count or a time X updates) or tide's own hosts: nothing the overlay places by.
+const isInert = (nodes: NodeList) =>
+  [...nodes].every((node) => node instanceof Text || (node instanceof Element && node.hasAttribute(TIDE_HOST)))
+
+/** How long the overlay lets X's changes settle before it looks again. */
+const SETTLE_MS = 150
+
 export const mount = (settings: OverlaySettings) => {
   const hosts = new Map<Element, ReturnType<typeof hostAt>>()
+  // What each host last rendered: a host re-renders only when that changes.
+  const rendered = new Map<Element, string>()
+  let placements = new WeakMap<Element, Placement | null>()
   const visible = new Set<Element>()
   const watched = new Set<Element>()
   let panel: ReturnType<typeof hostAt> | undefined
   let controller: AbortController | undefined
   let view: View | null = null
   let timer: number | undefined
-  let frame: number | undefined
+  let pending: number | undefined
   let previous = ""
   let stopped = false
   let revision = 0
@@ -102,7 +151,8 @@ export const mount = (settings: OverlaySettings) => {
     void ask({ type: "overlayRead", postIds: [], handles: [] }).then(show, () => show(null))
   }
 
-  const render = (anchor: Element, node: ReactNode, before = false) => {
+  // Renders `node` in the host at `anchor` unless that host already shows what `key` names.
+  const render = (anchor: Element, key: string, node: () => ReactNode, before = false) => {
     const parent = before ? anchor.parentElement : anchor
     if (!parent) return
     let target = hosts.get(anchor)
@@ -117,12 +167,20 @@ export const mount = (settings: OverlaySettings) => {
     if (!target) {
       target = hostAt(parent, before ? anchor : null)
       hosts.set(anchor, target)
+      rendered.delete(anchor)
     }
-    target.root.render(node)
+    if (rendered.get(anchor) === key) return
+    rendered.set(anchor, key)
+    target.root.render(node())
+  }
+
+  const placed = (element: Element) => {
+    if (!placements.has(element)) placements.set(element, placementOf(element))
+    return placements.get(element)!
   }
 
   const refresh = () => {
-    frame = undefined
+    pending = undefined
     if (stopped) return
     if (isPrivatePage(location.pathname)) return clear()
     const active = new Set<Element>()
@@ -135,64 +193,45 @@ export const mount = (settings: OverlaySettings) => {
         visible.delete(item)
       }
     }
-    const observe = (selector: string) => {
-      for (const item of document.querySelectorAll(selector)) {
+    const posts = settings.dots || settings.ask ? document.querySelectorAll(X.post) : []
+    const observe = (items: Iterable<Element>) => {
+      for (const item of items) {
         if (watched.has(item) || !allowed(item)) continue
         watched.add(item)
         intersection.observe(item)
       }
     }
-    if (settings.dots) observe(X.post)
-    if (settings.badges) observe(`${X.profile}, ${X.hover}`)
+    if (settings.dots) observe(posts)
+    if (settings.badges) observe(document.querySelectorAll(`${X.profile}, ${X.hover}`))
     // Virtualized rows can have zero-height wrappers. The button belongs to the live action row,
     // while server lookups stay limited to posts that intersect the viewport.
     const targets = new Set(visible)
     if (settings.ask) {
-      for (const control of document.querySelectorAll(`${X.bookmark}, ${X.actions}`)) {
-        const post = control.closest(X.post)
-        if (post && !control.closest("[data-testid='quoteTweet']")) targets.add(post)
+      for (const post of posts) {
+        if (placed(post) !== null) targets.add(post)
       }
     }
     for (const element of targets) {
       if (!allowed(element)) continue
       if (element.matches(X.post)) {
-        const postId = overlayPostId(element)
-        const bookmark = [...element.querySelectorAll(X.bookmark)].find((button) =>
-          button.closest(X.post) === element && !button.closest("[data-testid='quoteTweet']")
-        )
-        const actions = bookmark?.closest("[role='group']") ??
-          [...element.querySelectorAll(X.actions)].find((group) =>
-            group.closest(X.post) === element && !group.closest("[data-testid='quoteTweet']")
-          )
-        if (!bookmark && !actions) continue
-        if (!postId) continue
+        const placement = placed(element)
+        if (placement === null) continue
+        const { anchor, author, before, postId } = placement
         if (settings.dots && visible.has(element)) postIds.add(postId)
-        const author = authorOf(element)
         if (settings.badges && visible.has(element) && author && /^[a-zA-Z0-9_]{1,15}$/.test(author)) {
           handles.add(author.toLowerCase())
         }
         if (settings.ask || view) {
-          // Keep the drop in the bookmark cluster even when X nests the button inside several wrappers.
-          let anchor = bookmark?.closest("button, [role='button']") ?? bookmark ?? actions
-          if (
-            bookmark?.matches("[data-engagement-action]") && bookmark.parentElement?.parentElement &&
-            bookmark.parentElement !== actions &&
-            getComputedStyle(bookmark.parentElement.parentElement).display === "flex"
-          ) {
-            anchor = bookmark.parentElement
-          } else if (bookmark) {
-            while (
-              anchor?.parentElement && anchor.parentElement !== actions &&
-              anchor.parentElement !== element &&
-              (getComputedStyle(anchor.parentElement).flexDirection === "column" ||
-                getComputedStyle(anchor.parentElement).overflowX === "hidden")
-            ) {
-              anchor = anchor.parentElement
-            }
-          }
           if (!anchor || !allowed(anchor)) continue
           active.add(anchor)
-          render(anchor, createElement(Actions, { postId, view, settings, onOpen: open }), !!bookmark)
+          const entry = view?.posts.find((post) => post.postId === postId)
+          const account = view?.accounts.find((a) => a.id === (entry?.open ?? entry?.posted)?.accountId)
+          render(
+            anchor,
+            JSON.stringify([postId, view === null, entry, account]),
+            () => createElement(Actions, { postId, view, settings, onOpen: open }),
+            before
+          )
           const host = hosts.get(anchor)?.host
           if (host) {
             host.title = settings.ask ? "Ask tide" : ""
@@ -208,28 +247,30 @@ export const mount = (settings: OverlaySettings) => {
         const person = view?.people.find((p) => p.handle === handle)
         if (!person) continue
         active.add(element)
-        render(
-          element,
+        const now = new Date()
+        // The badge says how long someone has waited: once a minute is often enough to say it again.
+        render(element, JSON.stringify([person, Math.floor(now.getTime() / 60_000)]), () => (
           <PersonBadges
             circle={person.circle}
             reply={person.reply}
             waitingSince={person.since === null ? null : new Date(person.since)}
-            now={new Date()}
+            now={now}
           />
-        )
+        ))
       }
     }
     if (settings.check) {
       for (const button of document.querySelectorAll(X.submit)) {
         if (!allowed(button) || !editorFor(button)) continue
         active.add(button)
-        render(button, <Check button={button} />, true)
+        render(button, "check", () => <Check button={button} />, true)
       }
     }
     for (const [anchor, host] of hosts) {
       if (!active.has(anchor)) {
         host.remove()
         hosts.delete(anchor)
+        rendered.delete(anchor)
       }
     }
     const request = { type: "overlayRead" as const, postIds: [...postIds], handles: [...handles] }
@@ -252,8 +293,9 @@ export const mount = (settings: OverlaySettings) => {
       })
     }, 300)
   }
+  // X changes the page many times a second while scrolling: the overlay looks once they settle.
   const schedule = () => {
-    if (!stopped && frame === undefined) frame = requestAnimationFrame(refresh)
+    if (!stopped && pending === undefined) pending = window.setTimeout(refresh, SETTLE_MS)
   }
   const clear = () => {
     revision++
@@ -263,6 +305,8 @@ export const mount = (settings: OverlaySettings) => {
     clearTimeout(timer)
     for (const host of hosts.values()) host.remove()
     hosts.clear()
+    rendered.clear()
+    placements = new WeakMap()
     intersection.disconnect()
     visible.clear()
     watched.clear()
@@ -274,9 +318,19 @@ export const mount = (settings: OverlaySettings) => {
     }
     schedule()
   })
-  const observer = new MutationObserver(() => {
-    if (isPrivatePage(location.pathname)) clear()
-    else schedule()
+  // A change inside a post makes its placement stale; new text and tide's own hosts coming and going change nothing.
+  const observer = new MutationObserver((mutations) => {
+    if (isPrivatePage(location.pathname)) return clear()
+    let changed = false
+    for (const mutation of mutations) {
+      if (mutation.type === "childList" && isInert(mutation.addedNodes) && isInert(mutation.removedNodes)) continue
+      changed = true
+      const target = mutation.target instanceof Element ? mutation.target : mutation.target.parentElement
+      for (let post = target?.closest(X.post); post; post = post.parentElement?.closest(X.post)) {
+        placements.delete(post)
+      }
+    }
+    if (changed) schedule()
   })
   const theme = new MutationObserver(() => {
     panel?.theme()
@@ -287,7 +341,8 @@ export const mount = (settings: OverlaySettings) => {
     childList: true,
     subtree: true,
     attributes: true,
-    attributeFilter: ["href", "data-testid", "data-engagement-action", "aria-label", "role"]
+    // Not `aria-label`: X rewrites it on every count that ticks.
+    attributeFilter: ["href", "data-testid", "data-engagement-action", "role"]
   })
   window.addEventListener("resize", dock)
   let path = location.pathname
@@ -295,6 +350,8 @@ export const mount = (settings: OverlaySettings) => {
     if (path === location.pathname) return
     close()
     path = location.pathname
+    // A post's id can come from the page's address.
+    placements = new WeakMap()
     if (isPrivatePage(path)) clear()
     else schedule()
   }
@@ -311,7 +368,7 @@ export const mount = (settings: OverlaySettings) => {
     window.removeEventListener("popstate", navigate)
     clearInterval(navigation)
     clearInterval(expiry)
-    if (frame !== undefined) cancelAnimationFrame(frame)
+    clearTimeout(pending)
     observer.disconnect()
     theme.disconnect()
     clear()

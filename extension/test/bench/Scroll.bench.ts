@@ -1,10 +1,11 @@
 // Main-thread time the overlay costs on a scrolling home timeline: a page shaped like X's (virtualized cells, each
 // with its action row, counts that tick), scrolled for about five seconds with the overlay off and then on. Chrome's own task
 // and script time come from the DevTools protocol; the difference is the overlay's, scaled to a minute.
-import { it } from "@effect/vitest"
+import { assert, it } from "@effect/vitest"
 import { cdp } from "vitest/browser"
 import { mount } from "../../src/overlay/Mount.tsx"
 import type { View } from "../../src/shared/Overlay.ts"
+import { TIDE_HOST } from "../../src/shared/PostDom.ts"
 import { DEFAULT_SETTINGS } from "../../src/shared/Settings.ts"
 
 const STEPS = 100
@@ -86,6 +87,8 @@ const run = async (overlay: boolean) => {
   await scroll(timeline)
   const elapsed = performance.now() - started
   const after = await metrics()
+  // A broken overlay would cost nothing: it must have placed Ask on the posts on screen.
+  if (overlay) assert.isAbove(timeline.querySelectorAll(`[${TIDE_HOST}]`).length, 0)
   stop?.()
   timeline.remove()
   // Seconds of main-thread time per minute of scrolling, in ms.
