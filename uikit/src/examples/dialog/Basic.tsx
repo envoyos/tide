@@ -12,6 +12,7 @@ import {
   DialogTrigger
 } from "@envoyos/tide-ui/dialog"
 import { Input } from "@envoyos/tide-ui/input"
+import { Item } from "@envoyos/tide-ui/item"
 import { toast } from "@envoyos/tide-ui/toast"
 import { CopyIcon, Share2Icon } from "lucide-react"
 
@@ -55,18 +56,18 @@ export default function Basic() {
           </div>
           <div className="flex flex-col gap-1">
             <p className="text-sm font-medium text-fg-muted">People with access</p>
-            <ul>
+            <div className="flex flex-col">
               {ACCESS.map(({ member, level }) => (
-                <li key={member.username} className="flex h-14 items-center gap-3">
-                  <Avatar name={member.name} src={avatar(member.username)} size="sm" />
-                  <div className="flex min-w-0 flex-1 flex-col">
-                    <span className="truncate font-medium">{member.name}</span>
-                    <span className="truncate text-sm text-fg-muted">{member.email}</span>
-                  </div>
-                  <span className="shrink-0 text-sm text-fg-muted">{level}</span>
-                </li>
+                <Item
+                  key={member.username}
+                  className="px-0"
+                  media={<Avatar name={member.name} src={avatar(member.username)} size="sm" />}
+                  title={member.name}
+                  description={member.email}
+                  actions={<span className="text-sm text-fg-muted">{level}</span>}
+                />
               ))}
-            </ul>
+            </div>
           </div>
         </DialogBody>
         <DialogFooter>

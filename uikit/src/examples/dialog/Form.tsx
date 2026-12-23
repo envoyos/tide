@@ -15,6 +15,7 @@ import {
 } from "@envoyos/tide-ui/dialog"
 import { Field, FieldDescription, FieldError, FieldLabel } from "@envoyos/tide-ui/field"
 import { Input } from "@envoyos/tide-ui/input"
+import { Item, ItemGroup } from "@envoyos/tide-ui/item"
 import { NativeSelect, NativeSelectOption } from "@envoyos/tide-ui/native-select"
 import { toast } from "@envoyos/tide-ui/toast"
 import { MailIcon, UserPlusIcon } from "lucide-react"
@@ -109,20 +110,20 @@ export default function Form() {
           </form>
         </DialogContent>
       </Dialog>
-      <ul className="overflow-hidden rounded-xl bg-bg shadow-hairline">
+      <ItemGroup>
         {invites.map((invite) => (
-          <li
+          <Item
             key={invite.email}
-            className="flex h-14 items-center gap-3 px-4 [&+&]:shadow-[inset_0_1px_0_var(--color-hairline)]"
-          >
-            <span className="grid size-7 shrink-0 place-items-center rounded-full bg-field text-icon">
-              <MailIcon aria-hidden="true" className="size-3.5" />
-            </span>
-            <span className="min-w-0 flex-1 truncate font-medium">{invite.email}</span>
-            <Badge>{invite.role}</Badge>
-          </li>
+            media={
+              <span className="grid size-7 place-items-center rounded-full bg-field text-icon">
+                <MailIcon aria-hidden="true" className="size-3.5" />
+              </span>
+            }
+            title={invite.email}
+            actions={<Badge>{invite.role}</Badge>}
+          />
         ))}
-      </ul>
+      </ItemGroup>
     </div>
   )
 }
