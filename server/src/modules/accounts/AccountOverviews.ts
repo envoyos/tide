@@ -1,8 +1,8 @@
-import { AccountOverview, type AccountXProfile, type FollowerCount } from "@envoyos/tide-domain/accounts/Account"
+import { AccountOverview } from "@envoyos/tide-domain/accounts/Account"
 import { type GoalProgress, progressOf } from "@envoyos/tide-domain/accounts/GoalProgress"
 import type { NotFound } from "@envoyos/tide-domain/Errors"
 import type { AccountId, UserId } from "@envoyos/tide-domain/Ids"
-import { and, asc, desc, eq, gt, gte, lte, max } from "drizzle-orm"
+import { and, asc, desc, eq, gt, gte, inArray, lte, sql } from "drizzle-orm"
 import * as Context from "effect/Context"
 import * as DateTime from "effect/DateTime"
 import * as Duration from "effect/Duration"
@@ -15,6 +15,7 @@ import { MemoryReads } from "../memory/MemoryReads.ts"
 import { people, peopleSnapshots } from "../people/tables.ts"
 import { sightings } from "../posts/tables.ts"
 import { Accounts } from "./Accounts.ts"
+import { accounts as accountsTable } from "./tables.ts"
 
 /**
  * The user's active accounts side by side: followers now and a week ago (from each account's own profile, as the
@@ -42,70 +43,70 @@ export class AccountOverviews extends Context.Service<AccountOverviews, {
 
       const list = Effect.fn("AccountOverviews.list")(function*(userId: UserId) {
         const weekAgo = DateTime.subtractDuration(yield* DateTime.now, Duration.days(7))
+        const mine = yield* accounts.list(userId)
+        if (mine.length === 0) return []
 
-        return yield* Effect.forEach(yield* accounts.list(userId), (account) =>
-          Effect.gen(function*() {
-            const id = account.id
-            const [served] = yield* db.select({ at: max(sightings.servedAt) }).from(sightings).where(
-              and(eq(sightings.userId, userId), eq(sightings.accountId, id))
-            )
-            const [read] = yield* db.select({ at: max(views.at) }).from(views).where(
-              and(eq(views.userId, userId), eq(views.accountId, id))
-            )
-            const [done] = yield* db.select({ at: max(actions.at) }).from(actions).where(
-              and(eq(actions.userId, userId), eq(actions.accountId, id))
-            )
-            const seen = [served?.at, read?.at, done?.at].flatMap((at) => at === null || at === undefined ? [] : [at])
-            const [analytics] = yield* db.select({ at: max(postAnalytics.capturedAt) }).from(postAnalytics).where(
-              and(eq(postAnalytics.userId, userId), eq(postAnalytics.accountId, id))
-            )
+        // Every account in one query, each of its latest times by its own index; and the week's snapshots in one more.
+        const latest = (
+          table: typeof sightings | typeof views | typeof actions | typeof postAnalytics,
+          at: typeof sightings.servedAt | typeof views.at | typeof actions.at | typeof postAnalytics.capturedAt
+        ) =>
+          sql`(select max(${at}) from ${table} where ${table.userId} = ${accountsTable.userId} and ${table.accountId} = ${accountsTable.id})`
+            .mapWith(at)
+        const before = db.select({ at: peopleSnapshots.capturedAt, followers: peopleSnapshots.followers }).from(
+          peopleSnapshots
+        ).where(and(
+          eq(peopleSnapshots.userId, accountsTable.userId),
+          eq(peopleSnapshots.xUserId, accountsTable.xUserId),
+          lte(peopleSnapshots.capturedAt, weekAgo)
+        )).orderBy(desc(peopleSnapshots.capturedAt)).limit(1).as("before")
+        const rows = yield* db.select({
+          id: accountsTable.id,
+          served: latest(sightings, sightings.servedAt),
+          read: latest(views, views.at),
+          done: latest(actions, actions.at),
+          analyticsAt: latest(postAnalytics, postAnalytics.capturedAt),
+          profile: people.profile,
+          beforeAt: before.at,
+          beforeFollowers: before.followers
+        }).from(accountsTable).leftJoin(
+          people,
+          and(eq(people.userId, accountsTable.userId), eq(people.xUserId, accountsTable.xUserId))
+        ).leftJoinLateral(before, sql`true`).where(and(
+          eq(accountsTable.userId, userId),
+          inArray(accountsTable.id, mine.map((account) => account.id))
+        )).pipe(Effect.orDie)
+        const xUserIds = mine.flatMap((account) => account.xUserId === null ? [] : [account.xUserId])
+        const week = xUserIds.length === 0 ? [] : yield* db.select({
+          xUserId: peopleSnapshots.xUserId,
+          at: peopleSnapshots.capturedAt,
+          followers: peopleSnapshots.followers
+        }).from(peopleSnapshots).where(and(
+          eq(peopleSnapshots.userId, userId),
+          inArray(peopleSnapshots.xUserId, xUserIds),
+          gt(peopleSnapshots.capturedAt, weekAgo)
+        )).orderBy(asc(peopleSnapshots.capturedAt)).pipe(Effect.orDie)
 
-            let followers: number | null = null
-            let followersWeekAgo: number | null = null
-            let profile: AccountXProfile | null = null
-            let followerHistory: Array<FollowerCount> = []
-            if (account.xUserId !== null) {
-              const [own] = yield* db.select({ profile: people.profile }).from(people).where(
-                and(eq(people.userId, userId), eq(people.xUserId, account.xUserId))
-              )
-              const [before] = yield* db.select({
-                at: peopleSnapshots.capturedAt,
-                followers: peopleSnapshots.followers
-              }).from(
-                peopleSnapshots
-              ).where(
-                and(
-                  eq(peopleSnapshots.userId, userId),
-                  eq(peopleSnapshots.xUserId, account.xUserId),
-                  lte(peopleSnapshots.capturedAt, weekAgo)
-                )
-              ).orderBy(desc(peopleSnapshots.capturedAt)).limit(1)
-              const since = yield* db.select({ at: peopleSnapshots.capturedAt, followers: peopleSnapshots.followers })
-                .from(peopleSnapshots).where(
-                  and(
-                    eq(peopleSnapshots.userId, userId),
-                    eq(peopleSnapshots.xUserId, account.xUserId),
-                    gt(peopleSnapshots.capturedAt, weekAgo)
-                  )
-                ).orderBy(asc(peopleSnapshots.capturedAt))
-              followers = own?.profile.followers ?? null
-              followersWeekAgo = before?.followers ?? null
-              profile = own === undefined ?
-                null :
-                { name: own.profile.name, avatarUrl: own.profile.avatarUrl, verified: own.profile.verified }
-              followerHistory = [...(before === undefined ? [] : [before]), ...since]
-            }
-
-            return new AccountOverview({
-              account,
-              followers,
-              followersWeekAgo,
-              lastCaptureAt: seen.length === 0 ? null : seen.reduce((later, at) => DateTime.max(later, at)),
-              analyticsAt: analytics?.at ?? null,
-              profile,
-              followerHistory
-            })
-          }).pipe(Effect.withSpan("AccountOverviews.account"), Effect.orDie))
+        return mine.map((account) => {
+          const row = rows.find((candidate) => candidate.id === account.id)
+          const seen = [row?.served, row?.read, row?.done].flatMap((at) => at === null || at === undefined ? [] : [at])
+          const own = account.xUserId === null ? null : row?.profile ?? null
+          const first = account.xUserId === null || row?.beforeAt == null || row.beforeFollowers == null
+            ? []
+            : [{ at: row.beforeAt, followers: row.beforeFollowers }]
+          return new AccountOverview({
+            account,
+            followers: own?.followers ?? null,
+            followersWeekAgo: first[0]?.followers ?? null,
+            lastCaptureAt: seen.length === 0 ? null : seen.reduce((later, at) => DateTime.max(later, at)),
+            analyticsAt: row?.analyticsAt ?? null,
+            profile: own === null ? null : { name: own.name, avatarUrl: own.avatarUrl, verified: own.verified },
+            followerHistory: [
+              ...first,
+              ...week.flatMap(({ xUserId, ...count }) => xUserId === account.xUserId ? [count] : [])
+            ]
+          })
+        })
       })
 
       const goal = Effect.fn("AccountOverviews.goal")(function*(userId: UserId, accountId: AccountId) {

@@ -184,6 +184,8 @@ export class Alerts extends Context.Service<Alerts, {
         const now = yield* DateTime.now
         if (!hasPassed(now, user.timeZone, NUDGE_AFTER)) return 0
         const day = dayOf(now.epochMilliseconds, user.timeZone)
+        // The cron runs every half hour of the evening: once today's nudge went, the rest need no overviews.
+        if (yield* notifications.wasSent(userId, `captureNudge:${day}`)) return 0
         const all = yield* overviews.list(userId)
         const notCaptured = all.filter((overview) =>
           overview.lastCaptureAt === null || dayOf(overview.lastCaptureAt.epochMilliseconds, user.timeZone) !== day
