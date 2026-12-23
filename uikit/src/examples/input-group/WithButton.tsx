@@ -1,4 +1,4 @@
-import { type FormEvent, useCallback, useMemo, useState } from "react"
+import { type FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react"
 
 import { Avatar } from "@envoyos/tide-ui/avatar"
 import { Badge } from "@envoyos/tide-ui/badge"
@@ -117,17 +117,21 @@ function InviteByEmail() {
 
 function ShareLink() {
   const [copied, setCopied] = useState(false)
-  const copy = useCallback(
-    () =>
-      navigator.clipboard.writeText(INVITE_LINK).then(
-        () => {
-          setCopied(true)
-          setTimeout(() => setCopied(false), 1600)
-        },
-        () => toast.error("Couldn't copy the link. Select it and copy it by hand.")
-      ),
-    []
-  )
+  // One reset timer, restarted on each copy and cleared on unmount, so rapid presses keep "Copied" up.
+  const reset = useRef(0)
+  useEffect(() => () => window.clearTimeout(reset.current), [])
+  const copy = useCallback(async () => {
+    // The clipboard is missing on plain http and rejects when an embedding frame denies it.
+    try {
+      await navigator.clipboard.writeText(INVITE_LINK)
+    } catch {
+      toast.error("Couldn't copy", { description: "Select the link and copy it by hand." })
+      return
+    }
+    setCopied(true)
+    window.clearTimeout(reset.current)
+    reset.current = window.setTimeout(() => setCopied(false), 1600)
+  }, [])
   return (
     <Field className="max-w-[440px]">
       <FieldLabel>Invite link</FieldLabel>
