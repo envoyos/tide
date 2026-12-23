@@ -6,7 +6,7 @@ import { ArchiveIcon, FileTextIcon, ListOrderedIcon, PenLineIcon, ReplyIcon, Wav
 import { AnimatePresence } from "motion/react"
 import { type ReactNode, useCallback, useMemo, useRef } from "react"
 import { SuggestionRowWithMoves } from "../../../components/SuggestionRowWithMoves.tsx"
-import { useCardKeys } from "../../../hooks/useCardKeys.ts"
+import { useCardKeys } from "../hooks/useCardKeys.ts"
 import { type HomeOrder, type HomeTab, inOrder } from "../model/home.ts"
 import { HOME_KEYS } from "../model/keys.ts"
 
