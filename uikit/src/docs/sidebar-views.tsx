@@ -60,7 +60,9 @@ export function SidebarView({ active }: { readonly active: string }) {
             </span>
             <span className="flex shrink-0 items-center gap-2 text-[12px] text-fg-subtle">
               {message.when}
-              {message.unread ? <span aria-label="Unread" className="size-2 rounded-full bg-accent" /> : null}
+              {message.unread
+                ? <span role="img" aria-label="Unread" className="size-2 rounded-full bg-accent" />
+                : null}
             </span>
           </li>
         ))}

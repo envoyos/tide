@@ -91,8 +91,8 @@ export function TaskViewMenu() {
             className="flex h-12 items-center gap-3 px-4 text-sm [&+&]:shadow-[inset_0_1px_0_var(--color-hairline)]"
           >
             {task.done ?
-              <CircleCheckIcon aria-label="Done" className="size-4 shrink-0 text-accent" /> :
-              <CircleIcon aria-label="Open" className="size-4 shrink-0 text-icon" />}
+              <CircleCheckIcon role="img" aria-label="Done" className="size-4 shrink-0 text-accent" /> :
+              <CircleIcon role="img" aria-label="Open" className="size-4 shrink-0 text-icon" />}
             <span className={task.done ? "truncate text-fg-muted line-through" : "truncate font-medium"}>
               {task.title}
             </span>
