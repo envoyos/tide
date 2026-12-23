@@ -1,10 +1,8 @@
-import { type ChangeEvent, useCallback, useState } from "react"
-
 import { Field, FieldDescription, FieldError, FieldLabel } from "@envoyos/tide-ui/field"
 import { NativeSelect, NativeSelectGroup, NativeSelectOption } from "@envoyos/tide-ui/native-select"
-import { TextMorph } from "torph/react"
 
 import { Preview, PropsTable, Section, Specimen } from "../../docs/kit.tsx"
+import inField from "../../examples/native-select/InField.tsx?example"
 import type { PageMeta } from "../../registry.ts"
 
 export const meta: PageMeta = {
@@ -28,29 +26,6 @@ function Plans() {
   )
 }
 
-const PLAN_DETAILS: Record<string, string> = {
-  "": "You can change plans at any time.",
-  free: "Free for up to 3 projects and 2 teammates.",
-  pro: "$12 a month for unlimited projects.",
-  team: "$12 per seat a month, invoiced once a year."
-}
-
-function PlanField() {
-  const [plan, setPlan] = useState("")
-  const change = useCallback((event: ChangeEvent<HTMLSelectElement>) => setPlan(event.target.value), [])
-  return (
-    <Field>
-      <FieldLabel>Plan</FieldLabel>
-      <NativeSelect name="plan" value={plan} onChange={change}>
-        <Plans />
-      </NativeSelect>
-      <FieldDescription>
-        <TextMorph>{PLAN_DETAILS[plan] ?? ""}</TextMorph>
-      </FieldDescription>
-    </Field>
-  )
-}
-
 const PROPS = [
   { name: "size", type: "\"sm\" | \"md\" | \"lg\"", default: "\"md\"", description: "36, 48 or 56px, like Input." },
   {
@@ -70,20 +45,7 @@ export default function NativeSelectPage() {
   return (
     <>
       <Section title="In a field">
-        <Preview
-          code={`<Field>
-  <FieldLabel>Plan</FieldLabel>
-  <NativeSelect name="plan" value={plan} onChange={(event) => setPlan(event.target.value)}>
-    <NativeSelectOption value="">Choose a plan</NativeSelectOption>
-    <NativeSelectOption value="free">Free</NativeSelectOption>
-  </NativeSelect>
-  <FieldDescription>{PLAN_DETAILS[plan]}</FieldDescription>
-</Field>`}
-        >
-          <div className="w-full max-w-[320px]">
-            <PlanField />
-          </div>
-        </Preview>
+        <Preview example={inField} />
       </Section>
 
       <Section title="Sizes">

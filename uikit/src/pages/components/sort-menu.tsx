@@ -1,8 +1,5 @@
-import { useCallback, useState } from "react"
-
-import { SortMenu } from "@envoyos/tide-ui/sort-menu"
-
 import { Note, Preview, PropsTable, Section } from "../../docs/kit.tsx"
+import sortingList from "../../examples/sort-menu/SortingList.tsx?example"
 import type { PageMeta } from "../../registry.ts"
 
 export const meta: PageMeta = {
@@ -11,20 +8,6 @@ export const meta: PageMeta = {
   order: 20,
   lead: "How a list is ordered: a small quiet button naming the order in use, and a menu of the others.",
   uses: ["@ui-sdk/react/menu"]
-}
-
-type Order = "expiring" | "newest" | "oldest"
-
-const ORDERS: ReadonlyArray<readonly [Order, string]> = [
-  ["expiring", "Expiring soonest"],
-  ["newest", "Newest first"],
-  ["oldest", "Oldest first"]
-]
-
-function Sorted() {
-  const [order, setOrder] = useState<Order>("expiring")
-  const change = useCallback((next: Order) => setOrder(next), [])
-  return <SortMenu orders={ORDERS} value={order} onValueChange={change} label="Sort suggestions" />
 }
 
 const PROPS = [
@@ -38,12 +21,7 @@ export default function SortMenuPage() {
   return (
     <>
       <Section title="Sorting a list">
-        <Preview
-          height="md"
-          code={`<SortMenu orders={ORDERS} value={order} onValueChange={setOrder} label="Sort suggestions" />`}
-        >
-          <Sorted />
-        </Preview>
+        <Preview height="md" example={sortingList} />
         <Note>
           Home sorts its suggestions with it, beside the page title. Quieter than a segmented control, so the title and
           tabs lead; a sheet on small touch screens.

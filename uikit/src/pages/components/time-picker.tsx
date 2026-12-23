@@ -1,9 +1,6 @@
-import { useCallback, useState } from "react"
-
-import { TimePicker, twentyFourHour } from "@envoyos/tide-ui/time-picker"
-import { ClockIcon } from "lucide-react"
-
 import { Note, Preview, PropsTable, Section } from "../../docs/kit.tsx"
+import basic from "../../examples/time-picker/Basic.tsx?example"
+import disabledTimes from "../../examples/time-picker/DisabledTimes.tsx?example"
 import type { PageMeta } from "../../registry.ts"
 
 export const meta: PageMeta = {
@@ -12,47 +9,6 @@ export const meta: PageMeta = {
   order: 19,
   lead: "Pick a time of day on a 24-hour clock, every quarter hour.",
   uses: ["@ui-sdk/react/select"]
-}
-
-// Office hours, as an example of times that can't be chosen: before 09:00 and from 18:00.
-const outsideHours = (minutes: number) => minutes < 9 * 60 || minutes >= 18 * 60
-
-function Readout({ children }: { readonly children: string }) {
-  return (
-    <p className="flex items-center gap-2 text-sm text-fg-muted">
-      <ClockIcon aria-hidden="true" className="size-4 text-icon" />
-      <span className="tabular-nums">{children}</span>
-    </p>
-  )
-}
-
-function Reminder() {
-  const [time, setTime] = useState<number | null>(21 * 60 + 30)
-  const change = useCallback((minutes: number) => setTime(minutes), [])
-  return (
-    <div className="flex w-56 flex-col items-center gap-4">
-      <TimePicker value={time} onValueChange={change} aria-label="Reminder time" className="w-full" />
-      <Readout>{time === null ? "No time yet" : `Reminder at ${twentyFourHour(time)}`}</Readout>
-    </div>
-  )
-}
-
-function OfficeHours() {
-  const [time, setTime] = useState<number | null>(null)
-  const change = useCallback((minutes: number) => setTime(minutes), [])
-  return (
-    <div className="flex w-56 flex-col items-center gap-4">
-      <TimePicker
-        value={time}
-        onValueChange={change}
-        isDisabled={outsideHours}
-        placeholder="Pick a time"
-        aria-label="Call time"
-        className="w-full"
-      />
-      <Readout>{time === null ? "09:00 to 18:00" : `Call at ${twentyFourHour(time)}`}</Readout>
-    </div>
-  )
 }
 
 const PROPS = [
@@ -78,18 +34,11 @@ export default function TimePickerPage() {
   return (
     <>
       <Section title="A time">
-        <Preview height="lg" code={`<TimePicker value={minutes} onValueChange={setMinutes} />`}>
-          <Reminder />
-        </Preview>
+        <Preview height="lg" example={basic} />
       </Section>
 
       <Section title="Times that can't be chosen">
-        <Preview
-          height="lg"
-          code={`<TimePicker value={minutes} onValueChange={setMinutes} isDisabled={(m) => m < 540 || m >= 1080} />`}
-        >
-          <OfficeHours />
-        </Preview>
+        <Preview height="lg" example={disabledTimes} />
         <Note>
           The schedule dialog dims the times already past and, for a reply, those after it expires. A popover on
           desktop, a sheet on small touch screens.

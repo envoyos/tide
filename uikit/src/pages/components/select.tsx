@@ -1,19 +1,11 @@
 import { Badge } from "@envoyos/tide-ui/badge"
-import {
-  Select,
-  SelectContent,
-  SelectEmpty,
-  SelectGroup,
-  SelectGroupLabel,
-  SelectItem,
-  SelectLabel,
-  SelectSearch,
-  SelectSeparator,
-  SelectTrigger
-} from "@envoyos/tide-ui/select"
+import { Select, SelectContent, SelectItem, SelectTrigger } from "@envoyos/tide-ui/select"
 
 import { Note, Preview, PropsTable, Section, Specimen } from "../../docs/kit.tsx"
-import { CREATE_OPTIONS, DEPARTMENTS, IMPORT_OPTIONS } from "../../docs/select-demo.tsx"
+import { CREATE_OPTIONS } from "../../docs/select-demo.tsx"
+import basic from "../../examples/select/Basic.tsx?example"
+import groups from "../../examples/select/Groups.tsx?example"
+import searchAndMultiple from "../../examples/select/SearchAndMultiple.tsx?example"
 import type { PageMeta } from "../../registry.ts"
 
 export const meta: PageMeta = {
@@ -31,8 +23,6 @@ function SoonBadge() {
     </Badge>
   )
 }
-
-const DEFAULT_DEPARTMENTS = ["Design", "Engineering"]
 
 const LONG_OPTIONS = [
   "Comments on tasks I created in the last week",
@@ -104,101 +94,15 @@ export default function SelectPage() {
   return (
     <>
       <Section title="Basic">
-        <Preview
-          height="lg"
-          code={`<Select defaultValue="document">
-  <SelectLabel>Item type</SelectLabel>
-  <SelectTrigger />
-  <SelectContent>
-    <SelectItem value="document" icon={<FileTextIcon />}>Document</SelectItem>
-    <SelectItem value="spreadsheet" icon={<TableIcon />}>Spreadsheet</SelectItem>
-    <SelectItem value="whiteboard" icon={<SquareKanbanIcon />} disabled>
-      Whiteboard <Badge size="sm">Soon</Badge>
-    </SelectItem>
-  </SelectContent>
-</Select>`}
-        >
-          <div className="w-64">
-            <Select defaultValue="document">
-              <SelectLabel>Item type</SelectLabel>
-              <SelectTrigger />
-              <SelectContent>
-                {CREATE_OPTIONS.map((format) => (
-                  <SelectItem
-                    key={format.value}
-                    value={format.value}
-                    label={format.label}
-                    disabled={format.value === "whiteboard"}
-                    icon={format.icon}
-                  >
-                    {format.label}
-                    {format.value === "whiteboard" ? <SoonBadge /> : null}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-        </Preview>
+        <Preview height="lg" example={basic} />
       </Section>
 
       <Section title="Groups">
-        <Preview
-          height="lg"
-          code={`<SelectGroup>\n  <SelectGroupLabel>Import</SelectGroupLabel>\n  <SelectItem value="upload">Upload a file</SelectItem>\n</SelectGroup>`}
-        >
-          <Select placeholder="Choose an item type">
-            <SelectTrigger aria-label="Item type" className="w-64" />
-            <SelectContent>
-              <SelectGroup>
-                <SelectGroupLabel>Create</SelectGroupLabel>
-                {CREATE_OPTIONS.map((format) => (
-                  <SelectItem
-                    key={format.value}
-                    value={format.value}
-                    label={format.label}
-                    icon={format.icon}
-                  >
-                    {format.label}
-                  </SelectItem>
-                ))}
-              </SelectGroup>
-              <SelectSeparator />
-              <SelectGroup>
-                <SelectGroupLabel>Import</SelectGroupLabel>
-                {IMPORT_OPTIONS.map((format) => (
-                  <SelectItem
-                    key={format.value}
-                    value={format.value}
-                    label={format.label}
-                    icon={format.icon}
-                  >
-                    {format.label}
-                  </SelectItem>
-                ))}
-              </SelectGroup>
-            </SelectContent>
-          </Select>
-        </Preview>
+        <Preview height="lg" example={groups} />
       </Section>
 
       <Section title="Search and multiple">
-        <Preview
-          height="lg"
-          code={`<Select multiple defaultValue={["Design"]}>\n  <SelectTrigger />\n  <SelectContent>\n    <SelectSearch placeholder="Find a department" />\n    …\n  </SelectContent>\n</Select>`}
-        >
-          <Select multiple defaultValue={DEFAULT_DEPARTMENTS}>
-            <SelectTrigger aria-label="Departments" className="w-72" />
-            <SelectContent>
-              <SelectSearch placeholder="Find a department" />
-              <SelectEmpty>No departments match</SelectEmpty>
-              {DEPARTMENTS.map((department) => (
-                <SelectItem key={department} value={department} label={department}>
-                  {department}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </Preview>
+        <Preview height="lg" example={searchAndMultiple} />
       </Section>
 
       <Section title="States">
