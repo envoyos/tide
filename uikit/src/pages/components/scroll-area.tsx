@@ -35,6 +35,12 @@ const PROPS = [
     type: "number",
     description: "How long bars linger after scrolling, in ms."
   },
+  {
+    name: "stickToEnd",
+    type: "boolean",
+    default: "false",
+    description: "Start at the bottom and follow new content, like a chat or a log. Scrolling up lets go."
+  },
   { name: "viewportClassName", type: "string", description: "Classes for the scrolling element." }
 ] as const
 

@@ -19,7 +19,13 @@ const PROPS = [
     default: "\"horizontal\"",
     description: "Vertical takes the row's height."
   },
-  { name: "label", type: "ReactNode", description: "Text in the middle of a horizontal rule." }
+  { name: "label", type: "ReactNode", description: "Text in the middle of a horizontal rule." },
+  {
+    name: "decorative",
+    type: "boolean",
+    default: "false",
+    description: "Hide the line from screen readers when it is only visual."
+  }
 ] as const
 
 export default function SeparatorPage() {

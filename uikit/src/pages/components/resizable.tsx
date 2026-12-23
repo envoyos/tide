@@ -24,13 +24,34 @@ const PROPS = [
     description: "Resizable: remember the layout between visits."
   },
   {
+    name: "layout / defaultLayout",
+    type: "number[]",
+    description: "Resizable: each panel's size in percent, in order, like [25, 75]."
+  },
+  {
+    name: "onLayoutChange",
+    type: "(layout, details) => void",
+    description: "Resizable: runs on every frame of a drag and every key."
+  },
+  {
+    name: "onLayoutCommit",
+    type: "(layout, details) => void",
+    description: "Resizable: runs once a drag or key press ends. Save the layout here."
+  },
+  {
+    name: "step",
+    type: "number",
+    default: "1",
+    description: "Resizable: how far an arrow key moves a handle, in percent."
+  },
+  {
     name: "defaultSize / minSize / maxSize",
-    type: "number | string",
-    description: "ResizablePanel: percent or a unit."
+    type: "ResizableSize",
+    description: "ResizablePanel: a percent, or a size with a unit like \"240px\"."
   },
   {
     name: "collapsible / collapsedSize",
-    type: "boolean / number",
+    type: "boolean / ResizableSize",
     description: "ResizablePanel: collapse past half the minimum."
   }
 ] as const
