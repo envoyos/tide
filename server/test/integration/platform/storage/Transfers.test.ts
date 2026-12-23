@@ -1,6 +1,7 @@
 import { assert, it } from "@effect/vitest"
 import { InstalledSession } from "@envoyos/runtime/Installed"
 import { AccessDenied } from "@envoyos/sdk/Access"
+import { Invalid } from "@envoyos/sdk/Errors"
 import { InstallationId, PrincipalId } from "@envoyos/sdk/Identifiers"
 import { Reservation } from "@envoyos/sdk/Storage"
 import { Effect, Layer, Option, Schema } from "effect"
@@ -26,6 +27,7 @@ it.live("stages bytes once, validates grants at read time and never retargets an
     const contentType = "image/png"
     const upload = { body: bytes, contentType }
     let revoked = ""
+    let refused = ""
     let reserved = 0
     let used = 0
     let id = randomUUID()
@@ -44,10 +46,11 @@ it.live("stages bytes once, validates grants at read time and never retargets an
           operation: string,
           resource: string,
           payload: Schema.Json
-        ): Effect.fn.Return<Schema.Json, AccessDenied> {
+        ): Effect.fn.Return<Schema.Json, AccessDenied | Invalid> {
           assert.strictEqual(actor, owner)
           assert.strictEqual(resource, "files")
           if (operation === revoked) return yield* new AccessDenied()
+          if (operation === refused) return yield* new Invalid({})
 
           switch (operation) {
             case "storage.objects.read": {
@@ -158,6 +161,10 @@ it.live("stages bytes once, validates grants at read time and never retargets an
     revoked = "storage.objects.read"
     assert.strictEqual((yield* get(download)).status, 503)
     revoked = ""
+    // A refusal is no outage: retrying gets the same answer, so it is a defect.
+    refused = "storage.objects.read"
+    assert.strictEqual((yield* get(download)).status, 500)
+    refused = ""
     yield* storage.delete(key)
     yield* storage.put(key, upload)
     assert.notStrictEqual(attempts.at(-1), attempts[0])

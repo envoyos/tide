@@ -9,7 +9,9 @@ import { HttpIncomingMessage, HttpRouter, HttpServerRequest, HttpServerResponse 
 import { createHash } from "node:crypto"
 
 import { Database } from "../db/Database.ts"
+import { DatabaseError, mapDatabaseErrors } from "../db/DatabaseError.ts"
 import { ObjectStorage } from "./ObjectStorage.ts"
+import { isStorageOutage } from "./StorageError.ts"
 import { transfers } from "./tables.ts"
 
 const transfer = Effect.gen(function*() {
@@ -61,7 +63,18 @@ const transfer = Effect.gen(function*() {
       "content-security-policy": "default-src 'none'; sandbox"
     }
   })
-}).pipe(Effect.catch(() => Effect.succeed(HttpServerResponse.empty({ status: 503 }))))
+}).pipe(
+  mapDatabaseErrors,
+  Effect.catch((error) => {
+    // A body that can't be read answers for itself (400, or 413 over the ticket's size).
+    if (error._tag === "HttpServerError") return Effect.fail(error)
+    const outage = error instanceof DatabaseError ? error.isRetryable : isStorageOutage(error)
+    if (!outage) return Effect.die(error)
+    return Effect.logWarning("A transfer waits for storage or the database", error).pipe(
+      Effect.as(HttpServerResponse.empty({ status: 503 }))
+    )
+  })
+)
 
 /** @internal */
 export const mediaRoutes = HttpRouter.add("*", "/transfers/:token", transfer)
