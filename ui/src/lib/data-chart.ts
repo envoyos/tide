@@ -43,7 +43,8 @@ export function smoothPath(points: ReadonlyArray<Point>): string {
     }
     const before = slopes[index - 1] ?? 0
     const after = slopes[index] ?? 0
-    return before * after <= 0 ? 0 : (before + after) / 2
+    // The harmonic mean bounds each tangent by twice the smaller slope, so no segment leaves its endpoints' range.
+    return before * after <= 0 ? 0 : 2 * before * after / (before + after)
   })
   let path = `M${first.x},${first.y}`
   for (let index = 0; index < count - 1; index++) {
