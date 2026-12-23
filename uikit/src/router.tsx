@@ -3,9 +3,11 @@ import { createHashHistory, createRootRoute, createRoute, createRouter, notFound
 import { PageFrame } from "./docs/page-frame.tsx"
 import { findPage } from "./registry.ts"
 import { Home } from "./shell/home.tsx"
+import { NotFound } from "./shell/not-found.tsx"
 import { Shell } from "./shell/shell.tsx"
 
-const rootRoute = createRootRoute({ component: Shell })
+// The root's not-found renders in the shell's outlet, so the sidebar stays.
+const rootRoute = createRootRoute({ component: Shell, notFoundComponent: NotFound })
 
 const homeRoute = createRoute({ getParentRoute: () => rootRoute, path: "/", component: Home })
 
