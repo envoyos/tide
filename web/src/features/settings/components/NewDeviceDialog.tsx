@@ -106,7 +106,7 @@ export function NewDeviceDialog({ open, onOpenChange }: {
               <DialogHeader>
                 <DialogTitle>New device</DialogTitle>
                 <DialogDescription>
-                  A token for the {appName} API. It expires after 30 days.
+                  A token for the {appName} API. It expires 30 days after its last use.
                 </DialogDescription>
               </DialogHeader>
               <DialogBody className="flex flex-col gap-5">
