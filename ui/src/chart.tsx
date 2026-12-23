@@ -405,7 +405,10 @@ interface SparkRow {
 
 const NO_AXIS = { axis: false } as const
 
-/** A small area line with the latest point marked and pulsing. */
+/**
+ * A small area line with the latest point marked and pulsing. Fewer than two values draw an empty surface of the same
+ * height, so a loading or empty trend keeps the layout and callers need no guard.
+ */
 export function Sparkline({
   values,
   color = "accent",
@@ -413,7 +416,11 @@ export function Sparkline({
   label,
   className
 }: SparklineProps) {
+  const surface = cn("w-full overflow-visible", className)
   const definition = useMemo(() => {
+    if (values.length < 2) {
+      return null
+    }
     const stroke = CHART_COLORS[color]
     const rows: Array<SparkRow> = values.map((value, index) => ({ index, value }))
     const last = rows.slice(-1)
@@ -467,8 +474,12 @@ export function Sparkline({
     })
   }, [color, values])
 
+  if (!definition) {
+    return <div aria-hidden="true" className={surface} style={{ height }} />
+  }
+
   return (
-    <div className={cn("w-full overflow-visible", className)}>
+    <div className={surface}>
       <ChartSurface definition={definition} height={height} ariaLabel={label} />
     </div>
   )

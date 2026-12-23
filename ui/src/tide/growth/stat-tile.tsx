@@ -63,9 +63,7 @@ export function StatTile({ label, value, change, points, against, className }: S
             </span>
           )}
       </div>
-      <div className="h-10">
-        {points.length < 2 ? null : <Sparkline values={points} height={40} label={`${label} by day`} />}
-      </div>
+      <Sparkline values={points} height={40} label={`${label} by day`} />
     </section>
   )
 }

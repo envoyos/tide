@@ -1,7 +1,7 @@
 import { afterEach, assert, describe, it } from "@effect/vitest"
 import { act } from "react"
 
-import { Chart } from "../../src/chart.tsx"
+import { Chart, Sparkline } from "../../src/chart.tsx"
 import { mount, unmountAll } from "./mount.ts"
 
 // React flushes renders inside `act` only when told it runs under a test
@@ -29,5 +29,18 @@ describe("Chart", () => {
 
     // The first point is the lowest, so nothing of the line may sit below it.
     assert.closeTo(box.y + box.height, start, 0.01)
+  })
+})
+
+describe("Sparkline", () => {
+  it("draws an empty surface at its height for fewer than two values", async () => {
+    const host = document.createElement("div")
+    await act(async () => mount(host).render(<Sparkline values={[4]} height={40} label="Followers" />))
+    const surface = host.firstElementChild!
+
+    assert.deepStrictEqual(
+      [host.querySelector("path"), surface.getBoundingClientRect().height, surface.getAttribute("aria-hidden")],
+      [null, 40, "true"]
+    )
   })
 })
