@@ -146,7 +146,7 @@ export class StoredMedia extends Context.Service<StoredMedia, {
             isNotNull(storedMedia.confirmedAt)
           )).pipe(Effect.orDie)
         if (row === undefined) return yield* new NotFound({ resource: "media", id })
-        const url = yield* storage.signedDownloadUrl(row.key, Duration.toSeconds(LINK_TTL)).pipe(
+        const url = yield* storage.signedDownloadUrl(row.key).pipe(
           Effect.catch(outageFailure)
         )
         return new MediaLink({ url, expiresAt: DateTime.addDuration(yield* DateTime.now, LINK_TTL) })

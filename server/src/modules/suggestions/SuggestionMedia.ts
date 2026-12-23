@@ -1,4 +1,4 @@
-import { MediaUpload } from "@envoyos/tide-domain/api/SuggestionsApi"
+import type { MediaUpload } from "@envoyos/tide-domain/api/SuggestionsApi"
 import { Conflict, InvalidRequest, NotFound, type Unavailable } from "@envoyos/tide-domain/Errors"
 import { MediaId, type SuggestionId, type UserId } from "@envoyos/tide-domain/Ids"
 import type { Origin } from "@envoyos/tide-domain/Origin"
@@ -11,18 +11,15 @@ import * as DateTime from "effect/DateTime"
 import * as Duration from "effect/Duration"
 import * as Effect from "effect/Effect"
 import * as Layer from "effect/Layer"
-import * as Option from "effect/Option"
 import { typeid } from "typeid-js"
 import { Database } from "../../platform/db/Database.ts"
-import { ObjectStorage, StorageError } from "../../platform/storage/ObjectStorage.ts"
-import { outageFailure, uploadFailure } from "../../platform/storage/StorageError.ts"
-import { imageSize } from "../media/ImageSize.ts"
+import { outageFailure } from "../../platform/storage/StorageError.ts"
+import { PendingMedia } from "../media/PendingMedia.ts"
 import { storedMedia } from "../media/tables.ts"
 import { owned, SuggestionMoves } from "./SuggestionMoves.ts"
 import { suggestions } from "./tables.ts"
 
-/** An upload link lasts five minutes; an upload never confirmed is forgotten after an hour. */
-const UPLOAD_TTL = Duration.minutes(5)
+/** An upload never confirmed is forgotten after an hour. */
 const PENDING_TTL = Duration.hours(1)
 /**
  * Draft images are kept this long after their suggestion closed: a week when skipped, expired or withdrawn, 90 days
@@ -43,8 +40,8 @@ const draftFor = (
   by.kind !== "owner" && current.status === "proposed" && current.yourDraft === null ? "draft" : "yourDraft"
 
 /**
- * Images for a draft, uploaded by the browser or agent straight to storage, never through the server: a five-minute
- * upload link for an image of X's types and sizes (at most four a post, or a thread's part, within the user's storage), then a
+ * Images for a draft, uploaded by the browser or agent straight to Core, never through the server: five-minute
+ * signed part URLs for an image of X's types and sizes (at most four a post, or a thread's part, within the user's storage), then a
  * confirm that checks the file is what it said (type, size), reads its dimensions and writes it into a draft: the
  * author's while it is their proposal the owner hasn't edited, else the owner's version. A sweep deletes images of
  * closed drafts after a while, of suggestions gone, and uploads never confirmed.
@@ -57,7 +54,7 @@ export class SuggestionMedia extends Context.Service<SuggestionMedia, {
   readonly upload: (
     userId: UserId,
     id: SuggestionId,
-    file: { readonly contentType: DraftType; readonly bytes: number }
+    file: { readonly contentType: DraftType; readonly bytes: number; readonly sha256: string }
   ) => Effect.Effect<MediaUpload, NotFound | Conflict | InvalidRequest | Unavailable>
   /** Confirms an upload into the draft, at a thread's part `part` (the first when left out). */
   readonly confirm: (
@@ -76,7 +73,7 @@ export class SuggestionMedia extends Context.Service<SuggestionMedia, {
     SuggestionMedia,
     Effect.gen(function*() {
       const db = yield* Database
-      const storage = yield* ObjectStorage
+      const pending = yield* PendingMedia
       const { move } = yield* SuggestionMoves
 
       const suggestionOf = Effect.fnUntraced(function*(userId: UserId, id: SuggestionId) {
@@ -98,7 +95,7 @@ export class SuggestionMedia extends Context.Service<SuggestionMedia, {
       const upload = Effect.fn("SuggestionMedia.upload")(function*(
         userId: UserId,
         id: SuggestionId,
-        file: { readonly contentType: DraftType; readonly bytes: number }
+        file: { readonly contentType: DraftType; readonly bytes: number; readonly sha256: string }
       ) {
         const suggestion = yield* suggestionOf(userId, id)
         if (!isOpen(suggestion.status)) return yield* new Conflict({ reason: "statusNotAllowed" })
@@ -115,37 +112,15 @@ export class SuggestionMedia extends Context.Service<SuggestionMedia, {
         )
         if ((held?.n ?? 0) >= capacity) return yield* new Conflict({ reason: "mediaLimit" })
 
-        // Pending until confirmed; its declared size counts towards the limit meanwhile.
+        // Pending until confirmed; Core holds its declared size against the limit meanwhile.
         const mediaId = MediaId.make(typeid("media").toString())
-        const key = `users/${userId}/suggestions/${id}/${mediaId}.${EXTENSION[file.contentType]}`
-        const now = yield* DateTime.now
-        const url = yield* db.transaction((tx) => Effect.gen(function*() {
-          yield* tx.insert(storedMedia).values({
-            userId: userId,
-            id: mediaId,
-            source: "draft",
-            xPostId: null,
-            n: null,
-            suggestionId: id,
-            key,
-            contentType: file.contentType,
-            bytes: file.bytes,
-            width: null,
-            height: null,
-            sourceUrl: null,
-            createdAt: now,
-            confirmedAt: null
-          }).pipe(Effect.orDie)
-          return yield* storage.signedUploadUrl(key, file.contentType, Duration.toSeconds(UPLOAD_TTL), file.bytes)
-        })).pipe(Effect.catch((cause) => cause instanceof StorageError ? uploadFailure(cause) : Effect.die(cause)))
-        return new MediaUpload({ mediaId, url, expiresAt: DateTime.addDuration(now, UPLOAD_TTL) })
-      })
-
-      const forget = Effect.fnUntraced(function*(userId: UserId, row: { readonly id: MediaId; readonly key: string }) {
-        yield* storage.delete(row.key)
-        yield* db.delete(storedMedia).where(
-          and(eq(storedMedia.userId, userId), eq(storedMedia.id, row.id))
-        ).pipe(Effect.orDie)
+        return yield* pending.reserve(userId, {
+          ...file,
+          id: mediaId,
+          source: "draft",
+          suggestionId: id,
+          key: `users/${userId}/suggestions/${id}/${mediaId}.${EXTENSION[file.contentType]}`
+        })
       })
 
       const confirm = Effect.fn("SuggestionMedia.confirm")(
@@ -160,33 +135,7 @@ export class SuggestionMedia extends Context.Service<SuggestionMedia, {
             return yield* new InvalidRequest({ field: "mediaId", problem: "notAllowed" })
           }
 
-          if (row.confirmedAt === null) {
-            const head = yield* storage.head(row.key + ".pending").pipe(Effect.catch(outageFailure))
-            if (Option.isNone(head)) return yield* new InvalidRequest({ field: "media", problem: "missing" })
-
-            // The file itself must be the image it was announced as, within X's size for that type.
-            const object = yield* storage.get(row.key + ".pending").pipe(Effect.catch(outageFailure))
-            const size = Option.isSome(object) ? imageSize(object.value.body.subarray(0, 64 * 1024)) : undefined
-            const announced = row.contentType as DraftType
-            if (
-              Option.isNone(object) || object.value.body.length !== row.bytes || size === undefined ||
-              size.contentType !== announced || head.value.bytes > DRAFT_MEDIA[announced]
-            ) {
-              yield* forget(userId, row).pipe(Effect.catch(outageFailure))
-              return yield* new InvalidRequest({ field: "media", problem: "invalid" })
-            }
-            yield* storage.confirmUpload(row.key, { body: object.value.body, contentType: announced }).pipe(
-              Effect.catch(outageFailure)
-            )
-            yield* db.update(storedMedia).set({
-              bytes: object.value.body.length,
-              width: size.width,
-              height: size.height,
-              confirmedAt: yield* DateTime.now
-            }).where(and(eq(storedMedia.userId, userId), eq(storedMedia.id, mediaId))).pipe(
-              Effect.orDie
-            )
-          }
+          yield* pending.confirm(userId, row)
 
           return yield* move(userId, by, id, {
             to: (current) => current.status,
@@ -202,7 +151,7 @@ export class SuggestionMedia extends Context.Service<SuggestionMedia, {
 
       const remove = Effect.fn("SuggestionMedia.remove")(function*(userId: UserId, id: SuggestionId, mediaId: MediaId) {
         const suggestion = yield* suggestionOf(userId, id)
-        yield* forget(userId, yield* mediaOf(userId, id, mediaId)).pipe(Effect.catch(outageFailure))
+        yield* pending.forget(userId, yield* mediaOf(userId, id, mediaId)).pipe(Effect.catch(outageFailure))
         yield* db.update(suggestions).set({
           draft: withoutMedia(suggestion.draft, mediaId),
           yourDraft: suggestion.yourDraft === null ? null : withoutMedia(suggestion.yourDraft, mediaId)
@@ -212,7 +161,13 @@ export class SuggestionMedia extends Context.Service<SuggestionMedia, {
       const sweep = Effect.fn("SuggestionMedia.sweep")(function*(userId: UserId) {
         const now = yield* DateTime.now
         const ago = (duration: Duration.Duration) => DateTime.subtractDuration(now, duration)
-        const rows = yield* db.select({ id: storedMedia.id, key: storedMedia.key }).from(storedMedia)
+        const rows = yield* db.select({
+          id: storedMedia.id,
+          key: storedMedia.key,
+          contentType: storedMedia.contentType,
+          upload: storedMedia.upload,
+          confirmedAt: storedMedia.confirmedAt
+        }).from(storedMedia)
           .leftJoin(
             suggestions,
             and(eq(suggestions.userId, storedMedia.userId), eq(suggestions.id, storedMedia.suggestionId))
@@ -233,7 +188,7 @@ export class SuggestionMedia extends Context.Service<SuggestionMedia, {
           )).pipe(Effect.orDie)
         let removed = 0
         for (const row of rows) {
-          const result = yield* Effect.result(forget(userId, row))
+          const result = yield* Effect.result(pending.forget(userId, row))
           if (result._tag === "Success") removed++
           else {
             yield* Effect.logWarning("Draft cleanup deferred", { mediaId: row.id, operation: result.failure.operation })

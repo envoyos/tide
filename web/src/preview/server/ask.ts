@@ -223,7 +223,8 @@ export const AskGroupLive = HttpApiBuilder.group(
           const mediaId = previewId("media", nextNumber(preview.world)) as MediaId
           return new MediaUpload({
             mediaId,
-            url: `${UPLOAD_PREFIX}${mediaId}`,
+            parts: [`${UPLOAD_PREFIX}${mediaId}`],
+            partSize: Math.max(1, payload.bytes),
             expiresAt: DateTime.makeUnsafe(Date.now() + 15 * 60_000)
           })
         }),

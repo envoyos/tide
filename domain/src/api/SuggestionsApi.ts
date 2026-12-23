@@ -79,8 +79,18 @@ export class Created extends Schema.Class<Created>("@envoyos/tide-domain/api/Sug
 }) {}
 
 /**
- * Where to upload a draft image: a URL taking a `PUT` of the file with its content type, for five minutes. Confirm it
- * after.
+ * A file's SHA-256 digest in lowercase hex, declared before it is uploaded: storage publishes only bytes that match.
+ *
+ * @stability unstable
+ * @category schemas
+ * @since 0.1.0
+ */
+export const Sha256 = Schema.String.check(Schema.isPattern(/^[0-9a-f]{64}$/))
+
+/**
+ * Where to upload an image: one signed URL per part, in order, each taking a `PUT` of the file's next `partSize`
+ * bytes (the last part the rest) until `expiresAt`. The URLs go straight to storage and take no credentials. Confirm
+ * the upload after the last part.
  *
  * @stability unstable
  * @category models
@@ -88,7 +98,8 @@ export class Created extends Schema.Class<Created>("@envoyos/tide-domain/api/Sug
  */
 export class MediaUpload extends Schema.Class<MediaUpload>("@envoyos/tide-domain/api/SuggestionsApi/MediaUpload")({
   mediaId: MediaId,
-  url: Schema.String,
+  parts: Schema.NonEmptyArray(Schema.String),
+  partSize: Schema.Int.check(Schema.isGreaterThan(0)),
   expiresAt: Schema.DateTimeUtc
 }) {}
 
@@ -193,7 +204,8 @@ export class SuggestionsApi extends HttpApiGroup.make("suggestions").add(
     params: id,
     payload: Schema.Struct({
       contentType: Schema.Literals(["image/png", "image/jpeg", "image/webp", "image/gif"]),
-      bytes: Schema.Int
+      bytes: Schema.Int,
+      sha256: Sha256
     }),
     success: MediaUpload,
     error: [Forbidden, NotFound, Conflict, InvalidRequest, Unavailable]

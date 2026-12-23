@@ -113,14 +113,16 @@ export const runAtom = TideApiClient.runtime.fn(
   { reactivityKeys: [askReactivityKey, modelsReactivityKey] }
 )
 
-/** Uploads a screenshot for a subject: a signed URL from the server, the file straight to storage, then confirmed. */
+/** Uploads a screenshot for a subject: signed part URLs from the server, the file straight to storage, then confirmed. */
 export const uploadScreenshotAtom = TideApiClient.runtime.fn(
   Effect.fnUntraced(function*(file: File) {
     const client = yield* TideApiClient
-    const uploadImage = yield* transfer
+    const { sha256Of, uploadImage } = yield* transfer
     const contentType = file.type as "image/png" | "image/jpeg" | "image/webp"
-    const upload = yield* client.ask.uploadScreenshot({ payload: { contentType, bytes: file.size } })
-    yield* uploadImage(upload.url, file)
+    const upload = yield* client.ask.uploadScreenshot({
+      payload: { contentType, bytes: file.size, sha256: yield* sha256Of(file) }
+    })
+    yield* uploadImage(upload, file)
     yield* client.ask.confirmScreenshot({ params: { mediaId: upload.mediaId } })
     return upload.mediaId
   }),

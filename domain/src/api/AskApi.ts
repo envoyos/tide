@@ -14,7 +14,7 @@ import { AccountId, ConversationId, MediaId, XPostId } from "../Ids.ts"
 import { Page, PageQuery } from "../Page.ts"
 import { Draft } from "../suggestions/Draft.ts"
 import { Suggestion } from "../suggestions/Suggestion.ts"
-import { MediaUpload } from "./SuggestionsApi.ts"
+import { MediaUpload, Sha256 } from "./SuggestionsApi.ts"
 
 /**
  * One note "Check with tide" gives on a draft: the issue, the line it is on, and what to do instead.
@@ -119,7 +119,8 @@ export class AskApi extends HttpApiGroup.make("ask").add(
   HttpApiEndpoint.post("uploadScreenshot", "/ask/screenshots", {
     payload: Schema.Struct({
       contentType: Schema.Literals(["image/png", "image/jpeg", "image/webp"]),
-      bytes: Schema.Int
+      bytes: Schema.Int,
+      sha256: Sha256
     }),
     success: MediaUpload,
     error: [Forbidden, Conflict, InvalidRequest, Unavailable]

@@ -7,7 +7,7 @@ import { userId } from "../users/tables.ts"
  * Images tide keeps itself in object storage under the user's prefix: copies of their own posts' photos and video
  * posters (`source = post`, the `n`th of the post), and images uploaded for a draft (`source = draft`, of
  * `suggestion_id`; pending until `confirmed_at`), and screenshots of posts given to Ask (`source = screenshot`). `bytes` counts towards the user's storage limit, a pending upload's
- * by the size it declared.
+ * by the size it declared, which Core holds for it.
  *
  * @stability unstable
  * @category operations
@@ -27,6 +27,8 @@ export const storedMedia = pgTable("stored_media", {
   height: integer("height"),
   /** Where X served it (a post's copy). */
   sourceUrl: text("source_url"),
+  /** Core's upload of a draft image or screenshot, from its upload until it is confirmed or forgotten. */
+  upload: text("upload"),
   createdAt: dateTimeUtc("created_at").notNull(),
   confirmedAt: dateTimeUtc("confirmed_at")
 }, (table) => [

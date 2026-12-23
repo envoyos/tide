@@ -22,7 +22,7 @@ import { ownerFixture } from "../../../fixtures/Users.ts"
 import { TestFeatures } from "../../../utils/TestFeatures.ts"
 import { IMAGE } from "../../../utils/TestHttp.ts"
 import { authorization, proofKey, watch } from "../../../utils/TestIssuer.ts"
-import { keyOfSignedUrl } from "../../../utils/TestStores.ts"
+import { sha256Of, StagedUploads } from "../../../utils/TestStores.ts"
 
 const author = { kind: "owner" } as const
 const origin = "https://tide.example.org"
@@ -59,8 +59,12 @@ it.live("only owners can publish a pinned excerpt, read comments and withdraw a 
     )).suggestion
     yield* suggestions.note(user.id, author, made.id, "private comment")
     const media = yield* SuggestionMedia
-    const upload = yield* media.upload(user.id, made.id, { contentType: "image/png", bytes: IMAGE.length })
-    yield* storage.put(keyOfSignedUrl(upload.url), { body: IMAGE, contentType: "image/png" })
+    const upload = yield* media.upload(user.id, made.id, {
+      contentType: "image/png",
+      bytes: IMAGE.length,
+      sha256: sha256Of(IMAGE)
+    })
+    yield* (yield* StagedUploads).send(upload, IMAGE)
     yield* media.confirm(user.id, author, made.id, upload.mediaId, 0)
     const path = "/reviews/" + made.id
     const image = path + "/images/" + upload.mediaId

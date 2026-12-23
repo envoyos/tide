@@ -1,5 +1,5 @@
 /**
- * Content-verified transfers across the public installed storage boundary.
+ * Content-verified reads and writes across the public installed storage boundary.
  * @stability unstable
  * @since 0.0.1
  */

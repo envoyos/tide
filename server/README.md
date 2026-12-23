@@ -38,7 +38,7 @@ Grant `intelligence.use` and assign profiles to Tide in Console. Both profiles m
 - For missing posts, check the [paired device](../extension/README.md), its upload queue and the [capture rules](../x/src/Operations.ts).
 - Inspect each of the 21 [UTC schedules](src/roles/Control.ts) separately in Console. Late runs use the original scheduled time. Each task expires within ten minutes.
 - A job that dies logs `Tide job failed` and is reported to the host as failed. The process keeps serving. Jobs with side effects declare one attempt, so the host does not run them again.
-- For missing media, check storage grants, quota and transfer status. Keep the app database and the corresponding object versions together during recovery.
+- For missing media, check storage grants, quota and the upload in Core. Keep the app database and the corresponding object versions together during recovery.
 
 ## Background work
 

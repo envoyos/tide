@@ -15,17 +15,19 @@ import { ownerFixture } from "../../../fixtures/Users.ts"
 import { savePosts } from "../../../utils/TestCaptures.ts"
 import { TestFeatures } from "../../../utils/TestFeatures.ts"
 import { IMAGE } from "../../../utils/TestHttp.ts"
-import { keyOfSignedUrl, StorageLimits, StorageOutage } from "../../../utils/TestStores.ts"
+import { keyOfUpload, sha256Of, StagedUploads, StorageLimits, StorageOutage } from "../../../utils/TestStores.ts"
 
 const USER = { kind: "owner" } as const
 const CYCLE = { kind: "cycle", deviceId: DeviceId.make("device_01m9d3xr80f8dr5gymwqvafe69") } as const
 const TARGET = XPostId.make("2130361565185044645")
 // A GIF's header: what the file really is when it was announced as a PNG.
 const GIF = new Uint8Array([0x47, 0x49, 0x46, 0x38, 0x39, 0x61, 1, 0, 1, 0, 0, 0, 0])
+// The digest of an upload whose bytes are never sent.
+const UNSENT = "0".repeat(64)
 
 layer(TestFeatures)("SuggestionMedia", (it) => {
   describe("upload and confirm", () => {
-    it.effect("native files and pending signed uploads share the operator limit", () =>
+    it.effect("native files and pending uploads share the operator limit", () =>
       Effect.gen(function*() {
         const { user } = yield* ownerFixture
         const storage = yield* ObjectStorage
@@ -37,7 +39,7 @@ layer(TestFeatures)("SuggestionMedia", (it) => {
           { account: account.id, kind: "visual", draft: { kind: "visual", brief: "A chart" } },
           { dryRun: false }
         )).suggestion
-        const file = { contentType: "image/png" as const, bytes: IMAGE.length }
+        const file = { contentType: "image/png" as const, bytes: IMAGE.length, sha256: sha256Of(IMAGE) }
         const key = `users/${user.id}/profile/avatar.jpg`
         const read = storage.quota(user.id).pipe(Effect.map(({ stored, reserved }) => ({ stored, reserved })))
         ;(yield* StorageLimits).set(user.id, IMAGE.length)
@@ -56,24 +58,45 @@ layer(TestFeatures)("SuggestionMedia", (it) => {
           (yield* Effect.flip(storage.put(key, { body: IMAGE, contentType: "image/png" }))).operation,
           "quota"
         )
-        const signedPut = (body: Uint8Array) =>
-          storage.put(keyOfSignedUrl(upload.url), { body, contentType: "image/png" })
-        yield* signedPut(IMAGE)
+        yield* (yield* StagedUploads).send(upload, IMAGE)
         yield* media.confirm(user.id, USER, made.id, upload.mediaId, 0)
         assert.deepStrictEqual(yield* read, { stored: IMAGE.length, reserved: 0 })
-        const pending = keyOfSignedUrl(upload.url)
-        assert.deepStrictEqual(yield* storage.head(pending), Option.none())
+        assert.deepStrictEqual(Option.getOrThrow(yield* storage.get(keyOfUpload(upload))).body, IMAGE)
+      }))
 
-        // The URL remains valid for five minutes. A second PUT cannot replace the image after inspection.
-        yield* signedPut(new Uint8Array(IMAGE.length))
-        const published = yield* storage.get(pending.replace(/\.pending$/, ""))
-        assert.deepStrictEqual(Option.getOrThrow(published).body, IMAGE)
+    it.effect("bytes that don't match the declared digest: refused at confirm, the reservation gone", () =>
+      Effect.gen(function*() {
+        const media = yield* SuggestionMedia
+        const storage = yield* ObjectStorage
+        const { user } = yield* ownerFixture
+        const account = yield* (yield* Accounts).create(user.id, accountInput("sample123"))
+        const made = (yield* (yield* Suggestions).create(
+          user.id,
+          USER,
+          { account: account.id, kind: "visual", draft: { kind: "visual", brief: "A chart" } },
+          { dryRun: false }
+        )).suggestion
+        const upload = yield* media.upload(user.id, made.id, {
+          contentType: "image/png",
+          bytes: IMAGE.length,
+          sha256: UNSENT
+        })
+        yield* (yield* StagedUploads).send(upload, IMAGE)
+
+        const error = yield* media.confirm(user.id, USER, made.id, upload.mediaId, 0).pipe(Effect.flip)
+
+        assert.deepStrictEqual(error, new InvalidRequest({ field: "media", problem: "invalid" }))
+        assert.deepStrictEqual(yield* storage.head(keyOfUpload(upload)), Option.none())
+        assert.deepStrictEqual(yield* storage.quota(user.id), { stored: 0, reserved: 0, limit: 1_000_000_000 })
+        assert.strictEqual(
+          (yield* media.confirm(user.id, USER, made.id, upload.mediaId, 0).pipe(Effect.flip))._tag,
+          "NotFound"
+        )
       }))
 
     it.effect("confirmed by the owner: in the owner's version, copied from the author's draft", () =>
       Effect.gen(function*() {
         const media = yield* SuggestionMedia
-        const storage = yield* ObjectStorage
         const { user } = yield* ownerFixture
         const account = yield* (yield* Accounts).create(user.id, accountInput("sample123"))
         const made = (yield* (yield* Suggestions).create(
@@ -83,8 +106,12 @@ layer(TestFeatures)("SuggestionMedia", (it) => {
           { dryRun: false }
         )).suggestion
 
-        const upload = yield* media.upload(user.id, made.id, { contentType: "image/png", bytes: IMAGE.length })
-        yield* storage.put(keyOfSignedUrl(upload.url), { body: IMAGE, contentType: "image/png" })
+        const upload = yield* media.upload(user.id, made.id, {
+          contentType: "image/png",
+          bytes: IMAGE.length,
+          sha256: sha256Of(IMAGE)
+        })
+        yield* (yield* StagedUploads).send(upload, IMAGE)
         const confirmed = yield* media.confirm(user.id, USER, made.id, upload.mediaId, 0)
 
         assert.deepStrictEqual(
@@ -92,15 +119,14 @@ layer(TestFeatures)("SuggestionMedia", (it) => {
           [{ kind: "visual", brief: "A chart" }, { kind: "visual", brief: "A chart", media: [upload.mediaId] }]
         )
         assert.match(
-          keyOfSignedUrl(upload.url),
-          new RegExp(`^users/${user.id}/suggestions/${made.id}/${upload.mediaId}\\.png\\.pending$`)
+          keyOfUpload(upload),
+          new RegExp(`^users/${user.id}/suggestions/${made.id}/${upload.mediaId}\\.png$`)
         )
       }))
 
     it.effect("confirmed by the cycle on its proposal, on a thread's second part: in its own draft, there", () =>
       Effect.gen(function*() {
         const media = yield* SuggestionMedia
-        const storage = yield* ObjectStorage
         const { user } = yield* ownerFixture
         const account = yield* (yield* Accounts).create(user.id, accountInput("sample123"))
         const made = (yield* (yield* Suggestions).create(
@@ -114,8 +140,12 @@ layer(TestFeatures)("SuggestionMedia", (it) => {
           { dryRun: false }
         )).suggestion
 
-        const upload = yield* media.upload(user.id, made.id, { contentType: "image/png", bytes: IMAGE.length })
-        yield* storage.put(keyOfSignedUrl(upload.url), { body: IMAGE, contentType: "image/png" })
+        const upload = yield* media.upload(user.id, made.id, {
+          contentType: "image/png",
+          bytes: IMAGE.length,
+          sha256: sha256Of(IMAGE)
+        })
+        yield* (yield* StagedUploads).send(upload, IMAGE)
         const confirmed = yield* media.confirm(user.id, CYCLE, made.id, upload.mediaId, 1)
 
         assert.deepStrictEqual(
@@ -137,7 +167,11 @@ layer(TestFeatures)("SuggestionMedia", (it) => {
           { dryRun: false }
         )).suggestion
 
-        const error = yield* media.upload(user.id, made.id, { contentType: "image/png", bytes: IMAGE.length }).pipe(
+        const error = yield* media.upload(user.id, made.id, {
+          contentType: "image/png",
+          bytes: IMAGE.length,
+          sha256: sha256Of(IMAGE)
+        }).pipe(
           Effect.flip
         )
 
@@ -156,13 +190,17 @@ layer(TestFeatures)("SuggestionMedia", (it) => {
           { account: account.id, kind: "visual", draft: { kind: "visual", brief: "A chart" } },
           { dryRun: false }
         )).suggestion
-        const upload = yield* media.upload(user.id, made.id, { contentType: "image/png", bytes: GIF.length })
-        yield* storage.put(keyOfSignedUrl(upload.url), { body: GIF, contentType: "image/png" })
+        const upload = yield* media.upload(user.id, made.id, {
+          contentType: "image/png",
+          bytes: GIF.length,
+          sha256: sha256Of(GIF)
+        })
+        yield* (yield* StagedUploads).send(upload, GIF)
 
         const error = yield* media.confirm(user.id, USER, made.id, upload.mediaId, 0).pipe(Effect.flip)
 
         assert.deepStrictEqual(error, new InvalidRequest({ field: "media", problem: "invalid" }))
-        assert.deepStrictEqual(yield* storage.head(keyOfSignedUrl(upload.url)), Option.none())
+        assert.deepStrictEqual(yield* storage.head(keyOfUpload(upload)), Option.none())
       }))
 
     it.effect("confirmed before uploading: InvalidRequest, missing", () =>
@@ -176,7 +214,7 @@ layer(TestFeatures)("SuggestionMedia", (it) => {
           { account: account.id, kind: "visual", draft: { kind: "visual", brief: "A chart" } },
           { dryRun: false }
         )).suggestion
-        const upload = yield* media.upload(user.id, made.id, { contentType: "image/png", bytes: 100 })
+        const upload = yield* media.upload(user.id, made.id, { contentType: "image/png", bytes: 100, sha256: UNSENT })
 
         const error = yield* media.confirm(user.id, USER, made.id, upload.mediaId, 0).pipe(Effect.flip)
 
@@ -196,7 +234,8 @@ layer(TestFeatures)("SuggestionMedia", (it) => {
 
         const error = yield* (yield* SuggestionMedia).upload(user.id, made.id, {
           contentType: "image/png",
-          bytes: 5_000_001
+          bytes: 5_000_001,
+          sha256: UNSENT
         })
           .pipe(Effect.flip)
 
@@ -214,9 +253,12 @@ layer(TestFeatures)("SuggestionMedia", (it) => {
           { account: account.id, kind: "visual", draft: { kind: "visual", brief: "A chart" } },
           { dryRun: false }
         )).suggestion
-        for (let n = 0; n < 4; n++) yield* media.upload(user.id, made.id, { contentType: "image/png", bytes: 100 })
+        for (let n = 0; n < 4; n++) {
+          yield* media.upload(user.id, made.id, { contentType: "image/png", bytes: 100, sha256: UNSENT })
+        }
 
-        const error = yield* media.upload(user.id, made.id, { contentType: "image/png", bytes: 100 }).pipe(Effect.flip)
+        const error = yield* media.upload(user.id, made.id, { contentType: "image/png", bytes: 100, sha256: UNSENT })
+          .pipe(Effect.flip)
 
         assert.deepStrictEqual(error, new Conflict({ reason: "mediaLimit" }))
       }))
@@ -224,7 +266,6 @@ layer(TestFeatures)("SuggestionMedia", (it) => {
     it.effect("a thread's fifth image: added on another part, refused on a full one", () =>
       Effect.gen(function*() {
         const media = yield* SuggestionMedia
-        const storage = yield* ObjectStorage
         const { user } = yield* ownerFixture
         const account = yield* (yield* Accounts).create(user.id, accountInput("sample123"))
         const made = (yield* (yield* Suggestions).create(
@@ -238,8 +279,12 @@ layer(TestFeatures)("SuggestionMedia", (it) => {
           { dryRun: false }
         )).suggestion
         const uploaded = Effect.gen(function*() {
-          const upload = yield* media.upload(user.id, made.id, { contentType: "image/png", bytes: IMAGE.length })
-          yield* storage.put(keyOfSignedUrl(upload.url), { body: IMAGE, contentType: "image/png" })
+          const upload = yield* media.upload(user.id, made.id, {
+            contentType: "image/png",
+            bytes: IMAGE.length,
+            sha256: sha256Of(IMAGE)
+          })
+          yield* (yield* StagedUploads).send(upload, IMAGE)
           return upload.mediaId
         })
         for (let n = 0; n < 4; n++) yield* media.confirm(user.id, USER, made.id, yield* uploaded, 0)
@@ -258,7 +303,6 @@ layer(TestFeatures)("SuggestionMedia", (it) => {
     it.effect("storage down: upload, confirm and remove are Unavailable, and work once it is back", () =>
       Effect.gen(function*() {
         const media = yield* SuggestionMedia
-        const storage = yield* ObjectStorage
         const outage = yield* StorageOutage
         const { user } = yield* ownerFixture
         const account = yield* (yield* Accounts).create(user.id, accountInput("sample123"))
@@ -268,7 +312,7 @@ layer(TestFeatures)("SuggestionMedia", (it) => {
           { account: account.id, kind: "visual", draft: { kind: "visual", brief: "A chart" } },
           { dryRun: false }
         )).suggestion
-        const file = { contentType: "image/png" as const, bytes: IMAGE.length }
+        const file = { contentType: "image/png" as const, bytes: IMAGE.length, sha256: sha256Of(IMAGE) }
         const down = <A, E, R>(effect: Effect.Effect<A, E, R>) =>
           Effect.sync(() => (outage.down = true)).pipe(
             Effect.andThen(Effect.flip(effect)),
@@ -278,7 +322,7 @@ layer(TestFeatures)("SuggestionMedia", (it) => {
 
         assert.deepStrictEqual(yield* down(media.upload(user.id, made.id, file)), unavailable)
         const upload = yield* media.upload(user.id, made.id, file)
-        yield* storage.put(keyOfSignedUrl(upload.url), { body: IMAGE, contentType: "image/png" })
+        yield* (yield* StagedUploads).send(upload, IMAGE)
         assert.deepStrictEqual(yield* down(media.confirm(user.id, USER, made.id, upload.mediaId, 0)), unavailable)
         yield* media.confirm(user.id, USER, made.id, upload.mediaId, 0)
         assert.deepStrictEqual(yield* down(media.remove(user.id, made.id, upload.mediaId)), unavailable)
@@ -299,7 +343,8 @@ layer(TestFeatures)("SuggestionMedia", (it) => {
 
         const error = yield* (yield* SuggestionMedia).upload(other.user.id, made.id, {
           contentType: "image/png",
-          bytes: 100
+          bytes: 100,
+          sha256: UNSENT
         })
           .pipe(Effect.flip)
 
@@ -319,13 +364,16 @@ layer(TestFeatures)("SuggestionMedia", (it) => {
           { account: account.id, kind: "visual", draft: { kind: "visual", brief: "A chart" } },
           { dryRun: false }
         )).suggestion
-        const upload = yield* media.upload(user.id, made.id, { contentType: "image/png", bytes: 100 })
+        const upload = yield* media.upload(user.id, made.id, { contentType: "image/png", bytes: 100, sha256: UNSENT })
+
+        assert.strictEqual((yield* (yield* ObjectStorage).quota(user.id)).reserved, 100)
 
         yield* TestClock.adjust(Duration.minutes(61))
         yield* media.sweep(user.id)
         const error = yield* media.confirm(user.id, USER, made.id, upload.mediaId, 0).pipe(Effect.flip)
 
         assert.strictEqual(error._tag, "NotFound")
+        assert.strictEqual((yield* (yield* ObjectStorage).quota(user.id)).reserved, 0)
       }))
 
     it.effect("a skipped draft's image, a week later: deleted with its file", () =>
@@ -341,15 +389,19 @@ layer(TestFeatures)("SuggestionMedia", (it) => {
           { account: account.id, kind: "visual", draft: { kind: "visual", brief: "A chart" } },
           { dryRun: false }
         )).suggestion
-        const upload = yield* media.upload(user.id, made.id, { contentType: "image/png", bytes: IMAGE.length })
-        yield* storage.put(keyOfSignedUrl(upload.url), { body: IMAGE, contentType: "image/png" })
+        const upload = yield* media.upload(user.id, made.id, {
+          contentType: "image/png",
+          bytes: IMAGE.length,
+          sha256: sha256Of(IMAGE)
+        })
+        yield* (yield* StagedUploads).send(upload, IMAGE)
         yield* media.confirm(user.id, USER, made.id, upload.mediaId, 0)
         yield* lifecycle.skip(user.id, USER, made.id, ["other"], undefined)
 
         yield* TestClock.adjust(Duration.days(8))
         yield* media.sweep(user.id)
 
-        assert.deepStrictEqual(yield* storage.head(keyOfSignedUrl(upload.url).replace(/\.pending$/, "")), Option.none())
+        assert.deepStrictEqual(yield* storage.head(keyOfUpload(upload)), Option.none())
       }))
 
     it.effect("a skipped draft's image, after six days: kept", () =>
@@ -365,15 +417,19 @@ layer(TestFeatures)("SuggestionMedia", (it) => {
           { account: account.id, kind: "visual", draft: { kind: "visual", brief: "A chart" } },
           { dryRun: false }
         )).suggestion
-        const upload = yield* media.upload(user.id, made.id, { contentType: "image/png", bytes: IMAGE.length })
-        yield* storage.put(keyOfSignedUrl(upload.url), { body: IMAGE, contentType: "image/png" })
+        const upload = yield* media.upload(user.id, made.id, {
+          contentType: "image/png",
+          bytes: IMAGE.length,
+          sha256: sha256Of(IMAGE)
+        })
+        yield* (yield* StagedUploads).send(upload, IMAGE)
         yield* media.confirm(user.id, USER, made.id, upload.mediaId, 0)
         yield* lifecycle.skip(user.id, USER, made.id, ["other"], undefined)
 
         yield* TestClock.adjust(Duration.days(6))
         yield* media.sweep(user.id)
 
-        assert.isTrue(Option.isSome(yield* storage.head(keyOfSignedUrl(upload.url).replace(/\.pending$/, ""))))
+        assert.isTrue(Option.isSome(yield* storage.head(keyOfUpload(upload))))
       }))
   })
 })

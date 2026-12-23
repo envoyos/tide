@@ -1,10 +1,10 @@
 /**
- * Tide owns logical keys and temporary upload tickets. EnvoyOS owns immutable bytes.
+ * Tide owns logical keys. EnvoyOS owns immutable bytes and the uploads that publish them.
  * @stability unstable
  * @since 0.0.1
  */
 import type { ObjectId } from "@envoyos/sdk/Identifiers"
-import { bigint, integer, pgTable, text, uuid } from "drizzle-orm/pg-core"
+import { integer, pgTable, text, uuid } from "drizzle-orm/pg-core"
 
 /** @internal */
 export const files = pgTable("files", {
@@ -14,17 +14,6 @@ export const files = pgTable("files", {
   sha256: text().notNull(),
   bytes: integer().notNull(),
   contentType: text().notNull()
-})
-
-/** @internal */
-export const transfers = pgTable("transfers", {
-  digest: text().primaryKey(),
-  key: text().notNull(),
-  upload: integer().notNull(),
-  expires: bigint({ mode: "number" }).notNull(),
-  bytes: integer().notNull(),
-  contentType: text().notNull(),
-  body: text()
 })
 
 /** Preserve the same upstream retry key across process restarts until the write commits or is deleted. */

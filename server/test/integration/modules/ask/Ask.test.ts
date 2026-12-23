@@ -8,14 +8,13 @@ import { Ask, SAY } from "../../../../src/modules/ask/Ask.ts"
 import { Conversations } from "../../../../src/modules/ask/Conversations.ts"
 import { Screenshots } from "../../../../src/modules/ask/Screenshots.ts"
 import { UserSettings } from "../../../../src/modules/settings/UserSettings.ts"
-import { ObjectStorage } from "../../../../src/platform/storage/ObjectStorage.ts"
 import { plainPost } from "../../../fixtures/Posts.ts"
 import { ownerFixture } from "../../../fixtures/Users.ts"
 import { RecordedModel } from "../../../utils/RecordedModel.ts"
 import { savePosts } from "../../../utils/TestCaptures.ts"
 import { TestFeatures } from "../../../utils/TestFeatures.ts"
 import { IMAGE } from "../../../utils/TestHttp.ts"
-import { keyOfSignedUrl, StorageOutage } from "../../../utils/TestStores.ts"
+import { sha256Of, StagedUploads, StorageOutage } from "../../../utils/TestStores.ts"
 
 const turn = Effect.fnUntraced(function*(userId: UserId, threadId: ConversationId, runId: string, content: string) {
   const events = yield* Stream.runCollect(
@@ -93,9 +92,8 @@ layer(TestFeatures)("Ask", (it) => {
     Effect.gen(function*() {
       const { user } = yield* ownerFixture
       const screenshots = yield* Screenshots
-      const storage = yield* ObjectStorage
       const outage = yield* StorageOutage
-      const file = { contentType: "image/png" as const, bytes: IMAGE.length }
+      const file = { contentType: "image/png" as const, bytes: IMAGE.length, sha256: sha256Of(IMAGE) }
       const down = <A, E, R>(effect: Effect.Effect<A, E, R>) =>
         Effect.sync(() => (outage.down = true)).pipe(
           Effect.andThen(Effect.flip(effect)),
@@ -106,7 +104,7 @@ layer(TestFeatures)("Ask", (it) => {
       assert.deepStrictEqual(yield* down(screenshots.upload(user.id, file)), unavailable)
       assert.deepStrictEqual(yield* down(screenshots.put(user.id, IMAGE)), unavailable)
       const upload = yield* screenshots.upload(user.id, file)
-      yield* storage.put(keyOfSignedUrl(upload.url), { body: IMAGE, contentType: "image/png" })
+      yield* (yield* StagedUploads).send(upload, IMAGE)
       assert.deepStrictEqual(yield* down(screenshots.confirm(user.id, upload.mediaId)), unavailable)
       yield* screenshots.confirm(user.id, upload.mediaId)
     }))

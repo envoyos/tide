@@ -37,6 +37,7 @@ import { Feeds } from "../modules/feeds/Feeds.ts"
 import { HealthDaily } from "../modules/health/HealthDaily.ts"
 import { HealthExplain } from "../modules/health/HealthExplain.ts"
 import { Library } from "../modules/library/Library.ts"
+import { PendingMedia } from "../modules/media/PendingMedia.ts"
 import { StoredMedia } from "../modules/media/StoredMedia.ts"
 import { Memory } from "../modules/memory/Memory.ts"
 import { MemoryContext } from "../modules/memory/MemoryContext.ts"
@@ -179,7 +180,8 @@ export const FeaturesLive = Layer.mergeAll(
       Engagement.layer,
       Analytics.layer,
       Trends.layer,
-      StoredMedia.layer
+      StoredMedia.layer,
+      PendingMedia.layer
     )
   ),
   Layer.provideMerge(Layer.mergeAll(Devices.layer, Users.layer)),

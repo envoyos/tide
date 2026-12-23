@@ -26,7 +26,7 @@ export interface ImageUpload {
 }
 
 /**
- * Uploads one image to a draft: the server gives a signed URL, the file goes straight to storage (its progress
+ * Uploads one image to a draft: the server gives signed part URLs, the file goes straight to storage (its progress
  * reported as it sends), the server confirms it into the draft, and a link to show it comes back. One atom per upload
  * (`key`), so several run side by side.
  */
@@ -34,14 +34,14 @@ export const uploadImageAtom = Atom.family((_key: string) =>
   TideApiClient.runtime.fn(
     Effect.fnUntraced(function*(input: ImageUpload) {
       const client = yield* TideApiClient
-      const uploadImage = yield* transfer
+      const { sha256Of, uploadImage } = yield* transfer
       const contentType = input.file.type as "image/png" | "image/jpeg" | "image/webp" | "image/gif"
       const upload = yield* client.suggestions.upload({
         params: { id: input.id },
-        payload: { contentType, bytes: input.file.size }
+        payload: { contentType, bytes: input.file.size, sha256: yield* sha256Of(input.file) }
       })
 
-      yield* uploadImage(upload.url, input.file, input.onProgress)
+      yield* uploadImage(upload, input.file, input.onProgress)
 
       yield* client.suggestions.confirmMedia({
         params: { id: input.id, mediaId: upload.mediaId },

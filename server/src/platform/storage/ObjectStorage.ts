@@ -7,8 +7,8 @@ import { InstalledSession } from "@envoyos/runtime/Installed"
 import * as Storage from "@envoyos/runtime/Storage"
 import { type ObjectId, PrincipalId } from "@envoyos/sdk/Identifiers"
 import { StorageFailure } from "@envoyos/sdk/Storage"
-import { and, eq, gt, isNotNull, sql } from "drizzle-orm"
-import { Clock, Context, Effect, Layer, Option } from "effect"
+import { and, eq, sql } from "drizzle-orm"
+import { Clock, Context, Duration, Effect, Layer, Option } from "effect"
 import { HttpClient } from "effect/http"
 import { createHash, randomUUID } from "node:crypto"
 import { fromString, toUUID } from "typeid-js"
@@ -18,10 +18,15 @@ import { AppConfig } from "../../config/AppConfig.ts"
 import { Database } from "../db/Database.ts"
 import { read, write } from "./Bytes.ts"
 import { StorageError } from "./StorageError.ts"
-import { files, fileWrites, transfers } from "./tables.ts"
-import { stagedBytes, ticket } from "./Ticket.ts"
+import { files, fileWrites } from "./tables.ts"
 
 export { StorageError }
+
+// Core signs a part's PUT URL for five minutes.
+const PART_URL_TTL = Duration.minutes(5)
+
+// Why Core refuses to publish an upload: a part not sent or a reservation that lapsed, or bytes that don't match.
+const unpublished = { Incomplete: "Missing", Expired: "Missing", Rejected: "Rejected", Integrity: "Rejected" } as const
 
 const observeStorage = <A, E, R>(request: Effect.Effect<A, E, R>) =>
   request.pipe(
@@ -90,6 +95,34 @@ export interface PublishedFile {
 }
 
 /**
+ * An upload Core holds room for: its id, the signed PUT URL of each part in order, the size of every part but the
+ * last, and when the URLs stop working (epoch milliseconds).
+ *
+ * @stability unstable
+ * @category models
+ * @since 0.1.0
+ */
+export interface PendingUpload {
+  readonly id: string
+  readonly parts: readonly [string, ...Array<string>]
+  readonly partSize: number
+  readonly expiresAt: number
+}
+
+/**
+ * What publishing an upload found: a part not sent yet or a reservation that expired (`Missing`), bytes that don't
+ * match the declared size and digest (`Rejected`), or the published object.
+ *
+ * @stability unstable
+ * @category models
+ * @since 0.1.0
+ */
+export type Publication =
+  | { readonly _tag: "Missing" }
+  | { readonly _tag: "Rejected" }
+  | ({ readonly _tag: "Published" } & ObjectHead)
+
+/**
  * The object store, by key (`users/<userId>/suggestions/<suggestionId>/<mediaId>.png`).
  *
  * @stability unstable
@@ -103,8 +136,10 @@ export class ObjectStorage extends Context.Service<ObjectStorage, {
   readonly put: (key: string, object: StoredObject) => Effect.Effect<void, StorageError>
   /** The object at `key`, or none. */
   readonly get: (key: string) => Effect.Effect<Option.Option<StoredObject>, StorageError>
-  /** The size and media type of the object at `key`, or none: to confirm an upload made through a signed URL. */
+  /** The size and media type of the object at `key`, or none, from Tide's key index. */
   readonly head: (key: string) => Effect.Effect<Option.Option<ObjectHead>, StorageError>
+  /** The first bytes of the object at `key` (up to a MiB), or none: enough to tell what kind of file it is. */
+  readonly peek: (key: string) => Effect.Effect<Option.Option<Uint8Array>, StorageError>
   /** Deletes the object at `key`; deleting one that isn't there succeeds. */
   readonly delete: (key: string) => Effect.Effect<void, StorageError>
   /**
@@ -125,16 +160,20 @@ export class ObjectStorage extends Context.Service<ObjectStorage, {
   readonly recover: (key: string, file: PublishedFile) => Effect.Effect<void, StorageError>
   /** Deletes every object whose key starts with `prefix` (a user's `users/<userId>/`); returns how many. */
   readonly deletePrefix: (prefix: string) => Effect.Effect<number, StorageError>
-  /** A URL anyone holding it may download the object from, for `seconds`. */
-  readonly signedDownloadUrl: (key: string, seconds: number) => Effect.Effect<string, StorageError>
-  /** Reserve the declared length and sign only a temporary key, never the published object. */
-  readonly signedUploadUrl: (
+  /** Core's signed URL anyone holding it may download the object from, for five minutes. */
+  readonly signedDownloadUrl: (key: string) => Effect.Effect<string, StorageError>
+  /**
+   * Reserves room in Core for a file that will be published at `key` and signs a PUT URL for each of its parts, so the
+   * browser or agent sends the bytes straight to Core. A full quota fails with operation `quota`.
+   */
+  readonly reserveUpload: (
     key: string,
-    contentType: string,
-    seconds: number,
-    bytes: number
-  ) => Effect.Effect<string, StorageError>
-  readonly confirmUpload: (key: string, object: StoredObject) => Effect.Effect<void, StorageError>
+    file: { readonly contentType: string; readonly bytes: number; readonly sha256: string }
+  ) => Effect.Effect<PendingUpload, StorageError>
+  /** Publishes upload `id` once every part has arrived and points `key` at it. Repeating a publish is safe. */
+  readonly publishUpload: (key: string, id: string) => Effect.Effect<Publication, StorageError>
+  /** Releases upload `id` for `key`; one that already ended is left alone. Repeating an abort is safe. */
+  readonly abortUpload: (key: string, id: string) => Effect.Effect<void, StorageError>
 }>()("@envoyos/tide-server/ObjectStorage") {
   static readonly layer = (background: (owner: PrincipalId) => InstalledSession["Service"]) =>
     Layer.effect(
@@ -173,11 +212,7 @@ export class ObjectStorage extends Context.Service<ObjectStorage, {
         })
         const usage = Effect.gen(function*() {
           const capacity = yield* observeStorage(Storage.capacity("files"))
-          return {
-            stored: capacity.used,
-            reserved: capacity.reserved + (yield* stagedBytes(db)),
-            limit: capacity.limit
-          }
+          return { stored: capacity.used, reserved: capacity.reserved, limit: capacity.limit }
         })
         const lookup = Effect.fnUntraced(function*(key: string) {
           const [row] = yield* db.select().from(files).where(eq(files.key, key))
@@ -205,10 +240,7 @@ export class ObjectStorage extends Context.Service<ObjectStorage, {
                 }).returning()
                 if (item!.attempt === attempt) {
                   // The host retains earlier versions. An interrupted reservation already counts towards its quota.
-                  if (
-                    capacity.used + capacity.reserved + (yield* stagedBytes(tx, key)) + object.body.length >
-                    capacity.limit
-                  ) {
+                  if (capacity.used + capacity.reserved + object.body.length > capacity.limit) {
                     return yield* new StorageError({ operation: "quota", cause: "capacity" })
                   }
                 }
@@ -228,7 +260,6 @@ export class ObjectStorage extends Context.Service<ObjectStorage, {
                   return yield* new StorageError({ operation: "put", cause: "superseded" })
                 }
                 yield* tx.insert(files).values(values).onConflictDoUpdate({ target: files.key, set: values })
-                yield* tx.delete(transfers).where(eq(transfers.key, key))
               }))
             })
           )
@@ -237,19 +268,6 @@ export class ObjectStorage extends Context.Service<ObjectStorage, {
             key,
             "get",
             Effect.gen(function*() {
-              if (key.endsWith(".pending")) {
-                const [item] = yield* db.select().from(transfers).where(
-                  and(
-                    eq(transfers.key, key.slice(0, -8)),
-                    eq(transfers.upload, 1),
-                    isNotNull(transfers.body),
-                    gt(transfers.expires, yield* Clock.currentTimeMillis)
-                  )
-                )
-                return item?.body
-                  ? Option.some({ body: Buffer.from(item.body, "base64"), contentType: item.contentType })
-                  : Option.none<StoredObject>()
-              }
               const file = yield* lookup(key)
               return file ? Option.some(yield* observeStorage(read(file))) : Option.none<StoredObject>()
             })
@@ -265,7 +283,6 @@ export class ObjectStorage extends Context.Service<ObjectStorage, {
                 yield* db.delete(files).where(and(eq(files.key, key), eq(files.id, row.id)))
               }
               yield* db.delete(fileWrites).where(eq(fileWrites.key, key))
-              yield* db.delete(transfers).where(eq(transfers.key, key))
             })
           )
         const list = (prefix: string) =>
@@ -318,8 +335,25 @@ export class ObjectStorage extends Context.Service<ObjectStorage, {
               }).onConflictDoNothing()
             ),
           head: (key) =>
-            get(key).pipe(
-              Effect.map(Option.map((item) => ({ bytes: item.body.length, contentType: item.contentType })))
+            run(
+              key,
+              "get",
+              lookup(key).pipe(
+                Effect.map((row) =>
+                  row ? Option.some({ bytes: row.bytes, contentType: row.contentType }) : Option.none<ObjectHead>()
+                )
+              )
+            ),
+          peek: (key) =>
+            run(
+              key,
+              "get",
+              Effect.gen(function*() {
+                const row = yield* lookup(key)
+                if (!row) return Option.none<Uint8Array>()
+                const part = yield* observeStorage(Storage.readPart("files", row.id, 0))
+                return Option.some<Uint8Array>(part.body)
+              })
             ),
           quota: (user) => run("users/" + user, "quota", usage),
           deletePrefix: (prefix) =>
@@ -328,18 +362,78 @@ export class ObjectStorage extends Context.Service<ObjectStorage, {
               yield* Effect.forEach(rows, (row) => remove(row.key), { discard: true })
               return rows.length
             }),
-          signedDownloadUrl: (key, seconds) => run(key, "download", ticket(key, seconds)),
-          signedUploadUrl: (key, contentType, seconds, bytes) =>
+          signedDownloadUrl: (key) =>
+            run(
+              key,
+              "download",
+              Effect.gen(function*() {
+                const row = yield* lookup(key)
+                if (!row) return yield* new StorageError({ operation: "download", cause: "missing" })
+                return (yield* observeStorage(Storage.download("files", row.id))).url
+              })
+            ),
+          reserveUpload: (key, file) =>
             run(
               key,
               "upload",
               Effect.gen(function*() {
-                const capacity = yield* observeStorage(Storage.capacity("files"))
-                const available = capacity.limit - capacity.used - capacity.reserved
-                return yield* ticket(key, seconds, { contentType, bytes, available })
+                // The key names one image, so it is the retry key: asking again resumes the same reservation.
+                const upload = yield* observeStorage(Storage.reserve("files", {
+                  key,
+                  name: key.split("/").at(-1)!,
+                  mediaType: file.contentType,
+                  bytes: file.bytes,
+                  sha256: file.sha256
+                }))
+                const count = Math.max(1, Math.ceil(file.bytes / upload.partSize))
+                const [first, ...rest] = yield* Effect.forEach(
+                  Array.from({ length: count }, (_, index) => index + 1),
+                  (part) => observeStorage(Storage.sign("files", upload.id, part)).pipe(Effect.map(({ url }) => url)),
+                  { concurrency: count }
+                )
+                const signedUntil = (yield* Clock.currentTimeMillis) + Duration.toMillis(PART_URL_TTL)
+                return {
+                  id: upload.id,
+                  parts: [first!, ...rest],
+                  partSize: upload.partSize,
+                  expiresAt: Math.min(upload.expiresAt, signedUntil)
+                }
               })
             ),
-          confirmUpload: put
+          publishUpload: (key, id) =>
+            run(
+              key,
+              "upload",
+              Effect.gen(function*() {
+                const published = yield* lookup(key)
+                if (published) return { _tag: "Published", bytes: published.bytes, contentType: published.contentType }
+                const outcome = yield* observeStorage(Storage.publish("files", id)).pipe(
+                  Effect.map((file) => ({ _tag: "Published" as const, file })),
+                  Effect.catchTag("UploadRejected", () => Effect.succeed({ _tag: "Rejected" as const })),
+                  Effect.catchIf(
+                    (error): error is StorageFailure => error instanceof StorageFailure && error.reason in unpublished,
+                    (error) => Effect.succeed({ _tag: unpublished[error.reason as keyof typeof unpublished] })
+                  )
+                )
+                if (outcome._tag !== "Published") return outcome
+                const { file } = outcome
+                const values = { key, id: file.id, bytes: file.bytes, contentType: file.mediaType, sha256: file.sha256 }
+                yield* db.insert(files).values(values).onConflictDoUpdate({ target: files.key, set: values })
+                return { _tag: "Published", bytes: file.bytes, contentType: file.mediaType }
+              })
+            ),
+          abortUpload: (key, id) =>
+            run(
+              key,
+              "delete",
+              observeStorage(Storage.abort("files", id)).pipe(
+                // An upload that already ended (published, rejected or expired) holds nothing to release.
+                Effect.catchIf(
+                  (error) => error instanceof StorageFailure && error.reason === "Conflict",
+                  () => Effect.void
+                )
+              )
+            )
         })
       })
     )

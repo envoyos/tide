@@ -10,7 +10,6 @@ import { StoredMedia } from "../../modules/media/StoredMedia.ts"
 import { reviewRoutes } from "../../modules/review/Routes.ts"
 import { trialRoutes } from "../../modules/trial/Routes.ts"
 import { ApiRoutes } from "../../roles/Api.ts"
-import { mediaRoutes } from "../storage/Transfers.ts"
 import { DefectReportingLive } from "./Contract.ts"
 import { ingress } from "./Ingress.ts"
 
@@ -58,7 +57,6 @@ export const tideHttp = Effect.fn("Tide.http")(function*(manifest: Manifest) {
       auth.routes,
       bootstrapRoute(auth.owner),
       images,
-      mediaRoutes.pipe(Layer.provide(auth.protect)),
       trialRoutes(auth),
       reviewRoutes(auth.owner),
       preflight,

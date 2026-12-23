@@ -232,7 +232,9 @@ for (const scenario of SCENARIOS) {
             (conversation) => client.ask.thread({ params: { id: conversation.id } })
           )
           yield* client.ask.start({ payload: { surface: "web" } })
-          yield* client.ask.uploadScreenshot({ payload: { contentType: "image/png", bytes: 1024 } })
+          yield* client.ask.uploadScreenshot({
+            payload: { contentType: "image/png", bytes: 1024, sha256: "0".repeat(64) }
+          })
           const accounts = yield* client.accounts.list({ query: {} })
           yield* Effect.forEach(
             accounts,
