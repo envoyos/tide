@@ -1,4 +1,4 @@
-import type { AccountId } from "@envoyos/tide-domain/Ids"
+import type { AccountId, XPostId, XUserId } from "@envoyos/tide-domain/Ids"
 import { foreignKey, index, pgTable, primaryKey, text } from "drizzle-orm/pg-core"
 import { dateTimeUtc, parserVersion, reportedAt, typeId } from "../../platform/db/columns.ts"
 import { accounts } from "../accounts/tables.ts"
@@ -20,8 +20,8 @@ export const xNotifications = pgTable("x_notifications", {
   message: text("message").notNull(),
   url: text("url"),
   at: dateTimeUtc("at").notNull(),
-  actorIds: text("actor_ids").array().notNull(),
-  postIds: text("post_ids").array().notNull(),
+  actorIds: text("actor_ids").$type<XUserId>().array().notNull(),
+  postIds: text("post_ids").$type<XPostId>().array().notNull(),
   /** When a capture last showed it: a later one's wording and people replace an earlier one's. */
   seenAt: reportedAt("seen_at"),
   parserVersion: parserVersion()
@@ -43,10 +43,10 @@ export const xNotifications = pgTable("x_notifications", {
 export const interactions = pgTable("interactions", {
   userId: userId(),
   accountId: typeId<AccountId>("account")("account_id").notNull(),
-  xUserId: text("x_user_id").notNull(),
+  xUserId: text("x_user_id").$type<XUserId>().notNull(),
   kind: text("kind").notNull(),
   /** The post engaged with, or `""` for a follow. */
-  xPostId: text("x_post_id").notNull(),
+  xPostId: text("x_post_id").$type<XPostId | "">().notNull(),
   at: dateTimeUtc("at").notNull()
 }, (table) => [
   primaryKey({ columns: [table.userId, table.accountId, table.xUserId, table.kind, table.xPostId] }),

@@ -1,6 +1,6 @@
 // What parsing a capture changes, measured inside the transaction a dry run rolls back: every table's rows for the
 // user before and after, and of the capture's posts and people, which ones' content differs.
-import type { UserId } from "@envoyos/tide-domain/Ids"
+import type { UserId, XPostId, XUserId } from "@envoyos/tide-domain/Ids"
 import { and, count, eq, inArray, sql } from "drizzle-orm"
 import type { PgTable } from "drizzle-orm/pg-core"
 import { chunksOf } from "effect/Array"
@@ -59,8 +59,8 @@ const TABLES: ReadonlyArray<readonly [string, PgTable & { userId: unknown }]> = 
  */
 export interface Snapshot {
   readonly counts: Readonly<Record<string, number>>
-  readonly posts: ReadonlyMap<string, string>
-  readonly people: ReadonlyMap<string, string>
+  readonly posts: ReadonlyMap<XPostId, string>
+  readonly people: ReadonlyMap<XUserId, string>
 }
 
 /**
@@ -73,8 +73,8 @@ export interface Snapshot {
 export const snapshotOf = Effect.fnUntraced(function*(
   executor: Executor,
   userId: UserId,
-  postIds: ReadonlyArray<string>,
-  personIds: ReadonlyArray<string>
+  postIds: ReadonlyArray<XPostId>,
+  personIds: ReadonlyArray<XUserId>
 ) {
   const counts: Record<string, number> = {}
   for (const [name, table] of TABLES) {
@@ -82,13 +82,13 @@ export const snapshotOf = Effect.fnUntraced(function*(
       .where(eq((table as typeof posts).userId, userId))
     counts[name] = row?.n ?? 0
   }
-  const postPrints = new Map<string, string>()
+  const postPrints = new Map<XPostId, string>()
   for (const chunk of chunksOf(postIds, 500)) {
     const rows = yield* executor.select({ id: posts.xPostId, print: sql<string>`md5(${posts.post}::text)` })
       .from(posts).where(and(eq(posts.userId, userId), inArray(posts.xPostId, chunk)))
     for (const row of rows) postPrints.set(row.id, row.print)
   }
-  const personPrints = new Map<string, string>()
+  const personPrints = new Map<XUserId, string>()
   for (const chunk of chunksOf(personIds, 500)) {
     const rows = yield* executor.select({ id: people.xUserId, print: sql<string>`md5(${people.profile}::text)` })
       .from(people).where(and(eq(people.userId, userId), inArray(people.xUserId, chunk)))

@@ -1,4 +1,4 @@
-import type { UserId } from "@envoyos/tide-domain/Ids"
+import type { UserId, XPostId, XUserId } from "@envoyos/tide-domain/Ids"
 import { PostCard } from "@envoyos/tide-domain/library/PostCard"
 import type { XPost } from "@envoyos/tide-domain/x/XPost"
 import type { XUser } from "@envoyos/tide-domain/x/XUser"
@@ -20,37 +20,37 @@ import { posts } from "./tables.ts"
  */
 export class PostCards extends Context.Service<PostCards, {
   /** The cards of `ids` that the user's captures hold, by post id; ids tide never saw or saw deleted are left out. */
-  readonly cards: (userId: UserId, ids: ReadonlyArray<string>) => Effect.Effect<ReadonlyMap<string, PostCard>>
+  readonly cards: (userId: UserId, ids: ReadonlyArray<XPostId>) => Effect.Effect<ReadonlyMap<XPostId, PostCard>>
   /** Authors' and other people's profiles by X id. */
-  readonly people: (userId: UserId, ids: ReadonlyArray<string>) => Effect.Effect<ReadonlyMap<string, XUser>>
+  readonly people: (userId: UserId, ids: ReadonlyArray<XUserId>) => Effect.Effect<ReadonlyMap<XUserId, XUser>>
 }>()("@envoyos/tide-server/PostCards") {
   static readonly layer = Layer.effect(
     PostCards,
     Effect.gen(function*() {
       const db = yield* Database
 
-      const profiles = Effect.fn("PostCards.people")(function*(userId: UserId, ids: ReadonlyArray<string>) {
+      const profiles = Effect.fn("PostCards.people")(function*(userId: UserId, ids: ReadonlyArray<XUserId>) {
         const wanted = [...new Set(ids)]
-        if (wanted.length === 0) return new Map<string, XUser>()
+        if (wanted.length === 0) return new Map<XUserId, XUser>()
         const rows = yield* db.select({ id: people.xUserId, profile: people.profile }).from(people).where(
           and(eq(people.userId, userId), inArray(people.xUserId, wanted))
         ).pipe(Effect.orDie)
         return new Map(rows.map((row) => [row.id, row.profile]))
       })
 
-      const postsOf = (userId: UserId, ids: ReadonlyArray<string>) =>
+      const postsOf = (userId: UserId, ids: ReadonlyArray<XPostId>) =>
         ids.length === 0
-          ? Effect.succeed(new Map<string, XPost>())
+          ? Effect.succeed(new Map<XPostId, XPost>())
           : db.select({ post: posts.post }).from(posts).where(and(
             eq(posts.userId, userId),
             inArray(posts.xPostId, [...new Set(ids)]),
             isNull(posts.deletedAt)
           )).pipe(
-            Effect.map((rows) => new Map<string, XPost>(rows.map((row) => [row.post.id, row.post]))),
+            Effect.map((rows) => new Map<XPostId, XPost>(rows.map((row) => [row.post.id, row.post]))),
             Effect.orDie
           )
 
-      const cards = Effect.fn("PostCards.cards")(function*(userId: UserId, ids: ReadonlyArray<string>) {
+      const cards = Effect.fn("PostCards.cards")(function*(userId: UserId, ids: ReadonlyArray<XPostId>) {
         const found = yield* postsOf(userId, ids)
         const quotedIds = [...found.values()].flatMap((post) =>
           post.quoteOf === null || found.has(post.quoteOf) ? [] : [post.quoteOf]

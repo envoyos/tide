@@ -1,5 +1,5 @@
 import { LiveEvent } from "@envoyos/tide-domain/events/LiveEvent"
-import { type AccountId, type SuggestionId, type UserId, XPostId } from "@envoyos/tide-domain/Ids"
+import type { AccountId, SuggestionId, UserId, XPostId } from "@envoyos/tide-domain/Ids"
 import { MATCHING, matchOf } from "@envoyos/tide-domain/matching/Match"
 import type { SuggestionKind } from "@envoyos/tide-domain/suggestions/Kinds"
 import { effectiveDraft, OpenStatus } from "@envoyos/tide-domain/suggestions/Lifecycle"
@@ -60,7 +60,7 @@ export class Publishing extends Context.Service<Publishing, {
     userId: UserId,
     points: ReadonlyArray<{
       readonly accountId: AccountId
-      readonly xPostId: string
+      readonly xPostId: XPostId
       readonly capturedAt: DateTime.Utc
       readonly metrics: Readonly<Record<string, number>>
     }>
@@ -146,7 +146,7 @@ export class Publishing extends Context.Service<Publishing, {
               id: row.id,
               kind: row.kind,
               draft: effectiveDraft(row),
-              targetPostId: row.targetPostId === null ? null : XPostId.make(row.targetPostId),
+              targetPostId: row.targetPostId,
               createdAt: row.createdAt.epochMilliseconds,
               postedWithoutPost: row.status === "posted"
             })),
@@ -216,7 +216,7 @@ export class Publishing extends Context.Service<Publishing, {
         userId: UserId,
         points: ReadonlyArray<{
           readonly accountId: AccountId
-          readonly xPostId: string
+          readonly xPostId: XPostId
           readonly capturedAt: DateTime.Utc
           readonly metrics: Readonly<Record<string, number>>
         }>

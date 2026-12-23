@@ -1,6 +1,6 @@
 import type { Account } from "@envoyos/tide-domain/accounts/Account"
 import { type InvalidRequest, NotFound } from "@envoyos/tide-domain/Errors"
-import type { AccountId, UserId } from "@envoyos/tide-domain/Ids"
+import type { AccountId, UserId, XPostId, XUserId } from "@envoyos/tide-domain/Ids"
 import { MetricSnapshot } from "@envoyos/tide-domain/library/PostCard"
 import { bestTimesOf } from "@envoyos/tide-domain/results/BestTimes"
 import { patternsOf, type PostOutcome } from "@envoyos/tide-domain/results/Patterns"
@@ -74,7 +74,7 @@ export class Results extends Context.Service<Results, {
     readonly pageToken?: string | undefined
   }) => Effect.Effect<Page<PostResult>, NotFound | InvalidRequest>
   /** One of the user's own posts (by any of their verified accounts) in full. */
-  readonly post: (userId: UserId, xPostId: string) => Effect.Effect<PostStory, NotFound>
+  readonly post: (userId: UserId, xPostId: XPostId) => Effect.Effect<PostStory, NotFound>
   readonly patterns: (
     userId: UserId,
     query: { readonly account: AccountId; readonly days?: number | undefined }
@@ -101,14 +101,14 @@ export class Results extends Context.Service<Results, {
       // The account's X id when it is verified: only then are posts by that id the user's own.
       const ownId = (account: Account) => account.verifiedAt === null ? null : account.xUserId
 
-      const analyticsOf = Effect.fnUntraced(function*(userId: UserId, account: AccountId, ids: ReadonlyArray<string>) {
-        if (ids.length === 0) return new Map<string, Array<AnalyticsPoint>>()
+      const analyticsOf = Effect.fnUntraced(function*(userId: UserId, account: AccountId, ids: ReadonlyArray<XPostId>) {
+        if (ids.length === 0) return new Map<XPostId, Array<AnalyticsPoint>>()
         const rows = yield* db.select().from(postAnalytics).where(and(
           eq(postAnalytics.userId, userId),
           eq(postAnalytics.accountId, account),
           inArray(postAnalytics.xPostId, [...ids])
         )).orderBy(asc(postAnalytics.capturedAt)).pipe(Effect.orDie)
-        const byPost = new Map<string, Array<AnalyticsPoint>>()
+        const byPost = new Map<XPostId, Array<AnalyticsPoint>>()
         for (const row of rows) {
           const points = byPost.get(row.xPostId) ?? []
           points.push(new AnalyticsPoint({ at: row.capturedAt, impressions: row.impressions, metrics: row.metrics }))
@@ -117,7 +117,7 @@ export class Results extends Context.Service<Results, {
         return byPost
       })
 
-      const ownPostsSince = Effect.fnUntraced(function*(userId: UserId, xUserId: string, since: DateTime.Utc) {
+      const ownPostsSince = Effect.fnUntraced(function*(userId: UserId, xUserId: XUserId, since: DateTime.Utc) {
         return yield* db.select({ post: posts.post }).from(posts).where(and(
           eq(posts.userId, userId),
           eq(posts.authorXUserId, xUserId),
@@ -178,7 +178,7 @@ export class Results extends Context.Service<Results, {
         )
       })
 
-      const post = Effect.fn("Results.post")(function*(userId: UserId, xPostId: string) {
+      const post = Effect.fn("Results.post")(function*(userId: UserId, xPostId: XPostId) {
         const card = (yield* cards.cards(userId, [xPostId])).get(xPostId)
         const account = card === undefined
           ? undefined

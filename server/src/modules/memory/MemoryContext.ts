@@ -1,7 +1,7 @@
 import type { Account } from "@envoyos/tide-domain/accounts/Account"
 import { progressOf } from "@envoyos/tide-domain/cadence/Cadence"
 import type { NotFound } from "@envoyos/tide-domain/Errors"
-import type { AccountId, UserId, XPostId, XUserId } from "@envoyos/tide-domain/Ids"
+import { type AccountId, type UserId, XPostId, type XUserId } from "@envoyos/tide-domain/Ids"
 import { type BriefLine, type ContextDocument, contextOf, type ContextWorld } from "@envoyos/tide-domain/memory/Context"
 import { type AccountBrief, briefOf, type Cadence } from "@envoyos/tide-domain/memory/Memory"
 import { textOf } from "@envoyos/tide-domain/suggestions/Draft"
@@ -14,6 +14,7 @@ import * as DateTime from "effect/DateTime"
 import * as Duration from "effect/Duration"
 import * as Effect from "effect/Effect"
 import * as Layer from "effect/Layer"
+import * as Schema from "effect/Schema"
 import { Database } from "../../platform/db/Database.ts"
 import { AccountOverviews } from "../accounts/AccountOverviews.ts"
 import { Accounts } from "../accounts/Accounts.ts"
@@ -27,6 +28,9 @@ import { SuggestionFeedback } from "../suggestions/SuggestionFeedback.ts"
 import { suggestionEvents, suggestions } from "../suggestions/tables.ts"
 import { type Row, toEntry } from "./MemoryRows.ts"
 import { memory } from "./tables.ts"
+
+// Evidence ids are free text an agent wrote; only a valid X id can name a stored post.
+const isXPostId = Schema.is(XPostId)
 
 const MAX_PEOPLE = 8
 const MAX_REWRITES = 3
@@ -148,14 +152,14 @@ export class MemoryContext extends Context.Service<MemoryContext, {
           const ids = chosen.flatMap((row) =>
             row.postId !== null
               ? [row.postId]
-              : row.evidence.flatMap((item) => item.type === "post" && item.id !== undefined ? [item.id] : [])
+              : row.evidence.flatMap((item) => item.type === "post" && isXPostId(item.id) ? [item.id] : [])
           )
           const texts = ids.length === 0 ? [] : yield* db.select({ id: posts.xPostId, text: posts.text }).from(posts)
             .where(and(eq(posts.userId, userId), inArray(posts.xPostId, ids)))
           const byId = new Map(texts.map((row) => [row.id, row.text]))
           const examples = chosen.flatMap((row) => {
             const id = row.postId ?? row.evidence.find((item) => item.type === "post")?.id
-            const text = id === undefined ? undefined : byId.get(id)
+            const text = isXPostId(id) ? byId.get(id) : undefined
             return text === undefined ? [] : [{ text, why: row.text }]
           })
 

@@ -1,4 +1,5 @@
 import { assert, describe, layer } from "@effect/vitest"
+import { XUserId } from "@envoyos/tide-domain/Ids"
 import { and, eq } from "drizzle-orm"
 import * as DateTime from "effect/DateTime"
 import * as Effect from "effect/Effect"
@@ -20,7 +21,7 @@ import { ingest } from "../../../utils/TestCaptures.ts"
 import { TestFeatures } from "../../../utils/TestFeatures.ts"
 
 // The person the account follows and unfollows in the fixtures, and one of its followers in `friends/following/list`.
-const FOLLOWED = "1518379258483830949"
+const FOLLOWED = XUserId.make("1518379258483830949")
 const FOLLOWER = "2024272718857236645"
 const [ten, eleven, noon] = [10, 11, 12].map((hour) => Date.UTC(2026, 11, 9, hour))
 
@@ -40,7 +41,7 @@ layer(TestFeatures)("People", (it) => {
           unknown: ["bio", "followers", "following", "posts"]
         }])
         const [row] = yield* db.select().from(people)
-          .where(and(eq(people.userId, user.id), eq(people.xUserId, "7")))
+          .where(and(eq(people.userId, user.id), eq(people.xUserId, XUserId.make("7"))))
 
         assert.deepStrictEqual(
           [row?.profile.name, row?.profile.bio, row?.profile.followers, row?.profile.posts],
@@ -63,7 +64,7 @@ layer(TestFeatures)("People", (it) => {
         }])
         yield* (yield* People).save(db, user.id, [{ user: fullPerson(), seenAt: DateTime.makeUnsafe(eleven) }])
         const rows = yield* db.select().from(peopleSnapshots)
-          .where(and(eq(peopleSnapshots.userId, user.id), eq(peopleSnapshots.xUserId, "7")))
+          .where(and(eq(peopleSnapshots.userId, user.id), eq(peopleSnapshots.xUserId, XUserId.make("7"))))
 
         assert.deepStrictEqual(
           rows.map((row) => [row.capturedAt.epochMilliseconds, row.followers, row.following, row.posts]),
@@ -181,7 +182,7 @@ layer(TestFeatures)("People", (it) => {
         yield* ingest(user.id, [responseRecord("FollowersYouKnow"), responseRecord("AboutAccountQuery")])
         const [person] = yield* db.select().from(people).where(and(
           eq(people.userId, user.id),
-          eq(people.xUserId, "2032970027631636645")
+          eq(people.xUserId, XUserId.make("2032970027631636645"))
         ))
 
         assert.deepStrictEqual(person?.about, {

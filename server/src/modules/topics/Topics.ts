@@ -1,4 +1,4 @@
-import type { UserId } from "@envoyos/tide-domain/Ids"
+import type { UserId, XPostId } from "@envoyos/tide-domain/Ids"
 import { and, eq, inArray, type SQL, sql } from "drizzle-orm"
 import * as Context from "effect/Context"
 import * as Effect from "effect/Effect"
@@ -20,8 +20,8 @@ export class Topics extends Context.Service<Topics, {
   readonly of: (
     userId: UserId,
     pillars: ReadonlyArray<string>,
-    ids: ReadonlyArray<string>
-  ) => Effect.Effect<ReadonlyMap<string, ReadonlyArray<string>>>
+    ids: ReadonlyArray<XPostId>
+  ) => Effect.Effect<ReadonlyMap<XPostId, ReadonlyArray<string>>>
   /** A condition on `posts`: about any of `pillars` (never true with none). */
   readonly onAny: (pillars: ReadonlyArray<string>) => SQL
 }>()("@envoyos/tide-server/Topics") {
@@ -40,9 +40,9 @@ export class Topics extends Context.Service<Topics, {
       const of = Effect.fn("Topics.of")(function*(
         userId: UserId,
         pillars: ReadonlyArray<string>,
-        ids: ReadonlyArray<string>
+        ids: ReadonlyArray<XPostId>
       ) {
-        if (pillars.length === 0 || ids.length === 0) return new Map<string, ReadonlyArray<string>>()
+        if (pillars.length === 0 || ids.length === 0) return new Map<XPostId, ReadonlyArray<string>>()
         const rows = yield* db.select({
           id: posts.xPostId,
           topics: sql<Array<string>>`array(select pillar from unnest(${sql`array[${

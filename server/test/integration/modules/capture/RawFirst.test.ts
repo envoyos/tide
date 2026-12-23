@@ -1,6 +1,6 @@
 import { assert, describe, layer } from "@effect/vitest"
 import { Conflict, InvalidRequest } from "@envoyos/tide-domain/Errors"
-import { DeviceId } from "@envoyos/tide-domain/Ids"
+import { DeviceId, XPostId } from "@envoyos/tide-domain/Ids"
 import { and, eq } from "drizzle-orm"
 import * as Clock from "effect/Clock"
 import * as Effect from "effect/Effect"
@@ -374,7 +374,7 @@ layer(TestFeatures)("Captures, raw first", (it) => {
       Effect.gen(function*() {
         const db = yield* Database
         const { user } = yield* ownerFixture
-        const post = "2130205130228756645"
+        const post = XPostId.make("2130205130228756645")
         const later = xResponse("HomeTimeline").replace(`"favorite_count": 33`, `"favorite_count": 34`)
 
         yield* ingest(user.id, [responseRecord("HomeTimeline", { body: later, capturedAt: Date.UTC(2026, 11, 9, 12) })])

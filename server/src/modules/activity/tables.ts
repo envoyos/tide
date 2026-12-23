@@ -1,4 +1,4 @@
-import type { AccountId, CaptureId } from "@envoyos/tide-domain/Ids"
+import type { AccountId, CaptureId, XPostId, XUserId } from "@envoyos/tide-domain/Ids"
 import { boolean, foreignKey, index, integer, pgTable, primaryKey, real, text } from "drizzle-orm/pg-core"
 import { dateTimeUtc, typeId } from "../../platform/db/columns.ts"
 import { accounts } from "../accounts/tables.ts"
@@ -23,12 +23,12 @@ export const actions = pgTable("actions", {
   captureId: typeId<CaptureId>("capture")("capture_id").notNull(),
   record: integer("record").notNull(),
   kind: text("kind").notNull(),
-  xPostId: text("x_post_id"),
-  xUserId: text("x_user_id"),
+  xPostId: text("x_post_id").$type<XPostId>(),
+  xUserId: text("x_user_id").$type<XUserId>(),
   /** What was written: a post's, a reply's or a quote's text. */
   text: text("text"),
   /** The post an action made (a post, a reply, a quote). */
-  madePostId: text("made_post_id"),
+  madePostId: text("made_post_id").$type<XPostId>(),
   at: dateTimeUtc("at").notNull()
 }, (table) => [
   primaryKey({ columns: [table.userId, table.captureId, table.record] }),
@@ -48,7 +48,7 @@ export const clicks = pgTable("clicks", {
   captureId: typeId<CaptureId>("capture")("capture_id").notNull(),
   record: integer("record").notNull(),
   kind: text("kind").notNull(),
-  xPostId: text("x_post_id"),
+  xPostId: text("x_post_id").$type<XPostId>(),
   handle: text("handle"),
   href: text("href"),
   label: text("label"),
@@ -71,7 +71,7 @@ export const views = pgTable("views", {
   ...ofAccount,
   captureId: typeId<CaptureId>("capture")("capture_id").notNull(),
   record: integer("record").notNull(),
-  xPostId: text("x_post_id").notNull(),
+  xPostId: text("x_post_id").$type<XPostId>().notNull(),
   dwellMs: integer("dwell_ms").notNull(),
   pageUrl: text("page_url"),
   at: dateTimeUtc("at").notNull()
@@ -92,7 +92,7 @@ export const views = pgTable("views", {
 export const videoWatches = pgTable("video_watches", {
   ...ofAccount,
   captureId: typeId<CaptureId>("capture")("capture_id").notNull(),
-  xPostId: text("x_post_id").notNull(),
+  xPostId: text("x_post_id").$type<XPostId>().notNull(),
   plays: integer("plays").notNull(),
   furthestS: real("furthest_s").notNull(),
   durationS: real("duration_s"),

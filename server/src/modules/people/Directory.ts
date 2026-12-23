@@ -191,7 +191,7 @@ export class Directory extends Context.Service<Directory, {
                 direction: row.direction,
                 kind: row.kind,
                 at: row.at,
-                post: row.xPostId === null ? null : found.get(row.xPostId) ?? null,
+                post: row.xPostId === null || row.xPostId === "" ? null : found.get(row.xPostId) ?? null,
                 text: row.text
               })
             )

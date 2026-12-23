@@ -1,5 +1,5 @@
 import { InvalidRequest, NotFound } from "@envoyos/tide-domain/Errors"
-import type { UserId } from "@envoyos/tide-domain/Ids"
+import type { UserId, XPostId } from "@envoyos/tide-domain/Ids"
 import { PostTags, type PostTagsInput, TAGGER_VERSION } from "@envoyos/tide-domain/tags/Tags"
 import { and, eq, inArray, isNull } from "drizzle-orm"
 import * as Context from "effect/Context"
@@ -25,7 +25,7 @@ export class Tags extends Context.Service<Tags, {
   /** Sets one post's tags; a post that isn't by one of the user's verified accounts is `NotFound`. */
   readonly correct: (
     userId: UserId,
-    postId: string,
+    postId: XPostId,
     input: PostTagsInput
   ) => Effect.Effect<PostTags, NotFound | InvalidRequest>
 }>()("@envoyos/tide-server/Tags") {
@@ -35,7 +35,7 @@ export class Tags extends Context.Service<Tags, {
       const db = yield* Database
       const accounts = yield* Accounts
 
-      const correct = Effect.fn("Tags.correct")(function*(userId: UserId, postId: string, input: PostTagsInput) {
+      const correct = Effect.fn("Tags.correct")(function*(userId: UserId, postId: XPostId, input: PostTagsInput) {
         const own = (yield* accounts.list(userId)).flatMap((account) =>
           account.verifiedAt === null || account.xUserId === null ? [] : [account.xUserId]
         )

@@ -2,7 +2,7 @@ import type { ActivityItem, ActivityKind } from "@envoyos/tide-domain/activity/A
 import { BrowsingSession, OpenedLink, ReadPost, SearchDone, VideoWatched } from "@envoyos/tide-domain/activity/Activity"
 import { engagedShare, sessionStyle } from "@envoyos/tide-domain/activity/BrowsingSessions"
 import type { InvalidRequest, NotFound } from "@envoyos/tide-domain/Errors"
-import type { AccountId, UserId } from "@envoyos/tide-domain/Ids"
+import type { AccountId, UserId, XPostId, XUserId } from "@envoyos/tide-domain/Ids"
 import type { PostCard } from "@envoyos/tide-domain/library/PostCard"
 import type { ActionKind, ClickKind } from "@envoyos/tide-domain/x/XAction"
 import { and, asc, desc, eq, gte, inArray, lte, type SQL, sql } from "drizzle-orm"
@@ -97,7 +97,7 @@ export class ActivityLog extends Context.Service<ActivityLog, {
         }
       })
 
-      const cardsOf = (userId: UserId, ids: ReadonlyArray<string | null>) =>
+      const cardsOf = (userId: UserId, ids: ReadonlyArray<XPostId | null>) =>
         cards.cards(userId, ids.flatMap((id) => id === null ? [] : [id]))
 
       const timeline = Effect.fn("ActivityLog.timeline")(function*(
@@ -157,8 +157,8 @@ export class ActivityLog extends Context.Service<ActivityLog, {
           at: Date | string
           key: string
           detail: string | null
-          post_id: string | null
-          person_id: string | null
+          post_id: XPostId | null
+          person_id: XUserId | null
           text: string | null
           dwell: number | null
           href: string | null
@@ -177,7 +177,7 @@ export class ActivityLog extends Context.Service<ActivityLog, {
 
         const posts = yield* cardsOf(userId, rows.map((row) => row.post_id))
         const people = yield* cards.people(userId, rows.flatMap((row) => row.person_id === null ? [] : [row.person_id]))
-        const card = (id: string | null): PostCard | null => id === null ? null : posts.get(id) ?? null
+        const card = (id: XPostId | null): PostCard | null => id === null ? null : posts.get(id) ?? null
 
         return pageOf(
           rows,

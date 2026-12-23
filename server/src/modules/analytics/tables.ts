@@ -1,4 +1,4 @@
-import type { AccountId } from "@envoyos/tide-domain/Ids"
+import type { AccountId, XPostId } from "@envoyos/tide-domain/Ids"
 import { boolean, foreignKey, index, integer, pgTable, primaryKey, text } from "drizzle-orm/pg-core"
 import * as Schema from "effect/Schema"
 import { dateTimeUtc, jsonbSchema, parserVersion, reportedAt, typeId } from "../../platform/db/columns.ts"
@@ -24,7 +24,7 @@ const owned = <T extends { userId: any; accountId: any }>(table: T) =>
  */
 export const postAnalytics = pgTable("post_analytics", {
   ...ofAccount,
-  xPostId: text("x_post_id").notNull(),
+  xPostId: text("x_post_id").$type<XPostId>().notNull(),
   capturedAt: dateTimeUtc("captured_at").notNull(),
   impressions: integer("impressions").notNull(),
   metrics: jsonbSchema(Schema.Record(Schema.String, Schema.Number))("metrics").notNull(),

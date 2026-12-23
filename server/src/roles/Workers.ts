@@ -39,6 +39,7 @@ export const work = Effect.fn("Tide.work")(function*(owner: string, job: string,
     }
     case "media.copy": {
       const { post } = yield* read(references[job], input)
+      const xPostId = yield* read(XPostId, post)
       const [found] = yield* (yield* Database).select({ post: posts.post }).from(posts).innerJoin(
         accounts,
         and(
@@ -47,7 +48,7 @@ export const work = Effect.fn("Tide.work")(function*(owner: string, job: string,
           isNull(accounts.archivedAt),
           isNotNull(accounts.verifiedAt)
         )
-      ).where(and(eq(posts.userId, user), eq(posts.xPostId, post), isNull(posts.deletedAt))).limit(
+      ).where(and(eq(posts.userId, user), eq(posts.xPostId, xPostId), isNull(posts.deletedAt))).limit(
         1
       )
       if (found) yield* (yield* StoredMedia).copyPost(user, found.post)
@@ -56,7 +57,7 @@ export const work = Effect.fn("Tide.work")(function*(owner: string, job: string,
     case "match.judge": {
       const { suggestion, post } = yield* read(references[job], input)
       const id = SuggestionId.make(fromUUID(suggestion, "suggestion"))
-      const result = yield* (yield* MatchJudge).judge(user, id, XPostId.make(post))
+      const result = yield* (yield* MatchJudge).judge(user, id, yield* read(XPostId, post))
       if (result !== "confirmed" && result !== "stale") yield* (yield* MatchAsk).send(user, id)
       break
     }

@@ -1,7 +1,7 @@
 // The rows a read capture gives about the user's accounts, once each record's account is known: where feeds served
 // posts, what the accounts had done to them, relationships, actions, browsing, engagement, analytics and trends.
 import type { BrowsingRecord } from "@envoyos/tide-domain/capture/Capture"
-import type { AccountId, CaptureId } from "@envoyos/tide-domain/Ids"
+import type { AccountId, CaptureId, XPostId, XUserId } from "@envoyos/tide-domain/Ids"
 import type { XPost } from "@envoyos/tide-domain/x/XPost"
 import { actionOf } from "@envoyos/tide-x/Actions"
 import { audienceOf, dailyEngagementOf, postMetricsOf, videoMetricsOf } from "@envoyos/tide-x/Analytics"
@@ -33,7 +33,7 @@ const at = (millis: number) => DateTime.makeUnsafe(millis)
  */
 export interface KnownAccount {
   readonly id: AccountId
-  readonly xUserId: string | null
+  readonly xUserId: XUserId | null
   readonly verified: boolean
 }
 
@@ -192,7 +192,7 @@ export const accountRows = (
           const kind = { like: "liked", repost: "reposted", follow: "followed" }[notification.kind as string]
           if (kind === undefined) continue
           for (const actor of notification.actorIds) {
-            for (const xPostId of kind === "followed" ? [""] : notification.postIds) {
+            for (const xPostId of kind === "followed" ? [""] as const : notification.postIds) {
               rows.engagement.interactions.push({ accountId, xUserId: actor, kind, xPostId, at: notification.at })
             }
           }
@@ -367,7 +367,7 @@ export const accountRows = (
   for (const { post } of read.posts) {
     for (const account of accounts) {
       if (account.xUserId === null || post.authorId === account.xUserId) continue
-      const interaction = (kind: string, xPostId: string) =>
+      const interaction = (kind: string, xPostId: XPostId) =>
         rows.engagement.interactions.push({
           accountId: account.id,
           xUserId: post.authorId,
@@ -390,7 +390,7 @@ export const accountRows = (
   const verified = new Set(
     accounts.flatMap((account) => account.verified && account.xUserId !== null ? [account.xUserId] : [])
   )
-  const own = new Map<string, XPost>()
+  const own = new Map<XPostId, XPost>()
   for (const { post } of read.posts) {
     if (verified.has(post.authorId)) own.set(post.id, post)
   }

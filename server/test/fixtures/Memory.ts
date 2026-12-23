@@ -1,5 +1,5 @@
 // Memory entries as the owner writes them: an account's brief fields, a person's circle, a fact about a post.
-import type { AccountId, XPostId, XUserId } from "@envoyos/tide-domain/Ids"
+import { type AccountId, type XPostId, XUserId } from "@envoyos/tide-domain/Ids"
 import type { MemoryInput } from "@envoyos/tide-domain/memory/Memory"
 import type * as DateTime from "effect/DateTime"
 
@@ -30,7 +30,7 @@ export const circleEntry = (person: string, name: string, account?: AccountId): 
   scope: "person",
   kind: "fact",
   field: "circle",
-  person: person as XUserId,
+  person: XUserId.make(person),
   ...(account === undefined ? {} : { account }),
   text: `In the ${name} circle.`,
   data: { _tag: "circle", name },

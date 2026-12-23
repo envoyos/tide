@@ -1,4 +1,4 @@
-import type { MediaId, SuggestionId } from "@envoyos/tide-domain/Ids"
+import type { MediaId, SuggestionId, XPostId } from "@envoyos/tide-domain/Ids"
 import { index, integer, pgTable, primaryKey, text, uniqueIndex } from "drizzle-orm/pg-core"
 import { dateTimeUtc, typeId } from "../../platform/db/columns.ts"
 import { userId } from "../users/tables.ts"
@@ -17,7 +17,7 @@ export const storedMedia = pgTable("stored_media", {
   userId: userId(),
   id: typeId<MediaId>("media")("id").notNull(),
   source: text("source", { enum: ["post", "draft", "screenshot"] }).notNull(),
-  xPostId: text("x_post_id"),
+  xPostId: text("x_post_id").$type<XPostId>(),
   n: integer("n"),
   suggestionId: typeId<SuggestionId>("suggestion")("suggestion_id"),
   key: text("key").notNull(),

@@ -1,7 +1,7 @@
 // Capture batches for tests, from @envoyos/tide-x's fixtures (synthetic X responses and browsing records), as the extension
 // uploads them.
 import type { CaptureBatch } from "@envoyos/tide-domain/capture/Capture"
-import { type CaptureId, XUserId } from "@envoyos/tide-domain/Ids"
+import { CaptureId, XUserId } from "@envoyos/tide-domain/Ids"
 import * as DateTime from "effect/DateTime"
 import { readFileSync } from "node:fs"
 import * as Path from "node:path"
@@ -76,13 +76,15 @@ export const readOf = (records: ReadonlyArray<CaptureRecord>): ReadCapture =>
 
 /** A capture id made at `ms`: its UUIDv7 starts with that time in milliseconds, as every capture id's does. */
 export const captureIdAt = (ms: number): CaptureId =>
-  fromUUID(
-    `${ms.toString(16).padStart(12, "0")}70008000000000000000`.replace(
-      /^(.{8})(.{4})(.{4})(.{4})(.{12})$/,
-      "$1-$2-$3-$4-$5"
-    ),
-    "capture"
-  ).toString() as CaptureId
+  CaptureId.make(
+    fromUUID(
+      `${ms.toString(16).padStart(12, "0")}70008000000000000000`.replace(
+        /^(.{8})(.{4})(.{4})(.{4})(.{12})$/,
+        "$1-$2-$3-$4-$5"
+      ),
+      "capture"
+    ).toString()
+  )
 
 /** Any batch envelope, gzipped as the extension uploads one: for batches tide must read leniently. */
 export const uploadOf = (envelope: unknown): Uint8Array => gzipSync(JSON.stringify(envelope))

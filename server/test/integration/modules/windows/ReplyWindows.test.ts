@@ -55,7 +55,7 @@ layer(TestFeatures)("ReplyWindows", (it) => {
     yield* savePosts(user.id, [post])
     return { user, thread, account, post }
   })
-  const rowOf = Effect.fnUntraced(function*(userId: UserId, postId: string) {
+  const rowOf = Effect.fnUntraced(function*(userId: UserId, postId: XPostId) {
     const [row] = yield* (yield* Database).select().from(replyWindows).where(
       and(eq(replyWindows.userId, userId), eq(replyWindows.postId, postId))
     )

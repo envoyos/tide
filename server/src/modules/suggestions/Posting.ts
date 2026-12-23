@@ -102,11 +102,13 @@ export class Posting extends Context.Service<Posting, {
           // Only a post the suggestion's own account made can be what it became.
           if (by.kind === "owner" && as.postId !== null) {
             const account = yield* accounts.get(userId, row.accountId).pipe(Effect.orDie)
-            const [made] = yield* db.select({ at: posts.createdAt }).from(posts).where(and(
-              eq(posts.userId, userId),
-              eq(posts.xPostId, as.postId),
-              eq(posts.authorXUserId, account.xUserId ?? "")
-            )).pipe(Effect.orDie)
+            const [made] = account.xUserId === null ? [] : yield* db.select({ at: posts.createdAt }).from(posts).where(
+              and(
+                eq(posts.userId, userId),
+                eq(posts.xPostId, as.postId),
+                eq(posts.authorXUserId, account.xUserId)
+              )
+            ).pipe(Effect.orDie)
             if (made === undefined) return yield* new NotFound({ resource: "post", id: as.postId })
             postedAt ??= made.at
           }

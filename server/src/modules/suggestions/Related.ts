@@ -1,5 +1,5 @@
 import { Related as RelatedFacts } from "@envoyos/tide-domain/api/SuggestionsApi"
-import { type AccountId, type UserId, XPostId } from "@envoyos/tide-domain/Ids"
+import type { AccountId, UserId, XPostId, XUserId } from "@envoyos/tide-domain/Ids"
 import { similarity } from "@envoyos/tide-domain/matching/Similarity"
 import { type Draft, textOf } from "@envoyos/tide-domain/suggestions/Draft"
 import { ageLabel } from "@envoyos/tide-domain/suggestions/Kinds"
@@ -62,7 +62,7 @@ export class Related extends Context.Service<Related, {
           inArray(suggestions.status, [...OpenStatus.literals])
         )).pipe(Effect.orDie)
 
-        const byAuthor = new Map<string, AccountId>(
+        const byAuthor = new Map<XUserId, AccountId>(
           (yield* accounts.list(userId)).flatMap((account) =>
             account.xUserId === null ? [] : [[account.xUserId, account.id] as const]
           )
@@ -95,7 +95,7 @@ export class Related extends Context.Service<Related, {
             similarity: similarity(text, textOf(effectiveDraft(row)))
           }))),
           similarPosted: closest(own.map((post) => ({
-            postId: XPostId.make(post.id),
+            postId: post.id,
             accountId: byAuthor.get(post.author)!,
             at: post.at,
             similarity: similarity(text, post.text)

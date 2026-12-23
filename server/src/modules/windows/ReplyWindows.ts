@@ -1,6 +1,6 @@
 import type { NotFound } from "@envoyos/tide-domain/Errors"
 import { LiveEvent } from "@envoyos/tide-domain/events/LiveEvent"
-import { type AccountId, SuggestionId, type UserId, type XPostId } from "@envoyos/tide-domain/Ids"
+import { type AccountId, SuggestionId, type UserId, type XPostId, type XUserId } from "@envoyos/tide-domain/Ids"
 import { reciprocityLine } from "@envoyos/tide-domain/people/PeopleStats"
 import { isQuiet } from "@envoyos/tide-domain/settings/Settings"
 import { OpenStatus } from "@envoyos/tide-domain/suggestions/Lifecycle"
@@ -73,7 +73,7 @@ export class ReplyWindows extends Context.Service<ReplyWindows, {
       const notifications = yield* Notifications
       const live = yield* LiveEvents
 
-      const rowKey = (userId: UserId, accountId: AccountId, postId: string) =>
+      const rowKey = (userId: UserId, accountId: AccountId, postId: XPostId) =>
         and(
           eq(replyWindows.userId, userId),
           eq(replyWindows.accountId, accountId),
@@ -82,7 +82,7 @@ export class ReplyWindows extends Context.Service<ReplyWindows, {
       const decide = (
         userId: UserId,
         accountId: AccountId,
-        postId: string,
+        postId: XPostId,
         decision: WindowDecision,
         reason: string | null,
         extra: { readonly suggestionId?: SuggestionId; readonly pingedAt?: DateTime.Utc } = {}
@@ -95,7 +95,7 @@ export class ReplyWindows extends Context.Service<ReplyWindows, {
         }).where(rowKey(userId, accountId, postId)).pipe(Effect.as(decision), Effect.orDie)
 
       // Whether the account already replied to the post: its reply captured, or its own reply request seen.
-      const answered = Effect.fnUntraced(function*(userId: UserId, accountId: AccountId, me: string, postId: string) {
+      const answered = Effect.fnUntraced(function*(userId: UserId, accountId: AccountId, me: XUserId, postId: XPostId) {
         const [reply] = yield* db.select({ n: count() }).from(posts).where(and(
           eq(posts.userId, userId),
           eq(posts.authorXUserId, me),

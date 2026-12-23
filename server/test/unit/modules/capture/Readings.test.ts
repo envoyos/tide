@@ -1,5 +1,5 @@
 import { assert, describe, it } from "@effect/vitest"
-import { AccountId, CaptureId } from "@envoyos/tide-domain/Ids"
+import { AccountId, CaptureId, XPostId, XUserId } from "@envoyos/tide-domain/Ids"
 import * as DateTime from "effect/DateTime"
 import { accountRows } from "../../../../src/modules/capture/AccountRows.ts"
 import { readCapture } from "../../../../src/modules/capture/Readings.ts"
@@ -97,10 +97,10 @@ describe("accountRows", () => {
       captureId: CAPTURE,
       record: 0,
       kind: "reply",
-      xPostId: "2130361565185044645",
+      xPostId: XPostId.make("2130361565185044645"),
       xUserId: null,
       text: "ogutu umin vam",
-      madePostId: "2130565056037908645",
+      madePostId: XPostId.make("2130565056037908645"),
       at: AT
     }])
   })
@@ -179,8 +179,8 @@ describe("accountRows", () => {
         ended
       })),
       [
-        { xPostId: "2130192241132564645", plays: 1, furthestS: 4, durationS: 30, ended: false },
-        { xPostId: "2130362907362324645", plays: 1, furthestS: 1, durationS: 147, ended: false }
+        { xPostId: XPostId.make("2130192241132564645"), plays: 1, furthestS: 4, durationS: 30, ended: false },
+        { xPostId: XPostId.make("2130362907362324645"), plays: 1, furthestS: 1, durationS: 147, ended: false }
       ]
     )
   })
@@ -256,7 +256,7 @@ describe("accountRows", () => {
   })
 
   it("replies to one of the user's accounts by others: who replied, to which post", () => {
-    const threadAuthor = [{ id: ACCOUNT, xUserId: "25161893", verified: false }]
+    const threadAuthor = [{ id: ACCOUNT, xUserId: XUserId.make("25161893"), verified: false }]
 
     const rows = accountRows(readOf([responseRecord("TweetDetail")]), CAPTURE, new Map(), threadAuthor)
 
@@ -270,7 +270,7 @@ describe("accountRows", () => {
   })
 
   it("posts mentioning one of the user's accounts: who mentioned it, in which post", () => {
-    const mentioned = [{ id: ACCOUNT, xUserId: "1492649720022036645", verified: false }]
+    const mentioned = [{ id: ACCOUNT, xUserId: XUserId.make("1492649720022036645"), verified: false }]
 
     const rows = accountRows(readOf([responseRecord("TweetDetail")]), CAPTURE, new Map(), mentioned)
 
@@ -286,7 +286,7 @@ describe("accountRows", () => {
   })
 
   it("a post quoting one of the user's accounts' posts: who quoted it", () => {
-    const quoted = [{ id: ACCOUNT, xUserId: "1974625581270036645", verified: false }]
+    const quoted = [{ id: ACCOUNT, xUserId: XUserId.make("1974625581270036645"), verified: false }]
 
     const rows = accountRows(readOf([responseRecord("HomeTimeline")]), CAPTURE, new Map(), quoted)
 
@@ -297,7 +297,7 @@ describe("accountRows", () => {
   })
 
   it("a verified account's own posts with images: their images to copy", () => {
-    const threadAuthor = [{ id: ACCOUNT, xUserId: "25161893", verified: true }]
+    const threadAuthor = [{ id: ACCOUNT, xUserId: XUserId.make("25161893"), verified: true }]
 
     const rows = accountRows(readOf([responseRecord("TweetDetail")]), CAPTURE, new Map(), threadAuthor)
 
@@ -310,7 +310,7 @@ describe("accountRows", () => {
   })
 
   it("an unverified account's posts with images: none copied", () => {
-    const threadAuthor = [{ id: ACCOUNT, xUserId: "25161893", verified: false }]
+    const threadAuthor = [{ id: ACCOUNT, xUserId: XUserId.make("25161893"), verified: false }]
 
     const rows = accountRows(readOf([responseRecord("TweetDetail")]), CAPTURE, new Map(), threadAuthor)
 

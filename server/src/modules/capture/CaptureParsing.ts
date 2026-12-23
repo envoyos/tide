@@ -1,6 +1,6 @@
 import type { CaptureStatus } from "@envoyos/tide-domain/capture/Rebuild"
 import { LiveEvent } from "@envoyos/tide-domain/events/LiveEvent"
-import type { AccountId, CaptureId, UserId, XUserId } from "@envoyos/tide-domain/Ids"
+import type { AccountId, CaptureId, UserId, XPostId, XUserId } from "@envoyos/tide-domain/Ids"
 import { pageKindOf } from "@envoyos/tide-x/Pages"
 import { PARSER_VERSION } from "@envoyos/tide-x/ParserVersion"
 import { and, eq } from "drizzle-orm"
@@ -217,7 +217,7 @@ export class CaptureParsing extends Context.Service<CaptureParsing, {
           verified: account.verifiedAt !== null
         }))
         // A sighting needs its post: entries whose post the response didn't hold (a reference X sent alone) are left.
-        const postIds = new Set<string>(read.posts.map(({ post }) => post.id))
+        const postIds = new Set<XPostId>(read.posts.map(({ post }) => post.id))
 
         // X accounts signed in that the user hasn't added are added here, so this capture's rows for them land too.
         for (const [viewer, handle] of handles) {

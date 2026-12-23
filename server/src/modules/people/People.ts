@@ -1,5 +1,5 @@
 import { changesOf } from "@envoyos/tide-domain/capture/ChangeHistory"
-import type { AccountId, CaptureId, UserId } from "@envoyos/tide-domain/Ids"
+import type { AccountId, CaptureId, UserId, XUserId } from "@envoyos/tide-domain/Ids"
 import { type XAbout, type XRelationship, XUser } from "@envoyos/tide-domain/x/XUser"
 import { PARSER_VERSION } from "@envoyos/tide-x/ParserVersion"
 import { and, eq, gte, inArray, sql } from "drizzle-orm"
@@ -40,7 +40,7 @@ export interface SeenPerson {
  */
 export interface RelationshipSeen {
   readonly accountId: AccountId
-  readonly xUserId: string
+  readonly xUserId: XUserId
   readonly relationship: XRelationship
   readonly seenAt: DateTime.Utc
 }
@@ -55,7 +55,7 @@ export interface RelationshipSeen {
 export interface RecommendationSeen {
   readonly accountId: AccountId
   readonly captureId: CaptureId
-  readonly xUserId: string
+  readonly xUserId: XUserId
   readonly at: DateTime.Utc
 }
 
@@ -99,7 +99,7 @@ export class People extends Context.Service<People, {
   readonly about: (
     executor: Executor,
     userId: UserId,
-    abouts: ReadonlyArray<{ readonly xUserId: string; readonly about: XAbout }>
+    abouts: ReadonlyArray<{ readonly xUserId: XUserId; readonly about: XAbout }>
   ) => Effect.Effect<void>
   readonly recommend: (
     executor: Executor,
@@ -118,8 +118,9 @@ export class People extends Context.Service<People, {
         )
 
         // What is stored of these people, locked so two captures of the user merge one after the other.
-        const ids = Object.keys(byPerson)
-        const stored = new Map<string, typeof people.$inferSelect>()
+        const groups = Object.values(byPerson)
+        const ids = groups.map((group) => group[0].user.id)
+        const stored = new Map<XUserId, typeof people.$inferSelect>()
         for (const chunk of chunksOf(ids, CHUNK)) {
           const rows = yield* executor.select().from(people)
             .where(and(eq(people.userId, userId), inArray(people.xUserId, chunk))).for("update")
@@ -128,7 +129,8 @@ export class People extends Context.Service<People, {
 
         // Each person once: every sighting in time order, the stored profile in its place; a slim sighting keeps what
         // was known of the fields it didn't hold.
-        const merged = Object.entries(byPerson).map(([id, group]) => {
+        const merged = groups.map((group) => {
+          const id = group[0].user.id
           const before = stored.get(id)
           const timeline = [
             ...(before === undefined ? [] : [{ user: before.profile, seenAt: before.updatedAt, unknown: [] }]),
@@ -170,7 +172,7 @@ export class People extends Context.Service<People, {
         }
 
         // Snapshots wherever the counts or the profile differ from the ones before them in time, wherever that is.
-        const history = new Map<string, Array<{ at: number; value: Snapshot }>>()
+        const history = new Map<XUserId, Array<{ at: number; value: Snapshot }>>()
         for (const chunk of chunksOf(ids, CHUNK)) {
           const rows = yield* executor.select().from(peopleSnapshots)
             .where(and(eq(peopleSnapshots.userId, userId), inArray(peopleSnapshots.xUserId, chunk)))
@@ -180,7 +182,8 @@ export class People extends Context.Service<People, {
             history.set(row.xUserId, list)
           }
         }
-        for (const [id, group] of Object.entries(byPerson)) {
+        for (const group of groups) {
+          const id = group[0].user.id
           const changes = changesOf(
             history.get(id) ?? [],
             group.map((entry) => ({
@@ -342,7 +345,7 @@ export class People extends Context.Service<People, {
       about: Effect.fn("People.about")(function*(
         executor: Executor,
         userId: UserId,
-        abouts: ReadonlyArray<{ readonly xUserId: string; readonly about: XAbout }>
+        abouts: ReadonlyArray<{ readonly xUserId: XUserId; readonly about: XAbout }>
       ) {
         for (const { about, xUserId } of abouts) {
           yield* executor.update(people).set({ about }).where(

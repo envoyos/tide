@@ -1,5 +1,5 @@
 import { changesOf } from "@envoyos/tide-domain/capture/ChangeHistory"
-import type { AccountId, UserId } from "@envoyos/tide-domain/Ids"
+import type { AccountId, UserId, XPostId } from "@envoyos/tide-domain/Ids"
 import { and, eq, inArray, sql } from "drizzle-orm"
 import { chunksOf, groupBy } from "effect/Array"
 import * as Context from "effect/Context"
@@ -21,7 +21,7 @@ type Row<T extends { $inferInsert: object }> = OwnedRow<T>
  */
 export interface PostAnalyticsSeen {
   readonly accountId: AccountId
-  readonly xPostId: string
+  readonly xPostId: XPostId
   readonly capturedAt: DateTime.Utc
   readonly metrics: Readonly<Record<string, number>>
 }
@@ -77,7 +77,9 @@ export class Analytics extends Context.Service<Analytics, {
           }
         }
         for (
-          const [key, group] of Object.entries(groupBy(rows.posts, (post) => `${post.accountId}:${post.xPostId}`))
+          const [key, group] of Object.entries(
+            groupBy(rows.posts, (post): string => `${post.accountId}:${post.xPostId}`)
+          )
         ) {
           const { accountId, xPostId } = group[0]!
           const changes = changesOf(

@@ -1,6 +1,6 @@
 import { assert, describe, layer } from "@effect/vitest"
 import { InvalidRequest, NotFound } from "@envoyos/tide-domain/Errors"
-import { CaptureId } from "@envoyos/tide-domain/Ids"
+import { CaptureId, XPostId } from "@envoyos/tide-domain/Ids"
 import * as DateTime from "effect/DateTime"
 import * as Effect from "effect/Effect"
 import { Accounts } from "../../../../src/modules/accounts/Accounts.ts"
@@ -184,7 +184,7 @@ layer(TestFeatures)("ActivityLog", (it) => {
           accountId: account.id,
           captureId: CAPTURE,
           record: 0,
-          xPostId: "2130205130228756645",
+          xPostId: XPostId.make("2130205130228756645"),
           dwellMs,
           pageUrl: null,
           at: DateTime.makeUnsafe(at)
@@ -217,7 +217,7 @@ layer(TestFeatures)("ActivityLog", (it) => {
             accountId: account.id,
             captureId: CAPTURE,
             record: 0,
-            xPostId: "2130205130228756645",
+            xPostId: XPostId.make("2130205130228756645"),
             dwellMs: 1500,
             pageUrl: null,
             at: DateTime.makeUnsafe(NINE)
@@ -247,7 +247,7 @@ layer(TestFeatures)("ActivityLog", (it) => {
             captureId: CAPTURE,
             record: 0,
             kind: "openPost",
-            xPostId: "2130205130228756645",
+            xPostId: XPostId.make("2130205130228756645"),
             handle: null,
             href: null,
             label: null,

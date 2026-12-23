@@ -24,7 +24,7 @@ layer(TestFeatures)("Posts", (it) => {
   const stored = Effect.fnUntraced(function*(userId: UserId, id: string) {
     const db = yield* Database
     const [row] = yield* db.select({ post: posts.post, parserVersion: posts.parserVersion }).from(posts)
-      .where(and(eq(posts.userId, userId), eq(posts.xPostId, id)))
+      .where(and(eq(posts.userId, userId), eq(posts.xPostId, XPostId.make(id))))
     return row
   })
 

@@ -1,4 +1,4 @@
-import type { AccountId, CaptureId } from "@envoyos/tide-domain/Ids"
+import type { AccountId, CaptureId, XPostId, XUserId } from "@envoyos/tide-domain/Ids"
 import { XAbout, XUser } from "@envoyos/tide-domain/x/XUser"
 import { sql } from "drizzle-orm"
 import { boolean, foreignKey, index, integer, pgTable, primaryKey, text } from "drizzle-orm/pg-core"
@@ -15,7 +15,7 @@ import { userId } from "../users/tables.ts"
  */
 export const people = pgTable("people", {
   userId: userId(),
-  xUserId: text("x_user_id").notNull(),
+  xUserId: text("x_user_id").$type<XUserId>().notNull(),
   handle: text("handle").notNull(),
   profile: jsonbSchema(XUser)("profile").notNull(),
   /** "About this account", when a capture held it. */
@@ -37,7 +37,7 @@ export const people = pgTable("people", {
  */
 export const peopleSnapshots = pgTable("people_snapshots", {
   userId: userId(),
-  xUserId: text("x_user_id").notNull(),
+  xUserId: text("x_user_id").$type<XUserId>().notNull(),
   capturedAt: dateTimeUtc("captured_at").notNull(),
   handle: text("handle").notNull(),
   name: text("name").notNull(),
@@ -61,7 +61,7 @@ export const peopleSnapshots = pgTable("people_snapshots", {
 export const relationships = pgTable("relationships", {
   userId: userId(),
   accountId: typeId<AccountId>("account")("account_id").notNull(),
-  xUserId: text("x_user_id").notNull(),
+  xUserId: text("x_user_id").$type<XUserId>().notNull(),
   following: boolean("following").notNull(),
   followedBy: boolean("followed_by").notNull(),
   updatedAt: dateTimeUtc("updated_at").notNull(),
@@ -85,7 +85,7 @@ export const relationships = pgTable("relationships", {
 export const relationshipHistory = pgTable("relationship_history", {
   userId: userId(),
   accountId: typeId<AccountId>("account")("account_id").notNull(),
-  xUserId: text("x_user_id").notNull(),
+  xUserId: text("x_user_id").$type<XUserId>().notNull(),
   at: dateTimeUtc("at").notNull(),
   following: boolean("following").notNull(),
   followedBy: boolean("followed_by").notNull()
@@ -107,7 +107,7 @@ export const relationshipHistory = pgTable("relationship_history", {
 export const relationshipChanges = pgTable("relationship_changes", {
   userId: userId(),
   accountId: typeId<AccountId>("account")("account_id").notNull(),
-  xUserId: text("x_user_id").notNull(),
+  xUserId: text("x_user_id").$type<XUserId>().notNull(),
   change: text("change", { enum: ["followed", "unfollowed", "followedBy", "unfollowedBy"] }).notNull(),
   at: dateTimeUtc("at").notNull()
 }, (table) => [
@@ -128,7 +128,7 @@ export const recommendations = pgTable("recommendations", {
   userId: userId(),
   accountId: typeId<AccountId>("account")("account_id").notNull(),
   captureId: typeId<CaptureId>("capture")("capture_id").notNull(),
-  xUserId: text("x_user_id").notNull(),
+  xUserId: text("x_user_id").$type<XUserId>().notNull(),
   at: dateTimeUtc("at").notNull()
 }, (table) => [
   primaryKey({ columns: [table.userId, table.captureId, table.accountId, table.xUserId] }),
@@ -147,7 +147,7 @@ export const recommendations = pgTable("recommendations", {
 export const peopleStats = pgTable("people_stats", {
   userId: userId(),
   accountId: typeId<AccountId>("account")("account_id").notNull(),
-  xUserId: text("x_user_id").notNull(),
+  xUserId: text("x_user_id").$type<XUserId>().notNull(),
   theirReplies30d: integer("their_replies_30d").notNull().default(0),
   yourReplies30d: integer("your_replies_30d").notNull().default(0),
   theirMentions30d: integer("their_mentions_30d").notNull().default(0),
@@ -157,7 +157,7 @@ export const peopleStats = pgTable("people_stats", {
   lastFromYouAt: dateTimeUtc("last_from_you_at"),
   waitingSince: dateTimeUtc("waiting_since"),
   /** The post to answer. */
-  waitingPostId: text("waiting_post_id"),
+  waitingPostId: text("waiting_post_id").$type<XPostId>(),
   /** The owner's last "Done": posts of theirs before it wait no more. */
   doneAt: dateTimeUtc("done_at"),
   computedAt: dateTimeUtc("computed_at").notNull()

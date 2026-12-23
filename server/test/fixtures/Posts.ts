@@ -1,19 +1,19 @@
 // Posts for service-level tests of what tide keeps of a post: a plain one, changed field by field where a test needs it.
-import type { XPostId, XUserId } from "@envoyos/tide-domain/Ids"
+import { XPostId, XUserId } from "@envoyos/tide-domain/Ids"
 import { XPost } from "@envoyos/tide-domain/x/XPost"
 import * as DateTime from "effect/DateTime"
 
 /** A post with nothing but its text: no media, card, reply or quote; 1 like and 100 views. */
 export const plainPost = (fields: Partial<XPost> = {}): XPost =>
   XPost.make({
-    id: "1" as XPostId,
-    authorId: "2" as XUserId,
+    id: XPostId.make("1"),
+    authorId: XUserId.make("2"),
     text: "a post",
     displayRange: [0, 6],
     entities: { urls: [], mentions: [], hashtags: [], cashtags: [] },
     lang: "en",
     createdAt: DateTime.makeUnsafe(Date.UTC(2026, 11, 9)),
-    conversationId: "1" as XPostId,
+    conversationId: XPostId.make("1"),
     replyTo: null,
     quoteOf: null,
     repostOf: null,

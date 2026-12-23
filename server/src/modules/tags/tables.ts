@@ -1,3 +1,4 @@
+import type { XPostId } from "@envoyos/tide-domain/Ids"
 import { Origin } from "@envoyos/tide-domain/Origin"
 import { PostFormat } from "@envoyos/tide-domain/tags/Tags"
 import { foreignKey, integer, pgTable, primaryKey, text } from "drizzle-orm/pg-core"
@@ -16,7 +17,7 @@ import { userId } from "../users/tables.ts"
  */
 export const postTags = pgTable("post_tags", {
   userId: userId(),
-  xPostId: text("x_post_id").notNull(),
+  xPostId: text("x_post_id").$type<XPostId>().notNull(),
   hook: text("hook").notNull(),
   format: text("format", { enum: PostFormat.literals }).notNull(),
   topics: jsonbSchema(Schema.Array(Schema.String))("topics").notNull(),

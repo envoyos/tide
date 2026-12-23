@@ -1,6 +1,6 @@
 import { MemoryChange } from "@envoyos/tide-domain/api/MemoryApi"
 import type { InvalidRequest } from "@envoyos/tide-domain/Errors"
-import { type AccountId, type UserId, XUserId } from "@envoyos/tide-domain/Ids"
+import type { AccountId, UserId, XPostId, XUserId } from "@envoyos/tide-domain/Ids"
 import { type AccountBrief, briefOf } from "@envoyos/tide-domain/memory/Memory"
 import type { PersonStanding } from "@envoyos/tide-domain/people/Person"
 import { and, count, desc, eq, inArray, isNull, max, or, sql } from "drizzle-orm"
@@ -8,7 +8,6 @@ import * as Context from "effect/Context"
 import type * as DateTime from "effect/DateTime"
 import * as Effect from "effect/Effect"
 import * as Layer from "effect/Layer"
-import * as Schema from "effect/Schema"
 import { fromString, toUUID } from "typeid-js"
 import { Database } from "../../platform/db/Database.ts"
 import { before, cursorOf, DEFAULT_PAGE_SIZE, type Page, pageOf } from "../../platform/db/Keyset.ts"
@@ -32,13 +31,13 @@ export class MemoryReads extends Context.Service<MemoryReads, {
    */
   readonly standings: (
     userId: UserId,
-    xUserIds: ReadonlyArray<string>,
+    xUserIds: ReadonlyArray<XUserId>,
     account?: AccountId | undefined
-  ) => Effect.Effect<ReadonlyMap<string, PersonStanding>>
+  ) => Effect.Effect<ReadonlyMap<XUserId, PersonStanding>>
   /** Every post with active memory: how many entries, and when the newest changed. */
   readonly postsRemembered: (
     userId: UserId
-  ) => Effect.Effect<ReadonlyMap<string, { readonly count: number; readonly updatedAt: DateTime.Utc }>>
+  ) => Effect.Effect<ReadonlyMap<XPostId, { readonly count: number; readonly updatedAt: DateTime.Utc }>>
   /**
    * Every change to memory, newest first; with `account`, only that account's entries. Read below `Accounts`, so an
    * account that isn't the user's lists nothing rather than `NotFound`.
@@ -67,24 +66,22 @@ export class MemoryReads extends Context.Service<MemoryReads, {
 
       const standings = Effect.fn("MemoryReads.standings")(function*(
         userId: UserId,
-        xUserIds: ReadonlyArray<string>,
+        xUserIds: ReadonlyArray<XUserId>,
         account?: AccountId | undefined
       ) {
-        // Callers pass ids read from tables that don't brand them; only a valid X id can match an entry.
-        const ids = xUserIds.filter(Schema.is(XUserId))
-        if (ids.length === 0) return new Map<string, PersonStanding>()
+        if (xUserIds.length === 0) return new Map<XUserId, PersonStanding>()
         const rows = yield* db.select({ xUserId: memory.xUserId, data: memory.data }).from(memory).where(and(
           mine(userId),
           eq(memory.scope, "person"),
           eq(memory.status, "active"),
           inArray(memory.field, ["circle", "reply"]),
-          inArray(memory.xUserId, ids),
+          inArray(memory.xUserId, [...xUserIds]),
           account === undefined
             ? isNull(memory.accountId)
             : or(isNull(memory.accountId), eq(memory.accountId, account))
         )).orderBy(desc(memory.updatedAt)).pipe(Effect.orDie)
 
-        const found = new Map<string, PersonStanding>()
+        const found = new Map<XUserId, PersonStanding>()
         for (const row of rows) {
           if (row.xUserId === null || row.data === null) continue
           const standing = found.get(row.xUserId) ?? { circle: null, reply: null }

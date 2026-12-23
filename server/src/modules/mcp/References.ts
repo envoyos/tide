@@ -27,7 +27,7 @@ export class References extends Context.Service<References, {
   readonly account: (userId: UserId, ref: string) => Effect.Effect<Account, NotFound>
   readonly person: (userId: UserId, ref: string) => Effect.Effect<XUser, NotFound>
   /** The latest profile of each person seen, by X user id; people never seen are left out. */
-  readonly profiles: (userId: UserId, ids: ReadonlyArray<string>) => Effect.Effect<ReadonlyMap<string, XUser>>
+  readonly profiles: (userId: UserId, ids: ReadonlyArray<XUserId>) => Effect.Effect<ReadonlyMap<XUserId, XUser>>
 }>()("@envoyos/tide-server/References") {
   static readonly layer = Layer.effect(
     References,
@@ -52,13 +52,11 @@ export class References extends Context.Service<References, {
         return row.profile
       })
 
-      const profiles = Effect.fn("References.profiles")(function*(userId: UserId, ids: ReadonlyArray<string>) {
-        // Only a valid X id can name someone seen.
-        const known = ids.filter(isXUserId)
-        if (known.length === 0) return new Map<string, XUser>()
+      const profiles = Effect.fn("References.profiles")(function*(userId: UserId, ids: ReadonlyArray<XUserId>) {
+        if (ids.length === 0) return new Map<XUserId, XUser>()
         const rows = yield* db.select({ xUserId: people.xUserId, profile: people.profile }).from(people).where(and(
           eq(people.userId, userId),
-          inArray(people.xUserId, known)
+          inArray(people.xUserId, [...ids])
         )).pipe(Effect.orDie)
         return new Map(rows.map((row) => [row.xUserId, row.profile]))
       })

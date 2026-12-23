@@ -68,7 +68,13 @@ layer(TestFeatures)("PeopleStats", (it) => {
         ])
         yield* (yield* Engagement).save(yield* Database, user.id, {
           notifications: [],
-          interactions: [{ accountId: account.id, xUserId: ANA.id, kind: "liked", xPostId: "1", at: at(1) }]
+          interactions: [{
+            accountId: account.id,
+            xUserId: ANA.id,
+            kind: "liked",
+            xPostId: XPostId.make("1"),
+            at: at(1)
+          }]
         })
         const stats = yield* PeopleStats
 

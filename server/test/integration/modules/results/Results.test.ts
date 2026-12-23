@@ -1,5 +1,6 @@
 import { assert, describe, layer } from "@effect/vitest"
 import { NotFound } from "@envoyos/tide-domain/Errors"
+import { XPostId } from "@envoyos/tide-domain/Ids"
 import { and, eq } from "drizzle-orm"
 import * as DateTime from "effect/DateTime"
 import * as Effect from "effect/Effect"
@@ -21,7 +22,7 @@ const OWN = [
   "2130484735120502949",
   "2130484735116308645",
   "2130484730922004645"
-]
+].map((id) => XPostId.make(id))
 
 layer(TestFeatures)("Results", (it) => {
   describe("posts", () => {
@@ -71,7 +72,7 @@ layer(TestFeatures)("Results", (it) => {
         yield* (yield* Accounts).create(user.id, accountInput(THREAD_AUTHOR.handle))
         yield* ingest(user.id, [responseRecord("TweetDetail", { viewer: THREAD_AUTHOR })])
 
-        const story = yield* (yield* Results).post(user.id, "2130484730922004645")
+        const story = yield* (yield* Results).post(user.id, XPostId.make("2130484730922004645"))
 
         assert.deepStrictEqual(
           [story.card.post.id, story.metrics.length, story.analytics],
@@ -85,7 +86,7 @@ layer(TestFeatures)("Results", (it) => {
         yield* (yield* Accounts).create(user.id, accountInput(THREAD_AUTHOR.handle))
         yield* ingest(user.id, [responseRecord("TweetDetail", { viewer: THREAD_AUTHOR })])
 
-        const error = yield* (yield* Results).post(user.id, "2130535343588372645").pipe(Effect.flip)
+        const error = yield* (yield* Results).post(user.id, XPostId.make("2130535343588372645")).pipe(Effect.flip)
 
         assert.deepStrictEqual(error, new NotFound({ resource: "post", id: "2130535343588372645" }))
       }))

@@ -1,4 +1,4 @@
-import type { AccountId, CaptureId } from "@envoyos/tide-domain/Ids"
+import type { AccountId, CaptureId, XPostId, XUserId } from "@envoyos/tide-domain/Ids"
 import { XPost } from "@envoyos/tide-domain/x/XPost"
 import { sql } from "drizzle-orm"
 import { boolean, foreignKey, index, integer, pgTable, primaryKey, text } from "drizzle-orm/pg-core"
@@ -16,8 +16,8 @@ import { userId } from "../users/tables.ts"
  */
 export const posts = pgTable("posts", {
   userId: userId(),
-  xPostId: text("x_post_id").notNull(),
-  authorXUserId: text("author_x_user_id").notNull(),
+  xPostId: text("x_post_id").$type<XPostId>().notNull(),
+  authorXUserId: text("author_x_user_id").$type<XUserId>().notNull(),
   post: jsonbSchema(XPost)("post").notNull(),
   text: text("text").notNull(),
   search: tsvector("search").generatedAlwaysAs(sql`to_tsvector('english', text)`),
@@ -48,7 +48,7 @@ export const posts = pgTable("posts", {
  */
 export const postMetrics = pgTable("post_metrics", {
   userId: userId(),
-  xPostId: text("x_post_id").notNull(),
+  xPostId: text("x_post_id").$type<XPostId>().notNull(),
   capturedAt: dateTimeUtc("captured_at").notNull(),
   views: integer("views"),
   likes: integer("likes").notNull(),
@@ -80,7 +80,7 @@ export const sightings = pgTable("sightings", {
   accountId: typeId<AccountId>("account")("account_id").notNull(),
   captureId: typeId<CaptureId>("capture")("capture_id").notNull(),
   record: integer("record").notNull(),
-  xPostId: text("x_post_id").notNull(),
+  xPostId: text("x_post_id").$type<XPostId>().notNull(),
   surface: text("surface").notNull(),
   position: integer("position").notNull(),
   promoted: boolean("promoted").notNull(),
@@ -107,7 +107,7 @@ export const sightings = pgTable("sightings", {
 export const postStates = pgTable("post_states", {
   userId: userId(),
   accountId: typeId<AccountId>("account")("account_id").notNull(),
-  xPostId: text("x_post_id").notNull(),
+  xPostId: text("x_post_id").$type<XPostId>().notNull(),
   liked: boolean("liked").notNull(),
   bookmarked: boolean("bookmarked").notNull(),
   reposted: boolean("reposted").notNull(),

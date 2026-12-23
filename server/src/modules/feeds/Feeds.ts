@@ -1,7 +1,7 @@
 import type { NotFound } from "@envoyos/tide-domain/Errors"
 import { FeedMix, NicheScore, Recommended, TrendSeen } from "@envoyos/tide-domain/feeds/Feeds"
 import { NICHE_POSTS, nicheOf } from "@envoyos/tide-domain/feeds/Niche"
-import type { AccountId, UserId } from "@envoyos/tide-domain/Ids"
+import type { AccountId, UserId, XUserId } from "@envoyos/tide-domain/Ids"
 import { and, count, desc, eq, gte, max, min, sql } from "drizzle-orm"
 import * as Context from "effect/Context"
 import * as DateTime from "effect/DateTime"
@@ -76,7 +76,7 @@ export class Feeds extends Context.Service<Feeds, {
           promoted: sql<boolean>`bool_or(${latest.promoted})`.as("promoted")
         }).from(latest).groupBy(latest.xPostId).as("served")
         const authors = db.select({
-          author: sql<string>`${posts.authorXUserId}`.as("author"),
+          author: sql<XUserId>`${posts.authorXUserId}`.as("author"),
           posts: sql<number>`count(*)::int`.as("posts"),
           promoted: sql<number>`count(*) filter (where ${served.promoted})::int`.as("promoted"),
           topics: (pillars.length === 0 ? sql<Array<number>>`array[]::int[]` : sql<Array<number>>`array[${

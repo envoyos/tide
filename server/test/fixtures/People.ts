@@ -1,12 +1,12 @@
 // People for service-level tests of what tide keeps of a person: a full profile, changed field by field where needed.
-import type { XUserId } from "@envoyos/tide-domain/Ids"
+import { XUserId } from "@envoyos/tide-domain/Ids"
 import { XUser } from "@envoyos/tide-domain/x/XUser"
 import * as DateTime from "effect/DateTime"
 
 /** `@someone`, with a bio, an avatar and 500 followers. */
 export const fullPerson = (fields: Partial<XUser> = {}): XUser =>
   XUser.make({
-    id: "7" as XUserId,
+    id: XUserId.make("7"),
     handle: "someone",
     name: "Someone",
     bio: "Builds things",

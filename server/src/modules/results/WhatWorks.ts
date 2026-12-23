@@ -1,5 +1,5 @@
 import type { NotFound } from "@envoyos/tide-domain/Errors"
-import { type AccountId, type UserId, XPostId } from "@envoyos/tide-domain/Ids"
+import type { AccountId, UserId } from "@envoyos/tide-domain/Ids"
 import type { PostCard } from "@envoyos/tide-domain/library/PostCard"
 import { type BestTimesGrid, bestTimesGridOf } from "@envoyos/tide-domain/results/BestTimes"
 import { ByTag, byTagOf, type TaggedOutcome } from "@envoyos/tide-domain/results/ByTag"
@@ -149,7 +149,7 @@ export class WhatWorks extends Context.Service<WhatWorks, {
           )).orderBy(desc(posts.createdAt)).pipe(Effect.orDie)
 
         return rows.map((row): OwnOutcome => ({
-          postId: XPostId.make(row.xPostId),
+          postId: row.xPostId,
           at: row.post.createdAt,
           kind: row.post.replyTo === null ? "original" : "reply",
           tags: row.hook === null || row.format === null || row.topics === null || row.length === null

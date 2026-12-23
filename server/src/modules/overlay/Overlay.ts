@@ -1,4 +1,4 @@
-import { type UserId, type XPostId, XUserId } from "@envoyos/tide-domain/Ids"
+import type { UserId, XPostId } from "@envoyos/tide-domain/Ids"
 import {
   OVERLAY_ANGLE_CHARS,
   OverlayAccount,
@@ -123,7 +123,7 @@ export class Overlay extends Context.Service<Overlay, {
           return [
             new OverlayPerson({
               handle: person.handle,
-              xUserId: XUserId.make(person.xUserId),
+              xUserId: person.xUserId,
               ...standing,
               waiting: waits.map((row) => ({ accountId: row.accountId, since: row.since! }))
             })

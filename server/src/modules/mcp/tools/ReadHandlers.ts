@@ -1,5 +1,5 @@
 import { InvalidRequest } from "@envoyos/tide-domain/Errors"
-import type { AccountId, UserId, XPostId, XUserId } from "@envoyos/tide-domain/Ids"
+import type { AccountId, SuggestionId, UserId, XPostId, XUserId } from "@envoyos/tide-domain/Ids"
 import type { PostCard } from "@envoyos/tide-domain/library/PostCard"
 import { PostResult } from "@envoyos/tide-domain/results/Results"
 import { OpenStatus } from "@envoyos/tide-domain/suggestions/Lifecycle"
@@ -104,8 +104,8 @@ export const ReadHandlers = ReadToolkit.toLayer(Effect.gen(function*() {
   const suggestions = yield* Suggestions
 
   // The account's open suggestions answering any of these posts, by post.
-  const openFor = Effect.fnUntraced(function*(userId: UserId, account: AccountId, posts: ReadonlyArray<string>) {
-    if (posts.length === 0) return new Map<string, string>()
+  const openFor = Effect.fnUntraced(function*(userId: UserId, account: AccountId, posts: ReadonlyArray<XPostId>) {
+    if (posts.length === 0) return new Map<XPostId, SuggestionId>()
     const open = yield* suggestions.list(userId, {
       account,
       targets: posts,
@@ -116,8 +116,8 @@ export const ReadHandlers = ReadToolkit.toLayer(Effect.gen(function*() {
   })
 
   // The posts among these a reply window pinged the account about.
-  const windowsOn = Effect.fnUntraced(function*(userId: UserId, account: AccountId, posts: ReadonlyArray<string>) {
-    if (posts.length === 0) return new Set<string>()
+  const windowsOn = Effect.fnUntraced(function*(userId: UserId, account: AccountId, posts: ReadonlyArray<XPostId>) {
+    if (posts.length === 0) return new Set<XPostId>()
     const rows = yield* db.select({ postId: replyWindows.postId }).from(replyWindows).where(and(
       eq(replyWindows.userId, userId),
       eq(replyWindows.accountId, account),

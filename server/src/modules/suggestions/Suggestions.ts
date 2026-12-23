@@ -9,7 +9,7 @@ import {
   ReminderId,
   SuggestionId,
   type UserId,
-  XUserId
+  type XUserId
 } from "@envoyos/tide-domain/Ids"
 import type { Origin } from "@envoyos/tide-domain/Origin"
 import { scheduleWarnings } from "@envoyos/tide-domain/plan/Timing"
@@ -173,7 +173,7 @@ export class Suggestions extends Context.Service<Suggestions, {
             and(eq(posts.userId, userId), eq(posts.xPostId, targetPostId))
           ).pipe(Effect.orDie)
           if (post === undefined) return yield* new NotFound({ resource: "post", id: targetPostId })
-          target = { author: XUserId.make(post.author), at: post.at }
+          target = { author: post.author, at: post.at }
         }
 
         const expiresAt = input.expiresAt ?? expiryOf(input.kind, now, target?.at ?? null)

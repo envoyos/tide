@@ -8,6 +8,7 @@ import type {
   ResponseRecord,
   UnknownOperationRecord
 } from "@envoyos/tide-domain/capture/Capture"
+import type { XUserId } from "@envoyos/tide-domain/Ids"
 import type { XAbout } from "@envoyos/tide-domain/x/XUser"
 import { actionFailureOf, actionOf } from "@envoyos/tide-x/Actions"
 import { aboutOf, readRestUsers } from "@envoyos/tide-x/Context"
@@ -88,10 +89,10 @@ export interface ReadCapture {
   readonly unknown: ReadonlyArray<{ readonly index: number; readonly record: UnknownOperationRecord }>
   readonly posts: ReadonlyArray<SeenPost>
   readonly people: ReadonlyArray<SeenPerson>
-  readonly abouts: ReadonlyArray<{ readonly xUserId: string; readonly about: XAbout }>
+  readonly abouts: ReadonlyArray<{ readonly xUserId: XUserId; readonly about: XAbout }>
   readonly tallies: ReadonlyMap<string, OperationTally>
   /** The handles of everyone the capture showed, by X id: how a viewer's own account is identified. */
-  readonly handles: ReadonlyMap<string, string>
+  readonly handles: ReadonlyMap<XUserId, string>
   /** How far the browser's clock was ahead of tide's when the batch was sent (ms), when that was off; else 0. */
   readonly skew: number
 }
@@ -142,7 +143,7 @@ export const readCapture = (
   const tallies = new Map<string, OperationTally>()
   const posts: Array<SeenPost> = []
   const people: Array<SeenPerson> = []
-  const abouts: Array<{ xUserId: string; about: XAbout }> = []
+  const abouts: Array<{ xUserId: XUserId; about: XAbout }> = []
   const responses: Array<ReadResponse> = []
   const browsing: Array<{ index: number; record: BrowsingRecord }> = []
   const unknown: Array<{ index: number; record: UnknownOperationRecord }> = []

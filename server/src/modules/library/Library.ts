@@ -1,5 +1,5 @@
 import { InvalidRequest, NotFound } from "@envoyos/tide-domain/Errors"
-import type { AccountId, UserId } from "@envoyos/tide-domain/Ids"
+import type { AccountId, UserId, XPostId } from "@envoyos/tide-domain/Ids"
 import {
   FeedEntry,
   MetricSnapshot,
@@ -71,8 +71,8 @@ const RANKED = "rank"
  */
 export class Library extends Context.Service<Library, {
   readonly search: (userId: UserId, search: PostSearch) => Effect.Effect<Page<PostCard>, NotFound | InvalidRequest>
-  readonly get: (userId: UserId, xPostId: string) => Effect.Effect<PostDetail, NotFound>
-  readonly thread: (userId: UserId, xPostId: string) => Effect.Effect<Thread, NotFound>
+  readonly get: (userId: UserId, xPostId: XPostId) => Effect.Effect<PostDetail, NotFound>
+  readonly thread: (userId: UserId, xPostId: XPostId) => Effect.Effect<Thread, NotFound>
   readonly feed: (userId: UserId, query: {
     readonly account: AccountId
     readonly surface?: Surface | undefined
@@ -201,13 +201,13 @@ export class Library extends Context.Service<Library, {
         )
       })
 
-      const cardOf = Effect.fnUntraced(function*(userId: UserId, xPostId: string) {
+      const cardOf = Effect.fnUntraced(function*(userId: UserId, xPostId: XPostId) {
         const card = (yield* cards.cards(userId, [xPostId])).get(xPostId)
         if (card === undefined) return yield* new NotFound({ resource: "post", id: xPostId })
         return card
       })
 
-      const get = Effect.fn("Library.get")(function*(userId: UserId, xPostId: string) {
+      const get = Effect.fn("Library.get")(function*(userId: UserId, xPostId: XPostId) {
         const card = yield* cardOf(userId, xPostId)
         const onPost = <T extends typeof postMetrics | typeof sightings | typeof postStates>(table: T) =>
           and(eq(table.userId, userId), eq(table.xPostId, xPostId))
@@ -246,7 +246,7 @@ export class Library extends Context.Service<Library, {
         })
       })
 
-      const thread = Effect.fn("Library.thread")(function*(userId: UserId, xPostId: string) {
+      const thread = Effect.fn("Library.thread")(function*(userId: UserId, xPostId: XPostId) {
         const card = yield* cardOf(userId, xPostId)
         const conversation = card.post.conversationId ?? card.post.id
         const rows = yield* db.select({ id: posts.xPostId }).from(posts).where(and(
@@ -393,7 +393,7 @@ export class Library extends Context.Service<Library, {
         )
 
         // Kept posts, the latest first: by their newest memory or their bookmark, whichever is later.
-        const kept = new Map<string, { at: number; bookmarkedBy: Array<AccountId>; remembered: number }>()
+        const kept = new Map<XPostId, { at: number; bookmarkedBy: Array<AccountId>; remembered: number }>()
         for (const [xPostId, entry] of remembered) {
           kept.set(xPostId, { at: entry.updatedAt.epochMilliseconds, bookmarkedBy: [], remembered: entry.count })
         }

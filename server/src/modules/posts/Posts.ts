@@ -1,5 +1,5 @@
 import { changesOf, type Sighting } from "@envoyos/tide-domain/capture/ChangeHistory"
-import { type AccountId, type CaptureId, type UserId, XPostId } from "@envoyos/tide-domain/Ids"
+import type { AccountId, CaptureId, UserId, XPostId } from "@envoyos/tide-domain/Ids"
 import { mergeSightings } from "@envoyos/tide-domain/posts/Sightings"
 import { XPost, type XPostState } from "@envoyos/tide-domain/x/XPost"
 import { PARSER_VERSION } from "@envoyos/tide-x/ParserVersion"
@@ -52,7 +52,7 @@ export interface ServedPost {
  */
 export interface PostStateSeen {
   readonly accountId: AccountId
-  readonly xPostId: string
+  readonly xPostId: XPostId
   readonly state: XPostState
   readonly seenAt: DateTime.Utc
 }
@@ -88,7 +88,7 @@ export class Posts extends Context.Service<Posts, {
    * returns those newly marked. Called with every post a capture saved and every post it saw deleted, so a deletion
    * seen before or after its post lands either way.
    */
-  readonly deleted: (executor: Executor, userId: UserId, ids: ReadonlyArray<string>) => Effect.Effect<Array<XPostId>>
+  readonly deleted: (executor: Executor, userId: UserId, ids: ReadonlyArray<XPostId>) => Effect.Effect<Array<XPostId>>
   readonly states: (executor: Executor, userId: UserId, states: ReadonlyArray<PostStateSeen>) => Effect.Effect<void>
 }>()("@envoyos/tide-server/Posts") {
   static readonly layer = Layer.succeed(
@@ -102,9 +102,10 @@ export class Posts extends Context.Service<Posts, {
         )
 
         // What is stored of these posts, locked so two captures of the user merge one after the other.
-        const ids = Object.keys(byPost)
+        const groups = Object.values(byPost)
+        const ids = groups.map((group) => group[0].post.id)
         const stored = new Map<
-          string,
+          XPostId,
           { readonly post: XPost; readonly firstSeenAt: DateTime.Utc; readonly lastSeenAt: DateTime.Utc }
         >()
         for (const chunk of chunksOf(ids, CHUNK)) {
@@ -120,7 +121,7 @@ export class Posts extends Context.Service<Posts, {
 
         // The counts' history: a row wherever they differ from the ones before them in time, wherever that is. A row
         // keeps the counts its sighting didn't show, so a capture that lands before it fills them again.
-        const history = new Map<string, Array<Sighting<XPost["counts"]>>>()
+        const history = new Map<XPostId, Array<Sighting<XPost["counts"]>>>()
         for (const chunk of chunksOf(ids, CHUNK)) {
           const rows = yield* executor.select().from(postMetrics)
             .where(and(eq(postMetrics.userId, userId), inArray(postMetrics.xPostId, chunk)))
@@ -142,7 +143,8 @@ export class Posts extends Context.Service<Posts, {
           }
         }
         const changes = new Map(
-          Object.entries(byPost).map(([id, group]) => {
+          groups.map((group) => {
+            const id = group[0].post.id
             const points = history.get(id) ?? []
             const next = changesOf(
               points,
@@ -165,7 +167,8 @@ export class Posts extends Context.Service<Posts, {
 
         // Each post once: every sighting merged in time order, the stored post in its place among them, with the
         // counts its history holds last (a late capture fills what a later sighting didn't show).
-        const merged = Object.entries(byPost).map(([id, group]) => {
+        const merged = groups.map((group) => {
+          const id = group[0].post.id
           const before = stored.get(id)
           const timeline = [
             ...(before === undefined ? [] : [{ post: before.post, seenAt: before.lastSeenAt, unknownCounts: [] }]),
@@ -247,7 +250,7 @@ export class Posts extends Context.Service<Posts, {
         }
       }, Effect.orDie),
 
-      deleted: Effect.fn("Posts.deleted")(function*(executor: Executor, userId: UserId, ids: ReadonlyArray<string>) {
+      deleted: Effect.fn("Posts.deleted")(function*(executor: Executor, userId: UserId, ids: ReadonlyArray<XPostId>) {
         if (ids.length === 0) return []
         const marked: Array<XPostId> = []
         for (const chunk of chunksOf([...new Set(ids)], CHUNK)) {
@@ -259,7 +262,7 @@ export class Posts extends Context.Service<Posts, {
             eq(posts.xPostId, gone.xPostId),
             isNull(posts.deletedAt)
           )).returning({ xPostId: posts.xPostId })
-          marked.push(...rows.map((row) => XPostId.make(row.xPostId)))
+          marked.push(...rows.map((row) => row.xPostId))
         }
         return marked
       }, Effect.orDie),

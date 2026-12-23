@@ -1,6 +1,6 @@
 import { type InvalidRequest, NotFound } from "@envoyos/tide-domain/Errors"
 import { LiveEvent } from "@envoyos/tide-domain/events/LiveEvent"
-import { type AccountId, type UserId, XPostId, XUserId } from "@envoyos/tide-domain/Ids"
+import type { AccountId, UserId, XPostId, XUserId } from "@envoyos/tide-domain/Ids"
 import { circleRank } from "@envoyos/tide-domain/people/Circles"
 import { PersonStats } from "@envoyos/tide-domain/people/PeopleStats"
 import { type PersonStanding, WaitingPerson } from "@envoyos/tide-domain/people/Person"
@@ -41,7 +41,7 @@ type Row = typeof peopleStats.$inferSelect
 const toStats = (row: Row) =>
   new PersonStats({
     accountId: row.accountId,
-    xUserId: XUserId.make(row.xUserId),
+    xUserId: row.xUserId,
     theirReplies30d: row.theirReplies30d,
     yourReplies30d: row.yourReplies30d,
     theirMentions30d: row.theirMentions30d,
@@ -50,7 +50,7 @@ const toStats = (row: Row) =>
     lastFromThemAt: row.lastFromThemAt,
     lastFromYouAt: row.lastFromYouAt,
     waitingSince: row.waitingSince,
-    waitingPostId: row.waitingPostId === null ? null : XPostId.make(row.waitingPostId),
+    waitingPostId: row.waitingPostId,
     computedAt: row.computedAt
   })
 
@@ -87,12 +87,12 @@ export class PeopleStats extends Context.Service<PeopleStats, {
   readonly refresh: (
     userId: UserId,
     accountId: AccountId,
-    xUserIds?: ReadonlyArray<string> | undefined
+    xUserIds?: ReadonlyArray<XUserId> | undefined
   ) => Effect.Effect<number>
   /** After a parse: refreshes the people it touched, per account, and tells the user's open tabs. */
   readonly afterParse: (
     userId: UserId,
-    touched: ReadonlyArray<{ readonly accountId: AccountId; readonly xUserId: string }>
+    touched: ReadonlyArray<{ readonly accountId: AccountId; readonly xUserId: XUserId }>
   ) => Effect.Effect<void>
   /** People waiting, closest circle first, then the longest waiting; one account's, or every account's. */
   readonly waiting: (userId: UserId, query: {
@@ -101,9 +101,9 @@ export class PeopleStats extends Context.Service<PeopleStats, {
     readonly pageToken?: string | undefined
   }) => Effect.Effect<Page<WaitingPerson>, NotFound | InvalidRequest>
   /** A person's rows with each account. */
-  readonly of: (userId: UserId, xUserId: string) => Effect.Effect<ReadonlyArray<PersonStats>>
+  readonly of: (userId: UserId, xUserId: XUserId) => Effect.Effect<ReadonlyArray<PersonStats>>
   /** The userId's "Done": the person waits no more, until a newer post of theirs. */
-  readonly done: (userId: UserId, accountId: AccountId, xUserId: string) => Effect.Effect<void, NotFound>
+  readonly done: (userId: UserId, accountId: AccountId, xUserId: XUserId) => Effect.Effect<void, NotFound>
   /**
    * The nightly run, for every user whose clock passed `NIGHTLY_AT`: each account not yet refreshed whole on their day
    * (some row computed before it) refreshed whole. One user's failure is logged and never stops the rest. Returns the
@@ -124,7 +124,7 @@ export class PeopleStats extends Context.Service<PeopleStats, {
       const refresh = Effect.fn("PeopleStats.refresh")(function*(
         userId: UserId,
         accountId: AccountId,
-        xUserIds?: ReadonlyArray<string> | undefined
+        xUserIds?: ReadonlyArray<XUserId> | undefined
       ) {
         const account = yield* accounts.get(userId, accountId).pipe(Effect.orDie)
         const me = account.xUserId
@@ -159,7 +159,7 @@ export class PeopleStats extends Context.Service<PeopleStats, {
         )).pipe(Effect.orDie)
 
         // The account's replies and quotes: whom they answered, and in which conversation.
-        const answeredTo = sql<string | null>`${posts.post}->'replyTo'->>'userId'`
+        const answeredTo = sql<XUserId | null>`${posts.post}->'replyTo'->>'userId'`
         const yours = yield* db.select({
           at: posts.createdAt,
           conversationId: sql<string>`${posts.post}->>'conversationId'`,
@@ -196,8 +196,8 @@ export class PeopleStats extends Context.Service<PeopleStats, {
           )
         ).pipe(Effect.orDie)
 
-        const tallies = new Map<string, Tally>()
-        const tallyOf = (person: string) => {
+        const tallies = new Map<XUserId, Tally>()
+        const tallyOf = (person: XUserId) => {
           const known = tallies.get(person)
           if (known !== undefined) return known
           const made: Tally = {
@@ -221,7 +221,7 @@ export class PeopleStats extends Context.Service<PeopleStats, {
           else tally.theirMentions++
           tally.lastFromThem = later(tally.lastFromThem, row.at.epochMilliseconds)
           tally.fromThem.push({
-            postId: XPostId.make(row.postId),
+            postId: row.postId,
             at: row.at.epochMilliseconds,
             conversationId: row.conversationId
           })
@@ -319,9 +319,9 @@ export class PeopleStats extends Context.Service<PeopleStats, {
 
       const afterParse = Effect.fn("PeopleStats.afterParse")(function*(
         userId: UserId,
-        touched: ReadonlyArray<{ readonly accountId: AccountId; readonly xUserId: string }>
+        touched: ReadonlyArray<{ readonly accountId: AccountId; readonly xUserId: XUserId }>
       ) {
-        const byAccount = new Map<AccountId, Set<string>>()
+        const byAccount = new Map<AccountId, Set<XUserId>>()
         for (const { accountId, xUserId } of touched) {
           byAccount.set(accountId, (byAccount.get(accountId) ?? new Set()).add(xUserId))
         }
@@ -404,14 +404,14 @@ export class PeopleStats extends Context.Service<PeopleStats, {
         )
       })
 
-      const of = Effect.fn("PeopleStats.of")(function*(userId: UserId, xUserId: string) {
+      const of = Effect.fn("PeopleStats.of")(function*(userId: UserId, xUserId: XUserId) {
         const rows = yield* db.select().from(peopleStats).where(
           and(eq(peopleStats.userId, userId), eq(peopleStats.xUserId, xUserId))
         ).orderBy(peopleStats.accountId).pipe(Effect.orDie)
         return rows.map(toStats)
       })
 
-      const done = Effect.fn("PeopleStats.done")(function*(userId: UserId, accountId: AccountId, xUserId: string) {
+      const done = Effect.fn("PeopleStats.done")(function*(userId: UserId, accountId: AccountId, xUserId: XUserId) {
         yield* accounts.get(userId, accountId)
         const [row] = yield* db.update(peopleStats).set({
           doneAt: yield* DateTime.now,

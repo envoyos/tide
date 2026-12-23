@@ -1,4 +1,4 @@
-import type { SuggestionId, UserId } from "@envoyos/tide-domain/Ids"
+import type { SuggestionId, UserId, XPostId } from "@envoyos/tide-domain/Ids"
 import { TAGGER_VERSION, Tags } from "@envoyos/tide-domain/tags/Tags"
 import { and, desc, eq, isNull, lt, or, sql } from "drizzle-orm"
 import type * as Prompt from "effect/ai/Prompt"
@@ -99,7 +99,9 @@ export class Tagger extends Context.Service<Tagger, {
             )
           )).orderBy(desc(posts.createdAt), desc(posts.xPostId)).limit(PER_RUN).pipe(Effect.orDie)
         const drafts = yield* suggestionTags.untagged(userId, PER_RUN - own.length)
+        // The model answers with plain ids: each maps back to the post or draft it was asked about.
         const draftIds = new Map<string, SuggestionId>(drafts.map((draft) => [draft.id, draft.id]))
+        const postIds = new Map<string, XPostId>(own.map((post) => [post.id, post.id]))
         const items = [...own, ...drafts.map(({ id, text }) => ({ id, text }))]
 
         let tagged = 0
@@ -111,7 +113,7 @@ export class Tagger extends Context.Service<Tagger, {
           if (outcome._tag === "Skipped") break
           const by = { kind: "model", job: "tagger", model: outcome.model } as const
 
-          const asked = new Set(batch.map((item) => item.id))
+          const asked = new Set<string>(batch.map((item) => item.id))
           const now = yield* DateTime.now
           for (const { id, ...tags } of outcome.value.items) {
             if (!asked.has(id)) continue
@@ -122,8 +124,10 @@ export class Tagger extends Context.Service<Tagger, {
               yield* suggestionTags.tag(userId, draftId, tags)
               continue
             }
+            const xPostId = postIds.get(id)
+            if (xPostId === undefined) continue
             const row = { ...tags, by, taggerVersion: TAGGER_VERSION, taggedAt: now }
-            yield* db.insert(postTags).values({ userId, xPostId: id, ...row }).onConflictDoUpdate({
+            yield* db.insert(postTags).values({ userId, xPostId, ...row }).onConflictDoUpdate({
               target: [postTags.userId, postTags.xPostId],
               set: row,
               // The owner may have tagged it since it was read.

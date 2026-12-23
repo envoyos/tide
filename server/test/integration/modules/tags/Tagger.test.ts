@@ -71,7 +71,7 @@ layer(TestFeatures)("Tagger", (it) => {
         // The owner's tags on 721, as phase 08's correction writes them, from an older tagger.
         yield* db.insert(postTags).values({
           userId: user.id,
-          xPostId: "721",
+          xPostId: XPostId.make("721"),
           ...TAGS,
           format: "story",
           by: { kind: "owner" },
@@ -87,7 +87,7 @@ layer(TestFeatures)("Tagger", (it) => {
         yield* (yield* Tagger).run(user.id)
         const [mine] = yield* db.select({ format: postTags.format, by: postTags.by }).from(postTags).where(and(
           eq(postTags.userId, user.id),
-          eq(postTags.xPostId, "721")
+          eq(postTags.xPostId, XPostId.make("721"))
         ))
 
         assert.deepStrictEqual(mine, { format: "story", by: { kind: "owner" } })

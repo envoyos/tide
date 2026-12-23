@@ -1,6 +1,6 @@
 import type { Account } from "@envoyos/tide-domain/accounts/Account"
 import { InvalidRequest, type NotFound } from "@envoyos/tide-domain/Errors"
-import type { AccountId, UserId } from "@envoyos/tide-domain/Ids"
+import type { AccountId, UserId, XUserId } from "@envoyos/tide-domain/Ids"
 import { ListedPerson } from "@envoyos/tide-domain/people/Person"
 import {
   isInList,
@@ -75,7 +75,7 @@ const placeOf = (cursor: Cursor): Effect.Effect<Place, InvalidRequest> => {
  */
 export class PeopleLists extends Context.Service<PeopleLists, {
   /** Every person with any signal around the account, by X id. */
-  readonly signals: (userId: UserId, account: AccountId) => Effect.Effect<ReadonlyMap<string, Signals>, NotFound>
+  readonly signals: (userId: UserId, account: AccountId) => Effect.Effect<ReadonlyMap<XUserId, Signals>, NotFound>
   /** The people in `list` for the account, the most recently active first. */
   readonly list: (userId: UserId, list: SmartList, query: {
     readonly account: AccountId
@@ -86,7 +86,7 @@ export class PeopleLists extends Context.Service<PeopleLists, {
   readonly listsOf: (
     userId: UserId,
     account: AccountId,
-    xUserId: string
+    xUserId: XUserId
   ) => Effect.Effect<ReadonlyArray<SmartList>, NotFound>
 }>()("@envoyos/tide-server/PeopleLists") {
   static readonly layer = Layer.effect(
@@ -104,7 +104,7 @@ export class PeopleLists extends Context.Service<PeopleLists, {
         owner: UserId,
         account: AccountId,
         since: DateTime.Utc,
-        authors?: ReadonlyArray<string>
+        authors?: ReadonlyArray<XUserId>
       ) => {
         const read = db.selectDistinct({ xPostId: views.xPostId }).from(views).where(
           and(eq(views.userId, owner), eq(views.accountId, account), gte(views.at, since))
@@ -122,7 +122,7 @@ export class PeopleLists extends Context.Service<PeopleLists, {
       const read = Effect.fnUntraced(function*(
         userId: UserId,
         account: Account,
-        only: string | undefined,
+        only: XUserId | undefined,
         needs: { readonly read: boolean; readonly niche: boolean }
       ) {
         const now = yield* DateTime.now
@@ -134,7 +134,7 @@ export class PeopleLists extends Context.Service<PeopleLists, {
         // Thousands of rows: only the columns needed, and times as milliseconds rather than dates (cheaper to read).
         const millisOf = (at: unknown) => sql<number | null>`(extract(epoch from ${at}) * 1000)::float8`
         // The account's actions on a person, or on their posts.
-        const target = sql<string>`coalesce(${actions.xUserId}, ${posts.authorXUserId})`
+        const target = sql<XUserId | null>`coalesce(${actions.xUserId}, ${posts.authorXUserId})`
 
         // Independent reads, each on its own connection: the signals take as long as the slowest, not their sum.
         const { before, changes, fromAccount, fromThem, profiles, reading, standing } = yield* Effect.all(
@@ -221,7 +221,7 @@ export class PeopleLists extends Context.Service<PeopleLists, {
         ])
         // The account itself is never in its own lists.
         if (account.xUserId !== null) ids.delete(account.xUserId)
-        if (ids.size === 0) return new Map<string, Signals>()
+        if (ids.size === 0) return new Map<XUserId, Signals>()
         const wanted = [...ids]
 
         // Being in the niche matters only to followers between the two notable counts: read for them alone.
@@ -243,7 +243,7 @@ export class PeopleLists extends Context.Service<PeopleLists, {
             posts.authorXUserId
           )
 
-        const byId = <A extends { xUserId: string | null }>(rows: ReadonlyArray<A>) =>
+        const byId = <A extends { xUserId: XUserId | null }>(rows: ReadonlyArray<A>) =>
           new Map(rows.flatMap((row) => row.xUserId === null ? [] : [[row.xUserId, row] as const]))
         const standings = byId(standing)
         const theirs = byId(fromThem)
@@ -252,12 +252,12 @@ export class PeopleLists extends Context.Service<PeopleLists, {
         const counts = byId(profiles)
         const earlierCounts = byId(before)
         const topical = byId(niche)
-        const lastChange = (xUserId: string, change: "followedBy" | "unfollowedBy") => {
+        const lastChange = (xUserId: XUserId, change: "followedBy" | "unfollowedBy") => {
           const at = changes.find((row) => row.xUserId === xUserId && row.change === change)?.at
           return at ?? null
         }
 
-        return new Map(wanted.map((xUserId): [string, Signals] => {
+        return new Map(wanted.map((xUserId): [XUserId, Signals] => {
           const them = theirs.get(xUserId)
           const us = ours.get(xUserId)
           const topicalRow = topical.get(xUserId)
@@ -279,7 +279,7 @@ export class PeopleLists extends Context.Service<PeopleLists, {
         }))
       }, Effect.orDie)
 
-      const signals = Effect.fn("PeopleLists.signals")(function*(userId: UserId, accountId: AccountId, only?: string) {
+      const signals = Effect.fn("PeopleLists.signals")(function*(userId: UserId, accountId: AccountId, only?: XUserId) {
         return yield* read(userId, yield* accounts.get(userId, accountId), only, { read: true, niche: true })
       })
 
@@ -356,7 +356,7 @@ export class PeopleLists extends Context.Service<PeopleLists, {
       })
 
       const listsOfPerson = Effect.fn("PeopleLists.listsOf")(
-        function*(userId: UserId, account: AccountId, xUserId: string) {
+        function*(userId: UserId, account: AccountId, xUserId: XUserId) {
           const found = (yield* signals(userId, account, xUserId)).get(xUserId)
           return found === undefined ? [] : listsOf(found, (yield* DateTime.now).epochMilliseconds)
         }

@@ -200,7 +200,7 @@ layer(TestFeatures)("Library", (it) => {
       Effect.gen(function*() {
         const { user } = yield* ownerFixture
 
-        const error = yield* (yield* Library).get(user.id, "1").pipe(Effect.flip)
+        const error = yield* (yield* Library).get(user.id, XPostId.make("1")).pipe(Effect.flip)
 
         assert.deepStrictEqual(error, new NotFound({ resource: "post", id: "1" }))
       }))
@@ -213,7 +213,7 @@ layer(TestFeatures)("Library", (it) => {
         const account = yield* (yield* Accounts).create(user.id, accountInput(THREAD_AUTHOR.handle))
         yield* ingest(user.id, [responseRecord("TweetDetail", { viewer: THREAD_AUTHOR })])
 
-        const thread = yield* (yield* Library).thread(user.id, "2130535343588372645")
+        const thread = yield* (yield* Library).thread(user.id, XPostId.make("2130535343588372645"))
 
         assert.deepStrictEqual(
           {

@@ -1,4 +1,4 @@
-import type { AccountId, SuggestionId } from "@envoyos/tide-domain/Ids"
+import type { AccountId, SuggestionId, XPostId } from "@envoyos/tide-domain/Ids"
 import { WindowDecision } from "@envoyos/tide-domain/windows/Window"
 import { foreignKey, index, pgTable, primaryKey, text } from "drizzle-orm/pg-core"
 import { dateTimeUtc, typeId } from "../../platform/db/columns.ts"
@@ -18,7 +18,7 @@ import { userId } from "../users/tables.ts"
 export const replyWindows = pgTable("reply_windows", {
   userId: userId(),
   accountId: typeId<AccountId>("account")("account_id").notNull(),
-  postId: text("post_id").notNull(),
+  postId: text("post_id").$type<XPostId>().notNull(),
   authorId: text("author_id").notNull(),
   seenAt: dateTimeUtc("seen_at").notNull(),
   /** `null` while the window is being judged. */

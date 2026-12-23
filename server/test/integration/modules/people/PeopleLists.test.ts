@@ -1,5 +1,5 @@
 import { assert, describe, layer } from "@effect/vitest"
-import { CaptureId } from "@envoyos/tide-domain/Ids"
+import { CaptureId, XPostId, XUserId } from "@envoyos/tide-domain/Ids"
 import * as DateTime from "effect/DateTime"
 import * as Effect from "effect/Effect"
 import { Accounts } from "../../../../src/modules/accounts/Accounts.ts"
@@ -16,8 +16,8 @@ import { ingest } from "../../../utils/TestCaptures.ts"
 import { TestFeatures } from "../../../utils/TestFeatures.ts"
 
 // The people around @viewer_one in the `HomeTimeline` fixture: three mutuals, two the account follows, three strangers.
-const CONTACT = "50327717"
-const CONTACT_POST = "2130542264189972645"
+const CONTACT = XUserId.make("50327717")
+const CONTACT_POST = XPostId.make("2130542264189972645")
 const DAY = 86_400_000
 const CAPTURE = CaptureId.make("capture_01m9d3xr80f8dr5gymwqvafe69")
 
@@ -60,7 +60,7 @@ layer(TestFeatures)("PeopleLists", (it) => {
         yield* ingest(user.id, [responseRecord("HomeTimeline", { viewer: VIEWER })])
         yield* (yield* Engagement).save(yield* Database, user.id, {
           notifications: [],
-          interactions: ["1", "2"].map((xPostId) => ({
+          interactions: [XPostId.make("1"), XPostId.make("2")].map((xPostId) => ({
             accountId: account.id,
             xUserId: CONTACT,
             kind: "liked",
@@ -85,7 +85,7 @@ layer(TestFeatures)("PeopleLists", (it) => {
         yield* ingest(user.id, [responseRecord("HomeTimeline", { viewer: VIEWER })])
         yield* (yield* Engagement).save(yield* Database, user.id, {
           notifications: [],
-          interactions: ["1", "2"].map((xPostId) => ({
+          interactions: [XPostId.make("1"), XPostId.make("2")].map((xPostId) => ({
             accountId: account.id,
             xUserId: CONTACT,
             kind: "liked",
@@ -231,7 +231,7 @@ layer(TestFeatures)("Directory", (it) => {
             accountId: account.id,
             xUserId: CONTACT,
             kind: "liked",
-            xPostId: "1",
+            xPostId: XPostId.make("1"),
             at: DateTime.makeUnsafe(NOW - DAY)
           }]
         })
