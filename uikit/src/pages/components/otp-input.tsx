@@ -31,6 +31,12 @@ const PROPS = [
     default: "\"digits\"",
     description: "What it accepts."
   },
+  {
+    name: "inputMode",
+    type: "\"numeric\" | \"text\" | …",
+    default: "\"numeric\"",
+    description: "The keyboard phones show. Set \"text\" for a letters or alphanumeric pattern."
+  },
   { name: "aria-invalid", type: "boolean", description: "Tints every slot red." }
 ] as const
 
