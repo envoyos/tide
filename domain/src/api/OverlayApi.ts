@@ -3,16 +3,18 @@
  */
 import * as HttpApiEndpoint from "effect/http-api/HttpApiEndpoint"
 import * as HttpApiGroup from "effect/http-api/HttpApiGroup"
-import * as Schema from "effect/Schema"
+import { Handle } from "../accounts/Account.ts"
 import { Authentication } from "../Auth.ts"
 import { Forbidden, InvalidRequest } from "../Errors.ts"
-import { OverlayAnswer } from "../overlay/Overlay.ts"
+import { XPostId } from "../Ids.ts"
+import { OVERLAY_MAX_IDS, OverlayAnswer } from "../overlay/Overlay.ts"
+import { QueryList } from "../Queries.ts"
 
 /**
- * tide inside X: for the posts and authors in view (`postIds` and `handles`, each comma-separated, at most 50), the
+ * tide inside X: for the posts and authors in view (`postIds` and `handles`, each a repeated key, at most 50), the
  * open suggestion answering each post, the suggestion a post was matched to, and where each author stands. Ids and
- * handles tide holds nothing on are left out, never refused. More than 50 of either is `InvalidRequest`. A session or
- * a device with `read`.
+ * handles tide holds nothing on are left out, never refused; a malformed one, or more than 50 of either, is a 400. A
+ * session or a device with `read`.
  *
  * @stability unstable
  * @category groups
@@ -20,7 +22,7 @@ import { OverlayAnswer } from "../overlay/Overlay.ts"
  */
 export class OverlayApi extends HttpApiGroup.make("overlay").add(
   HttpApiEndpoint.get("read", "/overlay", {
-    query: { postIds: Schema.optionalKey(Schema.String), handles: Schema.optionalKey(Schema.String) },
+    query: { postIds: QueryList(XPostId, OVERLAY_MAX_IDS), handles: QueryList(Handle, OVERLAY_MAX_IDS) },
     success: OverlayAnswer,
     error: [Forbidden, InvalidRequest]
   })

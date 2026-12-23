@@ -1,4 +1,5 @@
 import { ANGLES_EVENT, AnglesEvent, draftOfAngle } from "@envoyos/tide-domain/ask/Angles"
+import { XPostId } from "@envoyos/tide-domain/Ids"
 import { OVERLAY_MAX_IDS, type OverlayAnswer } from "@envoyos/tide-domain/overlay/Overlay"
 import * as Cache from "effect/Cache"
 import * as Context from "effect/Context"
@@ -82,8 +83,9 @@ export class Overlay extends Context.Service<Overlay, {
         if (current && active.length) {
           const client = yield* tide.client(current.connection)
           const values = (kind: Lookup["kind"]) =>
-            active.filter(({ request }) => request.kind === kind).map(({ request }) => request.value).join(",")
-          answer = yield* client.overlay.read({ query: { postIds: values("post"), handles: values("person") } }).pipe(
+            active.filter(({ request }) => request.kind === kind).map(({ request }) => request.value)
+          const query = { postIds: values("post").filter(Schema.is(XPostId)), handles: values("person") }
+          answer = yield* client.overlay.read({ query }).pipe(
             Effect.catch(() => Effect.succeed(null))
           )
         }

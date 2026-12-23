@@ -8,7 +8,7 @@ import { memoryHistoryAtom, memoryListAtom } from "../../../atoms/memory.ts"
 import { learnedOf } from "../model/session.ts"
 import { LearnedSheet } from "./LearnedSheet.tsx"
 
-const WAITING = { status: "active,proposed" } as const
+const WAITING = { status: ["active", "proposed"] } as const
 
 /**
  * One line when the last cycle wrote, promoted or retired memory, or proposals wait; it opens "What tide learned".

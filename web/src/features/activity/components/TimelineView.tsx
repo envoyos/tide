@@ -146,7 +146,7 @@ export function TimelineView({
   readonly onShowEverything: () => void
 }) {
   const now = useNow(60_000)
-  const query = JSON.stringify(kinds === undefined ? { account } : { account, kinds: kinds.join(",") })
+  const query = JSON.stringify(kinds === undefined ? { account } : { account, kinds })
   const list = usePaged(timelinePages.pages, timelinePages.page, query)
   const sessions = useCoveringSessions(account, list.items, now)
 

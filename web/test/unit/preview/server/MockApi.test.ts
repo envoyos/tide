@@ -89,13 +89,13 @@ for (const scenario of SCENARIOS) {
               yield* client.brief.get({ query })
               yield* client.plan.timing({ query: { ...query, kind: "post", count: 6 } })
               yield* client.suggestions.list({
-                query: { ...query, status: "posted,skipped,expired", since: DateTime.makeUnsafe(0) }
+                query: { ...query, status: ["posted", "skipped", "expired"], since: DateTime.makeUnsafe(0) }
               })
               yield* client.memory.list({ query })
               yield* client.memory.history({ query })
               yield* client.memory.context({ query })
             }))
-          yield* client.memory.list({ query: { status: "active,proposed,retired" } })
+          yield* client.memory.list({ query: { status: ["active", "proposed", "retired"] } })
           yield* client.memory.history({ query: {} })
           yield* client.memory.context({ query: {} })
         }))
@@ -296,5 +296,26 @@ layer(PreviewApi.layer("newPerson"))("the new person's world", (it) => {
           reply: null
         }]
       )
+    }))
+})
+
+layer(PreviewApi.layer("heavy"))("the mock API's list filters", (it) => {
+  it.effect("refuse a value the filter doesn't know with a 400, not an empty list", () =>
+    Effect.gen(function*() {
+      const { client, fetch } = yield* PreviewApi
+      const [account] = yield* client.accounts.list({ query: {} })
+      const statusOf = (path: string) =>
+        Effect.promise(() => fetch("http://preview.test/tide" + path)).pipe(Effect.map((response) => response.status))
+      const statuses = yield* Effect.forEach([
+        `/suggestions?account=${account!.id}&status=proposed&status=kept`,
+        `/suggestions?account=${account!.id}&status=porposed`,
+        `/suggestions?account=${account!.id}&priority=soon`,
+        `/activity/timeline?account=${account!.id}&kinds=reads`,
+        "/memory?status=archived",
+        "/memory/context?people=nobody",
+        "/overlay?postIds=1&postIds=not-a-post",
+        "/overlay?handles=%40someone"
+      ], statusOf)
+      assert.deepStrictEqual(statuses, [200, 400, 400, 400, 400, 400, 400, 400])
     }))
 })

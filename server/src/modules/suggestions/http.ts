@@ -1,12 +1,8 @@
 import { TideApi } from "@envoyos/tide-domain/Api"
-import { InvalidRequest } from "@envoyos/tide-domain/Errors"
-import { SuggestionKind } from "@envoyos/tide-domain/suggestions/Kinds"
-import { Priority, SuggestionStatus } from "@envoyos/tide-domain/suggestions/Lifecycle"
 import * as DateTime from "effect/DateTime"
 import * as Duration from "effect/Duration"
 import * as Effect from "effect/Effect"
 import * as HttpApiBuilder from "effect/http-api/HttpApiBuilder"
-import * as Schema from "effect/Schema"
 import { requestOwner, requireScope } from "../auth/Authentication.ts"
 import { Posting } from "./Posting.ts"
 import { SuggestionFeedback } from "./SuggestionFeedback.ts"
@@ -15,12 +11,6 @@ import { Suggestions } from "./Suggestions.ts"
 
 /** Feedback reads this far back when the query names no time. */
 const FEEDBACK_WINDOW = Duration.days(7)
-
-// A comma list in a query (`status=proposed,kept`) as values of `schema`; `InvalidRequest` on any it doesn't know.
-const listOf = <S extends Schema.Codec<string, string, never, never>>(schema: S, field: string, value?: string) =>
-  value === undefined ? Effect.succeed(undefined) : Schema.decodeUnknownEffect(Schema.Array(schema))(
-    value.split(",").map((each) => each.trim())
-  ).pipe(Effect.mapError(() => new InvalidRequest({ field, problem: "invalid" })))
 
 /**
  * @stability unstable
@@ -46,9 +36,9 @@ export const SuggestionsHandlers = HttpApiBuilder.group(
         const user = yield* requireScope("read")
         return yield* lifecycle.list(user.id, {
           account: query.account,
-          statuses: yield* listOf(SuggestionStatus, "status", query.status),
-          kinds: yield* listOf(SuggestionKind, "kind", query.kind),
-          priorities: yield* listOf(Priority, "priority", query.priority),
+          statuses: query.status,
+          kinds: query.kind,
+          priorities: query.priority,
           changedSince: query.since,
           pageSize: query.pageSize,
           pageToken: query.pageToken

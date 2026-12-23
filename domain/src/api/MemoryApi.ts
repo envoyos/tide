@@ -8,8 +8,17 @@ import { Authentication } from "../Auth.ts"
 import { Conflict, Forbidden, InvalidRequest, NotFound } from "../Errors.ts"
 import { AccountId, MemoryId, XPostId, XUserId } from "../Ids.ts"
 import { MemoryEvent } from "../memory/Events.ts"
-import { MemoryChanges, MemoryEntry, MemoryField, MemoryInput, MemoryKind, MemoryScope } from "../memory/Memory.ts"
+import {
+  MemoryChanges,
+  MemoryEntry,
+  MemoryField,
+  MemoryInput,
+  MemoryKind,
+  MemoryScope,
+  MemoryStatus
+} from "../memory/Memory.ts"
 import { Page, PageQuery } from "../Page.ts"
+import { QueryList } from "../Queries.ts"
 
 /**
  * A memory entry with its history, oldest change first.
@@ -58,11 +67,11 @@ const Why = Schema.Struct({
 
 /**
  * Memory: what tide knows about the user, their accounts, people and posts. Listed (newest change first, active and
- * proposed unless `status` names others, as a comma list), read with its history, written by the owner (active),
+ * proposed unless `status` names others, a repeated key), read with its history, written by the owner (active),
  * edited, accepted (a proposal made active, or a proposal to retire carried out), rejected, retired and restored.
  * `history` lists every change, newest first, for one account's entries when `account` names it.
  * `context` is the document agents read, for an account and the people (`people`) and posts (`posts`) asked about,
- * each a comma list of at most 20 X ids. Reads take `read`, changes `write`. Another user's entry is `NotFound`; a
+ * each a repeated key of at most 20 X ids. Reads take `read`, changes `write`. Another user's entry is `NotFound`; a
  * change its status doesn't allow is `Conflict { statusNotAllowed }`.
  *
  * @stability unstable
@@ -77,7 +86,7 @@ export class MemoryApi extends HttpApiGroup.make("memory").add(
       person: Schema.optionalKey(XUserId),
       post: Schema.optionalKey(XPostId),
       kind: Schema.optionalKey(MemoryKind),
-      status: Schema.optionalKey(Schema.String),
+      status: QueryList(MemoryStatus, MemoryStatus.literals.length),
       field: Schema.optionalKey(MemoryField),
       ...PageQuery
     },
@@ -92,8 +101,8 @@ export class MemoryApi extends HttpApiGroup.make("memory").add(
   HttpApiEndpoint.get("context", "/memory/context", {
     query: {
       account: Schema.optionalKey(AccountId),
-      people: Schema.optionalKey(Schema.String),
-      posts: Schema.optionalKey(Schema.String)
+      people: QueryList(XUserId, 20),
+      posts: QueryList(XPostId, 20)
     },
     success: ContextAnswer,
     error: [Forbidden, NotFound, InvalidRequest]

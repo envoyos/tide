@@ -13,10 +13,11 @@ import type { ScenarioId } from "../../src/preview/world/cast.ts"
 
 const clientOf = HttpApiClient.make(TideApi, { baseUrl: "http://preview.test" })
 
-/** A scenario's preview store, and a typed client of its mock API. */
+/** A scenario's preview store, a typed client of its mock API, and its raw `fetch` for requests the client won't send. */
 export class PreviewApi extends Context.Service<PreviewApi, {
   readonly store: PreviewStore
   readonly client: Effect.Success<typeof clientOf>
+  readonly fetch: typeof globalThis.fetch
 }>()("@envoyos/tide-web/test/PreviewApi") {
   // Each store starts from its scenario alone: what an earlier store saved in this process's session storage (its
   // actions and settings) would otherwise play again in it.
@@ -35,7 +36,7 @@ export class PreviewApi extends Context.Service<PreviewApi, {
           Effect.provide(FetchHttpClient.layer),
           Effect.provideService(FetchHttpClient.Fetch, fetch)
         )
-        return { store, client }
+        return { store, client, fetch }
       })
     )
 }

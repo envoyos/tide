@@ -5,21 +5,22 @@ import type {
   MemoryField,
   MemoryInput,
   MemoryKind,
-  MemoryScope
+  MemoryScope,
+  MemoryStatus
 } from "@envoyos/tide-domain/memory/Memory"
 import * as Effect from "effect/Effect"
 import * as Atom from "effect/reactivity/Atom"
 import { liveReactivityKey, memoryReactivityKey, TideApiClient } from "../lib/api/client.ts"
 import { pageOfKey, pagesFamily } from "../lib/paging.ts"
 
-/** What a memory list filters by; `status` is a comma list (active and proposed without it). */
+/** What a memory list filters by; active and proposed entries without `status`. */
 export interface MemoryFilters {
   readonly scope?: MemoryScope
   readonly account?: AccountId
   readonly person?: XUserId
   readonly post?: XPostId
   readonly kind?: MemoryKind
-  readonly status?: string
+  readonly status?: ReadonlyArray<MemoryStatus>
   readonly field?: MemoryField
 }
 

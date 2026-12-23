@@ -1,12 +1,8 @@
-import type { ActivityKind } from "@envoyos/tide-domain/activity/Activity"
 import { TideApi } from "@envoyos/tide-domain/Api"
-import { InvalidRequest } from "@envoyos/tide-domain/Errors"
 import * as Effect from "effect/Effect"
 import * as HttpApiBuilder from "effect/http-api/HttpApiBuilder"
 import { requireScope } from "../auth/Authentication.ts"
 import { ActivityLog } from "./ActivityLog.ts"
-
-const KINDS: ReadonlyArray<string> = ["action", "read", "click", "search", "video"]
 
 /**
  * @stability unstable
@@ -22,11 +18,7 @@ export const ActivityHandlers = HttpApiBuilder.group(
     return handlers.handleAll({
       timeline: Effect.fn(function*({ query }) {
         const user = yield* requireScope("read")
-        const kinds = query.kinds?.split(",").map((kind) => kind.trim()).filter((kind) => kind !== "")
-        if (kinds?.some((kind) => !KINDS.includes(kind))) {
-          return yield* new InvalidRequest({ field: "kinds", problem: "invalid" })
-        }
-        return yield* activity.timeline(user.id, { ...query, kinds: kinds as Array<ActivityKind> | undefined })
+        return yield* activity.timeline(user.id, query)
       }),
       sessions: Effect.fn(function*({ query }) {
         const user = yield* requireScope("read")

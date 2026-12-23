@@ -152,7 +152,7 @@ export function MemoryScreen({ search, onSearch }: {
     ...(search.scope === undefined ? {} : { scope: search.scope }),
     ...(search.account === undefined ? {} : { account: search.account }),
     ...(search.kind === undefined ? {} : { kind: search.kind }),
-    ...(search.status === undefined ? {} : { status: search.status })
+    ...(search.status === undefined ? {} : { status: [search.status] })
   }), [search])
   const entries = usePaged(memoryListPages.pages, memoryListPages.page, memoryQuery(filters))
   const items = entries.items

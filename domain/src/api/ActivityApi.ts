@@ -4,18 +4,26 @@
 import * as HttpApiEndpoint from "effect/http-api/HttpApiEndpoint"
 import * as HttpApiGroup from "effect/http-api/HttpApiGroup"
 import * as Schema from "effect/Schema"
-import { ActivityItem, BrowsingSession, OpenedLink, ReadPost, SearchDone, VideoWatched } from "../activity/Activity.ts"
+import {
+  ActivityItem,
+  ActivityKind,
+  BrowsingSession,
+  OpenedLink,
+  ReadPost,
+  SearchDone,
+  VideoWatched
+} from "../activity/Activity.ts"
 import { Authentication } from "../Auth.ts"
 import { Forbidden, InvalidRequest, NotFound } from "../Errors.ts"
 import { Page, PageQuery } from "../Page.ts"
-import { AccountQuery, SinceQuery } from "../Queries.ts"
+import { AccountQuery, QueryList, SinceQuery } from "../Queries.ts"
 
 const query = { ...AccountQuery, ...SinceQuery, ...PageQuery }
 const error = [Forbidden, NotFound, InvalidRequest]
 
 /**
- * What the user did on X with one of their accounts, newest first: everything in order (`kinds` a comma-separated
- * subset of `action,read,click,search,video`), sessions, posts lingered on (`minDwell` in milliseconds, 2000 by
+ * What the user did on X with one of their accounts, newest first: everything in order (`kinds` a repeated key, any
+ * of `action,read,click,search,video`), sessions, posts lingered on (`minDwell` in milliseconds, 2000 by
  * default), links opened, searches with what they opened, and videos. A session or a device with `read`; another
  * user's account is `NotFound`.
  *
@@ -25,7 +33,7 @@ const error = [Forbidden, NotFound, InvalidRequest]
  */
 export class ActivityApi extends HttpApiGroup.make("activity").add(
   HttpApiEndpoint.get("timeline", "/activity/timeline", {
-    query: { ...query, kinds: Schema.optionalKey(Schema.String) },
+    query: { ...query, kinds: QueryList(ActivityKind, ActivityKind.literals.length) },
     success: Page(ActivityItem),
     error
   }),

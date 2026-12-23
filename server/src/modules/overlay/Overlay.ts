@@ -1,8 +1,6 @@
-import { InvalidRequest } from "@envoyos/tide-domain/Errors"
 import type { AccountId, SuggestionId, UserId, XPostId, XUserId } from "@envoyos/tide-domain/Ids"
 import {
   OVERLAY_ANGLE_CHARS,
-  OVERLAY_MAX_IDS,
   OverlayAccount,
   OverlayAnswer,
   OverlayPerson,
@@ -21,10 +19,6 @@ import { people, peopleStats } from "../people/tables.ts"
 import { PostCards } from "../posts/PostCards.ts"
 import { suggestions } from "../suggestions/tables.ts"
 
-// A comma-separated query value as its items: trimmed, empty ones dropped, each once.
-const itemsOf = (value: string | undefined): ReadonlyArray<string> =>
-  value === undefined ? [] : [...new Set(value.split(",").map((item) => item.trim()).filter((item) => item !== ""))]
-
 /**
  * What the extension shows inside X for the posts and authors in view: one read of the open suggestions answering
  * those posts and the ones posted as them, one of the people by handle, then their standing in memory and whom they
@@ -35,11 +29,11 @@ const itemsOf = (value: string | undefined): ReadonlyArray<string> =>
  * @since 0.0.1
  */
 export class Overlay extends Context.Service<Overlay, {
-  /** `postIds` and `handles` as the query sends them, comma-separated; more than 50 of either is `InvalidRequest`. */
+  /** The posts and handles in view, at most `OVERLAY_MAX_IDS` of each (the query schema holds that limit). */
   readonly read: (userId: UserId, query: {
-    readonly postIds?: string | undefined
-    readonly handles?: string | undefined
-  }) => Effect.Effect<OverlayAnswer, InvalidRequest>
+    readonly postIds?: ReadonlyArray<XPostId> | undefined
+    readonly handles?: ReadonlyArray<string> | undefined
+  }) => Effect.Effect<OverlayAnswer>
 }>()("@envoyos/tide-server/Overlay") {
   static readonly layer = Layer.effect(
     Overlay,
@@ -50,17 +44,11 @@ export class Overlay extends Context.Service<Overlay, {
       const memory = yield* MemoryReads
 
       const read = Effect.fn("Overlay.read")(function*(userId: UserId, query: {
-        readonly postIds?: string | undefined
-        readonly handles?: string | undefined
+        readonly postIds?: ReadonlyArray<XPostId> | undefined
+        readonly handles?: ReadonlyArray<string> | undefined
       }) {
-        const postIds = itemsOf(query.postIds).filter((id) => /^[0-9]{1,20}$/.test(id))
-        const handles = itemsOf(query.handles).map((handle) => handle.replace(/^@/, "").toLowerCase())
-        if (postIds.length > OVERLAY_MAX_IDS) {
-          return yield* new InvalidRequest({ field: "postIds", problem: "outOfRange" })
-        }
-        if (handles.length > OVERLAY_MAX_IDS) {
-          return yield* new InvalidRequest({ field: "handles", problem: "outOfRange" })
-        }
+        const postIds = [...new Set(query.postIds)]
+        const handles = [...new Set(query.handles?.map((handle) => handle.toLowerCase()))]
         const owner = userId
 
         const mine = yield* accounts.list(userId)
@@ -94,7 +82,7 @@ export class Overlay extends Context.Service<Overlay, {
           const angle = open === undefined ? "" : textOf(effectiveDraft(open)).split("\n")[0]!
           return [
             new OverlayPost({
-              postId: postId as XPostId,
+              postId,
               open: open === undefined ? null : {
                 suggestionId: open.id as SuggestionId,
                 accountId: open.accountId as AccountId,

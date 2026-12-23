@@ -1,4 +1,5 @@
 // What the user did on X with one account, page by page: the timeline, sessions, reading, links, searches, videos.
+import type { ActivityKind } from "@envoyos/tide-domain/activity/Activity"
 import type { AccountId } from "@envoyos/tide-domain/Ids"
 import * as DateTime from "effect/DateTime"
 import * as Atom from "effect/reactivity/Atom"
@@ -8,7 +9,7 @@ import { pageOfKey, pagesFamily } from "../../../lib/paging.ts"
 /** A list's query, as its page keys hold it: the account, and the timeline's kinds or the reading list's dwell. */
 export interface ActivityQuery {
   readonly account: AccountId
-  readonly kinds?: string
+  readonly kinds?: ReadonlyArray<ActivityKind>
   readonly minDwell?: number
 }
 

@@ -110,7 +110,7 @@ export const MemoryGroupLive = HttpApiBuilder.group(
       list: ({ query }) =>
         Effect.gen(function*() {
           if (query.account !== undefined) yield* requireAccount(preview.world, query.account)
-          const statuses: ReadonlyArray<string> = query.status?.split(",") ?? ["active", "proposed"]
+          const statuses: ReadonlyArray<string> = query.status ?? ["active", "proposed"]
           const items = preview.world.memory.map((record) => record.entry).filter((entry) =>
             statuses.includes(entry.status) &&
             (query.scope === undefined || entry.scope === query.scope) &&

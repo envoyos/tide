@@ -119,8 +119,7 @@ export const SuggestionsGroupLive = HttpApiBuilder.group(
       list: ({ query }) =>
         Effect.gen(function*() {
           yield* requireAccount(preview.world, query.account)
-          const among = (value: string | undefined) => value?.split(",").map((each) => each.trim())
-          const [statuses, kinds, priorities] = [among(query.status), among(query.kind), among(query.priority)]
+          const { status: statuses, kind: kinds, priority: priorities } = query
           const items: ReadonlyArray<Suggestion> = preview.world.suggestions
             .map((record) => record.suggestion)
             .filter((suggestion) =>

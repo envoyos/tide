@@ -15,7 +15,7 @@ import { scopedAccountsAtom } from "./accounts.ts"
 export const openSuggestionsAtom = Atom.family((account: AccountId) =>
   Atom.optimistic(
     TideApiClient.query("suggestions", "list", {
-      query: { account, status: "proposed,kept,scheduled", pageSize: 100 },
+      query: { account, status: ["proposed", "kept", "scheduled"], pageSize: 100 },
       reactivityKeys: [suggestionsReactivityKey, liveReactivityKey]
     })
   )

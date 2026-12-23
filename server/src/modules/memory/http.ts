@@ -1,23 +1,12 @@
 import { TideApi } from "@envoyos/tide-domain/Api"
 import { ContextAnswer } from "@envoyos/tide-domain/api/MemoryApi"
-import { Conflict, InvalidRequest } from "@envoyos/tide-domain/Errors"
-import { XPostId, XUserId } from "@envoyos/tide-domain/Ids"
-import { MemoryStatus } from "@envoyos/tide-domain/memory/Memory"
+import { Conflict } from "@envoyos/tide-domain/Errors"
 import * as Effect from "effect/Effect"
 import * as HttpApiBuilder from "effect/http-api/HttpApiBuilder"
-import * as Schema from "effect/Schema"
 import { requestOwner, requireScope } from "../auth/Authentication.ts"
 import { Memory } from "./Memory.ts"
 import { MemoryContext } from "./MemoryContext.ts"
 import { MemoryReads } from "./MemoryReads.ts"
-
-// A comma list in a query, decoded item by item; anything it can't read is `InvalidRequest` naming the field.
-const commaList = <S extends Schema.Top>(field: string, item: S, max: number) => (value: string | undefined) =>
-  value === undefined ? Effect.succeed(undefined) : Schema.decodeUnknownEffect(
-    Schema.Array(item).check(Schema.isMaxLength(max))
-  )(value.split(",").map((part) => part.trim())).pipe(
-    Effect.mapError(() => new InvalidRequest({ field, problem: "invalid" }))
-  )
 
 /**
  * @stability unstable
@@ -34,10 +23,9 @@ export const MemoryHandlers = HttpApiBuilder.group(
     const writer = Effect.zip(requireScope("write"), requestOwner)
 
     return handlers.handleAll({
-      list: Effect.fn(function*({ query }) {
+      list: Effect.fn(function*({ query: { status, ...query } }) {
         const user = yield* requireScope("read")
-        const statuses = yield* commaList("status", MemoryStatus, MemoryStatus.literals.length)(query.status)
-        return yield* memory.list(user.id, { ...query, statuses })
+        return yield* memory.list(user.id, { ...query, statuses: status })
       }),
       history: Effect.fn(function*({ query }) {
         const user = yield* requireScope("read")
@@ -45,9 +33,7 @@ export const MemoryHandlers = HttpApiBuilder.group(
       }),
       context: Effect.fn(function*({ query }) {
         const user = yield* requireScope("read")
-        const people = yield* commaList("people", XUserId, 20)(query.people)
-        const posts = yield* commaList("posts", XPostId, 20)(query.posts)
-        const document = yield* memoryContext.context(user.id, { account: query.account, people, posts })
+        const document = yield* memoryContext.context(user.id, query)
         return new ContextAnswer(document)
       }),
       get: Effect.fn(function*({ params }) {

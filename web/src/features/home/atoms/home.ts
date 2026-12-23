@@ -31,7 +31,7 @@ export const homeWaitingAtom = Atom.make((get): number | undefined => {
 const closedFamily = Atom.family((key: string) => {
   const [account, since] = key.split("|") as [AccountId, string]
   return TideApiClient.query("suggestions", "list", {
-    query: { account, status: "posted,skipped,expired", since: DateTime.makeUnsafe(since), pageSize: 50 },
+    query: { account, status: ["posted", "skipped", "expired"], since: DateTime.makeUnsafe(since), pageSize: 50 },
     reactivityKeys: [suggestionsReactivityKey, liveReactivityKey]
   })
 })

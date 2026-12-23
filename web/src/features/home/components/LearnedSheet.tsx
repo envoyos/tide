@@ -10,7 +10,7 @@ import { memoryListAtom } from "../../../atoms/memory.ts"
 import { useMemoryMove } from "../../../hooks/useMemoryMove.ts"
 import { appName } from "../../../lib/identity.ts"
 
-const EVERY_STATUS = { status: "active,proposed,retired" } as const
+const EVERY_STATUS = { status: ["active", "proposed", "retired"] } as const
 
 function Proposal({ entry }: { readonly entry: MemoryEntry }) {
   const run = useMemoryMove()

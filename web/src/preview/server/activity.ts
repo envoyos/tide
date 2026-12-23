@@ -8,7 +8,6 @@ import {
   VideoWatched
 } from "@envoyos/tide-domain/activity/Activity"
 import { TideApi } from "@envoyos/tide-domain/Api"
-import { InvalidRequest } from "@envoyos/tide-domain/Errors"
 import type { AccountId } from "@envoyos/tide-domain/Ids"
 import type { PostCard } from "@envoyos/tide-domain/library/PostCard"
 import type * as DateTime from "effect/DateTime"
@@ -19,8 +18,6 @@ import { Preview } from "./Preview.ts"
 
 /** What an action counts as engaging with a post, as on the server. */
 const ENGAGING = ["like", "repost", "reply", "quote", "bookmark", "share"]
-
-const KINDS = ["action", "read", "click", "search", "video"]
 
 /** Posts opened this soon after a search count as opened from it, as on the server. */
 const SEARCH_WINDOW_MS = 10 * 60_000
@@ -48,10 +45,7 @@ export const ActivityGroupLive = HttpApiBuilder.group(
     return handlers.handleAll({
       timeline: ({ query }) =>
         Effect.gen(function*() {
-          const kinds = query.kinds?.split(",").map((kind) => kind.trim()).filter((kind) => kind !== "")
-          if (kinds?.some((kind) => !KINDS.includes(kind))) {
-            return yield* new InvalidRequest({ field: "kinds", problem: "invalid" })
-          }
+          const { kinds } = query
           const { items } = yield* itemsOf(query)
           return pageOf(items.filter((item: ActivityItem) => kinds === undefined || kinds.includes(item.kind)), query)
         }),

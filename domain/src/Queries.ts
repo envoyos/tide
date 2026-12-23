@@ -36,3 +36,14 @@ export const WindowQuery = {
     Schema.NumberFromString.check(Schema.isInt(), Schema.isBetween({ minimum: 1, maximum: 3650 }))
   )
 }
+
+/**
+ * A list filter in a query: the key repeated once per value (`status=kept&status=posted`), each value decoded by
+ * `item`, 1 to `max` of them. A value `item` refuses fails the request with a 400; it is never dropped.
+ *
+ * @stability unstable
+ * @category schemas
+ * @since 0.0.1
+ */
+export const QueryList = <S extends Schema.Top>(item: S, max: number) =>
+  Schema.optionalKey(Schema.Array(item).check(Schema.isMinLength(1), Schema.isMaxLength(max)))

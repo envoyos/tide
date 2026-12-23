@@ -25,7 +25,7 @@ export const goalAtom = Atom.family((account: AccountId) =>
 /** The account's suggestions that were posted: what each of its posts came from. */
 export const postedSuggestionsAtom = Atom.family((account: AccountId) =>
   TideApiClient.query("suggestions", "list", {
-    query: { account, status: "posted", pageSize: 100 },
+    query: { account, status: ["posted"], pageSize: 100 },
     reactivityKeys: [suggestionsReactivityKey, liveReactivityKey]
   })
 )
