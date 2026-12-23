@@ -33,6 +33,24 @@ const PROPS = [
   },
   { name: "defaultValue", type: "string[]", description: "Items open at first." },
   { name: "value / onValueChange", type: "string[]", description: "Control which items are open." },
+  {
+    name: "disabled",
+    type: "boolean",
+    default: "false",
+    description: "Accordion or AccordionItem: stop every item, or one, from opening."
+  },
+  {
+    name: "keepMounted",
+    type: "boolean",
+    default: "false",
+    description: "Keep closed panels in the page."
+  },
+  {
+    name: "hiddenUntilFound",
+    type: "boolean",
+    default: "false",
+    description: "Let find in page reach closed panels and open them."
+  },
   { name: "icon", type: "ReactNode", description: "AccordionTrigger: replaces the plus." }
 ] as const
 

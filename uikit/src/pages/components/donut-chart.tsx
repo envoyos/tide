@@ -37,6 +37,12 @@ const DONUT_PROPS = [
     type: "boolean",
     default: "true",
     description: "Rows beside the ring that highlight with it."
+  },
+  {
+    name: "format",
+    type: "(value: number) => string",
+    default: "compact",
+    description: "The total, the hovered value and the legend values."
   }
 ] as const
 
@@ -45,7 +51,15 @@ const GAUGE_PROPS = [
   { name: "max", type: "number", default: "100", description: "The cap." },
   { name: "label", type: "string", description: "Names the meter for screen readers." },
   { name: "caption", type: "string", description: "Under the figure." },
-  { name: "color", type: "ChartColor", default: "\"accent\"", description: "Ring colour." }
+  { name: "color", type: "ChartColor", default: "\"accent\"", description: "Ring color." },
+  { name: "size", type: "number", default: "168", description: "Ring diameter." },
+  { name: "thickness", type: "number", default: "14", description: "Ring width." },
+  {
+    name: "format",
+    type: "(value: number) => string",
+    default: "compact",
+    description: "The figure in the middle."
+  }
 ] as const
 
 export default function DonutChartPage() {

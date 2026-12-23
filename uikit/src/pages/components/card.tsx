@@ -40,6 +40,7 @@ const PROPS = [
     type: "ReactNode",
     description: "NameCard: top-right chip, usually a glass Badge."
   },
+  { name: "mark", type: "ReactNode", description: "NameCard: the logo, top left, in place of the default mark." },
   { name: "count", type: "number", description: "NameCard: a count, bottom right." },
   { name: "countLabel", type: "string", default: "\"members\"", description: "NameCard: the word after the count." },
   {

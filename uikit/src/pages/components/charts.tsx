@@ -23,9 +23,20 @@ const CHART_PROPS = [
   {
     name: "series",
     type: "readonly ChartSeries[]",
-    description: "Each with key, label, values and an optional colour."
+    description: "Each with key, label, values and an optional color."
+  },
+  {
+    name: "series[].color",
+    type: "\"accent\" | \"sky\" | \"leaf\" | \"sun\" | \"ember\" | \"ink\"",
+    default: "\"accent\"",
+    description: "A chart color token."
   },
   { name: "label", type: "string", description: "Read to screen readers in place of the drawing." },
+  {
+    name: "description",
+    type: "string",
+    description: "Read after the label: the takeaway a sighted reader gets at a glance."
+  },
   {
     name: "height",
     type: "number",
@@ -63,6 +74,18 @@ const CARD_PROPS = [
   }
 ] as const
 
+const SPARKLINE_PROPS = [
+  { name: "values", type: "readonly number[]", description: "The points, oldest first." },
+  { name: "label", type: "string", description: "Read to screen readers in place of the drawing." },
+  {
+    name: "color",
+    type: "\"accent\" | \"sky\" | \"leaf\" | \"sun\" | \"ember\" | \"ink\"",
+    default: "\"accent\"",
+    description: "Line and fill color."
+  },
+  { name: "height", type: "number", default: "44", description: "Height in pixels." }
+] as const
+
 export default function ChartsPage() {
   return (
     <>
@@ -87,6 +110,9 @@ export default function ChartsPage() {
       </Section>
       <Section title="ChartCard props">
         <PropsTable rows={CARD_PROPS} />
+      </Section>
+      <Section title="Sparkline props">
+        <PropsTable rows={SPARKLINE_PROPS} />
       </Section>
     </>
   )

@@ -46,6 +46,19 @@ const PROPS = [
   },
   { name: "label", type: "string", description: "Names the table for screen readers." },
   {
+    name: "searchable",
+    type: "boolean",
+    default: "true",
+    description: "false drops the search and the row count, for a short table."
+  },
+  {
+    name: "searchPlaceholder",
+    type: "string",
+    default: "\"Search\"",
+    description: "The search field's placeholder and accessible name."
+  },
+  { name: "toolbar", type: "ReactNode", description: "Controls beside the search, like a status filter." },
+  {
     name: "selectable",
     type: "boolean",
     default: "false",
@@ -75,13 +88,25 @@ const PROPS = [
   },
   {
     name: "initialSorting",
-    type: "SortingState",
+    type: "ReadonlyArray<{ id: string; desc: boolean }>",
     description: "Starting sort, like newest first."
   },
   {
     name: "initialHidden",
     type: "readonly string[]",
     description: "Column ids hidden until shown from the Columns menu."
+  },
+  {
+    name: "preferences",
+    type: "{ sorting, hidden, sort, hide }",
+    description: "Keep sorting and hidden columns in your own store, such as saved user settings."
+  },
+  { name: "className", type: "string", description: "Classes for the table's section." },
+  {
+    name: "tone",
+    type: "\"default\" | \"danger\"",
+    default: "\"default\"",
+    description: "DataTableAction: danger tints the label red."
   }
 ] as const
 

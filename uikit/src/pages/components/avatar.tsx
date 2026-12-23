@@ -35,11 +35,18 @@ const PROPS = [
     default: "\"circle\"",
     description: "Square uses a 30% radius, for collections."
   },
+  { name: "children", type: "ReactNode", description: "Replaces the initials in the fallback." },
   {
     name: "max",
     type: "number",
     default: "4",
     description: "AvatarGroup: how many before a +N chip."
+  },
+  {
+    name: "size",
+    type: "\"xs\" | \"sm\" | \"md\" | \"lg\" | \"xl\"",
+    default: "\"md\"",
+    description: "AvatarGroup: sizes the +N chip. Give the avatars the same size."
   }
 ] as const
 

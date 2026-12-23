@@ -24,6 +24,12 @@ const PROPS = [
     description: "Collapsible: runs when it wants to change."
   },
   {
+    name: "disabled",
+    type: "boolean",
+    default: "false",
+    description: "Collapsible: the trigger stops opening the panel."
+  },
+  {
     name: "chevron",
     type: "boolean",
     default: "true",
