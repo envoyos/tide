@@ -15,12 +15,15 @@ export default function WholeNumbers() {
     <Field className="max-w-72">
       <FieldLabel>
         Seats
-        <span className="font-normal text-fg-subtle">{MONEY.format(SEAT_PRICE)} each</span>
+        <span aria-hidden="true" className="font-normal text-fg-subtle">
+          {MONEY.format(SEAT_PRICE)} each
+        </span>
       </FieldLabel>
-      <NumberInput value={seats} onValueChange={change} min={1} max={10} aria-label="Seats" />
+      <NumberInput value={seats} onValueChange={change} min={1} max={10} />
       <FieldDescription>
         <TextMorph className="font-medium text-fg tabular-nums">{MONEY.format(count * SEAT_PRICE)}</TextMorph>{" "}
-        a month for {count === 1 ? "1 person" : `${count} people`}. Up to 10 on Team.
+        a month for {count === 1 ? "1 person" : `${count} people`}
+        <span className="sr-only">, at {MONEY.format(SEAT_PRICE)} each</span>. Up to 10 on Team.
       </FieldDescription>
     </Field>
   )

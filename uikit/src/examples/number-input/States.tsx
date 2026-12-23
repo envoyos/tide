@@ -6,24 +6,24 @@ export default function States() {
     <div className="grid w-full max-w-[560px] grid-cols-1 gap-5 sm:grid-cols-2">
       <Field>
         <FieldLabel>At the minimum</FieldLabel>
-        <NumberInput defaultValue={1} min={1} max={10} aria-label="At the minimum" />
+        <NumberInput defaultValue={1} min={1} max={10} />
       </Field>
       <Field>
         <FieldLabel>Empty</FieldLabel>
-        <NumberInput defaultValue={null} placeholder="0" aria-label="Empty count" />
+        <NumberInput defaultValue={null} placeholder="0" />
       </Field>
       <Field invalid>
         <FieldLabel>Invalid</FieldLabel>
-        <NumberInput defaultValue={40} aria-label="Invalid count" />
-        <FieldError>Pick 30 or fewer</FieldError>
+        <NumberInput defaultValue={40} />
+        <FieldError>Pick 30 or fewer.</FieldError>
       </Field>
       <Field disabled>
         <FieldLabel>Disabled</FieldLabel>
-        <NumberInput disabled defaultValue={0} aria-label="Disabled count" />
+        <NumberInput disabled defaultValue={0} />
       </Field>
       <Field>
         <FieldLabel>Huge number</FieldLabel>
-        <NumberInput defaultValue={1284903117} unit="USD" aria-label="Huge number" />
+        <NumberInput defaultValue={1284903117} unit="USD" />
       </Field>
     </div>
   )

@@ -28,7 +28,6 @@ export default function DecimalSteps() {
         step={0.25}
         largeStep={1}
         format={HOURS}
-        aria-label="Focus time a day"
       />
       <FieldDescription>
         That's <TextMorph className="font-medium text-fg tabular-nums">{total}</TextMorph> of focused work a week
