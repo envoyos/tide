@@ -1,10 +1,10 @@
 import { Radio, RadioGroup } from "@envoyos/tide-ui/radio-group"
 
 const STATES = [
-  { caption: "off", label: "Off" },
-  { caption: "on", label: "On", value: "on" },
-  { caption: "disabled", label: "Disabled", disabled: true },
-  { caption: "disabled on", label: "Disabled and on", value: "on", disabled: true }
+  { caption: "off", label: "Daily digest" },
+  { caption: "on", label: "Weekly digest", value: "on" },
+  { caption: "disabled", label: "SMS alerts", disabled: true },
+  { caption: "disabled on", label: "Security alerts", value: "on", disabled: true }
 ] as const
 
 export default function States() {

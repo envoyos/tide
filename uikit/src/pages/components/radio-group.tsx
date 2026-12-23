@@ -25,6 +25,14 @@ const PROPS = [
     description: "Runs when selection changes."
   },
   { name: "loop", type: "boolean", default: "true", description: "Arrow keys wrap around." },
+  {
+    name: "disabled / readOnly",
+    type: "boolean",
+    default: "false",
+    description: "Disabled skips the radios; read-only keeps them focusable but fixed."
+  },
+  { name: "required", type: "boolean", default: "false", description: "Blocks the form until one is checked." },
+  { name: "name", type: "string", description: "The name the value submits under." },
   { name: "Radio value", type: "string", description: "Required on each Radio and RadioCard." },
   {
     name: "RadioCard title / description / trailing / icon",
