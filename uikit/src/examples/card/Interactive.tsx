@@ -4,11 +4,13 @@ import { CardDescription, CardHeader, CardTitle, cardVariants } from "@envoyos/t
 import { toast } from "@envoyos/tide-ui/toast"
 import { ChevronRightIcon, FolderIcon } from "lucide-react"
 
+import { NORTHWIND } from "../../docs/samples/workspaces.ts"
+
 const VARIANTS = ["elevated", "outline", "flat", "field"] as const
 
 const openWorkspace = (event: MouseEvent<HTMLAnchorElement>) => {
   event.preventDefault()
-  toast("Opened Northwind", { description: event.currentTarget.dataset["variant"] })
+  toast(`Opened ${NORTHWIND.name}`, { description: event.currentTarget.dataset["variant"] })
 }
 
 export default function Interactive() {
@@ -20,18 +22,20 @@ export default function Interactive() {
           href="#interactive"
           data-variant={`${variant} card`}
           onClick={openWorkspace}
-          aria-label={`Northwind, ${variant} card`}
+          aria-label={`${NORTHWIND.name}, ${variant} card`}
           className={cardVariants({ variant, interactive: true, className: "no-underline" })}
         >
           <CardHeader className="pb-5">
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2">
                 <FolderIcon aria-hidden="true" className="size-4 shrink-0 text-icon" />
-                <CardTitle>Northwind</CardTitle>
+                <CardTitle>{NORTHWIND.name}</CardTitle>
               </div>
               <ChevronRightIcon aria-hidden="true" className="size-4 shrink-0 text-icon" />
             </div>
-            <CardDescription>{variant}, 1,947 members</CardDescription>
+            <CardDescription>
+              {variant}, {NORTHWIND.members.toLocaleString("en")} members
+            </CardDescription>
           </CardHeader>
         </a>
       ))}

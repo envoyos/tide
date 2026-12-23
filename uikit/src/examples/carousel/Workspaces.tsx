@@ -16,22 +16,18 @@ import {
 import { toast } from "@envoyos/tide-ui/toast"
 import { ArrowRightIcon } from "lucide-react"
 
+import { NORTHWIND, WORKSPACES } from "../../docs/samples/workspaces.ts"
+
 const LIVE = (
   <Badge tone="glass" size="sm" dot="pulse">
     Active
   </Badge>
 )
 
-const WORKSPACES = [
-  { id: "northwind", name: "Northwind", color: "#7c3aed", members: 1947 },
-  { id: "acme", name: "Acme Inc.", color: "#0b5db3", members: 4812 },
-  { id: "fabrikam", name: "Fabrikam", color: "#0b7a52", members: 312 }
-] as const
-
 export default function Workspaces() {
   const [page, setPage] = useState(1)
   const change = useCallback((next: number) => setPage(next), [])
-  const workspace = WORKSPACES[page - 1] ?? WORKSPACES[0]
+  const workspace = WORKSPACES[page - 1] ?? NORTHWIND
   const open = useCallback(() => toast.success(`Switched to ${workspace.name}`), [workspace.name])
   return (
     <div className="flex w-full max-w-[360px] flex-col gap-5">

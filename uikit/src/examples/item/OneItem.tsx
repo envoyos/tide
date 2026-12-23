@@ -2,7 +2,9 @@ import { Avatar } from "@envoyos/tide-ui/avatar"
 import { Badge } from "@envoyos/tide-ui/badge"
 import { Item, ItemGroup } from "@envoyos/tide-ui/item"
 
-const WEBSITE = <Avatar name="Website" shape="square" color="#7c3aed" />
+import { BRAND_COLORS } from "../../docs/samples/workspaces.ts"
+
+const WEBSITE = <Avatar name="Website" shape="square" color={BRAND_COLORS.violet} />
 const ACTIVE = (
   <Badge tone="live" dot="pulse">
     Active

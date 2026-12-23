@@ -15,6 +15,7 @@ import { toast } from "@envoyos/tide-ui/toast"
 import { CopyIcon, EllipsisIcon, RotateCcwIcon, ShieldCheckIcon, ShieldIcon, UserMinusIcon } from "lucide-react"
 
 import { avatar, type Member, TEAM } from "../../docs/samples/team.ts"
+import { BRAND_COLORS } from "../../docs/samples/workspaces.ts"
 
 const PEOPLE = TEAM.slice(0, 3)
 
@@ -32,7 +33,7 @@ const TITLES = new Map(
   ])
 )
 
-const LEGACY = <Avatar name="Legacy API" shape="square" color="#0b7a52" />
+const LEGACY = <Avatar name="Legacy API" shape="square" color={BRAND_COLORS.green} />
 const ACTIVE = (
   <Badge tone="live" dot="pulse">
     Active

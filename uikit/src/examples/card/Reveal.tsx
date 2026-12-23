@@ -4,7 +4,7 @@ import { Badge } from "@envoyos/tide-ui/badge"
 import { Button } from "@envoyos/tide-ui/button"
 import { NameCard } from "@envoyos/tide-ui/card"
 
-const NORTHWIND = { name: "Northwind", color: "#7c3aed", members: 1947 }
+import { NORTHWIND } from "../../docs/samples/workspaces.ts"
 
 const LIVE = (
   <Badge tone="glass" size="sm" dot="pulse">

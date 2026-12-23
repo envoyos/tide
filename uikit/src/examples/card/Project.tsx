@@ -16,11 +16,12 @@ import { toast } from "@envoyos/tide-ui/toast"
 import { ArchiveIcon, CircleCheckIcon, ClockIcon, CopyIcon, EllipsisIcon, FolderIcon } from "lucide-react"
 
 import { avatar, TEAM } from "../../docs/samples/team.ts"
+import { BRAND_COLORS } from "../../docs/samples/workspaces.ts"
 
 const MEMBERS = TEAM.slice(0, 6)
 const TOTAL = 48
 
-const WEBSITE_MARK = <Avatar name="Website" shape="square" color="#7c3aed" />
+const WEBSITE_MARK = <Avatar name="Website" shape="square" color={BRAND_COLORS.violet} />
 const RENAME_ICON = <FolderIcon aria-hidden="true" />
 const COPY_ICON = <CopyIcon aria-hidden="true" />
 const ARCHIVE_ICON = <ArchiveIcon aria-hidden="true" />
