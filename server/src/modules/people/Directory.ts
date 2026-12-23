@@ -73,11 +73,7 @@ export class Directory extends Context.Service<Directory, {
         )
           .where(and(
             eq(people.userId, userId),
-            or(
-              sql`${people.handle} ilike ${words}`,
-              sql`${people.profile}->>'name' ilike ${words}`,
-              sql`${people.profile}->>'bio' ilike ${words}`
-            ),
+            sql`${people.search} like lower(${words})`,
             before(people.updatedAt, people.xUserId, cursor)
           )).orderBy(desc(people.updatedAt), desc(people.xUserId)).limit(size + 1).pipe(Effect.orDie)
 

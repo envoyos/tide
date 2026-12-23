@@ -2,15 +2,7 @@
   "type": "base",
   "version": "10",
   "dialect": "postgres",
-<<<<<<<< HEAD:server/drizzle/20261223202136_tide/snapshot.json
-<<<<<<<< HEAD:server/drizzle/20261223201213_tide/snapshot.json
-  "id": "8f976b0c-84b2-4b80-adfa-08821f7cbfdb",
-========
-  "id": "70099497-17cc-4b77-a8d6-2a604872a744",
->>>>>>>> 26be63b (perf(people): join smart lists' follower counts instead of looking them up by id):server/drizzle/20261223202136_tide/snapshot.json
-========
-  "id": "77786b91-f70c-4191-bcd8-fc73f6d60331",
->>>>>>>> e13d689 (perf(server): read a person's history by index):server/drizzle/20261223201952_tide/snapshot.json
+  "id": "d2db4515-403b-4256-a727-6444835921c5",
   "prevIds": [
     "00000000-0000-0000-0000-000000000000"
   ],
@@ -1775,20 +1767,20 @@
         "index",
         "public",
         "people",
-        "people_user_followers_idx"
+        "people_user_updated_idx"
       ],
       "writes": [
-        "s|idx|public.people_user_followers_idx",
-        "n|idx|public.people_user_followers_idx",
-        "e|idx|public.people_user_followers_idx",
-        "n|rel|public.people_user_followers_idx"
+        "s|idx|public.people_user_updated_idx",
+        "n|idx|public.people_user_updated_idx",
+        "e|idx|public.people_user_updated_idx",
+        "n|rel|public.people_user_updated_idx"
       ],
       "reads": [
         "n|tbl|public.people",
         "n|sch|public",
         "n|col|public.people.user_id",
-        "n|col|public.people.x_user_id",
-        "n|col|public.people.followers"
+        "n|col|public.people.updated_at",
+        "n|col|public.people.x_user_id"
       ]
     },
     {
@@ -2613,28 +2605,6 @@
         "n|sch|public",
         "n|col|public.unknown_operations.user_id",
         "n|col|public.unknown_operations.seen_at"
-      ]
-    },
-    {
-      "statementType": "create_index",
-      "statementTarget": [
-        "index",
-        "public",
-        "video_watches",
-        "video_watches_user_account_at_idx"
-      ],
-      "writes": [
-        "s|idx|public.video_watches_user_account_at_idx",
-        "n|idx|public.video_watches_user_account_at_idx",
-        "e|idx|public.video_watches_user_account_at_idx",
-        "n|rel|public.video_watches_user_account_at_idx"
-      ],
-      "reads": [
-        "n|tbl|public.video_watches",
-        "n|sch|public",
-        "n|col|public.video_watches.user_id",
-        "n|col|public.video_watches.account_id",
-        "n|col|public.video_watches.at"
       ]
     },
     {
@@ -9065,22 +9035,6 @@
     {
       "schema": "public",
       "table": "people",
-      "name": "followers",
-      "type": "integer",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": {
-        "as": "(profile->>'followers')::int",
-        "type": "stored"
-      },
-      "identity": null,
-      "entityType": "columns"
-    },
-    {
-      "schema": "public",
-      "table": "people",
       "name": "about",
       "type": "jsonb",
       "typeSchema": null,
@@ -9127,6 +9081,22 @@
       "dimensions": 0,
       "default": "1",
       "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "people",
+      "name": "search",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": {
+        "as": "lower(handle || E'\\x1f' || coalesce(profile->>'name', '') || E'\\x1f' || coalesce(profile->>'bio', ''))",
+        "type": "stored"
+      },
       "identity": null,
       "entityType": "columns"
     },
@@ -13561,7 +13531,7 @@
     {
       "schema": "public",
       "table": "people",
-      "name": "people_user_followers_idx",
+      "name": "people_user_updated_idx",
       "nameExplicit": true,
       "columns": [
         {
@@ -13572,14 +13542,14 @@
           "opclass": null
         },
         {
-          "value": "x_user_id",
+          "value": "updated_at",
           "isExpression": false,
           "asc": true,
           "nullsFirst": false,
           "opclass": null
         },
         {
-          "value": "followers",
+          "value": "x_user_id",
           "isExpression": false,
           "asc": true,
           "nullsFirst": false,
@@ -14703,40 +14673,6 @@
         },
         {
           "value": "seen_at",
-          "isExpression": false,
-          "asc": true,
-          "nullsFirst": false,
-          "opclass": null
-        }
-      ],
-      "isUnique": false,
-      "where": null,
-      "with": "",
-      "method": "btree",
-      "entityType": "indexes"
-    },
-    {
-      "schema": "public",
-      "table": "video_watches",
-      "name": "video_watches_user_account_at_idx",
-      "nameExplicit": true,
-      "columns": [
-        {
-          "value": "user_id",
-          "isExpression": false,
-          "asc": true,
-          "nullsFirst": false,
-          "opclass": null
-        },
-        {
-          "value": "account_id",
-          "isExpression": false,
-          "asc": true,
-          "nullsFirst": false,
-          "opclass": null
-        },
-        {
-          "value": "at",
           "isExpression": false,
           "asc": true,
           "nullsFirst": false,

@@ -24,12 +24,21 @@ export const people = pgTable("people", {
   about: jsonbSchema(XAbout)("about"),
   firstSeenAt: dateTimeUtc("first_seen_at").notNull(),
   updatedAt: dateTimeUtc("updated_at").notNull(),
-  parserVersion: parserVersion()
+  parserVersion: parserVersion(),
+  /**
+   * The handle, name and bio in lower case, apart by a character none holds: searched with `like`, which skips
+   * parsing `profile` and case-folding each row that `ilike` would do.
+   */
+  search: text("search").notNull().generatedAlwaysAs(
+    sql`lower(handle || E'\\x1f' || coalesce(profile->>'name', '') || E'\\x1f' || coalesce(profile->>'bio', ''))`
+  )
 }, (table) => [
   primaryKey({ columns: [table.userId, table.xUserId] }),
   index("people_user_handle_idx").on(table.userId, sql`lower(${table.handle})`),
   // Follower counts of thousands of people at once, from the index alone.
-  index("people_user_followers_idx").on(table.userId, table.xUserId, table.followers)
+  index("people_user_followers_idx").on(table.userId, table.xUserId, table.followers),
+  // Search's order: the most recently seen first, so a common word stops after a page.
+  index("people_user_updated_idx").on(table.userId, table.updatedAt, table.xUserId)
 ])
 
 /**

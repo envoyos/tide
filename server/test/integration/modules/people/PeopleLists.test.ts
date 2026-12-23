@@ -455,14 +455,19 @@ layer(TestFeatures)("Directory", (it) => {
   })
 
   describe("search", () => {
-    it.effect("a name, in part: the people whose name or handle holds it", () =>
+    it.effect("a name or bio, in part and in any case: the people whose name, handle or bio holds it", () =>
       Effect.gen(function*() {
         const { user } = yield* ownerFixture
         yield* ingest(user.id, [responseRecord("HomeTimeline")])
 
-        const found = yield* (yield* Directory).search(user.id, { q: "evivi" })
+        const directory = yield* Directory
+        const byName = yield* directory.search(user.id, { q: "evivi" })
+        const byBio = yield* directory.search(user.id, { q: "ABOLUPAFOTOP" })
 
-        assert.deepStrictEqual(found.items.map((person) => person.handle), ["vereduzobu"])
+        assert.deepStrictEqual(
+          [byName.items.map((person) => person.handle), byBio.items.map((person) => person.handle)],
+          [["vereduzobu"], ["vereduzobu"]]
+        )
       }))
   })
 })
