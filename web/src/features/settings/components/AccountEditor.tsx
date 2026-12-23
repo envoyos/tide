@@ -43,11 +43,11 @@ export function AccountEditor({ account }: { readonly account: Account }) {
     previous.current = exit.value
     return null
   }, [account.id, update])
-  const { value, change, ...state } = useAutosave(defaults, save, 100)
+  const { value, change, flush, ...state } = useAutosave(defaults, save, 100)
   const color = useCallback((colour: string) => change({ ...value, colour }), [change, value])
   const role = useCallback((role: AccountRole) => change({ ...value, role }), [change, value])
   return (
-    <div className="grid gap-4">
+    <div className="grid gap-4" onBlur={flush}>
       <ColourField name={`colour-${account.id}`} value={value.colour} onChange={color} />
       <div className="flex flex-wrap items-end justify-between gap-2">
         <RoleField value={value.role} onChange={role} />

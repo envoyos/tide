@@ -131,7 +131,11 @@ export const briefWrites = (
     if (followers === null || followers === 0) {
       return { _tag: "Refused", field: "goal", problem: "Say how many followers." }
     }
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(by)) {
+    // The end of that day in UTC, if it is a day: a date like 2027-02-31 passes the pattern but names none.
+    const end = /^\d{4}-\d{2}-\d{2}$/.test(by) ?
+      Option.filter(DateTime.make(`${by}T23:59:59Z`), (at) => DateTime.formatIsoDateUtc(at) === by) :
+      Option.none()
+    if (Option.isNone(end)) {
       return { _tag: "Refused", field: "goal", problem: "Pick the day to reach it by." }
     }
     if (by < today) return { _tag: "Refused", field: "goal", problem: "That day has passed. Pick one still to come." }
@@ -141,7 +145,7 @@ export const briefWrites = (
       write("goal", `${followers.toLocaleString("en-GB")} followers by ${by}`, {
         _tag: "goal",
         followers,
-        by: DateTime.makeUnsafe(`${by}T23:59:59Z`)
+        by: end.value
       })
     }
   }

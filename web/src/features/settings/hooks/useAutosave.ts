@@ -2,7 +2,12 @@ import { toast } from "@envoyos/tide-ui/toast"
 import { useForm, useStore } from "@tanstack/react-form"
 import { useCallback, useEffect, useRef, useState } from "react"
 
-/** Keep the last edit while a request runs. Blur and route changes flush the debounce. */
+const FAILED = "Couldn’t save this change."
+
+/**
+ * Keep the last edit while a request runs. Blur and route changes flush the debounce. Once the field is left and its
+ * saves are done, a newer `saved` replaces the edit, so a change made elsewhere shows.
+ */
 export function useAutosave<A>(saved: A, save: (value: A) => Promise<string | null>, delay = 650) {
   const [draft, setDraft] = useState<{ value: A } | null>(null)
   const form = useForm({ defaultValues: draft ?? { value: saved } })
@@ -13,13 +18,23 @@ export function useAutosave<A>(saved: A, save: (value: A) => Promise<string | nu
   const timer = useRef<number | undefined>(undefined)
   const revision = useRef(0)
   const mounted = useRef(true)
-  const flush = useCallback(() => {
+  // From the first edit until the field is left: a change from the server then waits, so typing is never replaced.
+  const editing = useRef(false)
+  const saving = useRef(0)
+  const send = useCallback(() => {
     window.clearTimeout(timer.current)
     const next = pending.current
     if (!next) return
     pending.current = null
-    queue.current = queue.current.then(next)
+    saving.current += 1
+    queue.current = queue.current.then(next).finally(() => {
+      saving.current -= 1
+    })
   }, [])
+  const flush = useCallback(() => {
+    editing.current = false
+    send()
+  }, [send])
   useEffect(() => {
     mounted.current = true
     return () => {
@@ -27,13 +42,20 @@ export function useAutosave<A>(saved: A, save: (value: A) => Promise<string | nu
       flush()
     }
   }, [flush])
+  useEffect(() => {
+    if (editing.current || pending.current || saving.current > 0) return
+    setDraft(null)
+    form.reset({ value: saved })
+  }, [form, saved])
   const change = useCallback((next: A) => {
+    editing.current = true
     setDraft({ value: next })
     form.reset({ value: next })
     const version = ++revision.current
     setProblem(null)
     pending.current = async () => {
-      const error = await save(next)
+      // A save that throws is a failed save: the queue goes on, and the field says so.
+      const error = await Promise.resolve().then(() => save(next)).catch(() => FAILED)
       if (version !== revision.current) return
       if (!mounted.current) {
         if (error) toast.error({ title: error })
@@ -42,8 +64,8 @@ export function useAutosave<A>(saved: A, save: (value: A) => Promise<string | nu
       setProblem(error)
     }
     window.clearTimeout(timer.current)
-    timer.current = window.setTimeout(flush, delay)
-  }, [delay, flush, form, save])
+    timer.current = window.setTimeout(send, delay)
+  }, [delay, send, form, save])
   const retry = useCallback(() => {
     change(value)
     flush()

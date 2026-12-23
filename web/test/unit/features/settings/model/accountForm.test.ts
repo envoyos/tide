@@ -87,6 +87,15 @@ describe("briefWrites", () => {
     )
   })
 
+  it("refuses a goal date that is no day", () => {
+    for (const by of ["2027-02-31", "2027-13-01"]) {
+      assert.deepStrictEqual(
+        briefWrites(ACCOUNT.id, BRIEF, { ...EMPTY, goal: { followers: "5000", by } }, TODAY),
+        { _tag: "Refused", field: "goal", problem: "Pick the day to reach it by." }
+      )
+    }
+  })
+
   it("refuses a goal date in the past", () => {
     assert.deepStrictEqual(
       briefWrites(ACCOUNT.id, BRIEF, { ...EMPTY, goal: { followers: "5000", by: "2026-12-10" } }, TODAY),
