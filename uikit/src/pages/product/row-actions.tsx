@@ -24,7 +24,8 @@ const HANDLERS: RowActionHandlers = {
   onPosted: said("Marked as posted"),
   onEdit: said("Editor opens in the row"),
   onNote: said("Note dialog opens"),
-  onSkip: said("Skip dialog opens")
+  onSkip: said("Skip dialog opens"),
+  onAsk: said("Ask tide opens on the post")
 }
 const WITH_EXTENSION: RowActionHandlers = { ...HANDLERS, onUseInX: said("X's composer opens with the text") }
 const WITHDRAWN = { why: "your agent took it back" }
@@ -71,15 +72,18 @@ export default function RowActionsPage() {
   return (
     <Section
       title="Menu per status"
-      lead="Proposed offers everything; kept has no Keep; scheduled swaps Schedule for Unschedule; a closed one offers Open and Copy."
+      lead="Proposed offers everything. Kept has no Keep. Scheduled swaps Schedule for Unschedule. A closed one offers Open and Copy."
     >
       <Preview height="lg">
         <Menu />
       </Preview>
       <Note>
-        Use in X shows only with the extension. A withdrawn suggestion says why at the top and offers Open and Copy.
-        With shortcuts on, O, P, L, D, E, N and S sit beside the items, for a list that binds them: hidden targets carry
-        data-action so the list's keys reach them. A move a row doesn't hand over is hidden, never disabled.
+        Use in X shows only with the extension. A withdrawn suggestion says why at the top and offers Open and Copy. A
+        move the row doesn't hand over is hidden, never disabled.
+      </Note>
+      <Note>
+        With shortcuts on, each item shows its key: O, A, P, L, D, E, N, C and S. The list binds them, and J and K move
+        between suggestions.
       </Note>
     </Section>
   )

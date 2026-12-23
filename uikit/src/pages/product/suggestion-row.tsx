@@ -41,6 +41,7 @@ const ACTIONS: RowActionHandlers = {
   onEdit: said("Editor opens in the row"),
   onNote: said("Note dialog opens"),
   onSkip: said("Skip dialog opens"),
+  onAsk: said("Ask tide opens on the post"),
   onUseInX: said("X's composer opens with the text")
 }
 
