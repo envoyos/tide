@@ -2,12 +2,18 @@ import { useCallback, useState } from "react"
 
 import { Badge } from "@envoyos/tide-ui/badge"
 import { Button } from "@envoyos/tide-ui/button"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger
+} from "@envoyos/tide-ui/dropdown-menu"
 import { SegmentedControl, SegmentedControlItem } from "@envoyos/tide-ui/segmented-control"
 import { Skeleton } from "@envoyos/tide-ui/skeleton"
-import { Switch } from "@envoyos/tide-ui/switch"
 import { LoadProblem } from "@envoyos/tide-ui/tide/load-problem"
 import { SettingsRow, SettingsSection } from "@envoyos/tide-ui/tide/settings/settings-section"
-import { BotIcon, EllipsisIcon, MoonIcon, PlusIcon, PuzzleIcon } from "lucide-react"
+import { toast } from "@envoyos/tide-ui/toast"
+import { BotIcon, EllipsisIcon, PencilIcon, PlusIcon, PuzzleIcon, Trash2Icon } from "lucide-react"
 
 type State = "ready" | "loading" | "empty" | "error"
 
@@ -20,22 +26,48 @@ const STATES: ReadonlyArray<readonly [State, string]> = [
 
 const AGENT = <BotIcon />
 const EXTENSION = <PuzzleIcon />
-const QUIET = <MoonIcon />
-const NEW_DEVICE = (
-  <Button variant="outline" size="sm">
-    <PlusIcon aria-hidden="true" />
-    New device
-  </Button>
-)
-const MENU = (
-  <Button variant="ghost" size="icon-sm" aria-label="More" className="text-icon">
-    <EllipsisIcon aria-hidden="true" />
-  </Button>
-)
+const PENCIL = <PencilIcon />
+const TRASH = <Trash2Icon />
+
 const DEVICES = [
   { name: "Claude on the laptop", line: "Reads and writes, used 2 hours ago.", icon: AGENT, fresh: false },
   { name: "Chrome on macOS", line: "Reads, uploads captures and asks tide, never used.", icon: EXTENSION, fresh: true }
 ] as const
+
+const newDevice = () => toast("New device opens")
+const pairExtension = () => toast("Pair the extension opens")
+
+const ACTION = (
+  <>
+    <Button variant="outline" size="sm" onClick={newDevice}>
+      <PlusIcon aria-hidden="true" />
+      New device
+    </Button>
+    <Button size="sm" onClick={pairExtension}>
+      <PuzzleIcon aria-hidden="true" />
+      Pair the extension
+    </Button>
+  </>
+)
+
+function DeviceMenu({ name }: { readonly name: string }) {
+  const rename = useCallback(() => toast(`Rename ${name} opens`), [name])
+  const revoke = useCallback(
+    () => toast.success({ title: `${name} is revoked`, description: "Its token stops working now." }),
+    [name]
+  )
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger variant="ghost" size="icon-sm" aria-label={`More for ${name}`} className="text-icon">
+        <EllipsisIcon aria-hidden="true" />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-[180px]">
+        <DropdownMenuItem icon={PENCIL} onSelect={rename}>Rename</DropdownMenuItem>
+        <DropdownMenuItem icon={TRASH} destructive onSelect={revoke}>Revoke</DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+}
 
 function DeviceRows({ devices }: { readonly devices: typeof DEVICES }) {
   return devices.map((device) => (
@@ -50,7 +82,7 @@ function DeviceRows({ devices }: { readonly devices: typeof DEVICES }) {
       }
       description={device.line}
     >
-      {MENU}
+      <DeviceMenu name={device.name} />
     </SettingsRow>
   ))
 }
@@ -59,7 +91,6 @@ const renderDevices = (devices: typeof DEVICES) => <DeviceRows devices={devices}
 
 export default function CardAndRows() {
   const [state, setState] = useState<State>("ready")
-  const [quiet, setQuiet] = useState(true)
   const change = useCallback((next: string | null) => {
     const picked = STATES.find(([value]) => value === next)
     if (picked !== undefined) setState(picked[0])
@@ -80,27 +111,16 @@ export default function CardAndRows() {
           Example data
         </span>
       </div>
-      <SettingsSection
-        title="Devices"
-        description="Tokens that let the extension and your agents reach tide."
-        action={NEW_DEVICE}
-      >
+      <SettingsSection title="Connected devices" action={ACTION}>
         {state === "error" ?
           <LoadProblem onRetry={retry} className="my-3">Couldn't load your devices.</LoadProblem> :
           state === "empty" ?
-          (
-            <p className="py-5 text-[14px] text-fg-muted">
-              No devices yet. Make one for the extension, then one for each agent.
-            </p>
-          ) :
+          <p className="py-5 text-[14px] text-fg-muted">No connected devices.</p> :
           (
             <Skeleton data={state === "loading" ? undefined : DEVICES} sample={DEVICES} label="Loading devices">
               {renderDevices}
             </Skeleton>
           )}
-        <SettingsRow icon={QUIET} title="Quiet hours" description="Nothing arrives between these times.">
-          <Switch aria-label="Quiet hours" checked={quiet} onCheckedChange={setQuiet} />
-        </SettingsRow>
       </SettingsSection>
     </div>
   )

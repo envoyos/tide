@@ -110,12 +110,12 @@ export default function SettingsPage() {
     <>
       <Section
         title="Card and rows"
-        lead="Loading draws the rows' own shapes; an error says what didn't load with a retry; empty says what goes here and how to start."
+        lead="Settings, Devices: loading draws the rows' own shapes, an error says what didn't load with a retry, and empty says there is nothing yet."
       >
         <Preview example={cardAndRows} height="xl" />
         <Note>
-          A small control (a switch, a menu) stays beside the words on a phone; pass `stack` for a wide one (a field,
-          two buttons) and it drops under them.
+          A small control, like a switch or a menu, stays beside the words on a phone. For a wide one, like a field or
+          two buttons, pass `stack` and it drops under them.
         </Note>
       </Section>
       <Section
@@ -138,7 +138,7 @@ export default function SettingsPage() {
       </Section>
       <Section
         title="Usage bar"
-        lead="A limit and what fills it, each part in its colour with a legend. The share turns red past 90%."
+        lead="A limit and what fills it, each part in its color with a legend. The share turns red past 90%."
       >
         <Preview example={usage} height="md" />
       </Section>
