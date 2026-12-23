@@ -15,7 +15,7 @@ import {
   type MessagePart
 } from "@envoyos/tide-domain/ask/Conversation"
 import { NotFound } from "@envoyos/tide-domain/Errors"
-import type { ConversationId, UserId, XUserId } from "@envoyos/tide-domain/Ids"
+import { ConversationId, MessageId, type UserId, type XUserId } from "@envoyos/tide-domain/Ids"
 import { MemoryEntry } from "@envoyos/tide-domain/memory/Memory"
 import { AnglesShow } from "@envoyos/tide-domain/tools/AskTools"
 import { ToolCaller } from "@envoyos/tide-domain/tools/Caller"
@@ -143,7 +143,10 @@ export class Ask extends Context.Service<Ask, {
       const busy = new Set<string>()
 
       const run = Effect.fn("Ask.run")(function*(userId: UserId, input: AgUiSchema.RunAgentInput) {
-        const conversation = yield* conversations.get(userId, input.threadId as ConversationId)
+        // AG-UI sends the thread id as plain text.
+        const threadId = input.threadId
+        if (!Schema.is(ConversationId)(threadId)) return yield* new NotFound({ resource: "conversation", id: threadId })
+        const conversation = yield* conversations.get(userId, threadId)
         const last = input.messages.at(-1)
         const text = last?.role !== "user" ? "" : (typeof last.content === "string" ?
           last.content :
@@ -159,7 +162,7 @@ export class Ask extends Context.Service<Ask, {
         const subjectRead = thread.messages.some((message) =>
           message.role === "user" && message.parts.some((part) => part.type === "xPost")
         )
-        const messageId = typeid("message").toString() as Message["id"]
+        const messageId = MessageId.make(typeid("message").toString())
         const stopped = yield* Deferred.make<Stopped>()
         runs.set(input.runId, { userId, stopped })
         const done = Effect.sync(() => runs.delete(input.runId)).pipe(Effect.andThen(release))

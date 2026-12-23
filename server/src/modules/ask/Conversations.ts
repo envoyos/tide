@@ -35,9 +35,9 @@ type MessageRow = typeof conversationMessages.$inferSelect
 
 const toConversation = (row: Row) =>
   new Conversation({
-    id: row.id as ConversationId,
+    id: row.id,
     surface: row.surface,
-    accountId: row.accountId as AccountId | null,
+    accountId: row.accountId,
     subject: row.subject,
     intent: row.intent,
     title: row.title,
@@ -47,7 +47,7 @@ const toConversation = (row: Row) =>
 
 const toMessage = (row: MessageRow) =>
   new Message({
-    id: row.id as MessageId,
+    id: row.id,
     role: row.role,
     parts: row.parts,
     model: row.model,
@@ -106,9 +106,8 @@ export class Conversations extends Context.Service<Conversations, {
     Effect.gen(function*() {
       const db = yield* Database
       const accounts = yield* Accounts
-      const owner = (userId: UserId) => userId
       const ownedBy = (userId: UserId, id: ConversationId) =>
-        and(eq(conversations.userId, owner(userId)), eq(conversations.id, id))
+        and(eq(conversations.userId, userId), eq(conversations.id, id))
 
       const start = Effect.fn("Conversations.start")(function*(userId: UserId, input: {
         readonly surface: AskSurface
@@ -119,7 +118,7 @@ export class Conversations extends Context.Service<Conversations, {
         if (input.account !== undefined) yield* accounts.get(userId, input.account)
         const now = yield* DateTime.now
         const [row] = yield* db.insert(conversations).values({
-          userId: owner(userId),
+          userId: userId,
           id: ConversationId.make(typeid("conversation").toString()),
           surface: input.surface,
           accountId: input.account ?? null,
@@ -140,7 +139,7 @@ export class Conversations extends Context.Service<Conversations, {
         const size = query.pageSize ?? DEFAULT_PAGE_SIZE
         const key = sql<string>`${conversations.id}::text`
         const rows = yield* db.select().from(conversations).where(and(
-          eq(conversations.userId, owner(userId)),
+          eq(conversations.userId, userId),
           query.source === "outsideX" ?
             sql`${conversations.surface} <> 'extension'` :
             query.source === "extension"
@@ -169,7 +168,7 @@ export class Conversations extends Context.Service<Conversations, {
       const thread = Effect.fn("Conversations.thread")(function*(userId: UserId, id: ConversationId) {
         const conversation = yield* get(userId, id)
         const rows = yield* db.select().from(conversationMessages).where(and(
-          eq(conversationMessages.userId, owner(userId)),
+          eq(conversationMessages.userId, userId),
           eq(conversationMessages.conversationId, id)
         )).orderBy(asc(conversationMessages.createdAt), asc(conversationMessages.id)).pipe(Effect.orDie)
         return new ConversationThread({ conversation, messages: rows.map(toMessage) })
@@ -181,7 +180,7 @@ export class Conversations extends Context.Service<Conversations, {
           const [row] = yield* db.transaction(Effect.fnUntraced(function*(tx) {
             yield* tx.update(conversations).set({ updatedAt: now }).where(ownedBy(userId, id))
             return yield* tx.insert(conversationMessages).values({
-              userId: owner(userId),
+              userId: userId,
               conversationId: id,
               id: message.id ?? MessageId.make(typeid("message").toString()),
               role: message.role,
@@ -214,11 +213,11 @@ export class Conversations extends Context.Service<Conversations, {
         yield* get(userId, id)
         yield* db.transaction(Effect.fnUntraced(function*(tx) {
           yield* tx.update(suggestions).set({ conversationId: null }).where(and(
-            eq(suggestions.userId, owner(userId)),
+            eq(suggestions.userId, userId),
             eq(suggestions.conversationId, id)
           ))
           yield* tx.update(telegramThreads).set({ conversationId: null }).where(and(
-            eq(telegramThreads.userId, owner(userId)),
+            eq(telegramThreads.userId, userId),
             eq(telegramThreads.conversationId, id)
           ))
           yield* tx.delete(conversations).where(ownedBy(userId, id))

@@ -1,5 +1,5 @@
 import { assert, layer } from "@effect/vitest"
-import type { ConversationId, UserId, XPostId, XUserId } from "@envoyos/tide-domain/Ids"
+import { type ConversationId, type UserId, XPostId, XUserId } from "@envoyos/tide-domain/Ids"
 import * as Effect from "effect/Effect"
 import * as Stream from "effect/Stream"
 import { Ask, SAY } from "../../../../src/modules/ask/Ask.ts"
@@ -31,11 +31,11 @@ layer(TestFeatures)("Ask", (it) => {
       const settings = yield* UserSettings
       const conversations = yield* Conversations
       yield* savePosts(user.id, [
-        plainPost({ id: "501" as XPostId, authorId: "7" as XUserId, text: "Retries hide outages." })
+        plainPost({ id: XPostId.make("501"), authorId: XUserId.make("7"), text: "Retries hide outages." })
       ])
       const conversation = yield* conversations.start(user.id, {
         surface: "web",
-        subject: { _tag: "Post", postId: "501" as XPostId }
+        subject: { _tag: "Post", postId: XPostId.make("501") }
       })
       yield* (yield* RecordedModel).record({
         to: "Do you agree?",

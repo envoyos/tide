@@ -1,4 +1,5 @@
 import { assert, layer } from "@effect/vitest"
+import { NotFound } from "@envoyos/tide-domain/Errors"
 import { XPostId } from "@envoyos/tide-domain/Ids"
 import * as Effect from "effect/Effect"
 import * as Stream from "effect/Stream"
@@ -52,5 +53,20 @@ layer(testFeatures(Models.layerOff))("Ask without a key", (it) => {
           ["assistant", [{ type: "text", text: "To use Ask, open Settings → AI usage and set up Drafting." }]]
         ]]
       )
+    }))
+
+  it.effect("a thread id that names no conversation is NotFound", () =>
+    Effect.gen(function*() {
+      const { user } = yield* ownerFixture
+
+      const refused = yield* (yield* Ask).run(user.id, {
+        threadId: "thread-1",
+        runId: "run-1",
+        messages: [{ id: "m1", role: "user", content: "Hello?" }],
+        tools: [],
+        context: []
+      }).pipe(Effect.flip)
+
+      assert.deepStrictEqual(refused, new NotFound({ resource: "conversation", id: "thread-1" }))
     }))
 })

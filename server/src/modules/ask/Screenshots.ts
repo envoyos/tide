@@ -76,11 +76,10 @@ export class Screenshots extends Context.Service<Screenshots, {
       const db = yield* Database
       const storage = yield* ObjectStorage
       const jobs = yield* ModelJobs
-      const owner = (userId: UserId) => userId
 
       const rowOf = Effect.fnUntraced(function*(userId: UserId, mediaId: MediaId) {
         const [row] = yield* db.select().from(storedMedia).where(and(
-          eq(storedMedia.userId, owner(userId)),
+          eq(storedMedia.userId, userId),
           eq(storedMedia.id, mediaId),
           eq(storedMedia.source, "screenshot")
         )).pipe(Effect.orDie)
@@ -100,7 +99,7 @@ export class Screenshots extends Context.Service<Screenshots, {
         const now = yield* DateTime.now
         const url = yield* db.transaction((tx) => Effect.gen(function*() {
           yield* tx.insert(storedMedia).values({
-            userId: owner(userId),
+            userId: userId,
             id: mediaId,
             source: "screenshot",
             xPostId: null,
@@ -121,7 +120,7 @@ export class Screenshots extends Context.Service<Screenshots, {
             ? Effect.fail(new Conflict({ reason: "storageFull" }))
             : Effect.die(cause)
         ))
-        return new MediaUpload({ mediaId: mediaId as MediaId, url, expiresAt: DateTime.addDuration(now, UPLOAD_TTL) })
+        return new MediaUpload({ mediaId, url, expiresAt: DateTime.addDuration(now, UPLOAD_TTL) })
       })
 
       const confirm = Effect.fn("Screenshots.confirm")(function*(userId: UserId, mediaId: MediaId) {
@@ -136,7 +135,7 @@ export class Screenshots extends Context.Service<Screenshots, {
         ) {
           yield* storage.delete(row.key).pipe(Effect.orDie)
           yield* db.delete(storedMedia).where(
-            and(eq(storedMedia.userId, owner(userId)), eq(storedMedia.id, mediaId))
+            and(eq(storedMedia.userId, userId), eq(storedMedia.id, mediaId))
           ).pipe(Effect.orDie)
           return yield* new InvalidRequest({ field: "media", problem: "invalid" })
         }
@@ -148,7 +147,7 @@ export class Screenshots extends Context.Service<Screenshots, {
           width: size.width,
           height: size.height,
           confirmedAt: yield* DateTime.now
-        }).where(and(eq(storedMedia.userId, owner(userId)), eq(storedMedia.id, mediaId))).pipe(
+        }).where(and(eq(storedMedia.userId, userId), eq(storedMedia.id, mediaId))).pipe(
           Effect.orDie
         )
       })
@@ -190,7 +189,7 @@ export class Screenshots extends Context.Service<Screenshots, {
         )
         const now = yield* DateTime.now
         yield* db.insert(storedMedia).values({
-          userId: owner(userId),
+          userId: userId,
           id: mediaId,
           source: "screenshot",
           xPostId: null,
@@ -205,7 +204,7 @@ export class Screenshots extends Context.Service<Screenshots, {
           createdAt: now,
           confirmedAt: now
         }).pipe(Effect.orDie)
-        return mediaId as MediaId
+        return mediaId
       })
 
       return Screenshots.of({ upload, confirm, put, read })
