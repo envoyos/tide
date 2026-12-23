@@ -32,7 +32,17 @@ export default async function setup(project: TestProject) {
     "pg_isready -h 127.0.0.1 -U postgres",
     "--health-interval=1s",
     "--health-retries=30",
-    "pgvector/pgvector:1.0.0-pg19-trixie"
+    // Test data dies with the container, so PostgreSQL skips durability work and keeps it in memory.
+    "--tmpfs",
+    "/var/lib/postgresql",
+    "pgvector/pgvector:1.0.0-pg19-trixie",
+    "postgres",
+    "-c",
+    "fsync=off",
+    "-c",
+    "synchronous_commit=off",
+    "-c",
+    "full_page_writes=off"
   ], { env: { ...process.env, POSTGRES_PASSWORD: password } })
   try {
     for (let n = 0; n < 60; n++) {
