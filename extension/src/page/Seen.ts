@@ -1,8 +1,9 @@
 // Posts that were actually on screen: a post counts once at least half of it stayed visible for half a second. Each is
-// kept with the page it became visible on, and none that became visible on a private page (a post shared in messages).
+// kept with the page it became visible on, and none that became visible on a private page or in the messages drawer (a
+// post shared in messages).
 import { isPrivatePage } from "@envoyos/tide-x/Pages"
 import type { PageRecord } from "../capture/PageRecord.ts"
-import { POST, postIdOf } from "../shared/PostDom.ts"
+import { POST, postIdOf, PRIVATE_PANEL } from "../shared/PostDom.ts"
 
 /** The least time a post must stay on screen to count as seen. */
 export const MIN_DWELL_MS = 500
@@ -33,7 +34,7 @@ export const watchSeen = (document: Document) => {
     const onPrivate = isPrivatePage(document.location.pathname)
     for (const entry of entries) {
       if (!entry.isIntersecting) finish(entry.target, now)
-      else if (onPrivate) visibleSince.delete(entry.target)
+      else if (onPrivate || entry.target.closest(PRIVATE_PANEL) !== null) visibleSince.delete(entry.target)
       else visibleSince.set(entry.target, { at: now, pageUrl })
     }
   }, { threshold: 0.5 })

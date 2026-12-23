@@ -1,6 +1,6 @@
 import type { XPostId } from "@envoyos/tide-domain/Ids"
 import { isPrivatePage } from "@envoyos/tide-x/Pages"
-import { POST, postIdOf } from "../shared/PostDom.ts"
+import { POST, postIdOf, PRIVATE_PANEL } from "../shared/PostDom.ts"
 
 export const X = {
   post: `${POST}, [data-testid='cellInnerDiv']`,
@@ -15,7 +15,7 @@ export const X = {
   editor:
     "[data-testid='tweetTextarea_0'][contenteditable='true'], [data-testid='tweetTextarea_0'] [contenteditable='true']",
   submit: "[data-testid='tweetButton'], [data-testid='tweetButtonInline']",
-  drawer: "[data-testid='DMDrawer'], [data-testid='DMConversation'], [data-testid='DmActivityContainer']",
+  drawer: PRIVATE_PANEL,
   primary: "[data-testid='primaryColumn']",
   profile: "[data-testid='UserName']",
   hover: "[data-testid='HoverCard']",

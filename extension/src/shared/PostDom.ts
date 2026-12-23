@@ -1,10 +1,14 @@
 // Posts in X's page, as the capture (posts on screen, interface events) and the overlay both find them: the post's
-// article, its id from its timestamp's link, and its author from the name's profile link. One place, so a change to
-// X's markup is one edit for both.
+// article, its id from its timestamp's link, and its author from the name's profile link; and the parts of the page
+// both leave alone. One place, so a change to X's markup is one edit for both.
 import type { XPostId } from "@envoyos/tide-domain/Ids"
 
 /** A post in a timeline, a thread or a profile. */
 export const POST = "article, [data-testid='tweet']"
+
+/** Panels X shows over public pages that hold private messages: nothing inside them is captured or overlaid. */
+export const PRIVATE_PANEL =
+  "[data-testid='DMDrawer'], [data-testid='DMConversation'], [data-testid='DmActivityContainer']"
 
 /** A post may have a text timestamp or just a link to its analytics. Ignore embedded quotes. */
 export const postIdOf = (article: Element): XPostId | undefined => {

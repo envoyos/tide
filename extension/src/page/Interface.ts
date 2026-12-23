@@ -1,9 +1,9 @@
 // What is done in X's interface: clicks on buttons, links, menu items and tabs (with the post they were on), keyboard
 // shortcuts, video playing, and the tab gaining or losing focus. Never on private pages (messages, settings, sign-in
-// flows), never a click on a link to one, never what is typed, and never what is copied.
+// flows) or in the messages drawer, never a click on a link to one, never what is typed, and never what is copied.
 import { isPrivatePage, isPrivateUrl } from "@envoyos/tide-x/Pages"
 import type { PageRecord } from "../capture/PageRecord.ts"
-import { authorOf, POST, postIdOf } from "../shared/PostDom.ts"
+import { authorOf, POST, postIdOf, PRIVATE_PANEL } from "../shared/PostDom.ts"
 
 type UiRecord = Extract<PageRecord, { readonly kind: "ui" }>
 
@@ -58,6 +58,9 @@ export const actionOf = (target: NonNullable<UiRecord["target"]>, inMenu: boolea
   return `${target.role ?? "?"}:${target.label ?? target.text ?? "?"}`
 }
 
+// Inside the messages drawer.
+const isExcluded = (target: EventTarget | null) => target instanceof Element && target.closest(PRIVATE_PANEL) !== null
+
 /** Watches `document` for what is done in X's interface, handing each record to `emit`. */
 export const watchInterface = (document: Document, emit: (record: UiRecord) => void, signal?: AbortSignal) => {
   const options = signal ? { signal } : {}
@@ -69,7 +72,7 @@ export const watchInterface = (document: Document, emit: (record: UiRecord) => v
   let menuPost: UiRecord["post"]
 
   document.addEventListener("click", (event) => {
-    if (isPrivate() || !(event.target instanceof Element)) return
+    if (isPrivate() || !(event.target instanceof Element) || isExcluded(event.target)) return
     const target = targetOf(event.target, location)
     if (target === undefined || (target.href !== undefined && isPrivateUrl(target.href))) return
     const inMenu = event.target.closest("[role='menu'], [data-testid='Dropdown']") !== null
@@ -79,7 +82,7 @@ export const watchInterface = (document: Document, emit: (record: UiRecord) => v
   }, { capture: true, ...options })
 
   document.addEventListener("keydown", (event) => {
-    if (isPrivate() || event.repeat) return
+    if (isPrivate() || event.repeat || isExcluded(event.target)) return
     const typing = event.target instanceof Element &&
       event.target.closest("input, textarea, [contenteditable='true'], [role='textbox']") !== null
     const submit = typing && event.key === "Enter" && (event.metaKey || event.ctrlKey)
@@ -90,7 +93,7 @@ export const watchInterface = (document: Document, emit: (record: UiRecord) => v
 
   for (const type of ["play", "pause", "ended"]) {
     document.addEventListener(type, (event) => {
-      if (isPrivate() || !(event.target instanceof HTMLMediaElement)) return
+      if (isPrivate() || !(event.target instanceof HTMLMediaElement) || isExcluded(event.target)) return
       const video = event.target
       record(present({
         action: `video:${type}`,
