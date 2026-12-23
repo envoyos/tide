@@ -13,12 +13,12 @@ function UsageGauge() {
   const gain = useCallback(() => {
     setUsed((value) => Math.min(value + 61, 1000))
     if (used + 61 >= 900) {
-      toast.warning("Storage almost full", { description: "Free up space or upgrade your plan" })
+      toast.warning("Storage almost full", { description: "Free up space or upgrade your plan." })
     }
   }, [used])
   const clear = useCallback(() => {
     setUsed(0)
-    toast.success(`Freed ${used.toLocaleString()} GB`, { description: "Old backups and trash were removed" })
+    toast.success(`Freed ${used.toLocaleString()} GB`, { description: "Old backups and trash were removed." })
   }, [used])
   return (
     <div className="flex flex-col items-center gap-4">

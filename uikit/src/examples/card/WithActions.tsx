@@ -16,7 +16,7 @@ export default function WithActions() {
   const buy = useCallback(async () => {
     await upgrade()
     setPro(true)
-    toast.success("Welcome to Pro", { description: "Your card ending 4242 was charged $12" })
+    toast.success("Welcome to Pro", { description: "Your card ending 4242 was charged $12." })
   }, [])
   const downgrade = useCallback(() => {
     setPro(false)

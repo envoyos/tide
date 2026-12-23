@@ -7,11 +7,11 @@ export default function ColorAndShape() {
     <div className="flex flex-wrap items-center justify-center gap-3">
       <div className="flex flex-col items-center gap-3">
         <Avatar name={ACME.name} color={ACME.color} />
-        <span className="font-mono text-[11px] text-fg-subtle">{ACME.name}, custom colour</span>
+        <span className="font-mono text-[11px] text-fg-subtle">{ACME.name}, custom color</span>
       </div>
       <div className="flex flex-col items-center gap-3">
         <Avatar name="Theo Park" />
-        <span className="font-mono text-[11px] text-fg-subtle">Theo Park, derived colour</span>
+        <span className="font-mono text-[11px] text-fg-subtle">Theo Park, derived color</span>
       </div>
       <div className="flex flex-col items-center gap-3">
         <Avatar name={NORTHWIND.name} shape="square" color={NORTHWIND.color} />

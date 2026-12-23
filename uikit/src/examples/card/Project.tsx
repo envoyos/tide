@@ -29,7 +29,7 @@ const ARCHIVE_ICON = <ArchiveIcon aria-hidden="true" />
 export default function Project() {
   const [archived, setArchived] = useState(false)
   const [done, setDone] = useState(34)
-  const rename = useCallback(() => toast("Rename is a demo", { description: "Website keeps its name" }), [])
+  const rename = useCallback(() => toast("Rename is a demo", { description: "Website keeps its name." }), [])
   const duplicate = useCallback(() => toast.success("Duplicated as Website copy"), [])
   const toggleArchive = useCallback(() => {
     setArchived(!archived)

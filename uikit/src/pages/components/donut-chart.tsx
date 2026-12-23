@@ -16,7 +16,7 @@ const DONUT_PROPS = [
   {
     name: "segments",
     type: "readonly DonutSegment[]",
-    description: "key, label, value, optional colour and icon."
+    description: "key, label, value, optional color and icon."
   },
   { name: "label", type: "string", description: "Read to screen readers in place of the drawing." },
   {

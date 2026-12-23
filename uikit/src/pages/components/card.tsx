@@ -33,7 +33,7 @@ const PROPS = [
     name: "color",
     type: "string",
     default: "accent-solid",
-    description: "NameCard: background colour."
+    description: "NameCard: background color."
   },
   {
     name: "status",

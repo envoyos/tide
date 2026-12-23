@@ -19,7 +19,7 @@ export default function OnACard() {
     if (joined) {
       toast("You left the design review")
     } else {
-      toast.success("You joined the design review", { description: "Thursday at 14:00, added to your calendar" })
+      toast.success("You joined the design review", { description: "Thursday at 14:00, added to your calendar." })
     }
     setJoined(!joined)
   }, [joined])

@@ -23,7 +23,7 @@ const PROPS = [
     name: "tone",
     type: "\"neutral\" | \"valid\" | \"accent\" | \"warning\" | \"danger\" | \"dot\"",
     default: "\"neutral\"",
-    description: "TimelineMarker: colour."
+    description: "TimelineMarker: color."
   },
   { name: "dateTime", type: "string", description: "TimelineTime: machine-readable date." }
 ] as const

@@ -13,7 +13,7 @@ export default function Status() {
   const complete = useCallback(() => {
     setCurrent((value) => value + 1)
     if (current === SETUP.length - 1) {
-      toast.success("Setup complete", { description: "Your workspace is ready" })
+      toast.success("Setup complete", { description: "Your workspace is ready." })
     }
   }, [current])
   const restart = useCallback(() => setCurrent(0), [])

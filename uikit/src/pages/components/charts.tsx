@@ -65,7 +65,7 @@ const CARD_PROPS = [
     name: "trend",
     type: "\"up\" | \"down\" | \"flat\"",
     default: "\"up\"",
-    description: "Colours the delta."
+    description: "Colors the delta."
   },
   {
     name: "actions",

@@ -3,10 +3,14 @@ import { Separator } from "@envoyos/tide-ui/separator"
 import { toast } from "@envoyos/tide-ui/toast"
 import { Building2Icon, KeyRoundIcon, MailIcon } from "lucide-react"
 
+import { teamMember } from "../../docs/samples/team.ts"
+
+const GUILLERMO = teamMember("rauchg")
+
 const withSso = () => toast("Redirecting to your identity provider")
 const withPasskey = () => toast("Continuing with a passkey")
 const withEmail = () =>
-  toast.success("Check your inbox", { description: "We sent a sign-in link to guillermo@example.com" })
+  toast.success("Check your inbox", { description: `We sent a sign-in link to ${GUILLERMO.email}.` })
 
 export default function WithLabel() {
   return (

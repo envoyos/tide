@@ -22,7 +22,7 @@ const PROPS = [
     description: "Seeds the fallback; also the accessible name."
   },
   { name: "src", type: "string", description: "Image URL. Shows once loaded; the initial stays if it fails." },
-  { name: "color", type: "string", description: "Overrides the derived colour." },
+  { name: "color", type: "string", description: "Overrides the derived color." },
   {
     name: "size",
     type: "\"xs\" | \"sm\" | \"md\" | \"lg\" | \"xl\"",
@@ -57,11 +57,11 @@ export default function AvatarPage() {
         <Preview example={sizes} />
       </Section>
 
-      <Section title="Fallback colours">
+      <Section title="Fallback colors">
         <Preview example={fallbackColors} />
       </Section>
 
-      <Section title="Colour and shape">
+      <Section title="Color and shape">
         <Preview example={colorAndShape} />
       </Section>
 
