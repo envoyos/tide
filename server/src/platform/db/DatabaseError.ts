@@ -5,8 +5,9 @@
  * Effect's `SqlError` for raw SQL). At each call site:
  *
  * 1. A unique index the caller expects to collide on (two writers racing for one slot, a name taken): catch it with
- *    `Effect.catchIf(isUniqueViolation("<index>"), ...)` and fail with the domain error the caller answers, usually
- *    `Conflict`. Postgres code `23505`.
+ *    `Effect.catchIf(isUniqueViolation("<index>"), () => new Conflict(...), Effect.die)` and fail with the domain
+ *    error the caller answers, usually `Conflict`. Postgres code `23505`. Die on the rest in that same `catchIf`: a
+ *    trailing `Effect.orDie` would turn the `Conflict` into a defect too.
  * 2. A transaction that can lose a serialization race or a deadlock (codes `40001`, `40P01`): pipe it through
  *    {@link mapDatabaseErrors} and retry the whole transaction while the reason is `contention`.
  * 3. A caller that can wait out an outage (connection lost, pool exhausted, lock or statement timeout): pipe it
