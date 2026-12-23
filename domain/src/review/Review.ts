@@ -49,7 +49,24 @@ export const Approval = Schema.Struct({
   comments: Schema.Boolean
 })
 
-const id = Schema.String.check(Schema.isUUID())
+/**
+ * One approved review: its saved projection, behind one or more share links.
+ *
+ * @stability unstable
+ * @category ids
+ * @since 0.1.0
+ */
+export const ReviewId = Schema.String.check(Schema.isUUID()).pipe(
+  Schema.brand("ReviewId"),
+  Schema.annotate({ identifier: "@envoyos/tide-domain/review/Review/ReviewId" })
+)
+
+/**
+ * @stability unstable
+ * @category ids
+ * @since 0.1.0
+ */
+export type ReviewId = typeof ReviewId.Type
 
 /**
  * The URL is available once, on creation.
@@ -59,7 +76,7 @@ const id = Schema.String.check(Schema.isUUID())
  */
 export const ReviewLink = Schema.Struct({
   url: Schema.String.check(Schema.isPattern(/^https:\/\//)),
-  expiresAt: Schema.Int
+  expiresAt: Schema.DateTimeUtc
 })
 
 /**
@@ -72,9 +89,10 @@ export const Inventory = Schema.Struct({
   enabled: Schema.Boolean,
   remaining: Schema.Int,
   reviews: Schema.Array(Schema.Struct({
-    id,
-    share: id,
-    expiresAt: Schema.Int,
+    id: ReviewId,
+    /** The share link's id in Core. */
+    share: Schema.String.check(Schema.isUUID()),
+    expiresAt: Schema.DateTimeUtc,
     excerpt: Schema.String,
     images: Schema.Int,
     canComment: Schema.Boolean,

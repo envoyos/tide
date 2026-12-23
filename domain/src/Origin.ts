@@ -6,6 +6,7 @@
  */
 import * as Schema from "effect/Schema"
 import { ConversationId, CycleId, DeviceId } from "./Ids.ts"
+import { ModelJob } from "./models/Jobs.ts"
 
 /**
  * Who made a change:
@@ -41,7 +42,7 @@ export const Origin = Schema.Union([
   }),
   Schema.Struct({
     kind: Schema.Literal("model"),
-    job: Schema.String,
+    job: ModelJob,
     model: Schema.String,
     cycleId: Schema.optionalKey(CycleId)
   }),

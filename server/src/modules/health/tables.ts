@@ -2,7 +2,7 @@ import { HealthFlag } from "@envoyos/tide-domain/health/Health"
 import type { AccountId } from "@envoyos/tide-domain/Ids"
 import { foreignKey, integer, pgTable, primaryKey, real, text } from "drizzle-orm/pg-core"
 import * as Schema from "effect/Schema"
-import { dateTimeUtc, jsonbSchema, typeId } from "../../platform/db/columns.ts"
+import { dateTimeUtc, day, jsonbSchema, typeId } from "../../platform/db/columns.ts"
 import { accounts } from "../accounts/tables.ts"
 import { userId } from "../users/tables.ts"
 
@@ -16,7 +16,7 @@ import { userId } from "../users/tables.ts"
 export const accountHealthDaily = pgTable("account_health_daily", {
   userId: userId(),
   accountId: typeId<AccountId>("account")("account_id").notNull(),
-  day: text("day").notNull(),
+  day: day("day").notNull(),
   reachMedian7d: real("reach_median_7d"),
   reachMedian28d: real("reach_median_28d"),
   engagementRate7d: real("engagement_rate_7d"),

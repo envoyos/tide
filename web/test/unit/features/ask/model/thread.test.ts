@@ -1,5 +1,5 @@
 import { assert, describe, it } from "@effect/vitest"
-import { MemoryProposalEvent } from "@envoyos/tide-domain/ask/Angles"
+import { AngleId, MemoryProposalEvent } from "@envoyos/tide-domain/ask/Angles"
 import { Message } from "@envoyos/tide-domain/ask/Conversation"
 import { MessageId } from "@envoyos/tide-domain/Ids"
 import type * as AgUiSchema from "effect/ai/AgUiSchema"
@@ -11,8 +11,13 @@ import { memoryOf } from "../../../../fixtures/Memory.ts"
 const TURN = "message_01jf8zq3m27ab8c4d5e6f7g8h2"
 const AT = DateTime.makeUnsafe("2026-12-11T12:00:00Z")
 const ANGLES = [
-  { id: "call_1:0", kind: "reply", text: "Same here: the boring fix moved the number.", why: "Agrees, then adds" },
-  { id: "call_1:1", kind: "quote", text: "The part people skip.", why: "Names the point" }
+  {
+    id: AngleId.make("call_1:0"),
+    kind: "reply",
+    text: "Same here: the boring fix moved the number.",
+    why: "Agrees, then adds"
+  },
+  { id: AngleId.make("call_1:1"), kind: "quote", text: "The part people skip.", why: "Names the point" }
 ] as const
 const PROPOSAL = memoryOf(1, { status: "proposed", text: "Cap is my co-founder." })
 const ENCODED_PROPOSAL = Schema.encodeSync(Schema.toCodecJson(MemoryProposalEvent))({ entry: PROPOSAL })

@@ -6,7 +6,7 @@
 import { type installed, InstalledSession } from "@envoyos/runtime/Installed"
 import { documentResolver } from "@envoyos/runtime/Sharing"
 import { MediaId, SuggestionId, UserId } from "@envoyos/tide-domain/Ids"
-import { Approval } from "@envoyos/tide-domain/review/Review"
+import { Approval, Inventory, ReviewId, ReviewLink } from "@envoyos/tide-domain/review/Review"
 import { Config, Effect, Layer, Schema } from "effect"
 import * as ByteSize from "effect/ByteSize"
 import { HttpIncomingMessage, HttpRouter, HttpServerRequest, HttpServerResponse } from "effect/http"
@@ -25,6 +25,8 @@ const headers = {
 const failure = (status: number) => HttpServerResponse.empty({ status, headers })
 const uuid = Schema.is(Schema.String.check(Schema.isUUID()))
 const decode = Schema.decodeUnknownEffect(Approval, { onExcessProperty: "error" })
+const encodeInventory = Schema.encodeEffect(Schema.toCodecJson(Inventory))
+const encodeLink = Schema.encodeEffect(Schema.toCodecJson(ReviewLink))
 
 /** @internal */
 export const reviewRoutes = (owner: Owner) =>
@@ -65,7 +67,9 @@ export const reviewRoutes = (owner: Owner) =>
         "GET",
         root,
         protect((source) => Effect.gen(function*() {
-          return HttpServerResponse.jsonUnsafe(yield* reviewInventory(source, enabled), { headers })
+          return HttpServerResponse.jsonUnsafe(yield* encodeInventory(yield* reviewInventory(source, enabled)), {
+            headers
+          })
         }))
       ),
       HttpRouter.add(
@@ -88,14 +92,17 @@ export const reviewRoutes = (owner: Owner) =>
             Effect.flatMap(decode),
             Effect.mapError(() => new ReviewError({ status: 400 }))
           )
-          return HttpServerResponse.jsonUnsafe(yield* approveReview(source, approval), { status: 201, headers })
+          return HttpServerResponse.jsonUnsafe(yield* encodeLink(yield* approveReview(source, approval)), {
+            status: 201,
+            headers
+          })
         }))
       ),
       HttpRouter.add(
         "DELETE",
         "/reviews/:suggestion/:id/:share",
         protect((source, { id, share }) => Effect.gen(function*() {
-          if (!uuid(id) || !uuid(share)) return failure(404)
+          if (!Schema.is(ReviewId)(id) || !uuid(share)) return failure(404)
           yield* withdrawReview(source, id, share)
           return HttpServerResponse.empty({ status: 204, headers })
         }))

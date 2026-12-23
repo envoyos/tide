@@ -4,6 +4,7 @@
  * @since 0.0.1
  */
 import * as Schema from "effect/Schema"
+import { Handle } from "../accounts/Account.ts"
 import { Scope } from "../Auth.ts"
 import { AccountId, DeviceId, UserId, XUserId } from "../Ids.ts"
 import { User } from "../users/User.ts"
@@ -70,7 +71,7 @@ export class NewDevice extends Schema.Class<NewDevice>("@envoyos/tide-domain/dev
  */
 export class DeviceAccount extends Schema.Class<DeviceAccount>("@envoyos/tide-domain/devices/Device/DeviceAccount")({
   id: AccountId,
-  handle: Schema.String,
+  handle: Handle,
   xUserId: Schema.NullOr(XUserId),
   verified: Schema.Boolean
 }) {}

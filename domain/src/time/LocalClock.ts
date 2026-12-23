@@ -97,6 +97,24 @@ export const dayOf = (at: DateTime.DateTime.Input, timeZone: string): Day => {
 }
 
 /**
+ * The calendar day before `day`.
+ *
+ * **Example** (Across a month)
+ *
+ * ```ts import.meta.vitest
+ * import { assert } from "@effect/vitest"
+ * import { Day, dayBeforeOf } from "@envoyos/tide-domain/time/LocalClock"
+ *
+ * assert.strictEqual(dayBeforeOf(Day.make("2026-03-01")), "2026-02-28")
+ * ```
+ *
+ * @stability unstable
+ * @category getters
+ * @since 0.1.0
+ */
+export const dayBeforeOf = (day: Day): Day => dayOf(Date.parse(`${day}T12:00:00Z`) - 86_400_000, "UTC")
+
+/**
  * `day` at `hour` (0 to 23) on the user's clock in `timeZone`; an hour past 23 runs into the next days.
  *
  * @stability unstable

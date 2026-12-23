@@ -16,7 +16,10 @@ import { Forbidden } from "../Errors.ts"
  */
 export class McpConfig extends Schema.Class<McpConfig>("@envoyos/tide-domain/api/McpApi/McpConfig")({
   url: Schema.String,
-  config: Schema.Record(Schema.String, Schema.Unknown),
+  /** The client configuration to paste: one HTTP server, the workspace's MCP endpoint. */
+  config: Schema.Struct({
+    mcpServers: Schema.Record(Schema.String, Schema.Struct({ type: Schema.Literal("http"), url: Schema.String }))
+  }),
   scopes: Schema.Struct({ agent: Schema.Array(Schema.String), readOnly: Schema.Array(Schema.String) })
 }) {}
 

@@ -9,15 +9,35 @@ import * as Schema from "effect/Schema"
 import { AccountId, UserId, XUserId } from "../Ids.ts"
 
 /**
- * A handle on X, without the `@`: 1 to 15 letters, digits or underscores.
+ * A handle as X allows it, without the `@`: 1 to 15 letters, digits or underscores. Unbranded, for the people tide
+ * captured, whose handles stay as X sent them; an account's is a {@link Handle}.
+ *
+ * @stability unstable
+ * @category schemas
+ * @since 0.1.0
+ */
+export const XHandle = Schema.String.check(Schema.isPattern(/^[A-Za-z0-9_]{1,15}$/)).pipe(
+  Schema.annotate({ identifier: "@envoyos/tide-domain/accounts/Account/XHandle" })
+)
+
+/**
+ * The handle of an X account a user manages in tide.
  *
  * @stability unstable
  * @category schemas
  * @since 0.0.1
  */
-export const Handle = Schema.String.check(Schema.isPattern(/^[A-Za-z0-9_]{1,15}$/)).pipe(
+export const Handle = XHandle.pipe(
+  Schema.brand("Handle"),
   Schema.annotate({ identifier: "@envoyos/tide-domain/accounts/Account/Handle" })
 )
+
+/**
+ * @stability unstable
+ * @category schemas
+ * @since 0.1.0
+ */
+export type Handle = typeof Handle.Type
 
 /**
  * The colour that marks an account across the app, as lowercase `#rrggbb`.

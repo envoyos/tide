@@ -1,7 +1,7 @@
 import { assert, it } from "@effect/vitest"
 import { installed } from "@envoyos/runtime/Installed"
 import { Exchange } from "@envoyos/sdk/Installation"
-import { Inventory, ReviewLink } from "@envoyos/tide-domain/review/Review"
+import { Inventory, ReviewId, ReviewLink } from "@envoyos/tide-domain/review/Review"
 import { eq } from "drizzle-orm"
 import { ConfigProvider, DateTime, Effect, Layer, Schema } from "effect"
 import { HttpClient, HttpClientResponse, HttpRouter } from "effect/http"
@@ -35,14 +35,13 @@ const csrf = randomUUID()
 const share = randomUUID()
 const token = randomUUID()
 const url = "https://share.example.org/#" + token
-const id = Schema.String.check(Schema.isUUID())
 const publish = Schema.Struct({
-  id,
+  id: ReviewId,
   revision: Schema.String,
   options: Schema.Struct({ actions: Schema.Array(Schema.String), live: Schema.Boolean, expiresAt: Schema.Int })
 })
 const decode = <A, I>(response: Response, schema: Schema.Codec<A, I>) =>
-  Effect.promise(() => response.json()).pipe(Effect.flatMap(Schema.decodeUnknownEffect(schema)))
+  Effect.promise(() => response.json()).pipe(Effect.flatMap(Schema.decodeUnknownEffect(Schema.toCodecJson(schema))))
 
 it.live("only owners can publish a pinned excerpt, read comments and withdraw a review", () =>
   Effect.gen(function*() {

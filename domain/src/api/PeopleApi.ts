@@ -5,7 +5,7 @@ import * as HttpApiEndpoint from "effect/http-api/HttpApiEndpoint"
 import * as HttpApiGroup from "effect/http-api/HttpApiGroup"
 import * as HttpApiSchema from "effect/http-api/HttpApiSchema"
 import * as Schema from "effect/Schema"
-import { Handle } from "../accounts/Account.ts"
+import { XHandle } from "../accounts/Account.ts"
 import { Authentication } from "../Auth.ts"
 import { Forbidden, InvalidRequest, NotFound } from "../Errors.ts"
 import { AccountId, XUserId } from "../Ids.ts"
@@ -43,17 +43,17 @@ export class PeopleApi extends HttpApiGroup.make("people").add(
   }),
   // Kept for clients built before `person`: the static `/people/waiting` shadows it for the handle `waiting`.
   HttpApiEndpoint.get("get", "/people/:handle", {
-    params: { handle: Handle },
+    params: { handle: XHandle },
     success: PersonDetail,
     error: [Forbidden, NotFound]
   }),
   HttpApiEndpoint.get("person", "/person/:handle", {
-    params: { handle: Handle },
+    params: { handle: XHandle },
     success: PersonDetail,
     error: [Forbidden, NotFound]
   }),
   HttpApiEndpoint.get("history", "/people/:handle/history", {
-    params: { handle: Handle },
+    params: { handle: XHandle },
     query: { ...AccountQuery, ...PageQuery },
     success: Page(Interaction),
     error: [Forbidden, NotFound, InvalidRequest]

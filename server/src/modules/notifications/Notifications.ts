@@ -3,7 +3,7 @@ import { Unavailable } from "@envoyos/tide-domain/Errors"
 import { type AccountId, UserId } from "@envoyos/tide-domain/Ids"
 import { heldBack, type NotificationKind, sendableAt } from "@envoyos/tide-domain/notifications/Notification"
 import type { TelegramAction } from "@envoyos/tide-domain/telegram/Actions"
-import { dayOf } from "@envoyos/tide-domain/time/LocalClock"
+import { type Day, dayOf } from "@envoyos/tide-domain/time/LocalClock"
 import { and, count, eq, gt, isNotNull, isNull, lte, or } from "drizzle-orm"
 import { Option } from "effect"
 import * as ChatThread from "effect/chat/ChatThread"
@@ -130,7 +130,7 @@ export class Notifications extends Context.Service<Notifications, {
           isNotNull(notificationLog.messageId),
           gt(notificationLog.sentAt, DateTime.subtract(now, { minutes: 5 }))
         )
-      const countDay = Effect.fnUntraced(function*(userId: UserId, day: string) {
+      const countDay = Effect.fnUntraced(function*(userId: UserId, day: Day) {
         const rows = yield* db.select({ kind: notificationLog.kind, n: count() }).from(notificationLog).where(
           and(eq(notificationLog.userId, owner(userId)), eq(notificationLog.day, day), liveClaim(yield* DateTime.now))
         ).groupBy(notificationLog.kind).pipe(Effect.orDie)

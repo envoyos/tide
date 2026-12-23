@@ -1,6 +1,6 @@
 // The world one preview tab runs on: the person, their accounts and settings, everything captured for each account,
 // and the suggestions built on it. The mock API reads and changes it in place.
-import { Account } from "@envoyos/tide-domain/accounts/Account"
+import { Account, Handle } from "@envoyos/tide-domain/accounts/Account"
 import type { SpendRow } from "@envoyos/tide-domain/api/ModelsApi"
 import type { TelegramLink } from "@envoyos/tide-domain/api/TelegramApi"
 import type { Conversation, Message } from "@envoyos/tide-domain/ask/Conversation"
@@ -82,7 +82,7 @@ const accountOf = (cast: Cast, account: CastAccount, now: number): Account =>
     id: account.id,
     userId: cast.userId,
     xUserId: account.capture === "never" ? null : accountXId(account),
-    handle: account.handle,
+    handle: Handle.make(account.handle),
     colour: account.colour,
     role: account.role ?? "main",
     verifiedAt: account.verified ? DateTime.makeUnsafe(now - (account.ageDays - 1) * DAY) : null,

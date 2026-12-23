@@ -4,7 +4,7 @@
  * @since 0.1.0
  */
 import type { MediaId, SuggestionId } from "@envoyos/tide-domain/Ids"
-import { type Approval, Inventory, ReviewLink } from "@envoyos/tide-domain/review/Review"
+import { type Approval, Inventory, type ReviewId, ReviewLink } from "@envoyos/tide-domain/review/Review"
 import { Effect, Schema } from "effect"
 
 const read = (path: string, init: RequestInit = {}) =>
@@ -21,7 +21,7 @@ const read = (path: string, init: RequestInit = {}) =>
 
 const decode = <A, I>(schema: Schema.Codec<A, I>) => (response: Response) =>
   Effect.tryPromise(() => response.json()).pipe(
-    Effect.flatMap(Schema.decodeUnknownEffect(schema)),
+    Effect.flatMap(Schema.decodeUnknownEffect(Schema.toCodecJson(schema))),
     Effect.mapError(() => "Couldn’t read Tide’s response. Refresh the review list.")
   )
 
@@ -57,7 +57,7 @@ export const reviews = (suggestion: SuggestionId, csrf: string) => {
     list: read(path).pipe(Effect.flatMap(decode(Inventory))),
     publish: (approval: typeof Approval.Type) =>
       read(path, { method: "POST", headers, body: JSON.stringify(approval) }).pipe(Effect.flatMap(decode(ReviewLink))),
-    revoke: (id: string, share: string) => read(path + "/" + id + "/" + share, { method: "DELETE", headers }),
+    revoke: (id: ReviewId, share: string) => read(path + "/" + id + "/" + share, { method: "DELETE", headers }),
     image: (id: MediaId) =>
       read(path + "/images/" + id).pipe(
         Effect.flatMap((response) => Effect.tryPromise({

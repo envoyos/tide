@@ -3,7 +3,7 @@ import { flagsOf, newFlags } from "@envoyos/tide-domain/health/Flags"
 import { type FlagCode, HealthDay, HealthToday } from "@envoyos/tide-domain/health/Health"
 import type { AccountId, UserId } from "@envoyos/tide-domain/Ids"
 import { median } from "@envoyos/tide-domain/results/Median"
-import { boundsOf, type Day, dayOf } from "@envoyos/tide-domain/time/LocalClock"
+import { boundsOf, type Day, dayBeforeOf, dayOf } from "@envoyos/tide-domain/time/LocalClock"
 import { and, arrayContains, desc, eq, gte, isNull, lt, lte, max, sql } from "drizzle-orm"
 import * as Context from "effect/Context"
 import * as DateTime from "effect/DateTime"
@@ -43,16 +43,6 @@ const toDay = (row: Row) =>
   })
 
 /**
- * The day before `day` (`YYYY-MM-DD`).
- *
- * @stability unstable
- * @category operations
- * @since 0.0.1
- */
-export const dayBefore = (day: string) =>
-  DateTime.formatIsoDate(DateTime.makeUnsafe(Date.parse(`${day}T12:00:00Z`) - DAY))
-
-/**
  * Each account's health, one row a day on the owner's clock: reach medians over 7 and 28 days (impressions from the
  * latest analytics, else views), engagement, follower change, posts, replies and unfollows, the last capture, and
  * the flags (`flagsOf`, with the brief's cadence). Computing a day again rewrites it; its explanation stays while its
@@ -77,9 +67,9 @@ export class HealthDaily extends Context.Service<HealthDaily, {
   /** Each account's latest day with flags, from yesterday or today: Home's banner. */
   readonly today: (userId: UserId) => Effect.Effect<ReadonlyArray<HealthToday>>
   /** The first day of the run of days `code` has been raised up to `day`. */
-  readonly firstDay: (userId: UserId, accountId: AccountId, day: string, code: FlagCode) => Effect.Effect<string>
+  readonly firstDay: (userId: UserId, accountId: AccountId, day: Day, code: FlagCode) => Effect.Effect<Day>
   /** Stores a day's explanation. */
-  readonly explained: (userId: UserId, accountId: AccountId, day: string, text: string) => Effect.Effect<void>
+  readonly explained: (userId: UserId, accountId: AccountId, day: Day, text: string) => Effect.Effect<void>
 }>()("@envoyos/tide-server/HealthDaily") {
   static readonly layer = Layer.effect(
     HealthDaily,
@@ -185,7 +175,7 @@ export class HealthDaily extends Context.Service<HealthDaily, {
         )
 
         const [before] = yield* db.select().from(accountHealthDaily).where(
-          and(key(userId, accountId), eq(accountHealthDaily.day, dayBefore(day)))
+          and(key(userId, accountId), eq(accountHealthDaily.day, dayBeforeOf(day)))
         ).pipe(Effect.orDie)
         const [stored] = yield* db.select({
           flags: accountHealthDaily.flags,
@@ -245,7 +235,7 @@ export class HealthDaily extends Context.Service<HealthDaily, {
       const firstDay = Effect.fn("HealthDaily.firstDay")(function*(
         userId: UserId,
         accountId: AccountId,
-        day: string,
+        day: Day,
         code: FlagCode
       ) {
         const rows = yield* db.select({ day: accountHealthDaily.day, flags: accountHealthDaily.flags })
@@ -253,7 +243,7 @@ export class HealthDaily extends Context.Service<HealthDaily, {
           .orderBy(desc(accountHealthDaily.day)).limit(60).pipe(Effect.orDie)
         let first = day
         for (const row of rows) {
-          if (row.day !== first && row.day !== dayBefore(first)) break
+          if (row.day !== first && row.day !== dayBeforeOf(first)) break
           if (!row.flags.some((flag) => flag.code === code)) break
           first = row.day
         }
@@ -263,7 +253,7 @@ export class HealthDaily extends Context.Service<HealthDaily, {
       const explained = Effect.fn("HealthDaily.explained")(function*(
         userId: UserId,
         accountId: AccountId,
-        day: string,
+        day: Day,
         text: string
       ) {
         yield* db.update(accountHealthDaily).set({ explanation: text })

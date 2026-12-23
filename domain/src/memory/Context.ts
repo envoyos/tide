@@ -9,6 +9,7 @@ import * as DateTime from "effect/DateTime"
 import { cadenceLine, type Progress } from "../cadence/Cadence.ts"
 import type { AccountId } from "../Ids.ts"
 import { estimateTokens } from "../text/Tokens.ts"
+import type { Day } from "../time/LocalClock.ts"
 import type { BriefField, MemoryData, MemoryEntry } from "./Memory.ts"
 
 /**
@@ -41,7 +42,7 @@ export interface BriefLine {
  * @since 0.0.1
  */
 export interface ContextWorld {
-  readonly day: string
+  readonly day: Day
   readonly account: { readonly id: AccountId; readonly handle: string } | null
   /** Facts and preferences about the owner. */
   readonly you: ReadonlyArray<MemoryEntry>

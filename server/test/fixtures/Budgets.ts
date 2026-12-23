@@ -4,6 +4,7 @@
  * @since 0.0.1
  */
 import type { UserId } from "@envoyos/tide-domain/Ids"
+import { Day } from "@envoyos/tide-domain/time/LocalClock"
 import { Clock, Context, Effect, Layer } from "effect"
 
 import { Models } from "../../src/platform/models/Models.ts"
@@ -50,7 +51,7 @@ export class BudgetFixture extends Context.Service<BudgetFixture, {
         if (!balance || (yield* Clock.currentTimeMillis) - balance.chargedAt >= days * 86400000) return []
 
         return [{
-          day: new Date(balance.chargedAt).toISOString().slice(0, 10),
+          day: Day.make(new Date(balance.chargedAt).toISOString().slice(0, 10)),
           role: "drafting",
           model: "writer",
           calls: 1,

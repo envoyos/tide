@@ -1,5 +1,5 @@
 /** Example accounts for the product pages: invented handles, each with its colour. */
-import { Account, AccountOverview } from "@envoyos/tide-domain/accounts/Account"
+import { Account, AccountOverview, Handle } from "@envoyos/tide-domain/accounts/Account"
 import { AccountId, UserId, XUserId } from "@envoyos/tide-domain/Ids"
 import type { AccountRef } from "@envoyos/tide-ui/tide/account-avatar"
 import * as DateTime from "effect/DateTime"
@@ -14,7 +14,7 @@ const account = (id: string, handle: string, colour: string, verified: boolean) 
     id: AccountId.make(`account_01jf8zq3m27ab8c4d5e6f7g8h${id}`),
     userId: USER,
     xUserId: XUserId.make(`98${id}`),
-    handle,
+    handle: Handle.make(handle),
     colour,
     role: "main",
     verifiedAt: verified ? DateTime.makeUnsafe("2026-11-02T10:00:00Z") : null,

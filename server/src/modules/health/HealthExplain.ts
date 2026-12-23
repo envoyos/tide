@@ -1,7 +1,7 @@
 import { flagLine, type HealthDay } from "@envoyos/tide-domain/health/Health"
 import type { AccountId, UserId } from "@envoyos/tide-domain/Ids"
 import { escapeMarkdown } from "@envoyos/tide-domain/notifications/Messages"
-import { dayOf, hasPassed } from "@envoyos/tide-domain/time/LocalClock"
+import { type Day, dayOf, hasPassed } from "@envoyos/tide-domain/time/LocalClock"
 import { and, eq, isNull } from "drizzle-orm"
 import type * as Prompt from "effect/ai/Prompt"
 import * as Context from "effect/Context"
@@ -90,7 +90,7 @@ export const healthPrompt = (input: {
  */
 export class HealthExplain extends Context.Service<HealthExplain, {
   /** Explains a day's flags; whether it wrote an explanation. */
-  readonly explain: (userId: UserId, accountId: AccountId, day: string) => Effect.Effect<boolean>
+  readonly explain: (userId: UserId, accountId: AccountId, day: Day) => Effect.Effect<boolean>
   /** Yesterday's health for each user whose clock passed 04:00, explained and sent. Returns the days computed. */
   readonly sweep: Effect.Effect<number>
 }>()("@envoyos/tide-server/HealthExplain") {
@@ -107,7 +107,7 @@ export class HealthExplain extends Context.Service<HealthExplain, {
       const notifications = yield* Notifications
       const settings = yield* UserSettings
 
-      const explain = Effect.fn("HealthExplain.explain")(function*(userId: UserId, accountId: AccountId, day: string) {
+      const explain = Effect.fn("HealthExplain.explain")(function*(userId: UserId, accountId: AccountId, day: Day) {
         const [stored] = yield* health.list(userId, { account: accountId, days: 60 }).pipe(
           Effect.map((days) => days.filter((each) => each.day === day)),
           Effect.orDie
@@ -148,7 +148,7 @@ export class HealthExplain extends Context.Service<HealthExplain, {
       })
 
       // Each flag of the day once per run of days it stands: with its explanation, or two hours after without.
-      const send = Effect.fnUntraced(function*(userId: UserId, accountId: AccountId, handle: string, day: string) {
+      const send = Effect.fnUntraced(function*(userId: UserId, accountId: AccountId, handle: string, day: Day) {
         const [row] = yield* db.select().from(accountHealthDaily).where(and(
           eq(accountHealthDaily.userId, userId),
           eq(accountHealthDaily.accountId, accountId),

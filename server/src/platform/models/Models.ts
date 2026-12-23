@@ -9,6 +9,7 @@ import { Intelligence, type Usage } from "@envoyos/sdk/Intelligence"
 import type { SpendRow } from "@envoyos/tide-domain/api/ModelsApi"
 import { ModelsOff } from "@envoyos/tide-domain/Errors"
 import type { UserId } from "@envoyos/tide-domain/Ids"
+import { Day } from "@envoyos/tide-domain/time/LocalClock"
 import { Context, Effect, Layer, Option, Schedule, Stream } from "effect"
 import { AiError, type LanguageModel } from "effect/ai"
 import { randomUUID } from "node:crypto"
@@ -204,7 +205,9 @@ export class Models extends Context.Service<
 
         const results = yield* reports(service, days)
 
-        return results.flatMap((report) => report ? report.history.map((row) => ({ ...row, role: report.role })) : [])
+        return results.flatMap((report) =>
+          report ? report.history.map((row) => ({ ...row, day: Day.make(row.day), role: report.role })) : []
+        )
           .sort((left, right) => right.day.localeCompare(left.day))
       }),
       draft: (stream) => Stream.unwrap(Effect.map(current, (models) => models.draft(stream))),

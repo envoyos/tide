@@ -1,5 +1,5 @@
 import { afterEach, assert, describe, it, vi } from "@effect/vitest"
-import type { Angle } from "@envoyos/tide-domain/ask/Angles"
+import { type Angle, AngleId } from "@envoyos/tide-domain/ask/Angles"
 import { act, useCallback, useState } from "react"
 import { userEvent } from "vitest/browser"
 
@@ -13,7 +13,7 @@ Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 afterEach(unmountAll)
 
 const ANGLE: Angle = {
-  id: "call_1:0",
+  id: AngleId.make("call_1:0"),
   kind: "reply",
   text: "Same here. The boring fix moved the number.",
   why: "Agrees, then adds"

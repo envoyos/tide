@@ -1,5 +1,5 @@
 import { assert, describe, it } from "@effect/vitest"
-import { Account } from "@envoyos/tide-domain/accounts/Account"
+import { Account, Handle } from "@envoyos/tide-domain/accounts/Account"
 import { AccountId, UserId } from "@envoyos/tide-domain/Ids"
 import { briefOf } from "@envoyos/tide-domain/memory/Memory"
 import * as DateTime from "effect/DateTime"
@@ -15,7 +15,7 @@ const ACCOUNT = new Account({
   id: AccountId.make("account_01jf8zq3m27ab8c4d5e6f7g8h1"),
   userId: UserId.make("user_01jf8zq3m27ab8c4d5e6f7g8h1"),
   xUserId: null,
-  handle: "sample123",
+  handle: Handle.make("sample123"),
   colour: "#6461e8",
   role: "main",
   verifiedAt: null,

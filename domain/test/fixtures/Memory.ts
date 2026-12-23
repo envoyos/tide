@@ -3,6 +3,7 @@
 import type { AccountId, MemoryId } from "@envoyos/tide-domain/Ids"
 import type { ContextWorld } from "@envoyos/tide-domain/memory/Context"
 import { MemoryEntry } from "@envoyos/tide-domain/memory/Memory"
+import { Day } from "@envoyos/tide-domain/time/LocalClock"
 import * as DateTime from "effect/DateTime"
 
 const ACCOUNT = "account_01jf8zq3m27ab8c4d5e6f7g8h1" as AccountId
@@ -36,7 +37,7 @@ export const ownerFact = (fields: Partial<MemoryEntry> = {}): MemoryEntry =>
 
 /** The context's world for @sample123 on 11 December 2026, with every section filled. */
 export const fullWorld: ContextWorld = {
-  day: "2026-12-11",
+  day: Day.make("2026-12-11"),
   account: { id: ACCOUNT, handle: "sample123" },
   you: [ownerFact()],
   brief: [
@@ -98,7 +99,7 @@ export const fullWorld: ContextWorld = {
 
 /** The world with nothing in it, on 11 December 2026. */
 export const emptyWorld: ContextWorld = {
-  day: "2026-12-11",
+  day: Day.make("2026-12-11"),
   account: null,
   you: [],
   brief: [],

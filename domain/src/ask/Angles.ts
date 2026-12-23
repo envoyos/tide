@@ -52,13 +52,32 @@ export const AngleInput = Schema.Struct({
 export type AngleInput = typeof AngleInput.Type
 
 /**
+ * An angle's id: `<toolCallId>:<index>`, the tool call that showed it and its place there.
+ *
+ * @stability unstable
+ * @category schemas
+ * @since 0.1.0
+ */
+export const AngleId = Schema.String.check(Schema.isPattern(/^.+:\d+$/)).pipe(
+  Schema.brand("AngleId"),
+  Schema.annotate({ identifier: "@envoyos/tide-domain/ask/Angles/AngleId" })
+)
+
+/**
+ * @stability unstable
+ * @category schemas
+ * @since 0.1.0
+ */
+export type AngleId = typeof AngleId.Type
+
+/**
  * An angle as stored and shown: its id is `<toolCallId>:<index>`, so keeping it reads it from the stored call.
  *
  * @stability unstable
  * @category schemas
  * @since 0.0.1
  */
-export const Angle = Schema.Struct({ id: Schema.String, ...AngleInput.fields })
+export const Angle = Schema.Struct({ id: AngleId, ...AngleInput.fields })
 
 /**
  * @stability unstable

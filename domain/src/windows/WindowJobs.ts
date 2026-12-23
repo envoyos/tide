@@ -6,6 +6,8 @@
  */
 import type * as Prompt from "effect/ai/Prompt"
 import * as Schema from "effect/Schema"
+import type { Handle } from "../accounts/Account.ts"
+import type { XPostId } from "../Ids.ts"
 
 /**
  * What `windowTriage` answers.
@@ -47,8 +49,8 @@ export const WindowDraft = Schema.Struct({
  * @since 0.0.1
  */
 export interface WindowSubject {
-  readonly postId: string
-  readonly account: string
+  readonly postId: XPostId
+  readonly account: Handle
   readonly brief: ReadonlyArray<string>
   readonly person: { readonly handle: string; readonly name: string; readonly bio: string | null }
   readonly circle: string

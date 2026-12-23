@@ -2,7 +2,7 @@ import { AccountRole } from "@envoyos/tide-domain/accounts/Account"
 import type { AccountId } from "@envoyos/tide-domain/Ids"
 import { sql } from "drizzle-orm"
 import { pgTable, primaryKey, text, uniqueIndex } from "drizzle-orm/pg-core"
-import { dateTimeUtc, typeId } from "../../platform/db/columns.ts"
+import { dateTimeUtc, handle, typeId } from "../../platform/db/columns.ts"
 import { userId } from "../users/tables.ts"
 
 /**
@@ -19,7 +19,7 @@ export const accounts = pgTable("accounts", {
   id: typeId<AccountId>("account")("id").notNull(),
   /** X's id for the account: learned from the first capture that sees it, then never changes. */
   xUserId: text("x_user_id"),
-  handle: text("handle").notNull(),
+  handle: handle("handle").notNull(),
   colour: text("colour").notNull(),
   role: text("role", { enum: AccountRole.literals }).notNull().default("main"),
   /** When the user's own extension first captured while signed in to X as this account. */

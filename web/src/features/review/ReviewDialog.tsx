@@ -12,7 +12,7 @@ import { Button } from "@envoyos/tide-ui/button"
 import { Checkbox } from "@envoyos/tide-ui/checkbox"
 import { Dialog, DialogBody, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@envoyos/tide-ui/dialog"
 import { Textarea } from "@envoyos/tide-ui/textarea"
-import { Effect } from "effect"
+import { DateTime, Effect } from "effect"
 import { useCallback, useEffect, useMemo, useState } from "react"
 
 import { reviews } from "./client.ts"
@@ -23,7 +23,7 @@ type Props = {
   readonly onOpenChange: (open: boolean) => void
 }
 
-const until = (expiresAt: number) => new Date(expiresAt).toLocaleString()
+const until = (expiresAt: DateTime.Utc) => DateTime.toDate(expiresAt).toLocaleString()
 
 /** @internal */
 export function ReviewDialog({ suggestion, csrf, onOpenChange }: Props) {

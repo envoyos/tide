@@ -1,5 +1,6 @@
 import {
   type Angle,
+  AngleId,
   ANGLES_EVENT,
   AnglesEvent,
   MEMORY_EVENT,
@@ -319,7 +320,10 @@ export class Ask extends Context.Service<Ask, {
                     if (Option.isSome(decoded)) {
                       angles.set(
                         part.id,
-                        decoded.value.angles.map((angle, index) => ({ id: `${part.id}:${index}`, ...angle }))
+                        decoded.value.angles.map((angle, index) => ({
+                          id: AngleId.make(`${part.id}:${index}`),
+                          ...angle
+                        }))
                       )
                     }
                   }

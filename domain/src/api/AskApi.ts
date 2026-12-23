@@ -7,6 +7,7 @@ import * as HttpApiError from "effect/http-api/HttpApiError"
 import * as HttpApiGroup from "effect/http-api/HttpApiGroup"
 import * as HttpApiSchema from "effect/http-api/HttpApiSchema"
 import * as Schema from "effect/Schema"
+import { AngleId } from "../ask/Angles.ts"
 import { AskSurface, Conversation, ConversationThread, Subject } from "../ask/Conversation.ts"
 import { Authentication } from "../Auth.ts"
 import { Conflict, Forbidden, InvalidRequest, ModelsOff, NotFound, OverBudget } from "../Errors.ts"
@@ -106,7 +107,7 @@ export class AskApi extends HttpApiGroup.make("ask").add(
     error: [Forbidden, NotFound]
   }),
   HttpApiEndpoint.post("keepAngle", "/ask/conversations/:id/angles/:angleId/keep", {
-    params: { ...conversation, angleId: Schema.String },
+    params: { ...conversation, angleId: AngleId },
     payload: Schema.Struct({
       open: Schema.Boolean,
       edited: Schema.optionalKey(Draft),

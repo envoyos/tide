@@ -1,6 +1,8 @@
+import type { Handle } from "@envoyos/tide-domain/accounts/Account"
+import type { Day } from "@envoyos/tide-domain/time/LocalClock"
 import { PARSER_VERSION } from "@envoyos/tide-x/ParserVersion"
 import { sql } from "drizzle-orm"
-import { customType, integer } from "drizzle-orm/pg-core"
+import { customType, integer, text } from "drizzle-orm/pg-core"
 import * as DateTime from "effect/DateTime"
 import * as Option from "effect/Option"
 import * as Schema from "effect/Schema"
@@ -25,6 +27,24 @@ export const typeId = <Id extends string = never>(prefix: string) =>
       return id as Id
     }
   })
+
+/**
+ * A day on the owner's clock (`YYYY-MM-DD`) as `text`, read as the domain's `Day`.
+ *
+ * @stability unstable
+ * @category operations
+ * @since 0.1.0
+ */
+export const day = (name: string) => text(name).$type<Day>()
+
+/**
+ * An X handle without the `@` as `text`, read as the domain's `Handle`.
+ *
+ * @stability unstable
+ * @category operations
+ * @since 0.1.0
+ */
+export const handle = (name: string) => text(name).$type<Handle>()
 
 /**
  * `timestamptz` read and written as Effect's `DateTime.Utc` (never the driver's string mode, which drops offsets).

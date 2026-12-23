@@ -1,5 +1,5 @@
 /** Example Ask tide for the product pages: angles of each kind and a conversation's turns. Every one is invented. */
-import type { Angle } from "@envoyos/tide-domain/ask/Angles"
+import { type Angle, AngleId } from "@envoyos/tide-domain/ask/Angles"
 import { MemoryEntry } from "@envoyos/tide-domain/memory/Memory"
 import type { AskTurnView } from "@envoyos/tide-ui/tide/ask/ask-thread"
 
@@ -10,25 +10,25 @@ export const ASK_PROPOSAL = new MemoryEntry({ ...FROM_CHAT, status: "proposed", 
 
 export const ANGLES: Readonly<Record<Angle["kind"], Angle>> = {
   reply: {
-    id: "call_1:0",
+    id: AngleId.make("call_1:0"),
     kind: "reply",
     text: "Same here. The boring fix was the one that moved the number. What did you try first?",
     why: "Agrees, then asks back, which tends to get a reply."
   },
   quote: {
-    id: "call_1:1",
+    id: AngleId.make("call_1:1"),
     kind: "quote",
     text: "This is the part people skip, and it's the only part that matters.",
     why: "A quote puts it in front of your own followers."
   },
   post: {
-    id: "call_1:2",
+    id: AngleId.make("call_1:2"),
     kind: "post",
     text: "Small wins this week: one bug fixed, two customers back, zero meetings.",
     why: "Your own take, no need to answer anyone."
   },
   thread: {
-    id: "call_1:3",
+    id: AngleId.make("call_1:3"),
     kind: "thread",
     text: "What shipping every Friday for a year taught me:",
     parts: [

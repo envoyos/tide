@@ -7,7 +7,7 @@ import { InstalledSession } from "@envoyos/runtime/Installed"
 import { listDocuments, publishDocument, revokeDocument } from "@envoyos/runtime/Sharing"
 import { DocumentView } from "@envoyos/sdk/Sharing"
 import type { MediaId } from "@envoyos/tide-domain/Ids"
-import { type Approval, type Inventory, reviewText } from "@envoyos/tide-domain/review/Review"
+import { type Approval, Inventory, ReviewId, ReviewLink, reviewText } from "@envoyos/tide-domain/review/Review"
 import { DRAFT_MEDIA, mediaOf } from "@envoyos/tide-domain/suggestions/Draft"
 import { effectiveDraft, isOpen } from "@envoyos/tide-domain/suggestions/Lifecycle"
 import { and, eq, gt, inArray, isNotNull, isNull, lte, sql } from "drizzle-orm"
@@ -91,7 +91,7 @@ export const reviewImage = Effect.fnUntraced(function*(source: Source, id: Media
 
 /** @internal Core may only resolve a saved, still-available projection. No issuer or storage calls. */
 export const resolveReview = Effect.fnUntraced(function*(resource: string, id: string) {
-  if (resource !== "draft") return undefined
+  if (resource !== "draft" || !Schema.is(ReviewId)(id)) return undefined
   const db = yield* Database
   const now = yield* DateTime.now
   const [row] = yield* db.select().from(draftReviews).where(
@@ -123,7 +123,7 @@ export const approveReview = Effect.fnUntraced(function*(source: Source, approva
   }
 
   const db = yield* Database
-  const id = randomUUID()
+  const id = ReviewId.make(randomUUID())
   const media = approval.images.map((image) => image.id)
   const now = yield* DateTime.now
   const expiresAt = yield* db.transaction(Effect.fnUntraced(function*(tx) {
@@ -143,7 +143,7 @@ export const approveReview = Effect.fnUntraced(function*(source: Source, approva
     expiresAt,
     live: false
   }).pipe(Effect.onError(() => db.delete(draftReviews).where(eq(draftReviews.id, id)).pipe(Effect.orDie)))
-  return { url: link.url, expiresAt }
+  return ReviewLink.make({ url: link.url, expiresAt: DateTime.makeUnsafe(expiresAt) })
 })
 
 /** @internal Keep revocation and comment access available when publication is switched off. */
@@ -163,19 +163,19 @@ export const reviewInventory = Effect.fnUntraced(function*(source: Source, enabl
         excerpt: row.excerpt,
         images: row.media.length,
         canComment: link.actions.includes("comment"),
-        expiresAt: link.expiresAt,
+        expiresAt: DateTime.makeUnsafe(link.expiresAt),
         comments: link.comments
       })))
     ), { concurrency: 2 })
-  return {
+  return Inventory.make({
     enabled: enabled && (yield* available),
     remaining: reviewLimit - rows.length,
     reviews: reviews.flat()
-  } satisfies typeof Inventory.Type
+  })
 })
 
 /** @internal */
-export const withdrawReview = Effect.fnUntraced(function*(source: Source, id: string, share: string) {
+export const withdrawReview = Effect.fnUntraced(function*(source: Source, id: ReviewId, share: string) {
   const db = yield* Database
   const where = and(owned(source), eq(draftReviews.id, id))
   const [row] = yield* db.select({ id: draftReviews.id }).from(draftReviews).where(where)

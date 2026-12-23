@@ -3,6 +3,7 @@ import { InstalledSession } from "@envoyos/runtime/Installed"
 import { InstallationId, PrincipalId } from "@envoyos/sdk/Identifiers"
 import { Unavailable } from "@envoyos/tide-domain/Errors"
 import { DEFAULT_NOTIFICATIONS } from "@envoyos/tide-domain/settings/Settings"
+import { Day } from "@envoyos/tide-domain/time/LocalClock"
 import { Transport } from "effect/chat/ChatError"
 import * as ChatTest from "effect/chat/ChatTest"
 import * as DateTime from "effect/DateTime"
@@ -112,7 +113,7 @@ layer(TestFeatures)("Notifications", (it) => {
           userId: user.id,
           key: message.key,
           kind: message.kind,
-          day: "1970-01-01",
+          day: Day.make("1970-01-01"),
           chatId: thread.id,
           sentAt: DateTime.subtract(yield* DateTime.now, { minutes: 6 })
         })

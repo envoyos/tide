@@ -5,6 +5,7 @@
  * @since 0.0.1
  */
 import * as Schema from "effect/Schema"
+import { CycleId, ExperimentId, MemoryId, SuggestionId } from "./Ids.ts"
 
 /**
  * No valid session or device token: signed out, expired, or revoked.
@@ -103,7 +104,7 @@ export class Conflict extends Schema.TaggedError<Conflict>("@envoyos/tide-domain
       "restoreWindowPassed",
       "experimentRunning"
     ]),
-    existingId: Schema.optionalKey(Schema.String)
+    existingId: Schema.optionalKey(Schema.Union([SuggestionId, ExperimentId]))
   },
   { httpApiStatus: 409 }
 ) {}
@@ -119,7 +120,7 @@ export class Conflict extends Schema.TaggedError<Conflict>("@envoyos/tide-domain
 export class NotEnoughSignals
   extends Schema.TaggedError<NotEnoughSignals>("@envoyos/tide-domain/Errors/NotEnoughSignals")(
     "NotEnoughSignals",
-    { id: Schema.String, seenCount: Schema.Int, needed: Schema.Int },
+    { id: MemoryId, seenCount: Schema.Int, needed: Schema.Int },
     { httpApiStatus: 409 }
   )
 {}
@@ -134,7 +135,7 @@ export class NotEnoughSignals
  */
 export class CycleRunning extends Schema.TaggedError<CycleRunning>("@envoyos/tide-domain/Errors/CycleRunning")(
   "CycleRunning",
-  { cycleId: Schema.String, startedAt: Schema.DateTimeUtc },
+  { cycleId: CycleId, startedAt: Schema.DateTimeUtc },
   { httpApiStatus: 409 }
 ) {}
 

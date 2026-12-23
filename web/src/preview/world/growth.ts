@@ -119,7 +119,7 @@ export const openWindowOn = (world: World, accountId: AccountId, post: PostCard,
   const expiresAt = posted + DAY
   const { angle, why } = replyFor(post.post.text)
   const draft = { kind: "reply" as const, angle }
-  const origin = { kind: "model" as const, job: "windowDraft", model: "claude-sonnet-preview" }
+  const origin = { kind: "model" as const, job: "windowDraft" as const, model: "claude-sonnet-preview" }
   world.suggestions.unshift({
     suggestion: new Suggestion({
       id,

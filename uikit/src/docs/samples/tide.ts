@@ -30,7 +30,7 @@ export const suggestion = (id: string, fields: Partial<ConstructorParameters<typ
     postedAt: null,
     match: null,
     outcome: null,
-    origin: { kind: "model", job: "cycle", model: "example" },
+    origin: { kind: "model", job: "windowDraft", model: "example" },
     lastNote: null,
     createdAt: ago(hours(2)),
     updatedAt: ago(hours(2)),

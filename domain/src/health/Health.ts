@@ -6,6 +6,7 @@
  */
 import * as Schema from "effect/Schema"
 import { AccountId } from "../Ids.ts"
+import { Day } from "../time/LocalClock.ts"
 
 /**
  * What a flag says moved.
@@ -56,7 +57,7 @@ export type HealthFlag = typeof HealthFlag.Type
  */
 export class HealthDay extends Schema.Class<HealthDay>("@envoyos/tide-domain/health/Health/HealthDay")({
   accountId: AccountId,
-  day: Schema.String,
+  day: Day,
   reachMedian7d: Schema.NullOr(Schema.Number),
   reachMedian28d: Schema.NullOr(Schema.Number),
   engagementRate7d: Schema.NullOr(Schema.Number),
@@ -81,7 +82,7 @@ export class HealthDay extends Schema.Class<HealthDay>("@envoyos/tide-domain/hea
  */
 export class HealthToday extends Schema.Class<HealthToday>("@envoyos/tide-domain/health/Health/HealthToday")({
   accountId: AccountId,
-  day: Schema.String,
+  day: Day,
   flags: Schema.Array(HealthFlag),
   explanation: Schema.NullOr(Schema.String)
 }) {}

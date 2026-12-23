@@ -1,5 +1,6 @@
 // Ask tide: past conversations, one read whole, a turn run over AG-UI, angles kept and screenshots uploaded. Each
 // change names the keys it refreshes.
+import type { AngleId } from "@envoyos/tide-domain/ask/Angles"
 import type { Subject } from "@envoyos/tide-domain/ask/Conversation"
 import type { AccountId, ConversationId } from "@envoyos/tide-domain/Ids"
 import type { Draft } from "@envoyos/tide-domain/suggestions/Draft"
@@ -77,7 +78,7 @@ export const keepAngleAtom = () =>
   TideApiClient.runtime.fn(
     Effect.fnUntraced(function*(input: {
       readonly conversation: ConversationId
-      readonly angle: string
+      readonly angle: AngleId
       readonly open: boolean
       readonly edited?: Draft
       readonly account?: AccountId

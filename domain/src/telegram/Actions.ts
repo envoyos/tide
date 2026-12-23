@@ -8,6 +8,7 @@
 import * as DateTime from "effect/DateTime"
 import * as Duration from "effect/Duration"
 import * as Schema from "effect/Schema"
+import { AngleId } from "../ask/Angles.ts"
 import { AccountId, ConversationId, MemoryId, ReminderId, SuggestionId, XPostId } from "../Ids.ts"
 import { SkipReason } from "../suggestions/Lifecycle.ts"
 
@@ -36,12 +37,12 @@ export const TelegramAction = Schema.Union([
   Schema.TaggedStruct("memoryReject", { memoryId: MemoryId }),
   Schema.TaggedStruct("angleUse", {
     conversationId: ConversationId,
-    angleId: Schema.String,
+    angleId: AngleId,
     accountId: Schema.optionalKey(AccountId)
   }),
   Schema.TaggedStruct("angleKeep", {
     conversationId: ConversationId,
-    angleId: Schema.String,
+    angleId: AngleId,
     accountId: Schema.optionalKey(AccountId)
   }),
   Schema.TaggedStruct("angleAnother", { conversationId: ConversationId }),

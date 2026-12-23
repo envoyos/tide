@@ -1,4 +1,5 @@
 import { assert, describe, layer } from "@effect/vitest"
+import { Handle } from "@envoyos/tide-domain/accounts/Account"
 import { Conflict, NotFound } from "@envoyos/tide-domain/Errors"
 import type { AccountId, XUserId } from "@envoyos/tide-domain/Ids"
 import { and, eq } from "drizzle-orm"
@@ -165,7 +166,7 @@ layer(TestFeatures)("Accounts", (it) => {
         yield* accounts.create(user.id, accountInput("sample123"))
         const other = yield* accounts.create(user.id, accountInput("overip_zu"))
 
-        const error = yield* accounts.update(user.id, other.id, { handle: "SAMPLE123" }).pipe(Effect.flip)
+        const error = yield* accounts.update(user.id, other.id, { handle: Handle.make("SAMPLE123") }).pipe(Effect.flip)
 
         assert.deepStrictEqual(error, new Conflict({ reason: "accountExists" }))
       }))

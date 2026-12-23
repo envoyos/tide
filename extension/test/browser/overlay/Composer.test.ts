@@ -1,4 +1,5 @@
 import { afterEach, assert, beforeEach, describe, it, vi } from "@effect/vitest"
+import { AngleId } from "@envoyos/tide-domain/ask/Angles"
 import type { XPostId } from "@envoyos/tide-domain/Ids"
 import { fill } from "../../../src/overlay/Composer.ts"
 import home from "../../fixtures/x/home.html?raw"
@@ -24,7 +25,7 @@ describe("Use", () => {
       })
       await fill(
         "42" as XPostId,
-        { kind: "reply", id: "a", text: "Copy me.", why: "An example" },
+        { kind: "reply", id: AngleId.make("call_1:0"), text: "Copy me.", why: "An example" },
         new AbortController().signal
       )
       assert.deepStrictEqual(copied.mock.calls, [["Copy me."]])
@@ -56,7 +57,7 @@ describe("Use", () => {
 
       await fill(
         "42" as XPostId,
-        { kind, id: "a", text: "Here is one way.", why: "An example" },
+        { kind, id: AngleId.make("call_1:0"), text: "Here is one way.", why: "An example" },
         controller.signal
       )
       controller.abort()

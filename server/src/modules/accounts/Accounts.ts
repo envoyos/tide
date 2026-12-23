@@ -1,4 +1,10 @@
-import { Account, type AccountChanges, type AccountInput, nextColour } from "@envoyos/tide-domain/accounts/Account"
+import {
+  Account,
+  type AccountChanges,
+  type AccountInput,
+  Handle,
+  nextColour
+} from "@envoyos/tide-domain/accounts/Account"
 import { Conflict, NotFound } from "@envoyos/tide-domain/Errors"
 import { AccountId, type UserId, type XUserId } from "@envoyos/tide-domain/Ids"
 import { and, asc, count, eq, inArray, isNotNull, isNull, ne, or, sql } from "drizzle-orm"
@@ -6,6 +12,7 @@ import * as Context from "effect/Context"
 import * as DateTime from "effect/DateTime"
 import * as Effect from "effect/Effect"
 import * as Layer from "effect/Layer"
+import * as Schema from "effect/Schema"
 import { typeid } from "typeid-js"
 import { AppConfig } from "../../config/AppConfig.ts"
 import { Database, type Transaction } from "../../platform/db/Database.ts"
@@ -265,6 +272,9 @@ export class Accounts extends Context.Service<Accounts, {
         viewer: { readonly xUserId: XUserId; readonly handle: string },
         client: Client
       ) {
+        // The handle comes from a capture: one X wouldn't allow can't name an account.
+        const handle = viewer.handle
+        if (!Schema.is(Handle)(handle)) return undefined
         yield* lockUser(tx, userId)
         const mine = yield* tx.select().from(accounts).where(and(
           eq(accounts.userId, userId),
@@ -280,7 +290,7 @@ export class Accounts extends Context.Service<Accounts, {
           userId,
           id: AccountId.make(typeid("account").toString()),
           xUserId: viewer.xUserId,
-          handle: viewer.handle,
+          handle,
           colour: nextColour(taken.map((account) => account.colour)),
           verifiedAt: now,
           createdAt: now

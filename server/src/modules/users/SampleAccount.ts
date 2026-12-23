@@ -1,3 +1,4 @@
+import { Handle } from "@envoyos/tide-domain/accounts/Account"
 import { AccountId, SuggestionId, type UserId } from "@envoyos/tide-domain/Ids"
 import { expiryOf } from "@envoyos/tide-domain/suggestions/Kinds"
 import { type DateTime, Effect } from "effect"
@@ -30,7 +31,7 @@ export const sampleAccount = Effect.fnUntraced(function*(tx: Transaction, owner:
   yield* tx.insert(accounts).values({
     userId,
     id: accountId,
-    handle: "tide_sample",
+    handle: Handle.make("tide_sample"),
     colour: "#6461e8",
     createdAt: now
   })

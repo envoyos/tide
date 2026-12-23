@@ -1,5 +1,5 @@
 import { pgTable, primaryKey, text } from "drizzle-orm/pg-core"
-import { dateTimeUtc } from "../../platform/db/columns.ts"
+import { dateTimeUtc, day } from "../../platform/db/columns.ts"
 import { userId } from "../users/tables.ts"
 
 /**
@@ -12,7 +12,7 @@ import { userId } from "../users/tables.ts"
  */
 export const morningBriefs = pgTable("morning_briefs", {
   userId: userId(),
-  day: text("day").notNull(),
+  day: day("day").notNull(),
   text: text("text").notNull(),
   model: text("model").notNull(),
   generatedAt: dateTimeUtc("generated_at").notNull()

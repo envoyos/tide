@@ -1,6 +1,6 @@
 // The shapes the captured-data screens' skeletons are measured from while they load: a post, a person, a session.
 // Never shown as content.
-import { Account } from "@envoyos/tide-domain/accounts/Account"
+import { Account, Handle } from "@envoyos/tide-domain/accounts/Account"
 import { BrowsingSession } from "@envoyos/tide-domain/activity/Activity"
 import { AccountId, UserId, XPostId, XUserId } from "@envoyos/tide-domain/Ids"
 import { PostCard } from "@envoyos/tide-domain/library/PostCard"
@@ -72,7 +72,7 @@ export const SAMPLE_ACCOUNTS: ReadonlyArray<Account> = [1, 2, 3].map((n) =>
     id: AccountId.make(`account_01jf8zq3m27ab8c4d5e6f7g8h${n}`),
     userId: UserId.make("user_01jf8zq3m27ab8c4d5e6f7g8h1"),
     xUserId: null,
-    handle: "an_account",
+    handle: Handle.make("an_account"),
     colour: "#7c7d82",
     role: "main",
     verifiedAt: EPOCH,

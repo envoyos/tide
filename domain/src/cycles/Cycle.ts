@@ -7,6 +7,7 @@
 import * as DateTime from "effect/DateTime"
 import * as Duration from "effect/Duration"
 import * as Schema from "effect/Schema"
+import { Handle } from "../accounts/Account.ts"
 import { AccountId, CycleId, ExperimentId } from "../Ids.ts"
 
 /**
@@ -94,7 +95,7 @@ export class Cycle extends Schema.Class<Cycle>("@envoyos/tide-domain/cycles/Cycl
  */
 export const AccountNews = Schema.Struct({
   accountId: AccountId,
-  handle: Schema.String,
+  handle: Handle,
   openSuggestions: Schema.Int,
   /** Posts X showed the account. */
   feedPosts: Schema.Int,

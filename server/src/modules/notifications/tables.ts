@@ -3,7 +3,7 @@ import { NotificationKind } from "@envoyos/tide-domain/notifications/Notificatio
 import { foreignKey, index, pgTable, primaryKey, text } from "drizzle-orm/pg-core"
 import { Schema } from "effect"
 import { Action } from "effect/chat/ChatUi"
-import { dateTimeUtc, jsonbSchema, typeId } from "../../platform/db/columns.ts"
+import { dateTimeUtc, day, jsonbSchema, typeId } from "../../platform/db/columns.ts"
 import { accounts } from "../accounts/tables.ts"
 import { userId } from "../users/tables.ts"
 
@@ -21,7 +21,7 @@ export const notificationLog = pgTable("notification_log", {
   kind: text("kind", { enum: NotificationKind.literals }).notNull(),
   accountId: typeId<AccountId>("account")("account_id"),
   // The user's day when it was sent: what the daily caps count.
-  day: text("day").notNull(),
+  day: day("day").notNull(),
   chatId: text("chat_id").notNull(),
   messageId: text("message_id"),
   dedupe: text(),

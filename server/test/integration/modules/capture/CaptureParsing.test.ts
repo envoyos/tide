@@ -1,4 +1,5 @@
 import { assert, describe, layer } from "@effect/vitest"
+import { Handle } from "@envoyos/tide-domain/accounts/Account"
 import type { XPostId, XUserId } from "@envoyos/tide-domain/Ids"
 import { and, eq } from "drizzle-orm"
 import * as Effect from "effect/Effect"
@@ -121,7 +122,7 @@ layer(TestFeatures)("CaptureParsing", (it) => {
             colour: account.colour,
             verified: account.verifiedAt !== null
           })),
-          [{ handle: VIEWER.handle, xUserId: VIEWER.id as XUserId, colour: "#6461e8", verified: true }]
+          [{ handle: Handle.make(VIEWER.handle), xUserId: VIEWER.id as XUserId, colour: "#6461e8", verified: true }]
         )
         assert.deepStrictEqual([capture?.attributed, capture?.accountIds], [true, [accounts[0]!.id]])
         assert.strictEqual((yield* rowsOf(user.id)).sightings, 5)
@@ -186,7 +187,13 @@ layer(TestFeatures)("CaptureParsing", (it) => {
         const rows = yield* rowsOf(user.id)
 
         assert.deepStrictEqual(
-          [handles.includes(VIEWER.handle), handles.length, rows.posts, rows.sightings, capture?.attributed],
+          [
+            handles.includes(Handle.make(VIEWER.handle)),
+            handles.length,
+            rows.posts,
+            rows.sightings,
+            capture?.attributed
+          ],
           [false, 10, 8, 0, false]
         )
       }))

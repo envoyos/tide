@@ -1,4 +1,5 @@
 import { assert, it } from "@effect/vitest"
+import { AngleId } from "@envoyos/tide-domain/ask/Angles"
 import type { AccountId, ConversationId, XPostId } from "@envoyos/tide-domain/Ids"
 import { act, createElement } from "react"
 import { createRoot } from "react-dom/client"
@@ -126,7 +127,10 @@ it("shows a partial answer as it streams, then the angle returned by the extensi
     assert.include(host.innerText, "Try this")
     await act(async () => {
       deliver({ type: "text", delta: " angle." })
-      deliver({ type: "angles", angles: [{ id: "angle:1", kind: "reply", text: "The second option.", why: "Short." }] })
+      deliver({
+        type: "angles",
+        angles: [{ id: AngleId.make("angle:1"), kind: "reply", text: "The second option.", why: "Short." }]
+      })
       deliver({ type: "done" })
     })
     assert.include(host.innerText, "From tide")

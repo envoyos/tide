@@ -1,5 +1,5 @@
 import type { DraftNote } from "@envoyos/tide-domain/api/AskApi"
-import type { Angle } from "@envoyos/tide-domain/ask/Angles"
+import type { Angle, AngleId } from "@envoyos/tide-domain/ask/Angles"
 import type { AccountId, ConversationId, XPostId } from "@envoyos/tide-domain/Ids"
 import type { OverlayAccount, OverlayPerson, OverlayPost } from "@envoyos/tide-domain/overlay/Overlay"
 
@@ -35,7 +35,7 @@ export interface KeepRequest {
   readonly type: "keepAngle"
   readonly conversationId: ConversationId
   readonly account: AccountId
-  readonly angleId: string
+  readonly angleId: AngleId
   readonly edited: Angle | null
 }
 

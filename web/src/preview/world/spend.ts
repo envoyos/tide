@@ -1,6 +1,7 @@
 // Thirty days of deterministic sample spending grouped by model role.
 import type { SpendRow } from "@envoyos/tide-domain/api/ModelsApi"
 import { JOBS, type ModelJob } from "@envoyos/tide-domain/models/Jobs"
+import { dayOf } from "@envoyos/tide-domain/time/LocalClock"
 
 const DAY = 86_400_000
 
@@ -33,8 +34,6 @@ const DAYS_OF: ReadonlyArray<{
 // A wobble from 0.5 to 1.5 that is the same for a day and job on every load.
 const wobble = (day: number, job: number): number => 0.5 + ((day * 7919 + job * 104_729) % 1000) / 1000
 
-const dayOf = (at: number): string => new Date(at).toISOString().slice(0, 10)
-
 /** Spend for the 30 UTC days up to `now`'s, newest first, as `GET /models/spend` answers it. */
 export const heavySpend = (now: number): Array<SpendRow> =>
   Array.from({ length: 30 }, (_, ago) => ago).flatMap((ago) =>
@@ -42,7 +41,7 @@ export const heavySpend = (now: number): Array<SpendRow> =>
       if (usual.every !== undefined && ago % usual.every !== 0) return []
       const calls = Math.max(1, Math.round(usual.calls * wobble(ago, index)))
       return [{
-        day: dayOf(now - ago * DAY),
+        day: dayOf(now - ago * DAY, "UTC"),
         role: JOBS[usual.job].role === "small" ? "classification" : "drafting",
         model: usual.model,
         calls,
@@ -56,7 +55,7 @@ export const spentOf = (
   rows: ReadonlyArray<SpendRow>,
   now: number
 ): { readonly day: number; readonly month: number } => {
-  const day = dayOf(now)
+  const day = dayOf(now, "UTC")
   const month = day.slice(0, 7)
   return rows.reduce(
     (total, row) => ({

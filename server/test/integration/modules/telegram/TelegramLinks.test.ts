@@ -4,6 +4,7 @@ import { InstallationId, PrincipalId, RunId } from "@envoyos/sdk/Identifiers"
 import type { Alert } from "@envoyos/sdk/Notifications"
 import type { SuggestionId } from "@envoyos/tide-domain/Ids"
 import { PRESSED } from "@envoyos/tide-domain/telegram/Messages"
+import { Day } from "@envoyos/tide-domain/time/LocalClock"
 import { eq } from "drizzle-orm"
 import * as DateTime from "effect/DateTime"
 import * as Effect from "effect/Effect"
@@ -109,7 +110,7 @@ layer(TestFeatures)("TelegramLinks", (it) => {
         key: "brief:other",
         kind: "brief",
         accountId: null,
-        day: "1970-01-01",
+        day: Day.make("1970-01-01"),
         chatId: link,
         messageId: "receipt",
         dedupe: "alert.other",

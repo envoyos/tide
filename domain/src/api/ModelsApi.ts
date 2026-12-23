@@ -7,6 +7,7 @@ import * as Schema from "effect/Schema"
 import { Authentication } from "../Auth.ts"
 import { Forbidden } from "../Errors.ts"
 import { ModelJob, SpendCheck } from "../models/Jobs.ts"
+import { Day } from "../time/LocalClock.ts"
 
 /**
  * Spent and cap, in micro-dollars.
@@ -44,7 +45,7 @@ export class ModelsStatus extends Schema.Class<ModelsStatus>("@envoyos/tide-doma
  * @since 0.0.1
  */
 export const SpendRow = Schema.Struct({
-  day: Schema.String,
+  day: Day,
   role: Schema.String,
   model: Schema.String,
   calls: Schema.Int,

@@ -1,5 +1,5 @@
 import { afterEach, assert, describe, it } from "@effect/vitest"
-import type { Angle } from "@envoyos/tide-domain/ask/Angles"
+import { type Angle, AngleId } from "@envoyos/tide-domain/ask/Angles"
 import { act } from "react"
 
 import { AskThread, type AskTurnView } from "../../../../src/tide/ask/ask-thread.tsx"
@@ -11,8 +11,8 @@ Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 afterEach(unmountAll)
 
 const ANGLES: ReadonlyArray<Angle> = [
-  { id: "call_1:0", kind: "reply", text: "Same here.", why: "Agrees" },
-  { id: "call_1:1", kind: "post", text: "Ship on Fridays.", why: "Your own take" }
+  { id: AngleId.make("call_1:0"), kind: "reply", text: "Same here.", why: "Agrees" },
+  { id: AngleId.make("call_1:1"), kind: "post", text: "Ship on Fridays.", why: "Your own take" }
 ]
 
 const renderAngle = (angle: Angle) => <p className="h-20">{angle.text}</p>

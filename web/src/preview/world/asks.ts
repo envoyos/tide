@@ -1,8 +1,14 @@
 // Ask tide in the preview: the canned turn every message gets (tools read, angles, a few words, and every other
 // turn a "Save this?"), as AG-UI events and as the messages stored for it, from the same data so a reload reads the
 // same; and Heavy's past conversations.
-import type { Angle } from "@envoyos/tide-domain/ask/Angles"
-import { ANGLES_EVENT, AnglesEvent, MEMORY_EVENT, MemoryProposalEvent } from "@envoyos/tide-domain/ask/Angles"
+import {
+  type Angle,
+  AngleId,
+  ANGLES_EVENT,
+  AnglesEvent,
+  MEMORY_EVENT,
+  MemoryProposalEvent
+} from "@envoyos/tide-domain/ask/Angles"
 import { Conversation, Message, type MessagePart, type Subject } from "@envoyos/tide-domain/ask/Conversation"
 import type { AccountId, ConversationId, MemoryEventId, MemoryId, MessageId } from "@envoyos/tide-domain/Ids"
 import { MemoryEvent } from "@envoyos/tide-domain/memory/Events"
@@ -135,7 +141,7 @@ export const cannedTurn = (world: World, record: AskRecord, runId: string, at: n
       ? "Keep the original post visible and add one question for your followers. " + reply.why
       : reply.why
     : voice.brief
-  const angles = choices.map((angle, index) => ({ ...angle, id: `${show}:${index}` }))
+  const angles = choices.map((angle, index) => ({ ...angle, id: AngleId.make(`${show}:${index}`) }))
   const proposal = turns % 2 === 1 ? proposalOf(world, conversation, at) : null
 
   const calls = [

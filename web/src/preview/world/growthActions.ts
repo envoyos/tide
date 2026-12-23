@@ -7,7 +7,7 @@ import { HealthDay, type HealthFlag } from "@envoyos/tide-domain/health/Health"
 import type { AccountId, XPostId } from "@envoyos/tide-domain/Ids"
 import type { PostCard } from "@envoyos/tide-domain/library/PostCard"
 import { PostTags } from "@envoyos/tide-domain/tags/Tags"
-import { dayOf } from "@envoyos/tide-domain/time/LocalClock"
+import { type Day, dayOf } from "@envoyos/tide-domain/time/LocalClock"
 import type { XUser } from "@envoyos/tide-domain/x/XUser"
 import * as DateTime from "effect/DateTime"
 import { defineAction } from "../store.ts"
@@ -150,7 +150,7 @@ export const raiseHealthFlag = defineAction("raiseHealthFlag", (world, at) => {
 })
 
 // A day with only `flag` known: what a new account's first health check holds.
-const healthDayOf = (account: AccountId, day: string, at: number, flag: HealthFlag) =>
+const healthDayOf = (account: AccountId, day: Day, at: number, flag: HealthFlag) =>
   new HealthDay({
     accountId: account,
     day,

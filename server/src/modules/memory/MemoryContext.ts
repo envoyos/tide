@@ -246,7 +246,7 @@ export class MemoryContext extends Context.Service<MemoryContext, {
         const loop = account === null ? { rewrites: [], feedback: null } : yield* feedbackOf(userId, account, since)
 
         const world: ContextWorld = {
-          day: DateTime.formatIsoDate(now),
+          day: dayOf(now, timeZone),
           account: account === null ? null : { id: account.id, handle: account.handle },
           you: active.filter((row) => row.scope === "you" && (row.kind === "fact" || row.kind === "preference"))
             .map(toEntry),
