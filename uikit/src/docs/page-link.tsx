@@ -7,13 +7,11 @@ import type { DocPage } from "../registry.ts"
 export function PageLink({
   page,
   className,
-  children,
-  current
+  children
 }: {
   readonly page: DocPage
   readonly className?: string
   readonly children: ReactNode
-  readonly current?: boolean
 }) {
   const params = useMemo(
     () => ({ section: page.section, slug: page.slug }),
@@ -23,7 +21,6 @@ export function PageLink({
     <Link
       to="/$section/$slug"
       params={params}
-      aria-current={current ? "page" : undefined}
       className={className}
     >
       {children}

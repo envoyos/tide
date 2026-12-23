@@ -21,8 +21,6 @@ export const ICON_SWAP = {
   transition: { type: "spring", stiffness: 600, damping: 30 }
 } as const
 
-export const SPRING_PILL = { type: "spring", stiffness: 520, damping: 42 } as const
-
 export const ROTATE_SPRING = { type: "spring", stiffness: 500, damping: 34 } as const
 
 export function staggered(index: number) {

@@ -5,7 +5,7 @@
 import type { XCard } from "@envoyos/tide-domain/x/XPost"
 
 import { portrait, scene } from "./pictures.ts"
-import { ago, card, hours, KAITO, LENA, MIRA, person, photo, post, textOf, VIDEO } from "./x.ts"
+import { ago, card, hours, KAITO, LENA, LINK_CARD, MIRA, person, photo, post, textOf, VIDEO } from "./x.ts"
 
 /** A person with the organisation's badge X shows after the name. */
 export const NOOR = person({
@@ -139,15 +139,6 @@ export const QUOTE_VIDEO = quotedBy(NOOR, "Watch to the end.", [VIDEO])
 
 export const QUOTE_WITH_PHOTO = quotedBy(MIRA, "Our desk, now.", [photo(1050, 1600, 1067)], [photo(1062, 1600, 1067)])
 
-const LARGE_CARD: XCard = {
-  kind: "summary_large_image",
-  url: "https://effect.website",
-  title: "Effect: the missing standard library for TypeScript",
-  description: "Build robust apps with typed errors, resources and concurrency.",
-  domain: "effect.website",
-  image: { url: scene("180", 1200, 628), width: 1200, height: 628, altText: null }
-}
-
 const SMALL_CARD: XCard = {
   kind: "summary",
   url: "https://notes.example.com/calm-tools",
@@ -159,7 +150,7 @@ const SMALL_CARD: XCard = {
 
 export const LARGE_LINK_POST = card(
   KAITO,
-  post(KAITO, textOf("If you build agents in TypeScript, read this twice."), { card: LARGE_CARD })
+  post(KAITO, textOf("If you build agents in TypeScript, read this twice."), { card: LINK_CARD })
 )
 
 export const SMALL_LINK_POST = card(

@@ -28,7 +28,7 @@ export const MENTION_REPLY = suggestion("a", {
   expiresAt: ago(-hours(5))
 })
 
-export const VIDEO_IDEA = suggestion("b", {
+const VIDEO_IDEA = suggestion("b", {
   kind: "videoIdea",
   draft: {
     kind: "videoIdea",

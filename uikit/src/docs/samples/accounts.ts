@@ -1,11 +1,10 @@
 /** Example accounts for the product pages: invented handles, each with its colour. */
-import { Account, AccountOverview, Handle } from "@envoyos/tide-domain/accounts/Account"
+import { Account, Handle } from "@envoyos/tide-domain/accounts/Account"
 import { AccountId, UserId, XUserId } from "@envoyos/tide-domain/Ids"
 import type { AccountRef } from "@envoyos/tide-ui/tide/account-avatar"
 import * as DateTime from "effect/DateTime"
 
 import { portrait } from "./pictures.ts"
-import { ago, hours, minutes } from "./x.ts"
 
 const USER = UserId.make("user_01jf8zq3m27ab8c4d5e6f7g8h9")
 
@@ -26,7 +25,7 @@ const PERSONAL = account("1", "morgan_demo", "#2f6fed", true)
 const PRODUCT = account("2", "namera_app", "#7c3aed", true)
 const COMMUNITY = account("3", "bluechip_club", "#0b7a52", false)
 
-export const AVATARS: Readonly<Record<string, string | null>> = {
+const AVATARS: Readonly<Record<string, string | null>> = {
   [PERSONAL.id]: portrait("1005"),
   [PRODUCT.id]: portrait("1062"),
   [COMMUNITY.id]: null
@@ -47,33 +46,6 @@ const ref = (value: Account): AccountRef => ({
 })
 
 export const ACCOUNTS = [PERSONAL, PRODUCT, COMMUNITY] as const
-export const REFS = ACCOUNTS.map(ref)
-export const [PERSONAL_REF, PRODUCT_REF, COMMUNITY_REF] = REFS as unknown as readonly [
-  AccountRef,
-  AccountRef,
-  AccountRef
-]
-
-export const OVERVIEWS = [
-  new AccountOverview({
-    account: PERSONAL,
-    followers: 4_812,
-    followersWeekAgo: 4_749,
-    lastCaptureAt: ago(minutes(12)),
-    analyticsAt: ago(hours(20))
-  }),
-  new AccountOverview({
-    account: PRODUCT,
-    followers: 1_947,
-    followersWeekAgo: 1_829,
-    lastCaptureAt: ago(minutes(95)),
-    analyticsAt: ago(hours(30))
-  }),
-  new AccountOverview({
-    account: COMMUNITY,
-    followers: 862,
-    followersWeekAgo: 866,
-    lastCaptureAt: ago(hours(48)),
-    analyticsAt: null
-  })
-] as const
+export const PERSONAL_REF = ref(PERSONAL)
+export const PRODUCT_REF = ref(PRODUCT)
+export const REFS = [PERSONAL_REF, PRODUCT_REF, ref(COMMUNITY)] as const

@@ -12,7 +12,7 @@ const DEVICE = DeviceId.make("device_01jf8zq3m27ab8c4d5e6f7g8h1")
 const AGENT = { kind: "cycle", deviceId: DEVICE } as const
 
 /** The weekly review's cycle, so its entries read "From the Sunday review". */
-export const WEEKLY_CYCLE = CycleId.make("cycle_01jf8zq3m27ab8c4d5e6f7g8h2")
+const WEEKLY_CYCLE = CycleId.make("cycle_01jf8zq3m27ab8c4d5e6f7g8h2")
 export const WEEKLY_CYCLES: ReadonlySet<CycleId> = new Set([WEEKLY_CYCLE])
 
 const entry = (id: string, fields: Partial<ConstructorParameters<typeof MemoryEntry>[0]>) =>

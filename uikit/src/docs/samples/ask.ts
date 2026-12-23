@@ -6,7 +6,7 @@ import type { AskTurnView } from "@envoyos/tide-ui/tide/ask/ask-thread"
 import { FROM_CHAT } from "./memory.ts"
 
 /** A memory Ask proposed from what the owner said: "Save this?". */
-export const ASK_PROPOSAL = new MemoryEntry({ ...FROM_CHAT, status: "proposed", decidedAt: null })
+const ASK_PROPOSAL = new MemoryEntry({ ...FROM_CHAT, status: "proposed", decidedAt: null })
 
 export const ANGLES: Readonly<Record<Angle["kind"], Angle>> = {
   reply: {

@@ -127,7 +127,7 @@ export const textOf = (...pieces: ReadonlyArray<Piece>): { text: string; entitie
   return { text, entities: { urls, mentions, hashtags, cashtags: [] } }
 }
 
-export const COUNTS = { views: 48_200, likes: 1_240, replies: 86, reposts: 132, quotes: 18, bookmarks: 410 }
+const COUNTS = { views: 48_200, likes: 1_240, replies: 86, reposts: 132, quotes: 18, bookmarks: 410 }
 
 export const post = (
   author: XUser,
@@ -213,7 +213,7 @@ const GIF: XMedia = {
   }]
 }
 
-const LINK_CARD: XCard = {
+export const LINK_CARD: XCard = {
   kind: "summary_large_image",
   url: "https://effect.website",
   title: "Effect: the missing standard library for TypeScript",
