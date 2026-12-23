@@ -1,4 +1,5 @@
 import type { Interaction } from "@envoyos/tide-domain/people/Person"
+import type { ActionKind } from "@envoyos/tide-domain/x/XAction"
 import type { RenderProp } from "@ui-sdk/react/primitive"
 import * as DateTime from "effect/DateTime"
 import { ArrowDownLeftIcon, ArrowUpRightIcon } from "lucide-react"
@@ -9,6 +10,7 @@ import { cn } from "../../lib/cn.ts"
 import { AccountAvatar, type AccountRef } from "../account-avatar.tsx"
 import { formatInZone } from "../time-words.ts"
 
+// What capture records of theirs, and the present-tense names X's own requests use for the same.
 const THEIRS: Readonly<Record<string, string>> = {
   liked: "liked a post of",
   replied: "replied to",
@@ -24,7 +26,8 @@ const THEIRS: Readonly<Record<string, string>> = {
   mention: "mentioned"
 }
 
-const OURS: Readonly<Record<string, string>> = {
+// Every action an account takes on X: a kind added there must be worded here.
+const OURS: Readonly<Record<ActionKind, string>> = {
   post: "posted about them",
   reply: "replied to them",
   quote: "quoted them",
@@ -37,17 +40,21 @@ const OURS: Readonly<Record<string, string>> = {
   follow: "followed them",
   unfollow: "unfollowed them",
   share: "shared their post",
+  deletePost: "deleted a post",
   notInterested: "marked their post not interested"
 }
 
 /**
  * One exchange with a person, as a sentence from where the user stands: "They replied to @maya", "@maya liked their
- * post". Unknown kinds read as plainly as they can.
+ * post". A kind tide has no words for yet reads "They interacted with @maya" or "@maya interacted with them", never
+ * its raw name.
  */
 export const interactionSentence = (interaction: Pick<Interaction, "direction" | "kind">, handle: string): string =>
   interaction.direction === "fromThem" ?
     `They ${THEIRS[interaction.kind] ?? "interacted with"} @${handle}` :
-    `@${handle} ${OURS[interaction.kind] ?? interaction.kind}`
+    `@${handle} ${
+      Object.hasOwn(OURS, interaction.kind) ? OURS[interaction.kind as ActionKind] : "interacted with them"
+    }`
 
 /**
  * One exchange between a person and one of the user's accounts: which way it went (an arrow in from them, out from

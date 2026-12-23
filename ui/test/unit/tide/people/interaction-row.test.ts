@@ -11,7 +11,9 @@ describe("interactionSentence", () => {
       ["fromThem", "follow", "They followed @maya"],
       ["fromAccount", "reply", "@maya replied to them"],
       ["fromAccount", "bookmark", "@maya bookmarked their post"],
-      ["fromAccount", "somethingNew", "@maya somethingNew"]
+      ["fromAccount", "deletePost", "@maya deleted a post"],
+      ["fromAccount", "somethingNew", "@maya interacted with them"],
+      ["fromThem", "somethingNew", "They interacted with @maya"]
     ] as const
   )("%s %s: %s", (direction, kind, expected) => {
     assert.strictEqual(interactionSentence({ direction, kind }, "maya"), expected)
