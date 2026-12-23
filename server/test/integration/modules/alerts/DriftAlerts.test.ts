@@ -40,8 +40,8 @@ layer(TestFeatures)("DriftAlerts", (it) => {
             "**X changed what it sends**",
             "tide couldn't read 1 of 1 items in `TweetDetail`.",
             "First error: `the body isn't JSON (cut short, or not X's API)`",
-            "Nothing is lost: the captures are kept. Fix the parser in `packages/x`, raise `PARSER_VERSION`, then " +
-            "rebuild with `reparse --below <the new version>` (try `--dry-run` first)."
+            "Nothing is lost: the captures are kept. Fix the parser in `x/src`, then raise `PARSER_VERSION` in " +
+            "`x/src/ParserVersion.ts`, so the kept captures can be read again."
           ].join("\n\n")
         )
       }))

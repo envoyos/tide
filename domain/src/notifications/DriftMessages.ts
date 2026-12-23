@@ -41,8 +41,8 @@ export const xChangedMessage = (drift: OperationDrift): string =>
       drift.streak > 1 ? `, ${drift.streak} captures in a row` : ""
     }.`,
     ...(drift.firstFailure === null ? [] : [`First error: ${code(cut(drift.firstFailure, 200))}`]),
-    "Nothing is lost: the captures are kept. Fix the parser in `packages/x`, raise `PARSER_VERSION`, then rebuild " +
-    "with `reparse --below <the new version>` (try `--dry-run` first)."
+    "Nothing is lost: the captures are kept. Fix the parser in `x/src`, then raise `PARSER_VERSION` in " +
+    "`x/src/ParserVersion.ts`, so the kept captures can be read again."
   ].join("\n\n")
 
 /**
@@ -55,7 +55,7 @@ export const xChangedMessage = (drift: OperationDrift): string =>
 export const xFixedMessage = (operation: string): string =>
   `**Reading X again**\n\n${
     code(operation)
-  } parsed clean in the latest capture. Rebuild the captures taken while it failed if you haven't.`
+  } parsed clean in the latest capture. The captures taken while it failed are kept, to read again with the fixed parser.`
 
 /**
  * Requests on pages tide reads whose operation it doesn't know, seen first today: X may have renamed one tide reads.
@@ -75,7 +75,7 @@ export const xUnknownMessage = (
   return [
     "**New requests on X**",
     `X's pages made requests tide doesn't read. If one replaces an operation tide reads, add it to ${
-      code("packages/x/src/Operations.ts")
+      code("x/src/Operations.ts")
     }:`,
     [...shown, ...more].join("\n"),
     "Settings, Extension lists them with the pages they came from."

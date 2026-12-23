@@ -1,5 +1,6 @@
 import { assert, describe, it } from "@effect/vitest"
 import { CycleId, XPostId } from "@envoyos/tide-domain/Ids"
+import { xChangedMessage, xFixedMessage, xUnknownMessage } from "@envoyos/tide-domain/notifications/DriftMessages"
 import {
   briefMessage,
   captureNudgeMessage,
@@ -8,6 +9,7 @@ import {
   reminderMessage
 } from "@envoyos/tide-domain/notifications/Messages"
 import * as DateTime from "effect/DateTime"
+import { existsSync } from "node:fs"
 
 describe("escapeMarkdown", () => {
   it("characters that start emphasis, code or links are escaped", () => {
@@ -243,5 +245,30 @@ describe("captureNudgeMessage", () => {
       "tide hasn't seen @one, @two today. Open X with the extension on to catch up.\n\n" +
         "The analytics of @three are a week old. Open X's analytics page to refresh them."
     )
+  })
+})
+
+describe("drift messages", () => {
+  const at = DateTime.makeUnsafe("2026-12-11T08:00:00Z")
+  const messages = [
+    xChangedMessage({
+      operation: "HomeTimeline",
+      broken: true,
+      failed: 40,
+      total: 50,
+      firstFailure: "legacy.full_text: missing",
+      since: at,
+      streak: 1,
+      lastAt: at
+    }),
+    xFixedMessage("HomeTimeline"),
+    xUnknownMessage([{ operation: "HomeTimelineV2", pageKinds: ["home"] }])
+  ]
+
+  it.each(messages)("every repository path it names exists: %s", (message) => {
+    const paths = [...message.matchAll(/`([\w./-]+\/[\w./-]+)`/g)].map((match) => match[1]!)
+    for (const path of paths) {
+      assert.isTrue(existsSync(new URL(`../../../../${path}`, import.meta.url)), path)
+    }
   })
 })
