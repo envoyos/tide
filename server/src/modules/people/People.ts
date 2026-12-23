@@ -117,13 +117,15 @@ export class People extends Context.Service<People, {
           (entry) => entry.user.id
         )
 
-        // What is stored of these people, locked so two captures of the user merge one after the other.
-        const groups = Object.values(byPerson)
+        // What is stored of these people, locked so two captures of the user merge one after the other. Rows are locked
+        // in key order (byte order, as JS sorts them, across chunks too), so two parses can't wait on each other.
+        const groups = Object.values(byPerson).sort((a, b) => a[0].user.id < b[0].user.id ? -1 : 1)
         const ids = groups.map((group) => group[0].user.id)
         const stored = new Map<XUserId, typeof people.$inferSelect>()
         for (const chunk of chunksOf(ids, CHUNK)) {
           const rows = yield* executor.select().from(people)
-            .where(and(eq(people.userId, userId), inArray(people.xUserId, chunk))).for("update")
+            .where(and(eq(people.userId, userId), inArray(people.xUserId, chunk)))
+            .orderBy(sql`${people.xUserId} collate "C"`).for("update")
           for (const row of rows) stored.set(row.xUserId, row)
         }
 
@@ -182,6 +184,8 @@ export class People extends Context.Service<People, {
             history.set(row.xUserId, list)
           }
         }
+        const removed: Array<readonly [XUserId, number]> = []
+        const inserted: Array<typeof peopleSnapshots.$inferInsert> = []
         for (const group of groups) {
           const id = group[0].user.id
           const changes = changesOf(
@@ -195,23 +199,31 @@ export class People extends Context.Service<People, {
             // A profile first seen without its counts isn't one with no followers: wait for a reading that has them.
             { unanchored: "skip" }
           )
-          if (changes.remove.length > 0) {
-            yield* executor.delete(peopleSnapshots).where(and(
-              eq(peopleSnapshots.userId, userId),
-              eq(peopleSnapshots.xUserId, id),
-              inArray(peopleSnapshots.capturedAt, changes.remove.map((at) => DateTime.makeUnsafe(at)))
-            ))
-          }
-          if (changes.insert.length > 0) {
-            yield* executor.insert(peopleSnapshots).values(
-              changes.insert.map((point) => ({
-                userId,
-                xUserId: id,
-                capturedAt: DateTime.makeUnsafe(point.at),
-                ...point.value
-              }))
-            ).onConflictDoNothing()
-          }
+          removed.push(...changes.remove.map((at) => [id, at] as const))
+          inserted.push(
+            ...changes.insert.map((point) => ({
+              userId,
+              xUserId: id,
+              capturedAt: DateTime.makeUnsafe(point.at),
+              ...point.value
+            }))
+          )
+        }
+        for (const chunk of chunksOf(removed, CHUNK)) {
+          yield* executor.delete(peopleSnapshots).where(and(
+            eq(peopleSnapshots.userId, userId),
+            sql`(${peopleSnapshots.xUserId}, ${peopleSnapshots.capturedAt}) in (${
+              sql.join(
+                chunk.map(([id, at]) =>
+                  sql`(${id}, ${sql.param(DateTime.makeUnsafe(at), peopleSnapshots.capturedAt)}::timestamptz)`
+                ),
+                sql`, `
+              )
+            })`
+          ))
+        }
+        for (const chunk of chunksOf(inserted, CHUNK)) {
+          yield* executor.insert(peopleSnapshots).values(chunk).onConflictDoNothing()
         }
       }, Effect.orDie),
 

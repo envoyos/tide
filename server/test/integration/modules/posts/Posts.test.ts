@@ -95,6 +95,24 @@ layer(TestFeatures)("Posts", (it) => {
         )
       }))
 
+    it.effect("sightings between and after stored counts: only the changes stay, in time order", () =>
+      Effect.gen(function*() {
+        const db = yield* Database
+        const { user } = yield* ownerFixture
+        const liked = (likes: number) =>
+          plainPost({ counts: { views: 100, likes, replies: 0, reposts: 0, quotes: 0, bookmarks: 0 } })
+        const later = DateTime.makeUnsafe(Date.UTC(2026, 11, 9, 13))
+
+        yield* (yield* Posts).save(db, user.id, [{ post: liked(1), seenAt: ten }, { post: liked(1), seenAt: eleven }])
+        yield* (yield* Posts).save(db, user.id, [{ post: liked(2), seenAt: later }])
+        yield* (yield* Posts).save(db, user.id, [{ post: liked(2), seenAt: noon }])
+        yield* (yield* Posts).save(db, user.id, [{ post: liked(2), seenAt: DateTime.add(later, { hours: 1 }) }])
+        const history = yield* db.select({ at: postMetrics.capturedAt, likes: postMetrics.likes }).from(postMetrics)
+          .where(eq(postMetrics.userId, user.id)).orderBy(postMetrics.capturedAt)
+
+        assert.deepStrictEqual(history, [{ at: ten, likes: 1 }, { at: noon, likes: 2 }])
+      }))
+
     it.effect("a repost of a post: the original keeps its own counts", () =>
       Effect.gen(function*() {
         const db = yield* Database

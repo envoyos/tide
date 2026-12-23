@@ -4,7 +4,8 @@ import { mergeSightings } from "@envoyos/tide-domain/posts/Sightings"
 import { XPost, type XPostState } from "@envoyos/tide-domain/x/XPost"
 import { PARSER_VERSION } from "@envoyos/tide-x/ParserVersion"
 import type { FeedEntry } from "@envoyos/tide-x/Responses"
-import { and, eq, inArray, isNull, min, sql } from "drizzle-orm"
+import { and, eq, inArray, isNull, max, min, sql } from "drizzle-orm"
+import { alias } from "drizzle-orm/pg-core"
 import { chunksOf, groupBy } from "effect/Array"
 import * as Context from "effect/Context"
 import * as DateTime from "effect/DateTime"
@@ -101,8 +102,9 @@ export class Posts extends Context.Service<Posts, {
           (entry) => entry.post.id
         )
 
-        // What is stored of these posts, locked so two captures of the user merge one after the other.
-        const groups = Object.values(byPost)
+        // What is stored of these posts, locked so two captures of the user merge one after the other. Rows are locked
+        // in key order (byte order, as JS sorts them, across chunks too), so two parses can't wait on each other.
+        const groups = Object.values(byPost).sort((a, b) => a[0].post.id < b[0].post.id ? -1 : 1)
         const ids = groups.map((group) => group[0].post.id)
         const stored = new Map<
           XPostId,
@@ -115,16 +117,43 @@ export class Posts extends Context.Service<Posts, {
             firstSeenAt: posts.firstSeenAt,
             lastSeenAt: posts.lastSeenAt
           }).from(posts)
-            .where(and(eq(posts.userId, userId), inArray(posts.xPostId, chunk))).for("update")
+            .where(and(eq(posts.userId, userId), inArray(posts.xPostId, chunk)))
+            .orderBy(sql`${posts.xPostId} collate "C"`).for("update")
           for (const row of rows) stored.set(row.xPostId, row)
         }
 
         // The counts' history: a row wherever they differ from the ones before them in time, wherever that is. A row
-        // keeps the counts its sighting didn't show, so a capture that lands before it fills them again.
+        // keeps the counts its sighting didn't show, so a capture that lands before it fills them again. Only the part a
+        // sighting can change is read: from the point before the post's earliest sighting on.
         const history = new Map<XPostId, Array<Sighting<XPost["counts"]>>>()
-        for (const chunk of chunksOf(ids, CHUNK)) {
-          const rows = yield* executor.select().from(postMetrics)
-            .where(and(eq(postMetrics.userId, userId), inArray(postMetrics.xPostId, chunk)))
+        for (const chunk of chunksOf(groups, CHUNK)) {
+          const wanted = sql`unnest(array[${
+            sql.join(chunk.map((group) => sql`${group[0].post.id}`), sql`, `)
+          }]::text[], array[${
+            sql.join(chunk.map((group) => sql.param(group[0].seenAt, postMetrics.capturedAt)), sql`, `)
+          }]::timestamptz[]) as wanted(x_post_id, since)`
+          const anchor = alias(postMetrics, "anchor")
+          const from = executor.select({ at: max(anchor.capturedAt) }).from(anchor).where(and(
+            eq(anchor.userId, userId),
+            sql`${anchor.xPostId} = wanted.x_post_id`,
+            sql`${anchor.capturedAt} < wanted.since`
+          ))
+          const window = executor.select().from(postMetrics).where(and(
+            eq(postMetrics.userId, userId),
+            sql`${postMetrics.xPostId} = wanted.x_post_id`,
+            sql`${postMetrics.capturedAt} >= coalesce((${from}), wanted.since)`
+          )).as("window")
+          const rows = yield* executor.select({
+            xPostId: window.xPostId,
+            capturedAt: window.capturedAt,
+            views: window.views,
+            likes: window.likes,
+            replies: window.replies,
+            reposts: window.reposts,
+            quotes: window.quotes,
+            bookmarks: window.bookmarks,
+            unknownCounts: window.unknownCounts
+          }).from(wanted).innerJoinLateral(window, sql`true`)
           for (const row of rows) {
             const list = history.get(row.xPostId) ?? []
             list.push({
@@ -211,25 +240,31 @@ export class Posts extends Context.Service<Posts, {
           })
         }
 
-        for (const [id, { insert, remove }] of changes) {
-          if (remove.length > 0) {
-            yield* executor.delete(postMetrics).where(and(
-              eq(postMetrics.userId, userId),
-              eq(postMetrics.xPostId, id),
-              inArray(postMetrics.capturedAt, remove.map((at) => DateTime.makeUnsafe(at)))
-            ))
-          }
-          if (insert.length > 0) {
-            yield* executor.insert(postMetrics).values(
-              insert.map((point) => ({
-                userId,
-                xPostId: id,
-                capturedAt: DateTime.makeUnsafe(point.at),
-                ...point.value,
-                unknownCounts: [...(point.unknown ?? [])]
-              }))
-            ).onConflictDoNothing()
-          }
+        const removed = [...changes].flatMap(([id, { remove }]) => remove.map((at) => [id, at] as const))
+        for (const chunk of chunksOf(removed, CHUNK)) {
+          yield* executor.delete(postMetrics).where(and(
+            eq(postMetrics.userId, userId),
+            sql`(${postMetrics.xPostId}, ${postMetrics.capturedAt}) in (${
+              sql.join(
+                chunk.map(([id, at]) =>
+                  sql`(${id}, ${sql.param(DateTime.makeUnsafe(at), postMetrics.capturedAt)}::timestamptz)`
+                ),
+                sql`, `
+              )
+            })`
+          ))
+        }
+        const inserted = [...changes].flatMap(([id, { insert }]) =>
+          insert.map((point) => ({
+            userId,
+            xPostId: id,
+            capturedAt: DateTime.makeUnsafe(point.at),
+            ...point.value,
+            unknownCounts: [...(point.unknown ?? [])]
+          }))
+        )
+        for (const chunk of chunksOf(inserted, CHUNK)) {
+          yield* executor.insert(postMetrics).values(chunk).onConflictDoNothing()
         }
       }, Effect.orDie),
 

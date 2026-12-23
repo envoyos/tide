@@ -1,6 +1,7 @@
 import { changesOf } from "@envoyos/tide-domain/capture/ChangeHistory"
 import type { AccountId, UserId, XPostId } from "@envoyos/tide-domain/Ids"
-import { and, eq, inArray, sql } from "drizzle-orm"
+import { and, eq, max, sql } from "drizzle-orm"
+import { alias } from "drizzle-orm/pg-core"
 import { chunksOf, groupBy } from "effect/Array"
 import * as Context from "effect/Context"
 import * as DateTime from "effect/DateTime"
@@ -64,11 +65,38 @@ export class Analytics extends Context.Service<Analytics, {
     Analytics,
     Analytics.of({
       save: Effect.fn("Analytics.save")(function*(executor: Executor, userId: UserId, rows: AnalyticsRows) {
-        // Each post's metrics, a row wherever they differ from the ones before them in time, wherever that is.
+        // Each post's metrics, a row wherever they differ from the ones before them in time, wherever that is. Only the
+        // part a capture can change is read: from the point before the post's earliest new reading on.
+        const groups = Object.values(groupBy(rows.posts, (post): string => `${post.accountId}:${post.xPostId}`))
         const history = new Map<string, Array<{ at: number; value: Readonly<Record<string, number>> }>>()
-        for (const chunk of chunksOf([...new Set(rows.posts.map((post) => post.xPostId))], CHUNK)) {
-          const stored = yield* executor.select().from(postAnalytics)
-            .where(and(eq(postAnalytics.userId, userId), inArray(postAnalytics.xPostId, chunk)))
+        for (const chunk of chunksOf(groups, CHUNK)) {
+          const earliest = chunk.map((group) =>
+            group.reduce((a, b) => a.capturedAt.epochMilliseconds <= b.capturedAt.epochMilliseconds ? a : b)
+          )
+          const wanted = sql`unnest(array[${
+            sql.join(earliest.map((post) => sql.param(post.accountId, postAnalytics.accountId)), sql`, `)
+          }]::uuid[], array[${sql.join(earliest.map((post) => sql`${post.xPostId}`), sql`, `)}]::text[], array[${
+            sql.join(earliest.map((post) => sql.param(post.capturedAt, postAnalytics.capturedAt)), sql`, `)
+          }]::timestamptz[]) as wanted(account_id, x_post_id, since)`
+          const anchor = alias(postAnalytics, "anchor")
+          const from = executor.select({ at: max(anchor.capturedAt) }).from(anchor).where(and(
+            eq(anchor.userId, userId),
+            sql`${anchor.accountId} = wanted.account_id`,
+            sql`${anchor.xPostId} = wanted.x_post_id`,
+            sql`${anchor.capturedAt} < wanted.since`
+          ))
+          const window = executor.select().from(postAnalytics).where(and(
+            eq(postAnalytics.userId, userId),
+            sql`${postAnalytics.accountId} = wanted.account_id`,
+            sql`${postAnalytics.xPostId} = wanted.x_post_id`,
+            sql`${postAnalytics.capturedAt} >= coalesce((${from}), wanted.since)`
+          )).as("window")
+          const stored = yield* executor.select({
+            accountId: window.accountId,
+            xPostId: window.xPostId,
+            capturedAt: window.capturedAt,
+            metrics: window.metrics
+          }).from(wanted).innerJoinLateral(window, sql`true`)
           for (const row of stored) {
             const key = `${row.accountId}:${row.xPostId}`
             const list = history.get(key) ?? []
@@ -76,35 +104,42 @@ export class Analytics extends Context.Service<Analytics, {
             history.set(key, list)
           }
         }
-        for (
-          const [key, group] of Object.entries(
-            groupBy(rows.posts, (post): string => `${post.accountId}:${post.xPostId}`)
-          )
-        ) {
+        const removed: Array<readonly [AccountId, XPostId, number]> = []
+        const inserted: Array<typeof postAnalytics.$inferInsert> = []
+        for (const group of groups) {
           const { accountId, xPostId } = group[0]!
           const changes = changesOf(
-            history.get(key) ?? [],
+            history.get(`${accountId}:${xPostId}`) ?? [],
             group.map((post) => ({ at: post.capturedAt.epochMilliseconds, value: post.metrics })),
             sameMetrics
           )
-          if (changes.remove.length > 0) {
-            yield* executor.delete(postAnalytics).where(and(
-              eq(postAnalytics.userId, userId),
-              eq(postAnalytics.accountId, accountId),
-              eq(postAnalytics.xPostId, xPostId),
-              inArray(postAnalytics.capturedAt, changes.remove.map((at) => DateTime.makeUnsafe(at)))
-            ))
-          }
-          for (const chunk of chunksOf(changes.insert, CHUNK)) {
-            yield* executor.insert(postAnalytics).values(chunk.map((point) => ({
-              userId,
-              accountId,
-              xPostId,
-              capturedAt: DateTime.makeUnsafe(point.at),
-              impressions: point.value["Impressions"] ?? 0,
-              metrics: point.value
-            }))).onConflictDoNothing()
-          }
+          removed.push(...changes.remove.map((at) => [accountId, xPostId, at] as const))
+          inserted.push(...changes.insert.map((point) => ({
+            userId,
+            accountId,
+            xPostId,
+            capturedAt: DateTime.makeUnsafe(point.at),
+            impressions: point.value["Impressions"] ?? 0,
+            metrics: point.value
+          })))
+        }
+        for (const chunk of chunksOf(removed, CHUNK)) {
+          yield* executor.delete(postAnalytics).where(and(
+            eq(postAnalytics.userId, userId),
+            sql`(${postAnalytics.accountId}, ${postAnalytics.xPostId}, ${postAnalytics.capturedAt}) in (${
+              sql.join(
+                chunk.map(([accountId, xPostId, at]) =>
+                  sql`(${sql.param(accountId, postAnalytics.accountId)}::uuid, ${xPostId}, ${
+                    sql.param(DateTime.makeUnsafe(at), postAnalytics.capturedAt)
+                  }::timestamptz)`
+                ),
+                sql`, `
+              )
+            })`
+          ))
+        }
+        for (const chunk of chunksOf(inserted, CHUNK)) {
+          yield* executor.insert(postAnalytics).values(chunk).onConflictDoNothing()
         }
 
         // The rows carry the domain's branded ids; the columns take their text form. The cast is that conversion, here once.

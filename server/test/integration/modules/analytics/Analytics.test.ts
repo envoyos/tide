@@ -93,6 +93,26 @@ layer(TestFeatures)("Analytics", (it) => {
         assert.strictEqual(rows?.n, 18)
       }))
 
+    it.effect("the changed figures read again earlier, then later: the change moves earlier, nothing repeats", () =>
+      Effect.gen(function*() {
+        const db = yield* Database
+        const { user } = yield* ownerFixture
+        yield* (yield* Accounts).create(user.id, accountInput(VIEWER.handle))
+        const body = xResponse("contentPageQuery")
+          .replace(/("metric_type": "Impressions",\s*"metric_value": )11/, (_, metric: string) => `${metric}12`)
+        const changed = (hour: number) =>
+          responseRecord("contentPageQuery", { body, viewer: VIEWER, capturedAt: Date.UTC(2026, 11, 9, hour) })
+
+        yield* ingest(user.id, [responseRecord("contentPageQuery", { viewer: VIEWER })])
+        yield* ingest(user.id, [changed(12)])
+        yield* ingest(user.id, [changed(11)])
+        yield* ingest(user.id, [changed(13)])
+        const rows = yield* db.select({ at: postAnalytics.capturedAt }).from(postAnalytics)
+          .where(and(eq(postAnalytics.userId, user.id), eq(postAnalytics.impressions, 12)))
+
+        assert.deepStrictEqual(rows, [{ at: DateTime.makeUnsafe(Date.UTC(2026, 11, 9, 11)) }])
+      }))
+
     it.effect("a day's report parsed after a newer one of the same day: the newer count stays", () =>
       Effect.gen(function*() {
         const db = yield* Database
