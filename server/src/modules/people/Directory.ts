@@ -91,27 +91,37 @@ export class Directory extends Context.Service<Directory, {
           table: T
         ) => and(eq(table.userId, userId), eq(table.xUserId, person.xUserId))
 
-        const history = yield* db.select().from(peopleSnapshots).where(ofPerson(peopleSnapshots)).orderBy(
-          asc(peopleSnapshots.capturedAt)
-        ).pipe(Effect.orDie)
-        const standing = yield* db.select().from(relationships).where(ofPerson(relationships)).pipe(Effect.orDie)
-        const changes = yield* db.select().from(relationshipChanges).where(ofPerson(relationshipChanges)).orderBy(
-          desc(relationshipChanges.at)
-        ).pipe(Effect.orDie)
-        const standings = yield* memory.standings(userId, [person.xUserId])
-
-        const relations = yield* Effect.forEach(standing, (row) =>
-          Effect.map(
-            lists.listsOf(userId, row.accountId, person.xUserId).pipe(Effect.orDie),
-            (inLists) =>
-              new PersonRelation({
-                accountId: row.accountId,
-                follows: row.following,
-                followedBy: row.followedBy,
-                updatedAt: row.updatedAt,
-                lists: inLists
-              })
-          ))
+        // Independent reads, each on its own connection: as long as the slowest, not their sum.
+        const { changes, history, relations, standings, personStats } = yield* Effect.all(
+          {
+            history: db.select().from(peopleSnapshots).where(ofPerson(peopleSnapshots)).orderBy(
+              asc(peopleSnapshots.capturedAt)
+            ).pipe(Effect.orDie),
+            relations: db.select().from(relationships).where(ofPerson(relationships)).pipe(
+              Effect.orDie,
+              Effect.flatMap((standing) =>
+                Effect.forEach(standing, (row) =>
+                  Effect.map(
+                    lists.listsOf(userId, row.accountId, person.xUserId).pipe(Effect.orDie),
+                    (inLists) =>
+                      new PersonRelation({
+                        accountId: row.accountId,
+                        follows: row.following,
+                        followedBy: row.followedBy,
+                        updatedAt: row.updatedAt,
+                        lists: inLists
+                      })
+                  ), { concurrency: "unbounded" })
+              )
+            ),
+            changes: db.select().from(relationshipChanges).where(ofPerson(relationshipChanges)).orderBy(
+              desc(relationshipChanges.at)
+            ).pipe(Effect.orDie),
+            standings: memory.standings(userId, [person.xUserId]),
+            personStats: stats.of(userId, person.xUserId)
+          },
+          { concurrency: "unbounded" }
+        )
 
         return new PersonDetail({
           profile: person.profile,
@@ -125,7 +135,7 @@ export class Directory extends Context.Service<Directory, {
           relations,
           changes: changes.map((row) => ({ accountId: row.accountId, change: row.change, at: row.at })),
           standing: standings.get(person.xUserId) ?? { circle: null, reply: null },
-          stats: yield* stats.of(userId, person.xUserId)
+          stats: personStats
         })
       })
 
