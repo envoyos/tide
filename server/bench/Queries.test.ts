@@ -15,6 +15,7 @@ import { Cycles } from "../src/modules/cycles/Cycles.ts"
 import { Feeds } from "../src/modules/feeds/Feeds.ts"
 import { HealthDaily } from "../src/modules/health/HealthDaily.ts"
 import { Library } from "../src/modules/library/Library.ts"
+import { Memory } from "../src/modules/memory/Memory.ts"
 import { Mentions } from "../src/modules/mentions/Mentions.ts"
 import { Overlay } from "../src/modules/overlay/Overlay.ts"
 import { Directory } from "../src/modules/people/Directory.ts"
@@ -27,6 +28,7 @@ import { WhatWorks } from "../src/modules/results/WhatWorks.ts"
 import { Suggestions } from "../src/modules/suggestions/Suggestions.ts"
 import { ReplyWindows } from "../src/modules/windows/ReplyWindows.ts"
 import { responseRecord, upload } from "../test/fixtures/Captures.ts"
+import { pillarsEntry } from "../test/fixtures/Memory.ts"
 import { TestFeatures } from "../test/utils/TestFeatures.ts"
 import { LARGE_SCAN, operationTable, planLog, type Statement, statementTable } from "./Plans.ts"
 import { seed } from "./Seed.ts"
@@ -152,6 +154,10 @@ layer(TestFeatures, { excludeTestServices: true })("query plans", (it) => {
         ["Alerts.milestones", alerts.milestones(userId)]
       ]
 
+      const withPillars: ReadonlyArray<readonly [string, Effect.Effect<unknown, unknown>]> = [
+        ["Results.patterns pillars", results.patterns(userId, { account: id })]
+      ]
+
       // Counted, not read from the statistics, which lag a bulk load.
       const tables = (yield* sql<{ readonly table: string; readonly rows: number }>`
         SELECT relname AS table,
@@ -161,20 +167,28 @@ layer(TestFeatures, { excludeTestServices: true })("query plans", (it) => {
       const measure = yield* planLog
       const statements: Array<Statement> = []
       const failed = new Map<string, string>()
-      for (const [name, call] of calls) {
-        const run = Effect.tap(Effect.exit(call), (exit) =>
-          Effect.sync(() => {
-            if (Exit.isFailure(exit)) failed.set(name, Cause.pretty(exit.cause).split("\n")[0]!)
-          }))
-        statements.push(...yield* measure(name, run))
-      }
+      const measureAll = Effect.fnUntraced(function*(each: typeof calls) {
+        for (const [name, call] of each) {
+          const run = Effect.tap(Effect.exit(call), (exit) =>
+            Effect.sync(() => {
+              if (Exit.isFailure(exit)) failed.set(name, Cause.pretty(exit.cause).split("\n")[0]!)
+            }))
+          statements.push(...yield* measure(name, run))
+        }
+      })
+      yield* measureAll(calls)
+      // The year has no brief; reads that match posts to the account's pillars run once more with three.
+      yield* (yield* Memory).write(userId, { kind: "owner" }, pillarsEntry(id, ["postgres index", "agent", "release"]))
+      yield* measureAll(withPillars)
 
       const slow = statements.filter((statement) => statement.ms >= 10).length
       const scanned =
         statements.filter((statement) => statement.seqScans.some((scan) => scan.rows >= LARGE_SCAN)).length
       yield* Console.log(
         [
-          `Seeded ${VOLUME.days} days for one account. ${statements.length} statements from ${calls.length} calls;`,
+          `Seeded ${VOLUME.days} days for one account. ${statements.length} statements from ${
+            calls.length + withPillars.length
+          } calls;`,
           `${slow} took 10 ms or more; ${scanned} read ${LARGE_SCAN} rows or more of a table whole (SEQ; seq: a smaller one).`,
           ...[...failed].map(([name, cause]) => `${name} failed: ${cause}`),
           "",
