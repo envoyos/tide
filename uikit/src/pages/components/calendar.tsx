@@ -34,13 +34,25 @@ const PROPS = [
     type: "DateMatchers",
     description: "Days that stay focusable but can't be picked: dates, ranges, weekdays."
   },
-  { name: "months", type: "number", default: "1", description: "Months shown side by side." },
+  {
+    name: "month / defaultMonth",
+    type: "string",
+    description: "The ISO month on screen. Starts at the selected date's month, else today's."
+  },
+  { name: "onMonthChange", type: "(month, details) => void", description: "Runs when the month pages." },
   {
     name: "weekStartsOn",
     type: "number",
-    default: "0",
+    default: "Locale's",
     description: "0 for Sunday, 1 for Monday."
   },
+  {
+    name: "locale",
+    type: "string",
+    default: "Page's lang",
+    description: "The language of month and weekday names. Falls back to the browser's."
+  },
+  { name: "disabled", type: "boolean", default: "false", description: "Nothing can be picked or focused." },
   {
     name: "bare",
     type: "boolean",
