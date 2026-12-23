@@ -4,6 +4,7 @@ import { DateTime, Duration, Effect, Layer } from "effect"
 import { randomUUID } from "node:crypto"
 
 import { Database } from "../../../../src/platform/db/Database.ts"
+import { mapDatabaseErrors } from "../../../../src/platform/db/DatabaseError.ts"
 import { Idempotency } from "../../../../src/platform/http/Idempotency.ts"
 import { idempotencyKeys } from "../../../../src/platform/http/tables.ts"
 import { TestDatabase } from "../../../utils/TestStores.ts"
@@ -43,5 +44,16 @@ layer(Idempotency.layer.pipe(Layer.provideMerge(TestDatabase)))("Idempotency", (
       yield* claimedAgo(caller, "kept", Duration.hours(1))
 
       assert.strictEqual((yield* idempotency.claim(caller, "kept", "a"))._tag, "Replay")
+    }))
+
+  it.effect("a second insert of a key fails with the unique violation of its primary key", () =>
+    Effect.gen(function*() {
+      const db = yield* Database
+      const row = { caller: randomUUID(), key: "twice", hash: "a", createdAt: yield* DateTime.now }
+      yield* db.insert(idempotencyKeys).values(row)
+
+      const collided = yield* db.insert(idempotencyKeys).values(row).pipe(mapDatabaseErrors, Effect.flip)
+
+      assert.deepStrictEqual([collided.reason, collided.constraint], ["uniqueViolation", "idempotency_keys_pkey"])
     }))
 })

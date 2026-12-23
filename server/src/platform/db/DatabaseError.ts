@@ -99,13 +99,17 @@ const isQueryError = (error: unknown): error is EffectDrizzleQueryError | SqlErr
  * @since 0.1.0
  */
 export const mapDatabaseErrors = <A, E, R>(
-  self: Effect.Effect<A, E | EffectDrizzleQueryError | SqlError.SqlError, R>
-): Effect.Effect<A, E | DatabaseError, R> =>
-  Effect.catch(self, (error): Effect.Effect<never, E | DatabaseError> => {
-    if (!isQueryError(error)) return Effect.fail(error)
-    const mapped = fromQueryError(error)
-    return mapped === undefined ? Effect.die(error) : Effect.fail(mapped)
-  })
+  self: Effect.Effect<A, E, R>
+): Effect.Effect<A, Exclude<E, EffectDrizzleQueryError | SqlError.SqlError> | DatabaseError, R> =>
+  Effect.catch(
+    self,
+    (error): Effect.Effect<never, Exclude<E, EffectDrizzleQueryError | SqlError.SqlError> | DatabaseError> => {
+      // TypeScript can't narrow a generic `E` by a type guard's negation.
+      if (!isQueryError(error)) return Effect.fail(error as Exclude<E, EffectDrizzleQueryError | SqlError.SqlError>)
+      const mapped = fromQueryError(error)
+      return mapped === undefined ? Effect.die(error) : Effect.fail(mapped)
+    }
+  )
 
 /**
  * Whether `error` is a query's violation of the unique index `constraint`, mapped or not.

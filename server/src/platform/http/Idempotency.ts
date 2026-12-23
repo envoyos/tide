@@ -5,6 +5,7 @@
 // stopped) holds its key for `IDEMPOTENCY_LEASE`, then a retry runs it again. A 429 or 503 is not kept, so a retry runs again. Keys are
 // the caller's own (their live device token or session). Streaming replies and credential exchanges are never stored.
 // The rate limit runs outside this middleware, so its 429 never claims a key.
+import { Unavailable } from "@envoyos/tide-domain/Errors"
 import { and, eq, isNull, lt, or } from "drizzle-orm"
 import * as ByteSize from "effect/ByteSize"
 import * as Context from "effect/Context"
@@ -17,8 +18,11 @@ import * as HttpServerRequest from "effect/http/HttpServerRequest"
 import * as HttpServerResponse from "effect/http/HttpServerResponse"
 import * as Layer from "effect/Layer"
 import * as Option from "effect/Option"
+import * as Schema from "effect/Schema"
 import { createHash } from "node:crypto"
+
 import { Database } from "../db/Database.ts"
+import { type DatabaseError, mapDatabaseErrors } from "../db/DatabaseError.ts"
 import { measuredCron } from "../engine/Measured.ts"
 import { bodyLimitOf, tooLarge } from "./BodyLimit.ts"
 import { Callers } from "./Caller.ts"
@@ -77,13 +81,13 @@ export type Claim =
  */
 export class Idempotency extends Context.Service<Idempotency, {
   /** Claims `key` for `caller`'s request hashing to `hash`, unless a live claim holds it. */
-  readonly claim: (caller: string, key: string, hash: string) => Effect.Effect<Claim>
+  readonly claim: (caller: string, key: string, hash: string) => Effect.Effect<Claim, DatabaseError>
   /** Keeps the reply of a claimed key. */
-  readonly keep: (caller: string, key: string, reply: KeptReply) => Effect.Effect<void>
+  readonly keep: (caller: string, key: string, reply: KeptReply) => Effect.Effect<void, DatabaseError>
   /** Lets a claimed key go, when its request failed or streamed: a retry runs it again. */
-  readonly release: (caller: string, key: string) => Effect.Effect<void>
+  readonly release: (caller: string, key: string) => Effect.Effect<void, DatabaseError>
   /** Deletes the keys older than a day. */
-  readonly sweep: Effect.Effect<void>
+  readonly sweep: Effect.Effect<void, DatabaseError>
 }>()("@envoyos/tide-server/Idempotency") {
   static readonly layer = Layer.effect(
     Idempotency,
@@ -123,7 +127,7 @@ export class Idempotency extends Context.Service<Idempotency, {
             body: Buffer.from(kept.body ?? "", "base64")
           }
         } as const
-      }, Effect.orDie)
+      }, mapDatabaseErrors)
 
       const keep = Effect.fn("Idempotency.keep")(function*(caller: string, key: string, reply: KeptReply) {
         yield* db.update(idempotencyKeys).set({
@@ -131,15 +135,15 @@ export class Idempotency extends Context.Service<Idempotency, {
           contentType: reply.contentType,
           body: Buffer.from(reply.body).toString("base64")
         }).where(at(caller, key))
-      }, Effect.orDie)
+      }, mapDatabaseErrors)
 
       const release = Effect.fn("Idempotency.release")(function*(caller: string, key: string) {
         yield* db.delete(idempotencyKeys).where(at(caller, key))
-      }, Effect.orDie)
+      }, mapDatabaseErrors)
 
       const sweep = Effect.gen(function*() {
         yield* db.delete(idempotencyKeys).where(lt(idempotencyKeys.createdAt, yield* cutoff))
-      }).pipe(Effect.orDie, Effect.withSpan("Idempotency.sweep"))
+      }).pipe(mapDatabaseErrors, Effect.withSpan("Idempotency.sweep"))
 
       return Idempotency.of({ claim, keep, release, sweep })
     })
@@ -168,6 +172,15 @@ const RETRY_LATER = new Set([429, 503])
 
 const refusal = (status: 409 | 422, message: string) =>
   HttpServerResponse.jsonUnsafe({ _tag: "IdempotencyConflict", message }, { status })
+
+const unavailable = HttpServerResponse.jsonUnsafe(
+  Schema.encodeSync(Unavailable)(new Unavailable({ dependency: "database", retryAfterSeconds: null })),
+  { status: 503 }
+)
+
+// The request already ran: its reply goes out even when the key can't be kept or let go. The key then holds until
+// `IDEMPOTENCY_LEASE`, as for a request that died before its reply.
+const unkept = (error: DatabaseError) => Effect.logWarning("An idempotency key wasn't kept or released", error)
 
 /**
  * Replays authenticated writes with the same request bytes and key.
@@ -205,7 +218,12 @@ export const IdempotencyMiddleware = HttpRouter.middleware(
           .update(new Uint8Array(read.value))
           .digest("hex")
 
-        const claim = yield* idempotency.claim(caller, key, hash)
+        const claimed = yield* Effect.result(idempotency.claim(caller, key, hash))
+        if (claimed._tag === "Failure") {
+          yield* Effect.logWarning("Idempotency keys unavailable: a write was refused", claimed.failure)
+          return unavailable
+        }
+        const claim = claimed.success
         switch (claim._tag) {
           case "Mismatch":
             return refusal(422, "This Idempotency-Key was used for another request.")
@@ -221,14 +239,17 @@ export const IdempotencyMiddleware = HttpRouter.middleware(
             break
         }
 
-        const response = yield* httpEffect.pipe(Effect.onError(() => idempotency.release(caller, key)))
+        const response = yield* httpEffect.pipe(
+          Effect.onError(() => idempotency.release(caller, key).pipe(Effect.catch(unkept)))
+        )
         const reply = response.body._tag === "Uint8Array"
           ? { contentType: response.body.contentType, body: response.body.body }
           : response.body._tag === "Empty"
           ? { contentType: "application/octet-stream", body: new Uint8Array() }
           : undefined
-        if (reply === undefined || RETRY_LATER.has(response.status)) yield* idempotency.release(caller, key)
-        else yield* idempotency.keep(caller, key, { status: response.status, ...reply })
+        yield* (reply === undefined || RETRY_LATER.has(response.status)
+          ? idempotency.release(caller, key)
+          : idempotency.keep(caller, key, { status: response.status, ...reply })).pipe(Effect.catch(unkept))
         return response
       })
   })

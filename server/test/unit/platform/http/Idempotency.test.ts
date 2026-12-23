@@ -5,6 +5,7 @@ import { HttpRouter, HttpServerResponse } from "effect/http"
 import { randomUUID } from "node:crypto"
 import { fromUUID } from "typeid-js"
 
+import { DatabaseError } from "../../../../src/platform/db/DatabaseError.ts"
 import { Callers, LiveCredentials } from "../../../../src/platform/http/Caller.ts"
 import { type Claim, Idempotency, type KeptReply } from "../../../../src/platform/http/Idempotency.ts"
 import { LIMITS, RateLimiterLive } from "../../../../src/platform/ratelimit/RateLimits.ts"
@@ -37,10 +38,13 @@ const MemoryIdempotency = Layer.sync(Idempotency, () => {
 })
 
 // One write route behind the API's own middleware, called by one live device.
-const serve = (route: Effect.Effect<HttpServerResponse.HttpServerResponse>) => {
+const serve = (
+  route: Effect.Effect<HttpServerResponse.HttpServerResponse>,
+  idempotency: Layer.Layer<Idempotency> = MemoryIdempotency
+) => {
   const owner = UserId.make(fromUUID(randomUUID(), "user"))
   const routes = withRequestLimits(HttpRouter.add("POST", "/tide/notes", route)).pipe(
-    Layer.provide([MemoryIdempotency, RateLimiterLive]),
+    Layer.provide([idempotency, RateLimiterLive]),
     Layer.provide(Callers.layer),
     Layer.provide(Layer.succeed(LiveCredentials, {
       resolve: () =>
@@ -114,4 +118,28 @@ it.effect("never keeps a rate limit refusal", () =>
     assert.strictEqual(again.status, 429)
     assert.isNull(again.headers.get("idempotent-replayed"))
     assert.strictEqual(runs, LIMITS.write.limit)
+  }))
+
+it.effect("answers Unavailable when the keys can't be read, and the reply when it can't be kept", () =>
+  Effect.gen(function*() {
+    const down = new DatabaseError({ reason: "unavailable", cause: new Error("connection lost") })
+    let runs = 0
+    const route = Effect.sync(() => HttpServerResponse.text(`run ${++runs}`, { status: 201 }))
+    const unreadable = yield* serve(route, Layer.mock(Idempotency)({ claim: () => Effect.fail(down) }))
+    const unkept = yield* serve(
+      route,
+      Layer.mock(Idempotency)({ claim: () => Effect.succeed({ _tag: "Claimed" }), keep: () => Effect.fail(down) })
+    )
+
+    const refused = yield* unreadable("a")
+    const answered = yield* unkept("a")
+
+    assert.strictEqual(refused.status, 503)
+    assert.deepStrictEqual(yield* Effect.promise(() => refused.json()), {
+      _tag: "Unavailable",
+      dependency: "database",
+      retryAfterSeconds: null
+    })
+    assert.strictEqual(answered.status, 201)
+    assert.strictEqual(yield* Effect.promise(() => answered.text()), "run 1")
   }))
