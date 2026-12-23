@@ -76,7 +76,7 @@ export default function PostPiecesPage() {
     <>
       <Section
         title="Bylines and checks"
-        lead="The check keeps X's colours: blue for Premium, gold for businesses, grey for governments. An organisation's badge follows it. Hover a name for the profile card."
+        lead="The check keeps X's colors: blue for Premium, gold for businesses, gray for governments. An organization's badge follows it. Hover a name for the profile card."
       >
         <Preview height="md">
           <div className={`${FRAME} flex flex-col gap-4`}>

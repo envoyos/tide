@@ -75,7 +75,7 @@ export default function ResultsChartsPage() {
     <>
       <Section
         title="Time chart"
-        lead="The count now (digits roll), the change over the range with an arrow and a sign, quiet range toggles. Hover or use ← → on the focused chart to read any point; ringed points are posts. Points with an `at` sit by time, not evenly."
+        lead="The count now (digits roll), the change over the range with an arrow and a sign, and quiet range toggles. Hover, or use ← → on the focused chart, to read any point. Ringed points are posts. Points with an `at` sit by time, not evenly."
       >
         <Preview example={timeChart} height="xl" />
         <Preview example={chartFrame} />
@@ -83,14 +83,14 @@ export default function ResultsChartsPage() {
 
       <Section
         title="Lift bars"
-        lead="Groups against the median on a log scale (double and half read the same length): the accent above, grey below, the difference in words."
+        lead="Groups against the median on a log scale (double and half read the same length): the accent above, gray below, the difference in words."
       >
         <Preview example={liftBars} />
       </Section>
 
       <Section
         title="By tag"
-        lead="What works by tag: one block per dimension, groups against the median best first, and groups with fewer than three posts greyed as too few, with their count."
+        lead="What works by tag: one block per dimension, groups against the median best first, and groups with fewer than three posts grayed out as too few, with their count."
       >
         <Preview example={byTag} />
       </Section>
@@ -106,12 +106,12 @@ export default function ResultsChartsPage() {
 
       <Section
         title="Week heatmap"
-        lead="An audience's hours across the week in five steps of one hue, the best times numbered. One tab stop; arrow keys move, the line under it reads the hour."
+        lead="An audience's hours across the week in five steps of one hue, with the best times numbered. It is one tab stop. Arrow keys move, and the line under it reads the hour."
       >
         <Preview example={weekHeatmap} height="lg" />
       </Section>
 
-      <Section title="Ranked bars" lead="Shares of one kind of thing, largest first, one colour, the value at the end.">
+      <Section title="Ranked bars" lead="Shares of one kind of thing, largest first, one color, the value at the end.">
         <Preview example={rankedBars} />
       </Section>
 

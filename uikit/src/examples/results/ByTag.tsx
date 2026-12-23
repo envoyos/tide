@@ -1,6 +1,6 @@
 import { LiftBars, type LiftRow } from "@envoyos/tide-ui/tide/charts/lift-bars"
 
-// By tag: groups with three posts or more against the median, then those with too few, greyed.
+// By tag: groups with three posts or more against the median, then those with too few, grayed out.
 const BY_TAG: ReadonlyArray<LiftRow> = [
   { key: "howto", label: "How-to", lift: 1.6, detail: "5 posts" },
   { key: "take", label: "Take", lift: 1.1, detail: "9 posts" },

@@ -29,7 +29,7 @@ export const meta: PageMeta = {
   title: "Ask thread",
   group: "Ask",
   order: 1,
-  lead: "A conversation with Ask tide: your messages, then Tide's turns as they arrive, and the composer under them.",
+  lead: "A conversation with Ask tide: your messages, then tide's turns as they arrive, and the composer under them.",
   uses: []
 }
 

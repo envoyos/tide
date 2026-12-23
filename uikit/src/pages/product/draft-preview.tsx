@@ -65,10 +65,10 @@ export default function DraftPreviewPage() {
         <Kinds />
       </Preview>
       <Note>
-        A post or quote is a post (a quote's post embedded); a thread's posts sit on the rail, folded past two; an
-        article has its title and sections; a video idea its hook and numbered beats; a visual its caption, images and
-        the brief of what to make; a reply its angle and a ready reply. Clamped is for lists and sheets. The owner's
-        version comes first.
+        A post or quote shows as a post, with a quote's post embedded. A thread's posts sit on the rail, folded past
+        two. An article has its title and sections, a video idea its hook and numbered beats, and a visual its caption,
+        images and the brief of what to make. A reply has its angle and a ready reply. Clamped is for lists and sheets.
+        The owner's version comes first.
       </Note>
     </Section>
   )

@@ -26,7 +26,7 @@ export const meta: PageMeta = {
   group: "Planning",
   order: 1,
   lead:
-    "The calendar opens on three days. Select the range to jump to a date or open the guide for the legend and shortcuts. Drag a scheduled post to move it, drag a draft in from the panel to schedule it.",
+    "The calendar opens on three days. Select the range to jump to a date, or open the guide for the legend and shortcuts. Drag a scheduled post to move it. Drag a draft in from the panel to schedule it.",
   uses: [
     "calendarcn",
     "motion",
@@ -133,15 +133,15 @@ export default function CalendarPage() {
     <SkeletonProvider>
       <Section
         title="Week"
-        lead="No frame of its own: in the app it fills the window under the top bar. Moves snap to 15 minutes. Posts too close to another of the account's turn amber while you drag, a fourth original tints its day, and the quiet hours (tinted) hold a dragged post back."
+        lead="It has no frame of its own. In the app it fills the window under the top bar. Moves snap to 15 minutes. While you drag, a post too close to another of the account's turns amber. A fourth original tints its day. Quiet hours are tinted and hold a dragged post back."
       >
         <Preview height="xl" className="p-3 sm:p-6">
           <Week />
         </Preview>
         <Note>
-          The launch thread's moves are refused in this example: it springs back and shakes. To schedule (or D) slides
-          the drafts over the grid; a draft dragged out of it steps the panel aside. Double-click an empty slot to pick
-          a draft for it. Click a draft, or focus it and press Enter, to place it with the arrow keys or a click on the
+          This example refuses the launch thread's moves, so it springs back and shakes. To schedule (or D) slides the
+          drafts over the grid. A draft dragged out of the panel steps it aside. Double-click an empty slot to pick a
+          draft for it. Click a draft, or focus it and press Enter, then place it with the arrow keys or a click on the
           grid. Pinch, or scroll with ⌘ or Ctrl held, to zoom the hours. Press ? for the shortcuts.
         </Note>
       </Section>
@@ -176,7 +176,7 @@ export default function CalendarPage() {
 
       <Section
         title="Linked posts"
-        lead="Posts planned together, like a launch, its quote from another account and a recap, joined by a thin dashed line on the week; the list (phone, then List) shows each under the one before with then between them."
+        lead="Posts planned together, like a launch, its quote from another account and a recap, are joined by a thin dashed line on the week. The list (phone, then List) shows each under the one before, with then between them."
       >
         <Preview height="xl" className="p-3 sm:p-6">
           <div className="flex w-full flex-col gap-4">

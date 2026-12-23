@@ -92,10 +92,10 @@ export default function ExperimentCardPage() {
         <States />
       </Preview>
       <Note>
-        The first arm is the baseline: each other arm says how it compares with it, from a 90% interval on the
-        difference in median impressions. Across zero it says there's no clear difference yet; too few posts, too few to
-        compare. Meters show only while it runs. Abandon asks first in the app. Growth, Experiments lists running ones
-        first.
+        The first arm is the baseline. Each other arm says how it compares with it, from a 90% interval on the
+        difference in median impressions. When the interval crosses zero, it says there's no clear difference yet. With
+        too few posts, it says too few to compare. Meters show only while it runs. In the app, Abandon asks first, and
+        Growth, Experiments lists running ones first.
       </Note>
     </Section>
   )
