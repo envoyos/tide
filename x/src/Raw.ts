@@ -279,6 +279,8 @@ export const RawUser = Schema.Struct({
     friends_count: opt(Schema.Number),
     statuses_count: opt(Schema.Number),
     favourites_count: opt(Schema.Number),
+    /** A v1 user's blue check. */
+    ext_is_blue_verified: opt(Schema.Boolean),
     verified_type: opt(NullableString),
     protected: opt(NullableBoolean),
     following: opt(NullableBoolean),

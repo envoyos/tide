@@ -52,6 +52,17 @@ describe("restUsersOf", () => {
     )
   })
 
+  it("a v1 user: verified from its own field, and no affiliation it doesn't hold", () => {
+    const [person] = restUsersOf(responseFixture("/1.1/friends/following/list.json"))
+
+    assert.deepStrictEqual(
+      [person?.user.verified, person?.user.protected, person?.unknown],
+      [true, false, [
+        "affiliate"
+      ]]
+    )
+  })
+
   it("recommendations, one with no location (X's null): every person", () => {
     const people = restUsersOf(responseFixture("/1.1/users/recommendations.json"))
 

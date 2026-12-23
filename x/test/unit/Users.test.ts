@@ -145,6 +145,10 @@ describe("parseUser, a slim copy", () => {
     } as unknown as RawUser)
 
     assert.deepStrictEqual(Result.getOrThrow(parsed)?.unknown, [
+      "verified",
+      "verifiedType",
+      "affiliate",
+      "protected",
       "followers",
       "following",
       "posts",

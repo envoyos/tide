@@ -72,6 +72,7 @@ export const parseUser = (raw: RawUser): Result.Result<ParsedUser | undefined, s
   const handle = raw.core?.screen_name ?? legacy?.screen_name
   if (handle === undefined) return Result.succeed(undefined)
 
+  const blueVerified = raw.verification?.is_blue_verified ?? raw.is_blue_verified ?? legacy?.ext_is_blue_verified
   const user = validUser({
     id: raw.rest_id,
     handle,
@@ -83,7 +84,7 @@ export const parseUser = (raw: RawUser): Result.Result<ParsedUser | undefined, s
       null,
     avatarUrl: nonEmpty(raw.avatar?.image_url ?? legacy?.profile_image_url_https),
     bannerUrl: nonEmpty(raw.banner?.image_url ?? legacy?.profile_banner_url),
-    verified: raw.verification?.is_blue_verified ?? raw.is_blue_verified ?? false,
+    verified: blueVerified ?? false,
     verifiedType: raw.verification?.verified_type ?? legacy?.verified_type ?? null,
     affiliate: affiliateOf(
       raw.identity_profile_labels_highlighted_label?.label ?? raw.affiliates_highlighted_label?.label
@@ -108,6 +109,11 @@ export const parseUser = (raw: RawUser): Result.Result<ParsedUser | undefined, s
     ? null
     : Result.getOrNull(validRelationship({ following: following ?? false, followedBy: followedBy ?? false }))
   const missing: Array<[keyof XUser, unknown]> = [
+    ["verified", blueVerified],
+    // A copy that says whether there is a blue check says what kind of check there is too.
+    ["verifiedType", raw.verification ?? legacy?.verified_type ?? blueVerified],
+    ["affiliate", raw.identity_profile_labels_highlighted_label ?? raw.affiliates_highlighted_label],
+    ["protected", raw.privacy?.protected ?? legacy?.protected],
     ["followers", raw.relationship_counts?.followers ?? legacy?.followers_count],
     ["following", raw.relationship_counts?.following ?? legacy?.friends_count],
     ["posts", raw.tweet_counts?.tweets ?? legacy?.statuses_count],
