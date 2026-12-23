@@ -32,7 +32,7 @@ const PROPS = [
     name: "disabled / readOnly",
     type: "boolean",
     default: "false",
-    description: "Native form behaviour."
+    description: "Native form behavior."
   }
 ] as const
 
