@@ -5,15 +5,18 @@
  */
 import { useAtomSet, useAtomValue } from "@effect/atom-react/Hooks"
 import { PreferenceContext } from "@envoyos/react/Preferences"
+import { Preference } from "@envoyos/tide-domain/users/Preferences"
 import { bindTheme } from "@envoyos/tide-ui/theme"
 import { toast } from "@envoyos/tide-ui/toast"
-import { Exit, type Schema } from "effect"
+import { Exit, Schema } from "effect"
 import { AsyncResult } from "effect/reactivity"
 import { type ReactNode, useCallback, useEffect, useMemo, useRef } from "react"
 
 import { accountScopeAtom } from "../atoms/accounts.ts"
 import { preferencesAtom, savePreferenceAtom } from "../atoms/session.ts"
 import { browserRegistry } from "../lib/atomRegistry.ts"
+
+const decodePreference = Schema.decodeUnknownExit(Preference)
 
 /**
  * Reload display settings on reconnect. Changes persist only for this owner.
@@ -26,9 +29,15 @@ export function Preferences({ children }: { children: ReactNode }) {
   const save = useAtomSet(savePreferenceAtom, { mode: "promiseExit" })
   const pending = useRef(Promise.resolve())
   const set = useCallback((key: string, value: Schema.Json) => {
+    // The shared controls hand any key and JSON: a value that isn't the key's type is never sent.
+    const preference = decodePreference({ key, value })
+    if (Exit.isFailure(preference)) {
+      toast.error({ title: "Couldn't save display settings" })
+      return
+    }
     // Serialize rapid changes so the last account selection survives out-of-order replies.
     pending.current = pending.current.then(async () => {
-      const exit = await save({ payload: { key, value }, reactivityKeys: ["preferences"] })
+      const exit = await save({ payload: preference.value, reactivityKeys: ["preferences"] })
       if (Exit.isFailure(exit)) toast.error({ title: "Couldn't save display settings" })
     })
   }, [save])

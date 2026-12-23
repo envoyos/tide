@@ -1,12 +1,13 @@
 import { isRetryable } from "@envoyos/tide-domain/Errors"
 import type { Launch } from "@envoyos/tide-domain/Launch"
-import { Cause, Option, type Schema } from "effect"
+import type { Preferences } from "@envoyos/tide-domain/users/Preferences"
+import { Cause, Option } from "effect"
 import { isHttpClientError } from "effect/http/HttpClientError"
 import type { AtomRegistry } from "effect/reactivity"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 
 export type InitialReads = Partial<Pick<typeof Launch.Type, "current" | "accounts" | "settings">> & {
-  preferences?: Readonly<Record<string, Schema.Json>>
+  preferences?: Preferences
 }
 
 // Each query can consume its own seed once. Later invalidations always read from Tide.

@@ -83,8 +83,7 @@ const allowedOpen = new Set(
     "fix: tool arguments and results, typed by each Ask tool's own schema": [
       "ask.thread success.messages[].parts[].params",
       "ask.thread success.messages[].parts[].result"
-    ],
-    "fix: each preference key has a known value type": ["me.preferences success.*", "me.setPreference payload.value"]
+    ]
   }).flat()
 )
 

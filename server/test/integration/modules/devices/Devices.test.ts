@@ -1,9 +1,10 @@
 import { assert, layer } from "@effect/vitest"
-import { eq } from "drizzle-orm"
+import { eq, sql } from "drizzle-orm"
 import { Effect, Option } from "effect"
 import { TestClock } from "effect/testing"
 import { DEVICE_LIMIT, Devices } from "../../../../src/modules/devices/Devices.ts"
 import { devicePairings } from "../../../../src/modules/devices/tables.ts"
+import { users as usersTable } from "../../../../src/modules/users/tables.ts"
 import { Users } from "../../../../src/modules/users/Users.ts"
 import { Database } from "../../../../src/platform/db/Database.ts"
 import { ownerFixture, testClient } from "../../../fixtures/Users.ts"
@@ -98,11 +99,18 @@ layer(TestFeatures)("Owner credentials", (it) => {
       const { user } = yield* ownerFixture
       const other = yield* ownerFixture
       yield* Effect.all([
-        users.setPreference(user.id, "theme", "dark"),
-        users.setPreference(user.id, "health.hidden", ["a"])
+        users.setPreference(user.id, { key: "theme", value: "dark" }),
+        users.setPreference(user.id, { key: "table.growth.posts.hidden", value: ["reach"] })
       ], { concurrency: 2 })
+      const saved = { theme: "dark", "table.growth.posts.hidden": ["reach"] } as const
 
-      assert.deepStrictEqual(yield* users.preferences(user.id), { theme: "dark", "health.hidden": ["a"] })
+      assert.deepStrictEqual(yield* users.preferences(user.id), saved)
       assert.deepStrictEqual(yield* users.preferences(other.user.id), {})
+
+      // A value an older client stored that no longer fits its key is left out; the rest still reads.
+      yield* (yield* Database).update(usersTable).set({
+        preferences: sql`${usersTable.preferences} || '{"accent":"teal","suggestions.order":"newest"}'::jsonb`
+      }).where(eq(usersTable.id, user.id))
+      assert.deepStrictEqual(yield* users.preferences(user.id), { ...saved, "suggestions.order": "newest" })
     }))
 })

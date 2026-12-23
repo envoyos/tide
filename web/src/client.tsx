@@ -1,6 +1,7 @@
+import { Preferences as PreferencesSchema } from "@envoyos/tide-domain/users/Preferences"
 import { initializeTheme } from "@envoyos/tide-ui/theme"
 import { RouterProvider } from "@tanstack/react-router"
-import { Effect } from "effect"
+import { Effect, Option, Schema } from "effect"
 import { StrictMode } from "react"
 import { createRoot } from "react-dom/client"
 
@@ -13,6 +14,8 @@ import { appName, readIdentity } from "./lib/identity.ts"
 import { seed } from "./lib/launch.ts"
 import { restoreRoute } from "./lib/returnRoute.ts"
 import { Preferences } from "./providers/Preferences.tsx"
+
+const decodePreferences = Schema.decodeUnknownOption(PreferencesSchema)
 
 initializeTheme("account")
 const container = document.getElementById("root")!
@@ -33,7 +36,11 @@ const mount = Effect.fn("Tide.mount")(
         current: session.summary.current,
         ...(session.summary.accounts ? { accounts: session.summary.accounts } : {}),
         ...(session.summary.settings ? { settings: session.summary.settings } : {}),
-        preferences: session.display.values
+        // A bootstrap the server wrote holds only values that fit; anything else is read again from Tide.
+        ...Option.match(decodePreferences(session.display.values), {
+          onNone: () => ({}),
+          onSome: (preferences) => ({ preferences })
+        })
       })
       browserRegistry.set(accountScopeAtom, session.summary.selected)
     }

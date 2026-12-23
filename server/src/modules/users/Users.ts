@@ -1,13 +1,14 @@
 import { type Conflict, NotFound, type Unavailable } from "@envoyos/tide-domain/Errors"
 import { UserId } from "@envoyos/tide-domain/Ids"
+import { type Preference, Preferences } from "@envoyos/tide-domain/users/Preferences"
 import { User } from "@envoyos/tide-domain/users/User"
 import { eq, sql } from "drizzle-orm"
-import type { Schema } from "effect"
 import * as Context from "effect/Context"
 import * as DateTime from "effect/DateTime"
 import * as Effect from "effect/Effect"
 import * as Layer from "effect/Layer"
 import * as Option from "effect/Option"
+import * as Schema from "effect/Schema"
 import { fromUUID } from "typeid-js"
 
 import { AppConfig } from "../../config/AppConfig.ts"
@@ -17,6 +18,9 @@ import { ObjectStorage } from "../../platform/storage/ObjectStorage.ts"
 import { uploadFailure } from "../../platform/storage/StorageError.ts"
 import { sampleAccount } from "./SampleAccount.ts"
 import { users } from "./tables.ts"
+
+const fits = Schema.is(Preferences)
+const decodePreferences = Schema.decodeUnknownEffect(Preferences)
 
 const toUser = (row: typeof users.$inferSelect) => new User({ id: row.id, name: row.name, createdAt: row.createdAt })
 
@@ -28,8 +32,9 @@ const toUser = (row: typeof users.$inferSelect) => new User({ id: row.id, name: 
  * @since 0.0.1
  */
 export class Users extends Context.Service<Users, {
-  readonly preferences: (id: UserId) => Effect.Effect<Record<string, Schema.Json>>
-  readonly setPreference: (id: UserId, key: string, value: Schema.Json) => Effect.Effect<void>
+  /** The owner's preferences; a stored value that no longer fits its key's type is left out, so the reader's default applies. */
+  readonly preferences: (id: UserId) => Effect.Effect<Preferences>
+  readonly setPreference: (id: UserId, preference: Preference) => Effect.Effect<void>
   /** The owner's user, made on first sight. Fails with `DatabaseError` when the database can't answer. */
   readonly ensure: (owner: string) => Effect.Effect<User, DatabaseError>
   readonly get: (id: UserId) => Effect.Effect<User, NotFound>
@@ -103,10 +108,11 @@ export class Users extends Context.Service<Users, {
         const [row] = yield* db.select({ values: users.preferences }).from(users)
           .where(eq(users.id, id))
 
-        return row?.values ?? {}
+        const stored = Object.entries(row?.values ?? {}).filter(([key, value]) => fits({ [key]: value }))
+        return yield* decodePreferences(Object.fromEntries(stored))
       }, Effect.orDie)
 
-      const setPreference = Effect.fn("Users.setPreference")(function*(id: UserId, key: string, value: Schema.Json) {
+      const setPreference = Effect.fn("Users.setPreference")(function*(id: UserId, { key, value }: Preference) {
         yield* db.update(users).set({
           preferences: sql`${users.preferences} || ${JSON.stringify({ [key]: value })}::jsonb`
         }).where(eq(users.id, id))

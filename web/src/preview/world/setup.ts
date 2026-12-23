@@ -3,6 +3,7 @@
 import { Account, type AccountChanges, type AccountInput } from "@envoyos/tide-domain/accounts/Account"
 import type { AccountId } from "@envoyos/tide-domain/Ids"
 import { Settings } from "@envoyos/tide-domain/settings/Settings"
+import { Preferences } from "@envoyos/tide-domain/users/Preferences"
 import { User } from "@envoyos/tide-domain/users/User"
 import * as DateTime from "effect/DateTime"
 import * as Schema from "effect/Schema"
@@ -19,7 +20,7 @@ export const renameProfile = defineAction("renameProfile", (world, name) => {
 export const setPreference = defineAction("setPreference", (world, key, encoded) => {
   const value = Schema.decodeSync(Schema.fromJsonString(Schema.Json))(String(encoded))
 
-  world.preferences = { ...world.preferences, [String(key)]: value }
+  world.preferences = Schema.decodeUnknownSync(Preferences)({ ...world.preferences, [String(key)]: value })
 })
 
 export const setPhoto = defineAction("setPhoto", (world, encoded) => {

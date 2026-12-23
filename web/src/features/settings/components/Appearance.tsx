@@ -1,5 +1,6 @@
 import { useAtomValue } from "@effect/atom-react/Hooks"
 import { usePreference } from "@envoyos/react/Preferences"
+import { Accent } from "@envoyos/tide-domain/users/Preferences"
 import { useTheme } from "@envoyos/tide-ui/theme"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { type ChangeEvent, useCallback } from "react"
@@ -7,7 +8,7 @@ import { currentUserAtom } from "../../../atoms/session.ts"
 import { ProfileAvatar } from "../../../components/ProfileAvatar.tsx"
 import { appName } from "../../../lib/identity.ts"
 
-const colors = ["blue", "yellow", "pink", "purple", "orange", "green"] as const
+const colors = Accent.literals
 const themes = [["light", "Light"], ["dark", "Dark"], ["system", "Use system setting"]] as const
 
 export function Appearance() {

@@ -23,7 +23,7 @@ layer(TestFeatures)("Workspace bootstrap", (it) => {
       const user = yield* users.ensure(actor.id)
       const mine = yield* accounts.create(user.id, accountInput("sample_one"))
       const other = yield* accounts.create((yield* users.ensure(randomUUID())).id, accountInput("sample_two"))
-      yield* users.setPreference(user.id, "accounts.selected", [mine.id, other.id])
+      yield* users.setPreference(user.id, { key: "accounts.selected", value: [mine.id, other.id] })
       const session = {
         actor,
         installation: InstallationId.make(randomUUID()),

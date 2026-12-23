@@ -26,7 +26,7 @@ export const MeHandlers = HttpApiBuilder.group(
       setPreference: Effect.fn(function*({ payload }) {
         const { user } = yield* requireSession
 
-        yield* users.setPreference(user.id, payload.key, payload.value)
+        yield* users.setPreference(user.id, payload)
       }),
       photo: Effect.fn(function*() {
         const { user } = yield* requireSession
