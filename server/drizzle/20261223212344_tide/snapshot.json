@@ -2,7 +2,11 @@
   "type": "base",
   "version": "10",
   "dialect": "postgres",
+<<<<<<<< HEAD:server/drizzle/20261223212748_tide/snapshot.json
   "id": "12762f31-f3c3-4e80-ba15-35e28275e938",
+========
+  "id": "60944cdd-4169-4f1e-a322-9046e6712109",
+>>>>>>>> e3a741c (feat(events): send live updates through Core live hints):server/drizzle/20261223212344_tide/snapshot.json
   "prevIds": [
     "00000000-0000-0000-0000-000000000000"
   ],
@@ -441,6 +445,25 @@
         "n|rel|public.interactions",
         "n|type|public.interactions",
         "n|rel|public.interactions_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "live_revisions"
+      ],
+      "writes": [
+        "s|tbl|public.live_revisions",
+        "n|tbl|public.live_revisions",
+        "e|tbl|public.live_revisions",
+        "n|rel|public.live_revisions",
+        "n|type|public.live_revisions",
+        "n|rel|public.live_revisions_pkey"
       ],
       "reads": [
         "n|sch|public"
@@ -3688,6 +3711,29 @@
       "statementTarget": [
         "table",
         "public",
+        "live_revisions"
+      ],
+      "writes": [
+        "s|fk|public.live_revisions.live_revisions_user_id_users_id_fkey",
+        "n|fk|public.live_revisions.live_revisions_user_id_users_id_fkey",
+        "e|fk|public.live_revisions.live_revisions_user_id_users_id_fkey",
+        "n|con|public.live_revisions.live_revisions_user_id_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.live_revisions",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.live_revisions.user_id",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
         "memory"
       ],
       "writes": [
@@ -5552,6 +5598,12 @@
     {
       "schema": "public",
       "name": "interactions",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "live_revisions",
       "isRlsEnabled": false,
       "entityType": "tables"
     },
@@ -8454,6 +8506,32 @@
       "table": "interactions",
       "name": "at",
       "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "live_revisions",
+      "name": "user_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "live_revisions",
+      "name": "revision",
+      "type": "integer",
       "typeSchema": null,
       "notNull": true,
       "dimensions": 0,
@@ -15778,6 +15856,23 @@
     },
     {
       "schema": "public",
+      "table": "live_revisions",
+      "name": "live_revisions_user_id_users_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "user_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "users",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
       "table": "memory",
       "name": "memory_user_id_users_id_fkey",
       "nameExplicit": false,
@@ -17735,6 +17830,16 @@
       "name": "files_pkey",
       "columns": [
         "key"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "live_revisions",
+      "name": "live_revisions_pkey",
+      "columns": [
+        "user_id"
       ],
       "nameExplicit": false,
       "entityType": "pks"

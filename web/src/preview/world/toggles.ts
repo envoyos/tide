@@ -1,7 +1,7 @@
 // What the panel does to the world: a suggestion arrives, captures go stale, the waiting suggestions are skipped, a scheduled post goes
 // out, an account with nothing captured is added. Each takes the time it was made at, so a reload plays it the same.
 import { LiveEvent } from "@envoyos/tide-domain/events/LiveEvent"
-import type { CaptureId, XPostId } from "@envoyos/tide-domain/Ids"
+import type { XPostId } from "@envoyos/tide-domain/Ids"
 import { textOf } from "@envoyos/tide-domain/suggestions/Draft"
 import type { SuggestionKind } from "@envoyos/tide-domain/suggestions/Kinds"
 import { effectiveDraft } from "@envoyos/tide-domain/suggestions/Lifecycle"
@@ -10,7 +10,7 @@ import * as DateTime from "effect/DateTime"
 import { defineAction } from "../store.ts"
 import { freshAccount } from "./cast.ts"
 import { exampleFor } from "./editorial.ts"
-import { previewId, xId } from "./ids.ts"
+import { xId } from "./ids.ts"
 import { createSuggestion, type Move, moveSuggestion, type NewSuggestion } from "./moves.ts"
 import { accountProfile } from "./people.ts"
 import { analyticsOf, countsOf, makePost, metricsOf } from "./posts.ts"
@@ -64,12 +64,7 @@ export const setCapture = defineAction("setCapture", (world, state, at) => {
     record.lastCaptureAt = state === "fresh" ? now - 5 * 60_000 : state === "stale" ? now - 3 * 24 * HOUR : null
     record.analyticsAt = record.lastCaptureAt === null ? null : record.lastCaptureAt - 20 * HOUR
   }
-  return [
-    LiveEvent.cases.CaptureParsed.make({
-      captureId: previewId("capture", nextNumber(world)) as CaptureId,
-      accounts: world.accounts.map((record) => record.account.id)
-    })
-  ]
+  return [LiveEvent.cases.Changed.make({ change: "capture.parsed" })]
 })
 
 /** Every suggestion waiting for a decision is skipped at `at`, so Home shows its empty state. */

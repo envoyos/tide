@@ -187,8 +187,8 @@ export const moveSuggestion = defineAction("moveSuggestion", (world, id, json, a
   }
   return [
     move._tag === "post" && move.postId !== null
-      ? LiveEvent.cases.SuggestionPosted.make({ accountId: next.accountId, suggestionId: next.id, postId: move.postId })
-      : LiveEvent.cases.SuggestionChanged.make({ accountId: next.accountId, suggestionId: next.id, status: to })
+      ? LiveEvent.cases.Changed.make({ change: "suggestion.posted" })
+      : LiveEvent.cases.Changed.make({ change: "suggestion.changed" })
   ]
 })
 
@@ -246,11 +246,7 @@ export const createSuggestion = defineAction("createSuggestion", (world, json, a
   const event = eventFor(world, suggestion.id, now, input.by, { kind: "created", draft: input.draft })
   world.suggestions.unshift({ suggestion, events: [event] })
   return [
-    LiveEvent.cases.SuggestionCreated.make({
-      accountId: suggestion.accountId,
-      suggestionId: suggestion.id,
-      status: "proposed"
-    })
+    LiveEvent.cases.Changed.make({ change: "suggestion.created" })
   ]
 })
 
@@ -274,10 +270,6 @@ export const setSuggestionImage = defineAction("setSuggestionImage", (world, id,
     suggestion: new Suggestion({ ...suggestion, ...drafts, updatedAt: DateTime.makeUnsafe(actionTime(at)) })
   }
   return [
-    LiveEvent.cases.SuggestionChanged.make({
-      accountId: suggestion.accountId,
-      suggestionId: suggestion.id,
-      status: suggestion.status
-    })
+    LiveEvent.cases.Changed.make({ change: "suggestion.changed" })
   ]
 })

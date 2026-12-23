@@ -1,7 +1,8 @@
 // The live stream (`GET /tide/events`): while signed-in pages are open, the server says what changed and the atoms that
-// show it read again. Events are a wake-up, not the record: after a reconnect every query tagged `live` reads again.
+// show it read again. Events are a wake-up, not the record: on each Refresh, sent when a stream reopens or may have
+// missed a change, every query tagged `live` reads again.
 import { ClientOutdated, Unauthenticated } from "@envoyos/tide-domain/Errors"
-import { heartbeatInterval, type LiveEvent } from "@envoyos/tide-domain/events/LiveEvent"
+import { heartbeatInterval, type LiveChange, type LiveEvent } from "@envoyos/tide-domain/events/LiveEvent"
 import * as Data from "effect/Data"
 import * as Duration from "effect/Duration"
 import * as Effect from "effect/Effect"
@@ -34,25 +35,21 @@ export const connectionAtom = Atom.make<Connection>("connecting")
 /** The stream ended or went silent (a deploy, a restart, a dead proxy): treated as a dropped connection. */
 class StreamClosed extends Data.TaggedError("StreamClosed") {}
 
-/** What each event makes the screens read again. */
-const keysOf = (event: LiveEvent): ReadonlyArray<string> => {
-  switch (event._tag) {
-    case "Refresh":
-      return [liveReactivityKey]
-    case "Heartbeat":
-      return []
-    case "DevicePaired":
+/** What each change makes the screens read again. */
+const keysOf = (change: LiveChange): ReadonlyArray<string> => {
+  switch (change) {
+    case "device.paired":
       return [devicesReactivityKey]
-    case "MemoryChanged":
+    case "memory.changed":
       return [memoryReactivityKey]
     // A cycle writes suggestions, so they read the cycles again too: Home's header shows the last one.
-    case "SuggestionCreated":
-    case "SuggestionChanged":
-    case "ReminderSent":
+    case "suggestion.created":
+    case "suggestion.changed":
+    case "reminder.sent":
       return [suggestionsReactivityKey, planReactivityKey, cyclesReactivityKey]
-    case "SuggestionPosted":
+    case "suggestion.posted":
       return [suggestionsReactivityKey, planReactivityKey, accountsReactivityKey]
-    case "CaptureParsed":
+    case "capture.parsed":
       return [
         accountsReactivityKey,
         suggestionsReactivityKey,
@@ -60,10 +57,10 @@ const keysOf = (event: LiveEvent): ReadonlyArray<string> => {
         peopleReactivityKey,
         libraryReactivityKey
       ]
-    case "WaitingChanged":
+    case "waiting.changed":
       return [peopleReactivityKey]
     // A window comes with its suggestion: Home's windows and list both read again.
-    case "WindowOpened":
+    case "window.opened":
       return [suggestionsReactivityKey]
   }
 }
@@ -77,22 +74,25 @@ const reconnectSchedule = Schedule.min([Schedule.exponential("1 second"), Schedu
  * speaks to stops it, and `connectionAtom` says which.
  */
 export const liveEventAtom = TideApiClient.runtime.atom((get) => {
-  let reconnecting = false
-  const setConnection = (connection: Connection) =>
-    Effect.sync(() => {
-      reconnecting = connection === "reconnecting"
-      get.set(connectionAtom, connection)
-    })
+  // Every stream opens with a Refresh. The page has just read everything on the first one, so only later ones count.
+  let opened = false
+  const setConnection = (connection: Connection) => Effect.sync(() => get.set(connectionAtom, connection))
+  const keysFor = (event: LiveEvent): ReadonlyArray<string> => {
+    switch (event._tag) {
+      case "Heartbeat":
+        return []
+      case "Refresh": {
+        const first = !opened
+        opened = true
+        return first ? [] : [liveReactivityKey]
+      }
+      case "Changed":
+        return keysOf(event.change)
+    }
+  }
 
   return Stream.unwrap(TideApiClient.use((client) => client.events.watch())).pipe(
-    Stream.tap((event) =>
-      Effect.andThen(
-        reconnecting
-          ? Effect.andThen(setConnection("live"), Reactivity.invalidate([liveReactivityKey]))
-          : setConnection("live"),
-        Reactivity.invalidate(keysOf(event))
-      )
-    ),
+    Stream.tap((event) => Effect.andThen(setConnection("live"), Reactivity.invalidate(keysFor(event)))),
     Stream.timeoutOrElse({
       duration: Duration.times(heartbeatInterval, 3),
       orElse: () => Stream.fail(new StreamClosed())

@@ -1,5 +1,4 @@
 import type { CaptureStatus } from "@envoyos/tide-domain/capture/Rebuild"
-import { LiveEvent } from "@envoyos/tide-domain/events/LiveEvent"
 import type { AccountId, CaptureId, UserId, XPostId, XUserId } from "@envoyos/tide-domain/Ids"
 import { pageKindOf } from "@envoyos/tide-x/Pages"
 import { PARSER_VERSION } from "@envoyos/tide-x/ParserVersion"
@@ -340,7 +339,7 @@ export class CaptureParsing extends Context.Service<CaptureParsing, {
         ]
         const now = yield* DateTime.now
 
-        const { deleted, failures, found, rows, status } = yield* db.transaction(Effect.fnUntraced(function*(tx) {
+        const { deleted, failures, rows, status } = yield* db.transaction(Effect.fnUntraced(function*(tx) {
           const written = yield* write(tx, userId, captureId, loaded, attribution)
           const status: CaptureStatus = stored.records.length === 0
             ? "quarantined"
@@ -380,15 +379,14 @@ export class CaptureParsing extends Context.Service<CaptureParsing, {
           Effect.orDie
         )
 
-        return { status, failures, quarantined, committed: { deleted, rows, found, read } }
+        return { status, failures, quarantined, committed: { deleted, rows, read } }
       })
 
       // The steps after the commit. The capture is already written, so a failure here is logged and leaves it parsed;
       // parsing it again repeats them.
       const followUp = Effect.fnUntraced(function*(
         userId: UserId,
-        captureId: CaptureId,
-        { deleted, found, read, rows }: Extract<
+        { deleted, read, rows }: Extract<
           Effect.Success<ReturnType<typeof commit>>,
           { committed: unknown }
         >["committed"]
@@ -416,10 +414,7 @@ export class CaptureParsing extends Context.Service<CaptureParsing, {
         ]).pipe(Effect.catchCause((cause) => Effect.logWarning("People stats after a parse failed", { userId }, cause)))
         // Fresh posts by someone in a circle open reply windows, each judged once on `notify`.
         yield* windows.consider(userId, read.posts.map(({ post }) => post))
-        yield* live.publish(
-          userId,
-          LiveEvent.cases.CaptureParsed.make({ captureId, accounts: [...new Set(found.values())] })
-        )
+        yield* live.publish(userId, "capture.parsed")
       })
 
       const parse = Effect.fn("CaptureParsing.parse")(function*(userId: UserId, captureId: CaptureId) {
@@ -434,7 +429,7 @@ export class CaptureParsing extends Context.Service<CaptureParsing, {
         )
         if (outcome === undefined || !("committed" in outcome)) return outcome
 
-        yield* followUp(userId, captureId, outcome.committed).pipe(
+        yield* followUp(userId, outcome.committed).pipe(
           Effect.catchCause((cause) =>
             Cause.hasInterruptsOnly(cause)
               ? Effect.failCause(cause)

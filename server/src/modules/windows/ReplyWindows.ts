@@ -1,5 +1,4 @@
 import type { NotFound } from "@envoyos/tide-domain/Errors"
-import { LiveEvent } from "@envoyos/tide-domain/events/LiveEvent"
 import { type AccountId, SuggestionId, type UserId, type XPostId, type XUserId } from "@envoyos/tide-domain/Ids"
 import { reciprocityLine } from "@envoyos/tide-domain/people/PeopleStats"
 import { isQuiet } from "@envoyos/tide-domain/settings/Settings"
@@ -242,10 +241,7 @@ export class ReplyWindows extends Context.Service<ReplyWindows, {
           : outcome._tag === "Held"
           ? decide(userId, accountId, postId, outcome.reason === "quiet" ? "quiet" : "over_cap", outcome.reason, linked)
           : decide(userId, accountId, postId, "skip", outcome._tag, linked)
-        yield* live.publish(
-          userId,
-          LiveEvent.cases.WindowOpened.make({ accountId, postId, suggestionId: suggestion.id })
-        )
+        yield* live.publish(userId, "window.opened")
         return decision
       })
 

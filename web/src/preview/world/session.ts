@@ -90,7 +90,7 @@ export const startCycle = defineAction("startCycle", (world, at) => {
       }
     })
   )
-  return [...events, LiveEvent.cases.MemoryChanged.make({ memoryId, status: "proposed" })]
+  return [...events, LiveEvent.cases.Changed.make({ change: "memory.changed" })]
 })
 
 /** The newest proposed post turns into an unsure match against one of its account's own posts (made if none). */
@@ -101,11 +101,7 @@ export const makeUnsure = defineAction("makeUnsure", (world, at) => {
     capturedPost(world, suggestion.accountId, textOf(effectiveDraft(suggestion)), Number(at))
   replace(world, unsure(suggestion, [own]))
   return [
-    LiveEvent.cases.SuggestionChanged.make({
-      accountId: suggestion.accountId,
-      suggestionId: suggestion.id,
-      status: "proposed"
-    })
+    LiveEvent.cases.Changed.make({ change: "suggestion.changed" })
   ]
 })
 
@@ -128,10 +124,6 @@ export const missCycles = defineAction("missCycles", (world, at) => {
   const someone = world.suggestions[0]?.suggestion
   // Cycles have no event of their own: a suggestion's change reads them again, as a real cycle's writes do.
   return account === undefined || someone === undefined ? [] : [
-    LiveEvent.cases.SuggestionChanged.make({
-      accountId: someone.accountId,
-      suggestionId: someone.id,
-      status: someone.status
-    })
+    LiveEvent.cases.Changed.make({ change: "suggestion.changed" })
   ]
 })

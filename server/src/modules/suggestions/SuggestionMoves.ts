@@ -2,7 +2,6 @@
 // row, the lifecycle checked, the row changed, the event kept, pending reminders cancelled unless it is scheduled; the
 // user's open tabs told after the commit. Reopening a reply whose post another open suggestion holds is a `Conflict`.
 import { Conflict, NotFound } from "@envoyos/tide-domain/Errors"
-import { LiveEvent } from "@envoyos/tide-domain/events/LiveEvent"
 import {
   type AccountId,
   SuggestionEventId,
@@ -117,14 +116,7 @@ export const SuggestionMoves = Effect.gen(function*() {
 
   /** Tells the user's open tabs a suggestion changed, and returns it as it stands. */
   const changed = Effect.fnUntraced(function*(userId: UserId, row: Row) {
-    yield* live.publish(
-      userId,
-      LiveEvent.cases.SuggestionChanged.make({
-        accountId: row.accountId,
-        suggestionId: row.id,
-        status: row.status
-      })
-    )
+    yield* live.publish(userId, "suggestion.changed")
     return toSuggestion(row)
   })
 

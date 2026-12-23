@@ -1,6 +1,5 @@
 import { Created, Scheduled, SuggestionDetail } from "@envoyos/tide-domain/api/SuggestionsApi"
 import { Conflict, InvalidRequest, NotFound } from "@envoyos/tide-domain/Errors"
-import { LiveEvent } from "@envoyos/tide-domain/events/LiveEvent"
 import {
   type AccountId,
   type ConversationId,
@@ -232,14 +231,7 @@ export class Suggestions extends Context.Service<Suggestions, {
               : Effect.die(error)
           )
         )
-        yield* live.publish(
-          userId,
-          LiveEvent.cases.SuggestionCreated.make({
-            accountId: input.account,
-            suggestionId: row.id,
-            status: "proposed"
-          })
-        )
+        yield* live.publish(userId, "suggestion.created")
         return new Created({ suggestion: toSuggestion(row), related: facts, saved: true })
       })
 

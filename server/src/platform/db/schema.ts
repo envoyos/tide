@@ -22,6 +22,7 @@ export {
 export { cycles } from "../../modules/cycles/tables.ts"
 export { devicePairings, devices } from "../../modules/devices/tables.ts"
 export { interactions, xNotifications } from "../../modules/engagement/tables.ts"
+export { liveRevisions } from "../../modules/events/tables.ts"
 export { experiments } from "../../modules/experiments/tables.ts"
 export { accountHealthDaily } from "../../modules/health/tables.ts"
 export { storedMedia } from "../../modules/media/tables.ts"

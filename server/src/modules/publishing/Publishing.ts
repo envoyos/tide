@@ -1,4 +1,3 @@
-import { LiveEvent } from "@envoyos/tide-domain/events/LiveEvent"
 import type { AccountId, SuggestionId, UserId, XPostId } from "@envoyos/tide-domain/Ids"
 import { MATCHING, matchOf } from "@envoyos/tide-domain/matching/Match"
 import type { SuggestionKind } from "@envoyos/tide-domain/suggestions/Kinds"
@@ -172,10 +171,7 @@ export class Publishing extends Context.Service<Publishing, {
             postedAt: post.createdAt,
             match: verdict.match
           }).pipe(
-            Effect.andThen(live.publish(
-              userId,
-              LiveEvent.cases.SuggestionPosted.make({ accountId: account, suggestionId: verdict.id, postId: post.id })
-            )),
+            Effect.andThen(live.publish(userId, "suggestion.posted")),
             Effect.andThen(Effect.sync(() => matched.push(verdict.id))),
             // Moved meanwhile (skipped, posted by hand): left as it is.
             Effect.catchTags({ Conflict: () => Effect.void, NotFound: () => Effect.void })

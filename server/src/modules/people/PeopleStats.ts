@@ -1,5 +1,4 @@
 import { type InvalidRequest, NotFound } from "@envoyos/tide-domain/Errors"
-import { LiveEvent } from "@envoyos/tide-domain/events/LiveEvent"
 import type { AccountId, UserId, XPostId, XUserId } from "@envoyos/tide-domain/Ids"
 import { circleRank } from "@envoyos/tide-domain/people/Circles"
 import { PersonStats } from "@envoyos/tide-domain/people/PeopleStats"
@@ -335,7 +334,7 @@ export class PeopleStats extends Context.Service<PeopleStats, {
         }
         for (const [accountId, ids] of byAccount) {
           yield* refresh(userId, accountId, [...ids])
-          yield* live.publish(userId, LiveEvent.cases.WaitingChanged.make({ accountId }))
+          yield* live.publish(userId, "waiting.changed")
         }
       })
 
@@ -486,7 +485,7 @@ export class PeopleStats extends Context.Service<PeopleStats, {
           eq(peopleStats.xUserId, xUserId)
         )).returning({ xUserId: peopleStats.xUserId }).pipe(Effect.orDie)
         if (row === undefined) return yield* new NotFound({ resource: "person", id: xUserId })
-        yield* live.publish(userId, LiveEvent.cases.WaitingChanged.make({ accountId }))
+        yield* live.publish(userId, "waiting.changed")
       })
 
       const sweep = Effect.fn("PeopleStats.sweep")(function*(userId: UserId) {

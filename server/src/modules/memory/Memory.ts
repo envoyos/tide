@@ -1,6 +1,5 @@
 import { MemoryDetail } from "@envoyos/tide-domain/api/MemoryApi"
 import { Conflict, Forbidden, InvalidRequest, NotEnoughSignals, NotFound } from "@envoyos/tide-domain/Errors"
-import { LiveEvent } from "@envoyos/tide-domain/events/LiveEvent"
 import {
   type AccountId,
   MemoryEventId,
@@ -231,15 +230,6 @@ export class Memory extends Context.Service<Memory, {
             ? Effect.fail(new Conflict({ reason: "fieldTaken" }))
             : Effect.die(error))
 
-      const announce = (userId: UserId, ids: ReadonlyArray<MemoryId>, status: MemoryStatus) =>
-        Effect.forEach(
-          ids,
-          (id) => live.publish(userId, LiveEvent.cases.MemoryChanged.make({ memoryId: id, status })),
-          {
-            discard: true
-          }
-        )
-
       // One change, in a transaction holding the entry's row: `step` decides it (or refuses, or returns nothing to
       // leave the row as it is), then the row and its event are written together.
       const change = Effect.fnUntraced(function*<E>(
@@ -250,8 +240,6 @@ export class Memory extends Context.Service<Memory, {
           | {
             readonly set: Partial<Row>
             readonly event: MemoryEventData
-            readonly replaced?: ReadonlyArray<MemoryId>
-            readonly restored?: ReadonlyArray<MemoryId>
           }
           | undefined,
           E
@@ -263,16 +251,14 @@ export class Memory extends Context.Service<Memory, {
           const [current] = yield* tx.select().from(memory).where(owned(userId, id)).for("update")
           if (current === undefined) return yield* new NotFound({ resource: "memory", id })
           const decided = yield* step(tx, current, now)
-          if (decided === undefined) return { row: current, replaced: [], restored: [], moved: false }
+          if (decided === undefined) return { row: current, moved: false }
           const [next] = yield* tx.update(memory).set({ ...decided.set, updatedAt: now }).where(owned(userId, id))
             .returning()
           yield* record(tx, userId, id, by, decided.event, now)
-          return { row: next!, replaced: decided.replaced ?? [], restored: decided.restored ?? [], moved: true }
+          return { row: next!, moved: true }
         })))
         if (changed.moved) {
-          yield* announce(userId, changed.replaced, "retired")
-          yield* announce(userId, changed.restored, "active")
-          yield* announce(userId, [id], changed.row.status)
+          yield* live.publish(userId, "memory.changed")
         }
         return { entry: toEntry(changed.row), moved: changed.moved }
       })
@@ -300,12 +286,11 @@ export class Memory extends Context.Service<Memory, {
           supersedes: input.supersedes ?? null
         }
 
-        const { replaced, row } = yield* settle(db.transaction(Effect.fnUntraced(function*(tx) {
+        const { row } = yield* settle(db.transaction(Effect.fnUntraced(function*(tx) {
           yield* lockMemory(tx, userId)
           // An agent's entry that would replace the owner's waits for the owner instead.
           const activated = arrival === "active" ? yield* activate(tx, userId, target, by, now) : undefined
           const status = activated === undefined ? "proposed" : "active"
-          const replaced = activated ?? []
           const [row] = yield* tx.insert(memory).values({
             ...target,
             userId,
@@ -328,11 +313,10 @@ export class Memory extends Context.Service<Memory, {
             decidedAt: status === "active" ? now : null
           }).returning()
           yield* record(tx, userId, id, by, { kind: "created", status }, now)
-          return { replaced, row: row! }
+          return { row: row! }
         })))
 
-        yield* announce(userId, replaced, "retired")
-        yield* announce(userId, [id], row.status)
+        yield* live.publish(userId, "memory.changed")
         return toEntry(row)
       })
 
@@ -438,12 +422,12 @@ export class Memory extends Context.Service<Memory, {
               return yield* new NotEnoughSignals({ id, seenCount: allowed.seenCount, needed: allowed.needed })
             }
             if (allowed._tag === "OwnerOnly") return yield* new Forbidden({ reason: "ownerOnly" })
-            const replaced = yield* activate(tx, userId, row, by, now)
-            if (replaced === undefined) return yield* new Forbidden({ reason: "ownerOnly" })
+            if ((yield* activate(tx, userId, row, by, now)) === undefined) {
+              return yield* new Forbidden({ reason: "ownerOnly" })
+            }
             return {
               set: { status: "active" as const, decidedAt: now, ...liveExpiry(row, now) },
-              event: { kind: "promoted" as const },
-              replaced
+              event: { kind: "promoted" as const }
             }
           })
         )
@@ -475,7 +459,6 @@ export class Memory extends Context.Service<Memory, {
               eq(memoryEvents.kind, "retired"),
               sql`${memoryEvents.data}->>'supersededBy' = ${row.id}`
             ))
-            const restored: Array<MemoryId> = []
             for (const { id: replacedId } of replaced) {
               const [old] = yield* tx.select().from(memory).where(owned(userId, replacedId)).for("update")
               const [event] = yield* latest(replacedId)
@@ -489,9 +472,8 @@ export class Memory extends Context.Service<Memory, {
               })
                 .where(owned(userId, replacedId))
               yield* record(tx, userId, replacedId, { kind: "owner" }, { kind: "restored" }, now)
-              restored.push(replacedId)
             }
-            return { set: demoted, event: { kind: "demoted" as const }, restored }
+            return { set: demoted, event: { kind: "demoted" as const } }
           })
         )
         return entry
@@ -551,12 +533,12 @@ export class Memory extends Context.Service<Memory, {
           id,
           Effect.fnUntraced(function*(tx, row, now) {
             if (row.status !== "retired") return yield* new Conflict({ reason: "statusNotAllowed" })
-            const replaced = yield* activate(tx, userId, row, by, now)
-            if (replaced === undefined) return yield* new Forbidden({ reason: "ownerOnly" })
+            if ((yield* activate(tx, userId, row, by, now)) === undefined) {
+              return yield* new Forbidden({ reason: "ownerOnly" })
+            }
             return {
               set: { status: "active" as const, decidedAt: now, ...liveExpiry(row, now) },
-              event: { kind: "restored" as const },
-              replaced
+              event: { kind: "restored" as const }
             }
           })
         )

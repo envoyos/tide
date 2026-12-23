@@ -4,7 +4,6 @@ import { mediaOf, partTexts, textOf } from "@envoyos/tide-domain/suggestions/Dra
 import { effectiveDraft, type SkipReason } from "@envoyos/tide-domain/suggestions/Lifecycle"
 import type { Suggestion } from "@envoyos/tide-domain/suggestions/Suggestion"
 
-import { LiveEvent } from "@envoyos/tide-domain/events/LiveEvent"
 import type { MediaId, ReminderId, SuggestionId, UserId } from "@envoyos/tide-domain/Ids"
 import { openInX, reminderMessage } from "@envoyos/tide-domain/notifications/Messages"
 import { sendableAt } from "@envoyos/tide-domain/notifications/Notification"
@@ -215,14 +214,7 @@ export class Reminders extends Context.Service<Reminders, {
         yield* db.update(reminders).set({ status: "sent" }).where(
           and(eq(reminders.userId, userId), eq(reminders.id, id))
         ).pipe(Effect.orDie)
-        yield* live.publish(
-          userId,
-          LiveEvent.cases.ReminderSent.make({
-            accountId: detail.value.suggestion.accountId,
-            suggestionId: detail.value.suggestion.id,
-            reminderId: id
-          })
-        )
+        yield* live.publish(userId, "reminder.sent")
         return { _tag: "Sent" } as const
       })
 

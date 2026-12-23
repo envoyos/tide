@@ -53,14 +53,10 @@ export const openWindow = defineAction("openWindow", (world, at) => {
   if (account === undefined) return []
   const now = Number(at)
   const post = madePost(world, someone(world, now), "Shipped the thing, here's what broke.", now)
-  const window = openWindowOn(world, account, post, now + MINUTE)
+  openWindowOn(world, account, post, now + MINUTE)
   return [
-    LiveEvent.cases.SuggestionCreated.make({
-      accountId: account,
-      suggestionId: window.suggestionId,
-      status: "proposed"
-    }),
-    LiveEvent.cases.WindowOpened.make({ accountId: account, postId: post.post.id, suggestionId: window.suggestionId })
+    LiveEvent.cases.Changed.make({ change: "suggestion.created" }),
+    LiveEvent.cases.Changed.make({ change: "window.opened" })
   ]
 })
 
@@ -72,7 +68,7 @@ export const someoneWaits = defineAction("someoneWaits", (world, at) => {
   const person = someone(world, now)
   const post = madePost(world, person, "How did you price the first version?", now)
   world.growth.waiting.push(waitingOf(account, person, post, now, world.growth.waiting.length, now))
-  return [LiveEvent.cases.WaitingChanged.make({ accountId: account })]
+  return [LiveEvent.cases.Changed.make({ change: "waiting.changed" })]
 })
 
 /** The owner is done with `xUserId` for `accountId`: they leave the waiting list until they write again. */
@@ -80,7 +76,7 @@ export const markDone = defineAction("markDone", (world, accountId, xUserId) => 
   world.growth.waiting = world.growth.waiting.filter((record) =>
     record.accountId !== accountId || record.person.id !== xUserId
   )
-  return [LiveEvent.cases.WaitingChanged.make({ accountId: String(accountId) as AccountId })]
+  return [LiveEvent.cases.Changed.make({ change: "waiting.changed" })]
 })
 
 /** The owner sets an own post's tags (`json`: hook, format, topics, length, taggedAt). */

@@ -102,7 +102,10 @@ export const EventsHandlers = HttpApiBuilder.group(
           const heartbeats = Stream.tick(heartbeatInterval).pipe(
             Stream.mapEffect(() => Effect.map(DateTime.now, (at) => LiveEvent.cases.Heartbeat.make({ at })))
           )
-          return Stream.merge(events, heartbeats, { haltStrategy: "left" })
+          // Like the server's, each stream opens with a Refresh.
+          return Stream.merge(Stream.concat(Stream.succeed(LiveEvent.cases.Refresh.make({})), events), heartbeats, {
+            haltStrategy: "left"
+          })
         })
     })
   })

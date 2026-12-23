@@ -9,6 +9,7 @@ import { extensionId, TideRelease } from "@envoyos/tide-domain/Contract"
 import { NotificationKind } from "@envoyos/tide-domain/notifications/Notification"
 import { Schema } from "effect"
 
+import { topics } from "./modules/events/LiveEvents.ts"
 import { mcp } from "./modules/mcp/Content.ts"
 import { toolJobs, tools } from "./modules/mcp/Installed.ts"
 import { telegram, telegramJob } from "./modules/telegram/Bot.ts"
@@ -46,13 +47,16 @@ export const application = Schema.decodeUnknownSync(Manifest)({
       "mcp.resources",
       "mcp.prompts",
       "telemetry.emit",
-      "sharing.documents"
+      "sharing.documents",
+      "events.publish"
     ]
   },
   intelligence: [
     { role: "drafting", title: "Drafting", modes: ["text", "structured", "vision"], streaming: true, tools: true },
     { role: "classification", title: "Classification", modes: ["structured"], streaming: false, tools: false }
   ],
+  // Core live hints may name only declared topics. Tide publishes none to other apps.
+  events: topics,
   notifications: [...NotificationKind.literals, "conversation"],
   telegram,
   provides: tools,

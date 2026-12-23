@@ -294,6 +294,11 @@ CREATE TABLE "interactions" (
 	CONSTRAINT "interactions_pkey" PRIMARY KEY("user_id","account_id","x_user_id","kind","x_post_id")
 );
 --> statement-breakpoint
+CREATE TABLE "live_revisions" (
+	"user_id" uuid PRIMARY KEY,
+	"revision" integer NOT NULL
+);
+--> statement-breakpoint
 CREATE TABLE "memory" (
 	"user_id" uuid,
 	"id" uuid,
@@ -887,6 +892,7 @@ ALTER TABLE "experiments" ADD CONSTRAINT "experiments_user_id_account_id_account
 ALTER TABLE "experiments" ADD CONSTRAINT "experiments_user_id_lesson_id_memory_user_id_id_fkey" FOREIGN KEY ("user_id","lesson_id") REFERENCES "memory"("user_id","id");--> statement-breakpoint
 ALTER TABLE "interactions" ADD CONSTRAINT "interactions_user_id_users_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE;--> statement-breakpoint
 ALTER TABLE "interactions" ADD CONSTRAINT "interactions_user_id_account_id_accounts_user_id_id_fkey" FOREIGN KEY ("user_id","account_id") REFERENCES "accounts"("user_id","id") ON DELETE CASCADE;--> statement-breakpoint
+ALTER TABLE "live_revisions" ADD CONSTRAINT "live_revisions_user_id_users_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE;--> statement-breakpoint
 ALTER TABLE "memory" ADD CONSTRAINT "memory_user_id_users_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE;--> statement-breakpoint
 ALTER TABLE "memory" ADD CONSTRAINT "memory_user_id_account_id_accounts_user_id_id_fkey" FOREIGN KEY ("user_id","account_id") REFERENCES "accounts"("user_id","id") ON DELETE CASCADE;--> statement-breakpoint
 ALTER TABLE "memory" ADD CONSTRAINT "memory_user_id_supersedes_memory_user_id_id_fkey" FOREIGN KEY ("user_id","supersedes") REFERENCES "memory"("user_id","id");--> statement-breakpoint

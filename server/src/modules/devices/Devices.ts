@@ -2,7 +2,6 @@ import type { Scope } from "@envoyos/tide-domain/Auth"
 import { Device, NewDevice } from "@envoyos/tide-domain/devices/Device"
 import { Pairing, PAIRING_MINUTES, type PairingCode, pairingCodeFrom } from "@envoyos/tide-domain/devices/Pairing"
 import { Conflict, NotFound } from "@envoyos/tide-domain/Errors"
-import { LiveEvent } from "@envoyos/tide-domain/events/LiveEvent"
 import { DeviceId, PairingId, type UserId } from "@envoyos/tide-domain/Ids"
 import { and, count, desc, eq, gt, isNull, lte, or } from "drizzle-orm"
 import * as Context from "effect/Context"
@@ -200,7 +199,7 @@ export class Devices extends Context.Service<Devices, {
         })).pipe(Effect.orDie)
         if (made === "unknown") return yield* new NotFound({ resource: "pairing", id: code })
         if (made === "limit") return yield* new Conflict({ reason: "deviceLimit" })
-        yield* events.publish(made.device.userId, LiveEvent.cases.DevicePaired.make({}))
+        yield* events.publish(made.device.userId, "device.paired")
         return made
       })
 
