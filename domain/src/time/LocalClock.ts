@@ -12,12 +12,12 @@ const isCalendarDay = (day: string): boolean => {
   const [year, month, date] = day.split("-").map(Number) as [number, number, number]
   const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0)
   const length = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][month - 1] ?? 0
-  return year >= 1970 && month >= 1 && month <= 12 && date >= 1 && date <= length
+  return year >= 1 && month >= 1 && month <= 12 && date >= 1 && date <= length
 }
 
 /**
- * A day as `YYYY-MM-DD`, in the user's time zone: a real calendar day from 1970 on, so `2026-02-30` is refused rather
- * than read as March 2nd.
+ * A day as `YYYY-MM-DD`, in the user's time zone: a real calendar day, so `2026-02-30` is refused rather than read as
+ * March 2nd. Days before 1970 are allowed: a week holding the epoch starts in 1969.
  *
  * **Example** (A calendar day)
  *
@@ -36,7 +36,7 @@ const isCalendarDay = (day: string): boolean => {
  */
 export const Day = Schema.String.check(
   Schema.isPattern(/^\d{4}-\d{2}-\d{2}$/),
-  Schema.makeFilter((day) => isCalendarDay(day) || "a calendar day from 1970 on")
+  Schema.makeFilter((day) => isCalendarDay(day) || "a calendar day")
 ).pipe(Schema.brand("Day"), Schema.annotate({ identifier: "@envoyos/tide-domain/time/LocalClock/Day" }))
 
 /**

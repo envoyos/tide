@@ -4,7 +4,7 @@ import * as DateTime from "effect/DateTime"
 import * as Schema from "effect/Schema"
 
 describe("Day", () => {
-  it.each(["2026-12-14", "2028-02-29", "1970-01-01"])("takes %s", (day) => {
+  it.each(["2026-12-14", "2028-02-29", "1970-01-01", "1969-12-29"])("takes %s", (day) => {
     assert.isTrue(Schema.is(Day)(day))
   })
 
