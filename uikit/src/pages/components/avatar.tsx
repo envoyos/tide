@@ -21,7 +21,7 @@ const PROPS = [
     type: "string",
     description: "Seeds the fallback; also the accessible name."
   },
-  { name: "src", type: "string", description: "Image URL. Fades in when loaded." },
+  { name: "src", type: "string", description: "Image URL. Shows once loaded; the initial stays if it fails." },
   { name: "color", type: "string", description: "Overrides the derived colour." },
   {
     name: "size",

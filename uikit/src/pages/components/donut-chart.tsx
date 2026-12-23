@@ -30,7 +30,7 @@ const DONUT_PROPS = [
     name: "thickness",
     type: "number",
     default: "22",
-    description: "Ring width; the hovered segment grows by 4."
+    description: "Ring width; the hovered segment grows by 6."
   },
   {
     name: "legend",
