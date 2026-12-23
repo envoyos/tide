@@ -165,6 +165,26 @@ layer(TestFeatures)("PeopleLists", (it) => {
         )
       }))
 
+    it.effect("page 1 again after someone left the list, mid-walk: without them", () =>
+      Effect.gen(function*() {
+        const { user } = yield* ownerFixture
+        const account = yield* (yield* Accounts).create(user.id, accountInput(VIEWER.handle))
+        yield* ingest(user.id, [responseRecord("HomeTimeline", { viewer: VIEWER })])
+        const lists = yield* PeopleLists
+        const first = yield* lists.list(user.id, "mutuals", { account: account.id, pageSize: 2 })
+        yield* lists.list(user.id, "mutuals", { account: account.id, pageSize: 2, pageToken: first.nextPageToken! })
+        yield* (yield* People).relate(yield* Database, user.id, [{
+          accountId: account.id,
+          xUserId: first.items[0]!.profile.id,
+          relationship: { following: false, followedBy: true },
+          seenAt: DateTime.makeUnsafe("2100-01-01T00:00:00Z")
+        }])
+
+        const again = yield* lists.list(user.id, "mutuals", { account: account.id, pageSize: 2 })
+
+        assert.deepStrictEqual(again.items.map((person) => person.profile.handle), ["ifarifatuta_fur", "dadinoti"])
+      }))
+
     it.effect("another user's account: NotFound", () =>
       Effect.gen(function*() {
         const owner = yield* ownerFixture

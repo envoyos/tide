@@ -10,7 +10,9 @@ import {
   THRESHOLDS
 } from "@envoyos/tide-domain/people/SmartLists"
 import { and, type Column, count, desc, eq, gte, inArray, lte, max, sql } from "drizzle-orm"
+import * as Cache from "effect/Cache"
 import * as Context from "effect/Context"
+import * as Data from "effect/Data"
 import * as DateTime from "effect/DateTime"
 import * as Duration from "effect/Duration"
 import * as Effect from "effect/Effect"
@@ -53,6 +55,20 @@ interface Place {
   readonly followers: number
   readonly xUserId: string
 }
+
+interface Member extends Place {
+  readonly xUserId: XUserId
+  readonly signals: Signals
+}
+
+// A page walk: one user's pages of one list for one account.
+class Walk extends Data.Class<{ readonly userId: UserId; readonly account: AccountId; readonly list: SmartList }> {}
+
+// Walks kept at once, and how long a walk's later pages read page 1's members.
+const WALKS = 64
+const WALK_TTL = Duration.minutes(5)
+
+const needsOf = (list: SmartList) => ({ read: list === "readNotEngaged", niche: list === "notableFollowers" })
 
 const listOrder = (a: Place, b: Place) =>
   b.at - a.at || b.followers - a.followers || (a.xUserId === b.xUserId ? 0 : a.xUserId < b.xUserId ? -1 : 1)
@@ -137,7 +153,7 @@ export class PeopleLists extends Context.Service<PeopleLists, {
         const target = sql<XUserId | null>`coalesce(${actions.xUserId}, ${posts.authorXUserId})`
 
         // Independent reads, each on its own connection: the signals take as long as the slowest, not their sum.
-        const { before, changes, fromAccount, fromThem, profiles, reading, standing } = yield* Effect.all(
+        const { changes, fromAccount, fromThem, reading, standing } = yield* Effect.all(
           {
             standing: db.select({
               xUserId: relationships.xUserId,
@@ -192,22 +208,7 @@ export class PeopleLists extends Context.Service<PeopleLists, {
               eq(relationshipChanges.accountId, account.id),
               inArray(relationshipChanges.change, ["followedBy", "unfollowedBy"]),
               person(relationshipChanges.xUserId)
-            )).groupBy(relationshipChanges.xUserId, relationshipChanges.change),
-
-            // Read for all the user's people and matched in memory: thousands of ids as parameters cost more than the rows.
-            profiles: db.select({
-              xUserId: people.xUserId,
-              followers: sql<number>`(${people.profile}->>'followers')::int`
-            }).from(people).where(and(eq(people.userId, userId), person(people.xUserId))),
-            // Followers 30 days ago: the latest count from then or before.
-            before: db.selectDistinctOn([peopleSnapshots.xUserId], {
-              xUserId: peopleSnapshots.xUserId,
-              followers: peopleSnapshots.followers
-            }).from(peopleSnapshots).where(and(
-              eq(peopleSnapshots.userId, userId),
-              person(peopleSnapshots.xUserId),
-              lte(peopleSnapshots.capturedAt, ago(GROWTH_DAYS))
-            )).orderBy(peopleSnapshots.xUserId, desc(peopleSnapshots.capturedAt))
+            )).groupBy(relationshipChanges.xUserId, relationshipChanges.change)
           },
           { concurrency: "unbounded" }
         )
@@ -223,6 +224,28 @@ export class PeopleLists extends Context.Service<PeopleLists, {
         if (account.xUserId !== null) ids.delete(account.xUserId)
         if (ids.size === 0) return new Map<XUserId, Signals>()
         const wanted = [...ids]
+
+        // Counts for these people only, the ids as one array parameter: an index lookup each, however many people
+        // the user has around their other accounts.
+        const among = (column: Column) => sql`${column} = any(${sql.param(wanted)}::text[])`
+        const { before, profiles } = yield* Effect.all(
+          {
+            profiles: db.select({
+              xUserId: people.xUserId,
+              followers: sql<number>`(${people.profile}->>'followers')::int`
+            }).from(people).where(and(eq(people.userId, userId), among(people.xUserId))),
+            // Followers 30 days ago: the latest count from then or before.
+            before: db.selectDistinctOn([peopleSnapshots.xUserId], {
+              xUserId: peopleSnapshots.xUserId,
+              followers: peopleSnapshots.followers
+            }).from(peopleSnapshots).where(and(
+              eq(peopleSnapshots.userId, userId),
+              among(peopleSnapshots.xUserId),
+              lte(peopleSnapshots.capturedAt, ago(GROWTH_DAYS))
+            )).orderBy(peopleSnapshots.xUserId, desc(peopleSnapshots.capturedAt))
+          },
+          { concurrency: "unbounded" }
+        )
 
         // Being in the niche matters only to followers between the two notable counts: read for them alone.
         const followersOf = new Map(profiles.map((row) => [row.xUserId, row.followers]))
@@ -252,10 +275,9 @@ export class PeopleLists extends Context.Service<PeopleLists, {
         const counts = byId(profiles)
         const earlierCounts = byId(before)
         const topical = byId(niche)
-        const lastChange = (xUserId: XUserId, change: "followedBy" | "unfollowedBy") => {
-          const at = changes.find((row) => row.xUserId === xUserId && row.change === change)?.at
-          return at ?? null
-        }
+        const changedAt = new Map(changes.map((row) => [`${row.change}:${row.xUserId}`, row.at]))
+        const lastChange = (xUserId: XUserId, change: "followedBy" | "unfollowedBy") =>
+          changedAt.get(`${change}:${xUserId}`) ?? null
 
         return new Map(wanted.map((xUserId): [XUserId, Signals] => {
           const them = theirs.get(xUserId)
@@ -283,6 +305,32 @@ export class PeopleLists extends Context.Service<PeopleLists, {
         return yield* read(userId, yield* accounts.get(userId, accountId), only, { read: true, niche: true })
       })
 
+      // The members of `list`, in its order: every person's signals, then the list's rule.
+      const membersOf = Effect.fnUntraced(function*(userId: UserId, account: Account, list: SmartList) {
+        const now = (yield* DateTime.now).epochMilliseconds
+        const all = yield* read(userId, account, undefined, needsOf(list))
+        // The most recently active first: an interaction, a follow or an unfollow, whichever is latest.
+        const activeAt = (signals: Signals) =>
+          Math.max(signals.lastInteractionAt ?? 0, signals.followedAt ?? 0, signals.unfollowedAt ?? 0)
+        return [...all].filter(([, signals]) => isInList(list, signals, now)).map(([xUserId, signals]): Member => ({
+          xUserId,
+          followers: signals.followers,
+          signals,
+          at: activeAt(signals)
+        })).sort(listOrder)
+      })
+
+      // A walk through a list's pages reads the members page 1 found, so each later page costs only its own people.
+      const walks = yield* Cache.make({
+        capacity: WALKS,
+        timeToLive: WALK_TTL,
+        lookup: (walk: Walk) =>
+          Effect.flatMap(
+            accounts.get(walk.userId, walk.account),
+            (account) => membersOf(walk.userId, account, walk.list)
+          )
+      })
+
       const list = Effect.fn("PeopleLists.list")(function*(userId: UserId, list: SmartList, query: {
         readonly account: AccountId
         readonly pageSize?: number | undefined
@@ -292,18 +340,13 @@ export class PeopleLists extends Context.Service<PeopleLists, {
         const size = query.pageSize ?? DEFAULT_PAGE_SIZE
         const now = (yield* DateTime.now).epochMilliseconds
         const account = yield* accounts.get(userId, query.account)
-        const needs = { read: list === "readNotEngaged", niche: list === "notableFollowers" }
-        const all = yield* read(userId, account, undefined, needs)
+        const needs = needsOf(list)
+        const walk = new Walk({ userId, account: account.id, list })
+        // Page 1 always reads afresh: opening a list shows what the captures hold now.
+        const members = cursor === undefined
+          ? yield* Effect.tap(membersOf(userId, account, list), (found) => Cache.set(walks, walk, found))
+          : yield* Cache.get(walks, walk)
 
-        // The most recently active first: an interaction, a follow or an unfollow, whichever is latest.
-        const activeAt = (signals: Signals) =>
-          Math.max(signals.lastInteractionAt ?? 0, signals.followedAt ?? 0, signals.unfollowedAt ?? 0)
-        const members = [...all].filter(([, signals]) => isInList(list, signals, now)).map(([xUserId, signals]) => ({
-          xUserId,
-          followers: signals.followers,
-          signals,
-          at: activeAt(signals)
-        })).sort(listOrder)
         // The next page starts after the cursor's place in the order, so it holds when that person has left the list.
         const after = cursor === undefined ? undefined : yield* placeOf(cursor)
         const rest = after === undefined ? members : members.filter((member) => listOrder(member, after) > 0)
@@ -318,7 +361,7 @@ export class PeopleLists extends Context.Service<PeopleLists, {
         // Posts read are shown for every list: for the page's people only, when the list's rule didn't need them all.
         const readOf = new Map(
           needs.read || shown.length === 0
-            ? [...all].map(([xUserId, signals]) => [xUserId, signals.read] as const)
+            ? rest.map((member) => [member.xUserId, member.signals.read] as const)
             : (yield* readsOf(
               userId,
               account.id,
