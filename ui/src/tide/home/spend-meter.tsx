@@ -11,7 +11,7 @@ type Spend = Pick<ModelsStatus["day"], "spentMicros" | "capMicros">
 const SHOWN_FROM = 0.8
 
 /** The meter's reading: the fuller of the day and the month, and whether the models have stopped. */
-export interface SpendReading {
+interface SpendReading {
   readonly share: number
   readonly cap: "day" | "month"
   readonly paused: boolean
@@ -25,7 +25,7 @@ const shareOf = (spend: Spend) =>
  * The reading for the day's and month's spend, or `null` under 80% of both. The month wins a tie, since it resets
  * last.
  */
-export const spendReading = ({ day, month }: { readonly day: Spend; readonly month: Spend }): SpendReading | null => {
+const spendReading = ({ day, month }: { readonly day: Spend; readonly month: Spend }): SpendReading | null => {
   const cap = shareOf(month) >= shareOf(day) ? "month" : "day"
   const share = cap === "month" ? shareOf(month) : shareOf(day)
   if (share < SHOWN_FROM) return null

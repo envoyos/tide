@@ -1,6 +1,7 @@
 import type { BriefFacts } from "@envoyos/tide-domain/brief/Brief"
 import * as DateTime from "effect/DateTime"
 import { SunriseIcon } from "lucide-react"
+
 import { AccountAvatar, type AccountRef } from "../account-avatar.tsx"
 
 /** The first line of the newest finished cycle's summary, without a markdown heading's marks. */
@@ -24,7 +25,11 @@ const weeklyOf = (facts: ReadonlyArray<BriefFacts>): string | null => {
   return newest === null ? null : newest.summary.replace(/^#+\s*/gm, "").trim()
 }
 
-/** The latest cycle and weekly review are shared across the account reports. */
+/**
+ * The day's brief: the newest cycle's opening line, then each account's report (its text and sections, a post's
+ * item opening it on X; the waiting list is left to its own screen), then this week's review. The cycle line and the
+ * review are shared by every account, so they show once, from whichever account has the newest.
+ */
 export function BriefCard({ facts, accounts }: {
   readonly facts: ReadonlyArray<BriefFacts>
   readonly accounts: ReadonlyArray<AccountRef>
