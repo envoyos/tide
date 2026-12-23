@@ -198,7 +198,7 @@ export const BRIEF_FACTS: ReadonlyArray<BriefFacts> = [
         title: "People to look at",
         items: [
           { text: "@mira_builds asked how you test typed errors, 9 hours ago." },
-          { text: "@kaito_dev followed you after your thread on schemas." }
+          { text: "@kaito_onchain followed you after your thread on schemas." }
         ]
       },
       {
