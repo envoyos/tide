@@ -42,7 +42,7 @@ export const BotInteractionsLive = BotInteractions.toLayer(Effect.gen(function*(
 
   const userOf = Effect.fnUntraced(function*(thread: ChatThread.ChatThread, telegramUserId: string) {
     const link = yield* links.ofChat(thread.id)
-    return link === undefined || link.telegramUserId !== telegramUserId ? null : link.userId as UserId
+    return link === undefined || link.telegramUserId !== telegramUserId ? null : link.userId
   })
 
   const linked = Effect.fnUntraced(function*(

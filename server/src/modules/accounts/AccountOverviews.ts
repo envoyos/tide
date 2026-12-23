@@ -41,24 +41,23 @@ export class AccountOverviews extends Context.Service<AccountOverviews, {
       const memory = yield* MemoryReads
 
       const list = Effect.fn("AccountOverviews.list")(function*(userId: UserId) {
-        const owner = userId
         const weekAgo = DateTime.subtractDuration(yield* DateTime.now, Duration.days(7))
 
         return yield* Effect.forEach(yield* accounts.list(userId), (account) =>
           Effect.gen(function*() {
             const id = account.id
             const [served] = yield* db.select({ at: max(sightings.servedAt) }).from(sightings).where(
-              and(eq(sightings.userId, owner), eq(sightings.accountId, id))
+              and(eq(sightings.userId, userId), eq(sightings.accountId, id))
             )
             const [read] = yield* db.select({ at: max(views.at) }).from(views).where(
-              and(eq(views.userId, owner), eq(views.accountId, id))
+              and(eq(views.userId, userId), eq(views.accountId, id))
             )
             const [done] = yield* db.select({ at: max(actions.at) }).from(actions).where(
-              and(eq(actions.userId, owner), eq(actions.accountId, id))
+              and(eq(actions.userId, userId), eq(actions.accountId, id))
             )
             const seen = [served?.at, read?.at, done?.at].flatMap((at) => at === null || at === undefined ? [] : [at])
             const [analytics] = yield* db.select({ at: max(postAnalytics.capturedAt) }).from(postAnalytics).where(
-              and(eq(postAnalytics.userId, owner), eq(postAnalytics.accountId, id))
+              and(eq(postAnalytics.userId, userId), eq(postAnalytics.accountId, id))
             )
 
             let followers: number | null = null
@@ -67,7 +66,7 @@ export class AccountOverviews extends Context.Service<AccountOverviews, {
             let followerHistory: Array<FollowerCount> = []
             if (account.xUserId !== null) {
               const [own] = yield* db.select({ profile: people.profile }).from(people).where(
-                and(eq(people.userId, owner), eq(people.xUserId, account.xUserId))
+                and(eq(people.userId, userId), eq(people.xUserId, account.xUserId))
               )
               const [before] = yield* db.select({
                 at: peopleSnapshots.capturedAt,
@@ -76,7 +75,7 @@ export class AccountOverviews extends Context.Service<AccountOverviews, {
                 peopleSnapshots
               ).where(
                 and(
-                  eq(peopleSnapshots.userId, owner),
+                  eq(peopleSnapshots.userId, userId),
                   eq(peopleSnapshots.xUserId, account.xUserId),
                   lte(peopleSnapshots.capturedAt, weekAgo)
                 )
@@ -84,7 +83,7 @@ export class AccountOverviews extends Context.Service<AccountOverviews, {
               const since = yield* db.select({ at: peopleSnapshots.capturedAt, followers: peopleSnapshots.followers })
                 .from(peopleSnapshots).where(
                   and(
-                    eq(peopleSnapshots.userId, owner),
+                    eq(peopleSnapshots.userId, userId),
                     eq(peopleSnapshots.xUserId, account.xUserId),
                     gt(peopleSnapshots.capturedAt, weekAgo)
                   )
@@ -114,16 +113,15 @@ export class AccountOverviews extends Context.Service<AccountOverviews, {
         const target = (yield* memory.brief(userId, accountId)).goal
         if (target === null) return null
 
-        const owner = userId
         const xUserId = account.xUserId
         const [own] = xUserId === null ? [] : yield* db.select({ profile: people.profile }).from(people).where(
-          and(eq(people.userId, owner), eq(people.xUserId, xUserId))
+          and(eq(people.userId, userId), eq(people.xUserId, xUserId))
         ).pipe(Effect.orDie)
         const snapshot = (at: typeof lte) =>
           xUserId === null ? Effect.succeed([]) : db.select({ followers: peopleSnapshots.followers }).from(
             peopleSnapshots
           ).where(and(
-            eq(peopleSnapshots.userId, owner),
+            eq(peopleSnapshots.userId, userId),
             eq(peopleSnapshots.xUserId, xUserId),
             at(peopleSnapshots.capturedAt, target.since)
           )).orderBy(at === lte ? desc(peopleSnapshots.capturedAt) : asc(peopleSnapshots.capturedAt)).limit(1).pipe(

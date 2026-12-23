@@ -112,7 +112,7 @@ export class AuditLog extends Context.Service<AuditLog, {
         )).orderBy(desc(auditEvents.id)).limit(page.size + 1)
         const items = rows.slice(0, page.size).map((row) =>
           new AuditEvent({
-            id: row.id as AuditEventId,
+            id: row.id,
             kind: row.kind,
             summary: row.summary,
             from: row.from,

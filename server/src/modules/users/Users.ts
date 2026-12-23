@@ -17,8 +17,7 @@ import { uploadFailure } from "../../platform/storage/StorageError.ts"
 import { sampleAccount } from "./SampleAccount.ts"
 import { users } from "./tables.ts"
 
-const toUser = (row: typeof users.$inferSelect) =>
-  new User({ id: row.id as UserId, name: row.name, createdAt: row.createdAt })
+const toUser = (row: typeof users.$inferSelect) => new User({ id: row.id, name: row.name, createdAt: row.createdAt })
 
 /**
  * The people who use tide: the root every user-owned row hangs off.

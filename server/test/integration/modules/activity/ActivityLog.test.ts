@@ -1,6 +1,6 @@
 import { assert, describe, layer } from "@effect/vitest"
 import { InvalidRequest, NotFound } from "@envoyos/tide-domain/Errors"
-import type { CaptureId } from "@envoyos/tide-domain/Ids"
+import { CaptureId } from "@envoyos/tide-domain/Ids"
 import * as DateTime from "effect/DateTime"
 import * as Effect from "effect/Effect"
 import { Accounts } from "../../../../src/modules/accounts/Accounts.ts"
@@ -13,7 +13,7 @@ import { ownerFixture } from "../../../fixtures/Users.ts"
 import { ingest } from "../../../utils/TestCaptures.ts"
 import { TestFeatures } from "../../../utils/TestFeatures.ts"
 
-const CAPTURE = "capture_01m9d3xr80f8dr5gymwqvafe69" as CaptureId
+const CAPTURE = CaptureId.make("capture_01m9d3xr80f8dr5gymwqvafe69")
 const NINE = Date.UTC(2026, 11, 9, 9)
 const MINUTE = 60_000
 const NO_ROWS = { actions: [], clicks: [], views: [], watches: [], searches: [] }

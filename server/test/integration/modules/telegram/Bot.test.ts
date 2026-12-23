@@ -1,5 +1,5 @@
 import { assert, describe, layer } from "@effect/vitest"
-import type { DeviceId } from "@envoyos/tide-domain/Ids"
+import { DeviceId } from "@envoyos/tide-domain/Ids"
 import { PAUSE_HOW } from "@envoyos/tide-domain/notifications/Messages"
 import { SEND_A_PHOTO } from "@envoyos/tide-domain/telegram/Messages"
 import * as Chat from "effect/chat/Chat"
@@ -234,7 +234,7 @@ layer(Layer.mergeAll(BotInteractionsLive, ChatHandlerLive).pipe(Layer.provideMer
       const memory = yield* Memory
       const lesson = yield* memory.write(
         user.id,
-        { kind: "cycle", deviceId: "device_01m9d3xr80f8dr5gymwqvafe69" as DeviceId },
+        { kind: "cycle", deviceId: DeviceId.make("device_01m9d3xr80f8dr5gymwqvafe69") },
         { scope: "you", kind: "lesson", text: "A test lesson.", source: "outcome" }
       )
       yield* memory.promote(user.id, { kind: "owner" }, lesson.id)

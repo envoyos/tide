@@ -1,7 +1,6 @@
 import { InstalledSession } from "@envoyos/runtime/Installed"
 import { Authentication, CurrentUser, type Scope, SESSION_SCOPES, sessionCookie } from "@envoyos/tide-domain/Auth"
 import { Forbidden, Unauthenticated } from "@envoyos/tide-domain/Errors"
-import type { DeviceId } from "@envoyos/tide-domain/Ids"
 import type { Origin } from "@envoyos/tide-domain/Origin"
 import * as Effect from "effect/Effect"
 import { HttpServerRequest } from "effect/http"
@@ -117,7 +116,7 @@ export const requireSession = Effect.gen(function*() {
 export const requireDevice = Effect.gen(function*() {
   const user = yield* CurrentUser
   if (user.via._tag !== "Device") return yield* new Forbidden({ reason: "deviceRequired" })
-  return { user, device: user.via.device as DeviceId }
+  return { user, device: user.via.device }
 })
 
 /**
@@ -130,7 +129,7 @@ export const requireDevice = Effect.gen(function*() {
 export const requestOwner = Effect.gen(function*() {
   const user = yield* CurrentUser
   const owner: Origin = user.via._tag === "Device"
-    ? { kind: "owner", deviceId: user.via.device as DeviceId }
+    ? { kind: "owner", deviceId: user.via.device }
     : { kind: "owner" }
   return owner
 })

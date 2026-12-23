@@ -223,7 +223,7 @@ export class BotButtons extends Context.Service<BotButtons, {
       const press = Effect.fn("BotButtons.press")(function*(click: ChatInteraction.Click<string>) {
         const link = yield* links.ofChat(click.thread.id)
         if (link === undefined || link.telegramUserId !== click.userId) return ChatInteraction.ack
-        const userId = link.userId as UserId
+        const userId = link.userId
         const taken = yield* actions.take(userId, click.value)
         switch (taken._tag) {
           case "Unknown":

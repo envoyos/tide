@@ -57,7 +57,6 @@ export class BotReplies extends Context.Service<BotReplies, {
       const costs = yield* Spend
       const buttons = yield* TelegramActions
       const { publicOrigin } = yield* AppConfig
-      const owner = (userId: UserId) => userId
 
       // Waiting is ranked by circle in Suggestions. Telegram needs the oldest across all circles and an exact count.
       const allWaiting = (userId: UserId) =>
@@ -73,7 +72,7 @@ export class BotReplies extends Context.Service<BotReplies, {
           allWaiting(userId),
           windows.list(userId, {}).pipe(Effect.orDie),
           db.select({ account: suggestions.accountId, total: count() }).from(suggestions).where(and(
-            eq(suggestions.userId, owner(userId)),
+            eq(suggestions.userId, userId),
             inArray(suggestions.status, [...OpenStatus.literals])
           )).groupBy(suggestions.accountId).pipe(Effect.orDie)
         ], { concurrency: 5 })
@@ -121,7 +120,7 @@ export class BotReplies extends Context.Service<BotReplies, {
       const proposals = Effect.fn("BotReplies.memory")(function*(userId: UserId) {
         const { items } = yield* entries.list(userId, { statuses: ["proposed"], pageSize: 5 }).pipe(Effect.orDie)
         const [row] = yield* db.select({ total: count() }).from(memory).where(and(
-          eq(memory.userId, owner(userId)),
+          eq(memory.userId, userId),
           eq(memory.status, "proposed")
         )).pipe(Effect.orDie)
         const actions: Array<ChatUi.Action> = []

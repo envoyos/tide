@@ -43,10 +43,8 @@ export class Activity extends Context.Service<Activity, {
     Activity,
     Activity.of({
       save: Effect.fn("Activity.save")(function*(executor: Executor, userId: UserId, rows: ActivityRows) {
-        const owner = userId
-        // The rows carry the domain's branded ids; the columns take their text form. The cast is that conversion, here once.
         const own = <T extends object>(list: ReadonlyArray<T>) =>
-          chunksOf(list.map((row) => ({ ...row, userId: owner } as never)), CHUNK)
+          chunksOf(list.map((row) => ({ ...row, userId })), CHUNK)
         for (const chunk of own(rows.actions)) yield* executor.insert(actions).values(chunk).onConflictDoNothing()
         for (const chunk of own(rows.clicks)) yield* executor.insert(clicks).values(chunk).onConflictDoNothing()
         for (const chunk of own(rows.views)) yield* executor.insert(views).values(chunk).onConflictDoNothing()

@@ -1,5 +1,5 @@
 import { AccountRole } from "@envoyos/tide-domain/accounts/Account"
-import type { AccountId } from "@envoyos/tide-domain/Ids"
+import type { AccountId, XUserId } from "@envoyos/tide-domain/Ids"
 import { sql } from "drizzle-orm"
 import { pgTable, primaryKey, text, uniqueIndex } from "drizzle-orm/pg-core"
 import { dateTimeUtc, handle, typeId } from "../../platform/db/columns.ts"
@@ -18,7 +18,7 @@ export const accounts = pgTable("accounts", {
   userId: userId(),
   id: typeId<AccountId>("account")("id").notNull(),
   /** X's id for the account: learned from the first capture that sees it, then never changes. */
-  xUserId: text("x_user_id"),
+  xUserId: text("x_user_id").$type<XUserId>(),
   handle: handle("handle").notNull(),
   colour: text("colour").notNull(),
   role: text("role", { enum: AccountRole.literals }).notNull().default("main"),

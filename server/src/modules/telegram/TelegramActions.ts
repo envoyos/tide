@@ -64,7 +64,6 @@ export class TelegramActions extends Context.Service<TelegramActions, {
     TelegramActions,
     Effect.gen(function*() {
       const db = yield* Database
-      const owner = (userId: UserId) => userId
 
       const button = Effect.fn("TelegramActions.button")(function*(
         userId: UserId,
@@ -75,7 +74,7 @@ export class TelegramActions extends Context.Service<TelegramActions, {
         const now = yield* DateTime.now
         const id = actionIdFrom(randomBytes(8))
         yield* db.insert(telegramActions).values({
-          userId: owner(userId),
+          userId,
           id,
           action,
           expiresAt: actionExpiresAt(action, now, options?.windowEnds ?? null),
@@ -90,7 +89,7 @@ export class TelegramActions extends Context.Service<TelegramActions, {
 
       const take = Effect.fn("TelegramActions.take")(function*(userId: UserId, id: string) {
         const now = yield* DateTime.now
-        const mine = and(eq(telegramActions.userId, owner(userId)), eq(telegramActions.id, id))
+        const mine = and(eq(telegramActions.userId, userId), eq(telegramActions.id, id))
         const [row] = yield* db.select().from(telegramActions).where(mine).pipe(Effect.orDie)
         if (row === undefined) return { _tag: "Unknown" } as const
         if (!DateTime.isGreaterThan(row.expiresAt, now)) return { _tag: "Expired" } as const
@@ -104,7 +103,7 @@ export class TelegramActions extends Context.Service<TelegramActions, {
 
       const release = Effect.fn("TelegramActions.release")(function*(userId: UserId, id: string) {
         yield* db.update(telegramActions).set({ usedAt: null }).where(
-          and(eq(telegramActions.userId, owner(userId)), eq(telegramActions.id, id))
+          and(eq(telegramActions.userId, userId), eq(telegramActions.id, id))
         ).pipe(Effect.orDie)
       })
 

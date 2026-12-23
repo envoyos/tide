@@ -1,7 +1,7 @@
 import { assert, describe, layer } from "@effect/vitest"
 import { Handle } from "@envoyos/tide-domain/accounts/Account"
 import { Conflict, NotFound } from "@envoyos/tide-domain/Errors"
-import type { AccountId, XUserId } from "@envoyos/tide-domain/Ids"
+import { AccountId, XUserId } from "@envoyos/tide-domain/Ids"
 import { and, eq } from "drizzle-orm"
 import { ConfigProvider, Effect, Layer } from "effect"
 
@@ -21,7 +21,7 @@ import { accountInput } from "../../../fixtures/Accounts.ts"
 import { ownerFixture, testClient } from "../../../fixtures/Users.ts"
 import { TestFeatures } from "../../../utils/TestFeatures.ts"
 
-const missing = "account_01m9d7bkw0e00800000000007z" as AccountId
+const missing = AccountId.make("account_01m9d7bkw0e00800000000007z")
 
 layer(TestFeatures)("Accounts", (it) => {
   const firstVisit = (origin: string, owner: string, seed?: boolean) =>
@@ -322,7 +322,7 @@ layer(TestFeatures)("Accounts", (it) => {
         const { user } = yield* ownerFixture
         yield* accounts.create(user.id, accountInput("sample123"))
 
-        const account = yield* accounts.identify(user.id, "Sample123", "1491562556425236645" as XUserId)
+        const account = yield* accounts.identify(user.id, "Sample123", XUserId.make("1491562556425236645"))
 
         assert.strictEqual(account?.xUserId, "1491562556425236645")
       }))
@@ -332,9 +332,9 @@ layer(TestFeatures)("Accounts", (it) => {
         const accounts = yield* Accounts
         const { user } = yield* ownerFixture
         yield* accounts.create(user.id, accountInput("sample123"))
-        yield* accounts.identify(user.id, "sample123", "1491562556425236645" as XUserId)
+        yield* accounts.identify(user.id, "sample123", XUserId.make("1491562556425236645"))
 
-        const again = yield* accounts.identify(user.id, "sample123", "999" as XUserId)
+        const again = yield* accounts.identify(user.id, "sample123", XUserId.make("999"))
 
         assert.strictEqual(again, undefined)
         assert.strictEqual((yield* accounts.list(user.id))[0]?.xUserId, "1491562556425236645")
@@ -347,10 +347,10 @@ layer(TestFeatures)("Accounts", (it) => {
         const accounts = yield* Accounts
         const { user } = yield* ownerFixture
         yield* accounts.create(user.id, accountInput("sample123"))
-        yield* accounts.identify(user.id, "sample123", "1491562556425236645" as XUserId)
+        yield* accounts.identify(user.id, "sample123", XUserId.make("1491562556425236645"))
 
-        const first = yield* accounts.verify(user.id, "1491562556425236645" as XUserId, testClient)
-        const second = yield* accounts.verify(user.id, "1491562556425236645" as XUserId, testClient)
+        const first = yield* accounts.verify(user.id, XUserId.make("1491562556425236645"), testClient)
+        const second = yield* accounts.verify(user.id, XUserId.make("1491562556425236645"), testClient)
 
         assert.isNotNull(first?.verifiedAt)
         assert.deepStrictEqual(second?.verifiedAt, first?.verifiedAt)
@@ -368,7 +368,7 @@ layer(TestFeatures)("Accounts", (it) => {
         const accounts = yield* Accounts
         const { user } = yield* ownerFixture
 
-        assert.strictEqual(yield* accounts.verify(user.id, "1491562556425236645" as XUserId, testClient), undefined)
+        assert.strictEqual(yield* accounts.verify(user.id, XUserId.make("1491562556425236645"), testClient), undefined)
       }))
   })
 })

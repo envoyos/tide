@@ -1,5 +1,5 @@
 import { assert, layer } from "@effect/vitest"
-import type { DeviceId, XPostId, XUserId } from "@envoyos/tide-domain/Ids"
+import { DeviceId, XPostId, XUserId } from "@envoyos/tide-domain/Ids"
 import * as Chat from "effect/chat/Chat"
 import * as ChatTest from "effect/chat/ChatTest"
 import * as DateTime from "effect/DateTime"
@@ -30,16 +30,16 @@ layer(BotInteractionsLive.pipe(Layer.provideMerge(TestFeatures)))("Telegram remo
       const chat = yield* ChatTest.ChatTest
       const accounts = yield* Accounts
       yield* accounts.create(user.id, accountInput("me"))
-      const me = "100" as XUserId
+      const me = XUserId.make("100")
       const account = yield* accounts.identify(user.id, "me", me)
-      const ana = fullPerson({ id: "201" as XUserId, handle: "ana" })
+      const ana = fullPerson({ id: XUserId.make("201"), handle: "ana" })
       yield* (yield* People).save(yield* Database, user.id, [{ user: ana, seenAt: yield* DateTime.now }])
       yield* savePosts(user.id, [
         plainPost({
-          id: "111" as XPostId,
+          id: XPostId.make("111"),
           authorId: ana.id,
-          conversationId: "111" as XPostId,
-          replyTo: { postId: "1" as XPostId, userId: me, handle: "me" },
+          conversationId: XPostId.make("111"),
+          replyTo: { postId: XPostId.make("1"), userId: me, handle: "me" },
           createdAt: DateTime.makeUnsafe(-86400000)
         })
       ])
@@ -62,7 +62,7 @@ layer(BotInteractionsLive.pipe(Layer.provideMerge(TestFeatures)))("Telegram remo
       const chat = yield* ChatTest.ChatTest
       const lesson = yield* memory.write(
         user.id,
-        { kind: "cycle", deviceId: "device_01m9d3xr80f8dr5gymwqvafe69" as DeviceId },
+        { kind: "cycle", deviceId: DeviceId.make("device_01m9d3xr80f8dr5gymwqvafe69") },
         { scope: "you", kind: "lesson", text: "Keep it short.", source: "outcome" }
       )
       const reply = yield* chat.interact(yield* chat.command(thread, "memory", { userId: LINKER }))
@@ -99,8 +99,8 @@ layer(BotInteractionsLive.pipe(Layer.provideMerge(TestFeatures)))("Telegram remo
       const chat = yield* ChatTest.ChatTest
       const actions = yield* TelegramActions
       const { suggestion } = yield* scheduledPost(user.id, "A new post", DateTime.makeUnsafe(60000))
-      yield* (yield* Accounts).identify(user.id, "sample123", "2" as XUserId)
-      const postId = "123" as XPostId
+      yield* (yield* Accounts).identify(user.id, "sample123", XUserId.make("2"))
+      const postId = XPostId.make("123")
       yield* savePosts(user.id, [plainPost({ id: postId, createdAt: yield* DateTime.now })])
       yield* (yield* Posting).markUnsure(user.id, suggestion.id, [{ postId, similarity: 0.8 }])
       const message = yield* (yield* Chat.Chat).post(thread, {
@@ -125,7 +125,7 @@ layer(BotInteractionsLive.pipe(Layer.provideMerge(TestFeatures)))("Telegram remo
       const chat = yield* ChatTest.ChatTest
       const suggestions = yield* Suggestions
       const account = yield* (yield* Accounts).create(user.id, accountInput("me"))
-      const targetPostId = "456" as XPostId
+      const targetPostId = XPostId.make("456")
       yield* savePosts(user.id, [plainPost({ id: targetPostId, createdAt: yield* DateTime.now })])
       const { suggestion } = yield* suggestions.create(
         user.id,
@@ -153,7 +153,7 @@ layer(BotInteractionsLive.pipe(Layer.provideMerge(TestFeatures)))("Telegram remo
       const sql = yield* SqlClient.SqlClient
       const suggestions = yield* Suggestions
       const account = yield* (yield* Accounts).create(user.id, accountInput("me"))
-      const targetPostId = "4200061" as XPostId
+      const targetPostId = XPostId.make("4200061")
       yield* savePosts(user.id, [plainPost({ id: targetPostId, createdAt: yield* DateTime.now })])
       const { suggestion } = yield* suggestions.create(
         user.id,

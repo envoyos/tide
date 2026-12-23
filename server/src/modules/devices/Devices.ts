@@ -40,8 +40,8 @@ const active = (now: DateTime.Utc) => and(isNull(devices.revokedAt), gt(devices.
 
 const toDevice = (row: typeof devices.$inferSelect, now: DateTime.Utc) =>
   new Device({
-    id: row.id as DeviceId,
-    userId: row.userId as UserId,
+    id: row.id,
+    userId: row.userId,
     name: row.name,
     scopes: row.scopes,
     createdAt: row.createdAt,
@@ -187,8 +187,7 @@ export class Devices extends Context.Service<Devices, {
             gt(devicePairings.expiresAt, now)
           )).for("update")
           if (claimed === undefined) return "unknown" as const
-          const userId = claimed.userId as UserId
-          const device = yield* insert(tx, userId, claimed, client, true)
+          const device = yield* insert(tx, claimed.userId, claimed, client, true)
           if (device === undefined) return "limit" as const
           yield* tx.update(devicePairings).set({ usedAt: now, deviceId: device.device.id }).where(
             and(eq(devicePairings.userId, claimed.userId), eq(devicePairings.id, claimed.id))
@@ -262,10 +261,10 @@ export class Devices extends Context.Service<Devices, {
         // use never needs a new one.
         if (row.lastUsedAt === null || DateTime.isLessThan(row.lastUsedAt, DateTime.subtract(now, { minutes: 1 }))) {
           yield* db.update(devices).set({ lastUsedAt: now, expiresAt: DateTime.addDuration(now, TOKEN_LIFETIME) })
-            .where(owned(row.userId as UserId, row.id as DeviceId))
+            .where(owned(row.userId, row.id))
         }
 
-        return Option.some({ userId: row.userId as UserId, id: row.id as DeviceId, name: row.name, scopes })
+        return Option.some({ userId: row.userId, id: row.id, name: row.name, scopes })
       }, Effect.orDie)
 
       return Devices.of({ create, pairing, pair, list, rename, revoke, live })

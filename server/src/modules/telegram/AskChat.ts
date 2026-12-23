@@ -58,14 +58,13 @@ export class AskChat extends Context.Service<AskChat, {
       const conversations = yield* Conversations
       const actions = yield* TelegramActions
       const chat = yield* Messenger
-      const owner = (userId: UserId) => userId
 
       const links = yield* TelegramLinks
       const remember = Effect.fnUntraced(function*(userId: UserId, conversationId: ConversationId | null) {
         const link = yield* links.ofUser(userId)
         if (!link) return
-        const values = { link: link.id, conversationId: conversationId }
-        yield* db.insert(telegramThreads).values({ userId: owner(userId), ...values }).onConflictDoUpdate({
+        const values = { link: link.id, conversationId }
+        yield* db.insert(telegramThreads).values({ userId, ...values }).onConflictDoUpdate({
           target: telegramThreads.userId,
           set: values
         }).pipe(Effect.orDie)
@@ -79,9 +78,9 @@ export class AskChat extends Context.Service<AskChat, {
         if (conversationId !== undefined) return yield* conversations.get(userId, conversationId)
         if (subject === undefined) {
           const [link] = yield* db.select({ conversationId: telegramThreads.conversationId }).from(telegramThreads)
-            .where(eq(telegramThreads.userId, owner(userId))).pipe(Effect.orDie)
+            .where(eq(telegramThreads.userId, userId)).pipe(Effect.orDie)
           if (link?.conversationId != null) {
-            return yield* conversations.get(userId, link.conversationId as ConversationId)
+            return yield* conversations.get(userId, link.conversationId)
           }
         }
         return yield* conversations.start(userId, { surface: "telegram", subject, account })

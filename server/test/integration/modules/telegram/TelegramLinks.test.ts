@@ -2,7 +2,7 @@ import { assert, layer } from "@effect/vitest"
 import { InstalledSession } from "@envoyos/runtime/Installed"
 import { InstallationId, PrincipalId, RunId } from "@envoyos/sdk/Identifiers"
 import type { Alert } from "@envoyos/sdk/Notifications"
-import type { SuggestionId } from "@envoyos/tide-domain/Ids"
+import { SuggestionId } from "@envoyos/tide-domain/Ids"
 import { PRESSED } from "@envoyos/tide-domain/telegram/Messages"
 import { Day } from "@envoyos/tide-domain/time/LocalClock"
 import { eq } from "drizzle-orm"
@@ -28,7 +28,7 @@ import { RecordedModel } from "../../../utils/RecordedModel.ts"
 import { TestFeatures } from "../../../utils/TestFeatures.ts"
 import { IMAGE } from "../../../utils/TestHttp.ts"
 
-const SUGGESTION = "suggestion_01h455vb4pex5vsknk084sn02q" as SuggestionId
+const SUGGESTION = SuggestionId.make("suggestion_01h455vb4pex5vsknk084sn02q")
 
 layer(TestFeatures)("TelegramLinks", (it) => {
   it.effect("a command requires the current owner link, and re-pairing clears the old conversation", () =>

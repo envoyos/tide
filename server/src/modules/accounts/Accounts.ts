@@ -27,9 +27,9 @@ import { accounts } from "./tables.ts"
 
 const toAccount = (row: typeof accounts.$inferSelect) =>
   new Account({
-    id: row.id as AccountId,
-    userId: row.userId as UserId,
-    xUserId: row.xUserId as XUserId | null,
+    id: row.id,
+    userId: row.userId,
+    xUserId: row.xUserId,
     handle: row.handle,
     colour: row.colour,
     role: row.role,
@@ -102,7 +102,7 @@ export class Accounts extends Context.Service<Accounts, {
       const isTaken = Effect.fnUntraced(function*(
         tx: Transaction,
         userId: UserId,
-        account: { readonly handle: string; readonly xUserId: string | null },
+        account: { readonly handle: string; readonly xUserId: XUserId | null },
         except?: AccountId
       ) {
         const [taken] = yield* tx.select({ id: accounts.id }).from(accounts).where(and(
@@ -200,30 +200,28 @@ export class Accounts extends Context.Service<Accounts, {
           // memory: a chat, a suggestion kept from its conversation, an entry superseding its entry, an experiment's
           // lesson. They stay, and lose only the link. Suggestions' experiments and reply windows' suggestions always
           // share their account, so the cascade takes them together.
-          const owner = userId
-          const removed = id
           const itsConversations = tx.select({ id: conversations.id }).from(conversations).where(and(
-            eq(conversations.userId, owner),
-            eq(conversations.accountId, removed)
+            eq(conversations.userId, userId),
+            eq(conversations.accountId, id)
           ))
           const itsMemory = tx.select({ id: memory.id }).from(memory).where(and(
-            eq(memory.userId, owner),
-            eq(memory.accountId, removed)
+            eq(memory.userId, userId),
+            eq(memory.accountId, id)
           ))
           yield* tx.update(telegramThreads).set({ conversationId: null }).where(and(
-            eq(telegramThreads.userId, owner),
+            eq(telegramThreads.userId, userId),
             inArray(telegramThreads.conversationId, itsConversations)
           ))
           yield* tx.update(suggestions).set({ conversationId: null }).where(and(
-            eq(suggestions.userId, owner),
+            eq(suggestions.userId, userId),
             inArray(suggestions.conversationId, itsConversations)
           ))
           yield* tx.update(memory).set({ supersedes: null }).where(and(
-            eq(memory.userId, owner),
+            eq(memory.userId, userId),
             inArray(memory.supersedes, itsMemory)
           ))
           yield* tx.update(experiments).set({ lessonId: null }).where(and(
-            eq(experiments.userId, owner),
+            eq(experiments.userId, userId),
             inArray(experiments.lessonId, itsMemory)
           ))
 

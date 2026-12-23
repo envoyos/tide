@@ -67,7 +67,7 @@ export const work = Effect.fn("Tide.work")(function*(owner: string, job: string,
     }
     case "window.open": {
       const { account, post } = yield* read(references[job], input)
-      yield* (yield* ReplyWindows).open(user, AccountId.make(fromUUID(account, "account")), post as XPostId)
+      yield* (yield* ReplyWindows).open(user, AccountId.make(fromUUID(account, "account")), yield* read(XPostId, post))
       break
     }
     case "reminder.arm":

@@ -8,7 +8,7 @@ import { AccessDenied } from "@envoyos/sdk/Access"
 import { Link } from "@envoyos/sdk/Telegram"
 import type { TelegramLink } from "@envoyos/tide-domain/api/TelegramApi"
 import { Unavailable } from "@envoyos/tide-domain/Errors"
-import { UserId } from "@envoyos/tide-domain/Ids"
+import { type ConversationId, UserId } from "@envoyos/tide-domain/Ids"
 import { eq } from "drizzle-orm"
 import { Context, Effect, Layer, Option, Schema } from "effect"
 import { fromUUID } from "typeid-js"
@@ -21,7 +21,7 @@ interface Address {
   readonly userId: UserId
   readonly chatId: string
   readonly telegramUserId: string
-  readonly conversationId: string | null
+  readonly conversationId: ConversationId | null
   readonly linkedAt: number
 }
 
@@ -46,7 +46,6 @@ export class TelegramLinks extends Context.Service<TelegramLinks, {
         if (Option.isNone(installed) || installed.value.actor.kind !== "owner") return
 
         const userId = UserId.make(fromUUID(installed.value.actor.id, "user"))
-        const key = userId
         const status = yield* installed.value.invoke("telegram.commands", "link", null).pipe(
           Effect.flatMap(Schema.decodeUnknownEffect(Link)),
           Effect.catch((error) =>
@@ -57,10 +56,12 @@ export class TelegramLinks extends Context.Service<TelegramLinks, {
         )
 
         return yield* db.transaction((tx) => Effect.gen(function*() {
-          const [thread] = yield* tx.select().from(telegramThreads).where(eq(telegramThreads.userId, key)).for("update")
+          const [thread] = yield* tx.select().from(telegramThreads).where(eq(telegramThreads.userId, userId)).for(
+            "update"
+          )
           if (thread && thread.link !== status?.link) {
-            yield* tx.delete(telegramThreads).where(eq(telegramThreads.userId, key))
-            yield* tx.delete(telegramActions).where(eq(telegramActions.userId, key))
+            yield* tx.delete(telegramThreads).where(eq(telegramThreads.userId, userId))
+            yield* tx.delete(telegramActions).where(eq(telegramActions.userId, userId))
           }
           if (!status) return
 

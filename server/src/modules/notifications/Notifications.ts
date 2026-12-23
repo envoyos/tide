@@ -108,7 +108,6 @@ export class Notifications extends Context.Service<Notifications, {
       const { publicOrigin } = yield* AppConfig
       const links = yield* TelegramLinks
       const settings = yield* UserSettings
-      const owner = (userId: UserId) => userId
 
       const installedOwner = Effect.gen(function*() {
         const session = yield* Effect.serviceOption(InstalledSession)
@@ -119,7 +118,7 @@ export class Notifications extends Context.Service<Notifications, {
       const recipients = Effect.gen(function*() {
         const userId = yield* installedOwner
         if (!userId) return []
-        const [user] = yield* db.select({ id: users.id }).from(users).where(eq(users.id, owner(userId))).pipe(
+        const [user] = yield* db.select({ id: users.id }).from(users).where(eq(users.id, userId)).pipe(
           Effect.orDie
         )
         return user ? [userId] : []
@@ -132,7 +131,7 @@ export class Notifications extends Context.Service<Notifications, {
         )
       const countDay = Effect.fnUntraced(function*(userId: UserId, day: Day) {
         const rows = yield* db.select({ kind: notificationLog.kind, n: count() }).from(notificationLog).where(
-          and(eq(notificationLog.userId, owner(userId)), eq(notificationLog.day, day), liveClaim(yield* DateTime.now))
+          and(eq(notificationLog.userId, userId), eq(notificationLog.day, day), liveClaim(yield* DateTime.now))
         ).groupBy(notificationLog.kind).pipe(Effect.orDie)
         const byKind: Partial<Record<NotificationKind, number>> = {}
         for (const row of rows) byKind[row.kind] = row.n
@@ -148,7 +147,7 @@ export class Notifications extends Context.Service<Notifications, {
 
       const wasSent = Effect.fn("Notifications.wasSent")(function*(userId: UserId, key: string) {
         const [row] = yield* db.select({ key: notificationLog.key }).from(notificationLog).where(
-          and(eq(notificationLog.userId, owner(userId)), eq(notificationLog.key, key), liveClaim(yield* DateTime.now))
+          and(eq(notificationLog.userId, userId), eq(notificationLog.key, key), liveClaim(yield* DateTime.now))
         ).pipe(Effect.orDie)
         return row !== undefined
       })
@@ -156,7 +155,7 @@ export class Notifications extends Context.Service<Notifications, {
       const release = (userId: UserId, key: string, started: DateTime.Utc) =>
         db.delete(notificationLog).where(
           and(
-            eq(notificationLog.userId, owner(userId)),
+            eq(notificationLog.userId, userId),
             eq(notificationLog.key, key),
             eq(notificationLog.sentAt, started),
             isNull(notificationLog.messageId)
@@ -182,14 +181,14 @@ export class Notifications extends Context.Service<Notifications, {
         }
 
         yield* db.delete(notificationLog).where(and(
-          eq(notificationLog.userId, owner(userId)),
+          eq(notificationLog.userId, userId),
           eq(notificationLog.key, message.key),
           isNull(notificationLog.messageId),
           lte(notificationLog.sentAt, DateTime.subtract(now, { minutes: 5 }))
         )).pipe(Effect.orDie)
         // Claimed before it goes, so two runs never send one key twice.
         const claimed = yield* db.insert(notificationLog).values({
-          userId: owner(userId),
+          userId,
           key: message.key,
           kind: message.kind,
           accountId: message.accountId,
@@ -231,7 +230,7 @@ export class Notifications extends Context.Service<Notifications, {
             preview: link.chatId === "inbox" ? null : { markdown: message.markdown, actions }
           }).where(
             and(
-              eq(notificationLog.userId, owner(userId)),
+              eq(notificationLog.userId, userId),
               eq(notificationLog.key, message.key),
               eq(notificationLog.sentAt, now)
             )
@@ -250,7 +249,7 @@ export class Notifications extends Context.Service<Notifications, {
 
         yield* db.update(notificationLog).set({ messageId: posted.id }).where(
           and(
-            eq(notificationLog.userId, owner(userId)),
+            eq(notificationLog.userId, userId),
             eq(notificationLog.key, message.key),
             eq(notificationLog.sentAt, now)
           )
