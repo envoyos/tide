@@ -15,11 +15,11 @@ import { useField, useForm, useStore } from "@tanstack/react-form"
 import { useNavigate } from "@tanstack/react-router"
 import * as Exit from "effect/Exit"
 import * as Schema from "effect/Schema"
-import { type ChangeEvent, type KeyboardEvent, useCallback, useMemo, useState } from "react"
+import { type ChangeEvent, type KeyboardEvent, useCallback, useEffect, useMemo, useState } from "react"
 import { createSuggestionAtom } from "../atoms/suggestions.ts"
 import { useAccountRef, useAccountRefs } from "../hooks/useAccountRef.ts"
 import { suggestionsReactivityKey } from "../lib/api/client.ts"
-import { charactersLeft, DraftReply, replyInput } from "../lib/draftReply.ts"
+import { charactersLeft, DraftReply, replyingAs, replyInput } from "../lib/draftReply.ts"
 
 const validateText = Schema.toStandardSchemaV1(DraftReply.fields.text)
 const TEXT_CHECKS = { onChange: validateText, onSubmit: validateText }
@@ -63,10 +63,10 @@ function Composer({
   const create = useAtomSet(createSuggestionAtom, { mode: "promiseExit" })
   const refs = useAccountRefs(accounts)
   const [failed, setFailed] = useState(false)
-  const start = useMemo((): DraftReply => ({
-    account: accounts.find((account) => account.id === preferred)?.id ?? accounts[0]!.id,
-    text: ""
-  }), [accounts, preferred])
+  const start = useMemo((): DraftReply => ({ account: replyingAs(accounts, undefined, preferred), text: "" }), [
+    accounts,
+    preferred
+  ])
 
   const form = useForm({
     defaultValues: start,
@@ -88,7 +88,12 @@ function Composer({
       })
     }
   })
-  const account = useStore(form.store, (state) => state.values.account)
+  const picked = useStore(form.store, (state) => state.values.account)
+  const account = replyingAs(accounts, picked, preferred)
+  // An account that leaves the list while the form is open hands the reply to the one shown in its place.
+  useEffect(() => {
+    if (account !== picked) form.setFieldValue("account", account)
+  }, [account, form, picked])
   // Checked again as it changes, so "Write the reply first" clears once it is written.
   const textField = useField({ form, name: "text", validators: TEXT_CHECKS })
   const text = textField.state.value

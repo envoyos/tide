@@ -34,5 +34,15 @@ export const replyInput = (draft: DraftReply, target: XPostId): SuggestionInput 
   }
 }
 
+/**
+ * The account that replies: the one picked while it is still offered, else the preferred one, else the first. The
+ * offered accounts can change while the form is open, when one is archived or the sidebar's scope changes.
+ */
+export const replyingAs = (
+  accounts: ReadonlyArray<{ readonly id: AccountId }>,
+  picked: AccountId | undefined,
+  preferred: AccountId | undefined
+): AccountId => [picked, preferred].find((id) => accounts.some((account) => account.id === id)) ?? accounts[0]!.id
+
 /** How many characters a reply has left before X's limit; negative past it. */
 export const charactersLeft = (text: string, limit = POST_LIMIT): number => limit - postLength(text.trim())
