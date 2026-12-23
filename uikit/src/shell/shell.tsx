@@ -2,7 +2,7 @@ import { Link, Outlet } from "@tanstack/react-router"
 
 import { HapticsProvider } from "@envoyos/tide-ui/haptics"
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@envoyos/tide-ui/sidebar"
-import { Toaster } from "@envoyos/tide-ui/toast"
+import { Toaster } from "@envoyos/tide-ui/toaster"
 import { MenuIcon } from "lucide-react"
 
 import { Logo } from "./logo.tsx"

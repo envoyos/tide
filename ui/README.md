@@ -2,7 +2,7 @@
 
 Tide imports these React components as source. UI SDK provides control behavior. [index.css](src/styles/index.css) supplies the theme. Import each component through its package entry, such as `@envoyos/tide-ui/button`.
 
-Follow [the web stylesheet](../web/src/styles.css) for the CSS import order and Tailwind source path. Mount `HapticsProvider` and one `Toaster` in the [root route](../web/src/routes/__root.tsx). Respect reduced motion when adding transitions.
+Follow [the web stylesheet](../web/src/styles.css) for the CSS import order and Tailwind source path. Mount `HapticsProvider` and one `Toaster` (from `toaster.tsx`; `toast.tsx` holds only the queue) in the [root route](../web/src/routes/__root.tsx). Respect reduced motion when adding transitions.
 
 Run `pnpm --filter @envoyos/tide-uikit dev` at the repository root to inspect the [catalog](../uikit/README.md). Run `pnpm --filter @envoyos/tide-ui test --project browser` for Chromium checks of the controls.
 
