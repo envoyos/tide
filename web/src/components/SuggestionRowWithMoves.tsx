@@ -83,18 +83,31 @@ export function SuggestionRowWithMoves(
   const editorImages = useMemo((): EditorImages | undefined =>
     !WITH_IMAGES.has(suggestion.kind) ? undefined : {
       known: images,
-      upload: (part) => (file, onProgress) => {
-        const atom = uploadImageAtom(crypto.randomUUID())
-        const release = registry.mount(atom)
-        registry.set(atom, { id, part, file, onProgress })
-        return Effect.runPromise(
-          AtomRegistry.getResult(registry, atom, { suspendOnWaiting: true }).pipe(
-            Effect.tapError((error) =>
-              Effect.sync(() => toast.error({ title: "Image upload failed", description: uploadProblem(error) }))
-            )
-          )
-        ).finally(release)
-      },
+      upload: (part) => (file, onProgress) =>
+        Effect.acquireUseRelease(
+          Effect.sync(() => {
+            const atom = uploadImageAtom(crypto.randomUUID())
+            const release = registry.mount(atom)
+            registry.set(atom, { id, part, file, onProgress })
+            return { atom, release }
+          }),
+          ({ atom }) =>
+            AtomRegistry.getResult(registry, atom, { suspendOnWaiting: true }).pipe(
+              Effect.tapError((error) =>
+                Effect.sync(() => toast.error({ title: "Image upload failed", description: uploadProblem(error) }))
+              )
+            ),
+          ({ atom, release }, exit) =>
+            Effect.sync(() => {
+              if (Exit.hasInterrupts(exit)) {
+                // Stopped by the editor: an upload that confirmed just before is taken back out.
+                const result = registry.get(atom)
+                if (AsyncResult.isSuccess(result)) void removeImage({ id, mediaId: result.value.id })
+                else registry.set(atom, Atom.Interrupt)
+              }
+              release()
+            })
+        ),
       remove: (mediaId) =>
         void removeImage({ id, mediaId }).then((exit) => {
           if (Exit.isFailure(exit)) {

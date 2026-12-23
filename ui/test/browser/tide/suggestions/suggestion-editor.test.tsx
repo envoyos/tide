@@ -1,5 +1,6 @@
 import { afterEach, assert, describe, expect, it, vi } from "@effect/vitest"
 import { MediaId } from "@envoyos/tide-domain/Ids"
+import * as Effect from "effect/Effect"
 import { act } from "react"
 import { userEvent } from "vitest/browser"
 
@@ -148,7 +149,7 @@ describe("SuggestionEditor", () => {
   it("an image added to a thread's second post uploads to that post and is saved with it", async () => {
     const onSave = vi.fn()
     const sent = vi.fn((part: number) =>
-      Promise.resolve({ id: MediaId.make(`media_01m9d3xr80f8dr5gymwqvafe6${part}`), url: "" })
+      Effect.succeed({ id: MediaId.make(`media_01m9d3xr80f8dr5gymwqvafe6${part}`), url: "" })
     )
     const images = { known: [], upload: (part: number) => () => sent(part), remove: vi.fn() }
     const { host, button } = await render({ images, onSave })
@@ -176,7 +177,7 @@ describe("SuggestionEditor", () => {
 
   it("an image added to a moved post uploads to that post's saved part", async () => {
     const sent = vi.fn((part: number) =>
-      Promise.resolve({ id: MediaId.make(`media_01m9d3xr80f8dr5gymwqvafe6${part}`), url: "" })
+      Effect.succeed({ id: MediaId.make(`media_01m9d3xr80f8dr5gymwqvafe6${part}`), url: "" })
     )
     const images = { known: [], upload: (part: number) => () => sent(part), remove: vi.fn() }
     const { host, button } = await render({ images })
@@ -197,7 +198,7 @@ describe("SuggestionEditor", () => {
     const second = MediaId.make("media_01m9d3xr80f8dr5gymwqvafe62")
     const images = {
       known: [],
-      upload: () => (file: File) => Promise.resolve({ id: file.name === "a.png" ? first : second, url: "" }),
+      upload: () => (file: File) => Effect.succeed({ id: file.name === "a.png" ? first : second, url: "" }),
       remove: vi.fn()
     }
     const { host, button } = await render({ images, onSave, kind: "post", draft: { kind: "post", text: "Both" } })
@@ -209,23 +210,47 @@ describe("SuggestionEditor", () => {
     assert.deepStrictEqual(onSave.mock.calls, [[{ kind: "post", text: "Both", media: [first, second] }]])
   })
 
-  it("removes a discarded image even if storage confirms it later", async () => {
-    let confirm!: (image: { id: MediaId; url: string }) => void
-    const upload = new Promise<{ id: MediaId; url: string }>((resolve) => {
-      confirm = resolve
-    })
-    const remove = vi.fn()
-    const images = { known: [], upload: () => () => upload, remove }
-    const { host, button } = await render({ images })
+  it("removing an image mid-transfer interrupts its upload, and it never joins the draft", async () => {
+    const aborted = vi.fn()
+    const onSave = vi.fn()
+    const images = {
+      known: [],
+      // A transfer that runs until it is interrupted, half sent.
+      upload: () => (_file: File, onProgress: (fraction: number) => void) =>
+        Effect.callback<never>(() => {
+          onProgress(0.5)
+          return Effect.sync(aborted)
+        }),
+      remove: vi.fn()
+    }
+    const { host, button } = await render({ images, onSave, kind: "post", draft: { kind: "post", text: "One" } })
     await userEvent.upload(
       host.querySelector<HTMLInputElement>("input[type=file]")!,
       new File(["png"], "a.png", { type: "image/png" })
     )
+    await expect.poll(() => host.querySelector("[aria-label=Uploading]")?.getAttribute("aria-valuenow")).toBe("50")
+
     await userEvent.click(button("Remove image"))
-    const id = MediaId.make("media_01m9d3xr80f8dr5gymwqvafe61")
-    await act(async () => confirm({ id, url: "" }))
-    assert.deepStrictEqual(remove.mock.calls, [[id]])
-    assert.isTrue(button("Save").disabled)
+
+    await expect.poll(() => aborted.mock.calls.length).toBe(1)
+    await expect.poll(() => host.querySelector("[aria-label=Uploading]")).toBeNull()
+    assert.deepStrictEqual(images.remove.mock.calls, [])
+  })
+
+  it("a file over X's size limit is refused before it is sent, saying why", async () => {
+    const sent = vi.fn(() => Effect.succeed({ id: MediaId.make("media_01m9d3xr80f8dr5gymwqvafe61"), url: "" }))
+    const images = { known: [], upload: () => sent, remove: vi.fn() }
+    const { host } = await render({ images, kind: "post", draft: { kind: "post", text: "One" } })
+
+    await userEvent.upload(
+      host.querySelector<HTMLInputElement>("input[type=file]")!,
+      new File([new Uint8Array(5_000_001)], "huge.png", { type: "image/png" })
+    )
+
+    assert.deepStrictEqual(
+      [sent.mock.calls.length, host.querySelector("[role=alert]")?.textContent],
+      [0, "huge.png is over X's limit: 5 MB an image, 15 MB a GIF."]
+    )
   })
 
   it("over the limit: the count says by how much", async () => {

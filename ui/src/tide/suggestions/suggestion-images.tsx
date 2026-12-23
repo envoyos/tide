@@ -1,6 +1,10 @@
 import { type ChangeEvent, type ClipboardEvent, type DragEvent, useCallback, useEffect, useRef, useState } from "react"
 
 import type { MediaId } from "@envoyos/tide-domain/Ids"
+import { DRAFT_MEDIA, DRAFT_MEDIA_COUNT } from "@envoyos/tide-domain/suggestions/Draft"
+import * as Effect from "effect/Effect"
+import * as Exit from "effect/Exit"
+import type * as Fiber from "effect/Fiber"
 import { ImagePlusIcon, RotateCwIcon, XIcon } from "lucide-react"
 import { AnimatePresence, motion, useReducedMotion } from "motion/react"
 
@@ -15,8 +19,13 @@ export interface DraftImage {
   readonly url: string
 }
 
-/** Sends a file to tide, telling how far it got (0 to 1), and gives back the stored image. */
-export type UploadImage = (file: File, onProgress: (fraction: number) => void) => Promise<DraftImage>
+/**
+ * Sends a file to tide, telling how far it got (0 to 1), and succeeds with the stored image. The control runs it and
+ * interrupts it when its tile is removed or the control unmounts: interrupting must abort the transfer, and an image
+ * stored by then is the caller's to take back out. A failure is the caller's to explain; the tile offers to try again,
+ * so a failed upload must leave nothing attached. Files of a type or size `DRAFT_MEDIA` refuses never reach it.
+ */
+export type UploadImage = (file: File, onProgress: (fraction: number) => void) => Effect.Effect<DraftImage, unknown>
 
 interface Pending {
   readonly key: string
@@ -26,9 +35,10 @@ interface Pending {
   readonly failed: boolean
 }
 
-/** X takes up to four images on a post. */
-const LIMIT = 4
-const ACCEPT = "image/png,image/jpeg,image/webp,image/gif"
+type ImageType = keyof typeof DRAFT_MEDIA
+
+const ACCEPT = Object.keys(DRAFT_MEDIA).join(",")
+const MB = 1_000_000
 
 const TILE = {
   initial: { opacity: 0, scale: 0.9 },
@@ -68,11 +78,20 @@ function RetryButton({ item, onRetry }: { readonly item: Pending; readonly onRet
   )
 }
 
-const imagesIn = (files: Iterable<File>) => [...files].filter((file) => ACCEPT.split(",").includes(file.type))
+const imagesIn = (files: Iterable<File>) => [...files].filter((file) => Object.hasOwn(DRAFT_MEDIA, file.type))
+
+const tooLarge = (file: File) => file.size > DRAFT_MEDIA[file.type as ImageType]
+
+/** Why the files in `refused` were not added: X's size limits. */
+const refusalOf = (refused: ReadonlyArray<File>) =>
+  `${refused.map((file) => file.name).join(", ")} ${refused.length === 1 ? "is" : "are"} over X's limit: ${
+    DRAFT_MEDIA["image/png"] / MB
+  } MB an image, ${DRAFT_MEDIA["image/gif"] / MB} MB a GIF.`
 
 /**
  * A draft's images: drop them on it, paste them, or pick them, up to four. Each new one uploads through `upload`
- * with its progress under it; one that fails can be tried again or removed.
+ * with its progress under it; one that fails can be tried again or removed, and removing one still uploading stops it.
+ * A file over X's size limit is refused before it is sent, and the row says why.
  */
 export function SuggestionImages({
   images,
@@ -90,54 +109,54 @@ export function SuggestionImages({
   const haptic = useHaptics()
   const reduced = useReducedMotion() ?? false
   const picker = useRef<HTMLInputElement>(null)
-  const discarded = useRef(new Set<string>())
+  const running = useRef(new Map<string, Fiber.Fiber<DraftImage, unknown>>())
   const latest = useRef(images)
   useEffect(() => {
     latest.current = images
   }, [images])
   const [pending, setPending] = useState<ReadonlyArray<Pending>>([])
   const [over, setOver] = useState(false)
-  const room = LIMIT - images.length - pending.length
+  const [refusal, setRefusal] = useState<string | null>(null)
+  const room = DRAFT_MEDIA_COUNT - images.length - pending.length
 
-  // Previews still uploading are let go on unmount; each other one is when its upload settles.
+  // Uploads still running stop on unmount, and their previews are let go; each other one is when its upload settles.
   const open = useRef(pending)
   useEffect(() => {
     open.current = pending
   }, [pending])
   useEffect(() => () => {
-    for (const item of open.current) {
-      URL.revokeObjectURL(item.preview)
-    }
+    for (const fiber of running.current.values()) fiber.interruptUnsafe()
+    for (const item of open.current) URL.revokeObjectURL(item.preview)
   }, [])
 
   const send = useCallback((item: Pending) => {
     const patch = (change: Partial<Pending>) =>
       setPending((current) => current.map((entry) => entry.key === item.key ? { ...entry, ...change } : entry))
     patch({ progress: 0, failed: false })
-    upload(item.file, (fraction) => patch({ progress: fraction })).then(
-      (image) => {
-        // Storage attaches the image on confirmation, even after its tile has gone.
-        if (discarded.current.delete(item.key)) {
-          onRemove(image.id)
-          return
-        }
-        setPending((current) => current.filter((entry) => entry.key !== item.key))
-        URL.revokeObjectURL(item.preview)
-        // Several confirmations can arrive before React renders again.
-        latest.current = [...latest.current, image]
-        onChange(latest.current)
-        haptic("success")
-      },
-      () => {
-        if (discarded.current.delete(item.key)) return
+    const fiber = Effect.runFork(upload(item.file, (fraction) => patch({ progress: fraction })))
+    running.current.set(item.key, fiber)
+    fiber.addObserver((exit) => {
+      running.current.delete(item.key)
+      // Interrupted: its tile is gone or the control unmounted, so nothing is left to update.
+      if (Exit.hasInterrupts(exit)) return
+      if (Exit.isFailure(exit)) {
         patch({ failed: true })
         haptic("error")
+        return
       }
-    )
-  }, [haptic, onChange, onRemove, upload])
+      setPending((current) => current.filter((entry) => entry.key !== item.key))
+      URL.revokeObjectURL(item.preview)
+      // Several confirmations can arrive before React renders again.
+      latest.current = [...latest.current, exit.value]
+      onChange(latest.current)
+      haptic("success")
+    })
+  }, [haptic, onChange, upload])
 
   const add = useCallback((files: ReadonlyArray<File>) => {
-    const fresh = files.slice(0, Math.max(0, room)).map((file) => ({
+    const refused = files.filter(tooLarge)
+    setRefusal(refused.length === 0 ? null : refusalOf(refused))
+    const fresh = files.filter((file) => !tooLarge(file)).slice(0, Math.max(0, room)).map((file) => ({
       key: crypto.randomUUID(),
       file,
       preview: URL.createObjectURL(file),
@@ -183,7 +202,7 @@ export function SuggestionImages({
   const discard = useCallback((key: string) => {
     const item = pending.find((entry) => entry.key === key)
     if (item === undefined) return
-    if (!item.failed) discarded.current.add(key)
+    running.current.get(key)?.interruptUnsafe()
     URL.revokeObjectURL(item.preview)
     setPending((current) => current.filter((entry) => entry.key !== key))
   }, [pending])
@@ -243,6 +262,9 @@ export function SuggestionImages({
         ) :
         null}
       <input ref={picker} type="file" accept={ACCEPT} multiple hidden onChange={pick} />
+      {refusal === null ?
+        null :
+        <p role="alert" className="w-full px-1 text-[13px] leading-[18px] font-medium text-danger-fg">{refusal}</p>}
     </div>
   )
 }

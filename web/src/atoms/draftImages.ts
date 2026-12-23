@@ -1,5 +1,6 @@
 import type { MediaId, SuggestionId } from "@envoyos/tide-domain/Ids"
 import * as Effect from "effect/Effect"
+import * as Exit from "effect/Exit"
 import * as Atom from "effect/reactivity/Atom"
 import { TideApiClient } from "../lib/api/client.ts"
 import { transfer } from "../lib/api/imageUpload.ts"
@@ -29,7 +30,9 @@ export interface ImageUpload {
 /**
  * Uploads one image to a draft: the server gives signed part URLs, the file goes straight to storage (its progress
  * reported as it sends), the server confirms it into the draft, and a link to show it comes back. One atom per upload
- * (`key`), so several run side by side.
+ * (`key`), so several run side by side. Interrupting it aborts the transfer. Once confirmation starts, an image that
+ * doesn't come back (the link fails, or it is interrupted) is taken out of the draft again, so another try can't attach
+ * it twice.
  */
 export const uploadImageAtom = Atom.family((_key: string) =>
   TideApiClient.runtime.fn(
@@ -44,12 +47,16 @@ export const uploadImageAtom = Atom.family((_key: string) =>
 
       yield* uploadImage(upload, input.file, input.onProgress)
 
-      yield* client.suggestions.confirmMedia({
-        params: { id: input.id, mediaId: upload.mediaId },
-        payload: { part: input.part }
-      })
-      const link = yield* client.media.link({ params: { id: upload.mediaId } })
-      return { id: upload.mediaId, url: link.url }
+      const params = { id: input.id, mediaId: upload.mediaId }
+      return yield* Effect.gen(function*() {
+        yield* client.suggestions.confirmMedia({ params, payload: { part: input.part } })
+        const link = yield* client.media.link({ params: { id: upload.mediaId } })
+        return { id: upload.mediaId, url: link.url }
+      }).pipe(
+        Effect.onExit((exit) =>
+          Exit.isSuccess(exit) ? Effect.void : Effect.ignore(client.suggestions.removeMedia({ params }))
+        )
+      )
     }),
     { reactivityKeys: [suggestionsReactivityKey, storageReactivityKey] }
   )
