@@ -3,24 +3,24 @@
 // screenshots through the made-up storage, and local checks for specific draft wording.
 import { TideApi } from "@envoyos/tide-domain/Api"
 import { type DraftNote, KeptAngle } from "@envoyos/tide-domain/api/AskApi"
-import { MediaUpload } from "@envoyos/tide-domain/api/SuggestionsApi"
 import { draftOfAngle, MEMORY_EVENT } from "@envoyos/tide-domain/ask/Angles"
 import { ConversationThread } from "@envoyos/tide-domain/ask/Conversation"
 import { Conflict, InvalidRequest, ModelsOff, NotFound, OverBudget } from "@envoyos/tide-domain/Errors"
-import type { AccountId, ConversationId, MediaId } from "@envoyos/tide-domain/Ids"
+import type { AccountId, ConversationId } from "@envoyos/tide-domain/Ids"
 import { openInX } from "@envoyos/tide-domain/notifications/Messages"
 import { textOf as draftText } from "@envoyos/tide-domain/suggestions/Draft"
 import { isOpen } from "@envoyos/tide-domain/suggestions/Lifecycle"
 import type * as AgUiSchema from "effect/ai/AgUiSchema"
 import * as AgUiServer from "effect/ai/AgUiServer"
-import * as DateTime from "effect/DateTime"
 import * as Effect from "effect/Effect"
 import * as HttpApiBuilder from "effect/http-api/HttpApiBuilder"
 import * as Stream from "effect/Stream"
+import { confirmUpload, reserveUpload } from "../uploads.ts"
 import {
   type ConversationInput,
   deleteConversation,
   finishAsk,
+  keepScreenshot,
   proposeFromAsk,
   sendAsk,
   startConversation,
@@ -28,12 +28,9 @@ import {
   turnOf
 } from "../world/askActions.ts"
 import { CANNED_WORDS } from "../world/asks.ts"
-import { previewId } from "../world/ids.ts"
 import { keepAngle } from "../world/keepAngle.ts"
-import { nextNumber } from "../world/sequence.ts"
 import { pageOf } from "./lookups.ts"
 import { Preview } from "./Preview.ts"
-import { UPLOAD_PREFIX } from "./suggestions.ts"
 
 /** How long each event waits: tools a beat, words quickly, as a model streams. */
 const pause = (event: AgUiSchema.Event) =>
@@ -207,18 +204,14 @@ export const AskGroupLive = HttpApiBuilder.group(
           if (payload.bytes > SCREENSHOT_BYTES) {
             return yield* new InvalidRequest({ field: "bytes", problem: "outOfRange" })
           }
-          const mediaId = previewId("media", nextNumber(preview.world)) as MediaId
-          return new MediaUpload({
-            mediaId,
-            parts: [`${UPLOAD_PREFIX}${mediaId}`],
-            partSize: Math.max(1, payload.bytes),
-            expiresAt: DateTime.makeUnsafe(Date.now() + 15 * 60_000)
-          })
+          return reserveUpload(payload, Date.now())
         }),
       confirmScreenshot: ({ params }) =>
-        preview.world.media.has(params.mediaId) ?
-          Effect.void :
-          Effect.fail(new InvalidRequest({ field: "mediaId", problem: "invalid" })),
+        Effect.gen(function*() {
+          if (preview.world.media.has(params.mediaId)) return
+          yield* confirmUpload(params.mediaId)
+          preview.act(keepScreenshot(params.mediaId))
+        }),
       check: ({ payload }) =>
         Effect.gen(function*() {
           if (!preview.world.accounts.some((each) => each.account.id === payload.account)) {

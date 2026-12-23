@@ -1,3 +1,4 @@
+import { forgetBlobs } from "./blobs.ts"
 import { type ScenarioId, scenarioOf } from "./world/cast.ts"
 
 const KEY = "tide:preview"
@@ -14,16 +15,20 @@ export const previewScenario = (): ScenarioId | null => {
 
   const scenario = scenarioOf(asked ?? kept!)
   // Another scenario starts fresh: the changes saved were made to the one before (or to one since removed).
-  if (kept !== scenario) sessionStorage.removeItem(`${KEY}:actions`)
+  if (kept !== scenario) {
+    sessionStorage.removeItem(`${KEY}:actions`)
+    void forgetBlobs()
+  }
   sessionStorage.setItem(KEY, scenario)
   return scenario
 }
 
 /** Switches the tab to another scenario (or off) and starts it fresh. */
-export const switchPreview = (scenario: ScenarioId | null) => {
+export const switchPreview = async (scenario: ScenarioId | null) => {
   if (scenario === null) sessionStorage.removeItem(KEY)
   else sessionStorage.setItem(KEY, scenario)
   sessionStorage.removeItem(`${KEY}:actions`)
+  await forgetBlobs()
   const url = new URL(window.location.href)
   url.searchParams.delete("preview")
   window.location.assign(url.toString())

@@ -3,6 +3,7 @@
 // app, a toggle in the panel) is a named action saved in the tab's session storage and played again after a reload,
 // so a refresh keeps the state being reviewed.
 import type { LiveEvent } from "@envoyos/tide-domain/events/LiveEvent"
+import { forgetBlobs } from "./blobs.ts"
 import type { ScenarioId } from "./world/cast.ts"
 import { workspace } from "./world/workspace.ts"
 import { newPersonWorld, type World } from "./world/World.ts"
@@ -152,15 +153,10 @@ export class PreviewStore {
     this.#changed()
   }
 
-  /** Changes the world for this page only: what the app does that isn't worth keeping across reloads. */
-  update(change: (world: World) => void) {
-    change(this.world)
-    this.#changed()
-  }
-
-  /** Forgets every action and starts the scenario again. */
-  reset() {
+  /** Forgets every action and image and starts the scenario again. */
+  async reset() {
     sessionStorage.removeItem(ACTIONS_KEY)
+    await forgetBlobs()
     window.location.reload()
   }
 

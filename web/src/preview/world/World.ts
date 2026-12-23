@@ -24,6 +24,9 @@ import type { SuggestionRecord } from "./suggestions.ts"
 const HOUR = 3_600_000
 const DAY = 24 * HOUR
 
+/** The person's photo's id in the tab's blob store. */
+export const PHOTO_BLOB = "photo"
+
 /** A conversation with Ask tide and its messages, oldest first. */
 export interface AskRecord {
   conversation: Conversation
@@ -45,7 +48,8 @@ export interface World {
   /** When the tab opened: every made-up time counts from it. */
   readonly now: number
   preferences?: Preferences
-  photo?: Uint8Array | null
+  /** Whether the person set a photo: its bytes are in the tab's blob store (`blobs.ts`), as {@link PHOTO_BLOB}. */
+  photo?: boolean
   user: User
   settings: Settings
   accounts: Array<AccountRecord>
@@ -56,8 +60,8 @@ export interface World {
   readonly mentions: Map<AccountId, Array<Mention>>
   readonly notifications: Map<AccountId, ReadonlyArray<Notification>>
   suggestions: Array<SuggestionRecord>
-  /** Draft images: their links, by media id. */
-  readonly media: Map<string, string>
+  /** The media ids of draft images and screenshots kept: their bytes are in the tab's blob store (`blobs.ts`). */
+  readonly media: Set<string>
   devices: Array<Device>
   /** The agent's cycles, newest first. */
   cycles: Array<Cycle>
@@ -119,7 +123,7 @@ export const newPersonWorld = (now: number, timeZone: string): World => ({
   mentions: new Map(),
   notifications: new Map(),
   suggestions: [],
-  media: new Map(),
+  media: new Set(),
   devices: [],
   cycles: [],
   telegram: null,

@@ -1,17 +1,10 @@
 // The mock API's suggestions and checks: lists and details from the world, every move checked against the lifecycle
 // as the server checks it (refused on purpose when the panel says so, after a moment, so the screens' rollback shows),
-// draft images uploaded to a made-up storage, and the draft, timing, conflict and duplicate checks the server runs.
+// draft images uploaded to a made-up storage (`uploads.ts`), and the draft, timing, conflict and duplicate checks the server runs.
 import { TideApi } from "@envoyos/tide-domain/Api"
-import {
-  Created,
-  MediaUpload,
-  Scheduled,
-  SuggestionDetail,
-  SuggestionSummary,
-  UPCOMING
-} from "@envoyos/tide-domain/api/SuggestionsApi"
+import { Created, Scheduled, SuggestionDetail, SuggestionSummary, UPCOMING } from "@envoyos/tide-domain/api/SuggestionsApi"
 import { Conflict, InvalidRequest, NotFound } from "@envoyos/tide-domain/Errors"
-import type { MediaId, SuggestionId, XPostId } from "@envoyos/tide-domain/Ids"
+import type { SuggestionId, XPostId } from "@envoyos/tide-domain/Ids"
 import { scheduleWarnings } from "@envoyos/tide-domain/plan/Timing"
 import { DRAFT_MEDIA, mediaCapacity, mediaOf, withMedia } from "@envoyos/tide-domain/suggestions/Draft"
 import { feedbackOf } from "@envoyos/tide-domain/suggestions/Feedback"
@@ -21,6 +14,8 @@ import type { Suggestion } from "@envoyos/tide-domain/suggestions/Suggestion"
 import * as DateTime from "effect/DateTime"
 import * as Effect from "effect/Effect"
 import * as HttpApiBuilder from "effect/http-api/HttpApiBuilder"
+import { deleteBlob } from "../blobs.ts"
+import { confirmUpload, reserveUpload } from "../uploads.ts"
 import { previewId } from "../world/ids.ts"
 import {
   createSuggestion,
@@ -32,7 +27,6 @@ import {
   setSuggestionImage,
   suggestionOf
 } from "../world/moves.ts"
-import { nextNumber } from "../world/sequence.ts"
 import { originalsAround, pageOf, requireAccount } from "./lookups.ts"
 import { Preview } from "./Preview.ts"
 import { relatedOf } from "./related.ts"
@@ -44,9 +38,6 @@ const FEEDBACK_WINDOW_MS = 7 * DAY
 
 /** How long a refused move waits before it's refused: long enough to see the move, then its rollback. */
 const REFUSAL_MS = 700
-
-/** Upload URLs the preview's storage answers (`uploads.ts`). */
-export const UPLOAD_PREFIX = "/__preview/upload/"
 
 export const SuggestionsGroupLive = HttpApiBuilder.group(
   TideApi,
@@ -253,26 +244,18 @@ export const SuggestionsGroupLive = HttpApiBuilder.group(
           if (mediaOf(draft).length >= mediaCapacity(draft)) {
             return yield* new Conflict({ reason: "mediaLimit" })
           }
-          const mediaId = previewId("media", nextNumber(preview.world)) as MediaId
-          // `uploads.ts` keeps the file once it arrives; until then confirming it fails, as on the server.
-          return new MediaUpload({
-            mediaId,
-            parts: [`${UPLOAD_PREFIX}${mediaId}`],
-            partSize: Math.max(1, payload.bytes),
-            expiresAt: DateTime.makeUnsafe(Date.now() + 15 * 60_000)
-          })
+          return reserveUpload(payload, Date.now())
         }),
       confirmMedia: ({ params, payload }) =>
         Effect.gen(function*() {
           const suggestion = yield* find(params.id)
-          const url = preview.world.media.get(params.mediaId)
-          if (url === undefined) return yield* new InvalidRequest({ field: "media", problem: "missing" })
           // Replies, articles and video ideas hold no images; a thread only on the parts it has.
           const part = payload.part ?? 0
           if (withMedia(suggestion.draft, params.mediaId, part) === undefined) {
             return yield* new InvalidRequest({ field: "mediaId", problem: "notAllowed" })
           }
-          preview.act(setSuggestionImage(params.id, params.mediaId, url, part, Date.now()))
+          if (!preview.world.media.has(params.mediaId)) yield* confirmUpload(params.mediaId)
+          preview.act(setSuggestionImage(params.id, params.mediaId, part, Date.now()))
           return yield* find(params.id)
         }),
       removeMedia: ({ params }) =>
@@ -283,7 +266,8 @@ export const SuggestionsGroupLive = HttpApiBuilder.group(
             ...(suggestion.yourDraft === null ? [] : mediaOf(suggestion.yourDraft))
           ]
           if (!held.includes(params.mediaId)) return yield* new NotFound({ resource: "media", id: params.mediaId })
-          preview.act(setSuggestionImage(params.id, params.mediaId, null, null, Date.now()))
+          preview.act(setSuggestionImage(params.id, params.mediaId, null, Date.now()))
+          yield* Effect.promise(() => deleteBlob(params.mediaId))
         })
     })
   })

@@ -17,7 +17,7 @@ import * as DateTime from "effect/DateTime"
 import * as Effect from "effect/Effect"
 import * as HttpApiBuilder from "effect/http-api/HttpApiBuilder"
 import * as Layer from "effect/Layer"
-import * as Schema from "effect/Schema"
+import { blobUrl, deleteBlob, putBlob, readBlob } from "../blobs.ts"
 import { previewId } from "../world/ids.ts"
 import { securityLogOf, storageOf } from "../world/security.ts"
 import { nextNumber } from "../world/sequence.ts"
@@ -34,6 +34,7 @@ import {
   updateAccount,
   updateSettings
 } from "../world/setup.ts"
+import { PHOTO_BLOB } from "../world/World.ts"
 import { pageOf, requireAccount } from "./lookups.ts"
 import { Preview } from "./Preview.ts"
 
@@ -52,12 +53,20 @@ const MeHandlers = HttpApiBuilder.group(
       setPreference: ({ payload }) => Effect.sync(() => {
         preview.act(setPreference(payload.key, JSON.stringify(payload.value)))
       }),
-      photo: () => Effect.sync(() => ({ image: preview.world.photo ?? null })),
-      setPhoto: ({ payload }) =>
-        Effect.sync(() => {
-          preview.act(
-            setPhoto(payload.image === null ? null : Schema.encodeSync(Schema.Uint8ArrayFromBase64)(payload.image))
+      photo: () =>
+        Effect.gen(function*() {
+          if (preview.world.photo !== true) return { image: null }
+          const blob = yield* Effect.promise(() => readBlob(PHOTO_BLOB))
+          return { image: blob === undefined ? null : new Uint8Array(yield* Effect.promise(() => blob.arrayBuffer())) }
+        }),
+      setPhoto: ({ payload: { image } }) =>
+        Effect.gen(function*() {
+          yield* Effect.promise(() =>
+            image === null
+              ? deleteBlob(PHOTO_BLOB)
+              : putBlob(PHOTO_BLOB, new Blob([image.slice()], { type: "image/jpeg" }))
           )
+          preview.act(setPhoto(image !== null))
         }),
       storage: () => Effect.sync(() => storageOf(preview.world, preview.settings.storageFull)),
       rename: ({ payload }) =>
@@ -331,7 +340,7 @@ const MediaHandlers = HttpApiBuilder.group(
 
     return handlers.handle("link", ({ params }) =>
       Effect.gen(function*() {
-        const url = preview.world.media.get(params.id)
+        const url = preview.world.media.has(params.id) ? yield* Effect.promise(() => blobUrl(params.id)) : undefined
         if (url === undefined) return yield* new NotFound({ resource: "media", id: params.id })
         return new MediaLink({ url, expiresAt: DateTime.makeUnsafe(Date.now() + HOUR) })
       }))

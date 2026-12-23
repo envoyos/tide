@@ -27,8 +27,9 @@ export const setPreference = defineAction("setPreference", (world, key, encoded)
   world.preferences = Schema.decodeUnknownSync(Preferences)({ ...world.preferences, [String(key)]: value })
 })
 
-export const setPhoto = defineAction("setPhoto", (world, encoded) => {
-  world.photo = encoded === null ? null : Schema.decodeSync(Schema.Uint8ArrayFromBase64)(String(encoded))
+/** The person set a photo (`held`, its bytes in the blob store), or removed theirs. */
+export const setPhoto = defineAction("setPhoto", (world, held) => {
+  world.photo = held === true
 })
 
 /** Settings changed (`changes` as JSON; `pausedUntil` in epoch milliseconds). */

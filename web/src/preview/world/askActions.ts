@@ -104,3 +104,8 @@ export const finishAsk = defineAction("finishAsk", (world, id, runId, cut, at) =
   )
   touch(world, record, null, actionTime(at))
 }, QUIET)
+
+/** A screenshot uploaded for Ask is kept (its bytes in the blob store), so a conversation about it can show it. */
+export const keepScreenshot = defineAction("keepScreenshot", (world, mediaId) => {
+  world.media.add(String(mediaId))
+}, QUIET)

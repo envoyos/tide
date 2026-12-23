@@ -31,7 +31,7 @@ export const install = (scenario: ScenarioId) => {
     return api.handler(request)
   }
 
-  fakeUploads(store)
+  fakeUploads()
 
   let dripped = 0
   setInterval(() => {

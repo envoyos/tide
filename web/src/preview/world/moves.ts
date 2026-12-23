@@ -250,21 +250,24 @@ export const createSuggestion = defineAction("createSuggestion", (world, json, a
   ]
 })
 
-/** Adds (`url` given, to thread part `part`) or removes (`url` null) a draft image of a suggestion, at `at`. */
-export const setSuggestionImage = defineAction("setSuggestionImage", (world, id, mediaId, url, part, at) => {
+/**
+ * Adds a draft image of a suggestion to thread part `part` (its bytes in the blob store), or removes it (`part` null),
+ * at `at`.
+ */
+export const setSuggestionImage = defineAction("setSuggestionImage", (world, id, mediaId, part, at) => {
   const found = findSuggestion(world, String(id))
   if (found === undefined) return []
   const media = String(mediaId) as MediaId
-  if (url === null) world.media.delete(media)
-  else world.media.set(media, String(url))
+  if (part === null) world.media.delete(media)
+  else world.media.add(media)
   const { suggestion } = found.record
   // As the server: the owner's image goes on their version of the draft; a removed one leaves both.
-  const drafts = url === null
+  const drafts = part === null
     ? {
       draft: withoutMedia(suggestion.draft, media),
       yourDraft: suggestion.yourDraft === null ? null : withoutMedia(suggestion.yourDraft, media)
     }
-    : { yourDraft: withMedia(effectiveDraft(suggestion), media, Number(part ?? 0)) ?? suggestion.yourDraft }
+    : { yourDraft: withMedia(effectiveDraft(suggestion), media, Number(part)) ?? suggestion.yourDraft }
   world.suggestions[found.index] = {
     ...found.record,
     suggestion: new Suggestion({ ...suggestion, ...drafts, updatedAt: DateTime.makeUnsafe(actionTime(at)) })

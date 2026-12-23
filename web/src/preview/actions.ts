@@ -1,6 +1,13 @@
 // Every action that changes the world, for the store to play saved ones again after a reload.
 import type { ActionDef } from "./store.ts"
-import { deleteConversation, finishAsk, proposeFromAsk, sendAsk, startConversation } from "./world/askActions.ts"
+import {
+  deleteConversation,
+  finishAsk,
+  keepScreenshot,
+  proposeFromAsk,
+  sendAsk,
+  startConversation
+} from "./world/askActions.ts"
 import {
   abandonExperiment,
   finishExperiment,
@@ -77,5 +84,6 @@ export const ACTIONS: ReadonlyArray<ActionDef> = [
   deleteConversation,
   sendAsk,
   proposeFromAsk,
-  finishAsk
+  finishAsk,
+  keepScreenshot
 ].map((action) => action.def)
