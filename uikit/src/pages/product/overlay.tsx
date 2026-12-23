@@ -1,6 +1,9 @@
-import { useCallback, useMemo, useState } from "react"
+import { type FormEvent, useCallback, useMemo, useState } from "react"
 
 import type { DraftNote } from "@envoyos/tide-domain/api/AskApi"
+import type { Angle } from "@envoyos/tide-domain/ask/Angles"
+import { Button } from "@envoyos/tide-ui/button"
+import { Textarea } from "@envoyos/tide-ui/textarea"
 import { AngleCard } from "@envoyos/tide-ui/tide/ask/angle-card"
 import { CheckNotes } from "@envoyos/tide-ui/tide/overlay/check-notes"
 import { PersonBadges } from "@envoyos/tide-ui/tide/overlay/person-badges"
@@ -44,7 +47,7 @@ const WAITING_SINCE = {
 } as const
 
 const opened = () => toast.success({ title: "Ask opens beside the timeline" })
-const used = () => toast.success({ title: "X's composer fills with it, and you press Post" })
+const MOVE_MS = 700
 
 function Dots() {
   return (
@@ -89,6 +92,62 @@ function Notes() {
   )
 }
 
+/** The panel's angle card as the extension wires it: Edit until kept, then Use or Keep wait while the move runs. */
+function CompactAngle() {
+  const [edited, setEdited] = useState<Angle | null>(null)
+  const [editing, setEditing] = useState(false)
+  const [kept, setKept] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const angle = ANGLES.reply
+  const shown = edited ?? angle
+  const edit = useCallback(() => setEditing(true), [])
+  const save = useCallback((event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    const text = String(new FormData(event.currentTarget).get("text") ?? "").trim()
+    if (text === "") return
+    setEdited({ ...angle, text })
+    setEditing(false)
+  }, [angle])
+  const act = useCallback((use: boolean) => {
+    setBusy(true)
+    window.setTimeout(() => {
+      setBusy(false)
+      setKept(true)
+      toast.success({ title: use ? "X's composer fills with it, and you press Post" : "Kept as a suggestion" })
+    }, MOVE_MS)
+  }, [])
+  const useAngle = useCallback(() => act(true), [act])
+  const keep = useCallback(() => act(false), [act])
+  const reset = useCallback(() => {
+    setEdited(null)
+    setEditing(false)
+    setKept(false)
+  }, [])
+  if (editing) {
+    return (
+      <form className="grid gap-2" onSubmit={save}>
+        <Textarea required name="text" defaultValue={shown.text} maxLength={4000} aria-label="Edit the reply" />
+        <Button size="sm" type="submit">Done</Button>
+      </form>
+    )
+  }
+  return (
+    <div className="flex flex-col gap-3">
+      <AngleCard
+        size="compact"
+        angle={shown}
+        account={PERSONAL_REF}
+        kept={kept}
+        busy={busy}
+        onUse={useAngle}
+        onKeep={keep}
+        {...(kept ? {} : { onEdit: edit })}
+      />
+      {kept ? <Button variant="ghost" size="xs" onClick={reset} className="self-start">Start over</Button> : null}
+    </div>
+  )
+}
+
 function Badges() {
   const [waiting, setWaiting] = useState<keyof typeof WAITING_SINCE>("days")
   return (
@@ -126,10 +185,13 @@ export default function OverlayPage() {
       <Section title="Angle card, compact" lead="An example angle, at the panel's size beside X's timeline.">
         <Preview height="lg">
           <div className="w-[360px]">
-            <AngleCard angle={ANGLES.reply} account={PERSONAL_REF} onUse={used} onKeep={used} size="compact" />
+            <CompactAngle />
           </div>
         </Preview>
-        <Note>In X there is no Edit: Use fills X's composer, where the owner edits it before pressing Post.</Note>
+        <Note>
+          Edit changes the words here before you keep the angle. Once kept, Edit goes and Keep reads "Kept"; while a
+          move runs, the buttons wait. Use fills X's composer, and you press Post.
+        </Note>
       </Section>
     </>
   )
