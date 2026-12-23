@@ -13,8 +13,18 @@ export interface KnownAccount {
   readonly verified: boolean
 }
 
-/** Whether tide takes the token: none set, being checked, accepted, refused, or tide couldn't be reached. */
-export type Connection = "storageFull" | "none" | "checking" | "connected" | "rejected" | "unreachable"
+/**
+ * Whether tide takes the token: none set, being checked, accepted, refused, tide couldn't be reached, its storage is
+ * full, or it asked the extension to upload less for now.
+ */
+export type Connection =
+  | "storageFull"
+  | "rateLimited"
+  | "none"
+  | "checking"
+  | "connected"
+  | "rejected"
+  | "unreachable"
 
 /** Whose token it is: the tide user's name, the device's, what the device may do, and their X accounts. */
 export interface Identity {

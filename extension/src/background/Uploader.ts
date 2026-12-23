@@ -203,7 +203,17 @@ export class Uploader extends Context.Service<Uploader, {
                     ),
                     true
                   ),
-              PayloadTooLarge: () => Effect.as(halve(batch), true)
+              PayloadTooLarge: () => Effect.as(halve(batch), true),
+              RateLimited: (error) =>
+                Effect.as(
+                  fail(
+                    "tide is taking fewer uploads for now.",
+                    state.failures + 1,
+                    "rateLimited",
+                    error.retryAfter
+                  ),
+                  false
+                )
             }),
             Effect.catch(() => Effect.as(fail("Can't reach tide.", state.failures + 1), false))
           )
@@ -216,13 +226,20 @@ export class Uploader extends Context.Service<Uploader, {
           yield* writeState({ ...latest, batchRecords: Math.max(1, Math.floor(batch.records.length / 2)) })
         })
 
+        // `retryAfterSeconds`: how long tide asked to wait, when it said; never sooner than the usual backoff.
         const fail = Effect.fnUntraced(
-          function*(message: string, failures: number, connection: "unreachable" | "storageFull" = "unreachable") {
+          function*(
+            message: string,
+            failures: number,
+            connection: "unreachable" | "storageFull" | "rateLimited" = "unreachable",
+            retryAfterSeconds?: number
+          ) {
             const now = Date.now()
+            const delay = Math.max(retryDelay(failures, Math.random()), (retryAfterSeconds ?? 0) * 1000)
             yield* writeState({
               ...(yield* readState),
               failures,
-              retryAt: failures === 0 ? null : now + retryDelay(failures, Math.random()),
+              retryAt: failures === 0 ? null : now + delay,
               lastError: { at: now, message },
               ...(failures === 0 ? {} : { connection })
             })

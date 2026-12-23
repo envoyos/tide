@@ -190,6 +190,29 @@ it("a full Tide store keeps the batch and shows how to resume", async () => {
   }
 })
 
+it("a rate-limited upload keeps the batch, waits as long as tide asks, and says so instead of unreachable", async () => {
+  stubChrome({ uploader: { connections: { a: { serverUrl: SERVER, token: TOKEN } }, current: "a" } })
+  try {
+    const before = Date.now()
+    const result = await withUploader(
+      Effect.gen(function*() {
+        yield* (yield* Queue).add("a", [opened("https://x.com/home")])
+        yield* (yield* Uploader).sync(true)
+        return yield* (yield* Uploader).status
+      }),
+      async () =>
+        Response.json({ _tag: "RateLimited", retryAfter: 600 }, { status: 429, headers: { "retry-after": "600" } })
+    )
+    assert.strictEqual(result.queued.records, 1)
+    assert.isAtLeast(result.retryAt ?? 0, before + 600_000)
+    const words = stateOf({ ...result, paused: false, offline: false }, Date.now())
+    assert.strictEqual(words.label, "Too many uploads")
+    assert.notInclude(JSON.stringify(words), "reach")
+  } finally {
+    vi.unstubAllGlobals()
+  }
+})
+
 it("a device token an older build kept where X's pages can read it: moved out, and uploads go on with it", async () => {
   const stored: Record<string, unknown> = {
     settings: { serverUrl: SERVER, token: TOKEN, paused: false },
