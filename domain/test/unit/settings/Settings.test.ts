@@ -1,5 +1,5 @@
 import { assert, describe, it } from "@effect/vitest"
-import { DEFAULT_NOTIFICATIONS, isQuiet, QuietHours, Settings, TimeZone } from "@envoyos/tide-domain/settings/Settings"
+import { isQuiet, QuietHours, TimeZone } from "@envoyos/tide-domain/settings/Settings"
 import * as DateTime from "effect/DateTime"
 import * as Schema from "effect/Schema"
 
@@ -46,17 +46,5 @@ describe("isQuiet", () => {
     ["no quiet hours", { timeZone: "UTC", quietHours: null }, "2026-12-09T03:00:00Z", false]
   ])("%s", (_, settings, at, expected) => {
     assert.strictEqual(isQuiet(settings, DateTime.makeUnsafe(at)), expected)
-  })
-})
-
-describe("Settings, as stored before 2026-12-11", () => {
-  it("settings without a capture retention: captures kept forever", () => {
-    const decoded = Schema.decodeUnknownSync(Settings)({
-      timeZone: "UTC",
-      quietHours: null,
-      notifications: DEFAULT_NOTIFICATIONS
-    })
-
-    assert.isNull(decoded.captureRetentionDays)
   })
 })

@@ -81,10 +81,7 @@ export class PersonDetail extends Schema.Class<PersonDetail>("@envoyos/tide-doma
   })),
   standing: PersonStanding,
   /** How they and each account answered each other over 30 days. */
-  stats: Schema.Array(PersonStats).pipe(
-    Schema.withDecodingDefaultKey(Effect.succeed([])),
-    Schema.withConstructorDefault(Effect.succeed([]))
-  )
+  stats: Schema.Array(PersonStats).pipe(Schema.withConstructorDefault(Effect.succeed([])))
 }) {}
 
 /**

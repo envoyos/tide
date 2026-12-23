@@ -104,21 +104,9 @@ export class CaptureHealth
     accounts: Schema.Array(AccountCaptureHealth),
     failed: Schema.Int,
     unattributed: Schema.Int,
-    drift: Schema.Array(OperationDrift).pipe(
-      Schema.withDecodingDefaultKey(Effect.succeed([])),
-      Schema.withConstructorDefault(Effect.succeed([]))
-    ),
-    unknown: Schema.Array(UnknownOperation).pipe(
-      Schema.withDecodingDefaultKey(Effect.succeed([])),
-      Schema.withConstructorDefault(Effect.succeed([]))
-    ),
-    partial: Schema.Int.pipe(
-      Schema.withDecodingDefaultKey(Effect.succeed(0)),
-      Schema.withConstructorDefault(Effect.succeed(0))
-    ),
-    quarantined: Schema.Int.pipe(
-      Schema.withDecodingDefaultKey(Effect.succeed(0)),
-      Schema.withConstructorDefault(Effect.succeed(0))
-    )
+    drift: Schema.Array(OperationDrift).pipe(Schema.withConstructorDefault(Effect.succeed([]))),
+    unknown: Schema.Array(UnknownOperation).pipe(Schema.withConstructorDefault(Effect.succeed([]))),
+    partial: Schema.Int.pipe(Schema.withConstructorDefault(Effect.succeed(0))),
+    quarantined: Schema.Int.pipe(Schema.withConstructorDefault(Effect.succeed(0)))
   })
 {}

@@ -226,8 +226,5 @@ export class IngestReceipt extends Schema.Class<IngestReceipt>("@envoyos/tide-do
   refused: Schema.Int,
   duplicate: Schema.Boolean,
   /** Records kept as they came because tide couldn't read them as records (a newer extension, a damaged one). */
-  quarantined: Schema.Int.pipe(
-    Schema.withDecodingDefaultKey(Effect.succeed(0)),
-    Schema.withConstructorDefault(Effect.succeed(0))
-  )
+  quarantined: Schema.Int.pipe(Schema.withConstructorDefault(Effect.succeed(0)))
 }) {}

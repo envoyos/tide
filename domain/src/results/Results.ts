@@ -53,10 +53,7 @@ export class PostStory extends Schema.Class<PostStory>("@envoyos/tide-domain/res
   metrics: Schema.Array(MetricSnapshot),
   engagers: Schema.Array(Schema.Struct({ person: XUser, kind: Schema.String, at: Schema.DateTimeUtc })),
   /** Its tags, by the tagger or the owner; `null` until tagged. */
-  tags: Schema.NullOr(PostTags).pipe(
-    Schema.withDecodingDefaultKey(Effect.succeed(null)),
-    Schema.withConstructorDefault(Effect.succeed(null))
-  )
+  tags: Schema.NullOr(PostTags).pipe(Schema.withConstructorDefault(Effect.succeed(null)))
 }) {}
 
 /**

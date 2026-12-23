@@ -59,12 +59,8 @@ export class BriefFacts extends Schema.Class<BriefFacts>("@envoyos/tide-domain/b
   lastCycle: Schema.NullOr(Schema.Struct({ id: CycleId, finishedAt: Schema.DateTimeUtc, summary: Schema.String })),
   /** The newest weekly review of the last 7 days: Home shows it on the brief card. */
   weekly: Schema.NullOr(Schema.Struct({ id: CycleId, finishedAt: Schema.DateTimeUtc, summary: Schema.String })).pipe(
-    Schema.withDecodingDefaultKey(Effect.succeed(null)),
     Schema.withConstructorDefault(Effect.succeed(null))
   ),
   /** The day's brief in a few plain lines, written once a day by the server's model; `null` until it is. */
-  text: Schema.NullOr(Schema.String).pipe(
-    Schema.withDecodingDefaultKey(Effect.succeed(null)),
-    Schema.withConstructorDefault(Effect.succeed(null))
-  )
+  text: Schema.NullOr(Schema.String).pipe(Schema.withConstructorDefault(Effect.succeed(null)))
 }) {}

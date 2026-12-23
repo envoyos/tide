@@ -4,7 +4,6 @@
  *
  * @since 0.0.1
  */
-import * as Effect from "effect/Effect"
 import * as Schema from "effect/Schema"
 import { AccountId } from "../Ids.ts"
 
@@ -12,7 +11,7 @@ const Count = (maximum: number) => Schema.Int.check(Schema.isBetween({ minimum: 
 
 /**
  * The cadence the owner sets: posts and replies a day, threads a week, and long pieces (articles, video ideas and
- * visuals) a month. A cadence stored before `long` existed reads as none a month.
+ * visuals) a month.
  *
  * @stability unstable
  * @category schemas
@@ -22,7 +21,7 @@ export const Cadence = Schema.Struct({
   posts: Count(20),
   replies: Count(100),
   threads: Count(14),
-  long: Count(30).pipe(Schema.withDecodingDefaultKey(Effect.succeed(0)))
+  long: Count(30)
 })
 
 /**

@@ -3,7 +3,6 @@
  *
  * @since 0.0.1
  */
-import * as Effect from "effect/Effect"
 import * as Schema from "effect/Schema"
 import { AccountId, ReminderId, SuggestionId } from "../Ids.ts"
 import { SuggestionKind } from "../suggestions/Kinds.ts"
@@ -26,7 +25,7 @@ export const PlannedPost = Schema.Struct({
   original: Schema.Boolean,
   warnings: Schema.Array(ScheduleWarning),
   /** Suggestions it is planned with (`partOf` links), such as a quote from another account a few hours later. */
-  partOf: Schema.Array(SuggestionId).pipe(Schema.withDecodingDefaultKey(Effect.succeed([])))
+  partOf: Schema.Array(SuggestionId)
 })
 
 /**

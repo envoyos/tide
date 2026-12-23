@@ -222,18 +222,9 @@ export class Settings extends Schema.Class<Settings>("@envoyos/tide-domain/setti
    * How many days the extension's raw captures are kept; `null` keeps them forever (the default), so every table read
    * from them can be rebuilt after a parser fix.
    */
-  captureRetentionDays: CaptureRetentionDays.pipe(
-    Schema.withDecodingDefaultKey(Effect.succeed(null)),
-    Schema.withConstructorDefault(Effect.succeed(null))
-  ),
-  agent: AgentSettings.pipe(
-    Schema.withDecodingDefaultKey(Effect.succeed(DEFAULT_AGENT_SETTINGS)),
-    Schema.withConstructorDefault(Effect.succeed(DEFAULT_AGENT_SETTINGS))
-  ),
-  models: ModelSettings.pipe(
-    Schema.withDecodingDefaultKey(Effect.succeed(DEFAULT_MODELS)),
-    Schema.withConstructorDefault(Effect.succeed(DEFAULT_MODELS))
-  )
+  captureRetentionDays: CaptureRetentionDays.pipe(Schema.withConstructorDefault(Effect.succeed(null))),
+  agent: AgentSettings.pipe(Schema.withConstructorDefault(Effect.succeed(DEFAULT_AGENT_SETTINGS))),
+  models: ModelSettings.pipe(Schema.withConstructorDefault(Effect.succeed(DEFAULT_MODELS)))
 }) {}
 
 /**

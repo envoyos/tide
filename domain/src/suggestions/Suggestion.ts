@@ -69,21 +69,11 @@ export class Suggestion extends Schema.Class<Suggestion>("@envoyos/tide-domain/s
   origin: Origin,
   lastNote: Schema.NullOr(Schema.String),
   /** The Ask conversation it came from, when it did. */
-  conversationId: Schema.NullOr(ConversationId).pipe(
-    Schema.withDecodingDefaultKey(Effect.succeed(null)),
-    Schema.withConstructorDefault(Effect.succeed(null))
-  ),
+  conversationId: Schema.NullOr(ConversationId).pipe(Schema.withConstructorDefault(Effect.succeed(null))),
   /** Its tags, once the nightly tagger read it. */
-  tags: Schema.NullOr(Tags).pipe(
-    Schema.withDecodingDefaultKey(Effect.succeed(null)),
-    Schema.withConstructorDefault(Effect.succeed(null))
-  ),
-  links: Schema.Array(SuggestionLink).pipe(
-    Schema.withDecodingDefaultKey(Effect.succeed([])),
-    Schema.withConstructorDefault(Effect.succeed([]))
-  ),
+  tags: Schema.NullOr(Tags).pipe(Schema.withConstructorDefault(Effect.succeed(null))),
+  links: Schema.Array(SuggestionLink).pipe(Schema.withConstructorDefault(Effect.succeed([]))),
   experiment: Schema.NullOr(Schema.Struct({ id: ExperimentId, arm: Schema.String })).pipe(
-    Schema.withDecodingDefaultKey(Effect.succeed(null)),
     Schema.withConstructorDefault(Effect.succeed(null))
   ),
   createdAt: Schema.DateTimeUtc,

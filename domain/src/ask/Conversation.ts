@@ -200,10 +200,7 @@ export class Conversation extends Schema.Class<Conversation>("@envoyos/tide-doma
   accountId: Schema.NullOr(AccountId),
   subject: Schema.NullOr(Subject),
   /** `repurpose`: started from a post's "Repurpose"; what it keeps repurposes the subject post. */
-  intent: Schema.NullOr(Schema.Literal("repurpose")).pipe(
-    Schema.withDecodingDefaultKey(Effect.succeed(null)),
-    Schema.withConstructorDefault(Effect.succeed(null))
-  ),
+  intent: Schema.NullOr(Schema.Literal("repurpose")).pipe(Schema.withConstructorDefault(Effect.succeed(null))),
   title: Schema.NullOr(Schema.String),
   createdAt: Schema.DateTimeUtc,
   updatedAt: Schema.DateTimeUtc

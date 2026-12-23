@@ -50,14 +50,8 @@ export class XUser extends Schema.Class<XUser>("@envoyos/tide-domain/x/XUser/XUs
   verified: Schema.Boolean,
   /** `Business` or `Government` for those checks; `null` otherwise. */
   verifiedType: Schema.NullOr(Schema.String),
-  /**
-   * The organisation badge beside the name, when X shows one. Profiles kept before it was read have no key, so it
-   * decodes as `null`, and a value made without it is `null` too.
-   */
-  affiliate: Schema.NullOr(XAffiliate).pipe(
-    Schema.withDecodingDefaultKey(Effect.succeed(null)),
-    Schema.withConstructorDefault(Effect.succeed(null))
-  ),
+  /** The organisation badge beside the name, when X shows one; a value made without it is `null`. */
+  affiliate: Schema.NullOr(XAffiliate).pipe(Schema.withConstructorDefault(Effect.succeed(null))),
   protected: Schema.Boolean,
   joinedAt: Schema.NullOr(Schema.DateTimeUtc),
   followers: Schema.Int,
