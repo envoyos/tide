@@ -28,6 +28,11 @@ const PROPS = [
   { name: "SheetContent showClose", type: "boolean", default: "true", description: "The corner close button." },
   { name: "SheetContent grip", type: "boolean", default: "false", description: "Drawer's grabber, for bottom sheets." },
   {
+    name: "SheetClose action",
+    type: "(event, details) => unknown",
+    description: "Runs first. A Promise keeps the sheet open until it settles."
+  },
+  {
     name: "SheetClose block",
     type: "boolean",
     default: "false",
