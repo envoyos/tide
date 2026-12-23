@@ -37,3 +37,5 @@ Choose **Download** to export one account or all accounts for a time range. The 
 - **Check** sends draft text when you request a review. Review the [composer integration](src/overlay/Composer.ts) and [selectors](src/overlay/Selectors.ts) when X changes its interface.
 
 Run `pnpm --filter @envoyos/tide-extension test --project unit` for capture and queue rules. Run `pnpm --filter @envoyos/tide-extension test --project browser` for extension checks in Chromium.
+
+Run `pnpm --filter @envoyos/tide-extension bench` to measure the overlay's main-thread time on a scrolling timeline and the memory one upload batch takes with 500 MB queued. It takes under a minute and is not part of `pnpm check`.
