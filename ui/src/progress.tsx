@@ -23,7 +23,7 @@ const trackVariants = cva("relative w-full overflow-hidden rounded-full bg-field
 })
 
 const indicatorVariants = cva(
-  "absolute inset-y-0 left-0 rounded-full transition-[width] duration-500 ease-snappy data-complete:bg-valid motion-reduce:transition-none",
+  "absolute inset-y-0 start-0 rounded-full transition-[width] duration-500 ease-snappy data-complete:bg-valid motion-reduce:transition-none",
   {
     variants: {
       tone: { ink: "bg-ink", accent: "bg-accent", valid: "bg-valid" }
