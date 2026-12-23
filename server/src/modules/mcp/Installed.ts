@@ -5,7 +5,7 @@
  */
 import { type Assignment, make } from "@envoyos/sdk/Jobs"
 import { Forbidden } from "@envoyos/tide-domain/Errors"
-import { TideTools, TOOL_NAMES, WRITE_TOOLS } from "@envoyos/tide-domain/tools/Toolkit"
+import { riskOf, TideTools, TOOL_NAMES } from "@envoyos/tide-domain/tools/Toolkit"
 import { Effect, JsonSchema, Option, Schema, SchemaRepresentation, Stream } from "effect"
 import { Toolkit } from "effect/ai"
 
@@ -31,7 +31,7 @@ export const tools = [
         "tide://guide/kinds",
         "tide.guide (topic kinds)"
       ) ?? name,
-      risk: WRITE_TOOLS.includes(key) ? "write" as const : "read" as const
+      risk: riskOf(TideTools[key])
     }
   }),
   {

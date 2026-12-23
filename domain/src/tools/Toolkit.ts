@@ -3,6 +3,9 @@
  *
  * @since 0.0.1
  */
+import * as Tool from "effect/ai/Tool"
+import * as Context from "effect/Context"
+
 import { ContextGet, CycleFinish, CycleStart } from "./CycleTools.ts"
 import { ExperimentFinish, ExperimentStart } from "./ExperimentTools.ts"
 import { MediaConfirm, MediaUploadUrl } from "./MediaTools.ts"
@@ -82,25 +85,13 @@ export type ToolName = keyof typeof TideTools
 export const TOOL_NAMES = Object.keys(TideTools) as ReadonlyArray<ToolName>
 
 /**
- * The tools that write: hidden and refused for a device without the `write` scope.
+ * A tool's risk, from its own declaration: a tool is `read` only when it is annotated `Tool.Readonly`.
+ * A tool that declares nothing is `write`, so a forgotten annotation hides the tool from read-only devices
+ * instead of exposing a write to them.
  *
  * @stability unstable
- * @category constants
- * @since 0.0.1
+ * @category operations
+ * @since 0.1.0
  */
-export const WRITE_TOOLS: ReadonlyArray<ToolName> = [
-  "tide_cycle_start",
-  "tide_cycle_finish",
-  "tide_memory_write",
-  "tide_memory_update",
-  "tide_memory_retire",
-  "tide_suggestions_create",
-  "tide_suggestions_update",
-  "tide_suggestions_withdraw",
-  "tide_posted_confirm",
-  "tide_posted_reject",
-  "tide_media_upload_url",
-  "tide_media_confirm",
-  "tide_experiment_start",
-  "tide_experiment_finish"
-]
+export const riskOf = (tool: Tool.Any): "read" | "write" =>
+  Context.get(tool.annotations, Tool.Readonly) ? "read" : "write"
