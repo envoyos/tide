@@ -799,6 +799,7 @@ CREATE INDEX "people_user_handle_idx" ON "people" ("user_id",lower("handle"));--
 CREATE INDEX "people_stats_user_account_waiting_idx" ON "people_stats" ("user_id","account_id","waiting_since") WHERE "waiting_since" is not null;--> statement-breakpoint
 CREATE INDEX "people_stats_user_person_idx" ON "people_stats" ("user_id","x_user_id");--> statement-breakpoint
 CREATE INDEX "post_analytics_user_post_idx" ON "post_analytics" ("user_id","x_post_id");--> statement-breakpoint
+CREATE INDEX "post_analytics_user_account_captured_idx" ON "post_analytics" ("user_id","account_id","captured_at");--> statement-breakpoint
 CREATE INDEX "post_metrics_user_captured_idx" ON "post_metrics" ("user_id","captured_at");--> statement-breakpoint
 CREATE INDEX "posts_user_author_created_idx" ON "posts" ("user_id","author_x_user_id","created_at");--> statement-breakpoint
 CREATE INDEX "posts_user_created_idx" ON "posts" ("user_id","created_at");--> statement-breakpoint

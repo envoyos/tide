@@ -32,6 +32,8 @@ export const postAnalytics = pgTable("post_analytics", {
 }, (table) => [
   primaryKey({ columns: [table.userId, table.accountId, table.xPostId, table.capturedAt] }),
   index("post_analytics_user_post_idx").on(table.userId, table.xPostId),
+  // When the account's analytics were last captured, for its overview.
+  index("post_analytics_user_account_captured_idx").on(table.userId, table.accountId, table.capturedAt),
   owned(table)
 ])
 

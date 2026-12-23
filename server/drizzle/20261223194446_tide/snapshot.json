@@ -2,7 +2,7 @@
   "type": "base",
   "version": "10",
   "dialect": "postgres",
-  "id": "e7279890-c909-4d29-937d-3cfa35e488f0",
+  "id": "fd36cdfe-f8a7-4d44-8a58-86fad3745f91",
   "prevIds": [
     "00000000-0000-0000-0000-000000000000"
   ],
@@ -1783,6 +1783,28 @@
         "n|sch|public",
         "n|col|public.post_analytics.user_id",
         "n|col|public.post_analytics.x_post_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "post_analytics",
+        "post_analytics_user_account_captured_idx"
+      ],
+      "writes": [
+        "s|idx|public.post_analytics_user_account_captured_idx",
+        "n|idx|public.post_analytics_user_account_captured_idx",
+        "e|idx|public.post_analytics_user_account_captured_idx",
+        "n|rel|public.post_analytics_user_account_captured_idx"
+      ],
+      "reads": [
+        "n|tbl|public.post_analytics",
+        "n|sch|public",
+        "n|col|public.post_analytics.user_id",
+        "n|col|public.post_analytics.account_id",
+        "n|col|public.post_analytics.captured_at"
       ]
     },
     {
@@ -13384,6 +13406,40 @@
         },
         {
           "value": "x_post_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "post_analytics",
+      "name": "post_analytics_user_account_captured_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "user_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "account_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "captured_at",
           "isExpression": false,
           "asc": true,
           "nullsFirst": false,
