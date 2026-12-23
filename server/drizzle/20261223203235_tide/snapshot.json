@@ -2,11 +2,7 @@
   "type": "base",
   "version": "10",
   "dialect": "postgres",
-<<<<<<<< HEAD:server/drizzle/20261223202017_tide/snapshot.json
-  "id": "d2db4515-403b-4256-a727-6444835921c5",
-========
-  "id": "da3165ee-c1a3-42a1-9367-615a5220d126",
->>>>>>>> 477effe (refactor(server): regenerate the baseline with the read indexes):server/drizzle/20261223202853_tide/snapshot.json
+  "id": "e52416ca-16f6-4562-97b2-ce509abb6cb3",
   "prevIds": [
     "00000000-0000-0000-0000-000000000000"
   ],
@@ -1813,6 +1809,28 @@
         "index",
         "public",
         "people",
+        "people_user_followers_idx"
+      ],
+      "writes": [
+        "s|idx|public.people_user_followers_idx",
+        "n|idx|public.people_user_followers_idx",
+        "e|idx|public.people_user_followers_idx",
+        "n|rel|public.people_user_followers_idx"
+      ],
+      "reads": [
+        "n|tbl|public.people",
+        "n|sch|public",
+        "n|col|public.people.user_id",
+        "n|col|public.people.x_user_id",
+        "n|col|public.people.followers"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "people",
         "people_user_updated_idx"
       ],
       "writes": [
@@ -2712,6 +2730,28 @@
         "n|sch|public",
         "n|col|public.unknown_operations.user_id",
         "n|col|public.unknown_operations.seen_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "video_watches",
+        "video_watches_user_account_at_idx"
+      ],
+      "writes": [
+        "s|idx|public.video_watches_user_account_at_idx",
+        "n|idx|public.video_watches_user_account_at_idx",
+        "e|idx|public.video_watches_user_account_at_idx",
+        "n|rel|public.video_watches_user_account_at_idx"
+      ],
+      "reads": [
+        "n|tbl|public.video_watches",
+        "n|sch|public",
+        "n|col|public.video_watches.user_id",
+        "n|col|public.video_watches.account_id",
+        "n|col|public.video_watches.at"
       ]
     },
     {
@@ -9142,6 +9182,22 @@
     {
       "schema": "public",
       "table": "people",
+      "name": "followers",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": {
+        "as": "(profile->>'followers')::int",
+        "type": "stored"
+      },
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "people",
       "name": "about",
       "type": "jsonb",
       "typeSchema": null,
@@ -13692,6 +13748,40 @@
     {
       "schema": "public",
       "table": "people",
+      "name": "people_user_followers_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "user_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "x_user_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "followers",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "people",
       "name": "people_user_updated_idx",
       "nameExplicit": true,
       "columns": [
@@ -14901,6 +14991,40 @@
         },
         {
           "value": "seen_at",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "video_watches",
+      "name": "video_watches_user_account_at_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "user_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "account_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "at",
           "isExpression": false,
           "asc": true,
           "nullsFirst": false,
