@@ -10,6 +10,8 @@ catalog:
   vite: "8.4.2"
   "@types/node": "26.6.12"
   effect: "4.2.2"
+  tailwindcss: "4.3.5"
+  "@tailwindcss/vite": "4.3.5"
 
 engineStrict: true
 # Exact versions when adding dependencies; published libraries write their ranges by hand.

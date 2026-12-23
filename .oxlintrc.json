@@ -61,7 +61,8 @@
     },
     {
       "files": [
-        "{web,uikit,extension}/src/**/*.tsx"
+        "{web,uikit,extension}/src/**/*.tsx",
+        "ui/test/browser/**/*.test.tsx"
       ],
       "rules": {
         "import/no-unassigned-import": [

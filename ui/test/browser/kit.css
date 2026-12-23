@@ -1,0 +1,6 @@
+/* The kit's real stylesheet, for tests that read computed style. Scans the kit sources the tests render. */
+@import "@ui-sdk/core/layer.css";
+@import "tailwindcss" source(none);
+@import "../../src/styles/index.css";
+
+@source "../../src";

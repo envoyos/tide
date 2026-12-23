@@ -1,3 +1,4 @@
+import tailwindcss from "@tailwindcss/vite"
 import { playwright } from "@vitest/browser-playwright"
 import { defineConfig } from "vitest/config"
 
@@ -6,6 +7,8 @@ export default defineConfig({
     projects: [
       { test: { name: "unit", include: ["test/unit/**/*.test.{ts,tsx}"] } },
       {
+        // A test that imports `test/browser/kit.css` renders with the kit's real Tailwind build.
+        plugins: [tailwindcss()],
         resolve: { conditions: ["tide-source", "browser", "module", "development|production"] },
         optimizeDeps: {
           entries: ["test/browser/**/*.test.{ts,tsx}"],

@@ -41,12 +41,14 @@
     "web-haptics": "0.0.6"
   },
   "devDependencies": {
+    "@tailwindcss/vite": "catalog:",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "@vitest/browser-playwright": "5.1.2",
     "playwright": "1.66.0",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "tailwindcss": "catalog:"
   },
   "peerDependencies": {
     "react": ">=19",
