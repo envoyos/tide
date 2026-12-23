@@ -2,6 +2,7 @@ import { type Assignment, make } from "@envoyos/sdk/Jobs"
 import { Clock, Effect, Schema } from "effect"
 import { BriefCron, CaptureNudgeCron, ProposalsCron, ResultsAlertsCron, XChangedCron } from "../modules/alerts/Crons.ts"
 import { BriefTextCron } from "../modules/brief/MorningBriefText.ts"
+import { DerivedRetentionCron } from "../modules/capture/DerivedRetention.ts"
 import { CapturesRetentionCron } from "../modules/capture/RetentionCron.ts"
 import { MissedCyclesCron } from "../modules/cycles/MissedCycles.ts"
 import { HealthDailyCron } from "../modules/health/HealthExplain.ts"
@@ -18,6 +19,7 @@ const crons = [
   ActionsSweepCron,
   IdempotencySweep,
   CapturesRetentionCron,
+  DerivedRetentionCron,
   SuggestionsExpiryCron,
   SuggestionMediaCleanupCron,
   MemoryExpiryCron,
@@ -54,6 +56,7 @@ export const schedules = crons.map(({ name, cron, expiry }) => make({
       "http.idempotency",
       "telegram.actionssweep",
       "capture.retention",
+      "derived.retention",
       "suggestions.media.cleanup",
       "memory.expire",
       "people.stats"

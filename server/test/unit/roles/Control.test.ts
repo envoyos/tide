@@ -6,6 +6,7 @@ import { schedules } from "../../../src/roles/Control.ts"
 const previous = {
   "cycles.missed": "15,45 * * * *",
   "capture.retention": "20 3 * * *",
+  "derived.retention": "35 3 * * *",
   "memory.expire": "50 * * * *",
   "health.daily": "25 * * * *",
   "tags.nightly": "30 2 * * *",

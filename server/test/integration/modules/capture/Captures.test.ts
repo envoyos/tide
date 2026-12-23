@@ -1,20 +1,26 @@
 import { assert, describe, layer } from "@effect/vitest"
 import { InvalidRequest } from "@envoyos/tide-domain/Errors"
-import { DeviceId } from "@envoyos/tide-domain/Ids"
+import { DeviceId, XPostId } from "@envoyos/tide-domain/Ids"
 import { and, eq } from "drizzle-orm"
 import * as Clock from "effect/Clock"
+import * as DateTime from "effect/DateTime"
 import * as Effect from "effect/Effect"
 import * as Option from "effect/Option"
 import { SqlClient } from "effect/sql"
 import * as TestClock from "effect/testing/TestClock"
 import { gunzipSync, gzipSync } from "node:zlib"
+import { Accounts } from "../../../../src/modules/accounts/Accounts.ts"
+import { views } from "../../../../src/modules/activity/tables.ts"
 import { Captures, MAX_UNZIPPED_BYTES } from "../../../../src/modules/capture/Captures.ts"
+import { sweepDerived } from "../../../../src/modules/capture/DerivedRetention.ts"
 import { captures as capturesTable } from "../../../../src/modules/capture/tables.ts"
 import { UserSettings } from "../../../../src/modules/settings/UserSettings.ts"
+import { trends } from "../../../../src/modules/trends/tables.ts"
 import { Database } from "../../../../src/platform/db/Database.ts"
 import { ObjectStorage } from "../../../../src/platform/storage/ObjectStorage.ts"
 import { reference } from "../../../../src/roles/Intents.ts"
-import { responseRecord, upload } from "../../../fixtures/Captures.ts"
+import { accountInput } from "../../../fixtures/Accounts.ts"
+import { captureIdAt, responseRecord, upload } from "../../../fixtures/Captures.ts"
 import { ownerFixture } from "../../../fixtures/Users.ts"
 import { TestFeatures } from "../../../utils/TestFeatures.ts"
 import { assignment, drain } from "../../../utils/TestWork.ts"
@@ -250,6 +256,46 @@ layer(TestFeatures)("Captures", (it) => {
 
         assert.deepStrictEqual(left.map((each) => each.id as string), [old.captureId as string])
         assert.isTrue(Option.isSome(yield* storage.head(row!.storageKey)))
+      }))
+  })
+
+  describe("derived retention", () => {
+    it.effect("trends kept 30 days and views 90: older rows of each deleted, younger ones kept", () =>
+      Effect.gen(function*() {
+        const db = yield* Database
+        const { user } = yield* ownerFixture
+        const account = yield* (yield* Accounts).create(user.id, accountInput("sample123"))
+        const start = yield* DateTime.now
+        const at = (days: number) => DateTime.add(start, { days })
+        const seen = [0, 5, 80].map((day) => ({ day, at: at(day) }))
+        yield* db.insert(trends).values(seen.map(({ at, day }) => ({
+          userId: user.id,
+          accountId: account.id,
+          captureId: captureIdAt(day * 86_400_000),
+          name: `#day${day}`,
+          promoted: false,
+          position: 1,
+          at
+        })))
+        yield* db.insert(views).values(seen.map(({ at, day }) => ({
+          userId: user.id,
+          accountId: account.id,
+          captureId: captureIdAt(day * 86_400_000),
+          record: 0,
+          xPostId: XPostId.make(String(100 + day)),
+          dwellMs: 1000,
+          at
+        })))
+        yield* TestClock.setTime(DateTime.add(start, { days: 91 }).epochMilliseconds)
+
+        const deleted = yield* sweepDerived(user.id)
+        const trendsLeft = yield* db.select({ name: trends.name }).from(trends).where(eq(trends.userId, user.id))
+        const viewsLeft = yield* db.select({ post: views.xPostId }).from(views).where(eq(views.userId, user.id))
+
+        assert.deepStrictEqual(
+          [deleted, trendsLeft.map((row) => row.name), viewsLeft.map((row) => row.post).sort()],
+          [3, ["#day80"], ["105", "180"]]
+        )
       }))
   })
 })
