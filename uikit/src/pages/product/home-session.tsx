@@ -15,10 +15,10 @@ import { DemoBar } from "../../docs/states.tsx"
 import type { PageMeta } from "../../registry.ts"
 
 export const meta: PageMeta = {
-  title: "Home session",
-  group: "Home",
+  title: "Session header and brief",
+  group: "No screen yet",
   order: 1,
-  lead: "The Suggestions session header and a standalone example of the daily brief.",
+  lead: "A session header and a daily brief card. Kit components that no screen in the app renders yet.",
   uses: ["@ui-sdk/react/collapsible"]
 }
 

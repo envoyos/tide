@@ -10,9 +10,10 @@ import type { PageMeta } from "../../registry.ts"
 
 export const meta: PageMeta = {
   title: "Spend meter",
-  group: "Home",
+  group: "No screen yet",
   order: 2,
-  lead: "The server's models' spend in Home's header, from 80% of the day's or the month's budget.",
+  lead:
+    "The models' spend in a session header, from 80% of the day's or the month's budget. No screen in the app shows it yet.",
   uses: []
 }
 
@@ -66,7 +67,7 @@ export default function SpendMeterPage() {
       </Preview>
       <Note>
         Below 80% of both budgets it draws nothing. The fuller of the day and the month is the one it reads; once one is
-        spent it says the models are paused and until when. On Home it opens Settings, AI.
+        spent it says the models are paused and until when.
       </Note>
     </Section>
   )

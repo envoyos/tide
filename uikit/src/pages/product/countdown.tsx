@@ -13,10 +13,10 @@ import type { PageMeta } from "../../registry.ts"
 
 export const meta: PageMeta = {
   title: "Countdown",
-  group: "Suggestions",
+  group: "No screen yet",
   order: 11,
   lead:
-    "How long a reply window has: to two hours after the post, quiet in its last 15 minutes, then to when the reply expires.",
+    "How long a reply window has: to two hours after the post, quiet in its last 15 minutes, then to when the reply expires. No screen in the app shows it yet.",
   uses: ["usehooks-ts"]
 }
 
@@ -71,7 +71,7 @@ export default function CountdownPage() {
         <States />
       </Preview>
       <Note>
-        Home's reply windows show it in place of the row's expiry. It ticks every second in its last hour and every half
+        In a reply row it takes the place of the row's expiry. It ticks every second in its last hour and every half
         minute before, and holds its width, so nothing in the row moves as the words change. Fresh is the only state in
         full ink; closing and closed are quiet, never alarming.
       </Note>

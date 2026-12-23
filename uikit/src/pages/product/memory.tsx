@@ -190,6 +190,7 @@ export default function MemoryPage() {
             <EvidenceChips evidence={EVIDENCE} hrefOf={hrefOf} />
           </div>
         </Preview>
+        <Note>No screen yet: Memory doesn't render these chips. They are a kit component waiting for one.</Note>
       </Section>
 
       <Section title="History item" lead="Every change to an entry, who made it and when.">

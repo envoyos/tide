@@ -15,10 +15,10 @@ import type { PageMeta } from "../../registry.ts"
 
 export const meta: PageMeta = {
   title: "Waiting row",
-  group: "People",
-  order: 4,
+  group: "No screen yet",
+  order: 3,
   lead:
-    "Someone waiting for an answer, on Home and People's Waiting tab: who, how long, what they wrote, the reply drafted for it, then Ask, Open in X and Done.",
+    "Someone waiting for an answer: who, how long, what they wrote, the reply drafted for it, then Ask, Open in X and Done. People's Waiting tab draws its own rows, so no screen in the app uses this yet.",
   uses: []
 }
 
@@ -102,8 +102,7 @@ export default function WaitingRowPage() {
       <Note>
         Done takes them off every list at once with Undo in the toast; tide tells the server once Undo's time is up,
         because the server can't take a Done back. They come back when they write again. What they wrote shows on two
-        lines at most, on one line however they broke it. Home shows the first five, inner circle first; People's
-        Waiting tab has everyone.
+        lines at most, on one line however they broke it.
       </Note>
     </Section>
   )

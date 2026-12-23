@@ -12,10 +12,10 @@ import type { PageMeta } from "../../registry.ts"
 
 export const meta: PageMeta = {
   title: "Progress ring",
-  group: "Home",
+  group: "No screen yet",
   order: 3,
   lead:
-    "One account's day against its cadence in Home's header: posts on the outer ring, replies on the inner, the counts beside it.",
+    "One account's day against its cadence in a session header: posts on the outer ring, replies on the inner, the counts beside it. No screen in the app shows it yet.",
   uses: []
 }
 
@@ -74,9 +74,8 @@ export default function ProgressRingPage() {
       </Preview>
       <Note>
         Each ring fills to its target and stays full past it; the counts say how far over. Without a cadence the rings
-        stay empty and say so (Home leaves such an account out). The account's picture sits in the middle, so several
-        accounts read apart. Screen readers hear the whole line: "@morgan_demo: 2 of 3 posts, 9 of 15 replies, 0 of 1
-        thread this week".
+        stay empty and say so. The account's picture sits in the middle, so several accounts read apart. Screen readers
+        hear the whole line: "@morgan_demo: 2 of 3 posts, 9 of 15 replies, 0 of 1 thread this week".
       </Note>
     </Section>
   )

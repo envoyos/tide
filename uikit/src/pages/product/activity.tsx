@@ -5,7 +5,7 @@ import { SessionSummary } from "@envoyos/tide-ui/tide/activity/session-summary"
 import { LoadProblem } from "@envoyos/tide-ui/tide/load-problem"
 import { MousePointerIcon } from "lucide-react"
 
-import { Preview, Section } from "../../docs/kit.tsx"
+import { Note, Preview, Section } from "../../docs/kit.tsx"
 import { PERSONAL_REF } from "../../docs/samples/accounts.ts"
 import { ACTIVITY, SESSION } from "../../docs/samples/tide.ts"
 import { DemoBar, retry, useDemoState } from "../../docs/states.tsx"
@@ -85,6 +85,7 @@ export default function ActivityPage() {
         <Preview height="lg">
           <Session />
         </Preview>
+        <Note>No screen yet: Activity doesn't render this summary. It is a kit component waiting for one.</Note>
       </Section>
     </SkeletonProvider>
   )
