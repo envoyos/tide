@@ -13,6 +13,35 @@ export const meta: PageMeta = {
 const PROPS = [
   { name: "value / defaultValue", type: "string | null", description: "The open item." },
   {
+    name: "onValueChange",
+    type: "(value, details) => void",
+    description: "Runs when an item wants to open or the open one to close."
+  },
+  {
+    name: "openOnHover",
+    type: "boolean",
+    default: "true",
+    description: "Open a panel when the pointer rests on its trigger. False makes a click-only menu."
+  },
+  {
+    name: "delay / closeDelay",
+    type: "number",
+    default: "50 / 50",
+    description: "Milliseconds before a panel opens on hover, and before it closes once the pointer leaves."
+  },
+  {
+    name: "closeOnSelect",
+    type: "boolean",
+    default: "true",
+    description: "Close the menu when a link is pressed. A link's own closeOnSelect wins."
+  },
+  {
+    name: "orientation",
+    type: "\"horizontal\" | \"vertical\"",
+    default: "\"horizontal\"",
+    description: "Which arrow keys move between items, and where panels open."
+  },
+  {
     name: "sideOffset",
     type: "number",
     default: "8",
