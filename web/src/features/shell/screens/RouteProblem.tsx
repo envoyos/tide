@@ -2,14 +2,13 @@ import { Button, buttonVariants } from "@envoyos/tide-ui/button"
 import { Empty } from "@envoyos/tide-ui/empty"
 import { type ErrorComponentProps, Link, useRouter } from "@tanstack/react-router"
 import { CompassIcon, RotateCwIcon, TriangleAlertIcon } from "lucide-react"
-import { useCallback, useEffect } from "react"
+import { lazy, Suspense, useCallback, useEffect } from "react"
 import { Page } from "../../../components/layout/Page.tsx"
-import { Standalone } from "../../../components/layout/Standalone.tsx"
 
 const NOT_FOUND = "This page doesn't exist"
 const NOT_FOUND_LEAD = "The link may be old, or the address mistyped."
-const FAILED = "Something went wrong"
-const FAILED_LEAD = "This screen hit a problem. Try again, or go back to Home."
+export const FAILED = "Something went wrong"
+export const FAILED_LEAD = "This screen hit a problem. Try again, or go back to Home."
 
 // The tab says why the page is empty: the route that would have named it never matched.
 const useTitle = (title: string) =>
@@ -18,7 +17,7 @@ const useTitle = (title: string) =>
   }, [title])
 
 // Try again clears the boundary and runs the routes' loaders again. The error stays out of the page: React logs it.
-const useRetry = (reset: () => void) => {
+export const useRetry = (reset: () => void) => {
   const router = useRouter()
   return useCallback(() => {
     reset()
@@ -64,15 +63,16 @@ export function ErrorScreen({ reset }: ErrorComponentProps) {
   )
 }
 
+// The page of its own draws the signed-out layout, whose motion stays off the startup path: it loads on failure.
+const StandalonePage = lazy(() =>
+  import("./StandaloneError.tsx").then((module) => ({ default: module.StandaloneError }))
+)
+
 /** The app's frame itself failed: the same choices, on a page of its own. */
-export function StandaloneError({ reset }: ErrorComponentProps) {
-  const retry = useRetry(reset)
+export function StandaloneError(props: ErrorComponentProps) {
   return (
-    <Standalone title={FAILED} lead={FAILED_LEAD}>
-      <Button size="lg" shape="pill" block onClick={retry}>Try again</Button>
-      <Link to="/home" className={buttonVariants({ size: "lg", shape: "pill", variant: "secondary", block: true })}>
-        Go to Home
-      </Link>
-    </Standalone>
+    <Suspense fallback={null}>
+      <StandalonePage {...props} />
+    </Suspense>
   )
 }
