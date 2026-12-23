@@ -1,3 +1,5 @@
+import { useCallback, useEffect, useRef, useState } from "react"
+
 import { toast } from "@envoyos/tide-ui/toast"
 
 /**
@@ -15,4 +17,25 @@ export function copyText(text: string): Promise<boolean> {
         return false
       }
     )
+}
+
+/**
+ * A "Copied" flag for a copy button. Each copy restarts one reset timer, so rapid presses keep "Copied" up until the
+ * last one settles, and the timer stops when the button unmounts.
+ */
+export function useCopied(ms: number): readonly [copied: boolean, copy: (text: string) => Promise<boolean>] {
+  const [copied, setCopied] = useState(false)
+  const reset = useRef(0)
+
+  useEffect(() => () => window.clearTimeout(reset.current), [])
+
+  const copy = useCallback(async (text: string) => {
+    if (!(await copyText(text))) return false
+    setCopied(true)
+    window.clearTimeout(reset.current)
+    reset.current = window.setTimeout(() => setCopied(false), ms)
+    return true
+  }, [ms])
+
+  return [copied, copy]
 }

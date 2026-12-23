@@ -1,4 +1,4 @@
-import { type ComponentType, type ReactNode, useCallback, useMemo, useRef, useState } from "react"
+import { type ComponentType, type ReactNode, useCallback, useMemo, useState } from "react"
 
 import { Link } from "@tanstack/react-router"
 
@@ -9,7 +9,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react"
 import { highlight } from "sugar-high"
 import { TextMorph } from "torph/react"
 
-import { copyText } from "./clipboard.ts"
+import { useCopied } from "./clipboard.ts"
 import { FADE, ICON_SWAP, ROTATE_SPRING } from "./motion.ts"
 
 const SMOOTH_SCROLL = { behavior: "smooth", block: "start" } as const
@@ -157,17 +157,10 @@ export function CodeBlock({
   readonly code: string
   readonly flush?: boolean
 }) {
-  const [copied, setCopied] = useState(false)
-  // One reset timer, restarted on each copy, so rapid presses keep "Copied" up until the last one settles.
-  const reset = useRef(0)
+  const [copied, copyText] = useCopied(1400)
   const trimmed = code.trim()
   const html = useMemo(() => ({ __html: highlight(trimmed) }), [trimmed])
-  const copy = useCallback(async () => {
-    if (!(await copyText(trimmed))) return
-    setCopied(true)
-    window.clearTimeout(reset.current)
-    reset.current = window.setTimeout(() => setCopied(false), 1400)
-  }, [trimmed])
+  const copy = useCallback(() => copyText(trimmed), [copyText, trimmed])
   // sugar-high escapes the source it tokenises.
   // oxlint-disable-next-line react/no-danger
   const highlighted = <code dangerouslySetInnerHTML={html} />
