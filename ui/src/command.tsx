@@ -23,6 +23,7 @@ import { DialogShortcut } from "@ui-sdk/react/dialog"
 import { SearchIcon } from "lucide-react"
 
 import { Dialog, DialogContent, type DialogProps, DialogTitle, DialogTrigger } from "./dialog.tsx"
+import { Kbd } from "./kbd.tsx"
 import { cn } from "./lib/cn.ts"
 
 export { createCommandController } from "@ui-sdk/react/command"
@@ -181,14 +182,6 @@ export function CommandItem({ className, icon, children, shortcut, ...props }: C
   )
 }
 
-function Key({ children }: { readonly children: ReactNode }) {
-  return (
-    <kbd className="inline-grid h-5 min-w-5 place-items-center rounded-[5px] bg-popover px-1 font-sans text-[11px] font-medium text-fg-muted shadow-hairline">
-      {children}
-    </kbd>
-  )
-}
-
 /** Keyboard hints along the bottom of a palette. */
 export function CommandFooter({ className }: { readonly className?: string }) {
   return (
@@ -199,16 +192,16 @@ export function CommandFooter({ className }: { readonly className?: string }) {
       )}
     >
       <span className="flex items-center gap-1.5">
-        <Key>↑</Key>
-        <Key>↓</Key>
+        <Kbd size="sm">↑</Kbd>
+        <Kbd size="sm">↓</Kbd>
         Navigate
       </span>
       <span className="flex items-center gap-1.5">
-        <Key>↵</Key>
+        <Kbd size="sm">↵</Kbd>
         Open
       </span>
       <span className="ms-auto flex items-center gap-1.5">
-        <Key>esc</Key>
+        <Kbd size="sm">esc</Kbd>
         Close
       </span>
     </div>
