@@ -31,7 +31,18 @@ const PROPS = [
   {
     name: "format",
     type: "Intl.NumberFormatOptions | (value) => string",
-    description: "How the value reads."
+    default: "{ style: \"percent\" }",
+    description: "How the value reads, on screen and for screen readers."
+  },
+  {
+    name: "locale",
+    type: "string",
+    description: "The locale the value is formatted in. Defaults to the page's lang."
+  },
+  {
+    name: "getValueLabel",
+    type: "(value, details) => string",
+    description: "What screen readers announce when the formatted value says too little, like \"3 of 12 files\"."
   }
 ] as const
 

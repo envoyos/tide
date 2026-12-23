@@ -36,6 +36,29 @@ const PROPS = [
     description: "Progress: fill color while running."
   },
   {
+    name: "min / max",
+    type: "number",
+    default: "0 / 100",
+    description: "Progress: the range."
+  },
+  {
+    name: "format",
+    type: "Intl.NumberFormatOptions | (value) => string",
+    default: "{ style: \"percent\" }",
+    description: "Progress: how the value reads, on screen and for screen readers."
+  },
+  {
+    name: "locale",
+    type: "string",
+    description: "Progress: the locale the value is formatted in. Defaults to the page's lang."
+  },
+  {
+    name: "getValueLabel",
+    type: "(value, details) => string",
+    description:
+      "Progress: what screen readers announce when the formatted value says too little, like \"3 of 12 files\"."
+  },
+  {
     name: "steps",
     type: "Step[]",
     description: "ProgressSteps: id, label, meta and status."
