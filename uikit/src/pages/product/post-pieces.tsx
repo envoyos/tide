@@ -3,7 +3,7 @@ import { useCallback, useState } from "react"
 import { Button } from "@envoyos/tide-ui/button"
 import { NewItemsPill, type PillFace } from "@envoyos/tide-ui/tide/new-items-pill"
 import { PostBody } from "@envoyos/tide-ui/tide/post/post-body"
-import { PostByline } from "@envoyos/tide-ui/tide/post/post-byline"
+import { PostByline, postUrl } from "@envoyos/tide-ui/tide/post/post-byline"
 import { PostMetrics } from "@envoyos/tide-ui/tide/post/post-metrics"
 import { ProfileHoverCard, ProfilePreview } from "@envoyos/tide-ui/tide/post/profile-hover-card"
 
@@ -43,7 +43,7 @@ const QUOTES = [QUOTE_ONE_PHOTO, QUOTE_THREE_PHOTOS, QUOTE_VIDEO, QUOTE_WITH_PHO
 const EMBEDS = [ARTICLE_POST, COUNTED_POLL_POST, FINAL_POLL_POST, OPEN_POLL_POST, LARGE_LINK_POST, SMALL_LINK_POST]
 
 const FRAME = "w-full max-w-[560px]"
-const PILL_FACES: Array<PillFace> = [
+const PILL_FACES: ReadonlyArray<PillFace> = [
   { id: "mira", name: MIRA.name, avatarUrl: MIRA.avatarUrl, colour: null },
   { id: "lena", name: LENA.name, avatarUrl: LENA.avatarUrl, colour: null },
   { id: "kaito", name: KAITO.name, avatarUrl: KAITO.avatarUrl, colour: null }
@@ -154,7 +154,7 @@ export default function PostPiecesPage() {
         <Preview height="sm">
           <div className={`${FRAME} flex flex-col gap-4`}>
             <DemoBar />
-            <PostMetrics counts={TEXT_POST.post.counts} layout="row" href="https://x.com/mira_builds" />
+            <PostMetrics counts={TEXT_POST.post.counts} layout="row" href={postUrl(TEXT_POST.post, TEXT_POST.author)} />
           </div>
         </Preview>
       </Section>

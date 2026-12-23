@@ -102,7 +102,7 @@ function Streaming() {
     return () => clearInterval(timer)
   }, [])
   const running = words < STREAMED_WORDS.length
-  const turns = useMemo((): ReadonlyArray<AskTurnView> => [ANSWERED[0]!, {
+  const turns = useMemo((): ReadonlyArray<AskTurnView> => [...ANSWERED.slice(0, 1), {
     _tag: "Tide",
     id: "tide",
     blocks: [

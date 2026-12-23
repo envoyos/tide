@@ -1,6 +1,7 @@
 import type { ReactNode } from "react"
 
 import { AppIcon, DropMark, Lockup } from "@envoyos/tide-ui/tide/logo"
+
 import { CodeBlock, Note, Section } from "../../docs/kit.tsx"
 import type { PageMeta } from "../../registry.ts"
 
@@ -15,7 +16,8 @@ export const meta: PageMeta = {
 const MARK_SIZES = [16, 20, 24, 32, 48, 64] as const
 const ICON_SIZES = [32, 48, 64, 96] as const
 
-// Fixed paper and ink panels, independent of the page theme, so both grounds are always visible.
+// Fixed paper and ink panels, independent of the page theme, so both grounds are always visible. The ink is the
+// AppIcon tile's own #171717, not --color-ink, so the panels match the icon drawn on them.
 const PAPER = "rounded-2xl bg-white p-6 text-[#171717] shadow-[inset_0_0_0_1px_rgb(0_0_0/0.06)]"
 const INK = "rounded-2xl bg-[#171717] p-6 text-white"
 
@@ -75,8 +77,8 @@ export default function LogoPage() {
       </Section>
 
       <Section title="Use">
-        <Note tone="do">Ink on paper, paper on ink. Let the mark take the text colour so it follows the theme.</Note>
-        <Note tone="dont">No coloured tiles, gradients or recoloured water. Nothing smaller than 16px.</Note>
+        <Note tone="do">Ink on paper, paper on ink. Let the mark take the text color so it follows the theme.</Note>
+        <Note tone="dont">No colored tiles, gradients or recolored water. Nothing smaller than 16px.</Note>
         <CodeBlock
           code={`import { AppIcon, DropMark, Lockup } from "@envoyos/tide-ui/tide/logo";
 

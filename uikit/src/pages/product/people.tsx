@@ -16,8 +16,6 @@ import { KAITO, LENA, MIRA, THEO } from "../../docs/samples/x.ts"
 import { DemoBar, retry, useDemoState } from "../../docs/states.tsx"
 import type { PageMeta } from "../../registry.ts"
 
-const ICON = <UsersIcon />
-
 export const meta: PageMeta = {
   title: "People",
   group: "People",
@@ -25,6 +23,8 @@ export const meta: PageMeta = {
   lead: "Who someone is and how they stand towards each of your accounts.",
   uses: ["skullet", "torph", "date-fns"]
 }
+
+const ICON = <UsersIcon />
 
 const MUTUAL: ReadonlyArray<Standing> = [
   { account: PERSONAL_REF, follows: true, followedBy: true },
