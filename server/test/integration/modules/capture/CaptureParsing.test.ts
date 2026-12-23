@@ -2,6 +2,7 @@ import { assert, describe, layer } from "@effect/vitest"
 import type { XPostId, XUserId } from "@envoyos/tide-domain/Ids"
 import { and, eq } from "drizzle-orm"
 import * as Effect from "effect/Effect"
+import * as Layer from "effect/Layer"
 import { Accounts } from "../../../../src/modules/accounts/Accounts.ts"
 import { CaptureParsing } from "../../../../src/modules/capture/CaptureParsing.ts"
 import { Captures } from "../../../../src/modules/capture/Captures.ts"
@@ -9,6 +10,7 @@ import { captureOperations, captures } from "../../../../src/modules/capture/tab
 import { PostCards } from "../../../../src/modules/posts/PostCards.ts"
 import { postMetrics } from "../../../../src/modules/posts/tables.ts"
 import { Suggestions } from "../../../../src/modules/suggestions/Suggestions.ts"
+import { WindowClaims } from "../../../../src/modules/windows/WindowClaims.ts"
 import { Database } from "../../../../src/platform/db/Database.ts"
 import { accountInput } from "../../../fixtures/Accounts.ts"
 import { responseRecord, VIEWER, xResponse } from "../../../fixtures/Captures.ts"
@@ -62,6 +64,25 @@ layer(TestFeatures)("CaptureParsing", (it) => {
         yield* (yield* CaptureParsing).parse(user.id, captureId)
 
         assert.deepStrictEqual(yield* rowsOf(user.id), before)
+      }))
+
+    it.effect("a step after the commit dies: the capture stays parsed", () =>
+      Effect.gen(function*() {
+        const db = yield* Database
+        const { user } = yield* ownerFixture
+        yield* (yield* Accounts).create(user.id, accountInput(VIEWER.handle))
+        const captureId = yield* ingest(user.id, [responseRecord("HomeTimeline", { viewer: VIEWER })])
+        const failingWindows = Layer.succeed(WindowClaims, {
+          resume: () => Effect.succeed(0),
+          consider: () => Effect.die("the database went away")
+        })
+
+        const outcome = yield* Effect.gen(function*() {
+          return yield* (yield* CaptureParsing).parse(user.id, captureId)
+        }).pipe(Effect.provide(Layer.fresh(CaptureParsing.layer).pipe(Layer.provide(failingWindows))))
+        const [capture] = yield* db.select().from(captures).where(eq(captures.id, captureId as `capture_${string}`))
+
+        assert.deepStrictEqual([outcome?.status, capture?.status, capture?.error], ["parsed", "parsed", null])
       }))
 
     it.effect("counts seen again unchanged add no history; changed, a row", () =>

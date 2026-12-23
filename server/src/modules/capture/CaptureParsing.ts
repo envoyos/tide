@@ -325,7 +325,8 @@ export class CaptureParsing extends Context.Service<CaptureParsing, {
         return { rows, failures, deleted }
       })
 
-      const parseOnce = Effect.fnUntraced(function*(userId: UserId, captureId: CaptureId) {
+      // Reads the capture and commits what it wrote; a stop here leaves the capture failed with why.
+      const commit = Effect.fnUntraced(function*(userId: UserId, captureId: CaptureId) {
         const loaded = yield* load(userId, captureId)
         if (loaded === undefined) return undefined
         if ("error" in loaded) return yield* markFailed(userId, captureId, loaded.error)
@@ -362,13 +363,25 @@ export class CaptureParsing extends Context.Service<CaptureParsing, {
           return { ...written, status }
         })).pipe(Effect.orDie)
 
+        return { status, failures, quarantined, committed: { deleted, rows, found, read } }
+      })
+
+      // The steps after the commit. The capture is already written, so a failure here is logged and leaves it parsed;
+      // parsing it again repeats them.
+      const followUp = Effect.fnUntraced(function*(
+        userId: UserId,
+        captureId: CaptureId,
+        { deleted, found, read, rows }: Extract<
+          Effect.Success<ReturnType<typeof commit>>,
+          { committed: unknown }
+        >["committed"]
+      ) {
         // The loop's last steps: the accounts' posts matched to the suggestions they came from, and their results kept.
         yield* publishing.posted(userId, rows.own)
         yield* publishing.analysed(userId, rows.analytics.posts)
         // A post deleted on X leaves nothing to answer: the open suggestions answering it are withdrawn.
         yield* posting.targetsDeleted(userId, deleted)
         // Who waits on the accounts: the people whose posts answered an account, and those the accounts answered.
-        // Outside the transaction: a failure is logged and the nightly run repairs it.
         const accountOf = new Map(
           (yield* accounts.list(userId)).flatMap((account) =>
             account.xUserId === null ? [] : [[account.xUserId as string, account.id] as const]
@@ -390,12 +403,10 @@ export class CaptureParsing extends Context.Service<CaptureParsing, {
           userId,
           LiveEvent.cases.CaptureParsed.make({ captureId, accounts: [...new Set(found.values())] })
         )
-
-        return { status, failures, quarantined } satisfies ParseOutcome
       })
 
       const parse = Effect.fn("CaptureParsing.parse")(function*(userId: UserId, captureId: CaptureId) {
-        return yield* parseOnce(userId, captureId).pipe(
+        const outcome = yield* commit(userId, captureId).pipe(
           // A parse that stops leaves the capture failed with why; a rebuild reads it again. An interruption isn't one.
           Effect.catchCause((cause) =>
             Cause.hasInterruptsOnly(cause)
@@ -403,6 +414,17 @@ export class CaptureParsing extends Context.Service<CaptureParsing, {
               : markFailed(userId, captureId, Cause.pretty(cause))
           )
         )
+        if (outcome === undefined || !("committed" in outcome)) return outcome
+
+        yield* followUp(userId, captureId, outcome.committed).pipe(
+          Effect.catchCause((cause) =>
+            Cause.hasInterruptsOnly(cause)
+              ? Effect.failCause(cause)
+              : Effect.logWarning("A step after a capture's parse failed", { userId, captureId }, cause)
+          )
+        )
+        const { failures, quarantined, status } = outcome
+        return { status, failures, quarantined } satisfies ParseOutcome
       })
 
       const preview = Effect.fn("CaptureParsing.preview")(function*(userId: UserId, captureId: CaptureId) {
