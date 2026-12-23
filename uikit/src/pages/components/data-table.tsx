@@ -1,3 +1,4 @@
+import { Item, ItemGroup } from "@envoyos/tide-ui/item"
 import { Kbd } from "@envoyos/tide-ui/kbd"
 
 import { Preview, PropsTable, Section } from "../../docs/kit.tsx"
@@ -26,7 +27,14 @@ const SHORTCUTS = [
   { keys: ["K"], does: "Previous row" },
   { keys: ["X"], does: "Select the focused row" },
   { keys: ["Esc"], does: "Clear search, then selection" }
-] as const
+].map((shortcut) => ({
+  ...shortcut,
+  media: (
+    <span className="flex gap-1">
+      {shortcut.keys.map((key) => <Kbd key={key}>{key}</Kbd>)}
+    </span>
+  )
+}))
 
 const PROPS = [
   {
@@ -136,17 +144,11 @@ export default function DataTablePage() {
         title="Keyboard"
         lead="Active while focus is in the table."
       >
-        <ul className="overflow-hidden rounded-xl shadow-hairline">
+        <ItemGroup role="list">
           {SHORTCUTS.map((shortcut) => (
-            <li
-              key={shortcut.does}
-              className="flex h-12 items-center gap-3 px-4 [&+&]:shadow-[inset_0_1px_0_var(--color-hairline)]"
-            >
-              {shortcut.keys.map((key) => <Kbd key={key}>{key}</Kbd>)}
-              <span className="text-[15px] text-fg">{shortcut.does}</span>
-            </li>
+            <Item key={shortcut.does} role="listitem" size="sm" media={shortcut.media} title={shortcut.does} />
           ))}
-        </ul>
+        </ItemGroup>
       </Section>
 
       <Section title="Props">
