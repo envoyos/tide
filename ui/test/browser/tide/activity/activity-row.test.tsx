@@ -48,6 +48,20 @@ describe("ActivityRow", () => {
 
     assert.strictEqual(host.querySelector("time")?.textContent, ownerClock(AT))
   })
+
+  it("opens what it is about through one link over the whole row", async () => {
+    const host = await render(
+      <ul>
+        <ActivityRow item={LIKE} link={<a href="/library/1" />} timeZone={OWNER_ZONE} />
+      </ul>
+    )
+
+    const links = host.querySelectorAll("a")
+    assert.strictEqual(links.length, 1)
+    assert.strictEqual(links[0]?.dataset["slot"], "item-link")
+    assert.strictEqual(links[0]?.getAttribute("href"), "/library/1")
+    assert.strictEqual(links[0]?.getAttribute("aria-label"), "Open: Liked a post by someone")
+  })
 })
 
 describe("SessionBlock", () => {

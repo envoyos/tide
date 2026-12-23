@@ -1,7 +1,7 @@
 import { createElement } from "react"
 
 import type { ActivityItem } from "@envoyos/tide-domain/activity/Activity"
-import { renderElement, type RenderProp } from "@ui-sdk/react/primitive"
+import type { RenderProp } from "@ui-sdk/react/primitive"
 import * as DateTime from "effect/DateTime"
 import {
   BookmarkIcon,
@@ -18,6 +18,7 @@ import {
   UserPlusIcon
 } from "lucide-react"
 
+import { ItemLink, linkedRow } from "../../item.tsx"
 import { cn } from "../../lib/cn.ts"
 import { AccountAvatar, type AccountRef } from "../account-avatar.tsx"
 import { formatInZone } from "../time-words.ts"
@@ -83,16 +84,13 @@ export function ActivityRow({
       data-kind={item.kind}
       className={cn(
         "relative grid grid-cols-[32px_minmax(0,1fr)_auto] items-start gap-3 py-3",
-        link !== undefined &&
-          "rounded-[8px] has-[a[data-slot=activity-open]:focus-visible]:shadow-focus [&>*:not(a)]:pointer-events-none [&>*:not(a)]:relative",
+        link !== undefined && linkedRow.row,
         className
       )}
     >
-      {link === undefined ? null : renderElement("a", {
-        "data-slot": "activity-open",
-        "aria-label": `Open: ${activityTitle(item)}`,
-        className: "absolute -inset-x-2 inset-y-0 rounded-[8px] outline-none hover:bg-bg-3/50"
-      }, link)}
+      {link === undefined ?
+        null :
+        <ItemLink render={link} aria-label={`Open: ${activityTitle(item)}`} className={linkedRow.link} />}
       <span
         className={cn(
           "relative grid size-8 place-items-center rounded-[10px]",

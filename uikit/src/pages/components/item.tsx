@@ -215,7 +215,7 @@ const PROPS = [
   {
     name: "ItemLink",
     type: "a",
-    description: "The title as a link covering the row."
+    description: "The title as a link covering the row. `render` draws a router's `<Link>` in its place."
   }
 ] as const
 

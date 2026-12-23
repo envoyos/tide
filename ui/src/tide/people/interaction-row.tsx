@@ -1,9 +1,10 @@
 import type { Interaction } from "@envoyos/tide-domain/people/Person"
-import { renderElement, type RenderProp } from "@ui-sdk/react/primitive"
+import type { RenderProp } from "@ui-sdk/react/primitive"
 import * as DateTime from "effect/DateTime"
 import { ArrowDownLeftIcon, ArrowUpRightIcon } from "lucide-react"
 
 import { unescapeText } from "@envoyos/tide-domain/x/XPost"
+import { ItemLink, linkedRow } from "../../item.tsx"
 import { cn } from "../../lib/cn.ts"
 import { AccountAvatar, type AccountRef } from "../account-avatar.tsx"
 import { formatInZone } from "../time-words.ts"
@@ -79,16 +80,17 @@ export function InteractionRow({
       data-direction={interaction.direction}
       className={cn(
         "relative grid grid-cols-[32px_minmax(0,1fr)_auto] items-start gap-3 py-3",
-        link !== undefined &&
-          "has-[a[data-slot=interaction-open]:focus-visible]:rounded-[8px] has-[a[data-slot=interaction-open]:focus-visible]:shadow-focus [&>*:not(a)]:pointer-events-none [&>*:not(a)]:relative",
+        link !== undefined && linkedRow.row,
         className
       )}
     >
-      {link === undefined ? null : renderElement("a", {
-        "data-slot": "interaction-open",
-        "aria-label": `Open: ${interactionSentence(interaction, account.handle)}`,
-        className: "absolute -inset-x-2 inset-y-0 rounded-[8px] outline-none hover:bg-bg-3/50"
-      }, link)}
+      {link === undefined ? null : (
+        <ItemLink
+          render={link}
+          aria-label={`Open: ${interactionSentence(interaction, account.handle)}`}
+          className={linkedRow.link}
+        />
+      )}
       <span
         className={cn(
           "relative grid size-8 place-items-center rounded-[10px]",

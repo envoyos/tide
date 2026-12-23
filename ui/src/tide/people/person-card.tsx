@@ -1,10 +1,11 @@
 import type { ReactNode } from "react"
 
 import type { XUser } from "@envoyos/tide-domain/x/XUser"
-import { renderElement, type RenderProp } from "@ui-sdk/react/primitive"
+import type { RenderProp } from "@ui-sdk/react/primitive"
 import { LockIcon } from "lucide-react"
 
 import { Avatar } from "../../avatar.tsx"
+import { ItemLink } from "../../item.tsx"
 import { cn } from "../../lib/cn.ts"
 import { Figure } from "../figure.tsx"
 import { avatarSource } from "../post/media-sources.ts"
@@ -37,8 +38,7 @@ export function PersonCard({
       data-slot="person-card"
       className={cn(
         "relative grid grid-cols-[44px_minmax(0,1fr)_auto] gap-x-3 gap-y-2.5 border-b border-divider py-4",
-        opens &&
-          "has-[a[data-slot=person-name]:focus-visible]:shadow-focus",
+        opens && "has-[[data-slot=item-link]:focus-visible]:shadow-focus",
         className
       )}
     >
@@ -50,13 +50,15 @@ export function PersonCard({
       <div className="flex min-w-0 flex-col gap-0.5">
         <div className="flex min-w-0 items-center gap-1 text-[15px] leading-5">
           {opens ?
-            renderElement("a", {
-              ...(href === undefined ? {} : { href }),
-              "data-slot": "person-name",
-              className:
-                "truncate font-semibold text-fg outline-none after:absolute after:inset-0 after:rounded-[10px]",
-              children: person.name
-            }, link) :
+            (
+              <ItemLink
+                {...(href === undefined ? {} : { href })}
+                {...(link === undefined ? {} : { render: link })}
+                className="truncate font-semibold text-fg after:rounded-[10px]"
+              >
+                {person.name}
+              </ItemLink>
+            ) :
             <span className="truncate font-semibold text-fg">{person.name}</span>}
           <VerifiedMark user={person} />
           {person.protected ? <LockIcon aria-label="Protected" className="size-3.5 shrink-0 text-fg-muted" /> : null}

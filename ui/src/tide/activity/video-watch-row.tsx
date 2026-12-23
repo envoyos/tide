@@ -1,12 +1,13 @@
 import { useMemo } from "react"
 
 import type { VideoWatched } from "@envoyos/tide-domain/activity/Activity"
-import { renderElement, type RenderProp } from "@ui-sdk/react/primitive"
+import type { RenderProp } from "@ui-sdk/react/primitive"
 import * as DateTime from "effect/DateTime"
 import { PlayIcon } from "lucide-react"
 
 import { unescapeText } from "@envoyos/tide-domain/x/XPost"
 import { Avatar } from "../../avatar.tsx"
+import { ItemLink, linkedRow } from "../../item.tsx"
 import { cn } from "../../lib/cn.ts"
 import { avatarSource } from "../post/media-sources.ts"
 import { PostPhoto } from "../post/post-photo.tsx"
@@ -57,16 +58,17 @@ export function VideoWatchRow({
       data-slot="video-watch-row"
       className={cn(
         "relative grid grid-cols-[120px_minmax(0,1fr)] items-start gap-3.5 py-3 sm:grid-cols-[152px_minmax(0,1fr)]",
-        link !== undefined &&
-          "has-[a[data-slot=video-open]:focus-visible]:rounded-[8px] has-[a[data-slot=video-open]:focus-visible]:shadow-focus [&>*:not(a)]:pointer-events-none [&>*:not(a)]:relative",
+        link !== undefined && linkedRow.row,
         className
       )}
     >
-      {link === undefined ? null : renderElement("a", {
-        "data-slot": "video-open",
-        "aria-label": author === null ? "Open the video's post" : `Open the video by @${author.handle}`,
-        className: "absolute -inset-x-2 inset-y-0 rounded-[8px] outline-none hover:bg-bg-3/50"
-      }, link)}
+      {link === undefined ? null : (
+        <ItemLink
+          render={link}
+          aria-label={author === null ? "Open the video's post" : `Open the video by @${author.handle}`}
+          className={linkedRow.link}
+        />
+      )}
       <div className="relative aspect-video overflow-hidden rounded-[8px] bg-bg-3 outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10">
         {media === undefined ?
           null :

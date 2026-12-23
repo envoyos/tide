@@ -1,5 +1,6 @@
 import type { ComponentProps, ReactNode } from "react"
 
+import { renderElement, type RenderProp } from "@ui-sdk/react/primitive"
 import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "./lib/cn.ts"
@@ -90,21 +91,30 @@ export function ItemGroup({ className, ...props }: ComponentProps<"div">) {
   )
 }
 
+export type ItemLinkProps = ComponentProps<"a"> & {
+  /** The element to draw instead of `<a>`, such as a router's `<Link>`; it gets the link's props. */
+  readonly render?: RenderProp
+}
+
 /**
  * The item's title as a real link that covers the whole row, so the row is one tab stop that opens
  * with Enter. Actions stay above it and keep their own clicks.
  */
-export function ItemLink({ className, children, ...props }: ComponentProps<"a">) {
-  return (
-    <a
-      {...props}
-      data-slot="item-link"
-      className={cn(
-        "text-inherit no-underline outline-none after:absolute after:inset-0 after:content-['']",
-        className
-      )}
-    >
-      {children}
-    </a>
-  )
+export function ItemLink({ className, render, ...props }: ItemLinkProps) {
+  return renderElement("a", {
+    ...props,
+    "data-slot": "item-link",
+    className: cn("text-inherit no-underline outline-none after:absolute after:inset-0 after:content-['']", className)
+  }, render)
 }
+
+/**
+ * A list row that is not an `Item` but opens as a whole: `row` goes on the row, and `link` on an `ItemLink` drawn
+ * first in it. The link lies under the row's content and paints the hover; the content lets clicks through to it, and
+ * the row draws its focus ring.
+ */
+export const linkedRow = {
+  row:
+    "relative rounded-[8px] has-[[data-slot=item-link]:focus-visible]:shadow-focus [&>*:not([data-slot=item-link])]:pointer-events-none [&>*:not([data-slot=item-link])]:relative",
+  link: "absolute -inset-x-2 inset-y-0 rounded-[8px] hover:bg-bg-3/50"
+} as const
