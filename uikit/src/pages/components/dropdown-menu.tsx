@@ -42,7 +42,8 @@ const PROPS = [
   {
     name: "shortcut",
     type: "string",
-    description: "On items: a shortcut hint. Your app binds the keys."
+    description:
+      "On items: the keys to show. Bind them yourself for composed items. Data menus run them, even while closed."
   },
   {
     name: "destructive",
