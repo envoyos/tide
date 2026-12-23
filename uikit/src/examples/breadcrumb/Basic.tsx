@@ -8,6 +8,7 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator
 } from "@envoyos/tide-ui/breadcrumb"
+import { ItemGroup } from "@envoyos/tide-ui/item"
 import { ChevronRightIcon, FileTextIcon, FolderIcon, HouseIcon } from "lucide-react"
 
 interface Folder {
@@ -49,27 +50,25 @@ function FolderRow({ folder, onEnter }: { readonly folder: Folder; readonly onEn
   const enter = useCallback(() => onEnter(folder), [folder, onEnter])
   const count = folder.children?.length ?? 0
   return (
-    <li className="[&+&]:shadow-[inset_0_1px_0_var(--color-hairline)]">
-      <button
-        type="button"
-        onClick={enter}
-        disabled={count === 0}
-        className="flex h-11 w-full items-center gap-3 px-4 text-start text-sm font-medium outline-none hover:bg-hover focus-ring disabled:hover:bg-transparent"
-      >
-        {count === 0 ?
-          <FileTextIcon aria-hidden="true" className="size-4 text-icon" /> :
-          <FolderIcon aria-hidden="true" className="size-4 text-icon" />}
-        {folder.name}
-        {count === 0 ?
-          null :
-          (
-            <span className="ms-auto flex items-center gap-1 text-[13px] font-normal text-fg-subtle">
-              {count} items
-              <ChevronRightIcon aria-hidden="true" className="size-3.5" />
-            </span>
-          )}
-      </button>
-    </li>
+    <button
+      type="button"
+      onClick={enter}
+      disabled={count === 0}
+      className="flex h-11 w-full items-center gap-3 px-4 text-start text-sm font-medium outline-none hover:bg-hover focus-visible:shadow-[inset_0_0_0_2px_var(--color-accent)] disabled:hover:bg-transparent"
+    >
+      {count === 0 ?
+        <FileTextIcon aria-hidden="true" className="size-4 text-icon" /> :
+        <FolderIcon aria-hidden="true" className="size-4 text-icon" />}
+      {folder.name}
+      {count === 0 ?
+        null :
+        (
+          <span className="ms-auto flex items-center gap-1 text-[13px] font-normal text-fg-subtle">
+            {count} items
+            <ChevronRightIcon aria-hidden="true" className="size-3.5" />
+          </span>
+        )}
+    </button>
   )
 }
 
@@ -98,9 +97,9 @@ export default function Basic() {
           ))}
         </BreadcrumbList>
       </Breadcrumb>
-      <ul className="overflow-hidden rounded-xl bg-bg shadow-card">
+      <ItemGroup>
         {(here.children ?? []).map((folder) => <FolderRow key={folder.name} folder={folder} onEnter={enter} />)}
-      </ul>
+      </ItemGroup>
     </div>
   )
 }
