@@ -7,7 +7,7 @@ import { median } from "@envoyos/tide-domain/results/Median"
 import { isRepurposable } from "@envoyos/tide-domain/results/Repurpose"
 import { type SourceStat, sourceStatsOf } from "@envoyos/tide-domain/suggestions/SourceStats"
 import { partsOf } from "@envoyos/tide-domain/time/LocalClock"
-import { and, desc, eq, gte, isNull, sql } from "drizzle-orm"
+import { and, desc, eq, gte, inArray, isNull, sql } from "drizzle-orm"
 import * as Context from "effect/Context"
 import * as DateTime from "effect/DateTime"
 import * as Duration from "effect/Duration"
@@ -117,15 +117,13 @@ export class WhatWorks extends Context.Service<WhatWorks, {
         if (account.verifiedAt === null || account.xUserId === null) return []
         const since = DateTime.subtractDuration(yield* DateTime.now, Duration.days(query.days))
 
-        // Each post's latest analytics for the account, read once.
-        const latest = db.selectDistinctOn([postAnalytics.xPostId], {
-          xPostId: postAnalytics.xPostId,
-          impressions: postAnalytics.impressions,
-          metrics: postAnalytics.metrics
-        }).from(postAnalytics).where(and(
-          eq(postAnalytics.userId, userId),
-          eq(postAnalytics.accountId, account.id)
-        )).orderBy(postAnalytics.xPostId, desc(postAnalytics.capturedAt)).as("latest")
+        // Each post's latest analytics for the account: one index probe per post in the window, not the whole history.
+        const latest = db.select({ impressions: postAnalytics.impressions, metrics: postAnalytics.metrics })
+          .from(postAnalytics).where(and(
+            eq(postAnalytics.userId, userId),
+            eq(postAnalytics.accountId, account.id),
+            eq(postAnalytics.xPostId, posts.xPostId)
+          )).orderBy(desc(postAnalytics.capturedAt)).limit(1).as("latest")
 
         const repurposed = yield* lastRepurposed(userId)
         const rows = yield* db.select({
@@ -139,7 +137,7 @@ export class WhatWorks extends Context.Service<WhatWorks, {
           metrics: latest.metrics
         }).from(posts)
           .leftJoin(postTags, and(eq(postTags.userId, posts.userId), eq(postTags.xPostId, posts.xPostId)))
-          .leftJoin(latest, eq(latest.xPostId, posts.xPostId))
+          .leftJoinLateral(latest, sql`true`)
           .where(and(
             eq(posts.userId, userId),
             eq(posts.authorXUserId, account.xUserId),
@@ -226,13 +224,15 @@ export class WhatWorks extends Context.Service<WhatWorks, {
         }).from(suggestions).where(and(
           eq(suggestions.userId, userId),
           eq(suggestions.accountId, query.account),
-          eq(suggestions.status, "posted")
+          eq(suggestions.status, "posted"),
+          inArray(suggestions.postedPostId, own.map((post) => post.postId))
         )).pipe(Effect.orDie)
+        const relativeOf = new Map(matched.map((row) => [row.postId, row.relative]))
         const lastRepurposedAt = yield* lastRepurposed(userId)
 
         const candidates = own.flatMap((post) => {
           const base = usual.get(post.kind)
-          const relative = matched.find((row) => row.postId === post.postId)?.relative ??
+          const relative = relativeOf.get(post.postId) ??
             (base === null || base === undefined || base === 0 ? null : post.impressions / base)
           if (relative === null) return []
           const age = now.epochMilliseconds - post.at.epochMilliseconds

@@ -117,13 +117,35 @@ export class Results extends Context.Service<Results, {
         return byPost
       })
 
-      const ownPostsSince = Effect.fnUntraced(function*(userId: UserId, xUserId: XUserId, since: DateTime.Utc) {
-        return yield* db.select({ post: posts.post }).from(posts).where(and(
-          eq(posts.userId, userId),
-          eq(posts.authorXUserId, xUserId),
-          isNull(posts.deletedAt),
-          gte(posts.createdAt, since)
-        )).orderBy(desc(posts.createdAt)).pipe(Effect.map((rows) => rows.map((row) => row.post)), Effect.orDie)
+      // The account's own posts since `since`, each with its latest analytics: one index probe per post, not every
+      // snapshot of the window.
+      const ownPostsSince = Effect.fnUntraced(function*(
+        userId: UserId,
+        account: AccountId,
+        xUserId: XUserId,
+        since: DateTime.Utc
+      ) {
+        const latest = db.select({ impressions: postAnalytics.impressions, metrics: postAnalytics.metrics })
+          .from(postAnalytics).where(and(
+            eq(postAnalytics.userId, userId),
+            eq(postAnalytics.accountId, account),
+            eq(postAnalytics.xPostId, posts.xPostId)
+          )).orderBy(desc(postAnalytics.capturedAt)).limit(1).as("latest")
+        return yield* db.select({ post: posts.post, impressions: latest.impressions, metrics: latest.metrics })
+          .from(posts).leftJoinLateral(latest, sql`true`).where(and(
+            eq(posts.userId, userId),
+            eq(posts.authorXUserId, xUserId),
+            isNull(posts.deletedAt),
+            gte(posts.createdAt, since)
+          )).orderBy(desc(posts.createdAt)).pipe(
+            Effect.map((rows) =>
+              rows.map(({ impressions, metrics, post }) => ({
+                post,
+                latest: impressions === null || metrics === null ? undefined : { impressions, metrics }
+              }))
+            ),
+            Effect.orDie
+          )
       })
 
       const windowStart = (days: number) =>
@@ -226,13 +248,19 @@ export class Results extends Context.Service<Results, {
         if (me === null) return new Patterns(patternsOf([]))
         const { timeZone } = yield* settings.get(userId)
 
-        const own = yield* ownPostsSince(userId, me, yield* windowStart(query.days ?? DEFAULT_DAYS.patterns))
-        const ids = own.map((post) => post.id)
-        const analytics = yield* analyticsOf(userId, query.account, ids)
-        const onTopics = yield* topics.of(userId, (yield* memory.brief(userId, account.id)).pillars, ids)
+        const own = yield* ownPostsSince(
+          userId,
+          account.id,
+          me,
+          yield* windowStart(query.days ?? DEFAULT_DAYS.patterns)
+        )
+        const onTopics = yield* topics.of(
+          userId,
+          (yield* memory.brief(userId, account.id)).pillars,
+          own.map(({ post }) => post.id)
+        )
         // Reposts aren't the account's writing; without analytics, a post's views and counts stand in for them.
-        const outcomes = own.filter((post) => post.repostOf === null).map((post): PostOutcome => {
-          const latest = analytics.get(post.id)?.at(-1)
+        const outcomes = own.filter(({ post }) => post.repostOf === null).map(({ latest, post }): PostOutcome => {
           const parts = partsOf(post.createdAt, timeZone)
           return {
             format: formatOf(post),
@@ -359,10 +387,8 @@ export class Results extends Context.Service<Results, {
           days.set(DateTime.formatIso(day), { day, followers: snapshot.followers })
         }
 
-        const own = yield* ownPostsSince(userId, me, since)
-        const analytics = yield* analyticsOf(userId, query.account, own.map((post) => post.id))
-        const ranked = own.flatMap((post) => {
-          const latest = analytics.get(post.id)?.at(-1)
+        const own = yield* ownPostsSince(userId, account.id, me, since)
+        const ranked = own.flatMap(({ latest, post }) => {
           const follows = latest?.metrics["Follows"] ?? 0
           return latest === undefined || follows === 0
             ? []

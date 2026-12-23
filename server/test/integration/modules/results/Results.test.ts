@@ -5,8 +5,10 @@ import { and, eq } from "drizzle-orm"
 import * as DateTime from "effect/DateTime"
 import * as Effect from "effect/Effect"
 import { Accounts } from "../../../../src/modules/accounts/Accounts.ts"
+import { postAnalytics } from "../../../../src/modules/analytics/tables.ts"
 import { posts } from "../../../../src/modules/posts/tables.ts"
 import { Results } from "../../../../src/modules/results/Results.ts"
+import { WhatWorks } from "../../../../src/modules/results/WhatWorks.ts"
 import { Database } from "../../../../src/platform/db/Database.ts"
 import { accountInput } from "../../../fixtures/Accounts.ts"
 import { responseRecord, VIEWER } from "../../../fixtures/Captures.ts"
@@ -155,6 +157,35 @@ layer(TestFeatures)("Results", (it) => {
 
         assert.strictEqual(growth.followers.length, 1)
         assert.deepStrictEqual(growth.markers, [])
+      }))
+  })
+
+  describe("latest analytics", () => {
+    it.effect("a post read twice by analytics: its outcome and its growth marker are the later reading's", () =>
+      Effect.gen(function*() {
+        const db = yield* Database
+        const { user } = yield* ownerFixture
+        const account = yield* (yield* Accounts).create(user.id, accountInput(THREAD_AUTHOR.handle))
+        yield* ingest(user.id, [responseRecord("TweetDetail", { viewer: THREAD_AUTHOR })])
+        yield* db.insert(postAnalytics).values([50, 70].map((impressions, index) => ({
+          userId: user.id,
+          accountId: account.id,
+          xPostId: OWN[0]!,
+          capturedAt: DateTime.makeUnsafe(Date.UTC(2026, 11, 10, index)),
+          impressions,
+          metrics: { Impressions: impressions, Engagements: index, Follows: index + 1 }
+        })))
+
+        const outcomes = yield* (yield* WhatWorks).outcomes(user.id, { account: account.id, days: 365_000 })
+        const growth = yield* (yield* Results).growth(user.id, { account: account.id, days: 365_000 })
+
+        assert.deepStrictEqual(
+          [
+            outcomes.find((outcome) => outcome.postId === OWN[0])?.impressions,
+            growth.markers.map((marker) => [marker.card.post.id, marker.impressions, marker.follows])
+          ],
+          [70, [[OWN[0], 70, 2]]]
+        )
       }))
   })
 })
