@@ -19,13 +19,14 @@ const PROPS = [
   },
   {
     name: "filter",
-    type: "\"fuzzy\" | \"contains\" | \"startsWith\" | fn",
+    type: "\"fuzzy\" | \"contains\" | \"startsWith\" | false | fn",
     default: "\"fuzzy\"",
-    description: "On Command: how typing narrows the list."
+    description: "On Command: how typing narrows the list. False keeps every item, for results a server filtered."
   },
   {
     name: "autoHighlight",
     type: "boolean",
+    default: "true",
     description: "On Command: highlight the best match so Enter runs it."
   },
   {
@@ -44,6 +45,18 @@ const PROPS = [
     type: "string",
     default: "\"mod+k\"",
     description: "On CommandDialog: opens the palette from anywhere."
+  },
+  {
+    name: "trigger",
+    type: "ReactNode",
+    default: "\"Search…\"",
+    description: "On CommandDialog: the trigger's label."
+  },
+  {
+    name: "label",
+    type: "string",
+    default: "\"Search\"",
+    description: "On CommandDialog: the dialog's name for screen readers."
   }
 ] as const
 
