@@ -104,11 +104,12 @@ layer(TestFeatures)("Results", (it) => {
         const patterns = yield* (yield* Results).patterns(user.id, { account: account.id, days: 365_000 })
 
         assert.strictEqual(patterns.overall.posts, 5)
-        assert.deepInclude(patterns.groups.map((group) => [group.dimension, group.value, group.posts]), [
-          "kind",
-          "reply",
-          4
-        ])
+        assert.deepStrictEqual(
+          patterns.groups.filter((group) => group.dimension !== "hour" && group.dimension !== "weekday").map((
+            group
+          ) => [group.dimension, group.value, group.posts]),
+          [["length", "medium", 3], ["link", "noLink", 3], ["kind", "reply", 4], ["format", "image", 4]]
+        )
       }))
 
     it.effect("one of the account's posts deleted on X: left out of its posts and patterns", () =>

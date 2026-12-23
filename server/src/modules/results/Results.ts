@@ -1,6 +1,6 @@
 import type { Account } from "@envoyos/tide-domain/accounts/Account"
 import { type InvalidRequest, NotFound } from "@envoyos/tide-domain/Errors"
-import type { AccountId, UserId, XPostId, XUserId } from "@envoyos/tide-domain/Ids"
+import type { AccountId, UserId, XPostId } from "@envoyos/tide-domain/Ids"
 import { MetricSnapshot } from "@envoyos/tide-domain/library/PostCard"
 import { bestTimesOf } from "@envoyos/tide-domain/results/BestTimes"
 import { patternsOf, type PostOutcome } from "@envoyos/tide-domain/results/Patterns"
@@ -15,7 +15,7 @@ import {
 } from "@envoyos/tide-domain/results/Results"
 import { PostTags } from "@envoyos/tide-domain/tags/Tags"
 import { partsOf } from "@envoyos/tide-domain/time/LocalClock"
-import type { XPost } from "@envoyos/tide-domain/x/XPost"
+import type { XCounts } from "@envoyos/tide-domain/x/XPost"
 import { and, asc, desc, eq, gte, inArray, isNull, sql } from "drizzle-orm"
 import * as Context from "effect/Context"
 import * as DateTime from "effect/DateTime"
@@ -45,17 +45,25 @@ const MARKERS = 5
 const HEATMAP_METRIC = "Likes"
 const BREAKDOWN_METRIC = "Displayed"
 
-const formatOf = (post: XPost): PostOutcome["format"] => {
-  if (post.article !== null) return "article"
-  if (post.poll !== null) return "poll"
-  if (post.media.some((media) => media.kind !== "photo")) return "video"
-  if (post.media.length > 0) return "image"
-  if (post.card !== null || post.entities.urls.length > 0) return "link"
+/** What a post's format is read from. */
+interface Shape {
+  readonly article: boolean
+  readonly poll: boolean
+  readonly mediaKinds: ReadonlyArray<string>
+  /** A card or a link in the text. */
+  readonly linked: boolean
+}
+
+const formatOf = (post: Shape): PostOutcome["format"] => {
+  if (post.article) return "article"
+  if (post.poll) return "poll"
+  if (post.mediaKinds.some((kind) => kind !== "photo")) return "video"
+  if (post.mediaKinds.length > 0) return "image"
+  if (post.linked) return "link"
   return "text"
 }
 
-const sumOf = (post: XPost) =>
-  post.counts.likes + post.counts.replies + post.counts.reposts + post.counts.quotes + post.counts.bookmarks
+const sumOf = (counts: XCounts) => counts.likes + counts.replies + counts.reposts + counts.quotes + counts.bookmarks
 
 /**
  * How one of the user's accounts' own posts did, from X's analytics pages and the posts' counts: its posts with 24 and
@@ -115,37 +123,6 @@ export class Results extends Context.Service<Results, {
           byPost.set(row.xPostId, points)
         }
         return byPost
-      })
-
-      // The account's own posts since `since`, each with its latest analytics: one index probe per post, not every
-      // snapshot of the window.
-      const ownPostsSince = Effect.fnUntraced(function*(
-        userId: UserId,
-        account: AccountId,
-        xUserId: XUserId,
-        since: DateTime.Utc
-      ) {
-        const latest = db.select({ impressions: postAnalytics.impressions, metrics: postAnalytics.metrics })
-          .from(postAnalytics).where(and(
-            eq(postAnalytics.userId, userId),
-            eq(postAnalytics.accountId, account),
-            eq(postAnalytics.xPostId, posts.xPostId)
-          )).orderBy(desc(postAnalytics.capturedAt)).limit(1).as("latest")
-        return yield* db.select({ post: posts.post, impressions: latest.impressions, metrics: latest.metrics })
-          .from(posts).leftJoinLateral(latest, sql`true`).where(and(
-            eq(posts.userId, userId),
-            eq(posts.authorXUserId, xUserId),
-            isNull(posts.deletedAt),
-            gte(posts.createdAt, since)
-          )).orderBy(desc(posts.createdAt)).pipe(
-            Effect.map((rows) =>
-              rows.map(({ impressions, metrics, post }) => ({
-                post,
-                latest: impressions === null || metrics === null ? undefined : { impressions, metrics }
-              }))
-            ),
-            Effect.orDie
-          )
       })
 
       const windowStart = (days: number) =>
@@ -248,30 +225,54 @@ export class Results extends Context.Service<Results, {
         if (me === null) return new Patterns(patternsOf([]))
         const { timeZone } = yield* settings.get(userId)
 
-        const own = yield* ownPostsSince(
-          userId,
-          account.id,
-          me,
-          yield* windowStart(query.days ?? DEFAULT_DAYS.patterns)
-        )
+        // Each own post's latest analytics, one index probe per post; and what patterns read of the post, not all of
+        // it: 90 days return hundreds. Reposts aren't the account's writing.
+        const latest = db.select({ impressions: postAnalytics.impressions, metrics: postAnalytics.metrics })
+          .from(postAnalytics).where(and(
+            eq(postAnalytics.userId, userId),
+            eq(postAnalytics.accountId, account.id),
+            eq(postAnalytics.xPostId, posts.xPostId)
+          )).orderBy(desc(postAnalytics.capturedAt)).limit(1).as("latest")
+        const own = yield* db.select({
+          id: posts.xPostId,
+          at: posts.createdAt,
+          article: sql<boolean>`${posts.post}->>'article' is not null`,
+          poll: sql<boolean>`${posts.post}->>'poll' is not null`,
+          mediaKinds: sql<Array<string>>`jsonb_path_query_array(${posts.post}->'media', '$[*].kind')`,
+          linked: sql<
+            boolean
+          >`${posts.post}->>'card' is not null or jsonb_array_length(${posts.post}->'entities'->'urls') > 0`,
+          // Code points, as X counts a post's length.
+          length: sql<number>`char_length(${posts.post}->>'text')`,
+          isReply: sql<boolean>`${posts.post}->>'replyTo' is not null`,
+          counts: sql<XCounts>`${posts.post}->'counts'`,
+          impressions: latest.impressions,
+          metrics: latest.metrics
+        }).from(posts).leftJoinLateral(latest, sql`true`).where(and(
+          eq(posts.userId, userId),
+          eq(posts.authorXUserId, me),
+          isNull(posts.deletedAt),
+          gte(posts.createdAt, yield* windowStart(query.days ?? DEFAULT_DAYS.patterns)),
+          sql`${posts.post}->>'repostOf' is null`
+        )).orderBy(desc(posts.createdAt)).pipe(Effect.orDie)
         const onTopics = yield* topics.of(
           userId,
           (yield* memory.brief(userId, account.id)).pillars,
-          own.map(({ post }) => post.id)
+          own.map((post) => post.id)
         )
-        // Reposts aren't the account's writing; without analytics, a post's views and counts stand in for them.
-        const outcomes = own.filter(({ post }) => post.repostOf === null).map(({ latest, post }): PostOutcome => {
-          const parts = partsOf(post.createdAt, timeZone)
+        // Without analytics, a post's views and counts stand in for them.
+        const outcomes = own.map((post): PostOutcome => {
+          const parts = partsOf(post.at, timeZone)
           return {
             format: formatOf(post),
             topics: onTopics.get(post.id) ?? [],
-            length: [...post.text].length,
+            length: post.length,
             hour: parts.hour,
             weekday: parts.weekDay,
-            hasLink: post.card !== null || post.entities.urls.length > 0,
-            isReply: post.replyTo !== null,
-            impressions: latest?.impressions ?? post.counts.views ?? 0,
-            engagements: latest?.metrics["Engagements"] ?? sumOf(post)
+            hasLink: post.linked,
+            isReply: post.isReply,
+            impressions: post.impressions ?? post.counts.views ?? 0,
+            engagements: post.metrics?.["Engagements"] ?? sumOf(post.counts)
           }
         })
         return new Patterns(patternsOf(outcomes))
