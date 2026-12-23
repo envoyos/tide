@@ -241,7 +241,7 @@ function BodyCell({
   readonly children: ReactNode
 }) {
   return (
-    <td data-label={label} className={className}>
+    <td role="cell" data-label={label} className={className}>
       {children}
     </td>
   )
@@ -634,12 +634,20 @@ export function DataTable<TData extends RowData>({
                 selectable && selected.length > 0 && "pb-16"
               )}
             >
-              {/* Phones stack each row into a card: the same table, laid out as blocks. */}
-              <table className="w-full border-separate border-spacing-0 text-left text-[15px] max-sm:block sm:min-w-[640px]">
-                <thead className="sticky top-0 z-10 max-sm:block max-sm:bg-bg-2/90 max-sm:shadow-[inset_0_-1px_0_var(--color-border)] max-sm:backdrop-blur-md">
+              {/* Phones stack each row into a card: the same table, laid out as blocks. A display other than the
+                  table ones strips the implicit roles in Safari, so every part names its role. */}
+              <table
+                role="table"
+                className="w-full border-separate border-spacing-0 text-left text-[15px] max-sm:block sm:min-w-[640px]"
+              >
+                <thead
+                  role="rowgroup"
+                  className="sticky top-0 z-10 max-sm:block max-sm:bg-bg-2/90 max-sm:shadow-[inset_0_-1px_0_var(--color-border)] max-sm:backdrop-blur-md"
+                >
                   {table.getHeaderGroups().map((group) => (
                     <tr
                       key={group.id}
+                      role="row"
                       className="max-sm:flex max-sm:h-11 max-sm:items-center max-sm:gap-x-3 max-sm:overflow-x-auto max-sm:px-4 max-sm:[mask-image:linear-gradient(to_right,#000_calc(100%-32px),transparent)] max-sm:[scrollbar-width:none]"
                     >
                       {group.headers.map((header) => {
@@ -647,6 +655,7 @@ export function DataTable<TData extends RowData>({
                         return (
                           <th
                             key={header.id}
+                            role="columnheader"
                             scope="col"
                             aria-sort={sorted === "asc"
                               ? "ascending"
@@ -658,7 +667,8 @@ export function DataTable<TData extends RowData>({
                               // On phones the header row is a sort bar: the select-all box, then the sortable columns.
                               "max-sm:flex max-sm:h-8 max-sm:shrink-0 max-sm:items-center max-sm:bg-transparent max-sm:px-0 max-sm:shadow-none max-sm:backdrop-blur-none",
                               header.column.id === "select" && "w-12 pr-0 max-sm:w-auto max-sm:pr-1",
-                              header.column.id !== "select" && !header.column.getCanSort() && "max-sm:hidden"
+                              // A column with no sort control has no place in the sort bar, but its cells still need a header.
+                              header.column.id !== "select" && !header.column.getCanSort() && "max-sm:sr-only"
                             )}
                           >
                             {header.isPlaceholder ? null : header.column.getCanSort() ?
@@ -674,16 +684,17 @@ export function DataTable<TData extends RowData>({
                     </tr>
                   ))}
                 </thead>
-                <tbody className="max-sm:block">
+                <tbody role="rowgroup" className="max-sm:block">
                   {loading ?
                     (
                       SKELETON_WIDTHS.map((width, index) => (
-                        <tr key={width + String(index)} className={cn(ROW, selectable && SELECTABLE_ROW)}>
+                        <tr key={width + String(index)} role="row" className={cn(ROW, selectable && SELECTABLE_ROW)}>
                           {table.getVisibleLeafColumns().map((column) => {
                             const role = cellRole(column.id, titleId)
                             return (
                               <td
                                 key={column.id}
+                                role="cell"
                                 data-label={role === "field" ? columnLabel(column) : undefined}
                                 className={cn(
                                   CELL,
@@ -707,6 +718,7 @@ export function DataTable<TData extends RowData>({
                         {rendered.map(({ row, index }) => (
                           <tr
                             key={row.id}
+                            role="row"
                             ref={virtual ? virtualizer.measureElement : undefined}
                             data-index={index}
                             data-row-index={index}

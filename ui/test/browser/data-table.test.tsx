@@ -97,4 +97,26 @@ describe("DataTable", () => {
       )
     assert.deepStrictEqual([checked(first!), checked(second!)], [[true, false], [false, false]])
   })
+
+  // Phones lay the rows out as cards; Safari drops the implicit roles once the parts change `display`.
+  it("names the table roles in the phone card layout", async () => {
+    const host = document.createElement("div")
+    const columns = [...COLUMNS, dataTableColumns<Row>().accessor("id", { header: "Key", enableSorting: false })]
+    await act(async () =>
+      mount(host).render(<DataTable data={ROWS.slice(0, 1)} columns={columns} getRowId={rowId} label="Rows" />)
+    )
+    const roles = [...host.querySelectorAll("table, thead, tbody, tr, th, td")].map((node) => node.getAttribute("role"))
+
+    assert.deepStrictEqual(roles, [
+      "table",
+      "rowgroup",
+      "row",
+      "columnheader",
+      "columnheader",
+      "rowgroup",
+      "row",
+      "cell",
+      "cell"
+    ])
+  })
 })
