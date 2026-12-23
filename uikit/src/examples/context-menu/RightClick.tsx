@@ -101,7 +101,7 @@ export default function RightClick() {
   return (
     <>
       <ContextMenu onAction={run}>
-        <ContextMenuTrigger aria-label="Website, right-click for actions" className="w-[300px] rounded-[22px]">
+        <ContextMenuTrigger aria-label="Website project" className="w-[300px] rounded-[22px]">
           <NameCard
             name="Website"
             color={paused ? PAUSED_COLOR : ACTIVE_COLOR}
