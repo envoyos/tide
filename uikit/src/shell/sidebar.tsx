@@ -182,7 +182,10 @@ export function KitSidebar() {
       .map(({ group, pages }) => ({
         group,
         single: pages.length === 1,
-        pages: pages.filter((page) => page.meta.title.toLowerCase().includes(deferred))
+        // "forms" or "product" finds a whole group or section, not only pages with that word in the title.
+        pages: pages.filter((page) =>
+          [page.meta.title, group, section.label].some((name) => name.toLowerCase().includes(deferred))
+        )
       }))
       .filter(({ pages }) => pages.length > 0)
   })).filter((section) => section.groups.length > 0)
