@@ -1,3 +1,4 @@
+import { AuditEventKind } from "@envoyos/tide-domain/audit/AuditEvent"
 import { pgTable, primaryKey, text } from "drizzle-orm/pg-core"
 import { dateTimeUtc, typeId } from "../../platform/db/columns.ts"
 import { userId } from "../users/tables.ts"
@@ -13,23 +14,7 @@ import { userId } from "../users/tables.ts"
 export const auditEvents = pgTable("audit_events", {
   userId: userId(),
   id: typeId("audit")("id").notNull(),
-  kind: text("kind", {
-    enum: [
-      "signedUp",
-      "signedIn",
-      "signedOut",
-      "signedOutEverywhere",
-      "sessionEnded",
-      "deviceCreated",
-      "deviceRenamed",
-      "deviceRevoked",
-      "passkeyAdded",
-      "passkeyRenamed",
-      "passkeyRemoved",
-      "accountVerified",
-      "accountDeleted"
-    ]
-  }).notNull(),
+  kind: text("kind", { enum: AuditEventKind.literals }).notNull(),
   summary: text("summary").notNull(),
   /** The browser ("Chrome on Mac") or device ("T3 on the VPS") it came from. */
   from: text("from").notNull(),
