@@ -197,7 +197,7 @@ export default function DataTable() {
   const direction = (key: Key): SortDirection => (sort.key === key ? sort.dir : "none")
   return (
     <Table className="min-w-[640px]" containerClassName="max-h-[320px]">
-      <TableCaption>{selected.size} of {members.length} selected, scroll the card to see the header stick</TableCaption>
+      <TableCaption>Team members, {selected.size} of {members.length} selected</TableCaption>
       <TableHeader>
         <TableRow>
           <TableHead className="w-12 pr-0">

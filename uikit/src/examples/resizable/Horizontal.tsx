@@ -26,7 +26,7 @@ function ProjectButton({
       type="button"
       onClick={select}
       aria-pressed={selected}
-      className="flex h-10 w-full items-center gap-2.5 rounded-md px-2.5 text-left text-[15px] text-fg-muted transition-colors hover:bg-hover hover:text-fg focus-ring aria-pressed:bg-pressed aria-pressed:font-medium aria-pressed:text-fg"
+      className="flex h-10 w-full items-center gap-2.5 rounded-md px-2.5 text-start text-[15px] text-fg-muted transition-colors hover:bg-hover hover:text-fg focus-ring aria-pressed:bg-pressed aria-pressed:font-medium aria-pressed:text-fg"
     >
       <FolderIcon aria-hidden="true" className="size-4 shrink-0 text-icon" />
       <span className="truncate">{project.name}</span>
@@ -36,7 +36,8 @@ function ProjectButton({
 
 function Workspace() {
   const [selectedId, setSelectedId] = useState("prj_1")
-  const project = LISTED.find((item) => item.id === selectedId) ?? (LISTED[0] as Project)
+  const project = LISTED.find((item) => item.id === selectedId)
+  if (project === undefined) return null
   const members = TEAM.slice(0, project.members)
   return (
     <Resizable>

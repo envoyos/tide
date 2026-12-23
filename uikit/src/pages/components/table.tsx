@@ -70,7 +70,7 @@ export default function TablePage() {
         <Preview height="xl" example={groupedLists} />
       </Section>
 
-      <Section title="Data table">
+      <Section title="Data table" lead="Scroll the table to see the header stick.">
         <Preview height="xl" example={dataTable} />
       </Section>
 
