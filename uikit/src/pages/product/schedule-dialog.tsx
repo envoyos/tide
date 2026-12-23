@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react"
+import { useCallback, useMemo, useState } from "react"
 
 import { Button } from "@envoyos/tide-ui/button"
 import type { ScheduleDialogProps, ScheduleSlot } from "@envoyos/tide-ui/tide/suggestions/schedule-dialog"
@@ -21,25 +21,26 @@ export const meta: PageMeta = {
 
 const ZONE = "Asia/Kolkata"
 
-/** Example best times: hours from now with made-up activity. */
-const hoursFromNow = (hours: number) => new Date(Math.ceil(Date.now() / 3_600_000 + hours) * 3_600_000)
-const SLOTS: ReadonlyArray<ScheduleSlot> = [
-  { at: hoursFromNow(2), activity: 31 },
-  { at: hoursFromNow(5), activity: 64 },
-  { at: hoursFromNow(20), activity: 88 },
-  { at: hoursFromNow(28), activity: 52 },
-  { at: hoursFromNow(44), activity: 70 }
-]
+const HOUR = 3_600_000
+
+const BEST = [
+  { hours: 2, activity: 31 },
+  { hours: 5, activity: 64 },
+  { hours: 20, activity: 88 },
+  { hours: 28, activity: 52 },
+  { hours: 44, activity: 70 }
+] as const
+
+/** Example best times: whole hours from when the dialog opens, with made-up activity. */
+const slotsFrom = (now: number): ReadonlyArray<ScheduleSlot> =>
+  BEST.map(({ hours, activity }) => ({
+    at: new Date(Math.ceil(now / HOUR + hours) * HOUR),
+    activity
+  }))
 const NO_SLOTS: ReadonlyArray<ScheduleSlot> = []
-const EXPIRES = hoursFromNow(6)
-const SCHEDULED = hoursFromNow(20)
 
 const SAID = new Intl.DateTimeFormat("en-US", { timeZone: ZONE, dateStyle: "medium", timeStyle: "short" })
-const said = (at: Date) => {
-  toast.success({ title: `Scheduled for ${SAID.format(at)}` })
-  return true
-}
-const unscheduled = () => toast.success({ title: "Back in the tray" })
+const said = (at: Date) => toast.success({ title: `Scheduled for ${SAID.format(at)}` })
 
 type Demo = "post" | "shaded" | "reply" | "loading" | "none" | "scheduled"
 
@@ -51,32 +52,26 @@ const shading = (at: Date) => {
   return Math.min(1, peak(9, 1.5) * 0.8 + peak(13, 1.2) * 0.6 + peak(20, 1.8))
 }
 
-const DEMOS: Readonly<Record<Demo, Omit<ScheduleDialogProps, "open" | "onOpenChange" | "onSchedule">>> = {
-  post: {
-    slots: SLOTS,
-    timeZone: ZONE,
-    title: "Schedule post"
-  },
-  shaded: {
-    slots: SLOTS,
-    timeZone: ZONE,
-    shading,
-    title: "Schedule post"
-  },
-  reply: {
-    slots: SLOTS,
-    timeZone: ZONE,
-    until: EXPIRES,
-    title: "Schedule reply"
-  },
-  loading: { slots: undefined, timeZone: ZONE, title: "Schedule post" },
-  none: { slots: NO_SLOTS, timeZone: ZONE, title: "Schedule post" },
-  scheduled: {
-    slots: SLOTS,
-    timeZone: ZONE,
-    scheduledAt: SCHEDULED,
-    onUnschedule: unscheduled,
-    title: "Schedule post"
+type DemoProps = Omit<ScheduleDialogProps, "open" | "onOpenChange" | "onSchedule">
+
+const POST = "Schedule it"
+const REPLY = "Schedule a reminder"
+
+function demoProps(demo: Demo, now: number): DemoProps {
+  const slots = slotsFrom(now)
+  switch (demo) {
+    case "post":
+      return { slots, timeZone: ZONE, title: POST }
+    case "shaded":
+      return { slots, timeZone: ZONE, shading, title: POST }
+    case "reply":
+      return { slots, timeZone: ZONE, until: new Date(now + 6 * HOUR), title: REPLY }
+    case "loading":
+      return { slots: undefined, timeZone: ZONE, title: POST }
+    case "none":
+      return { slots: NO_SLOTS, timeZone: ZONE, title: POST }
+    case "scheduled":
+      return { slots, timeZone: ZONE, scheduledAt: slots[2]?.at ?? null, title: POST }
   }
 }
 
@@ -92,14 +87,20 @@ const OPTIONS = [
 function Demos() {
   const [demo, setDemo] = useState<Demo>("post")
   const [open, setOpen] = useState(false)
-  const show = useCallback(() => setOpen(true), [])
+  // Times are worked out on each open, so a tab left open for hours never offers best times in the past.
+  const [now, setNow] = useState(Date.now)
+  const show = useCallback(() => {
+    setNow(Date.now())
+    setOpen(true)
+  }, [])
+  const props = useMemo(() => demoProps(demo, now), [demo, now])
   return (
     <div className="flex w-full max-w-[600px] flex-col gap-4">
       <DemoBar>
         <ChoiceBar label="State" options={OPTIONS} value={demo} onChange={setDemo} />
       </DemoBar>
       <Button variant="secondary" onClick={show} className="self-center">Open the dialog</Button>
-      <ScheduleDialog open={open} onOpenChange={setOpen} onSchedule={said} {...DEMOS[demo]} />
+      <ScheduleDialog open={open} onOpenChange={setOpen} onSchedule={said} {...props} />
     </div>
   )
 }
@@ -108,16 +109,18 @@ export default function ScheduleDialogPage() {
   return (
     <Section
       title="States"
-      lead="A post, a post with each time shaded by how good it is (open the time list), a reply with its expiry, times loading, none to suggest, and one already scheduled (Move and Unschedule)."
+      lead="A post, a post with each time shaded by how good it is, a reply with its expiry, times loading, none to suggest, and one already scheduled."
     >
       <Preview height="md">
         <Demos />
       </Preview>
       <Note>
-        With no best times the list says so and the calendar still works. The best time still open is chosen when it
-        opens, so Schedule is one press away. Only future times are available. Choosing a time past expiry keeps the
-        suggestion through the scheduled day. Open from a suggestion’s menu or press P in Suggestions. A sheet on
-        phones.
+        Open the time list to see the shading. With no best times, the list says so and the calendar still works. The
+        best open time is chosen when the dialog opens, so Schedule is one press away. Only future times are available.
+      </Note>
+      <Note>
+        A time past a reply's expiry keeps the suggestion through the scheduled day. An already scheduled suggestion
+        offers Move. Open the dialog from a suggestion's menu, or press P in Suggestions. On phones it opens as a sheet.
       </Note>
     </Section>
   )
