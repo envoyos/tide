@@ -14,7 +14,8 @@ const PALETTES = [
   ["#00ba7c", "#c4f2e2", "#0b5e43"]
 ] as const
 
-function hash(seed: string): number {
+/** A 32-bit FNV-1a hash of a seed, so a sample drawing or id is stable for the same name. */
+export function hash(seed: string): number {
   let value = 2_166_136_261
   for (const char of seed) {
     value = Math.imul(value ^ char.charCodeAt(0), 16_777_619)

@@ -9,7 +9,7 @@ import { type XCard, type XEntities, type XMedia, XPost } from "@envoyos/tide-do
 import { XUser } from "@envoyos/tide-domain/x/XUser"
 import * as DateTime from "effect/DateTime"
 
-import { CLIP_URL, missingImage, portrait, scene, STREAM_URL } from "./pictures.ts"
+import { CLIP_URL, hash, missingImage, portrait, scene, STREAM_URL } from "./pictures.ts"
 
 /** Loaded once, so ages and countdowns move on from when the page opened. */
 export const NOW = Date.now()
@@ -26,7 +26,7 @@ const newPostId = () => XPostId.make(`18700000000000${String(nextId++).padStart(
 
 export const person = (fields: Partial<ConstructorParameters<typeof XUser>[0]> & Pick<XUser, "handle" | "name">) =>
   new XUser({
-    id: XUserId.make(String(1000 + fields.handle.length * 7919)),
+    id: XUserId.make(String(hash(fields.handle))),
     bio: null,
     location: null,
     website: null,
@@ -232,7 +232,7 @@ export const TEXT_POST = card(
     MIRA,
     textOf(
       "Typed errors changed how I review code. I read the signature and I know what can go wrong. Notes from a week with ",
-      { mention: "EffectTS_" },
+      { mention: "typed_notes" },
       ": ",
       { link: "https://mira.example.com/typed-errors", display: "mira.example.com/typed-errors" },
       " ",
