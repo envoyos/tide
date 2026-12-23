@@ -5,7 +5,7 @@ export default function Disabled() {
     <>
       <div className="flex flex-col items-center gap-3">
         <div className="flex min-h-12 items-center justify-center">
-          <SegmentedControl defaultValue="all" aria-label="Status, one disabled">
+          <SegmentedControl defaultValue="all" aria-label="Invoice status">
             <SegmentedControlItem value="all">All</SegmentedControlItem>
             <SegmentedControlItem value="active">Active</SegmentedControlItem>
             <SegmentedControlItem value="archived" disabled>
@@ -17,7 +17,7 @@ export default function Disabled() {
       </div>
       <div className="flex flex-col items-center gap-3">
         <div className="flex min-h-12 items-center justify-center">
-          <SegmentedControl disabled defaultValue="all" aria-label="Status, disabled">
+          <SegmentedControl disabled defaultValue="all" aria-label="Project status">
             <SegmentedControlItem value="all">All</SegmentedControlItem>
             <SegmentedControlItem value="active">Active</SegmentedControlItem>
           </SegmentedControl>

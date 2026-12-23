@@ -32,12 +32,8 @@ const PROPS = [
     default: "false",
     description: "Fill the width; items share it equally."
   },
-  {
-    name: "orientation",
-    type: "\"horizontal\" | \"vertical\"",
-    default: "\"horizontal\"",
-    description: "Which way items run."
-  }
+  { name: "disabled", type: "boolean", description: "On the control or on one item." },
+  { name: "loop", type: "boolean", default: "true", description: "Arrow keys wrap from the last item to the first." }
 ] as const
 
 export default function SegmentedControlPage() {

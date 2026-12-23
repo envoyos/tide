@@ -6,7 +6,7 @@ export default function SizesAndIcons() {
     <>
       <div className="flex flex-col items-center gap-3">
         <div className="flex min-h-12 items-center justify-center">
-          <SegmentedControl size="sm" defaultValue="list" aria-label="Layout, small">
+          <SegmentedControl size="sm" defaultValue="list" aria-label="Layout">
             <SegmentedControlItem value="list" aria-label="List">
               <ListIcon aria-hidden="true" />
             </SegmentedControlItem>
