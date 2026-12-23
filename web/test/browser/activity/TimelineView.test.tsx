@@ -1,5 +1,5 @@
 import { RegistryContext } from "@effect/atom-react/RegistryContext"
-import { afterEach, describe, expect, it } from "@effect/vitest"
+import { afterEach, describe, expect, it, vi } from "@effect/vitest"
 import type { AccountId } from "@envoyos/tide-domain/Ids"
 import * as AtomRegistry from "effect/reactivity/AtomRegistry"
 import { act } from "react"
@@ -61,6 +61,8 @@ const render = async (registry = appRegistry()) => {
   return registry
 }
 
+const skeleton = () => document.querySelector("[aria-label='Loading your activity']")
+
 describe("TimelineView", () => {
   it("shows the first page once the sessions it needs have loaded, without reading older sessions", async () => {
     await serve(TIMELINE, { status: 200, body: recent })
@@ -85,5 +87,35 @@ describe("TimelineView", () => {
 
     expect(await answered(SESSIONS)).toBe(1)
     expect(await answered(OLDER_SESSIONS)).toBe(1)
+  })
+
+  it("back on the timeline after the screen was left, it shows what it read before, not a skeleton", async () => {
+    await serve(TIMELINE, { status: 200, body: recent })
+    await serve(SESSIONS, { status: 200, body: { items: [today], nextPageToken: null } })
+
+    // The registry's own tasks run on timers too, so faking them moves its whole clock.
+    const registry = AtomRegistry.make({
+      defaultIdleTTL: 30_000,
+      scheduleTask: (task) => {
+        const handle = setTimeout(task, 0)
+        return () => clearTimeout(handle)
+      }
+    })
+    registry.set(apiConnectionAtom, { origin: location.origin, csrf: "csrf" })
+    await render(registry)
+    await expect.element(page.getByText("Searched “effect atoms”")).toBeInTheDocument()
+
+    // Two minutes on another screen: past the registry's 30 s idle time.
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] })
+    try {
+      await unmountAll()
+      vi.advanceTimersByTime(2 * MINUTE)
+    } finally {
+      vi.useRealTimers()
+    }
+    await render(registry)
+
+    expect(skeleton()).toBeNull()
+    expect(document.body.textContent).toContain("Searched “effect atoms”")
   })
 })

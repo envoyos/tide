@@ -56,7 +56,7 @@ export const apiConnectionAtom = Atom.make<{ readonly origin: string; readonly c
   Atom.keepAlive
 )
 
-export class TideApiClient extends AtomHttpApi.Service<TideApiClient>()("@envoyos/tide-web/TideApiClient", {
+const Client = AtomHttpApi.Service<TideApiClient>()("@envoyos/tide-web/TideApiClient", {
   api: TideApi,
   httpClient: (get) => {
     const connection = get(apiConnectionAtom)
@@ -85,4 +85,19 @@ export class TideApiClient extends AtomHttpApi.Service<TideApiClient>()("@envoyo
       })
     )
   )
-}) {}
+})
+
+// Back on a screen left minutes ago, its queries still hold what they read, so it shows that instead of a skeleton.
+// Live events and the reconnect refresh invalidate what changed, so a kept result is no staler than a mounted one;
+// past `staleTime` it reads again in the background on mount, as often as the registry's 30 s idle time did. Memory is
+// bounded: only queries some screen read in the last five minutes stay, each at most a page.
+const queryTimeToLive = "5 minutes"
+const queryStaleTime = "30 seconds"
+
+// TypeScript can't follow the endpoint generics through a forwarding call; the signature stays `Client.query`'s.
+const untypedQuery = Client.query as (group: string, endpoint: string, request: object) => never
+
+export class TideApiClient extends Client {
+  static override readonly query: typeof Client.query = (group, endpoint, request) =>
+    untypedQuery(group, endpoint, { timeToLive: queryTimeToLive, staleTime: queryStaleTime, ...request })
+}
