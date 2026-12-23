@@ -13,12 +13,6 @@ export const meta: PageMeta = {
 }
 
 const PROPS = [
-  {
-    name: "orientation",
-    type: "\"vertical\" | \"horizontal\"",
-    default: "\"vertical\"",
-    description: "Timeline: which way events run."
-  },
   { name: "feed", type: "boolean", description: "Timeline: announce as a feed of articles." },
   {
     name: "status",
