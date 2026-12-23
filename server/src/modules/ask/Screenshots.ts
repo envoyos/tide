@@ -1,5 +1,5 @@
 import { MediaUpload } from "@envoyos/tide-domain/api/SuggestionsApi"
-import { Conflict, InvalidRequest, type ModelsOff, NotFound } from "@envoyos/tide-domain/Errors"
+import { type Conflict, InvalidRequest, type ModelsOff, NotFound, type Unavailable } from "@envoyos/tide-domain/Errors"
 import { MediaId, type UserId } from "@envoyos/tide-domain/Ids"
 import { and, eq } from "drizzle-orm"
 import type * as AiError from "effect/ai/AiError"
@@ -13,6 +13,7 @@ import * as Schema from "effect/Schema"
 import { typeid } from "typeid-js"
 import { Database } from "../../platform/db/Database.ts"
 import { ObjectStorage, StorageError } from "../../platform/storage/ObjectStorage.ts"
+import { outageFailure, uploadFailure } from "../../platform/storage/StorageError.ts"
 import { type JobOutcome, ModelJobs } from "../ai/ModelJobs.ts"
 import { imageSize } from "../media/ImageSize.ts"
 import { storedMedia } from "../media/tables.ts"
@@ -60,15 +61,15 @@ export class Screenshots extends Context.Service<Screenshots, {
   readonly upload: (
     userId: UserId,
     file: { readonly contentType: ScreenshotType; readonly bytes: number }
-  ) => Effect.Effect<MediaUpload, Conflict | InvalidRequest>
-  readonly confirm: (userId: UserId, mediaId: MediaId) => Effect.Effect<void, NotFound | InvalidRequest>
+  ) => Effect.Effect<MediaUpload, Conflict | InvalidRequest | Unavailable>
+  readonly confirm: (userId: UserId, mediaId: MediaId) => Effect.Effect<void, NotFound | InvalidRequest | Unavailable>
   /** Stores a screenshot the server holds: `InvalidRequest` when it isn't a PNG, JPEG or WebP image under 5 MB. */
-  readonly put: (userId: UserId, body: Uint8Array) => Effect.Effect<MediaId, Conflict | InvalidRequest>
+  readonly put: (userId: UserId, body: Uint8Array) => Effect.Effect<MediaId, Conflict | InvalidRequest | Unavailable>
   /** Reads the post in a confirmed screenshot; skipped when the caps or switches stop `screenshotRead`. */
   readonly read: (
     userId: UserId,
     mediaId: MediaId
-  ) => Effect.Effect<JobOutcome<ScreenshotPost>, NotFound | AiError.AiError | ModelsOff>
+  ) => Effect.Effect<JobOutcome<ScreenshotPost>, NotFound | AiError.AiError | ModelsOff | Unavailable>
 }>()("@envoyos/tide-server/Screenshots") {
   static readonly layer = Layer.effect(
     Screenshots,
@@ -115,32 +116,28 @@ export class Screenshots extends Context.Service<Screenshots, {
             confirmedAt: null
           }).pipe(Effect.orDie)
           return yield* storage.signedUploadUrl(key, file.contentType, Duration.toSeconds(UPLOAD_TTL), file.bytes)
-        })).pipe(Effect.catch((cause) =>
-          cause instanceof StorageError && cause.operation === "quota"
-            ? Effect.fail(new Conflict({ reason: "storageFull" }))
-            : Effect.die(cause)
-        ))
+        })).pipe(Effect.catch((cause) => cause instanceof StorageError ? uploadFailure(cause) : Effect.die(cause)))
         return new MediaUpload({ mediaId, url, expiresAt: DateTime.addDuration(now, UPLOAD_TTL) })
       })
 
       const confirm = Effect.fn("Screenshots.confirm")(function*(userId: UserId, mediaId: MediaId) {
         const row = yield* rowOf(userId, mediaId)
         if (row.confirmedAt !== null) return
-        const object = yield* storage.get(row.key + ".pending").pipe(Effect.orDie)
+        const object = yield* storage.get(row.key + ".pending").pipe(Effect.catch(outageFailure))
         if (Option.isNone(object)) return yield* new InvalidRequest({ field: "media", problem: "missing" })
         const size = imageSize(object.value.body.subarray(0, 64 * 1024))
         if (
           size === undefined || size.contentType !== row.contentType || object.value.body.length !== row.bytes ||
           object.value.body.length > MAX_BYTES
         ) {
-          yield* storage.delete(row.key).pipe(Effect.orDie)
+          yield* storage.delete(row.key).pipe(Effect.catch(outageFailure))
           yield* db.delete(storedMedia).where(
             and(eq(storedMedia.userId, userId), eq(storedMedia.id, mediaId))
           ).pipe(Effect.orDie)
           return yield* new InvalidRequest({ field: "media", problem: "invalid" })
         }
         yield* storage.confirmUpload(row.key, { body: object.value.body, contentType: row.contentType }).pipe(
-          Effect.orDie
+          Effect.catch(outageFailure)
         )
         yield* db.update(storedMedia).set({
           bytes: object.value.body.length,
@@ -154,7 +151,9 @@ export class Screenshots extends Context.Service<Screenshots, {
 
       const read = Effect.fn("Screenshots.read")(function*(userId: UserId, mediaId: MediaId) {
         const row = yield* rowOf(userId, mediaId)
-        const object = row.confirmedAt === null ? Option.none() : yield* storage.get(row.key).pipe(Effect.orDie)
+        const object = row.confirmedAt === null
+          ? Option.none()
+          : yield* storage.get(row.key).pipe(Effect.catch(outageFailure))
         if (Option.isNone(object)) return yield* new NotFound({ resource: "media", id: mediaId })
         return yield* jobs.generate(userId, "screenshotRead", {
           schema: ScreenshotPost,
@@ -182,11 +181,7 @@ export class Screenshots extends Context.Service<Screenshots, {
         const contentType = size.contentType as ScreenshotType
         const mediaId = MediaId.make(typeid("media").toString())
         const key = `users/${userId}/screenshots/${mediaId}.${EXTENSION[contentType]}`
-        yield* storage.put(key, { body, contentType }).pipe(
-          Effect.catch((cause) =>
-            cause.operation === "quota" ? Effect.fail(new Conflict({ reason: "storageFull" })) : Effect.die(cause)
-          )
-        )
+        yield* storage.put(key, { body, contentType }).pipe(Effect.catch(uploadFailure))
         const now = yield* DateTime.now
         yield* db.insert(storedMedia).values({
           userId: userId,

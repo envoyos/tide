@@ -1,17 +1,21 @@
 import { assert, layer } from "@effect/vitest"
 import { MAX_MESSAGE_LENGTH } from "@envoyos/tide-domain/ask/Conversation"
-import { InvalidRequest } from "@envoyos/tide-domain/Errors"
+import { InvalidRequest, Unavailable } from "@envoyos/tide-domain/Errors"
 import { type ConversationId, type UserId, XPostId, XUserId } from "@envoyos/tide-domain/Ids"
 import * as Effect from "effect/Effect"
 import * as Stream from "effect/Stream"
 import { Ask, SAY } from "../../../../src/modules/ask/Ask.ts"
 import { Conversations } from "../../../../src/modules/ask/Conversations.ts"
+import { Screenshots } from "../../../../src/modules/ask/Screenshots.ts"
 import { UserSettings } from "../../../../src/modules/settings/UserSettings.ts"
+import { ObjectStorage } from "../../../../src/platform/storage/ObjectStorage.ts"
 import { plainPost } from "../../../fixtures/Posts.ts"
 import { ownerFixture } from "../../../fixtures/Users.ts"
 import { RecordedModel } from "../../../utils/RecordedModel.ts"
 import { savePosts } from "../../../utils/TestCaptures.ts"
 import { TestFeatures } from "../../../utils/TestFeatures.ts"
+import { IMAGE } from "../../../utils/TestHttp.ts"
+import { keyOfSignedUrl, StorageOutage } from "../../../utils/TestStores.ts"
 
 const turn = Effect.fnUntraced(function*(userId: UserId, threadId: ConversationId, runId: string, content: string) {
   const events = yield* Stream.runCollect(
@@ -83,5 +87,27 @@ layer(TestFeatures)("Ask", (it) => {
           new InvalidRequest({ field: "messages", problem: "outOfRange" })
         ]
       )
+    }))
+
+  it.effect("a screenshot while storage is down: Unavailable to upload, confirm and put, then stored once it is back", () =>
+    Effect.gen(function*() {
+      const { user } = yield* ownerFixture
+      const screenshots = yield* Screenshots
+      const storage = yield* ObjectStorage
+      const outage = yield* StorageOutage
+      const file = { contentType: "image/png" as const, bytes: IMAGE.length }
+      const down = <A, E, R>(effect: Effect.Effect<A, E, R>) =>
+        Effect.sync(() => (outage.down = true)).pipe(
+          Effect.andThen(Effect.flip(effect)),
+          Effect.ensuring(Effect.sync(() => (outage.down = false)))
+        )
+      const unavailable = new Unavailable({ dependency: "storage", retryAfterSeconds: null })
+
+      assert.deepStrictEqual(yield* down(screenshots.upload(user.id, file)), unavailable)
+      assert.deepStrictEqual(yield* down(screenshots.put(user.id, IMAGE)), unavailable)
+      const upload = yield* screenshots.upload(user.id, file)
+      yield* storage.put(keyOfSignedUrl(upload.url), { body: IMAGE, contentType: "image/png" })
+      assert.deepStrictEqual(yield* down(screenshots.confirm(user.id, upload.mediaId)), unavailable)
+      yield* screenshots.confirm(user.id, upload.mediaId)
     }))
 })

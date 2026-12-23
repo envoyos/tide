@@ -9,7 +9,7 @@ import * as Schema from "effect/Schema"
 import { AngleId } from "../ask/Angles.ts"
 import { AskSurface, Conversation, ConversationThread, Subject } from "../ask/Conversation.ts"
 import { Authentication } from "../Auth.ts"
-import { Conflict, Forbidden, InvalidRequest, ModelsOff, NotFound, OverBudget } from "../Errors.ts"
+import { Conflict, Forbidden, InvalidRequest, ModelsOff, NotFound, OverBudget, Unavailable } from "../Errors.ts"
 import { AccountId, ConversationId, MediaId, XPostId } from "../Ids.ts"
 import { Page, PageQuery } from "../Page.ts"
 import { Draft } from "../suggestions/Draft.ts"
@@ -122,12 +122,12 @@ export class AskApi extends HttpApiGroup.make("ask").add(
       bytes: Schema.Int
     }),
     success: MediaUpload,
-    error: [Forbidden, Conflict, InvalidRequest]
+    error: [Forbidden, Conflict, InvalidRequest, Unavailable]
   }),
   HttpApiEndpoint.post("confirmScreenshot", "/ask/screenshots/:mediaId/confirm", {
     params: { mediaId: MediaId },
     success: HttpApiSchema.NoContent,
-    error: [Forbidden, NotFound, InvalidRequest]
+    error: [Forbidden, NotFound, InvalidRequest, Unavailable]
   }),
   HttpApiEndpoint.post("check", "/ask/check", {
     payload: Schema.Struct({ account: AccountId, draft: Draft }),

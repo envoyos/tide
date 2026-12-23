@@ -46,3 +46,16 @@ export const uploadFailure = (error: StorageError): Effect.Effect<never, Conflic
     : isStorageOutage(error)
     ? Effect.fail(new Unavailable({ dependency: "storage", retryAfterSeconds: null }))
     : Effect.die(error)
+
+/**
+ * Surface an outage as a retryable `Unavailable` and keep every other storage failure a defect: for reads and
+ * deletes, where a full quota cannot happen.
+ *
+ * @stability unstable
+ * @category operations
+ * @since 0.1.0
+ */
+export const outageFailure = (error: StorageError): Effect.Effect<never, Unavailable> =>
+  isStorageOutage(error)
+    ? Effect.fail(new Unavailable({ dependency: "storage", retryAfterSeconds: null }))
+    : Effect.die(error)

@@ -1,4 +1,4 @@
-import { NotFound } from "@envoyos/tide-domain/Errors"
+import { NotFound, type Unavailable } from "@envoyos/tide-domain/Errors"
 import { MediaId, type UserId } from "@envoyos/tide-domain/Ids"
 import { MediaLink, StorageUsage } from "@envoyos/tide-domain/media/StoredMedia"
 import type { XPost } from "@envoyos/tide-domain/x/XPost"
@@ -14,6 +14,7 @@ import * as Stream from "effect/Stream"
 import { typeid } from "typeid-js"
 import { Database } from "../../platform/db/Database.ts"
 import { ObjectStorage } from "../../platform/storage/ObjectStorage.ts"
+import { outageFailure } from "../../platform/storage/StorageError.ts"
 import { storedMedia } from "./tables.ts"
 
 /**
@@ -61,7 +62,7 @@ export class StoredMedia extends Context.Service<StoredMedia, {
     post: XPost
   ) => Effect.Effect<{ readonly copied: number; readonly limited: boolean }>
   /** A five-minute link to one of the user's stored images. */
-  readonly link: (userId: UserId, id: MediaId) => Effect.Effect<MediaLink, NotFound>
+  readonly link: (userId: UserId, id: MediaId) => Effect.Effect<MediaLink, NotFound | Unavailable>
   /** What the user keeps against their limit, split into draft images and copies of their own posts' images. */
   readonly usageOf: (userId: UserId) => Effect.Effect<StorageUsage>
 }>()("@envoyos/tide-server/StoredMedia") {
@@ -145,7 +146,9 @@ export class StoredMedia extends Context.Service<StoredMedia, {
             isNotNull(storedMedia.confirmedAt)
           )).pipe(Effect.orDie)
         if (row === undefined) return yield* new NotFound({ resource: "media", id })
-        const url = yield* storage.signedDownloadUrl(row.key, Duration.toSeconds(LINK_TTL)).pipe(Effect.orDie)
+        const url = yield* storage.signedDownloadUrl(row.key, Duration.toSeconds(LINK_TTL)).pipe(
+          Effect.catch(outageFailure)
+        )
         return new MediaLink({ url, expiresAt: DateTime.addDuration(yield* DateTime.now, LINK_TTL) })
       })
 

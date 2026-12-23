@@ -1,5 +1,5 @@
 import { assert, describe, layer } from "@effect/vitest"
-import { Conflict, InvalidRequest } from "@envoyos/tide-domain/Errors"
+import { Conflict, InvalidRequest, Unavailable } from "@envoyos/tide-domain/Errors"
 import { DeviceId, XPostId } from "@envoyos/tide-domain/Ids"
 import * as Duration from "effect/Duration"
 import * as Effect from "effect/Effect"
@@ -15,7 +15,7 @@ import { ownerFixture } from "../../../fixtures/Users.ts"
 import { savePosts } from "../../../utils/TestCaptures.ts"
 import { TestFeatures } from "../../../utils/TestFeatures.ts"
 import { IMAGE } from "../../../utils/TestHttp.ts"
-import { keyOfSignedUrl, StorageLimits } from "../../../utils/TestStores.ts"
+import { keyOfSignedUrl, StorageLimits, StorageOutage } from "../../../utils/TestStores.ts"
 
 const USER = { kind: "owner" } as const
 const CYCLE = { kind: "cycle", deviceId: DeviceId.make("device_01m9d3xr80f8dr5gymwqvafe69") } as const
@@ -253,6 +253,36 @@ layer(TestFeatures)("SuggestionMedia", (it) => {
           confirmed.yourDraft?.kind === "thread" ? confirmed.yourDraft.parts.map((part) => part.media?.length) : [],
           [4, 1]
         )
+      }))
+
+    it.effect("storage down: upload, confirm and remove are Unavailable, and work once it is back", () =>
+      Effect.gen(function*() {
+        const media = yield* SuggestionMedia
+        const storage = yield* ObjectStorage
+        const outage = yield* StorageOutage
+        const { user } = yield* ownerFixture
+        const account = yield* (yield* Accounts).create(user.id, accountInput("sample123"))
+        const made = (yield* (yield* Suggestions).create(
+          user.id,
+          USER,
+          { account: account.id, kind: "visual", draft: { kind: "visual", brief: "A chart" } },
+          { dryRun: false }
+        )).suggestion
+        const file = { contentType: "image/png" as const, bytes: IMAGE.length }
+        const down = <A, E, R>(effect: Effect.Effect<A, E, R>) =>
+          Effect.sync(() => (outage.down = true)).pipe(
+            Effect.andThen(Effect.flip(effect)),
+            Effect.ensuring(Effect.sync(() => (outage.down = false)))
+          )
+        const unavailable = new Unavailable({ dependency: "storage", retryAfterSeconds: null })
+
+        assert.deepStrictEqual(yield* down(media.upload(user.id, made.id, file)), unavailable)
+        const upload = yield* media.upload(user.id, made.id, file)
+        yield* storage.put(keyOfSignedUrl(upload.url), { body: IMAGE, contentType: "image/png" })
+        assert.deepStrictEqual(yield* down(media.confirm(user.id, USER, made.id, upload.mediaId, 0)), unavailable)
+        yield* media.confirm(user.id, USER, made.id, upload.mediaId, 0)
+        assert.deepStrictEqual(yield* down(media.remove(user.id, made.id, upload.mediaId)), unavailable)
+        yield* media.remove(user.id, made.id, upload.mediaId)
       }))
 
     it.effect("another user's suggestion: NotFound", () =>

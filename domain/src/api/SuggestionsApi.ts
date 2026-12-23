@@ -7,7 +7,7 @@ import * as HttpApiSchema from "effect/http-api/HttpApiSchema"
 import * as Schema from "effect/Schema"
 import * as Struct from "effect/Struct"
 import { Authentication } from "../Auth.ts"
-import { Conflict, Forbidden, InvalidRequest, NotFound } from "../Errors.ts"
+import { Conflict, Forbidden, InvalidRequest, NotFound, Unavailable } from "../Errors.ts"
 import { AccountId, MediaId, SuggestionId, XPostId } from "../Ids.ts"
 import { Page, PageQuery } from "../Page.ts"
 import { ScheduleWarning } from "../plan/Timing.ts"
@@ -196,17 +196,17 @@ export class SuggestionsApi extends HttpApiGroup.make("suggestions").add(
       bytes: Schema.Int
     }),
     success: MediaUpload,
-    error: [Forbidden, NotFound, Conflict, InvalidRequest]
+    error: [Forbidden, NotFound, Conflict, InvalidRequest, Unavailable]
   }),
   HttpApiEndpoint.post("confirmMedia", "/suggestions/:id/media/:mediaId/confirm", {
     params: { ...id, mediaId: MediaId },
     payload: Schema.Struct({ part: Schema.optionalKey(Schema.Int.check(Schema.isGreaterThanOrEqualTo(0))) }),
     success: Suggestion,
-    error: [Forbidden, NotFound, InvalidRequest]
+    error: [Forbidden, NotFound, InvalidRequest, Unavailable]
   }),
   HttpApiEndpoint.delete("removeMedia", "/suggestions/:id/media/:mediaId", {
     params: { ...id, mediaId: MediaId },
     success: HttpApiSchema.NoContent,
-    error: [Forbidden, NotFound]
+    error: [Forbidden, NotFound, Unavailable]
   })
 ).middleware(Authentication) {}

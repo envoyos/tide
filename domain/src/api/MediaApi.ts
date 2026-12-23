@@ -4,7 +4,7 @@
 import * as HttpApiEndpoint from "effect/http-api/HttpApiEndpoint"
 import * as HttpApiGroup from "effect/http-api/HttpApiGroup"
 import { Authentication } from "../Auth.ts"
-import { Forbidden, NotFound } from "../Errors.ts"
+import { Forbidden, NotFound, Unavailable } from "../Errors.ts"
 import { MediaId } from "../Ids.ts"
 import { MediaLink } from "../media/StoredMedia.ts"
 
@@ -20,6 +20,6 @@ export class MediaApi extends HttpApiGroup.make("media").add(
   HttpApiEndpoint.get("link", "/media/:id", {
     params: { id: MediaId },
     success: MediaLink,
-    error: [Forbidden, NotFound]
+    error: [Forbidden, NotFound, Unavailable]
   })
 ).middleware(Authentication) {}
