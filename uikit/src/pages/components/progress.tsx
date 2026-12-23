@@ -33,7 +33,7 @@ const PROPS = [
     name: "tone",
     type: "\"ink\" | \"accent\" | \"valid\"",
     default: "\"accent\"",
-    description: "Progress: fill colour while running."
+    description: "Progress: fill color while running."
   },
   {
     name: "steps",

@@ -52,7 +52,7 @@ export default function BadgePage() {
         <Preview example={everyTone} />
       </Section>
 
-      <Section title="On colour">
+      <Section title="On color">
         <Preview example={onColor} />
       </Section>
 

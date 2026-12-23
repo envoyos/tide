@@ -16,7 +16,7 @@ const PROPS = [
     name: "tone",
     type: "\"neutral\" | \"info\" | \"success\" | \"warning\" | \"danger\"",
     default: "\"neutral\"",
-    description: "Colour, icon and live-region urgency."
+    description: "Color, icon and live-region urgency."
   },
   { name: "title", type: "ReactNode", description: "Bold first line." },
   { name: "icon", type: "ReactNode | false", description: "Replaces the tone icon, or hides it." },

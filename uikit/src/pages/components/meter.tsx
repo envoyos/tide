@@ -26,7 +26,7 @@ const PROPS = [
     name: "warnAt / dangerAt",
     type: "number",
     default: "0.75 / 0.9",
-    description: "Fractions of the range where the colour changes."
+    description: "Fractions of the range where the color changes."
   },
   {
     name: "format",
