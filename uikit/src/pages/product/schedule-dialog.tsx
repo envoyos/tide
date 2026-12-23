@@ -40,7 +40,10 @@ const slotsFrom = (now: number): ReadonlyArray<ScheduleSlot> =>
 const NO_SLOTS: ReadonlyArray<ScheduleSlot> = []
 
 const SAID = new Intl.DateTimeFormat("en-US", { timeZone: ZONE, dateStyle: "medium", timeStyle: "short" })
-const said = (at: Date) => toast.success({ title: `Scheduled for ${SAID.format(at)}` })
+const said = (at: Date) => {
+  toast.success({ title: `Scheduled for ${SAID.format(at)}` })
+  return true
+}
 
 type Demo = "post" | "shaded" | "reply" | "loading" | "none" | "scheduled"
 

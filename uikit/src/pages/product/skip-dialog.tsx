@@ -18,11 +18,13 @@ export const meta: PageMeta = {
 }
 
 const restored = () => toast("Back in the tray")
-const skipped = ({ reasons, note }: SkipFeedback) =>
+const skipped = ({ reasons, note }: SkipFeedback) => {
   toast.success({
     title: reasons.length === 0 && note === undefined ? "Skipped" : "Skipped. Your agent will read why.",
     action: { label: "Undo", onAction: restored }
   })
+  return true
+}
 
 function Demos() {
   const [anchor, setAnchor] = useState<HTMLElement | null>(null)

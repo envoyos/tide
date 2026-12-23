@@ -67,11 +67,14 @@ function States() {
 
 function InARow() {
   // Three hours before the page opened, so "waited 3 hours" holds however long ago the module loaded.
-  const [waitingSince] = useState(() => new Date(Date.now() - 3 * 60 * 60 * 1000))
+  const [waiting] = useState(() => {
+    const now = new Date()
+    return { since: new Date(now.getTime() - 3 * 60 * 60 * 1000), now }
+  })
   return (
     <div className="flex w-full max-w-[560px] flex-col gap-3">
       <DemoBar />
-      <PersonChip person={MIRA} standing={INNER} standings={TIES} waitingSince={waitingSince} size="sm" />
+      <PersonChip person={MIRA} standing={INNER} standings={TIES} waiting={waiting} size="sm" />
     </div>
   )
 }
