@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react"
 
-import { TimePicker, twelveHour } from "@envoyos/tide-ui/time-picker"
+import { TimePicker, twentyFourHour } from "@envoyos/tide-ui/time-picker"
 import { ClockIcon } from "lucide-react"
 
 import { Note, Preview, PropsTable, Section } from "../../docs/kit.tsx"
@@ -10,11 +10,11 @@ export const meta: PageMeta = {
   title: "Time picker",
   group: "Forms",
   order: 19,
-  lead: "Pick a time of day on a 12-hour clock, every quarter hour.",
+  lead: "Pick a time of day on a 24-hour clock, every quarter hour.",
   uses: ["@ui-sdk/react/select"]
 }
 
-// Office hours, as an example of times that can't be chosen: before 9:00 AM and from 6:00 PM.
+// Office hours, as an example of times that can't be chosen: before 09:00 and from 18:00.
 const outsideHours = (minutes: number) => minutes < 9 * 60 || minutes >= 18 * 60
 
 function Readout({ children }: { readonly children: string }) {
@@ -32,7 +32,7 @@ function Reminder() {
   return (
     <div className="flex w-56 flex-col items-center gap-4">
       <TimePicker value={time} onValueChange={change} aria-label="Reminder time" className="w-full" />
-      <Readout>{time === null ? "No time yet" : `Reminder at ${twelveHour(time)}`}</Readout>
+      <Readout>{time === null ? "No time yet" : `Reminder at ${twentyFourHour(time)}`}</Readout>
     </div>
   )
 }
@@ -50,7 +50,7 @@ function OfficeHours() {
         aria-label="Call time"
         className="w-full"
       />
-      <Readout>{time === null ? "9:00 AM to 6:00 PM" : `Call at ${twelveHour(time)}`}</Readout>
+      <Readout>{time === null ? "09:00 to 18:00" : `Call at ${twentyFourHour(time)}`}</Readout>
     </div>
   )
 }
@@ -58,7 +58,13 @@ function OfficeHours() {
 const PROPS = [
   { name: "value", type: "number | null", description: "Minutes after midnight; null before one is chosen." },
   { name: "onValueChange", type: "(minutes) => void", description: "Runs with the minutes after midnight chosen." },
-  { name: "step", type: "number", default: "15", description: "Minutes between the times offered." },
+  {
+    name: "step",
+    type: "number",
+    default: "15",
+    description: "Whole minutes between the times offered. A value between them is listed too."
+  },
+  { name: "hourCycle", type: "12 | 24", default: "24", description: "Names times \"21:30\" or \"9:30 PM\"." },
   {
     name: "isDisabled",
     type: "(minutes) => boolean",

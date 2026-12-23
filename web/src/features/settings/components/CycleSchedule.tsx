@@ -33,7 +33,14 @@ function CycleTime({ index, time, count, onTime, onRemove }: {
   const remove = useCallback(() => onRemove(index), [index, onRemove])
   return (
     <div className="flex items-center gap-1">
-      <TimePicker value={minutesOf(time)} onValueChange={change} size="sm" aria-label={`Cycle ${index + 1}`} />
+      {/* 12-hour, like the automation row that names these times on the same screen. */}
+      <TimePicker
+        value={minutesOf(time)}
+        onValueChange={change}
+        hourCycle={12}
+        size="sm"
+        aria-label={`Cycle ${index + 1}`}
+      />
       {count === 1 ?
         null :
         (

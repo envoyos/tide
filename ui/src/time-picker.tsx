@@ -6,8 +6,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, type SelectTriggerPro
 
 const DAY_MINUTES = 24 * 60
 
-/** `minutes` after midnight as a 24-hour key: `"21:30"`. */
-const keyOf = (minutes: number): string =>
+/** `minutes` after midnight on a 24-hour clock: `"21:30"`, `"09:05"`. */
+export const twentyFourHour = (minutes: number): string =>
   `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`
 
 const minutesOf = (key: string): number => {
@@ -26,13 +26,13 @@ export interface TimePickerProps {
   /** The time chosen, in minutes after midnight; `null` before one is. */
   readonly value: number | null
   readonly onValueChange: (minutes: number) => void
-  /** Minutes between the times offered. */
+  /** Positive whole minutes between the times offered. A missing or invalid step means 15. */
   readonly step?: number
   /** Times that can't be chosen (past, or too late), in minutes after midnight. They stay listed, dimmed. */
   readonly isDisabled?: (minutes: number) => boolean
   /** How good each time is, 0 to 1: a short bar beside each time, fuller for the better ones. */
   readonly shading?: (minutes: number) => number
-  /** The clock the times are named on: "21:30" or "9:30 PM". 12 by default. */
+  /** The clock the times are named on: "21:30" or "9:30 PM". 24 by default. */
   readonly hourCycle?: 12 | 24
   readonly placeholder?: string
   readonly size?: SelectTriggerProps["size"]
@@ -52,35 +52,38 @@ function Shade({ share }: { readonly share: number }) {
 }
 
 /**
- * A time of day from a list, on a 12-hour clock ("9:30 PM") or a 24-hour one ("21:30"), every `step` minutes (15 by default). Times
- * `isDisabled` refuses stay in the list, dimmed, so the day's shape doesn't shift. A popover on desktop, a sheet on
+ * A time of day from a list, on a 24-hour clock ("21:30") or a 12-hour one ("9:30 PM"), every `step` minutes (15 by
+ * default). A value between steps is listed too, so it shows as chosen. Times `isDisabled` refuses stay in the list, dimmed, so the day's shape doesn't shift. A popover on desktop, a sheet on
  * small touch screens. With `shading`, each time has a short bar saying how good it is.
  */
 export function TimePicker({
   value,
   onValueChange,
-  step = 15,
+  step,
   isDisabled,
   shading,
-  hourCycle = 12,
+  hourCycle = 24,
   placeholder = "Time",
   size,
   disabled,
   "aria-label": label = "Time",
   className
 }: TimePickerProps) {
-  const times = useMemo(
-    () => Array.from({ length: Math.floor(DAY_MINUTES / step) }, (_, index) => index * step),
-    [step]
-  )
-  const named = hourCycle === 24 ? keyOf : twelveHour
+  const interval = step !== undefined && Number.isSafeInteger(step) && step > 0 ? step : 15
+  // Minutes past the end of the day wrap to the next one, so 1440 reads as midnight, not 24:00.
+  const current = value === null ? null : (value % DAY_MINUTES + DAY_MINUTES) % DAY_MINUTES
+  const times = useMemo(() => {
+    const grid = Array.from({ length: Math.ceil(DAY_MINUTES / interval) }, (_, index) => index * interval)
+    return current === null || current % interval === 0 ? grid : [...grid, current].toSorted((a, b) => a - b)
+  }, [current, interval])
+  const named = hourCycle === 24 ? twentyFourHour : twelveHour
   const change = useCallback((key: string | null) => {
     if (key !== null) onValueChange(minutesOf(key))
   }, [onValueChange])
 
   return (
     <Select<string>
-      value={value === null ? null : keyOf(value)}
+      value={current === null ? null : twentyFourHour(current)}
       onValueChange={change}
       presentation="auto"
       {...(disabled === undefined ? {} : { disabled })}
@@ -95,7 +98,7 @@ export function TimePicker({
         {times.map((minutes) => (
           <SelectItem
             key={minutes}
-            value={keyOf(minutes)}
+            value={twentyFourHour(minutes)}
             label={named(minutes)}
             disabled={isDisabled?.(minutes) ?? false}
             className="tabular"
