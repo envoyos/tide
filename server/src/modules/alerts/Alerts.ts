@@ -5,6 +5,7 @@ import {
   milestoneMessage,
   postUrl
 } from "@envoyos/tide-domain/notifications/Messages"
+import type { WaitingPerson } from "@envoyos/tide-domain/people/Person"
 import { median } from "@envoyos/tide-domain/results/Median"
 import { morningBriefMessage, proposalsMessage } from "@envoyos/tide-domain/telegram/Messages"
 import { dayOf, hasPassed, partsOf } from "@envoyos/tide-domain/time/LocalClock"
@@ -30,6 +31,9 @@ const MILESTONE_FACTOR = 2
 
 /** The capture nudge waits for the evening, when a day without a capture is a day without one. */
 const NUDGE_AFTER = "18:00"
+
+/** The brief offers a reply to at most this many people waiting. */
+const REPLY_BUTTONS = 3
 
 /** Analytics older than this are stale. */
 const ANALYTICS_STALE = Duration.days(7)
@@ -90,16 +94,22 @@ export class Alerts extends Context.Service<Alerts, {
             })),
             Effect.orDie
           ))
-        const waiting = yield* stats.waiting(userId, { pageSize: Number.MAX_SAFE_INTEGER }).pipe(Effect.orDie)
         const handles = new Map(mine.map(({ id, handle }) => [id, handle]))
+        const { people: waiting } = yield* stats.waitingCount(userId, mine.map(({ id }) => id))
+        // The first three people waiting on the accounts, each once, in the list's order.
         const recipients = new Set<string>()
-        const replies = waiting.items.filter(({ accountId, person }) => {
-          if (!handles.has(accountId)) return false
-          const key = person.handle.toLowerCase()
-          if (recipients.has(key)) return false
-          recipients.add(key)
-          return true
-        })
+        const replies: Array<WaitingPerson> = []
+        let pageToken: string | undefined
+        do {
+          const page = yield* stats.waiting(userId, { pageToken }).pipe(Effect.orDie)
+          for (const row of page.items) {
+            const key = row.person.handle.toLowerCase()
+            if (replies.length === REPLY_BUTTONS || !handles.has(row.accountId) || recipients.has(key)) continue
+            recipients.add(key)
+            replies.push(row)
+          }
+          pageToken = page.nextPageToken ?? undefined
+        } while (replies.length < REPLY_BUTTONS && pageToken !== undefined)
         return yield* sendAll(userId, [{
           kind: "brief",
           key: `brief:${day}`,
@@ -107,11 +117,11 @@ export class Alerts extends Context.Service<Alerts, {
           markdown: morningBriefMessage({
             text: parts[0]?.text ?? null,
             accounts: parts.map((part) => part.markdown),
-            waiting: replies.length
+            waiting
           }),
           buttons: [
             { label: "Ask", action: { _tag: "briefAsk" } },
-            ...replies.slice(0, 3).map(({ accountId, person, post }) => ({
+            ...replies.map(({ accountId, person, post }) => ({
               label: `Reply to @${person.handle} as @${handles.get(accountId)}`,
               action: { _tag: "briefReply" as const, accountId, postId: post.post.id }
             }))

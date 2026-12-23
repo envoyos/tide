@@ -79,6 +79,9 @@ layer(TestFeatures)("ReplyWindows", (it) => {
         const chat = yield* ChatTest.ChatTest
         const messages = yield* chat.messages(thread)
         const buttons = yield* Effect.forEach(["wa", "wk", "ws"], (id) => chat.click(messages[0]!.id, id))
+        const windows = yield* ReplyWindows
+        const listed = (yield* windows.list(user.id, {})).map((window) => window.accountId)
+        const counted = [...(yield* windows.openCount(user.id))]
 
         assert.deepStrictEqual(
           {
@@ -90,7 +93,8 @@ layer(TestFeatures)("ReplyWindows", (it) => {
             priority: suggestion.priority,
             draft: suggestion.draft,
             origin: suggestion.origin,
-            messages: messages.map((message) => message.text)
+            messages: messages.map((message) => message.text),
+            counted
           },
           {
             buttons: ["wa", "wk", "ws"],
@@ -104,7 +108,8 @@ layer(TestFeatures)("ReplyWindows", (it) => {
             messages: [
               "**@cap posted, worth a reply from @me**\n\n> Moved our retries to typed errors.\n\n" +
               "Angle: Ask what broke first\n\nCloses in 1 h 55 min."
-            ]
+            ],
+            counted: [[listed[0], 1]]
           }
         )
       }))
@@ -127,6 +132,7 @@ layer(TestFeatures)("ReplyWindows", (it) => {
           ["skip", "Unavailable", null, true]
         )
         assert.deepStrictEqual(yield* (yield* ReplyWindows).list(user.id, {}), [])
+        assert.strictEqual((yield* (yield* ReplyWindows).openCount(user.id)).size, 0)
       }))
 
     it.effect("a claim whose job never started: the recovery schedule resumes it without another capture", () =>

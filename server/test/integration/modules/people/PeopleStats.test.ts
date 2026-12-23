@@ -1,5 +1,6 @@
 import { assert, describe, layer } from "@effect/vitest"
 import { XPostId, XUserId } from "@envoyos/tide-domain/Ids"
+import { and, eq } from "drizzle-orm"
 import * as DateTime from "effect/DateTime"
 import * as Duration from "effect/Duration"
 import * as Effect from "effect/Effect"
@@ -9,6 +10,7 @@ import { Engagement } from "../../../../src/modules/engagement/Engagement.ts"
 import { Memory } from "../../../../src/modules/memory/Memory.ts"
 import { People } from "../../../../src/modules/people/People.ts"
 import { PeopleStats } from "../../../../src/modules/people/PeopleStats.ts"
+import { posts } from "../../../../src/modules/posts/tables.ts"
 import { UserSettings } from "../../../../src/modules/settings/UserSettings.ts"
 import { Database } from "../../../../src/platform/db/Database.ts"
 import { accountInput } from "../../../fixtures/Accounts.ts"
@@ -129,6 +131,34 @@ layer(TestFeatures)("PeopleStats", (it) => {
           ["bo", "inner"],
           ["ana", null]
         ])
+      }))
+
+    it.effect("the longest waiting first, and how many: as the list shows them", () =>
+      Effect.gen(function*() {
+        const { account, user } = yield* world
+        const db = yield* Database
+        const cy = fullPerson({ id: XUserId.make("203"), handle: "cy" })
+        yield* (yield* People).save(db, user.id, [{ user: cy, seenAt: at(0) }])
+        yield* savePosts(user.id, [
+          theirReply("11", ANA.id, 10),
+          theirReply("12", BO.id, 2),
+          theirReply("13", cy.id, 20)
+        ])
+        yield* (yield* Memory).write(user.id, { kind: "owner" }, circleEntry(BO.id, "inner"))
+        const stats = yield* PeopleStats
+        yield* stats.refresh(user.id, account.id)
+        // Deleted since: nothing waits on it.
+        yield* db.update(posts).set({ deletedAt: at(0) }).where(
+          and(eq(posts.userId, user.id), eq(posts.xPostId, XPostId.make("13")))
+        )
+
+        const longest = yield* stats.longestWaiting(user.id, 10)
+        const count = yield* stats.waitingCount(user.id)
+
+        assert.deepStrictEqual(
+          [longest.map((each) => each.person.handle), [...count.byAccount], count.people],
+          [["ana", "bo"], [[account.id, 2]], 2]
+        )
       }))
 
     it.effect("clears on Done, and opens again on a newer post of theirs", () =>

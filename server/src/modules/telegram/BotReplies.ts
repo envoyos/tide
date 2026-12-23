@@ -29,6 +29,9 @@ interface Reply {
   readonly actions?: ReadonlyArray<ChatUi.Action>
 }
 
+// Waiting is ranked by circle in Suggestions. Telegram lists the longest waiting across all circles, and counts the rest.
+const SHOWN_WAITING = 10
+
 /**
  * The linked owner's commands. Buttons are minted only for the entries shown.
  *
@@ -58,19 +61,12 @@ export class BotReplies extends Context.Service<BotReplies, {
       const buttons = yield* TelegramActions
       const { publicOrigin } = yield* AppConfig
 
-      // Waiting is ranked by circle in Suggestions. Telegram needs the oldest across all circles and an exact count.
-      const allWaiting = (userId: UserId) =>
-        people.waiting(userId, { pageSize: Number.MAX_SAFE_INTEGER }).pipe(
-          Effect.map((page) => page.items),
-          Effect.orDie
-        )
-
       const home = Effect.fn("BotReplies.home")(function*(userId: UserId) {
         const [mine, done, waiting, openWindows, open] = yield* Effect.all([
           accounts.list(userId),
           progress.list(userId, {}).pipe(Effect.orDie),
-          allWaiting(userId),
-          windows.list(userId, {}).pipe(Effect.orDie),
+          people.waitingCount(userId),
+          windows.openCount(userId),
           db.select({ account: suggestions.accountId, total: count() }).from(suggestions).where(and(
             eq(suggestions.userId, userId),
             inArray(suggestions.status, [...OpenStatus.literals])
@@ -81,8 +77,8 @@ export class BotReplies extends Context.Service<BotReplies, {
           return {
             account: account.handle,
             open: open.find((row) => row.account === account.id)?.total ?? 0,
-            waiting: waiting.filter((row) => row.accountId === account.id).length,
-            windows: openWindows.filter((row) => row.accountId === account.id).length,
+            waiting: waiting.byAccount.get(account.id) ?? 0,
+            windows: openWindows.get(account.id) ?? 0,
             progress: today == null ? null : progressLine(account.handle, today)
           }
         }))
@@ -94,11 +90,9 @@ export class BotReplies extends Context.Service<BotReplies, {
 
       const waiting = Effect.fn("BotReplies.waiting")(function*(userId: UserId) {
         const mine = yield* accounts.list(userId)
-        const all = yield* allWaiting(userId)
-        const shown = all.toSorted((a, b) => a.waitingSince.epochMilliseconds - b.waitingSince.epochMilliseconds).slice(
-          0,
-          10
-        )
+        const shown = yield* people.longestWaiting(userId, SHOWN_WAITING)
+        const { byAccount } = yield* people.waitingCount(userId)
+        const all = [...byAccount.values()].reduce((total, each) => total + each, 0)
         const now = yield* DateTime.now
         const markdown = waitingMessage(
           shown.map((row) => ({
@@ -106,7 +100,7 @@ export class BotReplies extends Context.Service<BotReplies, {
             account: mine.find((a) => a.id === row.accountId)?.handle ?? "?",
             days: Math.floor((now.epochMilliseconds - row.waitingSince.epochMilliseconds) / 86_400_000)
           })),
-          all.length - shown.length
+          all - shown.length
         )
         const actions = yield* Effect.forEach(shown, (row, i) =>
           buttons.button(userId, {

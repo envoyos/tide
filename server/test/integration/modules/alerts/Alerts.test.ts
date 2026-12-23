@@ -79,6 +79,7 @@ layer(TestFeatures)("Alerts", (it) => {
         yield* (yield* Alerts).brief(user.id)
         const [message] = yield* chat.messages(thread)
         const reply = yield* chat.click(message!.id, "br")
+        assert.include(message?.text, "1 person is waiting for an answer.")
         assert.deepStrictEqual(yield* (yield* TelegramActions).take(user.id, reply.value!), {
           _tag: "Action",
           action: { _tag: "briefReply", accountId: account.id, postId: XPostId.make("11") }

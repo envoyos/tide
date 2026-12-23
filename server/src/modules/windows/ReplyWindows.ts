@@ -13,7 +13,7 @@ import {
   WindowTriage,
   windowTriagePrompt
 } from "@envoyos/tide-domain/windows/WindowJobs"
-import { and, asc, count, eq, gte, inArray, isNotNull, sql } from "drizzle-orm"
+import { and, asc, count, eq, gte, inArray, isNotNull, isNull, sql } from "drizzle-orm"
 import * as Context from "effect/Context"
 import * as DateTime from "effect/DateTime"
 import * as Duration from "effect/Duration"
@@ -58,6 +58,8 @@ export class ReplyWindows extends Context.Service<ReplyWindows, {
     userId: UserId,
     query: { readonly account?: AccountId | undefined }
   ) => Effect.Effect<ReadonlyArray<OpenWindow>, NotFound>
+  /** How many windows `list` would show, per account. */
+  readonly openCount: (userId: UserId) => Effect.Effect<ReadonlyMap<AccountId, number>>
 }>()("@envoyos/tide-server/ReplyWindows") {
   static readonly layer = Layer.effect(
     ReplyWindows,
@@ -287,7 +289,24 @@ export class ReplyWindows extends Context.Service<ReplyWindows, {
         }).sort((a, b) => a.closesAt.epochMilliseconds - b.closesAt.epochMilliseconds)
       })
 
-      return ReplyWindows.of({ open, list })
+      const openCount = Effect.fn("ReplyWindows.openCount")(function*(userId: UserId) {
+        const rows = yield* db.select({ accountId: replyWindows.accountId, total: count() }).from(replyWindows)
+          .innerJoin(
+            suggestions,
+            and(eq(suggestions.userId, replyWindows.userId), eq(suggestions.id, replyWindows.suggestionId))
+          ).innerJoin(
+            posts,
+            and(eq(posts.userId, replyWindows.userId), eq(posts.xPostId, replyWindows.postId), isNull(posts.deletedAt))
+          ).where(and(
+            eq(replyWindows.userId, userId),
+            eq(replyWindows.decision, "ping"),
+            isNotNull(replyWindows.pingedAt),
+            inArray(suggestions.status, [...OpenStatus.literals])
+          )).groupBy(replyWindows.accountId).pipe(Effect.orDie)
+        return new Map(rows.map((row) => [row.accountId, row.total]))
+      })
+
+      return ReplyWindows.of({ open, list, openCount })
     })
   )
 }
