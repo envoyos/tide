@@ -21,6 +21,9 @@ const PROPS = [
     description: "Runs when a page link or step is pressed."
   },
   { name: "pageCount", type: "number", description: "How many pages. Or pass total and pageSize." },
+  { name: "total", type: "number", description: "How many items, to count pages with pageSize." },
+  { name: "pageSize", type: "number", default: "10", description: "How many items fit on a page, with total." },
+  { name: "disabled", type: "boolean", default: "false", description: "Every page and step does nothing." },
   {
     name: "siblings",
     type: "number",
