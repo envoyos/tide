@@ -30,17 +30,17 @@ function Timeline() {
     <div className="flex w-full max-w-[560px] flex-col gap-3">
       <DemoBar>{control}</DemoBar>
       {state === "error" ?
-        <LoadProblem onRetry={retry}>Unable to load activity.</LoadProblem> :
+        <LoadProblem onRetry={retry}>Couldn't load your activity.</LoadProblem> :
         state === "empty" ?
         (
           <Empty
             icon={ICON}
-            title="Nothing yet today"
-            description="What you do on X shows up here as you browse."
+            title="Nothing captured yet"
+            description="Browse X with the extension on, and what you read and do shows up here."
           />
         ) :
         (
-          <Skeleton data={state === "loading" ? null : ACTIVITY} sample={ACTIVITY} label="Loading activity">
+          <Skeleton data={state === "loading" ? null : ACTIVITY} sample={ACTIVITY} label="Loading your activity">
             {(items) => (
               <ul className="rounded-[10px] bg-bg px-4 shadow-card dark:bg-bg-2 [&>li+li]:border-t [&>li+li]:border-hairline dark:[&>li+li]:border-border">
                 {items.map((item, index) => (

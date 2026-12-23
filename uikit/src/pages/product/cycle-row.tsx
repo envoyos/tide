@@ -1,9 +1,9 @@
-import { useCallback, useState } from "react"
+import { useState } from "react"
 
-import { SegmentedControl, SegmentedControlItem } from "@envoyos/tide-ui/segmented-control"
 import { CycleRow } from "@envoyos/tide-ui/tide/agent/cycle-row"
 import { SettingsSection } from "@envoyos/tide-ui/tide/settings/settings-section"
 
+import { ChoiceBar } from "../../docs/choice-bar.tsx"
 import { Note, Preview, Section } from "../../docs/kit.tsx"
 import { CYCLES } from "../../docs/samples/tide.ts"
 import { DemoBar } from "../../docs/states.tsx"
@@ -18,21 +18,22 @@ export const meta: PageMeta = {
   uses: ["date-fns"]
 }
 
-const ZONES = { "Europe/London": "London", "Asia/Kolkata": "Kolkata", "America/New_York": "New York" } as const
+const ZONES = [
+  ["Europe/London", "London"],
+  ["Asia/Kolkata", "Kolkata"],
+  ["America/New_York", "New York"]
+] as const
+
+type Zone = (typeof ZONES)[number][0]
 
 function Cycles() {
-  const [zone, setZone] = useState<keyof typeof ZONES>("Europe/London")
-  const change = useCallback((value: string | null) => setZone((value ?? "Europe/London") as keyof typeof ZONES), [])
+  const [zone, setZone] = useState<Zone>("Europe/London")
   return (
     <div className="flex w-full max-w-[680px] flex-col gap-3">
       <DemoBar>
-        <SegmentedControl size="sm" value={zone} onValueChange={change} aria-label="Time zone">
-          {Object.entries(ZONES).map(([value, label]) => (
-            <SegmentedControlItem key={value} value={value}>{label}</SegmentedControlItem>
-          ))}
-        </SegmentedControl>
+        <ChoiceBar label="Time zone" options={ZONES} value={zone} onChange={setZone} />
       </DemoBar>
-      <SettingsSection title="Cycles" description="The newest first.">
+      <SettingsSection title="Recent cycles">
         <CycleRow cycle={CYCLES.running} timeZone={zone} />
         <CycleRow cycle={CYCLES.finished} timeZone={zone} />
         <CycleRow cycle={CYCLES.long} timeZone={zone} />
@@ -49,7 +50,7 @@ export default function CycleRowPage() {
         <Cycles />
       </Preview>
       <Note>
-        Times are in the owner's time zone; switch it above. The summary keeps its line breaks and folds past three
+        Times are in the owner's time zone. Switch it above. The summary keeps its line breaks and folds past three
         lines behind Show all. A cycle running for 3 hours is left unfinished by the next start.
       </Note>
     </Section>

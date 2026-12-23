@@ -7,7 +7,6 @@ import { Button } from "@envoyos/tide-ui/button"
 import type { EditorImages } from "@envoyos/tide-ui/tide/suggestions/editor-images"
 import { editsInline, SuggestionEditor } from "@envoyos/tide-ui/tide/suggestions/suggestion-editor"
 import { toast } from "@envoyos/tide-ui/toast"
-import * as Effect from "effect/Effect"
 
 import { ChoiceBar } from "../../docs/choice-bar.tsx"
 import { Note, Preview, Section } from "../../docs/kit.tsx"
@@ -44,23 +43,23 @@ const WITH_IMAGE: Draft = {
 const EXAMPLE_IMAGES: EditorImages = {
   known: [{ id: MediaId.make("media_01m9d3xr80f8dr5gymwqvafe69"), url: scene("1015", 1200, 800) }],
   upload: () => (file, onProgress) =>
-    Effect.gen(function*() {
-      for (let step = 1; step <= 5; step++) {
-        yield* Effect.sleep("200 millis")
+    new Promise((resolve) => {
+      let step = 0
+      const tick = () => {
+        step++
         onProgress(step / 5)
+        if (step < 5) return void setTimeout(tick, 200)
+        resolve({
+          id: MediaId.make(`media_01m9d3xr80f8dr5gymwqvafe${crypto.randomUUID().slice(0, 2)}`),
+          url: URL.createObjectURL(file)
+        })
       }
-      return {
-        id: MediaId.make(`media_01m9d3xr80f8dr5gymwqvafe${crypto.randomUUID().slice(0, 2)}`),
-        url: URL.createObjectURL(file)
-      }
+      setTimeout(tick, 200)
     }),
   remove: () => {}
 }
 
-const saved = () => {
-  toast.success({ title: "Saved your version", description: "Example: nothing changes." })
-  return true
-}
+const saved = () => toast.success({ title: "Your version is saved" })
 const cancelled = () => toast({ title: "Cancelled" })
 
 function Kinds() {
@@ -83,7 +82,7 @@ function Kinds() {
   }, [])
   const save = useCallback(() => {
     setOpen(false)
-    return saved()
+    saved()
   }, [])
   if (entry === undefined) return null
   const presentation = choice === "kind" ? (editsInline(kind) ? "inline" : "dialog") : choice
@@ -131,7 +130,7 @@ function LongThread() {
   const hide = useCallback(() => setOpen(false), [])
   const save = useCallback(() => {
     setOpen(false)
-    return saved()
+    saved()
   }, [])
   return (
     <div className="flex w-full max-w-[560px] flex-col gap-4">
@@ -196,9 +195,7 @@ export default function SuggestionEditorPage() {
         </Preview>
         <Note>
           Each image uploads with its progress under it and joins the saved draft once it arrives; a failed one can be
-          tried again or removed. Removing one still uploading stops it, and removing a saved one deletes it. A file
-          over X's limit (5 MB, or 15 MB for a GIF) is refused before it is sent. Example: these uploads stay in the
-          page.
+          tried again or removed. Removing one deletes it. Example: these uploads stay in the page.
         </Note>
       </Section>
 

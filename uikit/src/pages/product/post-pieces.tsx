@@ -62,7 +62,7 @@ function Pill() {
         <NewItemsPill
           count={count}
           faces={PILL_FACES}
-          label={count === 1 ? "1 new suggestion" : `${count} new suggestions`}
+          label="New suggestions"
           onReveal={reset}
           className="absolute inset-x-0 top-3"
         />

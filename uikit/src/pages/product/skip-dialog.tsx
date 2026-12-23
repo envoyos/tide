@@ -17,43 +17,25 @@ export const meta: PageMeta = {
   uses: ["@ui-sdk/react/popover"]
 }
 
-const skipped = ({ reasons, note }: SkipFeedback) => {
+const restored = () => toast("Back in the tray")
+const skipped = ({ reasons, note }: SkipFeedback) =>
   toast.success({
-    title: reasons.length === 0 && note === undefined ? "Skipped" : "Skipped, and your agent will read why",
-    ...(note === undefined ? {} : { description: note })
+    title: reasons.length === 0 && note === undefined ? "Skipped" : "Skipped. Your agent will read why.",
+    action: { label: "Undo", onAction: restored }
   })
-  return true
-}
 
 function Demos() {
   const [anchor, setAnchor] = useState<HTMLElement | null>(null)
-  const [open, setOpen] = useState<"post" | "reply" | null>(null)
-  const close = useCallback((next: boolean) => {
-    if (!next) setOpen(null)
-  }, [])
-  const post = useCallback((event: MouseEvent<HTMLElement>) => {
+  const [open, setOpen] = useState(false)
+  const show = useCallback((event: MouseEvent<HTMLElement>) => {
     setAnchor(event.currentTarget)
-    setOpen("post")
-  }, [])
-  const reply = useCallback((event: MouseEvent<HTMLElement>) => {
-    setAnchor(event.currentTarget)
-    setOpen("reply")
+    setOpen(true)
   }, [])
   return (
     <div className="flex w-full max-w-[600px] flex-col gap-4">
       <DemoBar />
-      <div className="flex flex-wrap justify-center gap-2">
-        <Button variant="secondary" onClick={post}>Skip a post</Button>
-        <Button variant="secondary" onClick={reply}>Skip a reply</Button>
-      </div>
-      <SkipDialog anchor={anchor} open={open === "post"} onOpenChange={close} onSkip={skipped} title="Skip this post" />
-      <SkipDialog
-        anchor={anchor}
-        open={open === "reply"}
-        onOpenChange={close}
-        onSkip={skipped}
-        title="Skip this reply"
-      />
+      <Button variant="secondary" onClick={show} className="self-center">Skip…</Button>
+      <SkipDialog anchor={anchor} open={open} onOpenChange={setOpen} onSkip={skipped} />
     </div>
   )
 }
@@ -69,8 +51,8 @@ export default function SkipDialogPage() {
       </Preview>
       <Note>
         The line beside Skip says what will go to the agent: a quick skip, the reasons picked, or the user's words. ⌘↩
-        in the field skips. Opened from a row's ⋯ menu or with S in Suggestions. The agent reads the reasons and words
-        over MCP (tide_suggestions_feedback) before it proposes again.
+        in the field skips. Open it from a row's ⋯ menu, or press S in Suggestions. The agent reads the reasons and
+        words before it proposes again.
       </Note>
     </Section>
   )

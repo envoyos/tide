@@ -45,7 +45,7 @@ export default function States() {
         </span>
       </div>
       {state === "error" ?
-        <LoadProblem onRetry={retry}>Unable to load this post.</LoadProblem> :
+        <LoadProblem onRetry={retry}>Couldn't load this post.</LoadProblem> :
         state === "empty" ?
         (
           <Empty

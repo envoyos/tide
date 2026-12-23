@@ -38,13 +38,13 @@ function CardStates() {
     <div className="flex w-full max-w-[480px] flex-col gap-3">
       <DemoBar>{control}</DemoBar>
       {state === "error" ?
-        <LoadProblem onRetry={retry}>Unable to load people.</LoadProblem> :
+        <LoadProblem onRetry={retry}>Couldn't load this list.</LoadProblem> :
         state === "empty" ?
         (
           <Empty
             icon={ICON}
             title="No one here yet"
-            description="People show up as the extension sees them on X."
+            description="This list updates as the extension sees activity on X."
           />
         ) :
         (
@@ -83,7 +83,7 @@ function HeaderStates() {
     <div className="flex w-full max-w-[640px] flex-col gap-3">
       <DemoBar>{control}</DemoBar>
       {state === "error" ?
-        <LoadProblem onRetry={retry}>Unable to load this profile.</LoadProblem> :
+        <LoadProblem onRetry={retry}>Couldn't load this person.</LoadProblem> :
         (
           <Skeleton data={state === "loading" ? null : MIRA} sample={MIRA} label="Loading profile">
             {(person) => <Profile person={person} />}
