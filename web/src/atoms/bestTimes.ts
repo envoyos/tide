@@ -4,7 +4,8 @@ import type { AccountId } from "@envoyos/tide-domain/Ids"
 import type { BestTimesGrid } from "@envoyos/tide-domain/results/BestTimes"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import * as Atom from "effect/reactivity/Atom"
-import { liveReactivityKey, TideApiClient } from "../lib/api/client.ts"
+import { TideApiClient } from "../lib/api/client.ts"
+import { liveReactivityKey } from "../lib/api/reactivity.ts"
 import { scopedAccountsAtom } from "./accounts.ts"
 
 /** The account's best times grid: 168 hours of the week in the user's time zone, and what it was made from. */

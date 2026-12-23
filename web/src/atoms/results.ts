@@ -1,7 +1,8 @@
 // How each account's own posts did, as Results and Growth both read it.
 import type { AccountId } from "@envoyos/tide-domain/Ids"
 import * as Atom from "effect/reactivity/Atom"
-import { liveReactivityKey, TideApiClient } from "../lib/api/client.ts"
+import { TideApiClient } from "../lib/api/client.ts"
+import { liveReactivityKey } from "../lib/api/reactivity.ts"
 
 const LIVE = [liveReactivityKey]
 

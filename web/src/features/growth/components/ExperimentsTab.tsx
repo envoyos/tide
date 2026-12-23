@@ -25,6 +25,7 @@ import { CircleSlashIcon, FlaskConicalIcon } from "lucide-react"
 import { type SyntheticEvent, useCallback, useMemo, useState } from "react"
 import { CardEmpty } from "../../../components/CardEmpty.tsx"
 import { useNow } from "../../../hooks/useNow.ts"
+import { experimentsReactivityKey } from "../../../lib/api/reactivity.ts"
 import { abandonExperimentAtom, experimentAtom, experimentsAtom } from "../atoms/experiments.ts"
 import { daysLeftWords, intervalWords, phaseOf, VARIABLE_WORDS } from "../model/experiments.ts"
 
@@ -65,7 +66,7 @@ function Card({ experiment, now }: { readonly experiment: Experiment; readonly n
   const [confirming, setConfirming] = useState(false)
   const ask = useCallback(() => setConfirming(true), [])
   const confirm = useCallback(async () => {
-    const exit = await abandon({ params: { id: experiment.id }, reactivityKeys: ["experiments"] })
+    const exit = await abandon({ params: { id: experiment.id }, reactivityKeys: [experimentsReactivityKey] })
     if (Exit.isSuccess(exit)) {
       toast.success({ title: "Experiment abandoned", description: "Its posts stay as they are." })
     } else {

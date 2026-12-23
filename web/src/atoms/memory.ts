@@ -10,7 +10,8 @@ import type {
 } from "@envoyos/tide-domain/memory/Memory"
 import * as Effect from "effect/Effect"
 import * as Atom from "effect/reactivity/Atom"
-import { liveReactivityKey, memoryReactivityKey, TideApiClient } from "../lib/api/client.ts"
+import { TideApiClient } from "../lib/api/client.ts"
+import { liveReactivityKey, memoryReactivityKey } from "../lib/api/reactivity.ts"
 import { pageOfKey, pagesFamily } from "../lib/paging.ts"
 
 /** What a memory list filters by; active and proposed entries without `status`. */

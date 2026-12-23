@@ -1,10 +1,11 @@
 // An account's experiments: the list, each one's state (arms, posts, medians, intervals), and Abandon.
 import type { AccountId, ExperimentId } from "@envoyos/tide-domain/Ids"
 import * as Atom from "effect/reactivity/Atom"
-import { liveReactivityKey, suggestionsReactivityKey, TideApiClient } from "../../../lib/api/client.ts"
+import { TideApiClient } from "../../../lib/api/client.ts"
+import { experimentsReactivityKey, liveReactivityKey, suggestionsReactivityKey } from "../../../lib/api/reactivity.ts"
 
 // Read again after Abandon; a posted suggestion moves an arm's count, so suggestions changing reads them too.
-const KEYS = ["experiments", suggestionsReactivityKey, liveReactivityKey]
+const KEYS = [experimentsReactivityKey, suggestionsReactivityKey, liveReactivityKey]
 
 /** The account's experiments, running first. */
 export const experimentsAtom = Atom.family((account: AccountId) =>

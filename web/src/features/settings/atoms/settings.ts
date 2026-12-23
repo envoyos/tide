@@ -2,23 +2,16 @@ import type { AccountChanges } from "@envoyos/tide-domain/accounts/Account"
 import type { AccountId, DeviceId } from "@envoyos/tide-domain/Ids"
 import * as Effect from "effect/Effect"
 import * as Atom from "effect/reactivity/Atom"
+import { TideApiClient } from "../../../lib/api/client.ts"
 import {
   accountsReactivityKey,
   devicesReactivityKey,
   liveReactivityKey,
   modelsReactivityKey,
+  securityReactivityKey,
   storageReactivityKey,
-  TideApiClient
-} from "../../../lib/api/client.ts"
-
-/** Devices: their list, made, renamed and revoked. */
-export { devicesReactivityKey }
-
-/** Passkeys, sessions and the security log, which every change to them writes. */
-export const securityReactivityKey = "security"
-
-/** The linked Telegram chat. */
-export const telegramReactivityKey = "telegram"
+  telegramReactivityKey
+} from "../../../lib/api/reactivity.ts"
 
 export const devicesAtom = TideApiClient.query("devices", "list", {
   reactivityKeys: [devicesReactivityKey, liveReactivityKey]

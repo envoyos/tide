@@ -1,8 +1,9 @@
 import type { MediaId, SuggestionId } from "@envoyos/tide-domain/Ids"
 import * as Effect from "effect/Effect"
 import * as Atom from "effect/reactivity/Atom"
-import { storageReactivityKey, suggestionsReactivityKey, TideApiClient } from "../lib/api/client.ts"
+import { TideApiClient } from "../lib/api/client.ts"
 import { transfer } from "../lib/api/imageUpload.ts"
+import { storageReactivityKey, suggestionsReactivityKey } from "../lib/api/reactivity.ts"
 
 /** Short-lived links to a draft's images, in order, keyed by their ids joined with commas. */
 export const draftImagesAtom = Atom.family((ids: string) =>

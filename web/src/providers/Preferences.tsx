@@ -14,6 +14,7 @@ import { type ReactNode, useCallback, useEffect, useMemo, useRef } from "react"
 
 import { accountScopeAtom } from "../atoms/accounts.ts"
 import { preferencesAtom, savePreferenceAtom } from "../atoms/session.ts"
+import { preferencesReactivityKey } from "../lib/api/reactivity.ts"
 import { browserRegistry } from "../lib/atomRegistry.ts"
 
 const decodePreference = Schema.decodeUnknownExit(Preference)
@@ -37,7 +38,7 @@ export function Preferences({ children }: { children: ReactNode }) {
     }
     // Serialize rapid changes so the last account selection survives out-of-order replies.
     pending.current = pending.current.then(async () => {
-      const exit = await save({ payload: preference.value, reactivityKeys: ["preferences"] })
+      const exit = await save({ payload: preference.value, reactivityKeys: [preferencesReactivityKey] })
       if (Exit.isFailure(exit)) toast.error({ title: "Couldn't save display settings" })
     })
   }, [save])

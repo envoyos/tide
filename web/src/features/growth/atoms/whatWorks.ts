@@ -3,12 +3,8 @@ import type { AccountId, XPostId } from "@envoyos/tide-domain/Ids"
 import type { PostTagsInput } from "@envoyos/tide-domain/tags/Tags"
 import * as Effect from "effect/Effect"
 import * as Atom from "effect/reactivity/Atom"
-import {
-  liveReactivityKey,
-  postTagsReactivityKey,
-  suggestionsReactivityKey,
-  TideApiClient
-} from "../../../lib/api/client.ts"
+import { TideApiClient } from "../../../lib/api/client.ts"
+import { liveReactivityKey, postTagsReactivityKey, suggestionsReactivityKey } from "../../../lib/api/reactivity.ts"
 
 /** The days What works reads: four weeks, or about three months. */
 export type StatsDays = "28" | "90"

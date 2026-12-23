@@ -9,7 +9,8 @@ import { CameraIcon } from "lucide-react"
 import { type ChangeEvent, useCallback, useRef, useState } from "react"
 import { profilePhotoAtom } from "../../../atoms/session.ts"
 import { ProfileAvatar } from "../../../components/ProfileAvatar.tsx"
-import { sessionReactivityKey, TideApiClient } from "../../../lib/api/client.ts"
+import { TideApiClient } from "../../../lib/api/client.ts"
+import { sessionReactivityKey } from "../../../lib/api/reactivity.ts"
 
 const savePhotoAtom = TideApiClient.mutation("me", "setPhoto")
 const formats = ["image/jpeg", "image/png", "image/webp"]

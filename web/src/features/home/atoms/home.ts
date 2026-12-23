@@ -5,7 +5,8 @@ import * as DateTime from "effect/DateTime"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import * as Atom from "effect/reactivity/Atom"
 import { accountsAtom, scopedAccountsAtom } from "../../../atoms/accounts.ts"
-import { liveReactivityKey, suggestionsReactivityKey, TideApiClient } from "../../../lib/api/client.ts"
+import { TideApiClient } from "../../../lib/api/client.ts"
+import { liveReactivityKey, suggestionsReactivityKey } from "../../../lib/api/reactivity.ts"
 import { retryable } from "../../../lib/retryable.ts"
 
 /** What Home shows of an account's open suggestions: how many wait for review, the next one, the next scheduled. */

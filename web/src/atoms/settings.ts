@@ -1,7 +1,8 @@
 import type { Settings } from "@envoyos/tide-domain/settings/Settings"
 import * as Effect from "effect/Effect"
 import * as Atom from "effect/reactivity/Atom"
-import { liveReactivityKey, settingsReactivityKey, TideApiClient } from "../lib/api/client.ts"
+import { TideApiClient } from "../lib/api/client.ts"
+import { liveReactivityKey, settingsReactivityKey } from "../lib/api/reactivity.ts"
 import { duringRefresh, take } from "../lib/launch.ts"
 
 /** The user's time zone, quiet hours and notification settings. */

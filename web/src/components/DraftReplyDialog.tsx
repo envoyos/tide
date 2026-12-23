@@ -18,7 +18,7 @@ import * as Schema from "effect/Schema"
 import { type ChangeEvent, type KeyboardEvent, useCallback, useEffect, useMemo, useState } from "react"
 import { createSuggestionAtom } from "../atoms/suggestions.ts"
 import { useAccountRef, useAccountRefs } from "../hooks/useAccountRef.ts"
-import { suggestionsReactivityKey } from "../lib/api/client.ts"
+import { suggestionsReactivityKey } from "../lib/api/reactivity.ts"
 import { charactersLeft, DraftReply, replyingAs, replyInput } from "../lib/draftReply.ts"
 
 const validateText = Schema.toStandardSchemaV1(DraftReply.fields.text)

@@ -3,7 +3,8 @@ import type { ActivityKind } from "@envoyos/tide-domain/activity/Activity"
 import type { AccountId } from "@envoyos/tide-domain/Ids"
 import * as DateTime from "effect/DateTime"
 import * as Atom from "effect/reactivity/Atom"
-import { liveReactivityKey, TideApiClient } from "../../../lib/api/client.ts"
+import { TideApiClient } from "../../../lib/api/client.ts"
+import { liveReactivityKey } from "../../../lib/api/reactivity.ts"
 import { pageKey, pageOfKey, pagesFamily } from "../../../lib/paging.ts"
 
 /** A list's query, as its page keys hold it: the account, and the timeline's kinds or the reading list's dwell. */

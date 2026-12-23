@@ -15,12 +15,8 @@ import * as AsyncResult from "effect/reactivity/AsyncResult"
 import * as Atom from "effect/reactivity/Atom"
 import { accountProfilesAtom, scopedAccountsAtom } from "../../../atoms/accounts.ts"
 import { openSuggestionsAtom } from "../../../atoms/suggestions.ts"
-import {
-  liveReactivityKey,
-  planReactivityKey,
-  suggestionsReactivityKey,
-  TideApiClient
-} from "../../../lib/api/client.ts"
+import { TideApiClient } from "../../../lib/api/client.ts"
+import { liveReactivityKey, planReactivityKey, suggestionsReactivityKey } from "../../../lib/api/reactivity.ts"
 import { draftsOf, linksOf, postsOf, proposedOf } from "../model/calendar.ts"
 
 /** An account's week from its Monday (`2026-12-07`): scheduled and posted posts day by day. */

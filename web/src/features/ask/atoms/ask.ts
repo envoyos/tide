@@ -8,18 +8,16 @@ import type * as AgUiSchema from "effect/ai/AgUiSchema"
 import * as Effect from "effect/Effect"
 import * as Atom from "effect/reactivity/Atom"
 import * as Stream from "effect/Stream"
+import { TideApiClient } from "../../../lib/api/client.ts"
+import { transfer } from "../../../lib/api/imageUpload.ts"
 import {
+  askReactivityKey,
   liveReactivityKey,
   modelsReactivityKey,
   storageReactivityKey,
-  suggestionsReactivityKey,
-  TideApiClient
-} from "../../../lib/api/client.ts"
-import { transfer } from "../../../lib/api/imageUpload.ts"
+  suggestionsReactivityKey
+} from "../../../lib/api/reactivity.ts"
 import { pageOfKey, pagesFamily } from "../../../lib/paging.ts"
-
-/** Conversations: the list of past asks, which every turn renames or moves up. */
-export const askReactivityKey = "ask"
 
 const conversationsPageAtom = Atom.family((key: string) => {
   const { query, token } = pageOfKey(key)

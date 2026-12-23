@@ -2,7 +2,8 @@
 // how focused its own posts are.
 import type { AccountId } from "@envoyos/tide-domain/Ids"
 import * as Atom from "effect/reactivity/Atom"
-import { liveReactivityKey, TideApiClient } from "../../../lib/api/client.ts"
+import { TideApiClient } from "../../../lib/api/client.ts"
+import { liveReactivityKey } from "../../../lib/api/reactivity.ts"
 import type { MixWindow } from "../model/mix.ts"
 
 const LIVE = [liveReactivityKey]

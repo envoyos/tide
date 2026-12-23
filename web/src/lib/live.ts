@@ -2,7 +2,7 @@
 // show it read again. Events are a wake-up, not the record: on each Refresh, sent when a stream reopens or may have
 // missed a change, every query tagged `live` reads again.
 import { ClientOutdated, Unauthenticated } from "@envoyos/tide-domain/Errors"
-import { heartbeatInterval, type LiveChange, type LiveEvent } from "@envoyos/tide-domain/events/LiveEvent"
+import { heartbeatInterval, type LiveEvent } from "@envoyos/tide-domain/events/LiveEvent"
 import * as Data from "effect/Data"
 import * as Duration from "effect/Duration"
 import * as Effect from "effect/Effect"
@@ -10,19 +10,8 @@ import * as Atom from "effect/reactivity/Atom"
 import * as Reactivity from "effect/reactivity/Reactivity"
 import * as Schedule from "effect/Schedule"
 import * as Stream from "effect/Stream"
-import {
-  accountsReactivityKey,
-  cyclesReactivityKey,
-  devicesReactivityKey,
-  libraryReactivityKey,
-  liveReactivityKey,
-  memoryReactivityKey,
-  peopleReactivityKey,
-  planReactivityKey,
-  sessionReactivityKey,
-  suggestionsReactivityKey,
-  TideApiClient
-} from "./api/client.ts"
+import { TideApiClient } from "./api/client.ts"
+import { keysOfChange, liveReactivityKey, type ReactivityKey, sessionReactivityKey } from "./api/reactivity.ts"
 
 /**
  * The stream's state, for whatever shows it: `outdated` means this build must reload, `signedOut` that the session
@@ -34,32 +23,6 @@ export const connectionAtom = Atom.make<Connection>("connecting")
 
 /** The stream ended or went silent (a deploy, a restart, a dead proxy): treated as a dropped connection. */
 class StreamClosed extends Data.TaggedError("StreamClosed") {}
-
-/** What each change makes the screens read again. */
-const keysOf = (change: LiveChange): ReadonlyArray<string> => {
-  switch (change) {
-    case "device.paired":
-      return [devicesReactivityKey]
-    case "memory.changed":
-      return [memoryReactivityKey]
-    // A cycle writes suggestions, so they read the cycles again too: Home's header shows the last one.
-    case "suggestion.created":
-    case "suggestion.changed":
-    case "reminder.sent":
-      return [suggestionsReactivityKey, planReactivityKey, cyclesReactivityKey]
-    case "suggestion.posted":
-      return [suggestionsReactivityKey, planReactivityKey, accountsReactivityKey]
-    // People read again only when who stands where or waits changed, not on every page the extension parses.
-    case "capture.parsed":
-      return [accountsReactivityKey, suggestionsReactivityKey, planReactivityKey, libraryReactivityKey]
-    case "waiting.changed":
-    case "people.changed":
-      return [peopleReactivityKey]
-    // A window comes with its suggestion: Home's windows and list both read again.
-    case "window.opened":
-      return [suggestionsReactivityKey]
-  }
-}
 
 // 1s, 2s, 4s… between attempts, never more than 30s.
 const reconnectSchedule = Schedule.min([Schedule.exponential("1 second"), Schedule.spaced("30 seconds")])
@@ -73,7 +36,7 @@ export const liveEventAtom = TideApiClient.runtime.atom((get) => {
   // Every stream opens with a Refresh. The page has just read everything on the first one, so only later ones count.
   let opened = false
   const setConnection = (connection: Connection) => Effect.sync(() => get.set(connectionAtom, connection))
-  const keysFor = (event: LiveEvent): ReadonlyArray<string> => {
+  const keysFor = (event: LiveEvent): ReadonlyArray<ReactivityKey> => {
     switch (event._tag) {
       case "Heartbeat":
         return []
@@ -83,7 +46,7 @@ export const liveEventAtom = TideApiClient.runtime.atom((get) => {
         return first ? [] : [liveReactivityKey]
       }
       case "Changed":
-        return keysOf(event.change)
+        return keysOfChange(event.change)
     }
   }
 

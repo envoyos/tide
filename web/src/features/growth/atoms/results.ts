@@ -3,12 +3,8 @@
 import type { AccountId, XPostId } from "@envoyos/tide-domain/Ids"
 import * as Atom from "effect/reactivity/Atom"
 import { audienceAtom, growthAtom, resultPostsAtom } from "../../../atoms/results.ts"
-import {
-  liveReactivityKey,
-  postTagsReactivityKey,
-  suggestionsReactivityKey,
-  TideApiClient
-} from "../../../lib/api/client.ts"
+import { TideApiClient } from "../../../lib/api/client.ts"
+import { liveReactivityKey, postTagsReactivityKey, suggestionsReactivityKey } from "../../../lib/api/reactivity.ts"
 
 const LIVE = [liveReactivityKey]
 
