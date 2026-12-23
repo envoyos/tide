@@ -74,8 +74,14 @@ export const captureHealthAtom = TideApiClient.query("captures", "health", {
   reactivityKeys: [accountsReactivityKey, liveReactivityKey]
 })
 
-/** The user's rebuilds from stored captures, newest first. */
+/** The user's rebuilds and restores of stored captures, newest first. */
 export const rebuildsAtom = TideApiClient.query("captures", "rebuilds", { reactivityKeys: [liveReactivityKey] })
+
+/** Starts a rebuild from stored captures, or its dry run first. */
+export const startRebuildAtom = TideApiClient.mutation("captures", "rebuild")
+
+/** Starts a restore of stored captures after a reset. */
+export const startRestoreAtom = TideApiClient.mutation("captures", "restore")
 
 export const storageAtom = TideApiClient.query("me", "storage", {
   reactivityKeys: [storageReactivityKey, liveReactivityKey]

@@ -1,10 +1,14 @@
 import type { UnknownOperation } from "@envoyos/tide-domain/capture/CaptureHealth"
 import type { OperationDrift } from "@envoyos/tide-domain/capture/Drift"
 import { Badge } from "@envoyos/tide-ui/badge"
+import { Link } from "@tanstack/react-router"
 import * as DateTime from "effect/DateTime"
+
 import { appName } from "../../../lib/identity.ts"
 import { agoWords } from "../model/words.ts"
+import { REBUILD_ANCHOR } from "./RebuildControls.tsx"
 
+const LINK = "rounded-xs font-medium text-accent-700 underline-offset-4 focus-ring hover:underline dark:text-accent"
 const LIST = "mb-3.5 grid grid-cols-[minmax(0,1fr)] gap-3 border-s border-divider ps-4"
 
 /**
@@ -53,8 +57,10 @@ export function CaptureDrift({ drift, unknown, now }: {
             ))}
           </ul>
           <p className="text-[13px] leading-[19px] text-fg-muted">
-            Check Keep raw captures before shortening retention. Only saved batches can be read again after a parser
-            fix.
+            Once a parser fix ships,{" "}
+            <Link to="/settings/extension" hash={REBUILD_ANCHOR} className={LINK}>rebuild from captures</Link>{" "}
+            to read them again. Only kept batches can be read again, so check Keep raw captures before shortening
+            retention.
           </p>
         </>
       )}

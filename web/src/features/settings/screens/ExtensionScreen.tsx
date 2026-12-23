@@ -26,6 +26,7 @@ import { captureHealthAtom, rebuildsAtom } from "../atoms/settings.ts"
 import { CaptureDrift } from "../components/CaptureDrift.tsx"
 import { ConfirmDialog } from "../components/ConfirmDialog.tsx"
 import { Loaded } from "../components/Loaded.tsx"
+import { RebuildControls } from "../components/RebuildControls.tsx"
 import { RebuildRow } from "../components/RebuildRow.tsx"
 import { useSettingsChange } from "../hooks/useSettingsChange.ts"
 import { retentionLossWords, RETENTIONS, retentionShortens, retentionWords } from "../model/captures.ts"
@@ -52,6 +53,7 @@ const SAMPLE = new CaptureHealth({
 const SAMPLE_REBUILDS: ReadonlyArray<Rebuild> = [1, 2].map((n) =>
   new Rebuild({
     id: RebuildId.make(`rebuild_01jf8zq3m27ab8c4d5e6f7g8h${n}`),
+    kind: "rebuild",
     dryRun: n === 2,
     status: "done",
     selection: { from: null, to: null, belowVersion: 2, statuses: [] },
@@ -60,6 +62,7 @@ const SAMPLE_REBUILDS: ReadonlyArray<Rebuild> = [1, 2].map((n) =>
     failed: 0,
     parserVersion: 2,
     report: null,
+    restore: null,
     error: null,
     startedAt: DateTime.makeUnsafe(0),
     finishedAt: DateTime.makeUnsafe(60_000)
@@ -224,14 +227,18 @@ function RetentionRow({ saved }: { readonly saved: Settings }) {
 }
 
 function renderRebuilds(rebuilds: ReadonlyArray<Rebuild>) {
-  if (rebuilds.length === 0) {
-    return (
-      <p className="py-5 text-[14px] text-fg-muted">
-        No rebuilds yet. When Tide reprocesses saved captures, progress and results appear here.
-      </p>
-    )
-  }
-  return rebuilds.map((rebuild) => <RebuildRow key={rebuild.id} rebuild={rebuild} />)
+  return (
+    <>
+      <RebuildControls rebuilds={rebuilds} />
+      {rebuilds.length === 0 ?
+        (
+          <p className="py-5 text-[14px] text-fg-muted">
+            No rebuilds or restores yet. Their progress and results appear here.
+          </p>
+        ) :
+        rebuilds.map((rebuild) => <RebuildRow key={rebuild.id} rebuild={rebuild} />)}
+    </>
+  )
 }
 
 function renderHealth(health: CaptureHealth) {

@@ -3,16 +3,28 @@ import { SettingsRow } from "@envoyos/tide-ui/tide/settings/settings-section"
 import { format } from "date-fns"
 import * as DateTime from "effect/DateTime"
 import { CircleCheckIcon, FlaskConicalIcon, LoaderCircleIcon, TriangleAlertIcon } from "lucide-react"
-import { rebuildWords, reportWords } from "../model/captures.ts"
+import { rebuildWords, reportWords, restoreWords } from "../model/captures.ts"
 
 const DONE = <CircleCheckIcon className="text-valid-fg" />
 const DRY = <FlaskConicalIcon />
 const FAILED = <TriangleAlertIcon className="text-warning-fg" />
 const RUNNING = <LoaderCircleIcon className="text-accent-700 dark:text-accent" />
 
-/** One rebuild: a dry run or a real one, how far it got, when, with which parser, and a dry run's findings. */
+/**
+ * One run: a dry run, a real rebuild or a restore, how far it got, when, with which parser, and a dry run's findings or
+ * why it stopped.
+ */
 export function RebuildRow({ rebuild }: { readonly rebuild: Rebuild }) {
   const started = format(DateTime.toDateUtc(rebuild.startedAt), "EEE d MMM, HH:mm")
+  const restore = rebuild.kind === "restore"
+  const progress = !restore ?
+    rebuildWords(rebuild) :
+    rebuild.restore !== null ?
+    restoreWords(rebuild.restore) :
+    rebuild.status === "running" ?
+    "Reading the batches kept in storage." :
+    "Nothing restored."
+  const state = rebuild.status === "running" ? ", running" : rebuild.status === "failed" ? ", stopped" : ""
   return (
     <div className="not-last:shadow-[inset_0_-1px_0_var(--color-hairline)]">
       <SettingsRow
@@ -23,10 +35,10 @@ export function RebuildRow({ rebuild }: { readonly rebuild: Rebuild }) {
           : rebuild.dryRun
           ? DRY
           : DONE}
-        title={`${rebuild.dryRun ? "Dry run" : "Rebuild"} with parser ${rebuild.parserVersion}${
-          rebuild.status === "running" ? ", running" : rebuild.status === "failed" ? ", stopped" : ""
-        }`}
-        description={`${rebuildWords(rebuild)} Started ${started}.`}
+        title={restore ?
+          `Restore from storage${state}` :
+          `${rebuild.dryRun ? "Dry run" : "Rebuild"} with parser ${rebuild.parserVersion}${state}`}
+        description={`${progress} Started ${started}.`}
         className="shadow-none!"
       />
       {rebuild.report === null && rebuild.error === null ?

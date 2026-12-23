@@ -2,6 +2,7 @@ import { assert, describe, it } from "@effect/vitest"
 import {
   rebuildWords,
   reportWords,
+  restoreWords,
   retentionShortens,
   retentionWords
 } from "../../../../../src/features/settings/model/captures.ts"
@@ -71,5 +72,19 @@ describe("reportWords", () => {
       reportWords({ sampled: 3, failuresBefore: 0, failuresAfter: 0, tables: { posts: { added: 0, changed: 0 } } }),
       "Would change nothing. Failures: 0 now, 0 after."
     )
+  })
+})
+
+describe("restoreWords", () => {
+  it.each(
+    [
+      [{ objects: 0, present: 0, restored: 0, copied: 0, broken: 0 }, "Found 0 stored batches."],
+      [
+        { objects: 300, present: 180, restored: 119, copied: 0, broken: 1 },
+        "Found 300 stored batches: restored 119, 180 were already here, 1 couldn't be read."
+      ]
+    ] as const
+  )("%j: %s", (report, expected) => {
+    assert.strictEqual(restoreWords(report), expected)
   })
 })

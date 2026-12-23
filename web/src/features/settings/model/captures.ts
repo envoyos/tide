@@ -1,5 +1,5 @@
 // How Settings words capture health beyond each account: what X changed, requests tide doesn't know, how long raw
-// captures are kept, and rebuilds.
+// captures are kept, and rebuilds and restores.
 import type { Rebuild } from "@envoyos/tide-domain/capture/Rebuild"
 
 /** How long raw captures can be kept, as Settings offers it: forever first, the default. */
@@ -46,4 +46,20 @@ export const reportWords = (report: NonNullable<Rebuild["report"]>): string => {
   ].filter((part) => part !== null)
   const would = parts.length === 0 ? "Would change nothing." : `Would ${parts.join(" and ")}.`
   return `${would} Failures: ${report.failuresBefore} now, ${report.failuresAfter} after.`
+}
+
+/**
+ * What a restore found and did, as a sentence: "Found 300 stored batches: restored 120, 180 were already here." with
+ * the copies and the batches it couldn't read when there were any.
+ */
+export const restoreWords = (report: NonNullable<Rebuild["restore"]>): string => {
+  const found = `Found ${report.objects} stored ${report.objects === 1 ? "batch" : "batches"}`
+  if (report.objects === 0) return `${found}.`
+  const parts = [
+    `restored ${report.restored}`,
+    report.present === 0 ? null : `${report.present} ${report.present === 1 ? "was" : "were"} already here`,
+    report.copied === 0 ? null : `${report.copied} copied`,
+    report.broken === 0 ? null : `${report.broken} couldn't be read`
+  ].filter((part) => part !== null)
+  return `${found}: ${parts.join(", ")}.`
 }
