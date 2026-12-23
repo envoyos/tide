@@ -15,9 +15,25 @@ import { AccountQuery } from "../Queries.ts"
 import { XUser } from "../x/XUser.ts"
 
 /**
+ * How many people each smart list of an account holds, the whole list counted.
+ *
+ * @stability unstable
+ * @category schemas
+ * @since 0.1.0
+ */
+export const SmartListCounts = Schema.Record(SmartListName, Schema.Int)
+
+/**
+ * @stability unstable
+ * @category models
+ * @since 0.1.0
+ */
+export type SmartListCounts = typeof SmartListCounts.Type
+
+/**
  * The people the user's accounts saw: who waits for an answer (closest circle first, then the longest waiting), and the
  * owner's "Done" on one; found by name, handle or bio; each in full with their stats (`person`); the interactions with
- * one account both ways; and the smart lists of an account. Reads take a session or a device with `read`, "Done" `write`.
+ * one account both ways; and the smart lists of an account, page by page or counted (`counts`). Reads take a session or a device with `read`, "Done" `write`.
  *
  * @stability unstable
  * @category groups
@@ -50,6 +66,11 @@ export class PeopleApi extends HttpApiGroup.make("people").add(
     query: { ...AccountQuery, ...PageQuery },
     success: Page(Interaction),
     error: [Forbidden, NotFound, InvalidRequest]
+  }),
+  HttpApiEndpoint.get("counts", "/lists", {
+    query: AccountQuery,
+    success: SmartListCounts,
+    error: [Forbidden, NotFound]
   }),
   HttpApiEndpoint.get("list", "/lists/:list", {
     params: { list: SmartListName },

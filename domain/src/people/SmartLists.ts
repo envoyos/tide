@@ -158,3 +158,26 @@ export const isInList = (list: SmartList, signals: PersonSignals, now: number): 
  */
 export const listsOf = (signals: PersonSignals, now: number): ReadonlyArray<SmartList> =>
   SMART_LISTS.filter((list) => isInList(list, signals, now))
+
+/**
+ * How many of `people` each smart list holds, as of `now`.
+ *
+ * @stability unstable
+ * @category constructors
+ * @since 0.1.0
+ */
+export const listCounts = (people: Iterable<PersonSignals>, now: number): Readonly<Record<SmartList, number>> => {
+  const counts: Record<SmartList, number> = {
+    innerCircle: 0,
+    mutuals: 0,
+    readNotEngaged: 0,
+    engagesUnanswered: 0,
+    goingCold: 0,
+    newFollowers: 0,
+    notableFollowers: 0,
+    unfollowed: 0,
+    rising: 0
+  }
+  for (const signals of people) for (const list of listsOf(signals, now)) counts[list]++
+  return counts
+}

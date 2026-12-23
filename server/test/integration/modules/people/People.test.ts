@@ -174,6 +174,29 @@ layer(TestFeatures)("People", (it) => {
         ])
       }))
 
+    it.effect("what relate says changed: a new person, then nothing on the same standing, then an unfollow", () =>
+      Effect.gen(function*() {
+        const db = yield* Database
+        const { user } = yield* ownerFixture
+        const account = yield* (yield* Accounts).create(user.id, accountInput(VIEWER.handle))
+        yield* ingest(user.id, [responseRecord("HomeTimeline", { viewer: null })])
+        const seen = (following: boolean, at: number) => ({
+          accountId: account.id,
+          xUserId: CONTACT,
+          relationship: { following, followedBy: false },
+          seenAt: DateTime.makeUnsafe(at)
+        })
+        const people = yield* People
+
+        const changed = [
+          yield* people.relate(db, user.id, [seen(true, ten)]),
+          yield* people.relate(db, user.id, [seen(true, eleven)]),
+          yield* people.relate(db, user.id, [seen(false, noon)])
+        ]
+
+        assert.deepStrictEqual(changed, [true, false, true])
+      }))
+
     it.effect("the same relationships seen again: no change", () =>
       Effect.gen(function*() {
         const db = yield* Database

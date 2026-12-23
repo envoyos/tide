@@ -6,22 +6,25 @@ import * as Exit from "effect/Exit"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import type * as Atom from "effect/reactivity/Atom"
 import * as AtomRegistry from "effect/reactivity/AtomRegistry"
-import { scopedAccountsAtom } from "../../../src/atoms/accounts.ts"
+import { accountsAtom, scopedAccountsAtom } from "../../../src/atoms/accounts.ts"
 import { moveSuggestionAtom, openSuggestionsAtom, scopedOpenSuggestionsAtom } from "../../../src/atoms/suggestions.ts"
 import { scheduleAtom } from "../../../src/features/calendar/atoms/calendar.ts"
 import { postStoryAtom } from "../../../src/features/growth/atoms/results.ts"
 import { setPostTagsAtom } from "../../../src/features/growth/atoms/whatWorks.ts"
 import { homeWaitingAtom } from "../../../src/features/home/atoms/home.ts"
 import { searchPages } from "../../../src/features/library/atoms/library.ts"
+import { listCountsAtom } from "../../../src/features/people/atoms/people.ts"
 import { apiConnectionAtom } from "../../../src/lib/api/client.ts"
 import { writeIsolated } from "../../../src/lib/isolatedWrite.ts"
+import { liveEventAtom } from "../../../src/lib/live.ts"
 import { pageKey } from "../../../src/lib/paging.ts"
 import { ACTIONS } from "../../../src/preview/actions.ts"
 import { mockApi } from "../../../src/preview/server/MockApi.ts"
 import { PreviewStore } from "../../../src/preview/store.ts"
 import type { ScenarioId } from "../../../src/preview/world/cast.ts"
+import { someoneWaits } from "../../../src/preview/world/growthActions.ts"
 import { createAccount } from "../../../src/preview/world/setup.ts"
-import { arriveSuggestion } from "../../../src/preview/world/toggles.ts"
+import { arriveSuggestion, setCapture } from "../../../src/preview/world/toggles.ts"
 
 // Writes about one of these suggestions take longer than the rest; reads answer at once.
 const slow = new Set<string>()
@@ -239,5 +242,29 @@ describe("Home's counts", () => {
       [count, requests.filter((url) => url.pathname.startsWith("/tide/suggestions")).map((url) => url.pathname)],
       [105, ["/tide/suggestions/summary"]]
     )
+  })
+})
+
+describe("People's counts", () => {
+  it("read again when who waits changes, not on every parsed capture", async () => {
+    const { store, registry } = serving("heavy")
+    const account = store.world.accounts[0]!.account.id
+    const read = (path: string) => requests.filter((url) => url.pathname === path).length
+    registry.mount(liveEventAtom)
+    registry.mount(accountsAtom)
+    registry.mount(listCountsAtom(account))
+    await settled(registry, listCountsAtom(account))
+    const accounts = read("/tide/accounts")
+
+    // An event sent before the stream listens is never heard: the capture is parsed again until the app hears one.
+    await vi.waitFor(() => {
+      store.act(setCapture("fresh", Date.now()))
+      assert.isAbove(read("/tide/accounts"), accounts)
+    })
+    const afterCapture = read("/tide/lists")
+    store.act(someoneWaits(Date.now()))
+    await vi.waitFor(() => assert.isAbove(read("/tide/lists"), afterCapture))
+
+    assert.strictEqual(afterCapture, 1)
   })
 })

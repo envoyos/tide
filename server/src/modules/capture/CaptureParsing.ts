@@ -23,6 +23,7 @@ import { Engagement } from "../engagement/Engagement.ts"
 import { LiveEvents } from "../events/LiveEvents.ts"
 
 import { People } from "../people/People.ts"
+import { INTERACTING } from "../people/PeopleLists.ts"
 import { PeopleStats } from "../people/PeopleStats.ts"
 import { Posts } from "../posts/Posts.ts"
 import { Publishing } from "../publishing/Publishing.ts"
@@ -234,7 +235,7 @@ export class CaptureParsing extends Context.Service<CaptureParsing, {
         yield* posts.save(tx, userId, read.posts)
         yield* posts.serve(tx, userId, rows.served)
         yield* posts.states(tx, userId, rows.states.filter((state) => postIds.has(state.xPostId)))
-        yield* people.relate(tx, userId, rows.relationships)
+        const related = yield* people.relate(tx, userId, rows.relationships)
         yield* people.about(tx, userId, read.abouts)
         yield* people.recommend(tx, userId, rows.recommendations)
         yield* activity.save(tx, userId, rows.activity)
@@ -321,7 +322,7 @@ export class CaptureParsing extends Context.Service<CaptureParsing, {
         if (failing.length > 0) yield* tx.insert(parseFailures).values(failing)
 
         const failures = [...tallies.values()].reduce((sum, tally) => sum + tally.failures, 0)
-        return { rows, failures, deleted, found }
+        return { rows, failures, deleted, found, related }
       })
 
       // Reads the capture and commits what it wrote; a stop here leaves the capture failed with why.
@@ -339,7 +340,7 @@ export class CaptureParsing extends Context.Service<CaptureParsing, {
         ]
         const now = yield* DateTime.now
 
-        const { deleted, failures, rows, status } = yield* db.transaction(Effect.fnUntraced(function*(tx) {
+        const { deleted, failures, related, rows, status } = yield* db.transaction(Effect.fnUntraced(function*(tx) {
           const written = yield* write(tx, userId, captureId, loaded, attribution)
           const status: CaptureStatus = stored.records.length === 0
             ? "quarantined"
@@ -379,14 +380,14 @@ export class CaptureParsing extends Context.Service<CaptureParsing, {
           Effect.orDie
         )
 
-        return { status, failures, quarantined, committed: { deleted, rows, read } }
+        return { status, failures, quarantined, committed: { deleted, rows, read, related } }
       })
 
       // The steps after the commit. The capture is already written, so a failure here is logged and leaves it parsed;
       // parsing it again repeats them.
       const followUp = Effect.fnUntraced(function*(
         userId: UserId,
-        { deleted, read, rows }: Extract<
+        { deleted, read, related, rows }: Extract<
           Effect.Success<ReturnType<typeof commit>>,
           { committed: unknown }
         >["committed"]
@@ -415,6 +416,12 @@ export class CaptureParsing extends Context.Service<CaptureParsing, {
         // Fresh posts by someone in a circle open reply windows, each judged once on `notify`.
         yield* windows.consider(userId, read.posts.map(({ post }) => post))
         yield* live.publish(userId, "capture.parsed")
+        // Who is on the accounts' smart lists moves with a standing or an account's interaction; their interactions
+        // arrive as `waiting.changed` above. Reads and follower counts move a few lists too, but in nearly every
+        // capture: People shows those on the next change, a reconnect or a reopen.
+        if (related || rows.activity.actions.some((action) => INTERACTING.includes(action.kind))) {
+          yield* live.publish(userId, "people.changed")
+        }
       })
 
       const parse = Effect.fn("CaptureParsing.parse")(function*(userId: UserId, captureId: CaptureId) {

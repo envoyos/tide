@@ -17,8 +17,8 @@ import {
 import { useCallback } from "react"
 import { waitingAtom } from "../../../atoms/waiting.ts"
 import { ChoiceSelect } from "../../../components/ChoiceSelect.tsx"
-import { listFirstPageAtom } from "../atoms/people.ts"
-import { countLabel, GROUPS, type PeopleTab, TABS } from "../model/lists.ts"
+import { listCountsAtom } from "../atoms/people.ts"
+import { GROUPS, type PeopleTab, TABS } from "../model/lists.ts"
 
 const icons = {
   waiting: MessageCircleIcon,
@@ -40,8 +40,8 @@ interface Props {
   readonly searching: boolean
 }
 function ListCount({ account, list }: { readonly account: AccountId; readonly list: SmartList }) {
-  const page = useAtomValue(listFirstPageAtom(account, list))
-  return AsyncResult.isSuccess(page) ? countLabel(page.value) : ""
+  const counts = useAtomValue(listCountsAtom(account))
+  return AsyncResult.isSuccess(counts) ? String(counts.value[list]) : ""
 }
 function WaitingCount({ account }: { readonly account: AccountId }) {
   const waiting = useAtomValue(waitingAtom(account))

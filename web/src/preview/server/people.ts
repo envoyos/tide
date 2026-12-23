@@ -1,4 +1,4 @@
-// The mock API's people group: search, profile, history with an account, the smart lists, who waits for an answer
+// The mock API's people group: search, profile, history with an account, the smart lists and their counts, who waits for an answer
 // (and Done), and the user's notes.
 import { TideApi } from "@envoyos/tide-domain/Api"
 import { NotFound } from "@envoyos/tide-domain/Errors"
@@ -11,7 +11,7 @@ import {
   type PersonStanding,
   WaitingPerson
 } from "@envoyos/tide-domain/people/Person"
-import { listsOf } from "@envoyos/tide-domain/people/SmartLists"
+import { listCounts, listsOf } from "@envoyos/tide-domain/people/SmartLists"
 import type { XUser } from "@envoyos/tide-domain/x/XUser"
 import * as DateTime from "effect/DateTime"
 import * as Effect from "effect/Effect"
@@ -182,6 +182,15 @@ export const PeopleGroupLive = HttpApiBuilder.group(
           const handle = captured.get(params.handle.toLowerCase())?.handle ?? PEOPLE[yield* find(params.handle)]!.handle
           const account = yield* requireAccount(preview.world, query.account)
           return pageOf(interactionsOf(preview.world, account, handle), query)
+        }),
+      counts: ({ query }) =>
+        Effect.gen(function*() {
+          const world = preview.world
+          const account = yield* requireAccount(world, query.account)
+          const everyone = account.lastCaptureAt === null
+            ? []
+            : PEOPLE.map((_, index) => signalsOf(world, index, account))
+          return listCounts(everyone, world.now)
         }),
       list: ({ params, query }) =>
         Effect.gen(function*() {

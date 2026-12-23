@@ -53,10 +53,6 @@ export const withSearch = (
   }
 }
 
-/** A list's count on its tab: the people on the first page, with a plus when there are more. */
-export const countLabel = (page: { readonly items: ReadonlyArray<unknown>; readonly nextPageToken: string | null }) =>
-  `${page.items.length}${page.nextPageToken === null ? "" : "+"}`
-
 export const GROUPS = [
   ["Follow up", ["waiting", "engagesUnanswered", "goingCold"]],
   ["Relationships", ["innerCircle", "mutuals", "readNotEngaged"]],

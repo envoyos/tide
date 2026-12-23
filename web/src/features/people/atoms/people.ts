@@ -7,7 +7,8 @@ import { libraryReactivityKey, liveReactivityKey, peopleReactivityKey, TideApiCl
 import { pageKey, pageOfKey, pagesFamily } from "../../../lib/paging.ts"
 
 const PAGE_SIZE = 30
-// A parsed capture or a Done changes who is on a list and what they said; a reconnect reads everything again.
+// A change to who stands where or waits, or a Done, changes who is on a list and what they said; a reconnect reads
+// everything again.
 const keys = [peopleReactivityKey, liveReactivityKey]
 
 const tokenOf = (token: string) => token === "" ? {} : { pageToken: token }
@@ -28,7 +29,12 @@ export const listPages = { page: listPageAtom, pages: pagesFamily(listPageAtom) 
 /** A list's query key, for `usePaged` and for its first page's count. */
 export const listQuery = (account: AccountId, list: SmartList): string => JSON.stringify({ account, list })
 
-/** A list's first page: its tab counts the people on it. */
+/** How many people each of the account's smart lists holds: their tabs' counts. */
+export const listCountsAtom = Atom.family((account: AccountId) =>
+  TideApiClient.query("people", "counts", { query: { account }, reactivityKeys: keys })
+)
+
+/** A list's first page. */
 export const listFirstPageAtom = (account: AccountId, list: SmartList) =>
   listPageAtom(pageKey(listQuery(account, list), ""))
 

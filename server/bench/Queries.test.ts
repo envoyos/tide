@@ -26,6 +26,7 @@ import { Progress } from "../src/modules/results/Progress.ts"
 import { Results } from "../src/modules/results/Results.ts"
 import { WhatWorks } from "../src/modules/results/WhatWorks.ts"
 import { Suggestions } from "../src/modules/suggestions/Suggestions.ts"
+import { SuggestionSummaries } from "../src/modules/suggestions/SuggestionSummaries.ts"
 import { ReplyWindows } from "../src/modules/windows/ReplyWindows.ts"
 import { responseRecord, upload } from "../test/fixtures/Captures.ts"
 import { pillarsEntry } from "../test/fixtures/Memory.ts"
@@ -65,6 +66,7 @@ layer(TestFeatures, { excludeTestServices: true })("query plans", (it) => {
         results,
         works,
         suggestions,
+        summaries,
         windows
       ] = [
         yield* AccountOverviews,
@@ -86,6 +88,7 @@ layer(TestFeatures, { excludeTestServices: true })("query plans", (it) => {
         yield* Results,
         yield* WhatWorks,
         yield* Suggestions,
+        yield* SuggestionSummaries,
         yield* ReplyWindows
       ]
       const person = seeded.handles[0]!
@@ -125,6 +128,7 @@ layer(TestFeatures, { excludeTestServices: true })("query plans", (it) => {
         ["Captures.resume", captures.resume(userId)],
         ["Captures.attributePending", captures.attributePending(userId)],
         ...SMART_LISTS.map((list) => [`PeopleLists.list ${list}`, lists.list(userId, list, { account: id })] as const),
+        ["PeopleLists.counts", lists.counts(userId, id)],
         ["Directory.search", directory.search(userId, { q: "person_1" })],
         ["Directory.get", directory.get(userId, person)],
         ["Directory.history", directory.history(userId, person, { account: id })],
@@ -140,6 +144,7 @@ layer(TestFeatures, { excludeTestServices: true })("query plans", (it) => {
         ["Library.saved", library.saved(userId, {})],
         ["Suggestions.list open", suggestions.list(userId, { account: id, statuses: ["proposed", "kept"] })],
         ["Suggestions.list posted", suggestions.list(userId, { account: id, statuses: ["posted"] })],
+        ["SuggestionSummaries.summary", summaries.summary(userId, id)],
         ["Suggestions.expire", suggestions.expire(userId)],
         ["ReplyWindows.list", windows.list(userId, { account: id })],
         ["Cycles.list", cycles.list(userId, 20)],

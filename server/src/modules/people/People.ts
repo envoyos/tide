@@ -92,9 +92,14 @@ export class People extends Context.Service<People, {
   readonly save: (executor: Executor, userId: UserId, seen: ReadonlyArray<SeenPerson>) => Effect.Effect<void>
   /**
    * Writes how people stand towards the user's accounts, and a change wherever a newer sighting differs from the
-   * stored one. A first sighting is no change: tide didn't know before.
+   * stored one. A first sighting is no change: tide didn't know before. Succeeds with whether any pair's standing or
+   * its history changed (a pair seen for the first time included), so the smart lists may have moved.
    */
-  readonly relate: (executor: Executor, userId: UserId, seen: ReadonlyArray<RelationshipSeen>) => Effect.Effect<void>
+  readonly relate: (
+    executor: Executor,
+    userId: UserId,
+    seen: ReadonlyArray<RelationshipSeen>
+  ) => Effect.Effect<boolean>
   /** Keeps "About this account" with the people it is about, those already written. */
   readonly about: (
     executor: Executor,
@@ -229,7 +234,7 @@ export class People extends Context.Service<People, {
 
       relate: Effect.fn("People.relate")(
         function*(executor: Executor, userId: UserId, seen: ReadonlyArray<RelationshipSeen>) {
-          if (seen.length === 0) return
+          if (seen.length === 0) return false
           const keyOf = (accountId: string, xUserId: string) => `${accountId}:${xUserId}`
           const byPair = groupBy(seen, (entry) => keyOf(entry.accountId, entry.xUserId))
           const people = [...new Set(seen.map((entry) => entry.xUserId))]
@@ -262,6 +267,7 @@ export class People extends Context.Service<People, {
           const rederived: Array<{ readonly accountId: AccountId; readonly xUserId: XUserId; readonly from: Date }> = []
           const derived: Array<typeof relationshipChanges.$inferInsert> = []
           const standings: Array<typeof relationships.$inferInsert> = []
+          let changed = false
           for (const key of Object.keys(byPair).sort()) {
             const group = byPair[key]!
             const { accountId, xUserId } = group[0]
@@ -305,6 +311,8 @@ export class People extends Context.Service<People, {
 
             // The standing now: the history's latest point.
             const last = timeline[timeline.length - 1]!
+            changed ||= changes.insert.length > 0 || changes.remove.length > 0 || before === undefined ||
+              before.following !== last.value.following || before.followedBy !== last.value.followedBy
             standings.push({
               userId,
               accountId,
@@ -366,6 +374,7 @@ export class People extends Context.Service<People, {
               }
             })
           }
+          return changed
         },
         Effect.orDie
       ),

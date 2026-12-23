@@ -403,6 +403,47 @@ layer(TestFeatures)("PeopleLists", (it) => {
         assert.strictEqual(error._tag, "NotFound")
       }))
   })
+
+  describe("counts", () => {
+    it.effect("more people in a list than a page holds: each list counted whole, as its pages list it", () =>
+      Effect.gen(function*() {
+        const NOW = (yield* DateTime.now).epochMilliseconds
+        const db = yield* Database
+        const { user } = yield* ownerFixture
+        const account = yield* (yield* Accounts).create(user.id, accountInput("me"))
+        const crowd = Array.from({ length: 40 }, (_, n) => XUserId.make(String(500 + n)))
+        yield* (yield* People).save(
+          db,
+          user.id,
+          crowd.map((id, n) => ({
+            user: fullPerson({ id, handle: `mutual${n}`, followers: 100 + n }),
+            seenAt: DateTime.makeUnsafe(NOW)
+          }))
+        )
+        yield* (yield* People).relate(
+          db,
+          user.id,
+          crowd.map((xUserId) => ({
+            accountId: account.id,
+            xUserId,
+            relationship: { following: true, followedBy: true },
+            seenAt: DateTime.makeUnsafe(NOW)
+          }))
+        )
+        const lists = yield* PeopleLists
+
+        const counts = yield* lists.counts(user.id, account.id)
+        const listed = Object.fromEntries(
+          yield* Effect.forEach(SMART_LISTS, (list) =>
+            Effect.map(
+              lists.list(user.id, list, { account: account.id, pageSize: 100 }),
+              (page) => [list, page.items.length] as const
+            ))
+        )
+
+        assert.deepStrictEqual([counts.mutuals, counts], [40, listed])
+      }))
+  })
 })
 
 layer(TestFeatures)("Directory", (it) => {

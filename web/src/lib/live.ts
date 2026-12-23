@@ -49,15 +49,11 @@ const keysOf = (change: LiveChange): ReadonlyArray<string> => {
       return [suggestionsReactivityKey, planReactivityKey, cyclesReactivityKey]
     case "suggestion.posted":
       return [suggestionsReactivityKey, planReactivityKey, accountsReactivityKey]
+    // People read again only when who stands where or waits changed, not on every page the extension parses.
     case "capture.parsed":
-      return [
-        accountsReactivityKey,
-        suggestionsReactivityKey,
-        planReactivityKey,
-        peopleReactivityKey,
-        libraryReactivityKey
-      ]
+      return [accountsReactivityKey, suggestionsReactivityKey, planReactivityKey, libraryReactivityKey]
     case "waiting.changed":
+    case "people.changed":
       return [peopleReactivityKey]
     // A window comes with its suggestion: Home's windows and list both read again.
     case "window.opened":

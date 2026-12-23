@@ -1,6 +1,6 @@
 import { assert, describe, it } from "@effect/vitest"
 import { AccountId } from "@envoyos/tide-domain/Ids"
-import { countLabel, replyQueue, withSearch } from "../../../../../src/features/people/model/lists.ts"
+import { replyQueue, withSearch } from "../../../../../src/features/people/model/lists.ts"
 
 const MINE = AccountId.make("account_01jf8zq3m27ab8c4d5e6f7g8h1")
 
@@ -20,16 +20,6 @@ describe("withSearch", () => {
 
   it("cuts the words at 100 characters, as the API takes", () => {
     assert.strictEqual(withSearch({}, { q: "a".repeat(140) }).q?.length, 100)
-  })
-})
-
-describe("countLabel", () => {
-  it("the whole list on one page: its count", () => {
-    assert.strictEqual(countLabel({ items: [1, 2, 3], nextPageToken: null }), "3")
-  })
-
-  it("more pages: the count with a plus", () => {
-    assert.strictEqual(countLabel({ items: [1, 2], nextPageToken: "2" }), "2+")
   })
 })
 

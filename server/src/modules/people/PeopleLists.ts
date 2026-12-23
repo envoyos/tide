@@ -1,9 +1,11 @@
 import type { Account } from "@envoyos/tide-domain/accounts/Account"
+import type { SmartListCounts } from "@envoyos/tide-domain/api/PeopleApi"
 import { InvalidRequest, type NotFound } from "@envoyos/tide-domain/Errors"
 import type { AccountId, UserId, XUserId } from "@envoyos/tide-domain/Ids"
 import { ListedPerson } from "@envoyos/tide-domain/people/Person"
 import {
   isInList,
+  listCounts,
   listsOf,
   type PersonSignals,
   type SmartList,
@@ -45,8 +47,14 @@ const GROWTH_DAYS = 30
 const NICHE_SHARE = 0.5
 const NICHE_MIN_POSTS = 3
 
-/** The account's actions that count as interacting with a person or their posts. */
-const INTERACTING = ["like", "repost", "reply", "quote", "bookmark", "share", "follow"]
+/**
+ * The account's actions that count as interacting with a person or their posts.
+ *
+ * @stability unstable
+ * @category constants
+ * @since 0.1.0
+ */
+export const INTERACTING: ReadonlyArray<string> = ["like", "repost", "reply", "quote", "bookmark", "share", "follow"]
 
 // A smart list's place: the most recently active first, then the most followed, then by id. Its page cursor holds the
 // place as `at` and `followers:xUserId`.
@@ -103,6 +111,8 @@ export class PeopleLists extends Context.Service<PeopleLists, {
     readonly pageSize?: number | undefined
     readonly pageToken?: string | undefined
   }) => Effect.Effect<Page<ListedPerson>, NotFound | InvalidRequest>
+  /** How many people each list holds for the account: everyone's signals read once, every list's rule over them. */
+  readonly counts: (userId: UserId, account: AccountId) => Effect.Effect<SmartListCounts, NotFound>
   /** The lists one person is in for the account. */
   readonly listsOf: (
     userId: UserId,
@@ -211,7 +221,7 @@ export class PeopleLists extends Context.Service<PeopleLists, {
               and(
                 eq(actions.userId, userId),
                 eq(actions.accountId, account.id),
-                inArray(actions.kind, INTERACTING),
+                inArray(actions.kind, [...INTERACTING]),
                 gte(actions.at, earlier),
                 only === undefined ? undefined : sql`${target} = ${only}`
               )
@@ -411,6 +421,11 @@ export class PeopleLists extends Context.Service<PeopleLists, {
         )
       })
 
+      const counts = Effect.fn("PeopleLists.counts")(function*(userId: UserId, accountId: AccountId) {
+        const everyone = yield* signals(userId, accountId)
+        return listCounts(everyone.values(), (yield* DateTime.now).epochMilliseconds)
+      })
+
       const listsOfPerson = Effect.fn("PeopleLists.listsOf")(
         function*(userId: UserId, account: AccountId, xUserId: XUserId) {
           const found = (yield* signals(userId, account, xUserId)).get(xUserId)
@@ -418,7 +433,12 @@ export class PeopleLists extends Context.Service<PeopleLists, {
         }
       )
 
-      return PeopleLists.of({ signals: (userId, account) => signals(userId, account), list, listsOf: listsOfPerson })
+      return PeopleLists.of({
+        signals: (userId, account) => signals(userId, account),
+        list,
+        counts,
+        listsOf: listsOfPerson
+      })
     })
   )
 }

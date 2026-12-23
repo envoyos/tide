@@ -42,6 +42,11 @@ export const LiveChange = Schema.Literals([
   "memory.changed",
   /** Who waits for an account changed: a capture showed a reply either way, or the owner said done. */
   "waiting.changed",
+  /**
+   * Who is on an account's smart lists may have moved: a capture showed a standing change (a follow, an unfollow, a
+   * new person) or the account interacting with someone. Their interactions come as `waiting.changed`.
+   */
+  "people.changed",
   /** A fresh post by someone in a circle opened a reply window, with its suggestion. */
   "window.opened"
 ])
