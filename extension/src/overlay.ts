@@ -5,7 +5,7 @@ import { onSettingsChanged, readSettings, type Settings } from "./shared/Setting
 let unmount: (() => void) | undefined
 const configure = (settings: Settings) => {
   unmount?.()
-  unmount = settings.offline || !settings.overlay.on || settings.token === null ? undefined : mount(settings.overlay)
+  unmount = settings.offline || !settings.overlay.on || !settings.paired ? undefined : mount(settings.overlay)
 }
 
 onSettingsChanged(configure)

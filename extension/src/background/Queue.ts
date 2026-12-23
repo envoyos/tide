@@ -70,6 +70,8 @@ export class Queue extends Context.Service<Queue, {
   /** Drops the oldest records not in a formed batch until the queue holds at most `maxBytes`. */
   readonly trim: (maxBytes: number) => Effect.Effect<number>
   readonly totals: Effect.Effect<Omit<TotalsRow, "key">>
+  /** The connections that have records waiting. */
+  readonly connections: Effect.Effect<ReadonlySet<string>>
 }>()("@envoyos/tide-extension/Queue") {
   /** The queue in IndexedDB database `name` (`tide` in the extension; a fresh one per test). */
   static readonly layerAt = (name: string) =>
@@ -237,7 +239,22 @@ export class Queue extends Context.Service<Queue, {
           return rest
         })
 
-        return Queue.of({ add, next, complete, release, trim, totals })
+        const connections = Effect.promise(async () => {
+          const index = db.transaction(RECORDS).objectStore(RECORDS).index("connection")
+          const keys = new Set<string>()
+          await new Promise<void>((resolve, reject) => {
+            const cursor = index.openKeyCursor(null, "nextunique")
+            cursor.onsuccess = () => {
+              if (cursor.result === null) return resolve()
+              keys.add(cursor.result.key as string)
+              cursor.result.continue()
+            }
+            cursor.onerror = () => reject(cursor.error)
+          })
+          return keys
+        })
+
+        return Queue.of({ add, next, complete, release, trim, totals, connections })
       })
     )
 

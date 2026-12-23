@@ -1,6 +1,7 @@
 // What the person sets in the popup and the options page, kept in `chrome.storage.local` under `settings`: where tide
-// is, the device token pairing gave, what to capture, what stays on this computer, and what tide shows inside X. The
-// background reads them for every record and upload; the overlay for what it shows.
+// is, whether this browser is paired, what to capture, what stays on this computer, and what tide shows inside X. The
+// background reads them for every record and upload; the overlay for what it shows. The scripts in X's pages can read
+// them, so the device token is never here: the background keeps it (`UploaderState`).
 
 /** How long captures stay on this computer, whether or not they uploaded. */
 export type KeepLocal = "off" | "1d" | "7d" | "30d"
@@ -27,8 +28,8 @@ export interface OverlaySettings {
 export interface Settings {
   /** The Tide origin used for pairing and capture. */
   readonly serverUrl: string
-  /** The device token pairing gave (`ingest`, `read` and `ask`); none until paired. */
-  readonly token: string | null
+  /** Whether pairing gave a device token (`ingest`, `read` and `ask`). */
+  readonly paired: boolean
   /** Nothing is captured while paused. */
   readonly paused: boolean
   /** Posts on screen, clicks, pages opened and videos played (`seen`, `ui` and `nav` records). */
@@ -44,7 +45,7 @@ export interface Settings {
 
 export const DEFAULT_SETTINGS: Settings = {
   serverUrl: "",
-  token: null,
+  paired: false,
   paused: false,
   captureInterface: true,
   captureAnalytics: true,

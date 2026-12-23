@@ -5,6 +5,7 @@ import * as Layer from "effect/Layer"
 import { Queue } from "../../../src/background/Queue.ts"
 import { Tide } from "../../../src/background/Tide.ts"
 import { Uploader } from "../../../src/background/Uploader.ts"
+import { openUploaderState } from "../../../src/background/UploaderState.ts"
 import { stateOf } from "../../../src/shared/Wording.ts"
 import { opened } from "../../utils/Records.ts"
 import { freshQueue } from "../../utils/TestQueue.ts"
@@ -136,45 +137,108 @@ describe("Queue", () => {
     }).pipe(Effect.provide(freshQueue())))
 })
 
-it("a full Tide store keeps the batch and shows how to resume", async () => {
-  const stored = {
-    uploader: {
-      connections: { a: { serverUrl: "https://tide.example.test", token: "tide_extension_test" } },
-      current: "a",
-      connection: "connected"
-    }
-  }
+// What `chrome.storage.local` holds, as the background and the scripts in X's pages read it.
+const stubChrome = (stored: Record<string, unknown>) =>
   vi.stubGlobal("chrome", {
     runtime: { id: "a".repeat(32), getManifest: () => ({ version: "1.0.0" }) },
     storage: {
       local: {
-        get: async () => stored,
-        set: async (next: unknown) => {
-          Object.assign(stored, next)
+        get: async (keys: string | ReadonlyArray<string>) =>
+          Object.fromEntries([keys].flat().flatMap((key) => key in stored ? [[key, stored[key]]] : [])),
+        set: async (next: Record<string, unknown>) => void Object.assign(stored, next),
+        remove: async (keys: string | ReadonlyArray<string>) => {
+          for (const key of [keys].flat()) delete stored[key]
         }
       }
     }
   })
+
+// Runs `effect` with an uploader of its own, whose calls to tide `fetch` answers.
+const withUploader = <A>(
+  effect: Effect.Effect<A, never, Queue | Uploader>,
+  fetch: typeof globalThis.fetch,
+  database = `tide-uploader-test-${crypto.randomUUID()}`
+) => {
+  const services = Layer.merge(freshQueue(), Tide.layer.pipe(Layer.provide(FetchHttpClient.layer)))
+  return Effect.runPromise(effect.pipe(
+    Effect.provide(Uploader.layerAt(database).pipe(Layer.provideMerge(services))),
+    Effect.provideService(FetchHttpClient.Fetch, fetch)
+  ))
+}
+
+const TOKEN = "tide_extension_test"
+const SERVER = "https://tide.example.test"
+
+it("a full Tide store keeps the batch and shows how to resume", async () => {
+  stubChrome({ uploader: { connections: { a: { serverUrl: SERVER, token: TOKEN } }, current: "a" } })
   try {
-    const services = Layer.merge(freshQueue(), Tide.layer.pipe(Layer.provide(FetchHttpClient.layer)))
-    const result = await Effect.runPromise(
+    const result = await withUploader(
       Effect.gen(function*() {
         const queue = yield* Queue
         const uploader = yield* Uploader
         yield* queue.add("a", [opened("https://x.com/home")])
         yield* uploader.sync(true)
         return yield* uploader.status
-      }).pipe(
-        Effect.provide(Uploader.layer.pipe(Layer.provideMerge(services))),
-        Effect.provideService(
-          FetchHttpClient.Fetch,
-          async () => Response.json({ _tag: "Conflict", reason: "storageFull" }, { status: 409 })
-        )
-      )
+      }),
+      async () => Response.json({ _tag: "Conflict", reason: "storageFull" }, { status: 409 })
     )
     assert.strictEqual(result.queued.records, 1)
     assert.isNotNull(result.retryAt)
     assert.strictEqual(stateOf({ ...result, paused: false, offline: false }, Date.now()).label, "Storage full")
+  } finally {
+    vi.unstubAllGlobals()
+  }
+})
+
+it("a device token an older build kept where X's pages can read it: moved out, and uploads go on with it", async () => {
+  const stored: Record<string, unknown> = {
+    settings: { serverUrl: SERVER, token: TOKEN, paused: false },
+    uploader: { connections: { a: { serverUrl: SERVER, token: TOKEN } }, current: "a", connection: "connected" }
+  }
+  stubChrome(stored)
+  const sent: Array<string | null> = []
+  try {
+    await withUploader(
+      Effect.gen(function*() {
+        yield* (yield* Queue).add("a", [opened("https://x.com/home")])
+        yield* (yield* Uploader).sync(true)
+      }),
+      async (input, init) => {
+        sent.push(new Request(input, init).headers.get("authorization"))
+        return Response.json({ _tag: "Conflict", reason: "storageFull" }, { status: 409 })
+      }
+    )
+    assert.notInclude(JSON.stringify(stored), TOKEN)
+    assert.deepStrictEqual(
+      [stored["settings"], sent],
+      [{ serverUrl: SERVER, paused: false, paired: true }, [
+        `Bearer ${TOKEN}`
+      ]]
+    )
+  } finally {
+    vi.unstubAllGlobals()
+  }
+})
+
+it("an earlier pairing's token, once its records went up: forgotten", async () => {
+  stubChrome({
+    uploader: {
+      connections: { a: { serverUrl: SERVER, token: "tide_extension_old" }, b: { serverUrl: SERVER, token: TOKEN } },
+      current: "b",
+      rejected: ["a"]
+    }
+  })
+  const database = `tide-uploader-test-${crypto.randomUUID()}`
+  try {
+    await withUploader(
+      Effect.flatMap(Uploader, (uploader) => uploader.sync(true)),
+      async () => Response.error(),
+      database
+    )
+    const store = await openUploaderState(database)
+    const state = await store.read()
+    store.close()
+    assert.deepStrictEqual([Object.keys(state.connections), state.rejected], [["b"], []])
   } finally {
     vi.unstubAllGlobals()
   }

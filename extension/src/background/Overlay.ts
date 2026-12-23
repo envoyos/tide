@@ -23,7 +23,7 @@ import type {
   Turn,
   View
 } from "../shared/Overlay.ts"
-import { readSettings } from "../shared/Settings.ts"
+import { readSettings, serverOrigin } from "../shared/Settings.ts"
 import { signedInViewer } from "./Recorder.ts"
 import { Tide } from "./Tide.ts"
 import { Uploader } from "./Uploader.ts"
@@ -69,7 +69,7 @@ export class Overlay extends Context.Service<Overlay, {
         if (settings.offline || !settings.overlay.on || (part !== "read" && !settings.overlay[part])) return null
         const paired = yield* uploader.current
         if (
-          !paired || paired.connection.token !== settings.token || paired.connection.serverUrl !== settings.serverUrl
+          !settings.paired || !paired || paired.connection.serverUrl !== serverOrigin(settings.serverUrl)
         ) return null
         return paired
       })
