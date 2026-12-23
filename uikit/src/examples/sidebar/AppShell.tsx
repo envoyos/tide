@@ -314,7 +314,7 @@ export function AppSidebar({ loading = false }: { readonly loading?: boolean }) 
   const [query, setQuery] = useState("")
   const switchCompany = useCallback((value: string) => {
     if (value === "new") {
-      toast("Opened the new workspace form")
+      addWorkspace()
       return
     }
     setCompany(value)
