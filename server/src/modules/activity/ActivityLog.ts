@@ -6,6 +6,7 @@ import type { AccountId, UserId, XPostId, XUserId } from "@envoyos/tide-domain/I
 import type { PostCard } from "@envoyos/tide-domain/library/PostCard"
 import type { ActionKind, ClickKind } from "@envoyos/tide-domain/x/XAction"
 import { and, asc, desc, eq, gte, inArray, lt, lte, type SQL, sql } from "drizzle-orm"
+import { alias } from "drizzle-orm/pg-core"
 import * as Context from "effect/Context"
 import * as DateTime from "effect/DateTime"
 import * as Duration from "effect/Duration"
@@ -51,6 +52,9 @@ const SESSION_GAP_MS = 10 * 60_000
 
 /** Posts opened this soon after a search count as opened from it. */
 const OPENED_AFTER_SEARCH_MS = 10 * 60_000
+
+// The other views of a post, beside the one a read is at.
+const others = alias(views, "others")
 
 const ENGAGING = ["like", "repost", "reply", "quote", "bookmark", "share"]
 
@@ -309,24 +313,41 @@ export class ActivityLog extends Context.Service<ActivityLog, {
         query: ActivityQuery & { readonly minDwell?: number | undefined }
       ) {
         const { account, cursor, owner, size } = yield* start(userId, query)
-        const lastRead = sql<Date | string>`max(${views.at})`
-        const rows = yield* db.select({
-          xPostId: views.xPostId,
-          dwellMs: sql<number>`sum(${views.dwellMs})::int`,
-          views: sql<number>`count(*)::int`,
-          lastReadAt: lastRead
-        }).from(views).innerJoin(posts, and(eq(posts.userId, views.userId), eq(posts.xPostId, views.xPostId))).where(
+        const inScope = (table: typeof views | typeof others) =>
           and(
-            eq(views.userId, owner),
-            eq(views.accountId, account),
-            query.since === undefined ? undefined : gte(views.at, query.since)
+            eq(table.userId, owner),
+            eq(table.accountId, account),
+            query.since === undefined ? undefined : gte(table.at, query.since)
           )
-        ).groupBy(views.xPostId).having(and(
-          gte(sql`sum(${views.dwellMs})`, query.minDwell ?? DEFAULT_MIN_DWELL_MS),
-          before(lastRead, views.xPostId, cursor)
-        )).orderBy(desc(lastRead), desc(views.xPostId)).limit(size + 1).pipe(Effect.orDie)
+        // A post is read last at its latest view: walking views newest first and keeping each post's latest one
+        // yields posts in the page's order, so a page reads only the views it needs instead of totalling them all.
+        const { rows } = yield* db.execute<{
+          x_post_id: XPostId
+          dwell_ms: number
+          views: number
+          last_read_at: Date | string
+        }>(
+          sql`select ${views.xPostId} as x_post_id, total.dwell_ms::int as dwell_ms, total.views, ${views.at} as last_read_at
+          from ${views}
+          join ${posts} on ${posts.userId} = ${views.userId} and ${posts.xPostId} = ${views.xPostId}
+          cross join lateral (
+            select sum(${others.dwellMs}) as dwell_ms, count(*)::int as views from ${views} ${others}
+            where ${inScope(others)} and ${others.xPostId} = ${views.xPostId}
+          ) as total
+          where ${
+            and(
+              inScope(views),
+              before(views.at, views.xPostId, cursor),
+              sql`not exists (select from ${views} ${others} where ${others.userId} = ${views.userId}
+              and ${others.accountId} = ${views.accountId} and ${others.xPostId} = ${views.xPostId}
+              and (${others.at}, ${others.captureId}, ${others.record}) > (${views.at}, ${views.captureId}, ${views.record}))`,
+              gte(sql`total.dwell_ms`, query.minDwell ?? DEFAULT_MIN_DWELL_MS)
+            )
+          }
+          order by ${views.at} desc, ${views.xPostId} desc limit ${size + 1}`
+        ).pipe(Effect.orDie)
 
-        const ids = rows.map((row) => row.xPostId)
+        const ids = rows.map((row) => row.x_post_id)
         const found = yield* cardsOf(userId, ids)
         const engaged = new Set(
           ids.length === 0 ? [] : (yield* db.selectDistinct({ id: actions.xPostId }).from(actions).where(and(
@@ -340,17 +361,17 @@ export class ActivityLog extends Context.Service<ActivityLog, {
         return pageOf(
           rows,
           size,
-          (row) => ({ at: millis(row.lastReadAt), key: row.xPostId }),
+          (row) => ({ at: millis(row.last_read_at), key: row.x_post_id }),
           (page) =>
             page.flatMap((row) => {
-              const card = found.get(row.xPostId)
+              const card = found.get(row.x_post_id)
               return card === undefined ? [] : [
                 new ReadPost({
                   card,
-                  dwellMs: row.dwellMs,
+                  dwellMs: row.dwell_ms,
                   views: row.views,
-                  lastReadAt: DateTime.makeUnsafe(row.lastReadAt),
-                  engaged: engaged.has(row.xPostId)
+                  lastReadAt: DateTime.makeUnsafe(row.last_read_at),
+                  engaged: engaged.has(row.x_post_id)
                 })
               ]
             })

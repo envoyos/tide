@@ -1,11 +1,13 @@
 import { assert, describe, layer } from "@effect/vitest"
 import { InvalidRequest, NotFound } from "@envoyos/tide-domain/Errors"
 import { CaptureId, XPostId } from "@envoyos/tide-domain/Ids"
+import { asc, eq } from "drizzle-orm"
 import * as DateTime from "effect/DateTime"
 import * as Effect from "effect/Effect"
 import { Accounts } from "../../../../src/modules/accounts/Accounts.ts"
 import { Activity } from "../../../../src/modules/activity/Activity.ts"
 import { ActivityLog } from "../../../../src/modules/activity/ActivityLog.ts"
+import { posts } from "../../../../src/modules/posts/tables.ts"
 import { Database } from "../../../../src/platform/db/Database.ts"
 import { accountInput } from "../../../fixtures/Accounts.ts"
 import { browsingRecords, responseRecord, VIEWER } from "../../../fixtures/Captures.ts"
@@ -266,6 +268,60 @@ layer(TestFeatures)("ActivityLog", (it) => {
         const page = yield* (yield* ActivityLog).reading(user.id, { account: account.id, minDwell: 2000 })
 
         assert.deepStrictEqual(page.items, [])
+      }))
+
+    it.effect("pages one post at a time: latest read first, ties by post, each once, its time totalled", () =>
+      Effect.gen(function*() {
+        const log = yield* ActivityLog
+        const { user } = yield* ownerFixture
+        const account = yield* (yield* Accounts).create(user.id, accountInput(VIEWER.handle))
+        yield* ingest(user.id, [responseRecord("HomeTimeline", { viewer: VIEWER })])
+        const [a, b, c] = (yield* (yield* Database).select({ id: posts.xPostId }).from(posts).where(
+          eq(posts.userId, user.id)
+        ).orderBy(asc(posts.xPostId)).limit(3)).map((row) => row.id)
+        const view = (xPostId: XPostId, record: number, dwellMs: number, at: number) => ({
+          accountId: account.id,
+          captureId: CAPTURE,
+          record,
+          xPostId,
+          dwellMs,
+          pageUrl: null,
+          at: DateTime.makeUnsafe(at)
+        })
+        yield* (yield* Activity).save(yield* Database, user.id, {
+          ...NO_ROWS,
+          sessions: [],
+          views: [
+            view(a!, 0, 1500, NINE),
+            view(a!, 1, 1500, NINE + 3 * MINUTE),
+            view(b!, 1, 2500, NINE + 3 * MINUTE),
+            view(c!, 0, 3000, NINE),
+            view(c!, 2, 1000, NINE + 5 * MINUTE),
+            view(c!, 3, 500, NINE + 5 * MINUTE),
+            // A post the library doesn't hold: never on a page.
+            view(XPostId.make("1"), 4, 9000, NINE + 6 * MINUTE)
+          ]
+        })
+
+        const read = []
+        let token: string | undefined
+        do {
+          const page = yield* log.reading(user.id, { account: account.id, pageSize: 1, pageToken: token })
+          read.push(
+            ...page.items.map((
+              item
+            ) => [item.card.post.id, item.dwellMs, item.views, item.lastReadAt.epochMilliseconds])
+          )
+          token = page.nextPageToken ?? undefined
+        } while (token !== undefined)
+        const since = yield* log.reading(user.id, { account: account.id, since: DateTime.makeUnsafe(NINE + MINUTE) })
+
+        assert.deepStrictEqual(read, [
+          [c, 4500, 3, NINE + 5 * MINUTE],
+          [b, 2500, 1, NINE + 3 * MINUTE],
+          [a, 3000, 2, NINE + 3 * MINUTE]
+        ])
+        assert.deepStrictEqual(since.items.map((item) => [item.card.post.id, item.dwellMs, item.views]), [[b, 2500, 1]])
       }))
   })
 
