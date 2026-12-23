@@ -387,13 +387,23 @@ export class Results extends Context.Service<Results, {
           days.set(DateTime.formatIso(day), { day, followers: snapshot.followers })
         }
 
-        const own = yield* ownPostsSince(userId, account.id, me, since)
-        const ranked = own.flatMap(({ latest, post }) => {
-          const follows = latest?.metrics["Follows"] ?? 0
-          return latest === undefined || follows === 0
-            ? []
-            : [{ id: post.id, follows, impressions: latest.impressions }]
-        }).sort((a, b) => b.follows - a.follows).slice(0, MARKERS)
+        // The own posts that brought the most follows, by their latest analytics: only those leave the database.
+        const latest = db.select({
+          impressions: postAnalytics.impressions,
+          follows: sql<number>`coalesce((${postAnalytics.metrics}->>'Follows')::float8, 0)`.as("follows")
+        }).from(postAnalytics).where(and(
+          eq(postAnalytics.userId, userId),
+          eq(postAnalytics.accountId, account.id),
+          eq(postAnalytics.xPostId, posts.xPostId)
+        )).orderBy(desc(postAnalytics.capturedAt)).limit(1).as("latest")
+        const ranked = yield* db.select({ id: posts.xPostId, follows: latest.follows, impressions: latest.impressions })
+          .from(posts).innerJoinLateral(latest, sql`true`).where(and(
+            eq(posts.userId, userId),
+            eq(posts.authorXUserId, me),
+            isNull(posts.deletedAt),
+            gte(posts.createdAt, since),
+            sql`${latest.follows} <> 0`
+          )).orderBy(desc(latest.follows), desc(posts.createdAt)).limit(MARKERS).pipe(Effect.orDie)
         const found = yield* cards.cards(userId, ranked.map((marker) => marker.id))
 
         return new Growth({
