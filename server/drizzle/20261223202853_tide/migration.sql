@@ -786,6 +786,7 @@ CREATE UNIQUE INDEX "captures_user_batch_idx" ON "captures" ("user_id","batch_id
 CREATE INDEX "captures_user_received_idx" ON "captures" ("user_id","received_at");--> statement-breakpoint
 CREATE INDEX "captures_account_ids_idx" ON "captures" USING gin ("account_ids");--> statement-breakpoint
 CREATE INDEX "captures_stored_idx" ON "captures" ("dispatched_at") WHERE "status" = 'stored';--> statement-breakpoint
+CREATE INDEX "captures_unattributed_idx" ON "captures" ("user_id") WHERE not "attributed" and "status" in ('parsed', 'partial');--> statement-breakpoint
 CREATE INDEX "clicks_user_account_at_idx" ON "clicks" ("user_id","account_id","at");--> statement-breakpoint
 CREATE INDEX "conversation_messages_user_conversation_created_idx" ON "conversation_messages" ("user_id","conversation_id","created_at");--> statement-breakpoint
 CREATE INDEX "conversations_user_updated_idx" ON "conversations" ("user_id","updated_at");--> statement-breakpoint
@@ -795,6 +796,7 @@ CREATE INDEX "draft_reviews_user_suggestion_idx" ON "draft_reviews" ("user_id","
 CREATE INDEX "draft_reviews_expires_idx" ON "draft_reviews" ("expires_at");--> statement-breakpoint
 CREATE UNIQUE INDEX "experiments_user_account_running_idx" ON "experiments" ("user_id","account_id") WHERE "status" = 'running';--> statement-breakpoint
 CREATE INDEX "interactions_user_account_at_idx" ON "interactions" ("user_id","account_id","at");--> statement-breakpoint
+CREATE INDEX "interactions_user_account_post_idx" ON "interactions" ("user_id","account_id","x_post_id");--> statement-breakpoint
 CREATE INDEX "memory_user_scope_account_status_idx" ON "memory" ("user_id","scope","account_id","status");--> statement-breakpoint
 CREATE INDEX "memory_user_person_idx" ON "memory" ("user_id","x_user_id") WHERE "scope" = 'person';--> statement-breakpoint
 CREATE INDEX "memory_user_post_idx" ON "memory" ("user_id","post_id") WHERE "scope" = 'post';--> statement-breakpoint
@@ -811,6 +813,7 @@ CREATE INDEX "people_stats_user_person_idx" ON "people_stats" ("user_id","x_user
 CREATE INDEX "post_analytics_user_post_idx" ON "post_analytics" ("user_id","x_post_id");--> statement-breakpoint
 CREATE INDEX "post_analytics_user_account_captured_idx" ON "post_analytics" ("user_id","account_id","captured_at");--> statement-breakpoint
 CREATE INDEX "post_metrics_user_captured_idx" ON "post_metrics" ("user_id","captured_at");--> statement-breakpoint
+CREATE INDEX "post_states_bookmarked_idx" ON "post_states" ("user_id") WHERE "bookmarked";--> statement-breakpoint
 CREATE INDEX "posts_user_author_created_idx" ON "posts" ("user_id","author_x_user_id","created_at");--> statement-breakpoint
 CREATE INDEX "posts_user_created_idx" ON "posts" ("user_id","created_at");--> statement-breakpoint
 CREATE INDEX "posts_search_idx" ON "posts" USING gin ("search");--> statement-breakpoint
@@ -825,6 +828,7 @@ CREATE INDEX "relationship_history_user_person_idx" ON "relationship_history" ("
 CREATE INDEX "reminders_user_suggestion_idx" ON "reminders" ("user_id","suggestion_id");--> statement-breakpoint
 CREATE INDEX "reminders_status_at_idx" ON "reminders" ("status","at");--> statement-breakpoint
 CREATE INDEX "reply_windows_user_pinged_idx" ON "reply_windows" ("user_id","pinged_at");--> statement-breakpoint
+CREATE INDEX "reply_windows_pings_idx" ON "reply_windows" ("user_id","account_id") WHERE "decision" = 'ping';--> statement-breakpoint
 CREATE INDEX "searches_user_account_at_idx" ON "searches" ("user_id","account_id","at");--> statement-breakpoint
 CREATE INDEX "sightings_user_account_served_idx" ON "sightings" ("user_id","account_id","served_at");--> statement-breakpoint
 CREATE INDEX "sightings_user_post_idx" ON "sightings" ("user_id","x_post_id");--> statement-breakpoint
@@ -840,6 +844,7 @@ CREATE INDEX "suggestions_status_expires_idx" ON "suggestions" ("status","expire
 CREATE UNIQUE INDEX "suggestions_user_account_open_target_idx" ON "suggestions" ("user_id","account_id","target_post_id") WHERE "status" in ('proposed', 'kept', 'scheduled') and "kind" in ('reply', 'mentionReply', 'quote');--> statement-breakpoint
 CREATE INDEX "suggestions_user_cycle_idx" ON "suggestions" ("user_id","cycle_id");--> statement-breakpoint
 CREATE INDEX "suggestions_user_experiment_idx" ON "suggestions" ("user_id","experiment_id");--> statement-breakpoint
+CREATE INDEX "suggestions_user_repurposes_idx" ON "suggestions" ("user_id") WHERE "links" @> '[{"type":"repurposes"}]'::jsonb;--> statement-breakpoint
 CREATE INDEX "telegram_actions_expires_idx" ON "telegram_actions" ("expires_at");--> statement-breakpoint
 CREATE INDEX "trends_user_account_at_idx" ON "trends" ("user_id","account_id","at");--> statement-breakpoint
 CREATE INDEX "trial_workspaces_expiry" ON "trial_workspaces" ("expires");--> statement-breakpoint

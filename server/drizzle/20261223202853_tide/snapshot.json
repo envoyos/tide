@@ -2,7 +2,11 @@
   "type": "base",
   "version": "10",
   "dialect": "postgres",
+<<<<<<<< HEAD:server/drizzle/20261223202017_tide/snapshot.json
   "id": "d2db4515-403b-4256-a727-6444835921c5",
+========
+  "id": "da3165ee-c1a3-42a1-9367-615a5220d126",
+>>>>>>>> 477effe (refactor(server): regenerate the baseline with the read indexes):server/drizzle/20261223202853_tide/snapshot.json
   "prevIds": [
     "00000000-0000-0000-0000-000000000000"
   ],
@@ -1364,6 +1368,26 @@
       "statementTarget": [
         "index",
         "public",
+        "captures",
+        "captures_unattributed_idx"
+      ],
+      "writes": [
+        "s|idx|public.captures_unattributed_idx",
+        "n|idx|public.captures_unattributed_idx",
+        "e|idx|public.captures_unattributed_idx",
+        "n|rel|public.captures_unattributed_idx"
+      ],
+      "reads": [
+        "n|tbl|public.captures",
+        "n|sch|public",
+        "n|col|public.captures.user_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
         "clicks",
         "clicks_user_account_at_idx"
       ],
@@ -1547,6 +1571,28 @@
         "n|col|public.interactions.user_id",
         "n|col|public.interactions.account_id",
         "n|col|public.interactions.at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "interactions",
+        "interactions_user_account_post_idx"
+      ],
+      "writes": [
+        "s|idx|public.interactions_user_account_post_idx",
+        "n|idx|public.interactions_user_account_post_idx",
+        "e|idx|public.interactions_user_account_post_idx",
+        "n|rel|public.interactions_user_account_post_idx"
+      ],
+      "reads": [
+        "n|tbl|public.interactions",
+        "n|sch|public",
+        "n|col|public.interactions.user_id",
+        "n|col|public.interactions.account_id",
+        "n|col|public.interactions.x_post_id"
       ]
     },
     {
@@ -1895,6 +1941,26 @@
       "statementTarget": [
         "index",
         "public",
+        "post_states",
+        "post_states_bookmarked_idx"
+      ],
+      "writes": [
+        "s|idx|public.post_states_bookmarked_idx",
+        "n|idx|public.post_states_bookmarked_idx",
+        "e|idx|public.post_states_bookmarked_idx",
+        "n|rel|public.post_states_bookmarked_idx"
+      ],
+      "reads": [
+        "n|tbl|public.post_states",
+        "n|sch|public",
+        "n|col|public.post_states.user_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
         "posts",
         "posts_user_author_created_idx"
       ],
@@ -2178,6 +2244,27 @@
         "n|sch|public",
         "n|col|public.reply_windows.user_id",
         "n|col|public.reply_windows.pinged_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "reply_windows",
+        "reply_windows_pings_idx"
+      ],
+      "writes": [
+        "s|idx|public.reply_windows_pings_idx",
+        "n|idx|public.reply_windows_pings_idx",
+        "e|idx|public.reply_windows_pings_idx",
+        "n|rel|public.reply_windows_pings_idx"
+      ],
+      "reads": [
+        "n|tbl|public.reply_windows",
+        "n|sch|public",
+        "n|col|public.reply_windows.user_id",
+        "n|col|public.reply_windows.account_id"
       ]
     },
     {
@@ -2501,6 +2588,26 @@
         "n|sch|public",
         "n|col|public.suggestions.user_id",
         "n|col|public.suggestions.experiment_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "suggestions",
+        "suggestions_user_repurposes_idx"
+      ],
+      "writes": [
+        "s|idx|public.suggestions_user_repurposes_idx",
+        "n|idx|public.suggestions_user_repurposes_idx",
+        "e|idx|public.suggestions_user_repurposes_idx",
+        "n|rel|public.suggestions_user_repurposes_idx"
+      ],
+      "reads": [
+        "n|tbl|public.suggestions",
+        "n|sch|public",
+        "n|col|public.suggestions.user_id"
       ]
     },
     {
@@ -12989,6 +13096,26 @@
     },
     {
       "schema": "public",
+      "table": "captures",
+      "name": "captures_unattributed_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "user_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": "not \"attributed\" and \"status\" in ('parsed', 'partial')",
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
       "table": "clicks",
       "name": "clicks_user_account_at_idx",
       "nameExplicit": true,
@@ -13225,6 +13352,40 @@
         },
         {
           "value": "at",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "interactions",
+      "name": "interactions_user_account_post_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "user_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "account_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "x_post_id",
           "isExpression": false,
           "asc": true,
           "nullsFirst": false,
@@ -13713,6 +13874,26 @@
     },
     {
       "schema": "public",
+      "table": "post_states",
+      "name": "post_states_bookmarked_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "user_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": "\"bookmarked\"",
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
       "table": "posts",
       "name": "posts_user_author_created_idx",
       "nameExplicit": true,
@@ -14092,6 +14273,33 @@
       ],
       "isUnique": false,
       "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "reply_windows",
+      "name": "reply_windows_pings_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "user_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "account_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": "\"decision\" = 'ping'",
       "with": "",
       "method": "btree",
       "entityType": "indexes"
@@ -14553,6 +14761,26 @@
       ],
       "isUnique": false,
       "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "suggestions",
+      "name": "suggestions_user_repurposes_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "user_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": "\"links\" @> '[{\"type\":\"repurposes\"}]'::jsonb",
       "with": "",
       "method": "btree",
       "entityType": "indexes"
