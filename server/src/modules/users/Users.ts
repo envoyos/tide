@@ -1,4 +1,4 @@
-import { type Conflict, NotFound } from "@envoyos/tide-domain/Errors"
+import { type Conflict, NotFound, type Unavailable } from "@envoyos/tide-domain/Errors"
 import { UserId } from "@envoyos/tide-domain/Ids"
 import { User } from "@envoyos/tide-domain/users/User"
 import { eq, sql } from "drizzle-orm"
@@ -34,7 +34,7 @@ export class Users extends Context.Service<Users, {
   readonly ensure: (owner: string) => Effect.Effect<User, DatabaseError>
   readonly get: (id: UserId) => Effect.Effect<User, NotFound>
   readonly photo: (id: UserId) => Effect.Effect<Uint8Array | null>
-  readonly setPhoto: (id: UserId, image: Uint8Array | null) => Effect.Effect<void, Conflict>
+  readonly setPhoto: (id: UserId, image: Uint8Array | null) => Effect.Effect<void, Conflict | Unavailable>
   readonly rename: (id: UserId, name: string) => Effect.Effect<User, NotFound>
 }>()("@envoyos/tide-server/Users") {
   static readonly layer = Layer.effect(

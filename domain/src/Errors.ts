@@ -178,7 +178,7 @@ export class Internal extends Schema.TaggedError<Internal>("@envoyos/tide-domain
 ) {}
 
 /**
- * A dependency (the database, Telegram, a media download) is down; retrying later can succeed.
+ * A dependency (the database, Telegram, a media download, file storage) is down; retrying later can succeed.
  *
  * @stability unstable
  * @category errors
@@ -187,7 +187,7 @@ export class Internal extends Schema.TaggedError<Internal>("@envoyos/tide-domain
 export class Unavailable extends Schema.TaggedError<Unavailable>("@envoyos/tide-domain/Errors/Unavailable")(
   "Unavailable",
   {
-    dependency: Schema.Literals(["database", "telegram", "media"]),
+    dependency: Schema.Literals(["database", "telegram", "media", "storage"]),
     retryAfterSeconds: Schema.NullOr(Schema.Int)
   },
   { httpApiStatus: 503 }

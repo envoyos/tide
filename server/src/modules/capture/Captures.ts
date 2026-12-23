@@ -1,7 +1,7 @@
 import { IngestReceipt, MAX_BATCH_RECORDS } from "@envoyos/tide-domain/capture/Capture"
 import { CAPTURE_HEALTH_DAYS, CaptureHealth, type OperationHealth } from "@envoyos/tide-domain/capture/CaptureHealth"
 import { driftOf } from "@envoyos/tide-domain/capture/Drift"
-import { type Conflict, InvalidRequest } from "@envoyos/tide-domain/Errors"
+import { type Conflict, InvalidRequest, type Unavailable } from "@envoyos/tide-domain/Errors"
 import { CaptureId, type DeviceId, RequestId, type UserId } from "@envoyos/tide-domain/Ids"
 import { captureRule, isBackground } from "@envoyos/tide-x/Operations"
 import { PARSER_VERSION } from "@envoyos/tide-x/ParserVersion"
@@ -69,7 +69,7 @@ export class Captures extends Context.Service<Captures, {
     userId: UserId,
     deviceId: DeviceId,
     upload: Uint8Array
-  ) => Effect.Effect<IngestReceipt, InvalidRequest | Conflict>
+  ) => Effect.Effect<IngestReceipt, InvalidRequest | Conflict | Unavailable>
   /** Parses again the user's captures with records of X accounts they hadn't added: called when they add one. */
   readonly attributePending: (userId: UserId) => Effect.Effect<void>
   /**

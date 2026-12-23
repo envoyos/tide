@@ -1,5 +1,5 @@
 import { assert, describe, layer } from "@effect/vitest"
-import { InvalidRequest } from "@envoyos/tide-domain/Errors"
+import { Conflict, InvalidRequest } from "@envoyos/tide-domain/Errors"
 import { DeviceId } from "@envoyos/tide-domain/Ids"
 import { and, eq } from "drizzle-orm"
 import * as Clock from "effect/Clock"
@@ -82,9 +82,9 @@ layer(TestFeatures)("Captures, raw first", (it) => {
         limits.set(user.id, 0)
         const failure = yield* Effect.flip(captures.receive(user.id, device, batch))
         assert.isTrue(failure._tag === "Conflict" && failure.reason === "storageFull")
-        assert.strictEqual(
-          (yield* Effect.flip((yield* Users).setPhoto(user.id, new Uint8Array([1])))).reason,
-          "storageFull"
+        assert.deepStrictEqual(
+          yield* Effect.flip((yield* Users).setPhoto(user.id, new Uint8Array([1]))),
+          new Conflict({ reason: "storageFull" })
         )
         limits.delete(user.id)
         yield* captures.receive(user.id, device, batch)
