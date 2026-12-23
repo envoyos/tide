@@ -19,6 +19,14 @@ export interface Action {
   readonly args: ReadonlyArray<string | number | boolean | null>
 }
 
+/**
+ * An action as saved: with the world's id counter when it played. A reload sets the counter back before playing it,
+ * so the action makes the same ids again whatever the tab drew between actions, and a later action finds them.
+ */
+interface SavedAction extends Action {
+  readonly counter: number
+}
+
 type Apply = (world: World, ...args: Action["args"]) => ReadonlyArray<LiveEvent> | void
 
 /**
@@ -47,6 +55,10 @@ export const defineAction = (name: string, apply: Apply): DefinedAction =>
   Object.assign((...args: Action["args"]): Action => ({ name, args }), { def: { name, apply } })
 
 const ACTIONS_KEY = "tide:preview:actions"
+
+// Where the ids actions make start: past every scenario's own, so a scenario that grows between dev sessions never
+// gives a saved action's ids to its own records.
+const ACTION_IDS = 10_000_000
 const SETTINGS_KEY = "tide:preview:settings"
 
 export interface Settings {
@@ -91,7 +103,7 @@ export class PreviewStore {
   readonly scenario: ScenarioId
   world: World
   settings: Settings
-  #actions: Array<Action>
+  #actions: Array<SavedAction>
   #definitions: ReadonlyMap<string, Apply>
   #listeners = new Set<() => void>()
   #liveListeners = new Set<(event: LiveEvent | "bounce") => void>()
@@ -113,16 +125,21 @@ export class PreviewStore {
 
     // Settings saved before a setting existed read it as its default.
     this.settings = { ...DEFAULT_SETTINGS, network: {}, ...readJson<Partial<Settings>>(SETTINGS_KEY, {}) }
-    this.#actions = readJson<Array<Action>>(ACTIONS_KEY, [])
-    for (const action of this.#actions) this.#definitions.get(action.name)?.(this.world, ...action.args)
+    this.world.counter = ACTION_IDS
+    this.#actions = readJson<Array<SavedAction>>(ACTIONS_KEY, [])
+    for (const action of this.#actions) {
+      this.world.counter = action.counter
+      this.#definitions.get(action.name)?.(this.world, ...action.args)
+    }
   }
 
   /** Plays an action, saves it for reloads and tells the app what changed. */
   act(action: Action) {
     const apply = this.#definitions.get(action.name)
     if (apply === undefined) throw new Error(`No preview action "${action.name}"`)
+    const counter = this.world.counter
     const events = apply(this.world, ...action.args) ?? []
-    this.#actions.push(action)
+    this.#actions.push({ ...action, counter })
     sessionStorage.setItem(ACTIONS_KEY, JSON.stringify(this.#actions))
     // A change no live event names (an account added, settings) restarts the stream instead: every live query reads.
     if (events.length === 0) this.bounce()
