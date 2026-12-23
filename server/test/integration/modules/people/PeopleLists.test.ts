@@ -1,5 +1,5 @@
 import { assert, describe, layer } from "@effect/vitest"
-import type { CaptureId } from "@envoyos/tide-domain/Ids"
+import { CaptureId } from "@envoyos/tide-domain/Ids"
 import * as DateTime from "effect/DateTime"
 import * as Effect from "effect/Effect"
 import { Accounts } from "../../../../src/modules/accounts/Accounts.ts"
@@ -19,7 +19,7 @@ import { TestFeatures } from "../../../utils/TestFeatures.ts"
 const CONTACT = "50327717"
 const CONTACT_POST = "2130542264189972645"
 const DAY = 86_400_000
-const CAPTURE = "capture_01m9d3xr80f8dr5gymwqvafe69" as CaptureId
+const CAPTURE = CaptureId.make("capture_01m9d3xr80f8dr5gymwqvafe69")
 
 layer(TestFeatures)("PeopleLists", (it) => {
   describe("list", () => {

@@ -112,7 +112,6 @@ export class People extends Context.Service<People, {
     People.of({
       save: Effect.fn("People.save")(function*(executor: Executor, userId: UserId, seen: ReadonlyArray<SeenPerson>) {
         if (seen.length === 0) return
-        const owner = userId
         const byPerson = groupBy(
           [...seen].sort((a, b) => a.seenAt.epochMilliseconds - b.seenAt.epochMilliseconds),
           (entry) => entry.user.id
@@ -123,7 +122,7 @@ export class People extends Context.Service<People, {
         const stored = new Map<string, typeof people.$inferSelect>()
         for (const chunk of chunksOf(ids, CHUNK)) {
           const rows = yield* executor.select().from(people)
-            .where(and(eq(people.userId, owner), inArray(people.xUserId, chunk))).for("update")
+            .where(and(eq(people.userId, userId), inArray(people.xUserId, chunk))).for("update")
           for (const row of rows) stored.set(row.xUserId, row)
         }
 
@@ -148,7 +147,7 @@ export class People extends Context.Service<People, {
             ...(before === undefined ? [] : [before.firstSeenAt, before.updatedAt])
           ]
           return {
-            userId: owner,
+            userId,
             xUserId: id,
             handle: profile.handle,
             profile,
@@ -174,7 +173,7 @@ export class People extends Context.Service<People, {
         const history = new Map<string, Array<{ at: number; value: Snapshot }>>()
         for (const chunk of chunksOf(ids, CHUNK)) {
           const rows = yield* executor.select().from(peopleSnapshots)
-            .where(and(eq(peopleSnapshots.userId, owner), inArray(peopleSnapshots.xUserId, chunk)))
+            .where(and(eq(peopleSnapshots.userId, userId), inArray(peopleSnapshots.xUserId, chunk)))
           for (const row of rows) {
             const list = history.get(row.xUserId) ?? []
             list.push({ at: row.capturedAt.epochMilliseconds, value: snapshotOf(row) })
@@ -195,7 +194,7 @@ export class People extends Context.Service<People, {
           )
           if (changes.remove.length > 0) {
             yield* executor.delete(peopleSnapshots).where(and(
-              eq(peopleSnapshots.userId, owner),
+              eq(peopleSnapshots.userId, userId),
               eq(peopleSnapshots.xUserId, id),
               inArray(peopleSnapshots.capturedAt, changes.remove.map((at) => DateTime.makeUnsafe(at)))
             ))
@@ -203,7 +202,7 @@ export class People extends Context.Service<People, {
           if (changes.insert.length > 0) {
             yield* executor.insert(peopleSnapshots).values(
               changes.insert.map((point) => ({
-                userId: owner,
+                userId,
                 xUserId: id,
                 capturedAt: DateTime.makeUnsafe(point.at),
                 ...point.value
@@ -216,7 +215,6 @@ export class People extends Context.Service<People, {
       relate: Effect.fn("People.relate")(
         function*(executor: Executor, userId: UserId, seen: ReadonlyArray<RelationshipSeen>) {
           if (seen.length === 0) return
-          const owner = userId
           const keyOf = (accountId: string, xUserId: string) => `${accountId}:${xUserId}`
           const byPair = groupBy(seen, (entry) => keyOf(entry.accountId, entry.xUserId))
           const people = [...new Set(seen.map((entry) => entry.xUserId))]
@@ -226,7 +224,7 @@ export class People extends Context.Service<People, {
           const current = new Map<string, typeof relationships.$inferSelect>()
           for (const chunk of chunksOf(people, CHUNK)) {
             const rows = yield* executor.select().from(relationshipHistory)
-              .where(and(eq(relationshipHistory.userId, owner), inArray(relationshipHistory.xUserId, chunk)))
+              .where(and(eq(relationshipHistory.userId, userId), inArray(relationshipHistory.xUserId, chunk)))
             for (const row of rows) {
               const key = keyOf(row.accountId, row.xUserId)
               const list = history.get(key) ?? []
@@ -237,7 +235,7 @@ export class People extends Context.Service<People, {
               history.set(key, list)
             }
             const standing = yield* executor.select().from(relationships)
-              .where(and(eq(relationships.userId, owner), inArray(relationships.xUserId, chunk)))
+              .where(and(eq(relationships.userId, userId), inArray(relationships.xUserId, chunk)))
             for (const row of standing) current.set(keyOf(row.accountId, row.xUserId), row)
           }
 
@@ -256,7 +254,7 @@ export class People extends Context.Service<People, {
               (a, b) => a.following === b.following && a.followedBy === b.followedBy
             )
             const pair = and(
-              eq(relationshipHistory.userId, owner),
+              eq(relationshipHistory.userId, userId),
               eq(relationshipHistory.accountId, accountId),
               eq(relationshipHistory.xUserId, xUserId)
             )
@@ -269,7 +267,7 @@ export class People extends Context.Service<People, {
             const points = [...(seeded ? stored : []), ...changes.insert]
             if (points.length > 0) {
               yield* executor.insert(relationshipHistory).values(points.map((point) => ({
-                userId: owner,
+                userId,
                 accountId,
                 xUserId,
                 at: DateTime.makeUnsafe(point.at),
@@ -290,7 +288,7 @@ export class People extends Context.Service<People, {
               if (previous === undefined) return
               const change = (kind: typeof relationshipChanges.$inferInsert["change"]) =>
                 derived.push({
-                  userId: owner,
+                  userId,
                   accountId,
                   xUserId,
                   change: kind,
@@ -304,7 +302,7 @@ export class People extends Context.Service<People, {
               }
             })
             yield* executor.delete(relationshipChanges).where(and(
-              eq(relationshipChanges.userId, owner),
+              eq(relationshipChanges.userId, userId),
               eq(relationshipChanges.accountId, accountId),
               eq(relationshipChanges.xUserId, xUserId),
               gte(relationshipChanges.at, DateTime.makeUnsafe(first.at))
@@ -314,7 +312,7 @@ export class People extends Context.Service<People, {
             // The standing now: the history's latest point.
             const last = timeline[timeline.length - 1]!
             yield* executor.insert(relationships).values({
-              userId: owner,
+              userId,
               accountId,
               xUserId,
               following: last.value.following,

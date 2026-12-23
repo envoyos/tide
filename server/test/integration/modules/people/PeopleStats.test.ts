@@ -1,5 +1,5 @@
 import { assert, describe, layer } from "@effect/vitest"
-import type { XPostId, XUserId } from "@envoyos/tide-domain/Ids"
+import { XPostId, XUserId } from "@envoyos/tide-domain/Ids"
 import * as DateTime from "effect/DateTime"
 import * as Duration from "effect/Duration"
 import * as Effect from "effect/Effect"
@@ -22,27 +22,27 @@ import { TestFeatures } from "../../../utils/TestFeatures.ts"
 // The test clock starts at the epoch: times are hours before it.
 const NOW = 0
 const HOUR = 3_600_000
-const ME = "100" as XUserId
-const ANA = fullPerson({ id: "201" as XUserId, handle: "ana" })
-const BO = fullPerson({ id: "202" as XUserId, handle: "bo" })
+const ME = XUserId.make("100")
+const ANA = fullPerson({ id: XUserId.make("201"), handle: "ana" })
+const BO = fullPerson({ id: XUserId.make("202"), handle: "bo" })
 
 const at = (hoursAgo: number) => DateTime.makeUnsafe(NOW - hoursAgo * HOUR)
 // Their reply to the account's post 1, in its own conversation.
 const theirReply = (id: string, author: XUserId, hoursAgo: number) =>
   plainPost({
-    id: id as XPostId,
+    id: XPostId.make(id),
     authorId: author,
-    conversationId: id as XPostId,
-    replyTo: { postId: "1" as XPostId, userId: ME, handle: "me" },
+    conversationId: XPostId.make(id),
+    replyTo: { postId: XPostId.make("1"), userId: ME, handle: "me" },
     createdAt: at(hoursAgo)
   })
 // The account's reply to their post, in that post's conversation.
 const yourReply = (id: string, to: { readonly id: string; readonly author: XUserId }, hoursAgo: number) =>
   plainPost({
-    id: id as XPostId,
+    id: XPostId.make(id),
     authorId: ME,
-    conversationId: to.id as XPostId,
-    replyTo: { postId: to.id as XPostId, userId: to.author, handle: "them" },
+    conversationId: XPostId.make(to.id),
+    replyTo: { postId: XPostId.make(to.id), userId: to.author, handle: "them" },
     createdAt: at(hoursAgo)
   })
 

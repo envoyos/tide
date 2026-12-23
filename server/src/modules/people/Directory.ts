@@ -65,7 +65,6 @@ export class Directory extends Context.Service<Directory, {
         readonly pageSize?: number | undefined
         readonly pageToken?: string | undefined
       }) {
-        const owner = userId
         const cursor = yield* cursorOf(query.pageToken)
         const size = query.pageSize ?? DEFAULT_PAGE_SIZE
         const words = `%${escapeLike(query.q.trim().replace(/^@/, ""))}%`
@@ -73,7 +72,7 @@ export class Directory extends Context.Service<Directory, {
           people
         )
           .where(and(
-            eq(people.userId, owner),
+            eq(people.userId, userId),
             or(
               sql`${people.handle} ilike ${words}`,
               sql`${people.profile}->>'name' ilike ${words}`,
@@ -91,11 +90,10 @@ export class Directory extends Context.Service<Directory, {
       })
 
       const get = Effect.fn("Directory.get")(function*(userId: UserId, handle: string) {
-        const owner = userId
         const person = yield* personOf(userId, handle)
         const ofPerson = <T extends typeof peopleSnapshots | typeof relationships | typeof relationshipChanges>(
           table: T
-        ) => and(eq(table.userId, owner), eq(table.xUserId, person.xUserId))
+        ) => and(eq(table.userId, userId), eq(table.xUserId, person.xUserId))
 
         const history = yield* db.select().from(peopleSnapshots).where(ofPerson(peopleSnapshots)).orderBy(
           asc(peopleSnapshots.capturedAt)
@@ -108,10 +106,10 @@ export class Directory extends Context.Service<Directory, {
 
         const relations = yield* Effect.forEach(standing, (row) =>
           Effect.map(
-            lists.listsOf(userId, row.accountId as AccountId, person.xUserId).pipe(Effect.orDie),
+            lists.listsOf(userId, row.accountId, person.xUserId).pipe(Effect.orDie),
             (inLists) =>
               new PersonRelation({
-                accountId: row.accountId as AccountId,
+                accountId: row.accountId,
                 follows: row.following,
                 followedBy: row.followedBy,
                 updatedAt: row.updatedAt,
@@ -129,7 +127,7 @@ export class Directory extends Context.Service<Directory, {
             posts: row.posts
           })),
           relations,
-          changes: changes.map((row) => ({ accountId: row.accountId as AccountId, change: row.change, at: row.at })),
+          changes: changes.map((row) => ({ accountId: row.accountId, change: row.change, at: row.at })),
           standing: standings.get(person.xUserId) ?? { circle: null, reply: null },
           stats: yield* stats.of(userId, person.xUserId)
         })
@@ -140,8 +138,6 @@ export class Directory extends Context.Service<Directory, {
         readonly pageSize?: number | undefined
         readonly pageToken?: string | undefined
       }) {
-        const owner = userId
-        const account = query.account
         yield* accounts.get(userId, query.account)
         const person = yield* personOf(userId, handle)
         const cursor = yield* cursorOf(query.pageToken)
@@ -154,8 +150,8 @@ export class Directory extends Context.Service<Directory, {
           kind: interactions.kind,
           xPostId: interactions.xPostId
         }).from(interactions).where(and(
-          eq(interactions.userId, owner),
-          eq(interactions.accountId, account),
+          eq(interactions.userId, userId),
+          eq(interactions.accountId, query.account),
           eq(interactions.xUserId, person.xUserId),
           before(interactions.at, theirKey, cursor)
         )).orderBy(desc(interactions.at), desc(theirKey)).limit(size + 1).pipe(Effect.orDie)
@@ -170,8 +166,8 @@ export class Directory extends Context.Service<Directory, {
         })
           .from(actions).leftJoin(posts, and(eq(posts.userId, actions.userId), eq(posts.xPostId, actions.xPostId)))
           .where(and(
-            eq(actions.userId, owner),
-            eq(actions.accountId, account),
+            eq(actions.userId, userId),
+            eq(actions.accountId, query.account),
             or(eq(actions.xUserId, person.xUserId), eq(posts.authorXUserId, person.xUserId)),
             before(actions.at, ourKey, cursor)
           )).orderBy(desc(actions.at), desc(ourKey)).limit(size + 1).pipe(Effect.orDie)

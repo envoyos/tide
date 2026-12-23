@@ -1,4 +1,4 @@
-import type { MemoryId, UserId, XUserId } from "@envoyos/tide-domain/Ids"
+import type { UserId, XUserId } from "@envoyos/tide-domain/Ids"
 import type { MemoryEntry } from "@envoyos/tide-domain/memory/Memory"
 import type { XUser } from "@envoyos/tide-domain/x/XUser"
 import { isNull } from "drizzle-orm"
@@ -116,7 +116,7 @@ export class PersonSummaries extends Context.Service<PersonSummaries, {
       const cards = yield* PostCards
 
       const circled = Effect.fnUntraced(function*(userId: UserId) {
-        const found: Array<string> = []
+        const found: Array<XUserId> = []
         let pageToken: string | undefined
         do {
           const page = yield* memory.list(userId, {
@@ -142,14 +142,14 @@ export class PersonSummaries extends Context.Service<PersonSummaries, {
               Effect.orDie
             )
         )
-        return pages.flatMap((page) => page.items.map((mention) => mention.card.post.authorId as string))
+        return pages.flatMap((page) => page.items.map((mention) => mention.card.post.authorId))
       })
 
       // The person's latest summary, whatever became of it.
-      const lastSummary = Effect.fnUntraced(function*(userId: UserId, person: string) {
+      const lastSummary = Effect.fnUntraced(function*(userId: UserId, person: XUserId) {
         const page = yield* memory.list(userId, {
           scope: "person",
-          person: person as XUserId,
+          person,
           kind: "fact",
           statuses: ["proposed", "active", "retired"],
           pageSize: 100
@@ -188,7 +188,7 @@ export class PersonSummaries extends Context.Service<PersonSummaries, {
           if (outcome._tag === "Skipped") break
           const by = { kind: "model", job: "personSummary", model: outcome.model } as const
 
-          const asked = new Map(batch.map((person) => [person.id as string, person]))
+          const asked = new Map<string, XUser>(batch.map((person) => [person.id, person]))
           for (const summary of outcome.value.people) {
             const text = summary.text.trim().slice(0, 500).trim()
             const person = asked.get(summary.xUserId)
@@ -198,7 +198,7 @@ export class PersonSummaries extends Context.Service<PersonSummaries, {
             const replaces = last !== undefined && last.status !== "retired" ? last : undefined
             yield* memory.write(userId, by, {
               scope: "person",
-              person: summary.xUserId as XUserId,
+              person: person.id,
               kind: "fact",
               text,
               source: "agent",
@@ -206,11 +206,11 @@ export class PersonSummaries extends Context.Service<PersonSummaries, {
                 { type: "stat", id: `${KEY}${day}`, untrusted: true },
                 { type: "stat", id: profileKey(person) }
               ],
-              ...(replaces === undefined ? {} : { supersedes: replaces.id as MemoryId })
+              ...(replaces === undefined ? {} : { supersedes: replaces.id })
             }).pipe(Effect.orDie)
             // One proposal per person waits for the owner: the newer replaces the older.
             if (last?.status === "proposed") {
-              yield* memory.reject(userId, by, last.id as MemoryId, "A newer summary replaces it.").pipe(Effect.ignore)
+              yield* memory.reject(userId, by, last.id, "A newer summary replaces it.").pipe(Effect.ignore)
             }
             proposed++
           }
@@ -223,7 +223,7 @@ export class PersonSummaries extends Context.Service<PersonSummaries, {
           .where(isNull(accounts.archivedAt)).pipe(Effect.orDie)
         let proposed = 0
         for (const { userId } of users) {
-          proposed += yield* run(userId as UserId).pipe(
+          proposed += yield* run(userId).pipe(
             Effect.catchCause((cause) =>
               Effect.as(Effect.logError("Summarising people failed for a user", { userId }, cause), 0)
             )

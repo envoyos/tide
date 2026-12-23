@@ -1,5 +1,5 @@
 import { assert, describe, layer } from "@effect/vitest"
-import type { UserId, XUserId } from "@envoyos/tide-domain/Ids"
+import { type UserId, XUserId } from "@envoyos/tide-domain/Ids"
 import * as DateTime from "effect/DateTime"
 import * as Effect from "effect/Effect"
 import * as TestClock from "effect/testing/TestClock"
@@ -15,7 +15,7 @@ import { ownerFixture } from "../../../fixtures/Users.ts"
 import { RecordedModel } from "../../../utils/RecordedModel.ts"
 import { TestFeatures } from "../../../utils/TestFeatures.ts"
 
-const PERSON = "7" as XUserId
+const PERSON = XUserId.make("7")
 const BY = { kind: "model", job: "personSummary", model: "claude-haiku-5-5" } as const
 
 layer(TestFeatures)("PersonSummaries", (it) => {

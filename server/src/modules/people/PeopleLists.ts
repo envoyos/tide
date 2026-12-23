@@ -9,7 +9,7 @@ import {
   type SmartList,
   THRESHOLDS
 } from "@envoyos/tide-domain/people/SmartLists"
-import { and, count, desc, eq, gte, inArray, lte, max, sql } from "drizzle-orm"
+import { and, type Column, count, desc, eq, gte, inArray, lte, max, sql } from "drizzle-orm"
 import * as Context from "effect/Context"
 import * as DateTime from "effect/DateTime"
 import * as Duration from "effect/Duration"
@@ -125,14 +125,11 @@ export class PeopleLists extends Context.Service<PeopleLists, {
         only: string | undefined,
         needs: { readonly read: boolean; readonly niche: boolean }
       ) {
-        const accountId = account.id
-        const owner = userId
-        const id = accountId
         const now = yield* DateTime.now
         const ago = (days: number) => DateTime.subtractDuration(now, Duration.days(days))
         const recent = ago(RECENT_DAYS)
         const earlier = ago(RECENT_DAYS + EARLIER_DAYS)
-        const person = (column: unknown) => only === undefined ? undefined : eq(column as never, only)
+        const person = (column: Column) => only === undefined ? undefined : eq(column, only)
 
         // Thousands of rows: only the columns needed, and times as milliseconds rather than dates (cheaper to read).
         const millisOf = (at: unknown) => sql<number | null>`(extract(epoch from ${at}) * 1000)::float8`
@@ -147,7 +144,11 @@ export class PeopleLists extends Context.Service<PeopleLists, {
               following: relationships.following,
               followedBy: relationships.followedBy
             }).from(relationships).where(
-              and(eq(relationships.userId, owner), eq(relationships.accountId, id), person(relationships.xUserId))
+              and(
+                eq(relationships.userId, userId),
+                eq(relationships.accountId, account.id),
+                person(relationships.xUserId)
+              )
             ),
 
             fromThem: db.select({
@@ -156,8 +157,8 @@ export class PeopleLists extends Context.Service<PeopleLists, {
               earlier: sql<number>`count(*) filter (where ${interactions.at} < ${DateTime.toDateUtc(recent)})::int`,
               last: millisOf(max(interactions.at))
             }).from(interactions).where(and(
-              eq(interactions.userId, owner),
-              eq(interactions.accountId, id),
+              eq(interactions.userId, userId),
+              eq(interactions.accountId, account.id),
               gte(interactions.at, earlier),
               person(interactions.xUserId)
             )).groupBy(interactions.xUserId),
@@ -170,8 +171,8 @@ export class PeopleLists extends Context.Service<PeopleLists, {
             }).from(actions).leftJoin(posts, and(eq(posts.userId, actions.userId), eq(posts.xPostId, actions.xPostId)))
               .where(
                 and(
-                  eq(actions.userId, owner),
-                  eq(actions.accountId, id),
+                  eq(actions.userId, userId),
+                  eq(actions.accountId, account.id),
                   inArray(actions.kind, INTERACTING),
                   gte(actions.at, earlier),
                   only === undefined ? undefined : sql`${target} = ${only}`
@@ -179,7 +180,7 @@ export class PeopleLists extends Context.Service<PeopleLists, {
               ).groupBy(target),
 
             reading: needs.read
-              ? readsOf(owner, id, recent, only === undefined ? undefined : [only])
+              ? readsOf(userId, account.id, recent, only === undefined ? undefined : [only])
               : Effect.succeed([]),
 
             changes: db.select({
@@ -187,8 +188,8 @@ export class PeopleLists extends Context.Service<PeopleLists, {
               change: relationshipChanges.change,
               at: millisOf(max(relationshipChanges.at))
             }).from(relationshipChanges).where(and(
-              eq(relationshipChanges.userId, owner),
-              eq(relationshipChanges.accountId, id),
+              eq(relationshipChanges.userId, userId),
+              eq(relationshipChanges.accountId, account.id),
               inArray(relationshipChanges.change, ["followedBy", "unfollowedBy"]),
               person(relationshipChanges.xUserId)
             )).groupBy(relationshipChanges.xUserId, relationshipChanges.change),
@@ -197,13 +198,13 @@ export class PeopleLists extends Context.Service<PeopleLists, {
             profiles: db.select({
               xUserId: people.xUserId,
               followers: sql<number>`(${people.profile}->>'followers')::int`
-            }).from(people).where(and(eq(people.userId, owner), person(people.xUserId))),
+            }).from(people).where(and(eq(people.userId, userId), person(people.xUserId))),
             // Followers 30 days ago: the latest count from then or before.
             before: db.selectDistinctOn([peopleSnapshots.xUserId], {
               xUserId: peopleSnapshots.xUserId,
               followers: peopleSnapshots.followers
             }).from(peopleSnapshots).where(and(
-              eq(peopleSnapshots.userId, owner),
+              eq(peopleSnapshots.userId, userId),
               person(peopleSnapshots.xUserId),
               lte(peopleSnapshots.capturedAt, ago(GROWTH_DAYS))
             )).orderBy(peopleSnapshots.xUserId, desc(peopleSnapshots.capturedAt))
@@ -238,7 +239,7 @@ export class PeopleLists extends Context.Service<PeopleLists, {
             xUserId: posts.authorXUserId,
             posts: count(),
             onTopic: sql<number>`count(*) filter (where ${topics.onAny(pillars)})::int`
-          }).from(posts).where(and(eq(posts.userId, owner), inArray(posts.authorXUserId, maybeNotable))).groupBy(
+          }).from(posts).where(and(eq(posts.userId, userId), inArray(posts.authorXUserId, maybeNotable))).groupBy(
             posts.authorXUserId
           )
 
@@ -308,11 +309,10 @@ export class PeopleLists extends Context.Service<PeopleLists, {
         const rest = after === undefined ? members : members.filter((member) => listOrder(member, after) > 0)
         const shown = rest.slice(0, size).map((member) => member.xUserId)
 
-        const owner = userId
         const profiles = shown.length === 0 ?
           [] :
           yield* db.select({ xUserId: people.xUserId, profile: people.profile })
-            .from(people).where(and(eq(people.userId, owner), inArray(people.xUserId, shown))).pipe(Effect.orDie)
+            .from(people).where(and(eq(people.userId, userId), inArray(people.xUserId, shown))).pipe(Effect.orDie)
         const standings = yield* memory.standings(userId, shown, account.id)
         const profileOf = new Map(profiles.map((row) => [row.xUserId, row.profile]))
         // Posts read are shown for every list: for the page's people only, when the list's rule didn't need them all.
@@ -320,7 +320,7 @@ export class PeopleLists extends Context.Service<PeopleLists, {
           needs.read || shown.length === 0
             ? [...all].map(([xUserId, signals]) => [xUserId, signals.read] as const)
             : (yield* readsOf(
-              owner,
+              userId,
               account.id,
               DateTime.subtractDuration(
                 DateTime.makeUnsafe(now),

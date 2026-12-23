@@ -1,6 +1,6 @@
 import { type InvalidRequest, NotFound } from "@envoyos/tide-domain/Errors"
 import { LiveEvent } from "@envoyos/tide-domain/events/LiveEvent"
-import type { AccountId, SuggestionId, UserId, XPostId, XUserId } from "@envoyos/tide-domain/Ids"
+import { type AccountId, type UserId, XPostId, XUserId } from "@envoyos/tide-domain/Ids"
 import { circleRank } from "@envoyos/tide-domain/people/Circles"
 import { PersonStats } from "@envoyos/tide-domain/people/PeopleStats"
 import { type PersonStanding, WaitingPerson } from "@envoyos/tide-domain/people/Person"
@@ -40,8 +40,8 @@ type Row = typeof peopleStats.$inferSelect
 
 const toStats = (row: Row) =>
   new PersonStats({
-    accountId: row.accountId as AccountId,
-    xUserId: row.xUserId as XUserId,
+    accountId: row.accountId,
+    xUserId: XUserId.make(row.xUserId),
     theirReplies30d: row.theirReplies30d,
     yourReplies30d: row.yourReplies30d,
     theirMentions30d: row.theirMentions30d,
@@ -50,7 +50,7 @@ const toStats = (row: Row) =>
     lastFromThemAt: row.lastFromThemAt,
     lastFromYouAt: row.lastFromYouAt,
     waitingSince: row.waitingSince,
-    waitingPostId: row.waitingPostId as XPostId | null,
+    waitingPostId: row.waitingPostId === null ? null : XPostId.make(row.waitingPostId),
     computedAt: row.computedAt
   })
 
@@ -72,7 +72,7 @@ const later = (a: number | null, b: number) => a === null || b > a ? b : a
 /**
  * How each person and each of the user's accounts answer each other, kept in `people_stats`: 30-day counts both ways
  * and who waits for an answer (`waitingOf`), refreshed for the people a parse touched and for everyone nightly. A
- * waiting person clears when a capture shows the account's reply in that conversation, when the owner says done, or
+ * waiting person clears when a capture shows the account's reply in that conversation, when the userId says done, or
  * after `WAITING_DAYS`. Posts deleted on X count for nothing.
  *
  * @stability unstable
@@ -102,7 +102,7 @@ export class PeopleStats extends Context.Service<PeopleStats, {
   }) => Effect.Effect<Page<WaitingPerson>, NotFound | InvalidRequest>
   /** A person's rows with each account. */
   readonly of: (userId: UserId, xUserId: string) => Effect.Effect<ReadonlyArray<PersonStats>>
-  /** The owner's "Done": the person waits no more, until a newer post of theirs. */
+  /** The userId's "Done": the person waits no more, until a newer post of theirs. */
   readonly done: (userId: UserId, accountId: AccountId, xUserId: string) => Effect.Effect<void, NotFound>
   /**
    * The nightly run, for every user whose clock passed `NIGHTLY_AT`: each account not yet refreshed whole on their day
@@ -129,12 +129,11 @@ export class PeopleStats extends Context.Service<PeopleStats, {
         const account = yield* accounts.get(userId, accountId).pipe(Effect.orDie)
         const me = account.xUserId
         if (me === null) return 0
-        const owner = userId
         const scoped = xUserIds === undefined ? undefined : [...new Set(xUserIds)].filter((id) => id !== me)
         if (scoped !== undefined && scoped.length === 0) return 0
         const now = yield* DateTime.now
         const since = DateTime.subtractDuration(now, Duration.days(STATS_DAYS))
-        const shown = and(eq(posts.userId, owner), isNull(posts.deletedAt), sql`${posts.post}->>'repostOf' is null`)
+        const shown = and(eq(posts.userId, userId), isNull(posts.deletedAt), sql`${posts.post}->>'repostOf' is null`)
 
         // Their posts that reply to, quote or mention the account: what the mentions list reads.
         const replied = sql`${posts.post}->'replyTo'->>'userId' = ${me}`
@@ -142,7 +141,7 @@ export class PeopleStats extends Context.Service<PeopleStats, {
         const quoted = inArray(
           sql`${posts.post}->>'quoteOf'`,
           db.select({ id: quotedPosts.xPostId }).from(quotedPosts).where(
-            and(eq(quotedPosts.userId, owner), eq(quotedPosts.authorXUserId, me))
+            and(eq(quotedPosts.userId, userId), eq(quotedPosts.authorXUserId, me))
           )
         )
         const theirs = yield* db.select({
@@ -181,7 +180,7 @@ export class PeopleStats extends Context.Service<PeopleStats, {
         const theirIds = theirs.map((row) => row.postId)
         const sent = theirIds.length === 0 ? [] : yield* db.select({ postId: actions.xPostId, at: actions.at })
           .from(actions).where(and(
-            eq(actions.userId, owner),
+            eq(actions.userId, userId),
             eq(actions.accountId, accountId),
             eq(actions.kind, "reply"),
             inArray(actions.xPostId, theirIds)
@@ -189,7 +188,7 @@ export class PeopleStats extends Context.Service<PeopleStats, {
 
         const likes = yield* db.select({ person: interactions.xUserId, at: interactions.at }).from(interactions).where(
           and(
-            eq(interactions.userId, owner),
+            eq(interactions.userId, userId),
             eq(interactions.accountId, accountId),
             eq(interactions.kind, "liked"),
             gte(interactions.at, since),
@@ -222,7 +221,7 @@ export class PeopleStats extends Context.Service<PeopleStats, {
           else tally.theirMentions++
           tally.lastFromThem = later(tally.lastFromThem, row.at.epochMilliseconds)
           tally.fromThem.push({
-            postId: row.postId as XPostId,
+            postId: XPostId.make(row.postId),
             at: row.at.epochMilliseconds,
             conversationId: row.conversationId
           })
@@ -252,11 +251,11 @@ export class PeopleStats extends Context.Service<PeopleStats, {
 
         // Only people tide keeps a profile of have a row.
         const known = tallies.size === 0 ? [] : yield* db.select({ id: people.xUserId }).from(people).where(
-          and(eq(people.userId, owner), inArray(people.xUserId, [...tallies.keys()]))
+          and(eq(people.userId, userId), inArray(people.xUserId, [...tallies.keys()]))
         ).pipe(Effect.orDie)
         const stored = yield* db.select({ xUserId: peopleStats.xUserId, doneAt: peopleStats.doneAt }).from(peopleStats)
           .where(and(
-            eq(peopleStats.userId, owner),
+            eq(peopleStats.userId, userId),
             eq(peopleStats.accountId, accountId),
             scoped === undefined ? undefined : inArray(peopleStats.xUserId, scoped)
           )).pipe(Effect.orDie)
@@ -273,7 +272,7 @@ export class PeopleStats extends Context.Service<PeopleStats, {
             now: now.epochMilliseconds
           })
           return {
-            userId: owner,
+            userId,
             accountId,
             xUserId: id,
             theirReplies30d: tally.theirReplies,
@@ -293,7 +292,7 @@ export class PeopleStats extends Context.Service<PeopleStats, {
         yield* db.transaction(Effect.fnUntraced(function*(tx) {
           // People with nothing in 30 days have no row.
           yield* tx.delete(peopleStats).where(and(
-            eq(peopleStats.userId, owner),
+            eq(peopleStats.userId, userId),
             eq(peopleStats.accountId, accountId),
             scoped === undefined ? undefined : inArray(peopleStats.xUserId, scoped),
             rows.length === 0 ? undefined : notInArray(peopleStats.xUserId, rows.map((row) => row.xUserId))
@@ -348,11 +347,11 @@ export class PeopleStats extends Context.Service<PeopleStats, {
         )).pipe(Effect.orDie)
 
         // Circles are memory, per account: ranked here, then paged by (rank, since, account, person).
-        const byAccount = new Map<string, Array<Row>>()
+        const byAccount = new Map<AccountId, Array<Row>>()
         for (const row of rows) byAccount.set(row.accountId, [...(byAccount.get(row.accountId) ?? []), row])
         const standings = new Map<string, PersonStanding>()
         for (const [accountId, group] of byAccount) {
-          const found = yield* memory.standings(userId, group.map((row) => row.xUserId), accountId as AccountId)
+          const found = yield* memory.standings(userId, group.map((row) => row.xUserId), accountId)
           for (const row of group) {
             standings.set(`${accountId}:${row.xUserId}`, found.get(row.xUserId) ?? { circle: null, reply: null })
           }
@@ -390,15 +389,14 @@ export class PeopleStats extends Context.Service<PeopleStats, {
               if (card === undefined || card.author === null) return []
               return [
                 new WaitingPerson({
-                  accountId: row.accountId as AccountId,
+                  accountId: row.accountId,
                   person: card.author,
                   post: card,
                   standing: standings.get(`${row.accountId}:${row.xUserId}`) ?? { circle: null, reply: null },
                   waitingSince: row.waitingSince!,
-                  suggestionId: (open.find((each) =>
-                    each.accountId === row.accountId && each.target === row.waitingPostId
-                  )
-                    ?.id ?? null) as SuggestionId | null,
+                  suggestionId:
+                    open.find((each) => each.accountId === row.accountId && each.target === row.waitingPostId)
+                      ?.id ?? null,
                   stats: toStats(row)
                 })
               ]
@@ -435,7 +433,7 @@ export class PeopleStats extends Context.Service<PeopleStats, {
         let refreshed = 0
         for (const { userId } of users) {
           const run = Effect.gen(function*() {
-            const { timeZone } = yield* settings.get(userId as UserId)
+            const { timeZone } = yield* settings.get(userId)
             if (!hasPassed(now, timeZone, NIGHTLY_AT)) return
             // A whole refresh rewrites every row it keeps, so an account whose oldest row is from today needs none.
             // A parse's refresh leaves the rows it did not touch older, so it stands in only when it touched them all.
@@ -443,12 +441,12 @@ export class PeopleStats extends Context.Service<PeopleStats, {
               .from(peopleStats).where(eq(peopleStats.userId, userId)).groupBy(peopleStats.accountId)
               .pipe(Effect.orDie)
             const today = dayOf(now.epochMilliseconds, timeZone)
-            const due = (yield* accounts.list(userId as UserId)).filter((account) => {
+            const due = (yield* accounts.list(userId)).filter((account) => {
               const at = oldest.find((row) => row.accountId === account.id)?.at
               return at === undefined || at === null || dayOf(at.epochMilliseconds, timeZone) !== today
             })
             if (due.length === 0) return
-            for (const account of due) yield* refresh(userId as UserId, account.id)
+            for (const account of due) yield* refresh(userId, account.id)
             refreshed++
           })
           yield* run.pipe(
