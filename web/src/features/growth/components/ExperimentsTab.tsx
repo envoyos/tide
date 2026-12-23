@@ -22,7 +22,7 @@ import * as DateTime from "effect/DateTime"
 import * as Exit from "effect/Exit"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { CircleSlashIcon, FlaskConicalIcon } from "lucide-react"
-import { useCallback, useMemo, useState } from "react"
+import { type SyntheticEvent, useCallback, useMemo, useState } from "react"
 import { CardEmpty } from "../../../components/CardEmpty.tsx"
 import { useNow } from "../../../hooks/useNow.ts"
 import { abandonExperimentAtom, experimentAtom, experimentsAtom } from "../atoms/experiments.ts"
@@ -125,6 +125,29 @@ function Card({ experiment, now }: { readonly experiment: Experiment; readonly n
   )
 }
 
+// Finished experiments, folded unless nothing runs. A closed `<details>` still mounts its children, so the cards (each
+// reading its experiment's state) render only while it is open.
+function Finished({ experiments, open: initiallyOpen, now }: {
+  readonly experiments: ReadonlyArray<Experiment>
+  readonly open: boolean
+  readonly now: number
+}) {
+  const [open, setOpen] = useState(initiallyOpen)
+  const toggle = useCallback((event: SyntheticEvent<HTMLDetailsElement>) => setOpen(event.currentTarget.open), [])
+  return (
+    <details open={open} onToggle={toggle}>
+      <summary className="mb-3 cursor-pointer px-0.5 text-[17px] leading-6 font-semibold tracking-[-0.01em] text-fg">
+        Finished ({experiments.length})
+      </summary>
+      {open && (
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-5 xl:grid-cols-2">
+          {experiments.map((experiment) => <Card key={experiment.id} experiment={experiment} now={now} />)}
+        </div>
+      )}
+    </details>
+  )
+}
+
 /**
  * Growth, Experiments for one account: running ones first, each with its arms, posts against what each needs, medians,
  * how each arm compares with the first, days left and Abandon; finished ones below with the verdict and the lesson.
@@ -164,16 +187,7 @@ export function ExperimentsTab({ account }: { readonly account: Account }) {
           {running.map((experiment) => <Card key={experiment.id} experiment={experiment} now={now} />)}
         </section>
       )}
-      {finished.length === 0 ? null : (
-        <details open={running.length === 0}>
-          <summary className="mb-3 cursor-pointer px-0.5 text-[17px] leading-6 font-semibold tracking-[-0.01em] text-fg">
-            Finished ({finished.length})
-          </summary>
-          <div className="grid grid-cols-[minmax(0,1fr)] gap-5 xl:grid-cols-2">
-            {finished.map((experiment) => <Card key={experiment.id} experiment={experiment} now={now} />)}
-          </div>
-        </details>
-      )}
+      {finished.length === 0 ? null : <Finished experiments={finished} open={running.length === 0} now={now} />}
     </div>
   )
 }
