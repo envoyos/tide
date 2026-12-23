@@ -11,8 +11,10 @@ import { moveSuggestionAtom, openSuggestionsAtom, scopedOpenSuggestionsAtom } fr
 import { scheduleAtom } from "../../../src/features/calendar/atoms/calendar.ts"
 import { postStoryAtom } from "../../../src/features/growth/atoms/results.ts"
 import { setPostTagsAtom } from "../../../src/features/growth/atoms/whatWorks.ts"
+import { searchPages } from "../../../src/features/library/atoms/library.ts"
 import { apiConnectionAtom } from "../../../src/lib/api/client.ts"
 import { writeIsolated } from "../../../src/lib/isolatedWrite.ts"
+import { pageKey } from "../../../src/lib/paging.ts"
 import { ACTIONS } from "../../../src/preview/actions.ts"
 import { mockApi } from "../../../src/preview/server/MockApi.ts"
 import { PreviewStore } from "../../../src/preview/store.ts"
@@ -22,6 +24,8 @@ import { arriveSuggestion } from "../../../src/preview/world/toggles.ts"
 
 // Writes about one of these suggestions take longer than the rest; reads answer at once.
 const slow = new Set<string>()
+// Every request's URL, in order.
+const requests: Array<URL> = []
 // Reads of these paths fail as a dropped connection does, until taken out.
 const down = new Set<string>()
 let serve: (request: Request) => Promise<Response> = () => Promise.reject(new Error("No world"))
@@ -30,7 +34,9 @@ beforeAll(() => {
   // Real fetch semantics: an aborted request never reaches the server.
   vi.stubGlobal("fetch", async (input: RequestInfo | URL, init?: RequestInit) => {
     const request = new Request(input, init)
-    const path = new URL(request.url).pathname
+    const url = new URL(request.url)
+    requests.push(url)
+    const path = url.pathname
     if (request.method === "GET" && down.has(path.replace(/^\/tide/, ""))) throw new TypeError("Failed to fetch")
     const ms = request.method === "GET" ? 0 : [...slow].some((id) => path.includes(id)) ? 40 : 5
     await new Promise<void>((resolve, reject) => {
@@ -48,6 +54,8 @@ const disposals: Array<() => Promise<void>> = []
 afterEach(async () => {
   slow.clear()
   down.clear()
+  requests.length = 0
+  vi.useRealTimers()
   await Promise.all(disposals.splice(0).map((dispose) => dispose()))
 })
 
@@ -189,5 +197,23 @@ describe("saving a post's tags", () => {
     assert.isTrue(Exit.isSuccess(exit))
     const story = await until(registry, postStoryAtom(id), (story) => story.tags?.hook === "A question")
     assert.deepStrictEqual(story.tags?.topics, ["pricing"])
+  })
+})
+
+describe("a Library search over the past day", () => {
+  it("dates each read from when it runs", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] })
+    const { registry } = serving("heavy")
+    const page = searchPages.page(pageKey(JSON.stringify({ search: { since: "day" } }), ""))
+    registry.mount(page)
+    await until(registry, page, () => true)
+    const fromOf = () => requests.findLast((url) => url.pathname.endsWith("/library/posts"))?.searchParams.get("from")
+    const before = fromOf()
+
+    vi.setSystemTime(Date.now() + 86_400_000)
+    registry.refresh(page)
+    await until(registry, page, () => fromOf() !== before)
+
+    assert.strictEqual(Date.parse(fromOf()!) - Date.parse(before!), 86_400_000)
   })
 })

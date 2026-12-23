@@ -1,5 +1,7 @@
 // The library: posts found by search, page by page; a post in full with its thread; the posts the user saved.
 import type { AccountId, XPostId } from "@envoyos/tide-domain/Ids"
+import * as Clock from "effect/Clock"
+import * as Effect from "effect/Effect"
 import * as Atom from "effect/reactivity/Atom"
 import { libraryReactivityKey, liveReactivityKey, TideApiClient } from "../../../lib/api/client.ts"
 import { pageOfKey, pagesFamily } from "../../../lib/paging.ts"
@@ -15,17 +17,23 @@ const PAGE_SIZE = 25
 // A parsed capture adds posts and sightings; a reconnect reads everything again.
 const keys = [libraryReactivityKey, liveReactivityKey]
 
+// Each read dates "past day" and the rest from when it runs: a query fixed when the atom was made would keep
+// yesterday's cutoff through every refetch of a tab left open.
 const searchPageAtom = Atom.family((key: string) => {
   const { query, token } = pageOfKey(key)
   const { search, scoped } = JSON.parse(query) as SearchKey
-  return TideApiClient.query("library", "search", {
-    query: {
-      ...searchQuery(search, Date.now(), scoped),
-      pageSize: PAGE_SIZE,
-      ...(token === "" ? {} : { pageToken: token })
-    },
-    reactivityKeys: keys
-  })
+  return TideApiClient.runtime.atom(
+    TideApiClient.use((client) =>
+      Effect.flatMap(Clock.currentTimeMillis, (now) =>
+        client.library.search({
+          query: {
+            ...searchQuery(search, now, scoped),
+            pageSize: PAGE_SIZE,
+            ...(token === "" ? {} : { pageToken: token })
+          }
+        }))
+    )
+  ).pipe(TideApiClient.runtime.factory.withReactivity(keys))
 })
 
 /** The search's page atom and its pages read together, for `usePaged`. */
