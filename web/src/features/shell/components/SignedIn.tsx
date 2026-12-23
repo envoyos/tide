@@ -3,17 +3,17 @@ import type { SignedIn as SignedInUser } from "@envoyos/tide-domain/api/AuthApi"
 import { Button } from "@envoyos/tide-ui/button"
 import { Spinner } from "@envoyos/tide-ui/spinner"
 import { type ReactNode, useCallback } from "react"
-import { currentUserAtom } from "../atoms/session.ts"
-import { loginUrl } from "../lib/api/origins.ts"
-import { leaveSession } from "../lib/atomRegistry.ts"
-import { keepHeldDones } from "../lib/heldDones.ts"
-import { appName } from "../lib/identity.ts"
-import { rememberRoute } from "../lib/returnRoute.ts"
-import { sessionView } from "../lib/sessionView.ts"
-import { deferred } from "./Deferred.tsx"
+import { currentUserAtom } from "../../../atoms/session.ts"
+import { deferred } from "../../../components/Deferred.tsx"
+import { loginUrl } from "../../../lib/api/origins.ts"
+import { leaveSession } from "../../../lib/atomRegistry.ts"
+import { keepHeldDones } from "../../../lib/heldDones.ts"
+import { appName } from "../../../lib/identity.ts"
+import { rememberRoute } from "../../../lib/returnRoute.ts"
+import { sessionView } from "../model/sessionView.ts"
 
 // Only a session that ended, or never began, shows these pages; Home never waits for their motion.
-const Standalone = deferred(async () => (await import("./layout/Standalone.tsx")).Standalone)
+const Standalone = deferred(async () => (await import("../../../components/layout/Standalone.tsx")).Standalone)
 
 /**
  * Renders its children for the signed-in user. A visitor never signed in here goes to sign in, coming back after; a

@@ -3,13 +3,13 @@ import { Outlet } from "@tanstack/react-router"
 import type * as Atom from "effect/reactivity/Atom"
 import { type ReactNode, useCallback, useState } from "react"
 import { deferred, idle } from "../../../components/Deferred.tsx"
-import { SignedIn } from "../../../components/SignedIn.tsx"
 import { useSendKeptDones } from "../../../hooks/useWaitingDone.ts"
 import { liveEventAtom } from "../../../lib/live.ts"
 import { MentionPeopleSource } from "../../../providers/MentionPeople.tsx"
 import { BottomTabs } from "../components/BottomTabs.tsx"
 import type { PaletteLink } from "../components/CommandPalette.tsx"
 import { Sidebar } from "../components/Sidebar.tsx"
+import { SignedIn } from "../components/SignedIn.tsx"
 
 const CommandPalette = deferred(async () => (await import("../components/CommandPalette.tsx")).CommandPalette)
 // None of these show on the first paint: each loads once the browser is idle, the menu sooner when it opens.
