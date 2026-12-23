@@ -5,7 +5,7 @@ import type { InvalidRequest, NotFound } from "@envoyos/tide-domain/Errors"
 import type { AccountId, UserId, XPostId, XUserId } from "@envoyos/tide-domain/Ids"
 import type { PostCard } from "@envoyos/tide-domain/library/PostCard"
 import type { ActionKind, ClickKind } from "@envoyos/tide-domain/x/XAction"
-import { and, asc, desc, eq, gte, inArray, lte, type SQL, sql } from "drizzle-orm"
+import { and, asc, desc, eq, gte, inArray, lt, lte, type SQL, sql } from "drizzle-orm"
 import * as Context from "effect/Context"
 import * as DateTime from "effect/DateTime"
 import * as Duration from "effect/Duration"
@@ -227,30 +227,46 @@ export class ActivityLog extends Context.Service<ActivityLog, {
       const sessions = Effect.fn("ActivityLog.sessions")(function*(userId: UserId, query: ActivityQuery) {
         const { account, cursor, owner, size } = yield* start(userId, query)
         const since = query.since ?? DateTime.subtractDuration(yield* DateTime.now, Duration.days(SESSION_DAYS))
-        const pieces = yield* db.select().from(browsingSessions).where(and(
+        const scope = and(
           eq(browsingSessions.userId, owner),
           eq(browsingSessions.accountId, account),
-          gte(browsingSessions.endedAt, since)
-        )).orderBy(asc(browsingSessions.startedAt)).pipe(Effect.orDie)
+          gte(browsingSessions.endedAt, since),
+          cursor === undefined ? undefined : lt(browsingSessions.startedAt, DateTime.makeUnsafe(cursor.at))
+        )
+        // The extension uploads every half minute, so one session arrives in many captures: a piece that starts
+        // within a session's gap of every earlier piece's end continues their session. A session starts at its first
+        // piece, so the pieces before the cursor hold every session before it whole.
+        const { rows } = yield* db.execute<{
+          started_at: Date | string
+          ended_at: Date | string
+          pages: number
+          read: number
+          engaged: number
+        }>(sql`with pieces as (
+            select ${browsingSessions.startedAt} as started_at, ${browsingSessions.endedAt} as ended_at,
+              ${browsingSessions.pages} as pages, ${browsingSessions.read} as read, ${browsingSessions.engaged} as engaged,
+              max(${browsingSessions.endedAt}) over (
+                order by ${browsingSessions.startedAt} rows between unbounded preceding and 1 preceding
+              ) as earlier_end
+            from ${browsingSessions}
+            where ${scope}
+          ), numbered as (
+            select *, count(*) filter (
+              where earlier_end is null or started_at - earlier_end > ${SESSION_GAP_MS} * interval '1 millisecond'
+            ) over (order by started_at rows unbounded preceding) as session
+            from pieces
+          )
+          select min(started_at) as started_at, max(ended_at) as ended_at, sum(pages)::int as pages,
+            sum(read)::int as read, sum(engaged)::int as engaged
+          from numbered group by session order by started_at desc limit ${size + 1}`).pipe(Effect.orDie)
+        const newest = rows.map((row) => ({
+          start: millis(row.started_at),
+          end: millis(row.ended_at),
+          pages: row.pages,
+          read: row.read,
+          engaged: row.engaged
+        }))
 
-        // The extension uploads every half minute, so one session arrives in many captures: pieces that overlap or lie
-        // closer than a session's gap are one session.
-        const joined: Array<{ start: number; end: number; pages: number; read: number; engaged: number }> = []
-        for (const piece of pieces) {
-          const last = joined[joined.length - 1]
-          const start = piece.startedAt.epochMilliseconds
-          const end = piece.endedAt.epochMilliseconds
-          if (last !== undefined && start - last.end <= SESSION_GAP_MS) {
-            last.end = Math.max(last.end, end)
-            last.pages += piece.pages
-            last.read += piece.read
-            last.engaged += piece.engaged
-          } else {
-            joined.push({ start, end, pages: piece.pages, read: piece.read, engaged: piece.engaged })
-          }
-        }
-
-        const newest = joined.reverse().filter((session) => cursor === undefined || session.start < cursor.at)
         return pageOf(
           newest,
           size,

@@ -143,6 +143,7 @@ export const browsingSessions = pgTable("browsing_sessions", {
   engaged: integer("engaged").notNull()
 }, (table) => [
   primaryKey({ columns: [table.userId, table.captureId, table.accountId, table.startedAt] }),
-  index("browsing_sessions_user_account_started_idx").on(table.userId, table.accountId, table.startedAt),
+  // Sessions read the pieces that end inside their window.
+  index("browsing_sessions_user_account_ended_idx").on(table.userId, table.accountId, table.endedAt),
   owned(table)
 ])

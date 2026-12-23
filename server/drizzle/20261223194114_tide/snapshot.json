@@ -2,7 +2,7 @@
   "type": "base",
   "version": "10",
   "dialect": "postgres",
-  "id": "0d8d9029-fe96-4f2d-a56a-f6f73ecb763b",
+  "id": "069ac191-e5e9-4745-bf68-236a2f7dac39",
   "prevIds": [
     "00000000-0000-0000-0000-000000000000"
   ],
@@ -1221,20 +1221,20 @@
         "index",
         "public",
         "browsing_sessions",
-        "browsing_sessions_user_account_started_idx"
+        "browsing_sessions_user_account_ended_idx"
       ],
       "writes": [
-        "s|idx|public.browsing_sessions_user_account_started_idx",
-        "n|idx|public.browsing_sessions_user_account_started_idx",
-        "e|idx|public.browsing_sessions_user_account_started_idx",
-        "n|rel|public.browsing_sessions_user_account_started_idx"
+        "s|idx|public.browsing_sessions_user_account_ended_idx",
+        "n|idx|public.browsing_sessions_user_account_ended_idx",
+        "e|idx|public.browsing_sessions_user_account_ended_idx",
+        "n|rel|public.browsing_sessions_user_account_ended_idx"
       ],
       "reads": [
         "n|tbl|public.browsing_sessions",
         "n|sch|public",
         "n|col|public.browsing_sessions.user_id",
         "n|col|public.browsing_sessions.account_id",
-        "n|col|public.browsing_sessions.started_at"
+        "n|col|public.browsing_sessions.ended_at"
       ]
     },
     {
@@ -12622,7 +12622,7 @@
     {
       "schema": "public",
       "table": "browsing_sessions",
-      "name": "browsing_sessions_user_account_started_idx",
+      "name": "browsing_sessions_user_account_ended_idx",
       "nameExplicit": true,
       "columns": [
         {
@@ -12640,7 +12640,7 @@
           "opclass": null
         },
         {
-          "value": "started_at",
+          "value": "ended_at",
           "isExpression": false,
           "asc": true,
           "nullsFirst": false,

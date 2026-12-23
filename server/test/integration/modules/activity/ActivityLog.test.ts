@@ -172,6 +172,45 @@ layer(TestFeatures)("ActivityLog", (it) => {
           [[NINE + 21 * MINUTE, "scrolling"], [NINE, "scrolling"]]
         )
       }))
+    it.effect("a piece inside a longer one, then a page and the next: each session once, whole", () =>
+      Effect.gen(function*() {
+        const { user } = yield* ownerFixture
+        const account = yield* (yield* Accounts).create(user.id, accountInput(VIEWER.handle))
+        const piece = (start: number, end: number) => ({
+          accountId: account.id,
+          captureId: CAPTURE,
+          startedAt: DateTime.makeUnsafe(start),
+          endedAt: DateTime.makeUnsafe(end),
+          pages: 1,
+          read: 12,
+          engaged: 0
+        })
+        yield* (yield* Activity).save(yield* Database, user.id, {
+          ...NO_ROWS,
+          sessions: [
+            piece(NINE, NINE + 30 * MINUTE),
+            piece(NINE + 5 * MINUTE, NINE + 6 * MINUTE),
+            // Twenty-nine minutes after the piece before it, but five after the session's end.
+            piece(NINE + 35 * MINUTE, NINE + 36 * MINUTE),
+            piece(NINE + 60 * MINUTE, NINE + 61 * MINUTE)
+          ]
+        })
+        const log = yield* ActivityLog
+        const query = { account: account.id, since: DateTime.makeUnsafe(0), pageSize: 1 }
+
+        const first = yield* log.sessions(user.id, query)
+        const second = yield* log.sessions(user.id, { ...query, pageToken: first.nextPageToken ?? undefined })
+
+        assert.deepStrictEqual(
+          [...first.items, ...second.items].map((session) => [
+            session.startedAt.epochMilliseconds,
+            session.endedAt.epochMilliseconds,
+            session.pages
+          ]),
+          [[NINE + 60 * MINUTE, NINE + 61 * MINUTE, 1], [NINE, NINE + 36 * MINUTE, 3]]
+        )
+        assert.isNull(second.nextPageToken)
+      }))
   })
 
   describe("reading", () => {

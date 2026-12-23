@@ -772,7 +772,7 @@ CREATE UNIQUE INDEX "accounts_user_handle_active_idx" ON "accounts" ("user_id",l
 CREATE UNIQUE INDEX "accounts_user_x_user_id_active_idx" ON "accounts" ("user_id","x_user_id") WHERE "archived_at" is null and "x_user_id" is not null;--> statement-breakpoint
 CREATE INDEX "actions_user_account_at_idx" ON "actions" ("user_id","account_id","at");--> statement-breakpoint
 CREATE INDEX "actions_user_post_idx" ON "actions" ("user_id","x_post_id");--> statement-breakpoint
-CREATE INDEX "browsing_sessions_user_account_started_idx" ON "browsing_sessions" ("user_id","account_id","started_at");--> statement-breakpoint
+CREATE INDEX "browsing_sessions_user_account_ended_idx" ON "browsing_sessions" ("user_id","account_id","ended_at");--> statement-breakpoint
 CREATE UNIQUE INDEX "captures_user_batch_idx" ON "captures" ("user_id","batch_id");--> statement-breakpoint
 CREATE INDEX "captures_user_received_idx" ON "captures" ("user_id","received_at");--> statement-breakpoint
 CREATE INDEX "captures_stored_idx" ON "captures" ("dispatched_at") WHERE "status" = 'stored';--> statement-breakpoint
