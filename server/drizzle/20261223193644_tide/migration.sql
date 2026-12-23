@@ -771,6 +771,7 @@ CREATE TABLE "x_notifications" (
 CREATE UNIQUE INDEX "accounts_user_handle_active_idx" ON "accounts" ("user_id",lower("handle")) WHERE "archived_at" is null;--> statement-breakpoint
 CREATE UNIQUE INDEX "accounts_user_x_user_id_active_idx" ON "accounts" ("user_id","x_user_id") WHERE "archived_at" is null and "x_user_id" is not null;--> statement-breakpoint
 CREATE INDEX "actions_user_account_at_idx" ON "actions" ("user_id","account_id","at");--> statement-breakpoint
+CREATE INDEX "actions_user_post_idx" ON "actions" ("user_id","x_post_id");--> statement-breakpoint
 CREATE INDEX "browsing_sessions_user_account_started_idx" ON "browsing_sessions" ("user_id","account_id","started_at");--> statement-breakpoint
 CREATE UNIQUE INDEX "captures_user_batch_idx" ON "captures" ("user_id","batch_id");--> statement-breakpoint
 CREATE INDEX "captures_user_received_idx" ON "captures" ("user_id","received_at");--> statement-breakpoint
@@ -802,7 +803,9 @@ CREATE INDEX "posts_user_author_created_idx" ON "posts" ("user_id","author_x_use
 CREATE INDEX "posts_user_created_idx" ON "posts" ("user_id","created_at");--> statement-breakpoint
 CREATE INDEX "posts_search_idx" ON "posts" USING gin ("search");--> statement-breakpoint
 CREATE INDEX "posts_user_conversation_idx" ON "posts" ("user_id",("post"->>'conversationId'));--> statement-breakpoint
-CREATE INDEX "posts_user_reply_to_idx" ON "posts" ("user_id",("post"->'replyTo'->>'userId'));--> statement-breakpoint
+CREATE INDEX "posts_user_reply_to_idx" ON "posts" ("user_id",("post"->'replyTo'->>'userId'),"created_at");--> statement-breakpoint
+CREATE INDEX "posts_user_reply_post_idx" ON "posts" ("user_id",("post"->'replyTo'->>'postId'));--> statement-breakpoint
+CREATE INDEX "posts_user_quote_of_idx" ON "posts" ("user_id",("post"->>'quoteOf'));--> statement-breakpoint
 CREATE INDEX "posts_mentions_idx" ON "posts" USING gin (("post"->'entities'->'mentions'));--> statement-breakpoint
 CREATE INDEX "rebuilds_user_started_idx" ON "rebuilds" ("user_id","started_at");--> statement-breakpoint
 CREATE INDEX "relationship_changes_user_account_at_idx" ON "relationship_changes" ("user_id","account_id","at");--> statement-breakpoint

@@ -32,9 +32,11 @@ export const posts = pgTable("posts", {
   index("posts_user_author_created_idx").on(table.userId, table.authorXUserId, table.createdAt),
   index("posts_user_created_idx").on(table.userId, table.createdAt),
   index("posts_search_idx").using("gin", table.search),
-  // Threads and the inbox read these out of the post.
+  // Threads, the inbox and mentions read these out of the post.
   index("posts_user_conversation_idx").on(table.userId, sql`(${table.post}->>'conversationId')`),
-  index("posts_user_reply_to_idx").on(table.userId, sql`(${table.post}->'replyTo'->>'userId')`),
+  index("posts_user_reply_to_idx").on(table.userId, sql`(${table.post}->'replyTo'->>'userId')`, table.createdAt),
+  index("posts_user_reply_post_idx").on(table.userId, sql`(${table.post}->'replyTo'->>'postId')`),
+  index("posts_user_quote_of_idx").on(table.userId, sql`(${table.post}->>'quoteOf')`),
   index("posts_mentions_idx").using("gin", sql`(${table.post}->'entities'->'mentions')`)
 ])
 

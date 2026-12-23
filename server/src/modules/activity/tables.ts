@@ -33,6 +33,8 @@ export const actions = pgTable("actions", {
 }, (table) => [
   primaryKey({ columns: [table.userId, table.captureId, table.record] }),
   index("actions_user_account_at_idx").on(table.userId, table.accountId, table.at),
+  // Whether the account answered a post.
+  index("actions_user_post_idx").on(table.userId, table.xPostId),
   owned(table)
 ])
 

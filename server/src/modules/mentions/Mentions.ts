@@ -1,8 +1,8 @@
 import type { InvalidRequest, NotFound } from "@envoyos/tide-domain/Errors"
 import type { AccountId, UserId } from "@envoyos/tide-domain/Ids"
 import { Mention, Notification } from "@envoyos/tide-domain/mentions/Mention"
-import { and, desc, eq, exists, gte, inArray, ne, or, sql } from "drizzle-orm"
-import { alias } from "drizzle-orm/pg-core"
+import { and, desc, eq, exists, gte, inArray, ne, or, type SQL, sql } from "drizzle-orm"
+import { alias, union } from "drizzle-orm/pg-core"
 import * as Context from "effect/Context"
 import type * as DateTime from "effect/DateTime"
 import * as Effect from "effect/Effect"
@@ -93,22 +93,34 @@ export class Mentions extends Context.Service<Mentions, {
           )
         )!
 
+        // Replies, mentions and quotes each have their own index: one page of each, merged, instead of one filter
+        // that no index serves.
+        const page = (match: SQL) =>
+          db.select({ xPostId: posts.xPostId, at: posts.createdAt }).from(posts).where(and(
+            eq(posts.userId, userId),
+            match,
+            ne(posts.authorXUserId, me),
+            // A repost ("RT @me: …") names the account but says nothing to it.
+            sql`${posts.post}->>'repostOf' is null`,
+            query.since === undefined ? undefined : gte(posts.createdAt, query.since),
+            query.unanswered === true ? sql`not ${answered}` : undefined,
+            before(posts.createdAt, posts.xPostId, cursor)
+          )).orderBy(desc(posts.createdAt), desc(posts.xPostId)).limit(size + 1)
+        const candidates = union(page(replied), page(mentioned), page(quoted)).orderBy(
+          sql`created_at desc`,
+          sql`x_post_id desc`
+        ).limit(size + 1).as("candidates")
+
         const rows = yield* db.select({
           xPostId: posts.xPostId,
           at: posts.createdAt,
           replied: sql<boolean>`${replied}`,
           quoted: sql<boolean>`${quoted}`,
           answered: sql<boolean>`${answered}`
-        }).from(posts).where(and(
-          eq(posts.userId, userId),
-          ne(posts.authorXUserId, me),
-          // A repost ("RT @me: …") names the account but says nothing to it.
-          sql`${posts.post}->>'repostOf' is null`,
-          or(replied, mentioned, quoted),
-          query.since === undefined ? undefined : gte(posts.createdAt, query.since),
-          query.unanswered === true ? sql`not ${answered}` : undefined,
-          before(posts.createdAt, posts.xPostId, cursor)
-        )).orderBy(desc(posts.createdAt), desc(posts.xPostId)).limit(size + 1).pipe(Effect.orDie)
+        }).from(candidates).innerJoin(
+          posts,
+          and(eq(posts.userId, userId), eq(posts.xPostId, candidates.xPostId))
+        ).orderBy(desc(posts.createdAt), desc(posts.xPostId)).pipe(Effect.orDie)
         const found = yield* cards.cards(userId, rows.map((row) => row.xPostId))
 
         return pageOf(

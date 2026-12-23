@@ -2,7 +2,7 @@
   "type": "base",
   "version": "10",
   "dialect": "postgres",
-  "id": "0a7fd3bd-fae3-4c6e-84fb-ce0019362252",
+  "id": "0d8d9029-fe96-4f2d-a56a-f6f73ecb763b",
   "prevIds": [
     "00000000-0000-0000-0000-000000000000"
   ],
@@ -1199,6 +1199,27 @@
       "statementTarget": [
         "index",
         "public",
+        "actions",
+        "actions_user_post_idx"
+      ],
+      "writes": [
+        "s|idx|public.actions_user_post_idx",
+        "n|idx|public.actions_user_post_idx",
+        "e|idx|public.actions_user_post_idx",
+        "n|rel|public.actions_user_post_idx"
+      ],
+      "reads": [
+        "n|tbl|public.actions",
+        "n|sch|public",
+        "n|col|public.actions.user_id",
+        "n|col|public.actions.x_post_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
         "browsing_sessions",
         "browsing_sessions_user_account_started_idx"
       ],
@@ -1861,6 +1882,47 @@
         "n|idx|public.posts_user_reply_to_idx",
         "e|idx|public.posts_user_reply_to_idx",
         "n|rel|public.posts_user_reply_to_idx"
+      ],
+      "reads": [
+        "n|tbl|public.posts",
+        "n|sch|public",
+        "n|col|public.posts.user_id",
+        "n|col|public.posts.created_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "posts",
+        "posts_user_reply_post_idx"
+      ],
+      "writes": [
+        "s|idx|public.posts_user_reply_post_idx",
+        "n|idx|public.posts_user_reply_post_idx",
+        "e|idx|public.posts_user_reply_post_idx",
+        "n|rel|public.posts_user_reply_post_idx"
+      ],
+      "reads": [
+        "n|tbl|public.posts",
+        "n|sch|public",
+        "n|col|public.posts.user_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "posts",
+        "posts_user_quote_of_idx"
+      ],
+      "writes": [
+        "s|idx|public.posts_user_quote_of_idx",
+        "n|idx|public.posts_user_quote_of_idx",
+        "e|idx|public.posts_user_quote_of_idx",
+        "n|rel|public.posts_user_quote_of_idx"
       ],
       "reads": [
         "n|tbl|public.posts",
@@ -12532,6 +12594,33 @@
     },
     {
       "schema": "public",
+      "table": "actions",
+      "name": "actions_user_post_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "user_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "x_post_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
       "table": "browsing_sessions",
       "name": "browsing_sessions_user_account_started_idx",
       "nameExplicit": true,
@@ -13417,6 +13506,67 @@
         },
         {
           "value": "(\"post\"->'replyTo'->>'userId')",
+          "isExpression": true,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "created_at",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "posts",
+      "name": "posts_user_reply_post_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "user_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "(\"post\"->'replyTo'->>'postId')",
+          "isExpression": true,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "posts",
+      "name": "posts_user_quote_of_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "user_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "(\"post\"->>'quoteOf')",
           "isExpression": true,
           "asc": true,
           "nullsFirst": false,

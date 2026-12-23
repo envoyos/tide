@@ -29,6 +29,27 @@ layer(TestFeatures)("Mentions", (it) => {
         )
       }))
 
+    it.effect("a page at a time: each mention once, in order", () =>
+      Effect.gen(function*() {
+        const { user } = yield* ownerFixture
+        const account = yield* (yield* Accounts).create(user.id, accountInput(THREAD_AUTHOR.handle))
+        yield* ingest(user.id, [responseRecord("TweetDetail", { viewer: THREAD_AUTHOR })])
+        const mentions = yield* Mentions
+
+        const first = yield* mentions.mentions(user.id, { account: account.id, pageSize: 1 })
+        const second = yield* mentions.mentions(user.id, {
+          account: account.id,
+          pageSize: 1,
+          pageToken: first.nextPageToken ?? undefined
+        })
+
+        assert.deepStrictEqual(
+          [...first.items, ...second.items].map((mention) => mention.card.post.id),
+          [WAITING, ANSWERED]
+        )
+        assert.isNull(second.nextPageToken)
+      }))
+
     it.effect("only those unanswered: the one waiting", () =>
       Effect.gen(function*() {
         const { user } = yield* ownerFixture
