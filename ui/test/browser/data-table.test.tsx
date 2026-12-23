@@ -73,4 +73,28 @@ describe("DataTable", () => {
 
     assert.deepStrictEqual(acted(), ["a"])
   })
+
+  it("moves only the focused table when the pointer rests on another", async () => {
+    const host = document.createElement("div")
+    await act(async () =>
+      mount(host).render(
+        <>
+          <DataTable data={ROWS} columns={COLUMNS} getRowId={rowId} label="First" selectable />
+          <DataTable data={ROWS} columns={COLUMNS} getRowId={rowId} label="Second" selectable />
+        </>
+      )
+    )
+    const [first, second] = [...host.querySelectorAll<HTMLElement>("section[aria-label]")]
+
+    await act(async () => first!.focus())
+    await userEvent.hover(second!.querySelector("tbody tr")!)
+    await userEvent.keyboard("j")
+    await userEvent.keyboard("x")
+
+    const checked = (table: HTMLElement) =>
+      [...table.querySelectorAll("[aria-label='Select row']")].map((box) =>
+        box.matches(":checked, [aria-checked=true], [data-checked]")
+      )
+    assert.deepStrictEqual([checked(first!), checked(second!)], [[true, false], [false, false]])
+  })
 })

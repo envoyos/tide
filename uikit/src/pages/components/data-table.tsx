@@ -190,7 +190,7 @@ const columns = helper.columns([
 
       <Section
         title="Keyboard"
-        lead="Active while the pointer or focus is in the table."
+        lead="Active while focus is in the table."
       >
         <ul className="overflow-hidden rounded-xl shadow-hairline">
           {SHORTCUTS.map((shortcut) => (

@@ -300,7 +300,7 @@ export type DataTableProps<TData extends RowData> = {
 
 /**
  * Sorting, debounced search, column visibility, selection, pagination or virtual scroll. Keys work while
- * the table has focus or the pointer: / search, j and k move, x selects, Escape clears.
+ * focus is in the table: / search, j and k move, x selects, Escape clears.
  */
 export function DataTable<TData extends RowData>({
   data,
@@ -432,7 +432,7 @@ export function DataTable<TData extends RowData>({
     [reveal, visibleRows.length]
   )
 
-  // Every table on a page registers these; only the one under the pointer or focus is enabled.
+  // Every table on a page registers these; only the one holding focus is enabled.
   useHotkey("/", () => search.current?.focus(), { enabled: active && searchable, conflictBehavior: "allow" })
   useHotkey("J", () => move(1), { enabled: active, conflictBehavior: "allow" })
   useHotkey("K", () => move(-1), { enabled: active, conflictBehavior: "allow" })
@@ -482,33 +482,21 @@ export function DataTable<TData extends RowData>({
       table.getColumn(details.value)?.toggleVisibility(checked),
     [table]
   )
+  // The table owns the shortcuts only while focus is inside it, and the innermost table when one holds another. Hover
+  // never turns them on: a letter key would reach a table the user never chose (WCAG 2.1.4), and with two tables on a
+  // screen, the one under the pointer and the one with focus would both move.
   useEffect(() => {
     const element = root.current
     if (!element) {
       return undefined
     }
-    const enter = () => setActive(true)
-    const leave = (event: Event) => {
-      if (event instanceof FocusEvent && element.contains(event.relatedTarget as Node | null)) {
-        return
-      }
-      if (event.type === "focusout" && element.matches(":hover")) {
-        return
-      }
-      if (event.type === "pointerleave" && element.contains(document.activeElement)) {
-        return
-      }
-      setActive(false)
-    }
-    element.addEventListener("focusin", enter)
-    element.addEventListener("pointerenter", enter)
-    element.addEventListener("focusout", leave)
-    element.addEventListener("pointerleave", leave)
+    const update = () => setActive(document.activeElement?.closest("[data-shortcut-table]") === element)
+    update()
+    document.addEventListener("focusin", update)
+    document.addEventListener("focusout", update)
     return () => {
-      element.removeEventListener("focusin", enter)
-      element.removeEventListener("pointerenter", enter)
-      element.removeEventListener("focusout", leave)
-      element.removeEventListener("pointerleave", leave)
+      document.removeEventListener("focusin", update)
+      document.removeEventListener("focusout", update)
     }
   }, [])
 
@@ -554,6 +542,7 @@ export function DataTable<TData extends RowData>({
         <section
           aria-label={label}
           ref={root}
+          data-shortcut-table=""
           tabIndex={-1}
           className={cn("relative flex w-full flex-col gap-3 outline-none", className)}
         >
