@@ -7,7 +7,7 @@ export const meta: PageMeta = {
   group: "Menus",
   order: 2,
   lead: "A menu opened by right-click or long-press.",
-  uses: ["@ui-sdk/react/menu"]
+  uses: ["@ui-sdk/react/menu", "web-haptics"]
 }
 
 const PROPS = [
