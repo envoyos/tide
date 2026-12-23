@@ -89,6 +89,10 @@ export const suggestions = pgTable("suggestions", {
   ),
   index("suggestions_user_cycle_idx").on(table.userId, table.cycleId),
   index("suggestions_user_experiment_idx").on(table.userId, table.experimentId),
+  // What repurposed which post, for what works: the few suggestions that link one.
+  index("suggestions_user_repurposes_idx").on(table.userId).where(
+    sql`${table.links} @> '[{"type":"repurposes"}]'::jsonb`
+  ),
   foreignKey({ columns: [table.userId, table.accountId], foreignColumns: [accounts.userId, accounts.id] })
     .onDelete("cascade"),
   // No `onDelete`: cycles go only with their user, whose cascade removes both.
