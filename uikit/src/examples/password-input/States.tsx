@@ -11,7 +11,7 @@ export default function States() {
       <Field invalid>
         <FieldLabel>Invalid</FieldLabel>
         <PasswordInput defaultValue="hunter2" autoComplete="off" />
-        <FieldError>Use at least 12 characters</FieldError>
+        <FieldError>Use at least 12 characters.</FieldError>
       </Field>
       <Field disabled>
         <FieldLabel>Disabled</FieldLabel>

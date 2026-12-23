@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react"
+import { useCallback, useState } from "react"
 
 import { Field, FieldLabel } from "@envoyos/tide-ui/field"
 import { PasswordInput } from "@envoyos/tide-ui/password-input"
@@ -35,10 +35,6 @@ export default function StrengthRules() {
   const [password, setPassword] = useState("Sunrise2026")
   const change = useCallback((value: string) => setPassword(value), [])
   const passed = RULES.filter((rule) => rule.passes(password)).length
-  const strength = useMemo(
-    () => <TextMorph className="text-[13px] font-medium">{STRENGTH[passed] ?? "Strong"}</TextMorph>,
-    [passed]
-  )
   return (
     <Field className="max-w-96">
       <FieldLabel>New password</FieldLabel>
@@ -47,7 +43,7 @@ export default function StrengthRules() {
         value={(passed / RULES.length) * 100}
         size="sm"
         aria-label="Password strength"
-        label={strength}
+        label={<TextMorph className="text-[13px] font-medium">{STRENGTH[passed] ?? "Strong"}</TextMorph>}
         className="mt-1"
       />
       <ul className="flex flex-col gap-1.5 pt-1">
