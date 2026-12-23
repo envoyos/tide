@@ -18,23 +18,24 @@ import { toast } from "@envoyos/tide-ui/toast"
 import { FolderIcon } from "lucide-react"
 
 type Side = "left" | "right" | "top" | "bottom"
-type Size = "sm" | "md" | "lg"
 
 interface Project {
   readonly name: string
   readonly description: string
 }
 
+const MAX_DESCRIPTION = 160
+
 const WEBSITE: Project = {
   name: "Website",
   description: "Marketing site, docs and the changelog, with a staging copy for every pull request."
 }
 
-const SIDES: ReadonlyArray<{ readonly side: Side; readonly size: Size; readonly label: string }> = [
-  { side: "left", size: "md", label: "Left" },
-  { side: "right", size: "md", label: "Right" },
-  { side: "top", size: "md", label: "Top" },
-  { side: "bottom", size: "md", label: "Bottom" }
+const SIDES: ReadonlyArray<{ readonly side: Side; readonly label: string }> = [
+  { side: "left", label: "Left" },
+  { side: "right", label: "Right" },
+  { side: "top", label: "Top" },
+  { side: "bottom", label: "Bottom" }
 ]
 
 export default function Sides() {
@@ -53,9 +54,8 @@ export default function Sides() {
       <div className="flex flex-wrap justify-center gap-3">
         {SIDES.map((sheet) => (
           <EditProject
-            key={`${sheet.side}-${sheet.size}`}
+            key={sheet.side}
             side={sheet.side}
-            size={sheet.size}
             label={sheet.label}
             project={project}
             onSave={setProject}
@@ -68,13 +68,11 @@ export default function Sides() {
 
 function EditProject({
   side,
-  size,
   label,
   project,
   onSave
 }: {
   readonly side: Side
-  readonly size: Size
   readonly label: string
   readonly project: Project
   readonly onSave: (project: Project) => void
@@ -94,11 +92,11 @@ function EditProject({
   return (
     <Sheet side={side} onOpenChange={sync}>
       <SheetTrigger variant="outline">{label}</SheetTrigger>
-      <SheetContent size={size}>
+      <SheetContent>
         <SheetHeader>
           <SheetTitle>Edit project</SheetTitle>
           <SheetDescription>
-            Rename it and change how it appears in the sidebar. Changes save when you press Save.
+            Rename it and edit its description. Changes save when you press Save.
           </SheetDescription>
         </SheetHeader>
         <SheetBody className="flex flex-col gap-5 pt-1">
@@ -108,8 +106,8 @@ function EditProject({
           </Field>
           <Field>
             <FieldLabel>Description</FieldLabel>
-            <Textarea value={description} onValueChange={setDescription} maxLength={160} />
-            <FieldDescription>{160 - description.length} characters left.</FieldDescription>
+            <Textarea value={description} onValueChange={setDescription} maxLength={MAX_DESCRIPTION} />
+            <FieldDescription>{MAX_DESCRIPTION - description.length} characters left.</FieldDescription>
           </Field>
         </SheetBody>
         <SheetFooter>
