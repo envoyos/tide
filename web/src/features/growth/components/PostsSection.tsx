@@ -5,8 +5,8 @@ import { LoadProblem } from "@envoyos/tide-ui/tide/load-problem"
 import { type Stat, StatStrip } from "@envoyos/tide-ui/tide/overview/stat-strip"
 import { EyeIcon } from "lucide-react"
 import { useCallback, useId, useMemo } from "react"
-import { CardEmpty } from "../../../components/CardEmpty.tsx"
 import type { PostRow } from "../model/table.ts"
+import { CardEmpty } from "./CardEmpty.tsx"
 import { PostsTable } from "./PostsTable.tsx"
 
 const ICON = <EyeIcon />

@@ -5,8 +5,8 @@ import { LoadProblem } from "@envoyos/tide-ui/tide/load-problem"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { HashIcon } from "lucide-react"
 import { useCallback, useMemo } from "react"
-import { CardEmpty } from "../../../components/CardEmpty.tsx"
-import { DataCard } from "../../../components/DataCard.tsx"
+import { CardEmpty } from "./CardEmpty.tsx"
+import { DataCard } from "./DataCard.tsx"
 
 const ICON = <HashIcon />
 const PERCENT = new Intl.NumberFormat("en", { maximumFractionDigits: 1 })

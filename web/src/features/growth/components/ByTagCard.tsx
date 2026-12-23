@@ -6,10 +6,10 @@ import { LoadProblem } from "@envoyos/tide-ui/tide/load-problem"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { TagsIcon } from "lucide-react"
 import { useCallback, useId, useMemo, useState } from "react"
-import { CardEmpty } from "../../../components/CardEmpty.tsx"
-import { DataCard } from "../../../components/DataCard.tsx"
 import { appName } from "../../../lib/identity.ts"
 import { DIMENSIONS, tagRowsOf } from "../model/byTag.ts"
+import { CardEmpty } from "./CardEmpty.tsx"
+import { DataCard } from "./DataCard.tsx"
 
 const ICON = <TagsIcon />
 

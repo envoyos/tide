@@ -6,10 +6,10 @@ import * as DateTime from "effect/DateTime"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { CheckIcon, UserPlusIcon } from "lucide-react"
 import { useCallback, useMemo } from "react"
-import { CardEmpty } from "../../../components/CardEmpty.tsx"
-import { DataCard } from "../../../components/DataCard.tsx"
 import { PersonLink } from "../../../components/RouteLinks.tsx"
-import { samplePerson } from "../../../lib/samplePeople.ts"
+import { samplePerson } from "../model/samplePeople.ts"
+import { CardEmpty } from "./CardEmpty.tsx"
+import { DataCard } from "./DataCard.tsx"
 
 const ICON = <UserPlusIcon />
 const SHOWN = 6

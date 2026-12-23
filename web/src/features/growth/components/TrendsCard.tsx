@@ -6,9 +6,9 @@ import * as DateTime from "effect/DateTime"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { TrendingUpIcon } from "lucide-react"
 import { useCallback } from "react"
-import { CardEmpty } from "../../../components/CardEmpty.tsx"
-import { DataCard } from "../../../components/DataCard.tsx"
 import { lanesOf, ticksOf } from "../model/trends.ts"
+import { CardEmpty } from "./CardEmpty.tsx"
+import { DataCard } from "./DataCard.tsx"
 
 const ICON = <TrendingUpIcon />
 const HOUR = 3_600_000

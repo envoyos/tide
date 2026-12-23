@@ -7,10 +7,10 @@ import { formatDistanceToNowStrict } from "date-fns"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { UserPlusIcon, UsersIcon } from "lucide-react"
 import { type ReactNode, useCallback } from "react"
-import { CardEmpty } from "../../../components/CardEmpty.tsx"
-import { DataCard } from "../../../components/DataCard.tsx"
 import { PersonLink } from "../../../components/RouteLinks.tsx"
-import { samplePerson } from "../../../lib/samplePeople.ts"
+import { samplePerson } from "../model/samplePeople.ts"
+import { CardEmpty } from "./CardEmpty.tsx"
+import { DataCard } from "./DataCard.tsx"
 
 type People = ReadonlyArray<ListedPerson>
 type Result = AsyncResult.AsyncResult<{ readonly items: People }, unknown>

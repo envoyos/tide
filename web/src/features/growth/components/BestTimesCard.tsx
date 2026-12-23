@@ -5,9 +5,9 @@ import { LoadProblem } from "@envoyos/tide-ui/tide/load-problem"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { ClockIcon } from "lucide-react"
 import { useCallback, useMemo } from "react"
-import { CardEmpty } from "../../../components/CardEmpty.tsx"
-import { DataCard } from "../../../components/DataCard.tsx"
 import { basisCaption, bestTimeWords } from "../model/bestTimes.ts"
+import { CardEmpty } from "./CardEmpty.tsx"
+import { DataCard } from "./DataCard.tsx"
 
 const ICON = <ClockIcon />
 

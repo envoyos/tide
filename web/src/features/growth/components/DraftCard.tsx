@@ -5,8 +5,8 @@ import type { Suggestion } from "@envoyos/tide-domain/suggestions/Suggestion"
 import { unescapeText } from "@envoyos/tide-domain/x/XPost"
 import { DraftDiff } from "@envoyos/tide-ui/tide/results/draft-diff"
 import { useMemo } from "react"
-import { DataCard } from "../../../components/DataCard.tsx"
 import { diffWords } from "../model/diff.ts"
+import { DataCard } from "./DataCard.tsx"
 
 const visibleText = (card: PostCard) =>
   unescapeText(Array.from(card.post.text).slice(card.post.displayRange[0], card.post.displayRange[1]).join(""))

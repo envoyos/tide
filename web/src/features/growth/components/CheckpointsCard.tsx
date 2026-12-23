@@ -2,9 +2,9 @@ import type { PostStory } from "@envoyos/tide-domain/results/Results"
 import { Figure } from "@envoyos/tide-ui/tide/figure"
 import { type Stat, StatStrip } from "@envoyos/tide-ui/tide/overview/stat-strip"
 import { useMemo } from "react"
-import { DataCard } from "../../../components/DataCard.tsx"
 import { againstMedian, checkpoints } from "../model/story.ts"
 import { metricOf, rateOf } from "../model/table.ts"
+import { DataCard } from "./DataCard.tsx"
 
 const PERCENT = new Intl.NumberFormat("en", { style: "percent", maximumFractionDigits: 1 })
 const DASH = <span className="text-fg-subtle">–</span>

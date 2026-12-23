@@ -23,11 +23,11 @@ import * as Exit from "effect/Exit"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { CircleSlashIcon, FlaskConicalIcon } from "lucide-react"
 import { type SyntheticEvent, useCallback, useMemo, useState } from "react"
-import { CardEmpty } from "../../../components/CardEmpty.tsx"
 import { useNow } from "../../../hooks/useNow.ts"
 import { experimentsReactivityKey } from "../../../lib/api/reactivity.ts"
 import { abandonExperimentAtom, experimentAtom, experimentsAtom } from "../atoms/experiments.ts"
 import { daysLeftWords, intervalWords, phaseOf, VARIABLE_WORDS } from "../model/experiments.ts"
+import { CardEmpty } from "./CardEmpty.tsx"
 
 const ICON = <FlaskConicalIcon />
 const STOP = <CircleSlashIcon />

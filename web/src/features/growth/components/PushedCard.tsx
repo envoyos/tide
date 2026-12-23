@@ -7,8 +7,8 @@ import { PersonAvatar } from "@envoyos/tide-ui/tide/results/person-row"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { MegaphoneIcon } from "lucide-react"
 import { useCallback, useMemo } from "react"
-import { CardEmpty } from "../../../components/CardEmpty.tsx"
-import { DataCard } from "../../../components/DataCard.tsx"
+import { CardEmpty } from "./CardEmpty.tsx"
+import { DataCard } from "./DataCard.tsx"
 
 const ICON = <MegaphoneIcon />
 

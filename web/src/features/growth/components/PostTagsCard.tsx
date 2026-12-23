@@ -12,11 +12,11 @@ import * as Exit from "effect/Exit"
 import * as Schema from "effect/Schema"
 import { PencilIcon } from "lucide-react"
 import { type ChangeEvent, type FormEvent, useCallback, useMemo, useState } from "react"
-import { DataCard } from "../../../components/DataCard.tsx"
 import { useIsolatedWrite } from "../../../hooks/useIsolatedWrite.ts"
 import { appName } from "../../../lib/identity.ts"
 import { setPostTagsAtom } from "../atoms/whatWorks.ts"
 import { tagWords } from "../model/byTag.ts"
+import { DataCard } from "./DataCard.tsx"
 
 const LENGTHS = ["short", "medium", "long"] as const
 

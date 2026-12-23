@@ -8,7 +8,7 @@ import * as DateTime from "effect/DateTime"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { TargetIcon } from "lucide-react"
 import { useCallback, useMemo } from "react"
-import { DataCard } from "../../../components/DataCard.tsx"
+import { DataCard } from "./DataCard.tsx"
 
 const ICON = (
   <EmptyIcon>

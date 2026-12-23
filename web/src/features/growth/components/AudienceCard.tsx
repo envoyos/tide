@@ -6,11 +6,11 @@ import { LoadProblem } from "@envoyos/tide-ui/tide/load-problem"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { GlobeIcon } from "lucide-react"
 import { useCallback, useMemo, useState } from "react"
-import { CardEmpty } from "../../../components/CardEmpty.tsx"
 import { ChoiceSelect } from "../../../components/ChoiceSelect.tsx"
-import { DataCard } from "../../../components/DataCard.tsx"
 import { METRICS } from "../model/activity.ts"
 import { type AudienceDimension, dimensionsOf, sharesOf } from "../model/audience.ts"
+import { CardEmpty } from "./CardEmpty.tsx"
+import { DataCard } from "./DataCard.tsx"
 
 const choices = {
   Displayed: METRICS.Displayed,

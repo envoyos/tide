@@ -3,12 +3,12 @@ import { Skeleton } from "@envoyos/tide-ui/skeleton"
 import { PersonRow } from "@envoyos/tide-ui/tide/results/person-row"
 import { HeartIcon } from "lucide-react"
 import { useCallback } from "react"
-import { CardEmpty } from "../../../components/CardEmpty.tsx"
-import { DataCard } from "../../../components/DataCard.tsx"
 import { PersonLink } from "../../../components/RouteLinks.tsx"
-import { samplePerson } from "../../../lib/samplePeople.ts"
 import { SAMPLE_POST } from "../../../lib/samples.ts"
+import { samplePerson } from "../model/samplePeople.ts"
 import { sinceWords } from "../model/story.ts"
+import { CardEmpty } from "./CardEmpty.tsx"
+import { DataCard } from "./DataCard.tsx"
 
 const ICON = <HeartIcon />
 

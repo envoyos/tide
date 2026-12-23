@@ -6,10 +6,10 @@ import { LoadProblem } from "@envoyos/tide-ui/tide/load-problem"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { AppWindowIcon } from "lucide-react"
 import { useCallback } from "react"
-import { CardEmpty } from "../../../components/CardEmpty.tsx"
-import { DataCard } from "../../../components/DataCard.tsx"
 import { appName } from "../../../lib/identity.ts"
 import { mixLine, mixParts } from "../model/mix.ts"
+import { CardEmpty } from "./CardEmpty.tsx"
+import { DataCard } from "./DataCard.tsx"
 
 const ICON = <AppWindowIcon />
 

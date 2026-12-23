@@ -7,11 +7,11 @@ import { LoadProblem } from "@envoyos/tide-ui/tide/load-problem"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { HeartPulseIcon } from "lucide-react"
 import { useMemo } from "react"
-import { CardEmpty } from "../../../components/CardEmpty.tsx"
-import { DataCard } from "../../../components/DataCard.tsx"
 import { appName } from "../../../lib/identity.ts"
 import { healthAtom } from "../atoms/health.ts"
 import { dayWords, followerPoints, reachPoints } from "../model/health.ts"
+import { CardEmpty } from "./CardEmpty.tsx"
+import { DataCard } from "./DataCard.tsx"
 
 const ICON = <HeartPulseIcon />
 const CARD = "rounded-[14px] bg-bg p-5 shadow-card dark:bg-bg-2"
