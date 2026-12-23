@@ -81,7 +81,6 @@ layer(TestFeatures)("CaptureParsing", (it) => {
         yield* (yield* Accounts).create(user.id, accountInput(VIEWER.handle))
         const captureId = yield* ingest(user.id, [responseRecord("HomeTimeline", { viewer: VIEWER })])
         const failingWindows = Layer.succeed(WindowClaims, {
-          resume: () => Effect.succeed(0),
           consider: () => Effect.die("the database went away")
         })
 

@@ -74,7 +74,8 @@ layer(TestFeatures)("Captures, raw first", (it) => {
         assert.deepStrictEqual(yield* pending, [{ input: { capture: reference(receipt.captureId) } }])
         const inventory =
           sql`SELECT work->>'_tag' AS kind FROM envoyos_restore JOIN job_outbox o ON o.id::text=work->>'id' WHERE owner_id=${owner}`
-        assert.deepStrictEqual(yield* inventory, [{ kind: "Intent" }])
+        // Its parse, and the arming of the timer that resumes it, while it is stored.
+        assert.deepStrictEqual(yield* inventory, [{ kind: "Intent" }, { kind: "Intent" }])
         yield* drain(user.id, "capture.parse")
         assert.deepStrictEqual(yield* inventory, [])
       }))

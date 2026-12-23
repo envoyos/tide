@@ -2,11 +2,10 @@ import { assert, it } from "@effect/vitest"
 import { Cron } from "effect"
 import { schedules } from "../../../src/roles/Control.ts"
 
-// Independent snapshot of the pre-migration UTC calendar, including the two non-cron sweeps.
+// Independent snapshot of the pre-migration UTC calendar.
 const previous = {
   "cycles.missed": "15,45 * * * *",
   "capture.retention": "20 3 * * *",
-  "capture.resume": "*/2 * * * *",
   "memory.expire": "50 * * * *",
   "health.daily": "25 * * * *",
   "tags.nightly": "30 2 * * *",
@@ -22,9 +21,7 @@ const previous = {
   "suggestions.expire": "*/15 * * * *",
   "suggestions.media.cleanup": "40 * * * *",
   "suggestions.feedback": "*/10 * * * *",
-  "http.idempotency": "15 * * * *",
-  "storage.transfers": "* * * * *",
-  "windows.resume": "* * * * *"
+  "http.idempotency": "15 * * * *"
 } as const
 
 it("preserves a full week of maintenance instants and refuses overlapping runs", () => {

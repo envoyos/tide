@@ -14,10 +14,18 @@ FROM reminders r JOIN accounts a ON a.user_id=r.user_id AND a.id=r.account_id
 JOIN suggestions s ON s.user_id=r.user_id AND s.id=r.suggestion_id
 WHERE r.status='pending' AND s.status='scheduled' AND a.archived_at IS NULL
 UNION ALL
+SELECT jsonb_build_object('_tag','Timer','files','[]'::jsonb,'timer',
+ jsonb_build_object('job','capture.resume','version',1,'key','capture.resume.'||h.hour,
+ 'input',jsonb_build_object('hour',h.hour),'rule',jsonb_build_object('kind','once','at',(h.hour+2)*3600000),
+ 'misfire','catch_up_once','expiresAfterMs',86400000)) work
+FROM (SELECT floor(extract(epoch from now())/3600)::bigint AS hour) h
+WHERE EXISTS (SELECT FROM captures c WHERE c.status='stored')
+UNION ALL
 SELECT jsonb_build_object('_tag','Intent','id',o.id,'files','[]'::jsonb)
 FROM job_outbox o CROSS JOIN LATERAL (SELECT o.request->'input' AS v) payload
 WHERE o.run_id IS NULL AND o.due IS NOT NULL AND CASE o.job
  WHEN 'capture.parse' THEN EXISTS (SELECT FROM captures c WHERE c.user_id=o.owner_id AND c.id::text=v->>'capture' AND c.status='stored')
+ WHEN 'capture.arm' THEN EXISTS (SELECT FROM captures c WHERE c.user_id=o.owner_id AND c.status='stored')
  WHEN 'capture.rebuild' THEN EXISTS (SELECT FROM rebuilds b WHERE b.user_id=o.owner_id AND b.id::text=v->>'rebuild' AND b.status='running' AND b.done::text=v->>'start')
  WHEN 'media.copy' THEN EXISTS (SELECT FROM posts p JOIN accounts a ON a.user_id=p.user_id AND a.x_user_id=p.author_x_user_id
  WHERE p.user_id=o.owner_id AND p.x_post_id=v->>'post' AND a.archived_at IS NULL AND a.verified_at IS NOT NULL AND p.deleted_at IS NULL)

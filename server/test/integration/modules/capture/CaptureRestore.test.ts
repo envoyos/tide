@@ -5,10 +5,12 @@ import { InstallationId, PrincipalId } from "@envoyos/sdk/Identifiers"
 import { Reservation } from "@envoyos/sdk/Storage"
 import { DeviceId, type UserId } from "@envoyos/tide-domain/Ids"
 import { eq } from "drizzle-orm"
+import * as DateTime from "effect/DateTime"
 import * as Effect from "effect/Effect"
 import * as Layer from "effect/Layer"
 import * as Option from "effect/Option"
 import * as Schema from "effect/Schema"
+import * as TestClock from "effect/testing/TestClock"
 import { createHash, randomUUID } from "node:crypto"
 import { gzipSync } from "node:zlib"
 import { CaptureParsing } from "../../../../src/modules/capture/CaptureParsing.ts"
@@ -100,10 +102,15 @@ layer(TestFeatures)("CaptureRestore", (it) => {
         const [received] = yield* db.delete(captures).where(eq(captures.id, receipt.captureId))
           .returning()
 
+        yield* TestClock.adjust("1 minute")
+        const now = yield* DateTime.now
+
         const report = yield* (yield* CaptureRestore).restore({ userId: user.id, dryRun: false })
         const [restored] = yield* db.select().from(captures).where(eq(captures.userId, user.id))
 
         assert.deepStrictEqual(report, { objects: 1, present: 0, restored: 1, copied: 0, broken: [] })
+        // Its parse asked for with the row.
+        assert.strictEqual(yield* drain(user.id, "capture.parse"), 1)
         assert.deepStrictEqual(restored, {
           ...received!,
           dropped: 0,
@@ -118,7 +125,7 @@ layer(TestFeatures)("CaptureRestore", (it) => {
           capturedFrom: null,
           capturedTo: null,
           flags: ["restored"],
-          dispatchedAt: null
+          dispatchedAt: now
         })
       }))
 

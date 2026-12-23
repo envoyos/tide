@@ -8,7 +8,6 @@ import { PARSER_VERSION } from "@envoyos/tide-x/ParserVersion"
 import { and, desc, eq, gte, inArray, isNotNull, isNull, lt, or, sql } from "drizzle-orm"
 import * as Context from "effect/Context"
 import * as DateTime from "effect/DateTime"
-import * as Duration from "effect/Duration"
 import * as Effect from "effect/Effect"
 import * as Layer from "effect/Layer"
 import * as Predicate from "effect/Predicate"
@@ -23,6 +22,7 @@ import { Intents, reference } from "../../roles/Intents.ts"
 import { Accounts } from "../accounts/Accounts.ts"
 import { settings } from "../settings/tables.ts"
 import { fateOf } from "./BatchRecords.ts"
+import { askParse, REDISPATCH_AFTER } from "./CaptureResume.ts"
 import { gunzipText, gzipText } from "./Gzip.ts"
 import { CLOCK_SKEW_MS } from "./Readings.ts"
 import { accountCaptures, captureOperations, captures, unknownOperations } from "./tables.ts"
@@ -35,16 +35,6 @@ import { accountCaptures, captureOperations, captures, unknownOperations } from 
  * @since 0.0.1
  */
 export const MAX_UNZIPPED_BYTES = 64 * 1024 * 1024
-
-/**
- * How long a stored capture waits after its parse was asked for before it is asked for again: longer than a parse's
- * three attempts of ten minutes each.
- *
- * @stability unstable
- * @category operations
- * @since 0.1.0
- */
-export const REDISPATCH_AFTER = Duration.hours(1)
 
 const invalid = (field: string, problem: InvalidRequest["problem"] = "invalid") =>
   new InvalidRequest({ field, problem })
@@ -83,10 +73,10 @@ export class Captures extends Context.Service<Captures, {
    */
   readonly health: (userId: UserId) => Effect.Effect<CaptureHealth>
   /**
-   * Asks again for the parse of every capture still `stored` {@link REDISPATCH_AFTER} after it was last asked for, and
-   * of restored ones never asked for, at most 100 a run.
+   * Asks again for the parse of each of the user's captures still `stored` {@link REDISPATCH_AFTER} after it was last
+   * asked for, and of restored ones never asked for, at most 100 a run: run by the `capture.resume` timer each ask arms.
    */
-  readonly resume: Effect.Effect<void>
+  readonly resume: (userId: UserId) => Effect.Effect<void>
   /** Deletes the captures of users who set a retention, past it, with their stored batches; returns how many. */
   readonly sweep: Effect.Effect<number>
 }>()("@envoyos/tide-server/Captures") {
@@ -114,15 +104,12 @@ export class Captures extends Context.Service<Captures, {
         )
           .pipe(Effect.map((rows) => rows[0]), Effect.orDie)
 
-      // Each dispatch is its own generation, so a capture asked for again after a lost run gets a run of its own.
-      const dispatch = (userId: string, captureId: string, at: DateTime.Utc) =>
-        queue(userId, "capture.parse", { capture: reference(captureId) }, at.epochMilliseconds)
-
-      const resume = Effect.gen(function*() {
+      const resume = Effect.fn("Captures.resume")(function*(userId: UserId) {
         const now = yield* DateTime.now
         // Least recently asked for first, so captures whose parse keeps dying never hold back newer ones.
-        const pending = yield* db.select({ userId: captures.userId, id: captures.id }).from(captures)
+        const pending = yield* db.select({ id: captures.id }).from(captures)
           .where(and(
+            eq(captures.userId, userId),
             eq(captures.status, "stored"),
             or(
               isNull(captures.dispatchedAt),
@@ -136,11 +123,11 @@ export class Captures extends Context.Service<Captures, {
           (row) =>
             db.transaction(Effect.fnUntraced(function*(tx) {
               const [still] = yield* tx.update(captures).set({ dispatchedAt: now }).where(and(
-                eq(captures.userId, row.userId),
+                eq(captures.userId, userId),
                 eq(captures.id, row.id),
                 eq(captures.status, "stored")
               )).returning({ id: captures.id })
-              if (still !== undefined) yield* dispatch(row.userId, row.id, now)
+              if (still !== undefined) yield* askParse(queue, userId, row.id, now)
             })).pipe(Effect.orDie),
           { concurrency: 4, discard: true }
         )
@@ -226,7 +213,7 @@ export class Captures extends Context.Service<Captures, {
             flags: skewed ? ["clockSkew"] : [],
             dispatchedAt: now
           }).onConflictDoNothing().returning().pipe(Effect.orDie)
-          if (created) yield* dispatch(userId, id, now)
+          if (created) yield* askParse(queue, userId, id, now)
           return created
         })).pipe(Effect.orDie)
         // The same batch arrived twice at once: the other upload stored it.
@@ -247,7 +234,10 @@ export class Captures extends Context.Service<Captures, {
             eq(captures.attributed, false),
             inArray(captures.status, ["parsed", "partial"])
           ))
-          for (const { id } of pending) yield* dispatch(userId, id, now)
+          // Its parse only: a capture already parsed is never left `stored`, so nothing need resume it.
+          for (const { id } of pending) {
+            yield* queue(userId, "capture.parse", { capture: reference(id) }, now.epochMilliseconds)
+          }
         })).pipe(Effect.orDie)
       })
 

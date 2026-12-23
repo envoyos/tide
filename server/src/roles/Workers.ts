@@ -5,6 +5,8 @@ import { fromUUID } from "typeid-js"
 import { accounts } from "../modules/accounts/tables.ts"
 import { DriftTriage } from "../modules/alerts/DriftTriage.ts"
 import { CaptureParsing } from "../modules/capture/CaptureParsing.ts"
+import { armResume } from "../modules/capture/CaptureResume.ts"
+import { Captures } from "../modules/capture/Captures.ts"
 import { rebuildBatch } from "../modules/capture/RebuildCaptures.ts"
 import { StoredMedia } from "../modules/media/StoredMedia.ts"
 import { posts } from "../modules/posts/tables.ts"
@@ -35,6 +37,16 @@ export const work = Effect.fn("Tide.work")(function*(owner: string, job: string,
     case "capture.rebuild": {
       const { rebuild, start } = yield* read(references[job], input)
       yield* rebuildBatch(user, rebuild, start)
+      break
+    }
+    case "capture.arm": {
+      const { hour } = yield* read(references[job], input)
+      yield* armResume(hour)
+      break
+    }
+    case "capture.resume": {
+      yield* read(references[job], input)
+      yield* (yield* Captures).resume(user)
       break
     }
     case "media.copy": {

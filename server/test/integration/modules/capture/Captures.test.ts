@@ -2,6 +2,7 @@ import { assert, describe, layer } from "@effect/vitest"
 import { InvalidRequest } from "@envoyos/tide-domain/Errors"
 import { DeviceId } from "@envoyos/tide-domain/Ids"
 import { and, eq } from "drizzle-orm"
+import * as Clock from "effect/Clock"
 import * as Effect from "effect/Effect"
 import * as Option from "effect/Option"
 import { SqlClient } from "effect/sql"
@@ -16,7 +17,7 @@ import { reference } from "../../../../src/roles/Intents.ts"
 import { responseRecord, upload } from "../../../fixtures/Captures.ts"
 import { ownerFixture } from "../../../fixtures/Users.ts"
 import { TestFeatures } from "../../../utils/TestFeatures.ts"
-import { drain } from "../../../utils/TestWork.ts"
+import { assignment, drain } from "../../../utils/TestWork.ts"
 
 const device = DeviceId.make("device_01m9d3xr80f8dr5gymwqvafe69")
 
@@ -153,24 +154,53 @@ layer(TestFeatures)("Captures", (it) => {
   })
 
   describe("resume", () => {
-    it.effect("a capture whose parse run was lost: asked for again, and parsed", () =>
+    it.effect("uploads in one hour arm one timer; a capture whose parse run was lost is asked for again by it", () =>
       Effect.gen(function*() {
         const sql = yield* SqlClient.SqlClient
         const db = yield* Database
+        const captures = yield* Captures
         const { user } = yield* ownerFixture
         const owner = reference(user.id)
-        const receipt = yield* (yield* Captures).receive(user.id, device, upload([responseRecord("HomeTimeline")]))
-        const id = receipt.captureId
-        // Core took the intent, and its run ended without a parse; two hours on the capture is still stored. The
-        // capture is moved back rather than the clock forward, so no other suite's capture is due; the minute keeps
-        // the second ask from landing on the first one's millisecond.
-        yield* sql`UPDATE job_outbox SET run_id=gen_random_uuid(), due=NULL, acknowledged=0 WHERE owner_id=${owner}`
-        yield* sql`UPDATE captures SET dispatched_at=dispatched_at - interval '2 hours' WHERE id=${reference(id)}`
-        yield* TestClock.adjust("1 minute")
+        const lost = yield* captures.receive(user.id, device, upload([responseRecord("HomeTimeline")]))
+        yield* captures.receive(user.id, device, upload([responseRecord("HomeTimeline")]))
+        const hour = Math.floor((yield* Clock.currentTimeMillis) / 3_600_000)
+        const timer = {
+          job: "capture.resume",
+          version: 1,
+          key: `capture.resume.${hour}`,
+          input: { hour },
+          rule: { kind: "once", at: (hour + 2) * 3_600_000 },
+          misfire: "catch_up_once",
+          expiresAfterMs: 86_400_000
+        }
+        const registered: Array<unknown> = []
+        const armed = yield* drain(user.id, "capture.arm", (capability, resource, payload) => {
+          registered.push([capability, resource, payload])
+          return Effect.succeed({
+            ...timer,
+            id: crypto.randomUUID(),
+            revision: 1,
+            paused: false,
+            deleted: false,
+            nextAt: timer.rule.at,
+            lastSkippedAt: null,
+            skipReason: null
+          })
+        })
+        assert.deepStrictEqual([armed, registered], [1, [["jobs.run", timer.job, { _tag: "Register", timer }]]])
 
-        yield* (yield* Captures).resume
+        // Core took both parses, and the first one's run ended without a parse; two hours on it is still stored. The
+        // minute keeps the second ask from landing on the first one's millisecond.
+        yield* sql`UPDATE job_outbox SET run_id=gen_random_uuid(), due=NULL, acknowledged=0 WHERE owner_id=${owner}`
+        yield* sql`UPDATE captures SET dispatched_at=dispatched_at - interval '2 hours' WHERE id=${
+          reference(lost.captureId)
+        }`
+        yield* TestClock.adjust("1 minute")
+        const [outbox] = yield* sql<{ installation: string }>`
+          SELECT installation FROM job_outbox WHERE owner_id=${owner} LIMIT 1`
+        yield* assignment(owner, timer.job, timer.input, outbox!.installation)
         const parsed = yield* drain(user.id, "capture.parse")
-        const [row] = yield* db.select().from(capturesTable).where(eq(capturesTable.id, id))
+        const [row] = yield* db.select().from(capturesTable).where(eq(capturesTable.id, lost.captureId))
 
         assert.deepStrictEqual([parsed, row?.status], [1, "parsed"])
       }))

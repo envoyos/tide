@@ -1,7 +1,7 @@
 import type { UserId } from "@envoyos/tide-domain/Ids"
 import { WINDOW_MAX_AGE } from "@envoyos/tide-domain/windows/Window"
 import type { XPost } from "@envoyos/tide-domain/x/XPost"
-import { and, eq, gt, inArray, isNull, lte } from "drizzle-orm"
+import { and, eq, inArray, isNull } from "drizzle-orm"
 import * as Context from "effect/Context"
 import * as DateTime from "effect/DateTime"
 import * as Duration from "effect/Duration"
@@ -23,8 +23,6 @@ import { replyWindows } from "./tables.ts"
  * @since 0.0.1
  */
 export class WindowClaims extends Context.Service<WindowClaims, {
-  /** Claims and starts a window for each fresh circle post without a decision; returns how many it started. */
-  readonly resume: (userId: UserId) => Effect.Effect<number>
   readonly consider: (userId: UserId, posts: ReadonlyArray<XPost>) => Effect.Effect<number>
 }>()("@envoyos/tide-server/WindowClaims") {
   static readonly layer = Layer.effect(
@@ -34,22 +32,6 @@ export class WindowClaims extends Context.Service<WindowClaims, {
       const accounts = yield* Accounts
       const memory = yield* MemoryReads
       const queue = yield* Intents
-
-      // The server may have stopped between inserting a claim and starting its job. Reuse the original key.
-      const resume = Effect.fn("WindowClaims.resume")(function*(userId: UserId) {
-        const now = yield* DateTime.now
-        const rows = yield* db.select({ accountId: replyWindows.accountId, postId: replyWindows.postId })
-          .from(replyWindows).where(and(
-            eq(replyWindows.userId, userId),
-            isNull(replyWindows.decision),
-            gt(replyWindows.seenAt, DateTime.subtractDuration(now, WINDOW_MAX_AGE)),
-            lte(replyWindows.seenAt, DateTime.subtract(now, { minutes: 1 }))
-          )).orderBy(replyWindows.seenAt).limit(100).pipe(Effect.orDie)
-        for (const { accountId, postId } of rows) {
-          yield* queue(userId, "window.open", { account: reference(accountId), post: postId })
-        }
-        return rows.length
-      })
 
       const consider = Effect.fn("WindowClaims.consider")(function*(userId: UserId, posts: ReadonlyArray<XPost>) {
         const now = yield* DateTime.now
@@ -93,7 +75,7 @@ export class WindowClaims extends Context.Service<WindowClaims, {
         return started
       })
 
-      return WindowClaims.of({ consider, resume })
+      return WindowClaims.of({ consider })
     })
   )
 }

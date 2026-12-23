@@ -9,6 +9,8 @@ import * as Schema from "effect/Schema"
 import { fromString, toUUID } from "typeid-js"
 import { Database } from "../../platform/db/Database.ts"
 import { ObjectStorage, type PublishedFile } from "../../platform/storage/ObjectStorage.ts"
+import { Intents } from "../../roles/Intents.ts"
+import { askParse } from "./CaptureResume.ts"
 import { gunzipText } from "./Gzip.ts"
 import { captures } from "./tables.ts"
 
@@ -66,9 +68,9 @@ const createdAt = (captureId: string) =>
 /**
  * Rebuilds a user's `captures` rows from the batches in Core storage, so a reset database gets every raw capture
  * back. The batches are listed from Core, not Tide's key index, which the reset emptied too. Each stored batch the
- * user has no row for gets its key back and a row, `stored` and flagged `restored`, which `Captures.resume` asks a
- * parse for. Restoring again adds nothing. With `fromUserId`, the batches are read from that user's files (the same
- * person under the id they had before a reset) and copied to this user's; the originals stay.
+ * user has no row for gets its key back and a row, `stored` and flagged `restored`, and its parse is asked for.
+ * Restoring again adds nothing. With `fromUserId`, the batches are read from that user's files (the same person under
+ * the id they had before a reset) and copied to this user's; the originals stay.
  *
  * @stability unstable
  * @category services
@@ -92,6 +94,7 @@ export class CaptureRestore extends Context.Service<CaptureRestore, {
     Effect.gen(function*() {
       const db = yield* Database
       const storage = yield* ObjectStorage
+      const queue = yield* Intents
 
       const restore = Effect.fn("CaptureRestore.restore")(function*(options: {
         readonly userId: UserId
@@ -174,24 +177,29 @@ export class CaptureRestore extends Context.Service<CaptureRestore, {
             yield* storage.put(key, yield* storage.read(from, file).pipe(Effect.orDie)).pipe(Effect.orDie)
             copied += 1
           }
-          yield* db.insert(captures).values({
-            userId: options.userId,
-            id: captureId,
-            deviceId: batch.deviceId ?? options.deviceId!,
-            batchId: batch.batchId,
-            extension: batch.extension,
-            receivedAt: DateTime.makeUnsafe(batch.receivedAt ?? createdAt(captureId)),
-            kept: batch.records.length,
-            // What was dropped or refused on arrival isn't stored; quarantined records are counted again on parsing.
-            dropped: 0,
-            refused: 0,
-            quarantined: 0,
-            bytes: file.bytes,
-            storageKey: key,
-            status: "stored",
-            attributed: false,
-            flags: ["restored"]
-          }).onConflictDoNothing().pipe(Effect.orDie)
+          const now = yield* DateTime.now
+          yield* db.transaction(Effect.fnUntraced(function*(tx) {
+            const [created] = yield* tx.insert(captures).values({
+              userId: options.userId,
+              id: captureId,
+              deviceId: batch.deviceId ?? options.deviceId!,
+              batchId: batch.batchId,
+              extension: batch.extension,
+              receivedAt: DateTime.makeUnsafe(batch.receivedAt ?? createdAt(captureId)),
+              kept: batch.records.length,
+              // What was dropped or refused on arrival isn't stored; quarantined records are counted again on parsing.
+              dropped: 0,
+              refused: 0,
+              quarantined: 0,
+              bytes: file.bytes,
+              storageKey: key,
+              status: "stored",
+              attributed: false,
+              flags: ["restored"],
+              dispatchedAt: now
+            }).onConflictDoNothing().returning({ id: captures.id })
+            if (created !== undefined) yield* askParse(queue, options.userId, captureId, now)
+          })).pipe(Effect.orDie)
           restored += 1
         }
 

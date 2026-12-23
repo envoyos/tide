@@ -135,25 +135,6 @@ layer(TestFeatures)("ReplyWindows", (it) => {
         assert.strictEqual((yield* (yield* ReplyWindows).openCount(user.id)).size, 0)
       }))
 
-    it.effect("a claim whose job never started: the recovery schedule resumes it without another capture", () =>
-      Effect.gen(function*() {
-        const { account, post, user } = yield* fresh("704")
-        yield* (yield* UserSettings).update(user.id, { quietHours: { from: "00:00", to: "23:59" } })
-        yield* (yield* Database).insert(replyWindows).values({
-          userId: user.id,
-          accountId: account.id,
-          postId: post.id,
-          authorId: post.authorId,
-          seenAt: DateTime.subtract(yield* DateTime.now, { minutes: 2 })
-        })
-
-        const started = yield* (yield* WindowClaims).resume(user.id)
-        yield* drain(user.id, "window.open")
-        const again = yield* (yield* WindowClaims).consider(user.id, [post])
-
-        assert.deepStrictEqual([started, again, (yield* rowOf(user.id, post.id))?.decision], [1, 0, "quiet"])
-      }))
-
     it.effect("records skip with Haiku's reason when not worth it, and drafts nothing", () =>
       Effect.gen(function*() {
         const { post, user } = yield* fresh("702")

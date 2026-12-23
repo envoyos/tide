@@ -14,10 +14,13 @@ import { fromString, toUUID } from "typeid-js"
 const uuid = Schema.String.check(Schema.isUUID())
 const text = Schema.NonEmptyString.check(Schema.isMaxLength(256))
 const wake = Schema.Struct({ reminder: uuid, wait: Schema.Int.check(Schema.isBetween({ minimum: 0, maximum: 5 })) })
+const hour = Schema.Struct({ hour: Schema.Int.check(Schema.isGreaterThanOrEqualTo(0)) })
 /** @internal */
 export const references = {
   "capture.parse": Schema.Struct({ capture: uuid }),
   "capture.rebuild": Schema.Struct({ rebuild: uuid, start: Schema.Int.check(Schema.isGreaterThanOrEqualTo(0)) }),
+  "capture.arm": hour,
+  "capture.resume": hour,
   "media.copy": Schema.Struct({ post: text }),
   "match.judge": Schema.Struct({ suggestion: uuid, post: text }),
   "drift.triage": Schema.Struct({ key: text, operation: text }),
@@ -39,7 +42,9 @@ export const storage = [
 export const optional = ["notifications.send", "telegram.commands", "intelligence.use"]
 /** @internal */
 export const workerJobs = Object.entries(references).map(([name, input]) => {
-  const safe = ["capture.parse", "capture.rebuild", "media.copy", "reminder.arm"].includes(name)
+  const safe = ["capture.parse", "capture.rebuild", "capture.arm", "media.copy", "reminder.arm"].includes(name)
+  // Core starts these from a timer, never from an outbox intent.
+  const timed = name === "reminder.deliver" || name === "capture.resume"
   const { schema, definitions } = Schema.toJsonSchemaDocument(input)
   const contract = SchemaRepresentation.fromJsonSchemaDocument(
     JsonSchema.fromSchemaDraft2020_12({ ...schema, $defs: definitions }),
@@ -54,8 +59,8 @@ export const workerJobs = Object.entries(references).map(([name, input]) => {
     attempts: safe ? 3 : 1,
     retrySafe: safe,
     concurrency: 1,
-    outbox: name !== "reminder.deliver",
-    capabilities: name.startsWith("reminder.")
+    outbox: !timed,
+    capabilities: name.startsWith("reminder.") || name === "capture.arm"
       ? ["jobs.run", "storage.objects.read"]
       : name.startsWith("capture.") || name === "media.copy"
       ? storage
@@ -76,7 +81,7 @@ const writer = Effect.fnUntraced(function*(fixture?: string) {
   return Effect.fnUntraced(
     // The same input is asked for once: Core runs each key once. A `generation` asks for it again under a new key, for
     // work whose earlier run ended without its result.
-    function*<K extends Exclude<Name, "reminder.deliver">>(
+    function*<K extends Exclude<Name, "reminder.deliver" | "capture.resume">>(
       user: string,
       job: K,
       input: Work[K]["Type"],
