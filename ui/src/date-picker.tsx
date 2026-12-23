@@ -1,14 +1,6 @@
 import { type ComponentProps, createContext, type ReactNode, use, useCallback, useState } from "react"
 
 import {
-  CalendarDay,
-  CalendarGrid,
-  CalendarHeading,
-  CalendarNext,
-  CalendarPrevious,
-  CalendarWeekday,
-  CalendarWeekdays,
-  CalendarWeeks,
   DatePicker as DatePickerRoot,
   DatePickerClear as DatePickerClearPrimitive,
   DatePickerContent as DatePickerContentPrimitive,
@@ -16,9 +8,9 @@ import {
   DatePickerPreset as DatePickerPresetPrimitive,
   DatePickerTrigger as DatePickerTriggerPrimitive
 } from "@ui-sdk/react/date-picker"
-import { CalendarIcon, ChevronLeftIcon, ChevronRightIcon, XIcon } from "lucide-react"
+import { CalendarIcon, XIcon } from "lucide-react"
 
-import { dayClass, navButton, weekdayClass } from "./calendar.tsx"
+import { CalendarBody } from "./calendar.tsx"
 import { useHaptics } from "./haptics.tsx"
 import { cn } from "./lib/cn.ts"
 import { floatingSurface } from "./lib/overlays-styles.ts"
@@ -129,19 +121,6 @@ export function DatePickerClear({
   )
 }
 
-function renderWeekday(index: number) {
-  return (
-    <CalendarWeekday
-      index={index}
-      className={weekdayClass}
-    />
-  )
-}
-
-function renderDay(cell: { readonly date: string }) {
-  return <CalendarDay value={cell.date} className={dayClass} />
-}
-
 export type DatePickerContentProps =
   & Classed<
     Omit<ComponentProps<typeof DatePickerContentPrimitive>, "children">
@@ -179,17 +158,7 @@ export function DatePickerContent({
         ) :
         null}
       <div className="grid grid-cols-[auto_1fr_auto] items-center gap-y-3">
-        <CalendarPrevious className={navButton}>
-          <ChevronLeftIcon aria-hidden="true" className="size-[18px]" />
-        </CalendarPrevious>
-        <CalendarHeading className="m-0 text-center text-[15px] font-semibold tracking-[-0.01em]" />
-        <CalendarNext className={navButton}>
-          <ChevronRightIcon aria-hidden="true" className="size-[18px]" />
-        </CalendarNext>
-        <CalendarGrid className="col-span-3 border-separate border-spacing-x-0 border-spacing-y-0.5">
-          <CalendarWeekdays>{renderWeekday}</CalendarWeekdays>
-          <CalendarWeeks>{renderDay}</CalendarWeeks>
-        </CalendarGrid>
+        <CalendarBody />
       </div>
     </DatePickerContentPrimitive>
   )

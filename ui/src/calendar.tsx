@@ -1,4 +1,4 @@
-import { type ComponentProps, useCallback, useMemo, useState } from "react"
+import { type ComponentProps, type ReactNode, useCallback, useMemo, useState } from "react"
 
 import {
   Calendar as CalendarRoot,
@@ -63,6 +63,31 @@ function renderDay(cell: { readonly date: string }) {
   return <CalendarDay value={cell.date} className={dayClass} />
 }
 
+/**
+ * The month header and the day grid, inside a three-column calendar or date picker root. `wrapGrid` wraps the grid,
+ * as `Calendar` does to slide each month in.
+ */
+export function CalendarBody({ wrapGrid }: { readonly wrapGrid?: (grid: ReactNode) => ReactNode }) {
+  const grid = (
+    <CalendarGrid className="border-separate border-spacing-x-0 border-spacing-y-0.5">
+      <CalendarWeekdays>{renderWeekday}</CalendarWeekdays>
+      <CalendarWeeks>{renderDay}</CalendarWeeks>
+    </CalendarGrid>
+  )
+  return (
+    <>
+      <CalendarPrevious className={navButton}>
+        <ChevronLeftIcon aria-hidden="true" className="size-[18px]" />
+      </CalendarPrevious>
+      <CalendarHeading className="m-0 text-center text-[15px] font-semibold tracking-[-0.01em]" />
+      <CalendarNext className={navButton}>
+        <ChevronRightIcon aria-hidden="true" className="size-[18px]" />
+      </CalendarNext>
+      {wrapGrid ? wrapGrid(grid) : <div className="col-span-3">{grid}</div>}
+    </>
+  )
+}
+
 const STILL = { opacity: 1, x: 0 } as const
 const ENTER = { duration: 0.35, ease: ease.snappy } as const
 
@@ -106,6 +131,14 @@ export function Calendar({
     () => (reduced || month === undefined ? false : { opacity: 0, x: direction * 16 }),
     [direction, month, reduced]
   )
+  const slide = useCallback(
+    (grid: ReactNode) => (
+      <motion.div key={month ?? "initial"} initial={initial} animate={STILL} transition={ENTER} className="col-span-3">
+        {grid}
+      </motion.div>
+    ),
+    [initial, month]
+  )
 
   return (
     <CalendarRoot
@@ -118,25 +151,7 @@ export function Calendar({
         className
       )}
     >
-      <CalendarPrevious className={navButton}>
-        <ChevronLeftIcon aria-hidden="true" className="size-[18px]" />
-      </CalendarPrevious>
-      <CalendarHeading className="m-0 text-center text-[15px] font-semibold tracking-[-0.01em]" />
-      <CalendarNext className={navButton}>
-        <ChevronRightIcon aria-hidden="true" className="size-[18px]" />
-      </CalendarNext>
-      <motion.div
-        key={month ?? "initial"}
-        initial={initial}
-        animate={STILL}
-        transition={ENTER}
-        className="col-span-3"
-      >
-        <CalendarGrid className="border-separate border-spacing-x-0 border-spacing-y-0.5">
-          <CalendarWeekdays>{renderWeekday}</CalendarWeekdays>
-          <CalendarWeeks>{renderDay}</CalendarWeeks>
-        </CalendarGrid>
-      </motion.div>
+      <CalendarBody wrapGrid={slide} />
     </CalendarRoot>
   )
 }
