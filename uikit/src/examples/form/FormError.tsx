@@ -25,7 +25,7 @@ export default function FormError() {
       <FormField name="note">
         <FieldLabel>Deploy note</FieldLabel>
         <Input name="note" defaultValue="Retry the deployment" />
-        <FieldDescription>The first send fails; the retry goes through.</FieldDescription>
+        <FieldDescription>Every other send fails, so you can see the error and the retry.</FieldDescription>
       </FormField>
       <FormSubmit>Send</FormSubmit>
     </Form>
