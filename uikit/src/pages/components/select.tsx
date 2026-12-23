@@ -68,23 +68,25 @@ const PROPS = [
   { name: "disabled", type: "boolean", description: "On Select or a SelectItem." }
 ] as const
 
+/** The item types as select items. With `soon`, Whiteboard is disabled and says so. */
+function createItems(soon: boolean) {
+  return CREATE_OPTIONS.map((format) => {
+    const later = soon && format.value === "whiteboard"
+    return (
+      <SelectItem key={format.value} value={format.value} label={format.label} disabled={later} icon={format.icon}>
+        {format.label}
+        {later ? <SoonBadge /> : null}
+      </SelectItem>
+    )
+  })
+}
+
 function ItemTypeSelect({ size }: { readonly size?: "sm" | "md" | "lg" }) {
   return (
     <Select defaultValue="document">
       <SelectTrigger aria-label="Item type" size={size ?? "md"} className="w-64" />
       <SelectContent>
-        {CREATE_OPTIONS.map((format) => (
-          <SelectItem
-            key={format.value}
-            value={format.value}
-            label={format.label}
-            disabled={format.value === "whiteboard"}
-            icon={format.icon}
-          >
-            {format.label}
-            {format.value === "whiteboard" ? <SoonBadge /> : null}
-          </SelectItem>
-        ))}
+        {createItems(true)}
       </SelectContent>
     </Select>
   )
@@ -111,11 +113,7 @@ export default function SelectPage() {
             <Select placeholder="Choose an item type">
               <SelectTrigger aria-label="Item type" className="w-56" />
               <SelectContent>
-                {CREATE_OPTIONS.map((format) => (
-                  <SelectItem key={format.value} value={format.value} label={format.label} icon={format.icon}>
-                    {format.label}
-                  </SelectItem>
-                ))}
+                {createItems(false)}
               </SelectContent>
             </Select>
           </Specimen>
@@ -123,11 +121,7 @@ export default function SelectPage() {
             <Select placeholder="Choose an item type">
               <SelectTrigger aria-label="Item type" aria-invalid className="w-56" />
               <SelectContent>
-                {CREATE_OPTIONS.map((format) => (
-                  <SelectItem key={format.value} value={format.value} label={format.label} icon={format.icon}>
-                    {format.label}
-                  </SelectItem>
-                ))}
+                {createItems(false)}
               </SelectContent>
             </Select>
           </Specimen>
