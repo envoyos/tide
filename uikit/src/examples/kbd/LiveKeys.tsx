@@ -2,7 +2,12 @@ import { type KeyboardEvent, useCallback, useState } from "react"
 
 import { Kbd, KbdGroup } from "@envoyos/tide-ui/kbd"
 
-const MODIFIERS = { Meta: "⌘", Control: "⌃", Alt: "⌥", Shift: "⇧" } as const
+const MODIFIERS = [
+  { key: "Meta", glyph: "⌘" },
+  { key: "Control", glyph: "⌃" },
+  { key: "Alt", glyph: "⌥" },
+  { key: "Shift", glyph: "⇧" }
+] as const
 
 const KEY_NAMES: Record<string, string> = {
   " ": "Space",
@@ -23,10 +28,8 @@ export default function LiveKeys() {
       return
     }
     event.preventDefault()
-    const held = (Object.keys(MODIFIERS) as ReadonlyArray<keyof typeof MODIFIERS>)
-      .filter((modifier) => event.getModifierState(modifier))
-      .map((modifier) => MODIFIERS[modifier])
-    const key = event.key in MODIFIERS ?
+    const held = MODIFIERS.filter((modifier) => event.getModifierState(modifier.key)).map((modifier) => modifier.glyph)
+    const key = MODIFIERS.some((modifier) => modifier.key === event.key) ?
       [] :
       [KEY_NAMES[event.key] ?? (event.key.length === 1 ? event.key.toUpperCase() : event.key)]
     setKeys([...held, ...key])
