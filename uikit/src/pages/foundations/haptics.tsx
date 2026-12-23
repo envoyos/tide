@@ -11,27 +11,28 @@ export const meta: PageMeta = {
   uses: ["web-haptics"]
 }
 
+// ui keeps its patterns private, so these restate them. "Used by" lists the ui components that fire each kind.
 const KINDS = [
-  { name: "light", type: "12ms, 0.4", default: "Button", description: "Every button press." },
+  { name: "light", type: "12ms, 0.4", default: "Alert dialog, post calendar", description: "A hold or drag begins." },
   {
     name: "selection",
     type: "8ms, 0.25",
-    default: "Switch, select",
+    default: "Switch, select, checkbox, slider and other pickers",
     description: "A value changed."
   },
   {
     name: "success",
     type: "preset",
-    default: "Toast",
+    default: "Toast, copy field, code input",
     description: "Something finished well."
   },
   {
     name: "nudge",
     type: "preset",
-    default: "Destructive confirm",
+    default: "Alert dialog",
     description: "Pay attention before this lands."
   },
-  { name: "error", type: "preset", default: "Field error", description: "That didn't work." }
+  { name: "error", type: "preset", default: "Toast, field error, code input", description: "That didn't work." }
 ] as const
 
 const HAPTIC_COLUMNS = ["Kind", "Pattern", "Used by", "Means"] as const
@@ -69,7 +70,9 @@ export default function HapticsPage() {
 
       <Section title="Kinds">
         <PropsTable rows={KINDS} columns={HAPTIC_COLUMNS} />
-        <Note>Anything a haptic says must also be visible.</Note>
+        <Note>
+          A Button fires a haptic only when you pass its haptic prop. Anything a haptic says must also be visible.
+        </Note>
       </Section>
 
       <Section title="Setup">
