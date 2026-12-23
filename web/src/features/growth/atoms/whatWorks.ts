@@ -1,7 +1,14 @@
 // What works for an account: its posts by tag and its suggestions by source, over 28 or 90 days.
-import type { AccountId } from "@envoyos/tide-domain/Ids"
+import type { AccountId, XPostId } from "@envoyos/tide-domain/Ids"
+import type { PostTagsInput } from "@envoyos/tide-domain/tags/Tags"
+import * as Effect from "effect/Effect"
 import * as Atom from "effect/reactivity/Atom"
-import { liveReactivityKey, suggestionsReactivityKey, TideApiClient } from "../../../lib/api/client.ts"
+import {
+  liveReactivityKey,
+  postTagsReactivityKey,
+  suggestionsReactivityKey,
+  TideApiClient
+} from "../../../lib/api/client.ts"
 
 /** The days What works reads: four weeks, or about three months. */
 export type StatsDays = "28" | "90"
@@ -9,7 +16,10 @@ export type StatsDays = "28" | "90"
 /** The account's posts by tag over `days`, each group against its median. */
 export const byTagAtom = Atom.family((account: AccountId) =>
   Atom.family((days: StatsDays) =>
-    TideApiClient.query("results", "byTag", { query: { account, days }, reactivityKeys: [liveReactivityKey] })
+    TideApiClient.query("results", "byTag", {
+      query: { account, days },
+      reactivityKeys: [postTagsReactivityKey, liveReactivityKey]
+    })
   )
 )
 
@@ -23,5 +33,15 @@ export const sourcesAtom = Atom.family((account: AccountId) =>
   )
 )
 
-/** Sets one of the account's own posts' tags as the owner's: the nightly tagger never changes them after. */
-export const setPostTagsAtom = TideApiClient.mutation("results", "tags")
+/**
+ * Sets one of the account's own posts' tags as the owner's: the nightly tagger never changes them after. A fresh atom
+ * for each save (`useIsolatedWrite`).
+ */
+export const setPostTagsAtom = () =>
+  TideApiClient.runtime.fn(
+    Effect.fnUntraced(function*(input: { readonly id: XPostId; readonly tags: PostTagsInput }) {
+      const client = yield* TideApiClient
+      return yield* client.results.tags({ params: { id: input.id }, payload: input.tags })
+    }),
+    { reactivityKeys: [postTagsReactivityKey] }
+  )

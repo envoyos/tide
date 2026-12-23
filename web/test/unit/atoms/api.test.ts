@@ -9,11 +9,14 @@ import * as AtomRegistry from "effect/reactivity/AtomRegistry"
 import { scopedAccountsAtom } from "../../../src/atoms/accounts.ts"
 import { moveSuggestionAtom, openSuggestionsAtom, scopedOpenSuggestionsAtom } from "../../../src/atoms/suggestions.ts"
 import { scheduleAtom } from "../../../src/features/calendar/atoms/calendar.ts"
+import { postStoryAtom } from "../../../src/features/growth/atoms/results.ts"
+import { setPostTagsAtom } from "../../../src/features/growth/atoms/whatWorks.ts"
 import { apiConnectionAtom } from "../../../src/lib/api/client.ts"
 import { writeIsolated } from "../../../src/lib/isolatedWrite.ts"
 import { ACTIONS } from "../../../src/preview/actions.ts"
 import { mockApi } from "../../../src/preview/server/MockApi.ts"
 import { PreviewStore } from "../../../src/preview/store.ts"
+import type { ScenarioId } from "../../../src/preview/world/cast.ts"
 import { createAccount } from "../../../src/preview/world/setup.ts"
 import { arriveSuggestion } from "../../../src/preview/world/toggles.ts"
 
@@ -48,23 +51,26 @@ afterEach(async () => {
   await Promise.all(disposals.splice(0).map((dispose) => dispose()))
 })
 
-/** A fresh world with one account and two proposed posts, and a registry signed in to it, showing its open list. */
-const worldOf = async () => {
+/** A scenario's world served over fetch, and a registry signed in to it. */
+const serving = (scenario: ScenarioId) => {
   sessionStorage.clear()
-  const store = new PreviewStore("newPerson", ACTIONS, Date.now(), "Europe/London")
+  const store = new PreviewStore(scenario, ACTIONS, Date.now(), "Europe/London")
   const api = mockApi(store)
   serve = api.handler
+  const registry = AtomRegistry.make()
+  registry.set(apiConnectionAtom, { origin: "http://tide.test", csrf: "csrf" })
+  disposals.push(() => api.dispose())
+  return { store, registry }
+}
+
+/** A fresh world with one account and two proposed posts, and a registry signed in to it, showing its open list. */
+const worldOf = async () => {
+  const { store, registry } = serving("newPerson")
   store.act(createAccount(JSON.stringify({ handle: "overlap", colour: "#6461e8" })))
   const account = store.world.accounts.at(-1)!.account.id
   store.act(arriveSuggestion(account, "post", Date.now()))
   store.act(arriveSuggestion(account, "post", Date.now()))
-  const registry = AtomRegistry.make()
-  registry.set(apiConnectionAtom, { origin: "http://tide.test", csrf: "csrf" })
-  const unmount = registry.mount(openSuggestionsAtom(account))
-  disposals.push(async () => {
-    unmount()
-    await api.dispose()
-  })
+  registry.mount(openSuggestionsAtom(account))
   const statusOf = (id: SuggestionId): SuggestionStatus | undefined =>
     store.world.suggestions.find((record) => record.suggestion.id === id)?.suggestion.status
   const [first, second] = await openIds(registry, account)
@@ -78,6 +84,25 @@ const settled = <A, E>(registry: AtomRegistry.AtomRegistry, atom: Atom.Atom<Asyn
       if (AsyncResult.isInitial(result) || result.waiting) return
       queueMicrotask(() => cancel())
       resolve(result)
+    }, { immediate: true })
+  })
+
+/** Resolves once a read succeeds with a value that `done` accepts; rejects if it hasn't within a second. */
+const until = <A, E>(
+  registry: AtomRegistry.AtomRegistry,
+  atom: Atom.Atom<AsyncResult.AsyncResult<A, E>>,
+  done: (value: A) => boolean
+) =>
+  new Promise<A>((resolve, reject) => {
+    const timer = setTimeout(() => {
+      cancel()
+      reject(new Error("The read never showed the change"))
+    }, 1_000)
+    const cancel = registry.subscribe(atom, (result) => {
+      if (!AsyncResult.isSuccess(result) || result.waiting || !done(result.value)) return
+      clearTimeout(timer)
+      queueMicrotask(() => cancel())
+      resolve(result.value)
     }, { immediate: true })
   })
 
@@ -145,5 +170,24 @@ describe("Try again on a list across the accounts shown", () => {
       first,
       second
     ])
+  })
+})
+
+describe("saving a post's tags", () => {
+  it("reads the post's story again with the new tags", async () => {
+    const { store, registry } = serving("heavy")
+    const post = [...store.world.posts.values()].find((each) => each.own !== undefined && each.own !== null)!
+    const id = post.card.post.id
+    registry.mount(postStoryAtom(id))
+    await until(registry, postStoryAtom(id), () => true)
+
+    const exit = await writeIsolated(registry, setPostTagsAtom, {
+      id,
+      tags: { format: "question", length: "short", hook: "A question", topics: ["pricing"] }
+    })
+
+    assert.isTrue(Exit.isSuccess(exit))
+    const story = await until(registry, postStoryAtom(id), (story) => story.tags?.hook === "A question")
+    assert.deepStrictEqual(story.tags?.topics, ["pricing"])
   })
 })

@@ -3,7 +3,12 @@
 import type { AccountId, XPostId } from "@envoyos/tide-domain/Ids"
 import * as Atom from "effect/reactivity/Atom"
 import { audienceAtom, growthAtom, resultPostsAtom } from "../../../atoms/results.ts"
-import { liveReactivityKey, suggestionsReactivityKey, TideApiClient } from "../../../lib/api/client.ts"
+import {
+  liveReactivityKey,
+  postTagsReactivityKey,
+  suggestionsReactivityKey,
+  TideApiClient
+} from "../../../lib/api/client.ts"
 
 const LIVE = [liveReactivityKey]
 
@@ -45,7 +50,7 @@ export const newFollowersAtom = Atom.family((account: AccountId) =>
 
 /** One of the user's own posts: its analytics and counts over time, and who engaged. */
 export const postStoryAtom = Atom.family((id: XPostId) =>
-  TideApiClient.query("results", "post", { params: { id }, reactivityKeys: LIVE })
+  TideApiClient.query("results", "post", { params: { id }, reactivityKeys: [postTagsReactivityKey, liveReactivityKey] })
 )
 
 /** Everything Results reads of one account, for the route to read before it shows. */

@@ -46,6 +46,9 @@ export const modelsReactivityKey = "models"
 /** Who waits for an answer, and their stats: People's waiting list and Home's slot, the lists and a person's page. */
 export const peopleReactivityKey = "people"
 
+/** Own posts' tags: a post's story and What works by tag. */
+export const postTagsReactivityKey = "postTags"
+
 /** The posts captures add: the Library's searches, a post and its thread. */
 export const libraryReactivityKey = "library"
 

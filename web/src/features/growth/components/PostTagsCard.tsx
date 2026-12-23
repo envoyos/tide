@@ -1,4 +1,3 @@
-import { useAtomSet } from "@effect/atom-react/Hooks"
 import type { XPostId } from "@envoyos/tide-domain/Ids"
 import { PostFormat, type PostTags } from "@envoyos/tide-domain/tags/Tags"
 import { Badge } from "@envoyos/tide-ui/badge"
@@ -14,6 +13,7 @@ import * as Schema from "effect/Schema"
 import { PencilIcon } from "lucide-react"
 import { type ChangeEvent, type FormEvent, useCallback, useMemo, useState } from "react"
 import { DataCard } from "../../../components/DataCard.tsx"
+import { useIsolatedWrite } from "../../../hooks/useIsolatedWrite.ts"
 import { appName } from "../../../lib/identity.ts"
 import { setPostTagsAtom } from "../atoms/whatWorks.ts"
 import { tagWords } from "../model/byTag.ts"
@@ -187,18 +187,15 @@ export function PostTagsCard({ postId, tags }: {
   readonly tags: PostTags | null
 }) {
   const [open, setOpen] = useState(false)
-  const [saved, setSaved] = useState<PostTags | null>(null)
-  const save = useAtomSet(setPostTagsAtom, { mode: "promiseExit" })
-  const current = saved ?? tags
+  const save = useIsolatedWrite(setPostTagsAtom)
   const edit = useCallback(() => setOpen(true), [])
 
   const onSave = useCallback(async (value: typeof TagsForm.Type) => {
     const exit = await save({
-      params: { id: postId },
-      payload: { format: value.format, length: value.length, hook: value.hook, topics: topicsOf(value.topics) }
+      id: postId,
+      tags: { format: value.format, length: value.length, hook: value.hook, topics: topicsOf(value.topics) }
     })
     if (Exit.isSuccess(exit)) {
-      setSaved(exit.value)
       toast.success({ title: "Tags saved", description: "What works counts this post by them from now on." })
       return true
     }
@@ -215,30 +212,30 @@ export function PostTagsCard({ postId, tags }: {
   return (
     <DataCard
       title="Tags"
-      line={current?.byOwner === true ? `Set by you; ${appName} keeps them.` : "What What works groups this post by."}
+      line={tags?.byOwner === true ? `Set by you; ${appName} keeps them.` : "What What works groups this post by."}
       action={action}
     >
-      {current === null ?
+      {tags === null ?
         <p className="text-[14px] leading-5 text-fg-muted">No tags shown yet. Edit tags to set them yourself.</p> :
         (
           <ul aria-label="Tags" className="flex flex-wrap gap-1.5">
             <li>
-              <Badge>{tagWords("format", current.format)}</Badge>
+              <Badge>{tagWords("format", tags.format)}</Badge>
             </li>
             <li>
-              <Badge>{tagWords("length", current.length)}</Badge>
+              <Badge>{tagWords("length", tags.length)}</Badge>
             </li>
             <li>
-              <Badge>{tagWords("hook", current.hook)}</Badge>
+              <Badge>{tagWords("hook", tags.hook)}</Badge>
             </li>
-            {current.topics.map((topic) => (
+            {tags.topics.map((topic) => (
               <li key={topic}>
                 <Badge tone="accent">{topic}</Badge>
               </li>
             ))}
           </ul>
         )}
-      {open ? <TagsDialog open={open} onOpenChange={setOpen} tags={current} onSave={onSave} /> : null}
+      {open ? <TagsDialog open={open} onOpenChange={setOpen} tags={tags} onSave={onSave} /> : null}
     </DataCard>
   )
 }
