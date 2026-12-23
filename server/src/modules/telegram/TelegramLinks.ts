@@ -6,11 +6,11 @@
 import { InstalledSession } from "@envoyos/runtime/Installed"
 import { AccessDenied } from "@envoyos/sdk/Access"
 import { Link } from "@envoyos/sdk/Telegram"
-import { TelegramLink } from "@envoyos/tide-domain/api/TelegramApi"
+import type { TelegramLink } from "@envoyos/tide-domain/api/TelegramApi"
 import { Unavailable } from "@envoyos/tide-domain/Errors"
 import { UserId } from "@envoyos/tide-domain/Ids"
 import { eq } from "drizzle-orm"
-import { Context, DateTime, Effect, Layer, Option, Schema } from "effect"
+import { Context, Effect, Layer, Option, Schema } from "effect"
 import { fromUUID } from "typeid-js"
 
 import { Database } from "../../platform/db/Database.ts"
@@ -85,11 +85,7 @@ export class TelegramLinks extends Context.Service<TelegramLinks, {
       return TelegramLinks.of({
         ofUser: (id) => available.pipe(Effect.map((link) => link?.userId === id ? link : undefined)),
         ofChat: (id) => available.pipe(Effect.map((link) => link?.id === id ? link : undefined)),
-        view: (id) => current.pipe(Effect.map((link) =>
-          link?.userId === id
-            ? new TelegramLink({ name: null, linkedAt: DateTime.makeUnsafe(link.linkedAt) })
-            : null
-        ))
+        view: (id) => current.pipe(Effect.map((link) => link?.userId === id ? { linkedAt: link.linkedAt } : null))
       })
     })
   )

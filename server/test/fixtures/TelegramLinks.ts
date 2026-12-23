@@ -1,7 +1,6 @@
-import { TelegramLink } from "@envoyos/tide-domain/api/TelegramApi"
 import type { UserId } from "@envoyos/tide-domain/Ids"
 import { eq } from "drizzle-orm"
-import { Context, DateTime, Effect, Layer } from "effect"
+import { Context, Effect, Layer } from "effect"
 import { telegramThreads } from "../../src/modules/telegram/tables.ts"
 import { TelegramLinks } from "../../src/modules/telegram/TelegramLinks.ts"
 import { Database } from "../../src/platform/db/Database.ts"
@@ -30,7 +29,7 @@ export class BotDirectory extends Context.Service<BotDirectory, Map<string, Pair
       view: (user) =>
         Effect.sync(() =>
           [...directory.values()].some((pair) => pair.userId === user)
-            ? new TelegramLink({ name: null, linkedAt: DateTime.makeUnsafe(0) })
+            ? { linkedAt: 0 }
             : null
         )
     }))

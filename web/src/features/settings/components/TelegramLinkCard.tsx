@@ -4,7 +4,7 @@ import { Button, buttonVariants } from "@envoyos/tide-ui/button"
 import { SettingsRow, SettingsSection } from "@envoyos/tide-ui/tide/settings/settings-section"
 import { toast } from "@envoyos/tide-ui/toast"
 import { format } from "date-fns"
-import { DateTime, Exit } from "effect"
+import { Exit } from "effect"
 import { ExternalLinkIcon, MessageCircleIcon, SendIcon } from "lucide-react"
 import { useCallback, useState } from "react"
 import { useEventListener } from "usehooks-ts"
@@ -29,10 +29,10 @@ function renderLink(link: TelegramLink | null) {
   return (
     <SettingsRow
       icon={<MessageCircleIcon />}
-      title={link ? link.name ? `Linked to ${link.name}` : "Linked" : "Not linked"}
+      title={link ? "Linked" : "Not linked"}
       stack
       description={link
-        ? `Since ${format(DateTime.toDateUtc(link.linkedAt), "d MMMM yyyy")}.`
+        ? `Since ${format(link.linkedAt, "d MMMM yyyy")}.`
         : "Link your chat in Console. Tide needs notification access for reminders and Telegram command access for replies."}
     >
       {link && <SendTest />}
