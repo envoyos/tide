@@ -16,7 +16,7 @@ const PROPS = [
   {
     name: "Breadcrumb",
     type: "nav",
-    description: "Named “Breadcrumb” unless you pass aria-label."
+    description: "Named \"Breadcrumb\" unless you pass aria-label."
   },
   { name: "BreadcrumbLink", type: "a", description: "A level you can go back to." },
   { name: "BreadcrumbPage", type: "span", description: "The current level, with aria-current." },
