@@ -21,7 +21,7 @@ const SHARE = <Share2Icon aria-hidden="true" />
 const LOCK = <LockIcon aria-hidden="true" />
 const TRASH = <Trash2Icon aria-hidden="true" />
 
-const runMixed = (value: string) => toast(`Chose “${value}”`)
+const runMixed = (value: string) => toast(`Chose "${value}"`)
 
 export default function Alignment() {
   return (
