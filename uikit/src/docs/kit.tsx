@@ -1,4 +1,4 @@
-import { type ReactNode, useCallback, useMemo, useRef, useState } from "react"
+import { type ComponentType, type ReactNode, useCallback, useMemo, useRef, useState } from "react"
 
 import { cn } from "@envoyos/tide-ui/lib/cn"
 import { MorphHeight } from "@envoyos/tide-ui/morph"
@@ -60,20 +60,27 @@ const MIN_HEIGHTS = {
 const OPEN = { rotate: 90 } as const
 const CLOSED = { rotate: 0 } as const
 
-/** A live demo on a stage, with its source a tap away. */
-export function Preview({
-  children,
-  code,
-  stage = "plain",
-  height = "md",
-  className
-}: {
-  readonly children: ReactNode
-  readonly code?: string
+/** A module under `src/examples`, imported with `?example`: the component and its own code. */
+export interface Example {
+  readonly Component: ComponentType
+  readonly source: string
+}
+
+type PreviewContent =
+  | { readonly example: Example; readonly children?: never; readonly code?: never }
+  | { readonly children: ReactNode; readonly code?: string; readonly example?: never }
+
+type PreviewProps = PreviewContent & {
   readonly stage?: keyof typeof STAGES
   readonly height?: keyof typeof MIN_HEIGHTS
   readonly className?: string
-}) {
+}
+
+/**
+ * A live demo on a stage. Given an `example`, it renders that module and puts the module's code a tap away, so the
+ * snippet is the code that runs. Children render with no code.
+ */
+export function Preview({ example, children, code, stage = "plain", height = "md", className }: PreviewProps) {
   const [showCode, setShowCode] = useState(false)
   const toggle = useCallback(() => setShowCode((value) => !value), [])
   return (
@@ -86,9 +93,9 @@ export function Preview({
           className
         )}
       >
-        {children}
+        {example ? <example.Component /> : children}
       </div>
-      {code ?
+      {example || code ?
         (
           <div className="border-t border-hairline bg-bg">
             <button
@@ -121,7 +128,7 @@ export function Preview({
                 {showCode ?
                   (
                     <motion.div {...FADE}>
-                      <CodeBlock code={code} flush />
+                      <CodeBlock code={example?.source ?? code ?? ""} flush />
                     </motion.div>
                   ) :
                   null}
