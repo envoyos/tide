@@ -126,6 +126,22 @@ const entriesOf = (instructions: ReadonlyArray<unknown>): ReadonlyArray<unknown>
     return []
   })
 
+// Where the walk is: the key (or index) it took from its parent.
+interface Step {
+  readonly parent: Step | null
+  readonly key: string | number
+}
+
+// `data.home.…[0].tweet_results.result`, from the walk's chain of keys.
+const pathOf = (at: Step | null): string => {
+  const keys: Array<string | number> = []
+  for (let step = at; step !== null; step = step.parent) keys.push(step.key)
+  return keys.reverse().reduce<string>(
+    (path, key) => typeof key === "number" ? `${path}[${key}]` : path === "" ? key : `${path}.${key}`,
+    ""
+  )
+}
+
 /**
  * Reads a response of `operation` with JSON body `body`.
  *
@@ -162,9 +178,11 @@ export const parseResponse = (operation: string, body: unknown): ParsedResponse 
     }
   }
 
-  const walk = (value: unknown, path: string): void => {
+  // The walk keeps where it is as a chain of keys and spells the path out only for a failure: most responses have none,
+  // and a timeline has thousands of nodes.
+  const walk = (value: unknown, at: Step | null): void => {
     if (Array.isArray(value)) {
-      value.forEach((item, index) => walk(item, `${path}[${index}]`))
+      value.forEach((item, index) => walk(item, { parent: at, key: index }))
       return
     }
     if (!Predicate.isObject(value)) return
@@ -177,23 +195,23 @@ export const parseResponse = (operation: string, body: unknown): ParsedResponse 
       if (Result.isSuccess(parsed)) {
         const seen = posts.get(parsed.success.post.id)
         posts.set(parsed.success.post.id, seen === undefined ? parsed.success : mergeCopies(seen, parsed.success))
-      } else failures.push({ path, message: parsed.failure })
+      } else failures.push({ path: pathOf(at), message: parsed.failure })
     }
     // A person's profile; X also types a profile's timeline container `User`, without an id, which isn't one.
     if (kind === "User" && Predicate.hasProperty(value, "rest_id")) {
       const parsed = readItem(() =>
         Result.flatMap(Result.mapError(decodeUser(value), (issue) => issue.message), parseUser)
       )
-      if (Result.isFailure(parsed)) failures.push({ path, message: parsed.failure })
+      if (Result.isFailure(parsed)) failures.push({ path: pathOf(at), message: parsed.failure })
       else if (parsed.success !== undefined) users.set(parsed.success.user.id, parsed.success)
     }
     if (Predicate.hasProperty(value, "instructions") && Array.isArray(value.instructions)) {
       readTimeline(value.instructions)
     }
-    for (const [key, child] of Object.entries(value)) walk(child, path === "" ? key : `${path}.${key}`)
+    for (const [key, child] of Object.entries(value)) walk(child, { parent: at, key })
   }
 
-  walk(body, "")
+  walk(body, null)
   return {
     surface: surfaceOf(operation),
     posts: [...posts.values()],

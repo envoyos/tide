@@ -179,21 +179,27 @@ describe("parseResponse", () => {
 
   it("a post that no longer fits: a failure with its path, and the rest still read", () => {
     const body = {
-      data: [
-        {
-          __typename: "Tweet",
-          rest_id: "1",
-          legacy: { full_text: "no counts", created_at: "Wed Dec 09 10:00:00 +0000 2026" }
-        },
-        responseFixture("UserByScreenName")
-      ]
+      data: {
+        items: [
+          {
+            tweet_results: {
+              result: {
+                __typename: "Tweet",
+                rest_id: "1",
+                legacy: { full_text: "no counts", created_at: "Wed Dec 09 10:00:00 +0000 2026" }
+              }
+            }
+          },
+          responseFixture("UserByScreenName")
+        ]
+      }
     }
 
     const parsed = parseResponse("UserByScreenName", body)
 
     assert.deepStrictEqual(
       { users: parsed.users.length, paths: parsed.failures.map((failure) => failure.path) },
-      { users: 1, paths: ["data[0]"] }
+      { users: 1, paths: ["data.items[0].tweet_results.result"] }
     )
   })
 })
