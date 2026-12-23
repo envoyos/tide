@@ -1,13 +1,13 @@
-import { useCallback, useState } from "react"
+import { useState } from "react"
 
 import type { MemoryEntry } from "@envoyos/tide-domain/memory/Memory"
-import { SegmentedControl, SegmentedControlItem } from "@envoyos/tide-ui/segmented-control"
 import { EvidenceChips } from "@envoyos/tide-ui/tide/memory/evidence-chips"
 import { HistoryItem } from "@envoyos/tide-ui/tide/memory/history-item"
 import { MemoryRow } from "@envoyos/tide-ui/tide/memory/memory-row"
 import { ProposalRow } from "@envoyos/tide-ui/tide/memory/proposal-row"
 import { toast } from "@envoyos/tide-ui/toast"
 
+import { ChoiceBar } from "../../docs/choice-bar.tsx"
 import { Note, Preview, Section } from "../../docs/kit.tsx"
 import {
   CADENCE,
@@ -42,18 +42,24 @@ export const meta: PageMeta = {
 const ZONE = "Europe/London"
 
 const SCOPES = {
-  you: { label: "You", rows: [{ entry: YOU_FACT, scope: "You" }] },
+  you: { rows: [{ entry: YOU_FACT, scope: "You" }] },
   account: {
-    label: "Account",
     rows: [{ entry: LESSON, scope: "@morgan_demo" }, { entry: FROM_CHAT, scope: "@morgan_demo" }]
   },
   person: {
-    label: "Person",
     rows: [{ entry: CIRCLE, scope: "@mira_builds" }, { entry: NEVER_REPLY, scope: "@loud_takes" }]
   },
-  post: { label: "Post", rows: [{ entry: UNTRUSTED, scope: "Post" }] },
-  retired: { label: "Retired", rows: [{ entry: RETIRED, scope: "@morgan_demo" }] }
+  post: { rows: [{ entry: UNTRUSTED, scope: "Post" }] },
+  retired: { rows: [{ entry: RETIRED, scope: "@morgan_demo" }] }
 } as const
+
+const SCOPE_OPTIONS = [
+  ["you", "You"],
+  ["account", "Account"],
+  ["person", "Person"],
+  ["post", "Post"],
+  ["retired", "Retired"]
+] as const
 
 const FIELDS: ReadonlyArray<{ readonly entry: MemoryEntry; readonly scope: string }> = [
   { entry: PILLARS, scope: "@morgan_demo" },
@@ -93,15 +99,10 @@ function Rows({ rows }: { readonly rows: ReadonlyArray<{ readonly entry: MemoryE
 
 function ScopeStates() {
   const [scope, setScope] = useState<keyof typeof SCOPES>("account")
-  const change = useCallback((value: string | null) => setScope((value ?? "account") as keyof typeof SCOPES), [])
   return (
     <div className="flex w-full max-w-[640px] flex-col gap-3">
       <DemoBar>
-        <SegmentedControl size="sm" value={scope} onValueChange={change} aria-label="Scope">
-          {Object.entries(SCOPES).map(([value, { label }]) => (
-            <SegmentedControlItem key={value} value={value}>{label}</SegmentedControlItem>
-          ))}
-        </SegmentedControl>
+        <ChoiceBar label="Scope" options={SCOPE_OPTIONS} value={scope} onChange={setScope} />
       </DemoBar>
       <Rows rows={SCOPES[scope].rows} />
     </div>

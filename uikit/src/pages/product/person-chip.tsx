@@ -1,11 +1,11 @@
-import { useCallback, useState } from "react"
+import { useState } from "react"
 
 import type { PersonStanding } from "@envoyos/tide-domain/people/Person"
-import { SegmentedControl, SegmentedControlItem } from "@envoyos/tide-ui/segmented-control"
 import { PersonChip } from "@envoyos/tide-ui/tide/people/person-chip"
 import type { Standing } from "@envoyos/tide-ui/tide/people/relationship-badges"
 import { ProfileHoverCard } from "@envoyos/tide-ui/tide/post/profile-hover-card"
 
+import { ChoiceBar } from "../../docs/choice-bar.tsx"
 import { Note, Preview, Section } from "../../docs/kit.tsx"
 import { PERSONAL_REF, PRODUCT_REF } from "../../docs/samples/accounts.ts"
 import { KAITO, LENA, MIRA, THEO } from "../../docs/samples/x.ts"
@@ -25,7 +25,6 @@ type Example = { readonly person: typeof MIRA; readonly standing: PersonStanding
 
 const STATES = {
   circles: {
-    label: "Circles",
     people: [
       { person: MIRA, standing: { circle: "inner", reply: null } },
       { person: KAITO, standing: { circle: "peers", reply: null } },
@@ -34,34 +33,28 @@ const STATES = {
     ]
   },
   reply: {
-    label: "Reply rules",
     people: [
       { person: KAITO, standing: { circle: null, reply: "never" } },
       { person: LENA, standing: { circle: "peers", reply: "careful" } }
     ]
   },
-  none: { label: "Without standing", people: [{ person: THEO, standing: null }] }
-} satisfies Record<string, { readonly label: string; readonly people: ReadonlyArray<Example> }>
+  none: { people: [{ person: THEO, standing: null }] }
+} satisfies Record<string, { readonly people: ReadonlyArray<Example> }>
+
+const STATE_OPTIONS = [["circles", "Circles"], ["reply", "Reply rules"], ["none", "Without standing"]] as const
 
 const TIES: ReadonlyArray<Standing> = [
   { account: PERSONAL_REF, follows: true, followedBy: true },
   { account: PRODUCT_REF, follows: false, followedBy: true }
 ]
-const NOW = new Date()
-const WAITING = { since: new Date(NOW.getTime() - 3 * 60 * 60 * 1000), now: NOW }
 const INNER: PersonStanding = { circle: "inner", reply: null }
 
 function States() {
   const [state, setState] = useState<keyof typeof STATES>("circles")
-  const change = useCallback((value: string | null) => setState((value ?? "circles") as keyof typeof STATES), [])
   return (
     <div className="flex w-full max-w-[560px] flex-col gap-4">
       <DemoBar>
-        <SegmentedControl size="sm" value={state} onValueChange={change} aria-label="State">
-          {Object.entries(STATES).map(([value, { label }]) => (
-            <SegmentedControlItem key={value} value={value}>{label}</SegmentedControlItem>
-          ))}
-        </SegmentedControl>
+        <ChoiceBar label="State" options={STATE_OPTIONS} value={state} onChange={setState} />
       </DemoBar>
       <div className="flex flex-col gap-4 rounded-[14px] bg-bg p-5 shadow-card dark:bg-bg-2">
         {STATES[state].people.map(({ person, standing }) => (
@@ -72,10 +65,24 @@ function States() {
   )
 }
 
+function InARow() {
+  // Three hours before the page opened, so "waited 3 hours" holds however long ago the module loaded.
+  const [waitingSince] = useState(() => new Date(Date.now() - 3 * 60 * 60 * 1000))
+  return (
+    <div className="flex w-full max-w-[560px] flex-col gap-3">
+      <DemoBar />
+      <PersonChip person={MIRA} standing={INNER} standings={TIES} waitingSince={waitingSince} size="sm" />
+    </div>
+  )
+}
+
 export default function PersonChipPage() {
   return (
     <>
-      <Section title="States" lead="Each circle by its name as written; Never reply in danger, Careful in warn.">
+      <Section
+        title="States"
+        lead="Each circle by its name as written. Never reply shows in danger, Careful in warning."
+      >
         <Preview height="md">
           <States />
         </Preview>
@@ -86,16 +93,7 @@ export default function PersonChipPage() {
         lead="Small, with each account's tie and how long they have waited for an answer. The badges wrap on a phone."
       >
         <Preview height="sm">
-          <div className="flex w-full max-w-[560px] flex-col gap-3">
-            <DemoBar />
-            <PersonChip
-              person={MIRA}
-              standing={INNER}
-              standings={TIES}
-              waiting={WAITING}
-              size="sm"
-            />
-          </div>
+          <InARow />
         </Preview>
       </Section>
 
