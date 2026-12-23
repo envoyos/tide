@@ -38,7 +38,9 @@ export default function AsyncClose() {
           <DialogHeader>
             <DialogTitle>Switch to {next}?</DialogTitle>
             <DialogDescription>
-              The new plan starts today. You will be billed the difference.
+              {next === "Team" ?
+                "The new plan starts today. You're billed the difference for this month." :
+                "The new plan starts today. Your next invoice drops to $20 a seat."}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>

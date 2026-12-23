@@ -26,6 +26,8 @@ interface Invite {
 
 const ROLES = ["Member", "Admin", "Viewer"] as const
 
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
+
 export default function Form() {
   const [open, setOpen] = useState(false)
   const [invites, setInvites] = useState<ReadonlyArray<Invite>>([{ email: "paco@example.com", role: "Member" }])
@@ -50,12 +52,12 @@ export default function Form() {
     (event: FormEvent<HTMLFormElement>) => {
       event.preventDefault()
       const address = email.trim().toLowerCase()
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)) {
-        setError("Enter an email address like name@company.com")
+      if (!EMAIL.test(address)) {
+        setError("Enter an email address like name@company.com.")
         return
       }
       if (invites.some((invite) => invite.email === address)) {
-        setError(`${address} is already invited`)
+        setError(`${address} is already invited.`)
         return
       }
       setInvites((list) => [...list, { email: address, role }])
