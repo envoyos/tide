@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from "./routes/__root"
 import { Route as IndexRouteImport } from "./routes/index"
 import { Route as AppRouteImport } from "./routes/_app"
+import { Route as AppSplatRouteImport } from "./routes/_app/$"
 import { Route as AppActivityRouteImport } from "./routes/_app/activity"
 import { Route as AppAsksRouteImport } from "./routes/_app/asks"
 import { Route as AppCalendarRouteImport } from "./routes/_app/calendar"
@@ -54,6 +55,11 @@ const IndexRoute = IndexRouteImport.update({
 const AppRoute = AppRouteImport.update({
   id: "/_app",
   getParentRoute: () => rootRouteImport,
+} as any)
+const AppSplatRoute = AppSplatRouteImport.update({
+  id: "/$",
+  path: "/$",
+  getParentRoute: () => AppRoute,
 } as any)
 const AppActivityRoute = AppActivityRouteImport.update({
   id: "/activity",
@@ -229,6 +235,7 @@ const AppSettingsAccountsAccountIdRoute =
 
 export interface FileRoutesByFullPath {
   "/": typeof IndexRoute
+  "/$": typeof AppSplatRoute
   "/activity": typeof AppActivityRoute
   "/asks": typeof AppAsksRoute
   "/calendar": typeof AppCalendarRoute
@@ -266,6 +273,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   "/": typeof IndexRoute
+  "/$": typeof AppSplatRoute
   "/activity": typeof AppActivityRoute
   "/asks": typeof AppAsksRoute
   "/calendar": typeof AppCalendarRoute
@@ -303,6 +311,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   "/": typeof IndexRoute
   "/_app": typeof AppRouteWithChildren
+  "/_app/$": typeof AppSplatRoute
   "/_app/activity": typeof AppActivityRoute
   "/_app/asks": typeof AppAsksRoute
   "/_app/calendar": typeof AppCalendarRoute
@@ -342,6 +351,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | "/"
+    | "/$"
     | "/activity"
     | "/asks"
     | "/calendar"
@@ -379,6 +389,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | "/"
+    | "/$"
     | "/activity"
     | "/asks"
     | "/calendar"
@@ -415,6 +426,7 @@ export interface FileRouteTypes {
     | "__root__"
     | "/"
     | "/_app"
+    | "/_app/$"
     | "/_app/activity"
     | "/_app/asks"
     | "/_app/calendar"
@@ -471,6 +483,13 @@ declare module "@tanstack/react-router" {
       fullPath: "/"
       preLoaderRoute: typeof AppRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    "/_app/$": {
+      id: "/_app/$"
+      path: "/$"
+      fullPath: "/$"
+      preLoaderRoute: typeof AppSplatRouteImport
+      parentRoute: typeof AppRoute
     }
     "/_app/activity": {
       id: "/_app/activity"
@@ -776,6 +795,7 @@ const AppSettingsRouteWithChildren = AppSettingsRoute._addFileChildren(
 )
 
 interface AppRouteChildren {
+  AppSplatRoute: typeof AppSplatRoute
   AppActivityRoute: typeof AppActivityRoute
   AppAsksRoute: typeof AppAsksRoute
   AppCalendarRoute: typeof AppCalendarRoute
@@ -792,6 +812,7 @@ interface AppRouteChildren {
 }
 
 const AppRouteChildren: AppRouteChildren = {
+  AppSplatRoute: AppSplatRoute,
   AppActivityRoute: AppActivityRoute,
   AppAsksRoute: AppAsksRoute,
   AppCalendarRoute: AppCalendarRoute,

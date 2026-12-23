@@ -18,7 +18,7 @@ const isPostId = Schema.is(XPostId)
 
 export const Route = createFileRoute("/_app/growth/posts/$postId")({
   params: {
-    // An id X never made can't be a post of the user's: the frame's not-found screen says so.
+    // An id X never made can't be a post of the user's: the not-found screen, inside the frame, says so.
     parse: ({ postId }) => {
       if (!isPostId(postId)) throw notFound()
       return { postId }

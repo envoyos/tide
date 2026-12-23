@@ -7,7 +7,16 @@ import { preload } from "../../lib/atomRegistry.ts"
 import { pageTitle } from "../../lib/documentHead.ts"
 import { appName } from "../../lib/identity.ts"
 
+const isConversationId = Schema.is(ConversationId)
+
 export const Route = createFileRoute("/_app/asks_/$conversationId")({
+  params: {
+    parse: ({ conversationId }) => {
+      if (!isConversationId(conversationId)) throw notFound()
+      return { conversationId }
+    },
+    stringify: ({ conversationId }) => ({ conversationId })
+  },
   head: () => ({ meta: [{ title: pageTitle(`Ask ${appName}`) }] }),
   loader: () => preload([accountsAtom]),
   component: ConversationRoute
@@ -15,6 +24,5 @@ export const Route = createFileRoute("/_app/asks_/$conversationId")({
 
 function ConversationRoute() {
   const { conversationId } = Route.useParams()
-  if (!Schema.is(ConversationId)(conversationId)) throw notFound()
   return <ConversationScreen key={conversationId} id={conversationId} />
 }

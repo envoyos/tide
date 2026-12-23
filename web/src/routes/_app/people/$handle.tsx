@@ -1,5 +1,6 @@
 import { useAtomValue } from "@effect/atom-react/Hooks"
-import { createFileRoute } from "@tanstack/react-router"
+import { XHandle } from "@envoyos/tide-domain/accounts/Account"
+import { createFileRoute, notFound } from "@tanstack/react-router"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import * as Schema from "effect/Schema"
 import { useMemo } from "react"
@@ -11,7 +12,16 @@ import { PersonScreen } from "../../../features/people/screens/PersonScreen.tsx"
 import { preload } from "../../../lib/atomRegistry.ts"
 import { pageTitle } from "../../../lib/documentHead.ts"
 
+const isHandle = Schema.is(XHandle)
+
 export const Route = createFileRoute("/_app/people/$handle")({
+  params: {
+    parse: ({ handle }) => {
+      if (!isHandle(handle)) throw notFound()
+      return { handle }
+    },
+    stringify: ({ handle }) => ({ handle })
+  },
   validateSearch: Schema.toStandardSchemaV1(PeopleSearch),
   head: () => ({ meta: [{ title: pageTitle("Person") }] }),
   loader: ({ params }) => preload([personAtom(params.handle), accountsAtom]),

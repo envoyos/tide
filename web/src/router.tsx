@@ -1,11 +1,16 @@
-import { createRouter } from "@tanstack/react-router"
+import { createRouter, type RouterHistory } from "@tanstack/react-router"
+import { ErrorScreen, NotFoundScreen } from "./features/shell/screens/RouteProblem.tsx"
 import { routeTree } from "./routeTree.gen.ts"
 
-export function getRouter() {
+export function getRouter(history?: RouterHistory) {
   return createRouter({
     routeTree,
+    ...(history === undefined ? {} : { history }),
     scrollRestoration: true,
-    defaultPreload: "intent"
+    defaultPreload: "intent",
+    // A screen that fails or finds nothing says so in its own place: the frame around it stays.
+    defaultErrorComponent: ErrorScreen,
+    defaultNotFoundComponent: NotFoundScreen
   })
 }
 

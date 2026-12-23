@@ -1,0 +1,74 @@
+import { afterEach, assert, beforeAll, describe, expect, it } from "@effect/vitest"
+import { createMemoryHistory, RouterProvider } from "@tanstack/react-router"
+import { act } from "react"
+import { page } from "vitest/browser"
+
+import { bind } from "../../../src/lib/atomRegistry.ts"
+import { install } from "../../../src/preview/install.ts"
+import { getRouter } from "../../../src/router.tsx"
+import { Route as HomeRoute } from "../../../src/routes/_app/home.tsx"
+import { mount, unmountAll } from "../mount.ts"
+
+// React flushes renders inside `act` only when told it runs under a test
+Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
+afterEach(unmountAll)
+
+// The whole app, signed in to the preview's sample workspace, as `pnpm preview` serves it.
+beforeAll(() => install("heavy"))
+
+const open = async (path: string) => {
+  const Boundary = bind("preview", "", `test-${path}`)
+  const router = getRouter(createMemoryHistory({ initialEntries: [path] }))
+  await act(async () =>
+    mount(document.createElement("div")).render(
+      <Boundary denied={null}>
+        <RouterProvider router={router} />
+      </Boundary>
+    )
+  )
+}
+
+const frame = () => page.getByRole("navigation").first()
+
+describe("a path the app can't show", () => {
+  it("an unknown path: says so inside the frame, with the way Home", async () => {
+    await open("/nope-not-a-page")
+
+    await expect.element(page.getByRole("heading", { name: "This page doesn't exist" })).toBeVisible()
+    await expect.element(frame()).toBeInTheDocument()
+    await expect.element(page.getByRole("link", { name: "Go to Home" })).toHaveAttribute("href", "/home")
+    await expect.poll(() => document.title).toBe("Not found")
+  })
+
+  it("a malformed Ask conversation id: says not found inside the frame", async () => {
+    await open("/asks/not-an-id")
+
+    await expect.element(page.getByRole("heading", { name: "This page doesn't exist" })).toBeVisible()
+    await expect.element(frame()).toBeInTheDocument()
+    await expect.poll(() => document.title).toBe("Not found")
+  })
+
+  it("a screen that throws: shows the error screen inside the frame, without the error's text; Try again recovers", async () => {
+    const { component } = HomeRoute.options
+    assert.isDefined(component)
+    HomeRoute.update({
+      component: () => {
+        throw new Error("internal detail")
+      }
+    })
+    try {
+      await open("/home")
+
+      await expect.element(page.getByRole("heading", { name: "Something went wrong" })).toBeVisible()
+      await expect.element(frame()).toBeInTheDocument()
+      await expect.element(page.getByRole("link", { name: "Go to Home" })).toBeVisible()
+      await expect.element(page.getByText("internal detail")).not.toBeInTheDocument()
+    } finally {
+      HomeRoute.update({ component })
+    }
+
+    await page.getByRole("button", { name: "Try again" }).click()
+    await expect.element(page.getByRole("heading", { name: "Something went wrong" })).not.toBeInTheDocument()
+    await expect.element(page.getByRole("heading", { name: "Home", level: 1 })).toBeInTheDocument()
+  })
+})

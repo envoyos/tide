@@ -5,6 +5,7 @@ import { homeWaitingAtom } from "../features/home/atoms/home.ts"
 import { SettingsOrigin } from "../features/settings/model/origin.ts"
 import { SETTINGS_SECTIONS } from "../features/settings/model/sections.ts"
 import { AppShell } from "../features/shell/screens/AppShell.tsx"
+import { StandaloneError } from "../features/shell/screens/RouteProblem.tsx"
 
 // The palette's Settings group: each section, matched by what it holds too.
 const LINKS = SETTINGS_SECTIONS.map((section) => ({
@@ -15,7 +16,9 @@ const LINKS = SETTINGS_SECTIONS.map((section) => ({
 
 // Signed-in screens render in the browser only: they need the session cookie and the live stream.
 export const Route = createFileRoute("/_app")({
-  component: AppRoute
+  component: AppRoute,
+  // The frame itself failed, so its error can't sit inside it.
+  errorComponent: StandaloneError
 })
 
 const ASK = <AskSheet />
