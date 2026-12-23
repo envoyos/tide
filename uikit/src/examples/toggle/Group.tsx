@@ -1,7 +1,7 @@
 import { useState } from "react"
 
 import { cn } from "@envoyos/tide-ui/lib/cn"
-import { Toggle, ToggleGroup, ToggleIcon } from "@envoyos/tide-ui/toggle"
+import { ToggleGroup, ToggleGroupItem } from "@envoyos/tide-ui/toggle-group"
 import { AlignCenterIcon, AlignLeftIcon, AlignRightIcon, BoldIcon, ItalicIcon, UnderlineIcon } from "lucide-react"
 
 const ALIGN_CLASS = { left: "text-left", center: "text-center", right: "text-right" } as const
@@ -18,38 +18,26 @@ export default function Group() {
     <div className="flex w-full max-w-[420px] flex-col gap-3">
       <div className="flex flex-wrap items-center gap-2">
         <ToggleGroup value={align} onValueChange={setAlign} deselectable={false} aria-label="Alignment">
-          <Toggle value="left" aria-label="Align left">
-            <ToggleIcon>
-              <AlignLeftIcon />
-            </ToggleIcon>
-          </Toggle>
-          <Toggle value="center" aria-label="Align center">
-            <ToggleIcon>
-              <AlignCenterIcon />
-            </ToggleIcon>
-          </Toggle>
-          <Toggle value="right" aria-label="Align right">
-            <ToggleIcon>
-              <AlignRightIcon />
-            </ToggleIcon>
-          </Toggle>
+          <ToggleGroupItem value="left" aria-label="Align left">
+            <AlignLeftIcon aria-hidden="true" />
+          </ToggleGroupItem>
+          <ToggleGroupItem value="center" aria-label="Align center">
+            <AlignCenterIcon aria-hidden="true" />
+          </ToggleGroupItem>
+          <ToggleGroupItem value="right" aria-label="Align right">
+            <AlignRightIcon aria-hidden="true" />
+          </ToggleGroupItem>
         </ToggleGroup>
         <ToggleGroup multiple value={styles} onValueChange={setStyles} aria-label="Text style">
-          <Toggle value="bold" aria-label="Bold">
-            <ToggleIcon>
-              <BoldIcon />
-            </ToggleIcon>
-          </Toggle>
-          <Toggle value="italic" aria-label="Italic">
-            <ToggleIcon>
-              <ItalicIcon />
-            </ToggleIcon>
-          </Toggle>
-          <Toggle value="underline" aria-label="Underline">
-            <ToggleIcon>
-              <UnderlineIcon />
-            </ToggleIcon>
-          </Toggle>
+          <ToggleGroupItem value="bold" aria-label="Bold">
+            <BoldIcon aria-hidden="true" />
+          </ToggleGroupItem>
+          <ToggleGroupItem value="italic" aria-label="Italic">
+            <ItalicIcon aria-hidden="true" />
+          </ToggleGroupItem>
+          <ToggleGroupItem value="underline" aria-label="Underline">
+            <UnderlineIcon aria-hidden="true" />
+          </ToggleGroupItem>
         </ToggleGroup>
       </div>
       <p

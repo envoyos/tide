@@ -1,4 +1,6 @@
-import { Preview, PropsTable, Section } from "../../docs/kit.tsx"
+import { Link } from "@tanstack/react-router"
+
+import { Note, Preview, PropsTable, Section } from "../../docs/kit.tsx"
 import fill from "../../examples/toggle/Fill.tsx?example"
 import group from "../../examples/toggle/Group.tsx?example"
 import iconOnly from "../../examples/toggle/IconOnly.tsx?example"
@@ -13,6 +15,8 @@ export const meta: PageMeta = {
   lead: "A button that stays pressed.",
   uses: ["@ui-sdk/react/toggle", "web-haptics"]
 }
+
+const TOGGLE_GROUP = { section: "components", slug: "toggle-group" } as const
 
 const PROPS = [
   {
@@ -37,18 +41,7 @@ const PROPS = [
     default: "\"accent\"",
     description: "The colour of a fill toggle's icon."
   },
-  { name: "size", type: "\"sm\" | \"md\" | \"lg\"", default: "\"md\"", description: "32, 40 or 48px." },
-  {
-    name: "ToggleGroup multiple",
-    type: "boolean",
-    default: "false",
-    description: "Allow several pressed at once."
-  },
-  {
-    name: "ToggleGroup value / defaultValue",
-    type: "string[]",
-    description: "The pressed toggles' values."
-  }
+  { name: "size", type: "\"sm\" | \"md\" | \"lg\"", default: "\"md\"", description: "32, 40 or 48px." }
 ] as const
 
 export default function TogglePage() {
@@ -75,6 +68,13 @@ export default function TogglePage() {
 
       <Section title="Group">
         <Preview example={group} />
+        <Note>
+          For a row of toggles that share one value, use{" "}
+          <Link to="/$section/$slug" params={TOGGLE_GROUP} className="font-medium text-accent-700 focus-ring">
+            Toggle group
+          </Link>
+          . It has its own variants, sizes and props.
+        </Note>
       </Section>
 
       <Section title="Props">
