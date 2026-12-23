@@ -52,8 +52,6 @@ export function Section({
 
 const STAGES = {
   plain: "bg-bg",
-  beige: "bg-bg",
-  white: "bg-bg",
   // The table header's tint: a demo that needs to stand off the page without a raised card colour.
   tinted: "bg-bg-2/50",
   dots: "bg-bg bg-[radial-gradient(circle,var(--color-border-strong)_1px,transparent_1px)] [background-size:16px_16px]"
@@ -76,8 +74,8 @@ export interface Example {
 }
 
 type PreviewContent =
-  | { readonly example: Example; readonly children?: never; readonly code?: never }
-  | { readonly children: ReactNode; readonly code?: string; readonly example?: never }
+  | { readonly example: Example; readonly children?: never }
+  | { readonly children: ReactNode; readonly example?: never }
 
 type PreviewProps = PreviewContent & {
   readonly stage?: keyof typeof STAGES
@@ -89,7 +87,7 @@ type PreviewProps = PreviewContent & {
  * A live demo on a stage. Given an `example`, it renders that module and puts the module's code a tap away, so the
  * snippet is the code that runs. Children render with no code.
  */
-export function Preview({ example, children, code, stage = "plain", height = "md", className }: PreviewProps) {
+export function Preview({ example, children, stage = "plain", height = "md", className }: PreviewProps) {
   const [showCode, setShowCode] = useState(false)
   const toggle = useCallback(() => setShowCode((value) => !value), [])
   return (
@@ -104,7 +102,7 @@ export function Preview({ example, children, code, stage = "plain", height = "md
       >
         {example ? <example.Component /> : children}
       </div>
-      {example || code ?
+      {example ?
         (
           <div className="border-t border-hairline bg-bg">
             <button
@@ -137,7 +135,7 @@ export function Preview({ example, children, code, stage = "plain", height = "md
                 {showCode ?
                   (
                     <motion.div {...FADE}>
-                      <CodeBlock code={example?.source ?? code ?? ""} flush />
+                      <CodeBlock code={example.source} flush />
                     </motion.div>
                   ) :
                   null}
