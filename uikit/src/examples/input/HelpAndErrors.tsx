@@ -28,12 +28,13 @@ export default function HelpAndErrors() {
   return (
     <div className="grid w-full max-w-[560px] grid-cols-1 gap-5 sm:grid-cols-2">
       <Field invalid={tooLong}>
-        <FieldLabel>
-          Display name
-          <TextMorph className="text-[13px] font-normal text-fg-subtle tabular-nums">
-            {`${name.length}/${NAME_LIMIT}`}
-          </TextMorph>
-        </FieldLabel>
+        {/* The count describes the input instead of naming it, so its name stays "Display name" as you type. */}
+        <div className="flex items-center justify-between gap-2">
+          <FieldLabel>Display name</FieldLabel>
+          <FieldDescription className="tabular-nums">
+            <TextMorph>{`${name.length}/${NAME_LIMIT}`}</TextMorph>
+          </FieldDescription>
+        </div>
         <Input value={name} onValueChange={changeName} placeholder={EVAN.name} autoComplete="name" />
         {tooLong ?
           <FieldError>Keep it to {NAME_LIMIT} characters</FieldError> :
