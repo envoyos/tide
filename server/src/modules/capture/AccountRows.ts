@@ -104,6 +104,8 @@ export const accountRows = (
     failures: []
   }
   const moments: Array<BrowsingMoment> = []
+  // The author of each post the capture held.
+  const authorOf = new Map(read.posts.map(({ post }) => [post.id, post.authorId]))
 
   for (const { at: seenAt, body, index, parsed, record } of read.responses) {
     moments.push({ viewerId: record.viewerId, at: record.capturedAt })
@@ -114,7 +116,18 @@ export const accountRows = (
     const threw = Result.try(() => {
       if (parsed !== null) {
         for (const entry of parsed.entries) {
-          rows.served.push({ accountId, captureId, record: index, surface: parsed.surface, entry, servedAt: seenAt })
+          // A sighting needs its post: entries whose post the capture didn't hold (a reference X sent alone) are left.
+          const authorXUserId = authorOf.get(entry.postId)
+          if (authorXUserId === undefined) continue
+          rows.served.push({
+            accountId,
+            captureId,
+            record: index,
+            surface: parsed.surface,
+            entry,
+            authorXUserId,
+            servedAt: seenAt
+          })
         }
         for (const { post, state } of parsed.posts) {
           // A post the response didn't say the account's state of (a quoted one, an analytics page's) changes none.
@@ -363,7 +376,6 @@ export const accountRows = (
   }
 
   // Who replied to, quoted or mentioned the user's accounts, wherever the capture saw their posts.
-  const authorOf = new Map(read.posts.map(({ post }) => [post.id, post.authorId]))
   for (const { post } of read.posts) {
     for (const account of accounts) {
       if (account.xUserId === null || post.authorId === account.xUserId) continue

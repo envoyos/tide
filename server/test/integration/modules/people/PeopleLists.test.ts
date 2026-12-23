@@ -342,6 +342,54 @@ layer(TestFeatures)("PeopleLists", (it) => {
         assert.deepStrictEqual(SMART_LISTS.filter((list) => ruled[list]!.length === 0), [])
       }))
 
+    it.effect("likes and views of a post saved before and of one saved after: each its author's", () =>
+      Effect.gen(function*() {
+        const NOW = (yield* DateTime.now).epochMilliseconds
+        const db = yield* Database
+        const { user } = yield* ownerFixture
+        const account = yield* (yield* Accounts).create(user.id, accountInput(VIEWER.handle))
+        const known = XPostId.make("76")
+        const later = XPostId.make("77")
+        const at = DateTime.makeUnsafe(NOW - DAY)
+        yield* savePosts(user.id, [plainPost({ id: known, authorId: CONTACT })])
+        yield* (yield* Activity).save(db, user.id, {
+          clicks: [],
+          watches: [],
+          searches: [],
+          sessions: [],
+          actions: [known, later].map((xPostId, record) => ({
+            accountId: account.id,
+            captureId: CAPTURE,
+            record,
+            kind: "like",
+            xPostId,
+            xUserId: null,
+            text: null,
+            madePostId: null,
+            at
+          })),
+          views: [known, later].map((xPostId, record) => ({
+            accountId: account.id,
+            captureId: CAPTURE,
+            record: 2 + record,
+            xPostId,
+            dwellMs: 2000,
+            pageUrl: null,
+            at
+          }))
+        })
+        const lists = yield* PeopleLists
+        const before = (yield* lists.signals(user.id, account.id)).get(CONTACT)
+
+        yield* savePosts(user.id, [plainPost({ id: later, authorId: CONTACT })])
+        const after = (yield* lists.signals(user.id, account.id)).get(CONTACT)
+
+        assert.deepStrictEqual(
+          [before?.fromAccount.recent, before?.read, after?.fromAccount.recent, after?.read],
+          [1, 1, 2, 2]
+        )
+      }))
+
     it.effect("another user's account: NotFound", () =>
       Effect.gen(function*() {
         const owner = yield* ownerFixture

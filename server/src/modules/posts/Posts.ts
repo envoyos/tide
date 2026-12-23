@@ -1,5 +1,5 @@
 import { changesOf, type Sighting } from "@envoyos/tide-domain/capture/ChangeHistory"
-import type { AccountId, CaptureId, UserId, XPostId } from "@envoyos/tide-domain/Ids"
+import type { AccountId, CaptureId, UserId, XPostId, XUserId } from "@envoyos/tide-domain/Ids"
 import { mergeSightings } from "@envoyos/tide-domain/posts/Sightings"
 import { XPost, type XPostState } from "@envoyos/tide-domain/x/XPost"
 import { PARSER_VERSION } from "@envoyos/tide-x/ParserVersion"
@@ -12,7 +12,7 @@ import * as DateTime from "effect/DateTime"
 import * as Effect from "effect/Effect"
 import * as Layer from "effect/Layer"
 import type { Executor } from "../../platform/db/Database.ts"
-import { actions } from "../activity/tables.ts"
+import { actions, views } from "../activity/tables.ts"
 import { postMetrics, posts, postStates, sightings } from "./tables.ts"
 
 /**
@@ -41,6 +41,8 @@ export interface ServedPost {
   readonly record: number
   readonly surface: string
   readonly entry: FeedEntry
+  /** The served post's author: a sighting is kept only with its post. */
+  readonly authorXUserId: XUserId
   readonly servedAt: DateTime.Utc
 }
 
@@ -81,7 +83,10 @@ const sameCounts = (a: XPost["counts"], b: XPost["counts"]) =>
  * @since 0.0.1
  */
 export class Posts extends Context.Service<Posts, {
-  /** Upserts the posts (merged with what was stored, in time order) and keeps their counts' history of changes. */
+  /**
+   * Upserts the posts (merged with what was stored, in time order) and keeps their counts' history of changes. The
+   * account's actions on them and views of them written before they arrived get their author.
+   */
   readonly save: (executor: Executor, userId: UserId, seen: ReadonlyArray<SeenPost>) => Effect.Effect<void>
   readonly serve: (executor: Executor, userId: UserId, served: ReadonlyArray<ServedPost>) => Effect.Effect<void>
   /**
@@ -238,6 +243,22 @@ export class Posts extends Context.Service<Posts, {
               parserVersion: sql`excluded.parser_version`
             }
           })
+          // Actions and views written before their post (it came in a later capture) get its author: one statement a
+          // chunk, the chunk in key order. Every save fills them, so a row a concurrent parse wrote unseen is filled the
+          // next time its post is seen.
+          const saved = sql`unnest(array[${
+            sql.join(chunk.map((row) => sql`${row.xPostId}`), sql`, `)
+          }]::text[], array[${
+            sql.join(chunk.map((row) => sql`${row.authorXUserId}`), sql`, `)
+          }]::text[]) as saved(x_post_id, author)`
+          yield* executor.execute(sql`with acted as (
+            update ${actions} set author_x_user_id = saved.author from ${saved}
+            where ${
+              eq(actions.userId, userId)
+            } and ${actions.xPostId} = saved.x_post_id and ${actions.authorXUserId} is null
+          )
+          update ${views} set author_x_user_id = saved.author from ${saved}
+          where ${eq(views.userId, userId)} and ${views.xPostId} = saved.x_post_id and ${views.authorXUserId} is null`)
         }
 
         const removed = [...changes].flatMap(([id, { remove }]) => remove.map((at) => [id, at] as const))
@@ -276,6 +297,7 @@ export class Posts extends Context.Service<Posts, {
             captureId: sighting.captureId,
             record: sighting.record,
             xPostId: sighting.entry.postId,
+            authorXUserId: sighting.authorXUserId,
             surface: sighting.surface,
             position: sighting.entry.position,
             promoted: sighting.entry.promoted,

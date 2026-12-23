@@ -83,6 +83,8 @@ export const sightings = pgTable("sightings", {
   captureId: typeId<CaptureId>("capture")("capture_id").notNull(),
   record: integer("record").notNull(),
   xPostId: text("x_post_id").$type<XPostId>().notNull(),
+  /** The post's author: a sighting needs its post, so it is always known. Reads group by it without the posts. */
+  authorXUserId: text("author_x_user_id").$type<XUserId>().notNull(),
   surface: text("surface").notNull(),
   position: integer("position").notNull(),
   promoted: boolean("promoted").notNull(),

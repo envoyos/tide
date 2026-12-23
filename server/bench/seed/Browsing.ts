@@ -35,6 +35,8 @@ export const seedBrowsing = Effect.fnUntraced(
       (_, n) => day.start + (n < half ? 7 * HOUR + n * BATCH : 19 * HOUR + (n - half) * BATCH)
     )
     const ids = times.map(captureIdAt)
+    // Rows about a post carry its author, as the capture writers store them.
+    const authorOf = new Map(served.map((post) => [post.id, post.authorId]))
 
     yield* insert(
       captures,
@@ -77,6 +79,7 @@ export const seedBrowsing = Effect.fnUntraced(
           captureId,
           record: Math.floor(position / 8),
           xPostId,
+          authorXUserId: authorOf.get(xPostId)!,
           surface: gen.chance(0.7) ? "forYou" : gen.chance(0.7) ? "following" : "post",
           position,
           promoted: gen.chance(0.03),
@@ -91,6 +94,7 @@ export const seedBrowsing = Effect.fnUntraced(
           captureId,
           record: 10,
           xPostId,
+          authorXUserId: authorOf.get(xPostId)!,
           dwellMs: gen.int(400, 20_000),
           pageUrl: "https://x.com/home",
           at: at(ms - 20_000 + n * 2000)
@@ -150,6 +154,7 @@ export const seedBrowsing = Effect.fnUntraced(
       record: record++,
       kind: post.replyTo === null ? "post" : "reply",
       xPostId: post.replyTo?.postId ?? null,
+      authorXUserId: post.replyTo?.userId ?? null,
       text: post.text,
       madePostId: post.id,
       at: post.createdAt
@@ -161,7 +166,16 @@ export const seedBrowsing = Effect.fnUntraced(
       const ms = gen.within(day)
       const bookmarked = gen.chance(0.07)
       for (const kind of bookmarked ? ["like", "bookmark"] : ["like"]) {
-        done.push({ userId, accountId, captureId: captureOf(ms), record: record++, kind, xPostId, at: at(ms) })
+        done.push({
+          userId,
+          accountId,
+          captureId: captureOf(ms),
+          record: record++,
+          kind,
+          xPostId,
+          authorXUserId: authorOf.get(xPostId)!,
+          at: at(ms)
+        })
       }
       states.push({ userId, accountId, xPostId, liked: true, bookmarked, reposted: false, updatedAt: at(ms) })
     }

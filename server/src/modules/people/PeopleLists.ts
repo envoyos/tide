@@ -9,7 +9,7 @@ import {
   type SmartList,
   THRESHOLDS
 } from "@envoyos/tide-domain/people/SmartLists"
-import { and, type Column, count, desc, eq, gte, inArray, lte, max, sql } from "drizzle-orm"
+import { and, type Column, count, desc, eq, gte, inArray, isNotNull, lte, max, sql } from "drizzle-orm"
 import * as Cache from "effect/Cache"
 import * as Context from "effect/Context"
 import * as Data from "effect/Data"
@@ -119,23 +119,25 @@ export class PeopleLists extends Context.Service<PeopleLists, {
       const topics = yield* Topics
 
       // The account's people's signals; database failures are defects (the account was found).
-      // Posts of each author the account kept on screen since `since` (distinct posts, then their authors: hashed, not
-      // sorted), for `authors` or everyone.
+      // Posts of each author the account kept on screen since `since`, for `authors` or everyone: by the author each
+      // view holds, so no post is looked up. Distinct pairs, then their authors: hashed, not sorted (sorting tens of
+      // thousands of text pairs by collation is the slow part).
       const readsOf = (
         owner: UserId,
         account: AccountId,
         since: DateTime.Utc,
         authors?: ReadonlyArray<XUserId>
       ) => {
-        const read = db.selectDistinct({ xPostId: views.xPostId }).from(views).where(
-          and(eq(views.userId, owner), eq(views.accountId, account), gte(views.at, since))
+        const read = db.selectDistinct({ author: views.authorXUserId, xPostId: views.xPostId }).from(views).where(
+          and(
+            eq(views.userId, owner),
+            eq(views.accountId, account),
+            authors === undefined ? isNotNull(views.authorXUserId) : inArray(views.authorXUserId, [...authors]),
+            gte(views.at, since)
+          )
         ).as("read")
-        return db.select({ xUserId: posts.authorXUserId, read: sql<number>`count(*)::int` }).from(read).innerJoin(
-          posts,
-          and(eq(posts.userId, owner), eq(posts.xPostId, read.xPostId))
-        ).where(authors === undefined ? undefined : inArray(posts.authorXUserId, [...authors])).groupBy(
-          posts.authorXUserId
-        )
+        return db.select({ xUserId: sql<XUserId>`${read.author}`, read: sql<number>`count(*)::int` }).from(read)
+          .groupBy(read.author)
       }
 
       // The signals of everyone around the account (or `only` one person). Posts read and the niche are costly over
@@ -154,8 +156,8 @@ export class PeopleLists extends Context.Service<PeopleLists, {
 
         // Thousands of rows: only the columns needed, and times as milliseconds rather than dates (cheaper to read).
         const millisOf = (at: unknown) => sql<number | null>`(extract(epoch from ${at}) * 1000)::float8`
-        // The account's actions on a person, or on their posts.
-        const target = sql<XUserId | null>`coalesce(${actions.xUserId}, ${posts.authorXUserId})`
+        // The account's actions on a person, or on their posts (by the author each action holds).
+        const target = sql<XUserId | null>`coalesce(${actions.xUserId}, ${actions.authorXUserId})`
         // Followers 30 days ago: the latest count from then or before, from the newest end of the person's snapshots.
         const followersBefore = (owner: Column, person: Column) =>
           sql<number | null>`(${
@@ -205,16 +207,15 @@ export class PeopleLists extends Context.Service<PeopleLists, {
               recent: sql<number>`count(*) filter (where ${actions.at} >= ${DateTime.toDateUtc(recent)})::int`,
               earlier: sql<number>`count(*) filter (where ${actions.at} < ${DateTime.toDateUtc(recent)})::int`,
               last: millisOf(max(actions.at))
-            }).from(actions).leftJoin(posts, and(eq(posts.userId, actions.userId), eq(posts.xPostId, actions.xPostId)))
-              .where(
-                and(
-                  eq(actions.userId, userId),
-                  eq(actions.accountId, account.id),
-                  inArray(actions.kind, INTERACTING),
-                  gte(actions.at, earlier),
-                  only === undefined ? undefined : sql`${target} = ${only}`
-                )
-              ).groupBy(target),
+            }).from(actions).where(
+              and(
+                eq(actions.userId, userId),
+                eq(actions.accountId, account.id),
+                inArray(actions.kind, INTERACTING),
+                gte(actions.at, earlier),
+                only === undefined ? undefined : sql`${target} = ${only}`
+              )
+            ).groupBy(target),
 
             reading: needs.read
               ? readsOf(userId, account.id, recent, only === undefined ? undefined : [only])

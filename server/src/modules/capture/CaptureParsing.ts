@@ -216,7 +216,7 @@ export class CaptureParsing extends Context.Service<CaptureParsing, {
           xUserId: account.xUserId,
           verified: account.verifiedAt !== null
         }))
-        // A sighting needs its post: entries whose post the response didn't hold (a reference X sent alone) are left.
+        // A post's state needs its post: states of posts the capture didn't hold are left.
         const postIds = new Set<XPostId>(read.posts.map(({ post }) => post.id))
 
         // X accounts signed in that the user hasn't added are added here, so this capture's rows for them land too.
@@ -233,7 +233,7 @@ export class CaptureParsing extends Context.Service<CaptureParsing, {
 
         yield* people.save(tx, userId, read.people)
         yield* posts.save(tx, userId, read.posts)
-        yield* posts.serve(tx, userId, rows.served.filter((entry) => postIds.has(entry.entry.postId)))
+        yield* posts.serve(tx, userId, rows.served)
         yield* posts.states(tx, userId, rows.states.filter((state) => postIds.has(state.xPostId)))
         yield* people.relate(tx, userId, rows.relationships)
         yield* people.about(tx, userId, read.abouts)

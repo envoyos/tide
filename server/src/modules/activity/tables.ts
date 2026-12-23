@@ -25,6 +25,11 @@ export const actions = pgTable("actions", {
   kind: text("kind").notNull(),
   xPostId: text("x_post_id").$type<XPostId>(),
   xUserId: text("x_user_id").$type<XUserId>(),
+  /**
+   * The author of the post acted on, once tide has the post: written with the action, or when the post arrives later
+   * (`Posts.save`). Reads group the account's actions by person without looking up each post.
+   */
+  authorXUserId: text("author_x_user_id").$type<XUserId>(),
   /** What was written: a post's, a reply's or a quote's text. */
   text: text("text"),
   /** The post an action made (a post, a reply, a quote). */
@@ -76,6 +81,8 @@ export const views = pgTable("views", {
   captureId: typeId<CaptureId>("capture")("capture_id").notNull(),
   record: integer("record").notNull(),
   xPostId: text("x_post_id").$type<XPostId>().notNull(),
+  /** The post's author, once tide has the post: written with the view, or when the post arrives later (`Posts.save`). */
+  authorXUserId: text("author_x_user_id").$type<XUserId>(),
   dwellMs: integer("dwell_ms").notNull(),
   pageUrl: text("page_url"),
   at: dateTimeUtc("at").notNull()
@@ -83,6 +90,8 @@ export const views = pgTable("views", {
   primaryKey({ columns: [table.userId, table.captureId, table.record, table.xPostId, table.at] }),
   index("views_user_account_at_idx").on(table.userId, table.accountId, table.at),
   index("views_user_post_idx").on(table.userId, table.xPostId),
+  // Posts read of the people on a page of a list.
+  index("views_user_account_author_at_idx").on(table.userId, table.accountId, table.authorXUserId, table.at),
   owned(table)
 ])
 

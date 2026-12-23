@@ -61,9 +61,14 @@ export class Feeds extends Context.Service<Feeds, {
         const id = query.account
         const from = yield* since(query.days ?? DEFAULT_DAYS.mix)
 
-        // For You's posts in the window (its latest sightings), each once with whether it was ever an ad; then, per author, how many, how many
-        // from people the account follows, how many ads, and how many about each pillar. Rows per author, not per post.
-        const latest = db.select({ xPostId: sightings.xPostId, promoted: sightings.promoted }).from(sightings).where(
+        // For You's posts in the window (its latest sightings), each once with whether it was ever an ad; then, per
+        // author (as each sighting holds it), how many, how many ads, and how many about each pillar. Rows per author,
+        // not per post; the posts are read only for the pillars.
+        const latest = db.select({
+          xPostId: sightings.xPostId,
+          author: sightings.authorXUserId,
+          promoted: sightings.promoted
+        }).from(sightings).where(
           and(
             eq(sightings.userId, userId),
             eq(sightings.accountId, id),
@@ -73,23 +78,31 @@ export class Feeds extends Context.Service<Feeds, {
         ).orderBy(desc(sightings.servedAt)).limit(MIX_SIGHTINGS).as("latest")
         const served = db.select({
           xPostId: latest.xPostId,
+          author: latest.author,
           promoted: sql<boolean>`bool_or(${latest.promoted})`.as("promoted")
-        }).from(latest).groupBy(latest.xPostId).as("served")
-        const authors = db.select({
-          author: sql<XUserId>`${posts.authorXUserId}`.as("author"),
+        }).from(latest).groupBy(latest.xPostId, latest.author).as("served")
+        const counted = {
+          author: sql<XUserId>`${served.author}`.as("author"),
           posts: sql<number>`count(*)::int`.as("posts"),
-          promoted: sql<number>`count(*) filter (where ${served.promoted})::int`.as("promoted"),
-          topics: (pillars.length === 0 ? sql<Array<number>>`array[]::int[]` : sql<Array<number>>`array[${
-            sql.join(
-              pillars.map((pillar) =>
-                sql`count(*) filter (where ${posts.search} @@ plainto_tsquery('english', ${pillar}))::int`
-              ),
-              sql`, `
-            )
-          }]`).as("topics")
-        }).from(served).innerJoin(posts, and(eq(posts.userId, userId), eq(posts.xPostId, served.xPostId))).groupBy(
-          posts.authorXUserId
-        ).as("authors")
+          promoted: sql<number>`count(*) filter (where ${served.promoted})::int`.as("promoted")
+        }
+        const authors = pillars.length === 0
+          ? db.select({ ...counted, topics: sql<Array<number>>`array[]::int[]`.as("topics") }).from(served).groupBy(
+            served.author
+          ).as("authors")
+          : db.select({
+            ...counted,
+            topics: sql<Array<number>>`array[${
+              sql.join(
+                pillars.map((pillar) =>
+                  sql`count(*) filter (where ${posts.search} @@ plainto_tsquery('english', ${pillar}))::int`
+                ),
+                sql`, `
+              )
+            }]`.as("topics")
+          }).from(served).innerJoin(posts, and(eq(posts.userId, userId), eq(posts.xPostId, served.xPostId))).groupBy(
+            served.author
+          ).as("authors")
         // Relationships joined per author, after grouping: thousands of rows, not one per post.
         const grouped = yield* db.select({
           author: authors.author,
