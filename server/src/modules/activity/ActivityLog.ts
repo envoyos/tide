@@ -106,52 +106,71 @@ export class ActivityLog extends Context.Service<ActivityLog, {
       ) {
         const { account, cursor, owner, size } = yield* start(userId, query)
         const wanted = new Set(query.kinds ?? ["action", "read", "click", "search", "video"])
-        const scope = (table: typeof actions | typeof views | typeof clicks | typeof searches | typeof videoWatches) =>
-          and(
-            eq(table.userId, owner),
-            eq(table.accountId, account),
-            query.since === undefined ? undefined : gte(table.at, query.since)
-          )
-
-        // Each kind's rows in one shape (the union names the columns: any kind may come first); one ordered query.
+        // Each kind's newest rows before the cursor in one shape, read in its index's order and cut at the page: the
+        // page is the newest of what every kind returns. The union names the columns (any kind may come first).
+        const newest = (
+          table: typeof actions | typeof views | typeof clicks | typeof searches | typeof videoWatches,
+          key: SQL,
+          columns: SQL
+        ) =>
+          sql`(select ${columns} from ${table} where ${
+            and(
+              eq(table.userId, owner),
+              eq(table.accountId, account),
+              query.since === undefined ? undefined : gte(table.at, query.since),
+              before(table.at, key, cursor)
+            )
+          } order by ${table.at} desc, ${key} desc limit ${size + 1})`
         const parts: Array<SQL> = []
         if (wanted.has("action")) {
-          parts.push(
-            sql`select 'action' as kind, ${actions.at} as at, ${actions.captureId}::text || ':' || ${actions.record} as key,
-            ${actions.kind} as detail, ${actions.xPostId} as post_id, ${actions.xUserId} as person_id, ${actions.text} as text,
-            null::int as dwell, null::text as href, null::text as label, null::int as plays, null::real as furthest,
-            null::real as duration, null::boolean as ended from ${actions} where ${scope(actions)}`
-          )
+          const key = sql`${actions.captureId}::text || ':' || ${actions.record}`
+          parts.push(newest(
+            actions,
+            key,
+            sql`'action' as kind, ${actions.at} as at, ${key} as key, ${actions.kind} as detail,
+            ${actions.xPostId} as post_id, ${actions.xUserId} as person_id, ${actions.text} as text, null::int as dwell,
+            null::text as href, null::text as label, null::int as plays, null::real as furthest, null::real as duration,
+            null::boolean as ended`
+          ))
         }
         if (wanted.has("read")) {
-          parts.push(
-            sql`select 'read', ${views.at}, ${views.captureId}::text || ':' || ${views.record} || ':' || ${views.xPostId},
-            null, ${views.xPostId}, null, null, ${views.dwellMs}, null, null, null, null, null, null
-            from ${views} where ${scope(views)}`
-          )
+          const key = sql`${views.captureId}::text || ':' || ${views.record} || ':' || ${views.xPostId}`
+          parts.push(newest(
+            views,
+            key,
+            sql`'read', ${views.at}, ${key}, null, ${views.xPostId}, null, null, ${views.dwellMs}, null, null, null, null,
+            null, null`
+          ))
         }
         if (wanted.has("click")) {
-          parts.push(
-            sql`select 'click', ${clicks.at}, ${clicks.captureId}::text || ':' || ${clicks.record}, ${clicks.kind},
-            ${clicks.xPostId}, null, null, null, ${clicks.href}, ${clicks.label}, null, null, null, null
-            from ${clicks} where ${scope(clicks)}`
-          )
+          const key = sql`${clicks.captureId}::text || ':' || ${clicks.record}`
+          parts.push(newest(
+            clicks,
+            key,
+            sql`'click', ${clicks.at}, ${key}, ${clicks.kind}, ${clicks.xPostId}, null, null, null, ${clicks.href},
+            ${clicks.label}, null, null, null, null`
+          ))
         }
         if (wanted.has("search")) {
-          parts.push(sql`select 'search', ${searches.at}, ${searches.captureId}::text || ':' || ${searches.record},
-            ${searches.product}, null, null, ${searches.query}, null, null, null, null, null, null, null
-            from ${searches} where ${scope(searches)}`)
+          const key = sql`${searches.captureId}::text || ':' || ${searches.record}`
+          parts.push(newest(
+            searches,
+            key,
+            sql`'search', ${searches.at}, ${key}, ${searches.product}, null, null, ${searches.query}, null, null, null,
+            null, null, null, null`
+          ))
         }
         if (wanted.has("video")) {
-          parts.push(
-            sql`select 'video', ${videoWatches.at}, ${videoWatches.captureId}::text || ':' || ${videoWatches.xPostId},
-            null, ${videoWatches.xPostId}, null, null, null, null, null, ${videoWatches.plays}, ${videoWatches.furthestS},
-            ${videoWatches.durationS}, ${videoWatches.ended} from ${videoWatches} where ${scope(videoWatches)}`
-          )
+          const key = sql`${videoWatches.captureId}::text || ':' || ${videoWatches.xPostId}`
+          parts.push(newest(
+            videoWatches,
+            key,
+            sql`'video', ${videoWatches.at}, ${key}, null, ${videoWatches.xPostId}, null, null, null, null, null,
+            ${videoWatches.plays}, ${videoWatches.furthestS}, ${videoWatches.durationS}, ${videoWatches.ended}`
+          ))
         }
         if (parts.length === 0) return { items: [], nextPageToken: null }
 
-        const page = before(sql.raw("at"), sql.raw("key"), cursor)
         const { rows } = yield* db.execute<{
           kind: ActivityKind
           at: Date | string
@@ -169,9 +188,7 @@ export class ActivityLog extends Context.Service<ActivityLog, {
           ended: boolean | null
         }>(
           sql`select * from (${sql.join(parts, sql` union all `)}) as items(kind, at, key, detail, post_id, person_id,
-            text, dwell, href, label, plays, furthest, duration, ended) ${
-              page === undefined ? sql`` : sql`where ${page}`
-            }
+            text, dwell, href, label, plays, furthest, duration, ended)
           order by at desc, key desc limit ${size + 1}`
         ).pipe(Effect.orDie)
 

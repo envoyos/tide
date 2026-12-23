@@ -69,10 +69,12 @@ export const cursorOf = (token: string | undefined): Effect.Effect<Cursor | unde
  * @category operations
  * @since 0.0.1
  */
-export const before = (at: SQL | SQL.Aliased | unknown, key: SQL | unknown, cursor: Cursor | undefined) =>
-  cursor === undefined
-    ? undefined
-    : sql`(${at}, ${key}) < (${new Date(cursor.at).toISOString()}::timestamptz, ${cursor.key}::text)`
+export const before = (at: SQL | SQL.Aliased | unknown, key: SQL | unknown, cursor: Cursor | undefined) => {
+  if (cursor === undefined) return undefined
+  const time = sql`${new Date(cursor.at).toISOString()}::timestamptz`
+  // The row comparison alone can't bound an index on `at` when the key is an expression; `at <= time` can.
+  return sql`(${at} <= ${time} and (${at}, ${key}) < (${time}, ${cursor.key}::text))`
+}
 
 /**
  * A page of `items` from rows fetched one past the page size: the first `size`, and the token of the next page when

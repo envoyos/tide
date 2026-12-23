@@ -2,7 +2,7 @@
   "type": "base",
   "version": "10",
   "dialect": "postgres",
-  "id": "74604f11-a1f2-420f-8ba4-8db28fff2d75",
+  "id": "8f976b0c-84b2-4b80-adfa-08821f7cbfdb",
   "prevIds": [
     "00000000-0000-0000-0000-000000000000"
   ],
@@ -2562,6 +2562,28 @@
         "n|sch|public",
         "n|col|public.unknown_operations.user_id",
         "n|col|public.unknown_operations.seen_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "video_watches",
+        "video_watches_user_account_at_idx"
+      ],
+      "writes": [
+        "s|idx|public.video_watches_user_account_at_idx",
+        "n|idx|public.video_watches_user_account_at_idx",
+        "e|idx|public.video_watches_user_account_at_idx",
+        "n|rel|public.video_watches_user_account_at_idx"
+      ],
+      "reads": [
+        "n|tbl|public.video_watches",
+        "n|sch|public",
+        "n|col|public.video_watches.user_id",
+        "n|col|public.video_watches.account_id",
+        "n|col|public.video_watches.at"
       ]
     },
     {
@@ -14553,6 +14575,40 @@
         },
         {
           "value": "seen_at",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "video_watches",
+      "name": "video_watches_user_account_at_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "user_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "account_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "at",
           "isExpression": false,
           "asc": true,
           "nullsFirst": false,

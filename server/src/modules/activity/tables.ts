@@ -102,6 +102,7 @@ export const videoWatches = pgTable("video_watches", {
   at: dateTimeUtc("at").notNull()
 }, (table) => [
   primaryKey({ columns: [table.userId, table.captureId, table.accountId, table.xPostId] }),
+  index("video_watches_user_account_at_idx").on(table.userId, table.accountId, table.at),
   owned(table)
 ])
 

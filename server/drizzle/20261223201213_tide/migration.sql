@@ -842,6 +842,7 @@ CREATE INDEX "trends_user_account_at_idx" ON "trends" ("user_id","account_id","a
 CREATE INDEX "trial_workspaces_expiry" ON "trial_workspaces" ("expires");--> statement-breakpoint
 CREATE INDEX "unknown_operations_user_operation_idx" ON "unknown_operations" ("user_id","operation");--> statement-breakpoint
 CREATE INDEX "unknown_operations_user_seen_idx" ON "unknown_operations" ("user_id","seen_at");--> statement-breakpoint
+CREATE INDEX "video_watches_user_account_at_idx" ON "video_watches" ("user_id","account_id","at");--> statement-breakpoint
 CREATE INDEX "views_user_account_at_idx" ON "views" ("user_id","account_id","at");--> statement-breakpoint
 CREATE INDEX "views_user_post_idx" ON "views" ("user_id","x_post_id");--> statement-breakpoint
 CREATE INDEX "x_notifications_user_account_at_idx" ON "x_notifications" ("user_id","account_id","at");--> statement-breakpoint
