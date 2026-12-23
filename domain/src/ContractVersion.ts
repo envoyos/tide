@@ -11,7 +11,7 @@
  * @category constants
  * @since 0.0.1
  */
-export const ContractVersion = 5
+export const ContractVersion = 6
 
 /**
  * @stability unstable
