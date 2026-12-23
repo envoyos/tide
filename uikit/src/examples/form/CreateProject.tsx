@@ -59,7 +59,7 @@ export default function CreateProject() {
       <FormField name="slug">
         <FieldLabel>Project address</FieldLabel>
         <Input name="slug" placeholder="design-system" autoComplete="off" />
-        <FieldDescription>Lowercase, no spaces. Try “website” to see a server error.</FieldDescription>
+        <FieldDescription>Lowercase, no spaces. Try "website" to see a server error.</FieldDescription>
         <FormFieldError />
       </FormField>
       <FormField name="plan">

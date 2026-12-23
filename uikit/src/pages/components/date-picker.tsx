@@ -68,7 +68,7 @@ export default function DatePickerPage() {
       </Section>
 
       <Section title="Guidance">
-        <Note tone="do">Say what the date controls in the label: “Due on”, not “Date”.</Note>
+        <Note tone="do">Say what the date controls in the label: "Due on", not "Date".</Note>
       </Section>
 
       <Section title="Props">
