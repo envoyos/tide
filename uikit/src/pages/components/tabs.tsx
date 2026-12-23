@@ -35,7 +35,7 @@ const PROPS = [
   {
     name: "TabsPanels",
     type: "component",
-    description: "Stacks panels in one cell so the outgoing one can fade over the incoming."
+    description: "Wraps the panels in one grid cell, so panels kept mounted stack in place. Switching does not animate."
   },
   {
     name: "disabled",
