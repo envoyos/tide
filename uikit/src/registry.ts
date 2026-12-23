@@ -83,31 +83,31 @@ export interface PageMeta {
   readonly uses?: ReadonlyArray<string>
 }
 
-interface PageModule {
-  readonly meta: PageMeta
-  readonly default: ComponentType
-}
-
 export interface DocPage {
   readonly section: Section
   readonly slug: string
   readonly meta: PageMeta
-  readonly Component: ComponentType
+  /** Loads the page's own chunk. */
+  readonly load: () => Promise<ComponentType>
 }
 
-const modules = import.meta.glob<PageModule>("./pages/*/*.tsx", { eager: true })
+// Only the metadata ships in the entry (see `pageMeta` in vite.config.ts); each page loads when opened.
+const metas = import.meta.glob<PageMeta>("./pages/*/*.tsx", { query: "?meta", import: "meta", eager: true })
+const components = import.meta.glob<ComponentType>("./pages/*/*.tsx", { import: "default" })
 
-export const PAGES: ReadonlyArray<DocPage> = Object.entries(modules)
-  .map(([path, module]) => {
+export const PAGES: ReadonlyArray<DocPage> = Object.entries(metas)
+  .map(([path, meta]) => {
     const [, section = "", file = ""] = /\.\/pages\/([^/]+)\/([^/]+)\.tsx$/.exec(path) ?? []
-    if (GROUPS[module.meta.group].section !== section) {
-      throw new Error(`${path}: group ${module.meta.group} belongs to ${GROUPS[module.meta.group].section}`)
+    const load = components[path]
+    if (load === undefined) throw new Error(`${path} has metadata but no page`)
+    if (GROUPS[meta.group].section !== section) {
+      throw new Error(`${path}: group ${meta.group} belongs to ${GROUPS[meta.group].section}`)
     }
     return {
       section: section as Section,
       slug: file,
-      meta: module.meta,
-      Component: module.default
+      meta,
+      load
     }
   })
   .toSorted(

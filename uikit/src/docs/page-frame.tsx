@@ -1,4 +1,4 @@
-import { type MouseEvent, useEffect } from "react"
+import { type ComponentType, type MouseEvent, useEffect } from "react"
 
 import { ArrowLeftIcon, ArrowRightIcon } from "lucide-react"
 import { motion } from "motion/react"
@@ -39,11 +39,11 @@ function stayOnPage(event: MouseEvent<HTMLElement>) {
   })
 }
 
-export function PageFrame({ page }: { readonly page: DocPage }) {
+export function PageFrame({ page, Component }: { readonly page: DocPage; readonly Component: ComponentType }) {
   const index = PAGES.indexOf(page)
   const previous = PAGES[index - 1]
   const next = PAGES[index + 1]
-  const { meta, Component } = page
+  const { meta } = page
 
   useEffect(() => {
     document.title = `${meta.title} · tide UI`

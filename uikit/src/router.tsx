@@ -14,17 +14,18 @@ const homeRoute = createRoute({ getParentRoute: () => rootRoute, path: "/", comp
 const pageRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "$section/$slug",
-  loader: ({ params }) => {
+  // With `defaultPreload: "intent"`, hovering a link loads the page's chunk before the click.
+  loader: async ({ params }) => {
     const page = findPage(params.section, params.slug)
     if (!page) {
       throw notFound()
     }
-    return { section: page.section, slug: page.slug }
+    return { section: page.section, slug: page.slug, Component: await page.load() }
   },
   component: function PageRoute() {
-    const { section, slug } = pageRoute.useLoaderData()
+    const { section, slug, Component } = pageRoute.useLoaderData()
     const page = findPage(section, slug)
-    return page ? <PageFrame page={page} /> : null
+    return page ? <PageFrame page={page} Component={Component} /> : null
   }
 })
 

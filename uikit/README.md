@@ -2,7 +2,7 @@
 
 Run `pnpm --filter @envoyos/tide-uikit dev` at the repository root. Browse the [local catalog](http://localhost:4006/) for live examples of [Tide components](../ui/README.md).
 
-To add a page, create `src/pages/<section>/<slug>.tsx`. Export `meta` with type `PageMeta` and a default React component. `meta.group` names a group in `GROUPS` in [registry.ts](src/registry.ts), which sets each group's section, icon and order. Add a new group there. Use the [documentation components](src/docs/kit.tsx) for examples and property tables.
+To add a page, create `src/pages/<section>/<slug>.tsx`. Export `meta` with type `PageMeta` and a default React component. Write `meta` as a literal: the registry reads it alone, through `?meta`, so each page loads only when opened. `meta.group` names a group in `GROUPS` in [registry.ts](src/registry.ts), which sets each group's section, icon and order. Add a new group there. Use the [documentation components](src/docs/kit.tsx) for examples and property tables.
 
 ## Examples with code
 
