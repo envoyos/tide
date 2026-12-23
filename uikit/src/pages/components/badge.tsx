@@ -48,7 +48,7 @@ export default function BadgePage() {
         <Preview example={sizesAndIcons} />
       </Section>
 
-      <Section title="Every tone at every size">
+      <Section title="Tones at every size" lead="Glass needs color behind it, so it has its own section below.">
         <Preview example={everyTone} />
       </Section>
 

@@ -36,7 +36,7 @@ export default function Counts() {
           <MailPlusIcon aria-hidden="true" />
           Receive
         </Button>
-        <Button variant="ghost" onClick={readAll} disabled={inbox === 0 && mentions === 0}>
+        <Button variant="ghost" onClick={readAll} disabled={inbox === 0 && mentions === 0} focusableWhenDisabled>
           <CheckCheckIcon aria-hidden="true" />
           Mark all read
         </Button>
