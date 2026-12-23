@@ -61,11 +61,21 @@ const METHOD: Record<Payment["method"], { readonly label: string; readonly Icon:
 const formatDate = (issued: number) =>
   new Date(issued).toLocaleDateString("en", { month: "short", day: "numeric", timeZone: "UTC" })
 
-const formatAmount = (amount: number) => `$${amount.toLocaleString()}`
+const formatAmount = (amount: number) => `$${amount.toLocaleString("en-US")}`
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+
+// The samples write dates as "Dec 9". Date.parse reads that only in some engines, so build the timestamp by hand.
+function issuedOn(date: string): number {
+  const [month = "", day = ""] = date.split(" ")
+  const index = MONTHS.indexOf(month)
+  if (index === -1 || !/^\d{1,2}$/.test(day)) throw new Error(`Sample payment date "${date}" is not like "Dec 9"`)
+  return Date.UTC(2026, index, Number(day))
+}
 
 export const INVOICES: ReadonlyArray<InvoiceRow> = PAYMENTS.map((payment) => ({
   ...payment,
-  issued: Date.parse(`${payment.date} 2026 UTC`)
+  issued: issuedOn(payment.date)
 }))
 
 const helper = dataTableColumns<InvoiceRow>()
