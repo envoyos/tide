@@ -21,9 +21,9 @@ function isoIn(days: number): string {
 }
 
 const TODAY = isoIn(0)
-const WEEK = [TODAY, isoIn(7)] as [string, string]
-const MONTH = [TODAY, isoIn(30)] as [string, string]
-const QUARTER = [TODAY, isoIn(90)] as [string, string]
+const WEEK: [string, string] = [TODAY, isoIn(7)]
+const MONTH: [string, string] = [TODAY, isoIn(30)]
+const QUARTER: [string, string] = [TODAY, isoIn(90)]
 const MS_PER_DAY = 86_400_000
 
 const PRESETS = (
