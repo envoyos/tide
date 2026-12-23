@@ -3,7 +3,9 @@ import { gzipSync } from "node:zlib"
 import { build } from "vite"
 
 const roots = ["index", "client", "router", "_app", "home", "HomeScreen"]
-const budget = 300_000
+// The 300 kB target needs Home's own API client instead of the whole contract, skeletons without skullet, and dates
+// without date-fns; until then the budget holds today's size, so growth fails CI.
+const budget = 340_000
 
 await build({
   root: "web",
@@ -28,7 +30,10 @@ await build({
           if (
             /\/(AskConversation|CommandPalette|SettingsFrame|suggestion-editor|ScheduleSuggestion)\.tsx$/.test(id) ||
             id.endsWith("/web/src/lib/api/transfer.ts") ||
-            /\/web\/src\/features\/(trial|review)\//.test(id)
+            /\/web\/src\/features\/(trial|review)\//.test(id) ||
+            // Overlays, motion and shortcuts load once the browser is idle (`idle` in Deferred.tsx).
+            /\/ui\/src\/(toaster|sheet|drawer|dropdown-menu|tooltip)\.tsx$/.test(id) ||
+            /\/node_modules\/(motion|motion-dom|framer-motion|@tanstack\/hotkeys)\//.test(id)
           ) {
             throw new Error("Unexpected startup dependency: " + id)
           }
@@ -36,6 +41,11 @@ await build({
         chunk.imports.forEach(visit)
       }
       const chunks = Object.values(bundle).filter((chunk) => chunk.type === "chunk")
+      // The entry starts the bootstrap request, so no package or shared chunk may load before it runs.
+      for (const entry of chunks.filter((chunk) => chunk.isEntry)) {
+        const heavy = entry.imports.concat(Object.keys(entry.modules).filter((id) => id.includes("/node_modules/")))
+        if (heavy.length > 0) throw new Error("The entry loads " + heavy.slice(0, 5).join(", "))
+      }
       for (const chunk of chunks) if (chunk.isEntry || roots.includes(chunk.name)) visit(chunk.fileName)
       if (
         !chunks.some((chunk) =>
@@ -48,7 +58,10 @@ await build({
         Array.from(weights).sort((a, b) => b[1] - a[1]).slice(0, 20)
       )
       if (bytes > budget) {
-        console.warn("::warning::Tide initial JS exceeds the 300 kB gzip target by " + (bytes - budget) + " bytes")
+        console.error(
+          "::error::Tide initial JS exceeds the " + budget + " byte gzip budget by " + (bytes - budget) + " bytes"
+        )
+        process.exitCode = 1
       }
     }
   }]

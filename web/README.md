@@ -10,7 +10,7 @@ In Console, assign Tide's model roles for AI actions and connect Telegram for al
 
 ## Verify a change
 
-Run `node scripts/launch.ts` from the root to measure Home’s production JavaScript. CI warns above 300 kB gzip and rejects eager imports of optional features. The SDK patch supplies the phase 5 bootstrap contract until the next SDK release.
+Run `node scripts/launch.ts` from the root to measure Home’s production JavaScript. CI fails above the budget in that script (340 kB gzip; the target is 300 kB) and on eager imports of optional features. Overlays, toasts, motion and shortcuts load once the browser is idle through `idle` in [Deferred.tsx](src/components/Deferred.tsx). The SDK patch supplies the phase 5 bootstrap contract until the next SDK release.
 
 1. Run `pnpm test web/test` from the repository root, and `pnpm --filter @envoyos/tide-web test --project browser` for the Chromium tests. Run `pnpm --filter @envoyos/tide-web build` to produce `dist/web` at the repository root.
 2. Check the first action in the empty account. In the sample workspace, open a record from a list and reload the page. Verify Back returns to the list.
