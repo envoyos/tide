@@ -27,6 +27,18 @@ const PROPS = [
     description: "Whether arrow keys select or only focus."
   },
   {
+    name: "loop",
+    type: "boolean",
+    default: "true",
+    description: "Wrap arrow keys from the last tab to the first."
+  },
+  {
+    name: "orientation",
+    type: "\"horizontal\" | \"vertical\"",
+    default: "\"horizontal\"",
+    description: "Which arrow keys move between tabs. The list always lays tabs out in a row."
+  },
+  {
     name: "variant",
     type: "\"underline\" | \"pill\"",
     default: "\"underline\"",
