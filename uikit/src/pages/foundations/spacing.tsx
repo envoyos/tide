@@ -5,7 +5,8 @@ export const meta: PageMeta = {
   title: "Spacing and sizing",
   group: "Basics",
   order: 4,
-  lead: "A 4px grid, and a few fixed sizes that everything lines up to: 48px controls, 56px rows, 24px tray padding."
+  lead:
+    "A 4px grid, and a few fixed sizes that everything lines up to: 48px controls, 40px menu items, 24px dialog padding."
 }
 
 const STEPS = [4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 96] as const
@@ -24,13 +25,12 @@ const WIDTHS = [
 ] as const
 
 const SIZES = [
-  { name: "Control", value: "48px", use: "Fields and primary buttons in trays" },
-  { name: "Row", value: "56px", use: "Grouped list rows" },
+  { name: "Control", value: "48px", use: "Fields and large buttons, like a dialog's" },
   { name: "Menu item", value: "40px", use: "Dropdown and context menu items" },
   { name: "Icon button", value: "32px", use: "Close, back, copy" },
-  { name: "Tray", value: "400px", use: "Dialog width; 24px side padding" },
-  { name: "Content", value: "472px", use: "App column" },
-  { name: "Sidebar", value: "260–272px", use: "Docs and settings navigation" }
+  { name: "Dialog", value: "400px", use: "Dialog width, with 24px side padding" },
+  { name: "Column", value: "720px", use: "The Suggestions column" },
+  { name: "Sidebar", value: "252px", use: "The app's sidebar on a wide screen, a 76px rail below that" }
 ] as const
 
 export default function SpacingPage() {
