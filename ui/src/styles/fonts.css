@@ -1,0 +1,33 @@
+/*
+ * The typefaces the tokens name, self-hosted from Fontsource as variable woff2 (SIL OFL 1.1; the licence ships in each
+ * package). Only the Latin subset loads: the packages' own stylesheets add a file for every other script. `swap` shows
+ * the fallback at once instead of hiding text while a face downloads. These rules take the families' names, so they
+ * win over a locally installed static copy. Pages import this beside `styles.css`; a shadow root, which ignores
+ * `@font-face`, leaves it out.
+ *
+ * The paths are relative because Tailwind inlines this file into the app's stylesheet, and Vite would resolve a bare
+ * package name from the app, which does not depend on the fonts.
+ */
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("../../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2") format("woff2-variations");
+}
+
+@font-face {
+  font-family: "Inter Tight";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("../../node_modules/@fontsource-variable/inter-tight/files/inter-tight-latin-wght-normal.woff2") format("woff2-variations");
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 800;
+  src: url("../../node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2") format("woff2-variations");
+}

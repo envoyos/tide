@@ -9,6 +9,7 @@
   "type": "module",
   "exports": {
     "./styles.css": "./src/styles/index.css",
+    "./fonts.css": "./src/styles/fonts.css",
     "./lib/*": "./src/lib/*.ts",
     "./tide/time-words": "./src/tide/time-words.ts",
     "./tide/memory/memory-words": "./src/tide/memory/memory-words.ts",
@@ -20,6 +21,9 @@
   },
   "dependencies": {
     "@envoyos/tide-domain": "workspace:*",
+    "@fontsource-variable/inter": "5.3.2",
+    "@fontsource-variable/inter-tight": "5.3.1",
+    "@fontsource-variable/jetbrains-mono": "5.3.1",
     "@tanstack/charts": "1.5.0",
     "@tanstack/react-hotkeys": "0.35.0",
     "@tanstack/react-pacer": "0.24.1",
