@@ -48,6 +48,30 @@ describe("draftTextParts", () => {
     ])
   })
 
+  it("an email address with a domain is neither a mention nor a link", () => {
+    assert.deepStrictEqual(draftTextParts("mail me@example.com"), [{ kind: "text", text: "mail me@example.com" }])
+  })
+
+  it("a hashtag takes letters outside ASCII", () => {
+    assert.deepStrictEqual(draftTextParts("#café time"), [
+      { kind: "hashtag", text: "#café" },
+      { kind: "text", text: " time" }
+    ])
+  })
+
+  it("a link keeps a closing bracket it opened", () => {
+    assert.deepStrictEqual(draftTextParts("see https://en.wikipedia.org/wiki/Foo_(bar)."), [
+      { kind: "text", text: "see " },
+      { kind: "url", text: "en.wikipedia.org/wiki/Foo…" },
+      { kind: "text", text: "." }
+    ])
+    assert.deepStrictEqual(draftTextParts("(see https://x.com/a)"), [
+      { kind: "text", text: "(see " },
+      { kind: "url", text: "x.com/a" },
+      { kind: "text", text: ")" }
+    ])
+  })
+
   it("a number with a dollar sign is not a cashtag", () => {
     assert.deepStrictEqual(draftTextParts("costs $5"), [{ kind: "text", text: "costs $5" }])
   })

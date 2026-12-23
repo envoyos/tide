@@ -1,11 +1,13 @@
 /**
  * How long a post is as X counts it, and how long it may be: 280 characters for an account without Premium, 25,000
- * with it. A link counts as 23 characters whatever its length (X wraps every link in t.co). Everything else is weighed
+ * with it. A link counts as 23 characters whatever its length (X wraps every link in t.co), a bare domain too
+ * (`entitiesOf` in `./Entities.ts` finds them). Everything else is weighed
  * as X's twitter-text (config v3) weighs it: Latin, Greek, Cyrillic and common punctuation count one, an emoji counts
  * two however many code points it takes, and every other character (CJK among them) counts two.
  *
  * @since 0.0.1
  */
+import { entitiesOf } from "./Entities.ts"
 
 /**
  * The longest post an account without Premium can make.
@@ -27,8 +29,6 @@ export const PREMIUM_POST_LIMIT = 25_000
 
 /** What X counts a link as, wrapped in t.co. */
 const LINK_LENGTH = 23
-
-const LINK = /https?:\/\/\S+/g
 
 /** The code point ranges X counts as one; everything else counts as two (twitter-text config v3). */
 const LIGHT: ReadonlyArray<readonly [number, number]> = [[0, 4351], [8192, 8205], [8208, 8223], [8242, 8247]]
@@ -67,9 +67,13 @@ const weightOf = (character: string): number => {
  */
 export const postLength = (text: string): number => {
   const normal = text.normalize("NFC")
-  const links = normal.match(LINK) ?? []
+  const links = entitiesOf(normal).filter((entity) => entity.kind === "url")
   let length = links.length * LINK_LENGTH
-  for (const { segment } of graphemes.segment(normal.replace(LINK, ""))) length += weightOf(segment)
+  let cursor = 0
+  for (const link of [...links, { start: normal.length, end: normal.length }]) {
+    for (const { segment } of graphemes.segment(normal.slice(cursor, link.start))) length += weightOf(segment)
+    cursor = link.end
+  }
   return length
 }
 

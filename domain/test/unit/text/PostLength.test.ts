@@ -12,7 +12,10 @@ describe("postLength", () => {
       ["an accented letter counts once, composed or not", "Cafe\u0301 café", 9],
       ["a short link counts as 23", "See https://x.co", 27],
       ["a long link counts as 23", "See https://example.com/a/very/long/path/to/somewhere/far/away", 27],
-      ["two links", "https://a.co and https://b.co", 51]
+      ["two links", "https://a.co and https://b.co", 51],
+      ["a bare domain counts as 23, as X links it", "see tide.dev", 27],
+      ["an email address is no link", "mail me@example.com", 19],
+      ["a link's closing full stop counts on its own", "See https://x.co.", 28]
     ] as const
   )("%s", (_, text, expected) => {
     assert.strictEqual(postLength(text), expected)
