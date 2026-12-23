@@ -1,11 +1,8 @@
-import { useCallback, useMemo, useState } from "react"
-
-import { Chart, ChartCard, type ChartSeries, Sparkline } from "@envoyos/tide-ui/chart"
-import { SegmentedControl, SegmentedControlItem } from "@envoyos/tide-ui/segmented-control"
-import { LogOutIcon, MousePointerClickIcon, UserPlusIcon, UsersIcon } from "lucide-react"
-
 import { Preview, PropsTable, Section } from "../../docs/kit.tsx"
-import { PAYMENTS, TRAFFIC } from "../../docs/samples/team.ts"
+import area from "../../examples/charts/Area.tsx?example"
+import bar from "../../examples/charts/Bar.tsx?example"
+import line from "../../examples/charts/Line.tsx?example"
+import sparklines from "../../examples/charts/Sparklines.tsx?example"
 import type { PageMeta } from "../../registry.ts"
 
 export const meta: PageMeta = {
@@ -15,189 +12,6 @@ export const meta: PageMeta = {
   lead: "Area, line and bar charts with a headline figure.",
   uses: ["@tanstack/charts", "torph"]
 }
-
-const RANGES = { "3M": 3, "6M": 6, "12M": 12 } as const
-
-type Range = keyof typeof RANGES
-
-const RANGE_KEYS = Object.keys(RANGES) as Array<Range>
-
-function RangePicker({
-  value,
-  onChange
-}: {
-  readonly value: Range
-  readonly onChange: (value: Range) => void
-}) {
-  const change = useCallback(
-    (next: string | null) => {
-      if (next && next in RANGES) {
-        onChange(next as Range)
-      }
-    },
-    [onChange]
-  )
-  return (
-    <SegmentedControl value={value} onValueChange={change} aria-label="Range">
-      {RANGE_KEYS.map((key) => (
-        <SegmentedControlItem key={key} value={key}>
-          {key}
-        </SegmentedControlItem>
-      ))}
-    </SegmentedControl>
-  )
-}
-
-const formatNumber = (value: number) => value.toLocaleString()
-const formatMoney = (value: number) => `$${value.toLocaleString()}`
-
-function VisitorsCard() {
-  const [range, setRange] = useState<Range>("6M")
-  const months = useMemo(() => TRAFFIC.slice(-RANGES[range]), [range])
-  const previous = TRAFFIC.slice(-RANGES[range] * 2, -RANGES[range])
-  const picker = useMemo(() => <RangePicker value={range} onChange={setRange} />, [range])
-  const total = months.reduce((sum, month) => sum + month.visitors, 0)
-  // A change needs a full earlier range to compare with. The sample has none before 12M, so that range shows no change.
-  const before = previous.length === RANGES[range] ? previous.reduce((sum, month) => sum + month.visitors, 0) : null
-  const change = before === null || before === 0 ? null : ((total - before) / before) * 100
-  const labels = useMemo(() => months.map((month) => month.month), [months])
-  const series = useMemo<ReadonlyArray<ChartSeries>>(
-    () => [{ key: "visitors", label: "Visitors", values: months.map((month) => month.visitors) }],
-    [months]
-  )
-  return (
-    <ChartCard
-      title="Visitors"
-      value={total.toLocaleString()}
-      {...(change === null ?
-        {} :
-        { delta: `${change >= 0 ? "+" : ""}${change.toFixed(1)}%`, trend: change >= 0 ? "up" : "down" })}
-      actions={picker}
-    >
-      <Chart
-        labels={labels}
-        series={series}
-        label={`Visitors per month, last ${range}`}
-        format={formatNumber}
-      />
-    </ChartCard>
-  )
-}
-
-const MONTH_LABELS = TRAFFIC.map((month) => month.month)
-
-const DEVICES = { all: "All", desktop: "Desktop", mobile: "Mobile" } as const
-
-type Device = keyof typeof DEVICES
-
-const DEVICE_KEYS = Object.keys(DEVICES) as Array<Device>
-
-const isDevice = (value: string | null): value is Device => value !== null && value in DEVICES
-
-const DEVICE_SERIES: ReadonlyArray<ChartSeries> = [
-  {
-    key: "desktop",
-    label: "Desktop",
-    values: TRAFFIC.map((month) => Math.round(month.visitors * 0.58)),
-    color: "accent"
-  },
-  {
-    key: "mobile",
-    label: "Mobile",
-    values: TRAFFIC.map((month) => Math.round(month.visitors * 0.42)),
-    color: "sky"
-  }
-]
-
-function DevicesCard() {
-  const [device, setDevice] = useState<Device>("all")
-  const change = useCallback((next: string | null) => {
-    if (isDevice(next)) {
-      setDevice(next)
-    }
-  }, [])
-  const series = useMemo(
-    () => (device === "all" ? DEVICE_SERIES : DEVICE_SERIES.filter((line) => line.key === device)),
-    [device]
-  )
-  const total = series.reduce((sum, line) => sum + (line.values.at(-1) ?? 0), 0)
-  const picker = useMemo(
-    () => (
-      <SegmentedControl value={device} onValueChange={change} aria-label="Device">
-        {DEVICE_KEYS.map((key) => (
-          <SegmentedControlItem key={key} value={key}>
-            {DEVICES[key]}
-          </SegmentedControlItem>
-        ))}
-      </SegmentedControl>
-    ),
-    [change, device]
-  )
-  return (
-    <ChartCard title="Visitors in December" value={formatNumber(total)} delta="+9.0%" actions={picker}>
-      <Chart
-        type="line"
-        labels={MONTH_LABELS}
-        series={series}
-        label={`${DEVICES[device]} visitors per month, last 12 months`}
-        format={formatNumber}
-      />
-    </ChartCard>
-  )
-}
-
-const SIGNUP_SERIES: ReadonlyArray<ChartSeries> = [
-  { key: "signups", label: "Signups", values: TRAFFIC.map((month) => month.signups), color: "leaf" }
-]
-const SIGNUP_TOTAL = TRAFFIC.reduce((sum, month) => sum + month.signups, 0)
-
-const METHODS = ["card", "bank", "paypal"] as const
-const METHOD_LABELS = ["Card", "Bank transfer", "PayPal"]
-const METHOD_VALUES = METHODS.map((method) =>
-  PAYMENTS.filter((payment) => payment.method === method && payment.status === "paid").reduce(
-    (sum, payment) => sum + payment.amount,
-    0
-  )
-)
-const METHOD_SERIES: ReadonlyArray<ChartSeries> = [
-  { key: "revenue", label: "Revenue", values: METHOD_VALUES, color: "sky" }
-]
-const METHOD_TOTAL = METHOD_VALUES.reduce((sum, value) => sum + value, 0)
-
-const SPARKS = [
-  {
-    title: "Visitors",
-    Icon: UsersIcon,
-    value: "44.9K",
-    delta: "+9.1%",
-    color: "accent",
-    values: TRAFFIC.map((month) => month.visitors)
-  },
-  {
-    title: "Signups",
-    Icon: UserPlusIcon,
-    value: "1,720",
-    delta: "+8.2%",
-    color: "sky",
-    values: TRAFFIC.map((month) => month.signups)
-  },
-  {
-    title: "Conversion",
-    Icon: MousePointerClickIcon,
-    value: "3.8%",
-    delta: "+0.1%",
-    color: "leaf",
-    values: TRAFFIC.map((month) => Math.round((month.signups / month.visitors) * 1000))
-  },
-  {
-    title: "Bounce rate",
-    Icon: LogOutIcon,
-    value: "41%",
-    delta: "−2.3%",
-    color: "ember",
-    values: [48, 47, 49, 46, 45, 46, 44, 43, 44, 42, 42, 41]
-  }
-] as const
 
 const CHART_PROPS = [
   { name: "type", type: "\"area\" | \"line\" | \"bar\"", default: "\"area\"", description: "Mark shape." },
@@ -253,97 +67,19 @@ export default function ChartsPage() {
   return (
     <>
       <Section title="Area">
-        <Preview
-          height="xl"
-          className="block p-4 sm:p-6"
-          code={`<ChartCard title="Visitors" value="171,500" delta="+12.4%" actions={<RangePicker />}>
-  <Chart labels={labels} series={[{ key: "visitors", label: "Visitors", values }]} label="Visitors per month" />
-</ChartCard>`}
-        >
-          <VisitorsCard />
-        </Preview>
+        <Preview height="xl" className="block p-4 sm:p-6" example={area} />
       </Section>
 
       <Section title="Line">
-        <Preview
-          height="xl"
-          className="block p-4 sm:p-6"
-          code={`<ChartCard title="Visitors in December" value={total} actions={<DevicePicker />}>
-  <Chart type="line" labels={months} series={device === "all" ? [desktop, mobile] : [chosen]} label="Visitors by device" />
-</ChartCard>`}
-        >
-          <DevicesCard />
-        </Preview>
+        <Preview height="xl" className="block p-4 sm:p-6" example={line} />
       </Section>
 
       <Section title="Bar">
-        <Preview
-          height="xl"
-          className="block p-4 sm:p-6"
-          code={`<Chart type="bar" labels={months} series={[signups]} format={formatNumber} label="Signups per month" />`}
-        >
-          <div className="grid w-full gap-4">
-            <ChartCard title="Monthly signups" value={formatNumber(SIGNUP_TOTAL)} delta="+21.6%">
-              <Chart
-                type="bar"
-                labels={MONTH_LABELS}
-                series={SIGNUP_SERIES}
-                label="Signups per month, last 12 months"
-                format={formatNumber}
-                height={220}
-              />
-            </ChartCard>
-            <ChartCard title="Revenue by payment method" value={formatMoney(METHOD_TOTAL)} delta="+5.1%">
-              <Chart
-                type="bar"
-                labels={METHOD_LABELS}
-                series={METHOD_SERIES}
-                label="Paid revenue by payment method"
-                format={formatMoney}
-                height={220}
-              />
-            </ChartCard>
-          </div>
-        </Preview>
+        <Preview height="xl" className="block p-4 sm:p-6" example={bar} />
       </Section>
 
       <Section title="Sparklines">
-        <Preview
-          height="sm"
-          className="block p-4 sm:p-6"
-          code={`<Sparkline values={lastTwelveMonths} color="sky" label="Signups, last 12 months" />`}
-        >
-          <div className="grid w-full grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {SPARKS.map((spark) => (
-              <div
-                key={spark.title}
-                className="flex flex-col gap-3 rounded-xl bg-bg p-4 shadow-card"
-              >
-                <span className="flex items-center gap-2 text-[13px] font-medium text-fg-muted">
-                  <spark.Icon aria-hidden="true" className="size-4 text-icon" />
-                  {spark.title}
-                </span>
-                <div className="flex items-baseline justify-between gap-2">
-                  <span className="font-display text-2xl font-semibold tracking-[-0.03em] whitespace-nowrap text-ink tabular">
-                    {spark.value}
-                  </span>
-                  <span
-                    className={spark.delta.startsWith("−")
-                      ? "text-[13px] font-semibold text-danger-fg"
-                      : "text-[13px] font-semibold text-valid-fg"}
-                  >
-                    {spark.delta}
-                  </span>
-                </div>
-                <Sparkline
-                  values={spark.values}
-                  color={spark.color}
-                  label={`${spark.title}, last 12 months`}
-                />
-              </div>
-            ))}
-          </div>
-        </Preview>
+        <Preview height="sm" className="block p-4 sm:p-6" example={sparklines} />
       </Section>
 
       <Section title="Chart props">
