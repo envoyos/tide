@@ -1,10 +1,16 @@
 import { Badge } from "@envoyos/tide-ui/badge"
-import { Tabs, TabsList, TabsTab } from "@envoyos/tide-ui/tabs"
+import { Tabs, TabsList, TabsPanel, TabsPanels, TabsTab } from "@envoyos/tide-ui/tabs"
 import { ActivityIcon, FolderIcon, UserIcon } from "lucide-react"
 
 import { PROJECTS } from "../../docs/samples/team.ts"
 
 const ACTIVITY_COUNT = 4
+
+const PANELS = [
+  { value: "projects", text: `${PROJECTS.length} projects, 2 updated today.` },
+  { value: "account", text: "Team plan, renews on January 9." },
+  { value: "activity", text: `${ACTIVITY_COUNT} updates since yesterday.` }
+] as const
 
 export default function WithIcons() {
   return (
@@ -29,6 +35,13 @@ export default function WithIcons() {
               </Badge>
             </TabsTab>
           </TabsList>
+          <TabsPanels>
+            {PANELS.map((panel) => (
+              <TabsPanel key={panel.value} value={panel.value} className="pt-3 text-sm text-fg-muted">
+                {panel.text}
+              </TabsPanel>
+            ))}
+          </TabsPanels>
         </Tabs>
       </div>
       <div className="-m-1 max-w-[calc(100%+8px)] shrink-0 overflow-x-auto overscroll-x-contain p-1">
@@ -47,6 +60,13 @@ export default function WithIcons() {
               Activity
             </TabsTab>
           </TabsList>
+          <TabsPanels>
+            {PANELS.map((panel) => (
+              <TabsPanel key={panel.value} value={panel.value} className="pt-3 text-sm text-fg-muted">
+                {panel.text}
+              </TabsPanel>
+            ))}
+          </TabsPanels>
         </Tabs>
       </div>
     </>

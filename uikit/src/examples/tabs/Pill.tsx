@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react"
 
-import { Tabs, TabsList, TabsTab } from "@envoyos/tide-ui/tabs"
+import { Tabs, TabsList, TabsPanel, TabsTab } from "@envoyos/tide-ui/tabs"
 import { TextMorph } from "torph/react"
 
 const RANGES = {
@@ -23,19 +23,18 @@ export default function Pill() {
   }, [])
   const stats = RANGES[range]
   return (
-    <div className="flex flex-col items-center gap-4">
-      <Tabs value={range} onValueChange={change}>
-        <TabsList variant="pill" aria-label="Range">
-          <TabsTab value="day">Day</TabsTab>
-          <TabsTab value="week">Week</TabsTab>
-          <TabsTab value="month">Month</TabsTab>
-          <TabsTab value="year" disabled>
-            Year
-          </TabsTab>
-          <TabsTab value="all">All time</TabsTab>
-        </TabsList>
-      </Tabs>
-      <div className="flex flex-col items-center gap-1" aria-live="polite">
+    <Tabs value={range} onValueChange={change} className="flex flex-col items-center gap-4">
+      <TabsList variant="pill" aria-label="Range">
+        <TabsTab value="day">Day</TabsTab>
+        <TabsTab value="week">Week</TabsTab>
+        <TabsTab value="month">Month</TabsTab>
+        <TabsTab value="year" disabled>
+          Year
+        </TabsTab>
+        <TabsTab value="all">All time</TabsTab>
+      </TabsList>
+      {/* One panel that follows the selected tab, so the figures morph instead of swapping panels. */}
+      <TabsPanel value={range} className="flex flex-col items-center gap-1">
         <span className="text-[13px] text-fg-muted">Visitors</span>
         <span className="text-[32px] leading-none font-semibold tracking-[-0.02em] tabular">
           <TextMorph>{stats.visitors}</TextMorph>
@@ -43,7 +42,7 @@ export default function Pill() {
         <span className="text-[13px] text-fg-muted">
           <span className="font-medium text-valid-fg">{stats.change}</span> {stats.label}
         </span>
-      </div>
-    </div>
+      </TabsPanel>
+    </Tabs>
   )
 }
