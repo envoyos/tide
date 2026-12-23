@@ -2,6 +2,7 @@ import { useCallback, useMemo, useRef, useState } from "react"
 
 import { Button } from "@envoyos/tide-ui/button"
 import { Empty } from "@envoyos/tide-ui/empty"
+import { Item, ItemGroup } from "@envoyos/tide-ui/item"
 import { toast } from "@envoyos/tide-ui/toast"
 import { FileSpreadsheetIcon, FileTextIcon, FolderIcon, FolderOpenIcon, ImageIcon, UnplugIcon } from "lucide-react"
 
@@ -54,18 +55,16 @@ export default function WithIcon() {
   }
   return (
     <div className="flex w-full max-w-[440px] flex-col gap-3">
-      <ul className="overflow-hidden rounded-2xl bg-bg shadow-hairline">
+      <ItemGroup className="rounded-2xl">
         {SYNCED.map((file) => (
-          <li
+          <Item
             key={file.name}
-            className="flex h-14 items-center gap-3 px-4 [&+&]:shadow-[inset_0_1px_0_var(--color-hairline)]"
-          >
-            <span className="grid shrink-0 place-items-center text-icon [&_svg]:size-[18px]">{file.icon}</span>
-            <span className="min-w-0 flex-1 truncate font-medium">{file.name}</span>
-            <span className="shrink-0 text-sm text-fg-muted">{file.size}</span>
-          </li>
+            media={<span className="grid place-items-center text-icon [&_svg]:size-[18px]">{file.icon}</span>}
+            title={file.name}
+            actions={<span className="text-sm text-fg-muted">{file.size}</span>}
+          />
         ))}
-      </ul>
+      </ItemGroup>
       <Button ref={focusAction} variant="ghost" className="self-center" onClick={disconnect}>
         <UnplugIcon aria-hidden="true" />
         Disconnect folder

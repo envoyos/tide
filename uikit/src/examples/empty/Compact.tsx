@@ -3,6 +3,7 @@ import { useCallback, useMemo, useRef, useState } from "react"
 import { Button } from "@envoyos/tide-ui/button"
 import { Empty } from "@envoyos/tide-ui/empty"
 import { InputClear, InputGroup, InputGroupInput, InputIcon } from "@envoyos/tide-ui/input"
+import { Item, ItemGroup } from "@envoyos/tide-ui/item"
 import { FileTextIcon, SearchIcon } from "lucide-react"
 
 const FILES = [
@@ -55,17 +56,15 @@ export default function Compact() {
           />
         ) :
         (
-          <ul className="overflow-hidden rounded-2xl bg-bg shadow-hairline">
+          <ItemGroup className="rounded-2xl">
             {matches.map((file) => (
-              <li
+              <Item
                 key={file}
-                className="flex h-14 items-center gap-3 px-4 [&+&]:shadow-[inset_0_1px_0_var(--color-hairline)]"
-              >
-                <FileTextIcon aria-hidden="true" className="size-[18px] shrink-0 text-icon" />
-                <span className="min-w-0 flex-1 truncate font-medium">{file}</span>
-              </li>
+                media={<FileTextIcon aria-hidden="true" className="size-[18px] text-icon" />}
+                title={file}
+              />
             ))}
-          </ul>
+          </ItemGroup>
         )}
     </div>
   )

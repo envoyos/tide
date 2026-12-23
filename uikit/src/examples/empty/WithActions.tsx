@@ -2,6 +2,7 @@ import { useCallback, useMemo, useRef, useState } from "react"
 
 import { Button } from "@envoyos/tide-ui/button"
 import { Empty } from "@envoyos/tide-ui/empty"
+import { Item, ItemGroup } from "@envoyos/tide-ui/item"
 import { toast } from "@envoyos/tide-ui/toast"
 import { FolderIcon, PlusIcon, UploadIcon } from "lucide-react"
 
@@ -61,18 +62,16 @@ export default function WithActions() {
   }
   return (
     <div className="flex w-full max-w-[440px] flex-col gap-3">
-      <ul className="overflow-hidden rounded-2xl bg-bg shadow-card">
+      <ItemGroup className="rounded-2xl">
         {projects.map((project) => (
-          <li
+          <Item
             key={project.id}
-            className="flex h-14 items-center gap-3 px-4 [&+&]:shadow-[inset_0_1px_0_var(--color-hairline)]"
-          >
-            <FolderIcon aria-hidden="true" className="size-[18px] shrink-0 text-icon" />
-            <span className="min-w-0 flex-1 truncate font-medium">{project.name}</span>
-            <span className="shrink-0 truncate text-sm text-fg-muted">{project.description}</span>
-          </li>
+            media={<FolderIcon aria-hidden="true" className="size-[18px] text-icon" />}
+            title={project.name}
+            actions={<span className="truncate text-sm text-fg-muted">{project.description}</span>}
+          />
         ))}
-      </ul>
+      </ItemGroup>
       <div className="flex justify-center gap-2">
         <Button ref={focusPrimary} variant="secondary" onClick={create}>
           <PlusIcon aria-hidden="true" />
