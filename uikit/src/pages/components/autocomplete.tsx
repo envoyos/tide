@@ -33,9 +33,37 @@ const PROPS = [
   },
   {
     name: "filter",
-    type: "\"contains\" | \"startsWith\" | fn | false",
+    type: "\"contains\" | \"startsWith\" | \"fuzzy\" | fn | false",
     default: "\"contains\"",
-    description: "How the text narrows suggestions."
+    description: "How the text narrows suggestions. False keeps every one, for results a server filtered."
+  },
+  {
+    name: "items",
+    type: "ListData<string>",
+    description: "The suggestions as data, rendered and filtered for you."
+  },
+  {
+    name: "autoHighlight",
+    type: "boolean",
+    default: "false",
+    description: "Highlight the first suggestion while typing, so Enter picks it."
+  },
+  {
+    name: "inlineComplete",
+    type: "boolean",
+    default: "false",
+    description: "Complete the text with the first suggestion that starts with it."
+  },
+  {
+    name: "openOnFocus",
+    type: "boolean",
+    default: "false",
+    description: "Open the suggestions on focus, before anything is typed."
+  },
+  {
+    name: "onSubmit",
+    type: "(value, details) => void",
+    description: "Runs when Enter is pressed with no suggestion highlighted."
   },
   {
     name: "search",
@@ -55,9 +83,9 @@ const PROPS = [
     description: "On AutocompleteItem: the text a pick puts in the field, and more words to match."
   },
   {
-    name: "hint",
+    name: "icon / hint",
     type: "ReactNode",
-    description: "On AutocompleteItem: trailing detail, like an email address."
+    description: "On AutocompleteItem: a leading icon or avatar, and trailing detail like an email address."
   }
 ] as const
 

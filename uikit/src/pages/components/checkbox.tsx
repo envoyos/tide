@@ -32,9 +32,20 @@ const PROPS = [
     name: "disabled / readOnly / required",
     type: "boolean",
     default: "false",
-    description: "Native form behaviour."
+    description: "Native form behavior."
   },
-  { name: "name / value", type: "string", description: "What it submits while checked." }
+  { name: "name / value", type: "string", description: "What it submits while checked." },
+  {
+    name: "CheckboxGroup value / defaultValue",
+    type: "string[]",
+    description: "The checked boxes' values, controlled or starting."
+  },
+  { name: "CheckboxGroup onValueChange", type: "(value, details) => void", description: "Runs when a box changes." },
+  {
+    name: "CheckboxGroup allValues",
+    type: "string[]",
+    description: "Every value the parent checks. Pass it so the parent renders right on the server."
+  }
 ] as const
 
 export default function CheckboxPage() {

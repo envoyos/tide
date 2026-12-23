@@ -21,15 +21,21 @@ const PROPS = [
   {
     name: "onSubmit",
     type: "(values, form) => void | FormIssues | Promise<…>",
-    description: "Runs with valid values. Throw to show errors."
+    description: "Runs with valid values. Return FormIssues, or throw, to show errors."
   },
   { name: "FormField name", type: "string", description: "Wires a Field to the form's error for that name." },
-  { name: "FormFieldError", type: "", description: "The field's message, under its control." },
+  { name: "FormFieldError", type: "component", description: "The field's message, under its control." },
   {
     name: "FormSummary minErrors",
     type: "number",
     default: "2",
     description: "Show the field error list at this count."
+  },
+  {
+    name: "FormSummary title",
+    type: "(count) => ReactNode",
+    default: "\"Fix 2 problems to continue\"",
+    description: "The heading above the list of field errors."
   },
   { name: "FormSubmit", type: "ButtonProps", description: "A submit Button, pending while submitting." },
   { name: "useForm()", type: "{ errors, formError, pending, focusField }", description: "For parts of your own." }

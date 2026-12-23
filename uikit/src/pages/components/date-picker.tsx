@@ -32,7 +32,12 @@ const PROPS = [
     description: "Range renders an input for each end."
   },
   { name: "value / defaultValue", type: "string | [string, string]", description: "ISO dates." },
-  { name: "min / max / unavailable", type: "…", description: "The same limits as Calendar." },
+  {
+    name: "min / max / unavailable",
+    type: "string / string / DateMatchers",
+    description: "The same limits as Calendar."
+  },
+  { name: "disabled", type: "boolean", default: "false", description: "Nothing can be typed or picked." },
   { name: "end", type: "boolean", description: "On DatePickerInput: the range's end input." },
   {
     name: "presets",

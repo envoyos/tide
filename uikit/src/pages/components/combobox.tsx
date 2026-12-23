@@ -53,8 +53,10 @@ const PROPS = [
   { name: "maxSelected", type: "number", description: "Disables unselected items once reached." },
   {
     name: "autoHighlight",
-    type: "boolean",
-    description: "Highlight the first match as you type, so Enter picks it."
+    type: "boolean | \"always\" | \"selected\"",
+    default: "false",
+    description:
+      "Highlight the first match as you type, so Enter picks it. \"always\" and \"selected\" also highlight on open."
   },
   {
     name: "allowCustomValue",
