@@ -44,6 +44,8 @@ export default function Line() {
     [device]
   )
   const total = series.reduce((sum, line) => sum + (line.values.at(-1) ?? 0), 0)
+  const before = series.reduce((sum, line) => sum + (line.values.at(-2) ?? 0), 0)
+  const change = before === 0 ? 0 : ((total - before) / before) * 100
   const picker = useMemo(
     () => (
       <SegmentedControl value={device} onValueChange={change} aria-label="Device">
@@ -57,7 +59,13 @@ export default function Line() {
     [change, device]
   )
   return (
-    <ChartCard title="Visitors in December" value={formatNumber(total)} delta="+9.0%" actions={picker}>
+    <ChartCard
+      title="Visitors in December"
+      value={formatNumber(total)}
+      delta={`${change >= 0 ? "+" : "−"}${Math.abs(change).toFixed(1)}%`}
+      trend={change >= 0 ? "up" : "down"}
+      actions={picker}
+    >
       <Chart
         type="line"
         labels={MONTH_LABELS}

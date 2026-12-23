@@ -28,7 +28,7 @@ const METHOD_TOTAL = METHOD_VALUES.reduce((sum, value) => sum + value, 0)
 export default function Bar() {
   return (
     <div className="grid w-full gap-4">
-      <ChartCard title="Monthly signups" value={formatNumber(SIGNUP_TOTAL)} delta="+21.6%">
+      <ChartCard title="Monthly signups" value={formatNumber(SIGNUP_TOTAL)}>
         <Chart
           type="bar"
           labels={MONTH_LABELS}
@@ -38,7 +38,7 @@ export default function Bar() {
           height={220}
         />
       </ChartCard>
-      <ChartCard title="Revenue by payment method" value={formatMoney(METHOD_TOTAL)} delta="+5.1%">
+      <ChartCard title="Revenue by payment method" value={formatMoney(METHOD_TOTAL)}>
         <Chart
           type="bar"
           labels={METHOD_LABELS}
