@@ -1,7 +1,7 @@
 // What is done in X's interface: clicks on buttons, links, menu items and tabs (with the post they were on), keyboard
 // shortcuts, video playing, and the tab gaining or losing focus. Never on private pages (messages, settings, sign-in
-// flows) or in the messages drawer, never a click on a link to one, never in tide's own interface, never what is typed,
-// and never what is copied.
+// flows) or in the messages drawer, never a click on a link to one, never in tide's own interface, never what is typed
+// (not even a draft's start in a click on the composer), and never what is copied.
 import { isPrivatePage, isPrivateUrl } from "@envoyos/tide-x/Pages"
 import type { PageRecord } from "../capture/PageRecord.ts"
 import { authorOf, POST, postIdOf, PRIVATE_PANEL, TIDE_HOST } from "../shared/PostDom.ts"
@@ -37,14 +37,20 @@ const postOf = (element: Element | null | undefined): UiRecord["post"] => {
 }
 
 /** What a click landed on, described the way X labels it. */
-const targetOf = (element: Element, location: Location) => {
+const targetOf = (element: Element, location: Location): UiRecord["target"] => {
   const target = element.closest(CLICKABLE)
   if (target === null) return undefined
   const href = target.getAttribute("href")
+  const testId = target.getAttribute("data-testid") ??
+    target.querySelector("[data-testid]")?.getAttribute("data-testid")
+  const role = target.getAttribute("role") ?? target.tagName.toLowerCase()
+  // A composer's text is what the person typed.
+  if (target.closest(EDITABLE) !== null || target.querySelector(EDITABLE) !== null) {
+    return present({ testId: testId ?? undefined, role })
+  }
   return present({
-    testId: target.getAttribute("data-testid") ?? target.querySelector("[data-testid]")?.getAttribute("data-testid") ??
-      undefined,
-    role: target.getAttribute("role") ?? target.tagName.toLowerCase(),
+    testId: testId ?? undefined,
+    role,
     label: clip(target.getAttribute("aria-label"), 140),
     text: clip((target as HTMLElement).innerText, 100),
     href: href === null ? undefined : new URL(href, location.href).href

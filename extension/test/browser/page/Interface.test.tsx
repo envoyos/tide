@@ -79,4 +79,13 @@ describe("watchInterface", () => {
 
     assert.deepStrictEqual(actions(), ["reply"])
   })
+
+  it("records a click into the composer without the draft", () => {
+    page.querySelector<HTMLElement>("#composer [data-testid='tweetTextarea_0']")!.click()
+
+    assert.strictEqual(records.length, 1)
+    const [record] = records
+    assert.strictEqual(record?.kind === "ui" && record.action, "tweetTextarea_0")
+    assert.notInclude(JSON.stringify(record), "My own draft")
+  })
 })
