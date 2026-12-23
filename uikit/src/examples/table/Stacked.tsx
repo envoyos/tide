@@ -19,10 +19,11 @@ const WORKLOAD = [
   { projects: 5, tasks: 22, lastActiveDays: 3 }
 ] as const
 
-const MEMBER_ROWS: ReadonlyArray<Row> = WORKLOAD.map((workload, index) => ({
-  ...(TEAM[index] as Member),
-  ...workload
-}))
+// Pair each workload with the team member in the same place, and drop any without one.
+const MEMBER_ROWS: ReadonlyArray<Row> = WORKLOAD.flatMap((workload, index) => {
+  const member = TEAM[index]
+  return member === undefined ? [] : [{ ...member, ...workload }]
+})
 
 const PRESENCE: Record<Member["status"], { readonly label: string; readonly tone: "live" | "paused" | "neutral" }> = {
   online: { label: "Online", tone: "live" },
