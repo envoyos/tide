@@ -1,5 +1,12 @@
 import { assert, describe, it } from "@effect/vitest"
-import { ALLOWED_OPERATIONS, captureRule, isBackground, isNeverKept, surfaceOf } from "@envoyos/tide-x/Operations"
+import {
+  ALLOWED_OPERATIONS,
+  captureRule,
+  isAnalytics,
+  isBackground,
+  isNeverKept,
+  surfaceOf
+} from "@envoyos/tide-x/Operations"
 
 describe("captureRule", () => {
   it.each(
@@ -66,5 +73,18 @@ describe("isBackground", () => {
     ] as const
   )("%s: %s", (operation, expected) => {
     assert.strictEqual(isBackground(operation), expected)
+  })
+})
+
+describe("isAnalytics", () => {
+  it.each(
+    [
+      ["contentPageQuery", true],
+      ["accountOverviewDailyQuery", true],
+      ["HomeTimeline", false],
+      ["someNewQuery", false]
+    ] as const
+  )("%s: %s", (operation, expected) => {
+    assert.strictEqual(isAnalytics(operation), expected)
   })
 })

@@ -4,11 +4,10 @@
 // distinct id once a day per account. Runs in the background, never in X's tab.
 import { actionFailureOf } from "@envoyos/tide-x/Actions"
 import { notificationsOf } from "@envoyos/tide-x/Notifications"
-import { canonicalOperation, captureRule } from "@envoyos/tide-x/Operations"
+import { canonicalOperation, captureRule, isAnalytics } from "@envoyos/tide-x/Operations"
 import { pageKindOf } from "@envoyos/tide-x/Pages"
 import { parseResponse } from "@envoyos/tide-x/Responses"
 import type { Counts, DistinctKind, Viewer } from "../shared/Counts.ts"
-import { isAnalytics } from "./Batches.ts"
 import type { CaptureRecord } from "./Queue.ts"
 
 /** A record's ids, by kind, each once, and the counts it adds whatever came before. */

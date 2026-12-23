@@ -16,125 +16,152 @@ import type { Surface } from "@envoyos/tide-domain/x/Surface"
  */
 export type CaptureRule = "parsed" | "kept" | "dropped" | "refused"
 
-/** The feeds and pages whose posts tide reads now, and the surface each serves. */
-const PARSED: Readonly<Record<string, Surface>> = {
-  HomeTimeline: "forYou",
-  HomeLatestTimeline: "following",
-  TweetDetail: "post",
-  TweetResultByRestId: "post",
-  TweetResultsByRestIds: "post",
-  UserByScreenName: "profile",
-  UserByRestId: "profile",
-  UsersByRestIds: "profile",
-  UserTweets: "profile",
-  UserTweetsAndReplies: "profile",
-  UserOriginalsTimeline: "profile",
-  UserRepliesTimeline: "profile",
-  UserRepostsTimeline: "profile",
-  UserMedia: "profile",
-  UserHighlightsTweets: "profile",
-  Likes: "profile",
-  followersQuery: "profile",
-  followingQuery: "profile",
-  verifiedFollowersQuery: "profile",
-  Followers: "profile",
-  Following: "profile",
-  BlueVerifiedFollowers: "profile",
-  FollowersYouKnow: "profile",
-  SearchTimeline: "search",
-  Bookmarks: "bookmarks",
-  NotificationsTimeline: "notifications",
-  ExplorePage: "explore",
-  GenericTimelineById: "explore",
-  ListLatestTweetsTimeline: "list",
-  CommunityTweetsTimeline: "list",
-  SidebarUserRecommendations: "other",
-  CreateTweet: "other",
-  // The account's own posts on its analytics page: text, media and organic counts.
-  contentPageQuery: "other",
-  // X's newer client names for the same pages, seen in the owner's recording on 2026-12-11 (the hook reported them as
-  // unknown): the Following tab, Explore and Creator Studio's top posts, search, likes and bookmarks, profile tabs,
-  // articles, people lists and cards, and a notification's detail.
-  HomeLatestTimelineQuery: "following",
-  explorePageQuery: "explore",
-  genericTimelineQuery: "explore",
-  AiTrendById: "explore",
-  SearchByRawQuery: "search",
-  likesQuery: "profile",
-  BookmarkTimeline: "bookmarks",
-  UserVideoTimeline: "profile",
-  UserArticlesTweets: "profile",
-  ArticleByTweetId: "post",
-  userHoverCardBodyQuery: "profile",
-  userFollowersQuery: "profile",
-  followersYouFollowQuery: "profile",
-  whoToFollowListQuery: "other",
-  relevantPeopleSidebarUsersQuery: "other",
-  notificationDetailQuery: "notifications"
+// What tide does with an operation: `parsed` (with the surface its posts were served on), `kept` for a later parser, or
+// `background` (looked at and not wanted). `analytics` marks the account's analytics pages, captured only while the
+// extension's analytics switch is on.
+type Rule =
+  | { readonly rule: "parsed"; readonly surface: Surface; readonly analytics?: true }
+  | { readonly rule: "kept"; readonly analytics?: true }
+  | { readonly rule: "background" }
+
+// An operation X's web app now sends under a newer name: everything about it is the older name's.
+interface Renamed {
+  readonly renamed: string
 }
 
-/** Responses kept for the parsers that come next: the account's own actions, analytics, trends, lists of people. */
-const KEPT = new Set([
-  "FavoriteTweet",
-  "UnfavoriteTweet",
-  "CreateRetweet",
-  "DeleteRetweet",
-  "CreateBookmark",
-  "DeleteBookmark",
-  "CreateShareLink",
-  "DeleteTweet",
-  "/1.1/friendships/create.json",
-  "/1.1/friendships/destroy.json",
-  "/2/timeline/feedback.json",
-  "/1.1/friends/following/list.json",
-  "/1.1/followers/list.json",
-  "/1.1/users/recommendations.json",
-  "accountOverviewDailyQuery",
-  "audienceOverviewDataQuery",
-  "mediaMetricsQuery",
-  "videoListProviderQuery",
-  "liveOverviewProviderQuery",
-  "spacesOverviewProviderQuery",
-  "ExploreSidebar",
-  "AboutAccountQuery",
-  "AudioSpaceById",
-  // Newer client names (2026-12-11): trend and news sidebars, and the bookmark, undo-repost and share actions.
-  "exploreSidebarQuery",
-  "newsSidebarQuery",
-  "BookmarkAdd",
-  "BookmarkDelete",
-  "retweetButtonUnretweetMutation",
-  "shareButtonCreateShareLinkMutation"
-])
+const parsed = (surface: Surface): Rule => ({ rule: "parsed", surface })
+const KEPT: Rule = { rule: "kept" }
+const ANALYTICS: Rule = { rule: "kept", analytics: true }
+const BACKGROUND: Rule = { rule: "background" }
 
-// X's background requests looked at (2026-12-11) and not wanted: badge counts, the viewer's client context and flows,
-// feature switches and education prompts, sports and live streams, Premium and money, the compose audience menu, recent
-// searches and typeahead, topic snoozing and pinned lists. Neither kept nor reported as unknown, so the drift report
-// stays about operations nobody has looked at yet.
-const BACKGROUND = new Set([
-  "fetchNotificationBadgeCountsQuery",
-  "/2/badge_count/badge_count.json",
-  "/1.1/graphql/viewer_context.json",
-  "/1.1/flow/timeline.json",
-  "/1.1/hashflags.json",
-  "earlyActiveUserRequestQuery",
-  "grokTabEducationQuery",
-  "videoPreferencesQuery",
-  "useReportNotificationsSeenMutation",
-  "pinnedTimelinesQuery",
-  "PremiumHubQuery",
-  "BroadcastQuery",
-  "recentSearchesUsersQuery",
-  "/1.1/search/typeahead.json",
-  "globalSearchTypeaheadQuery",
-  "AudienceMenuCommunitiesQuery",
-  "smartTagAttachmentCardQuery",
-  "snoozeTopicsMenuQuery",
-  "sportsRailScoresFollowsQuery",
-  "UserSportsProfile",
-  "HistoryFoldersQuery",
-  "listHoverCardBodyQuery"
-])
+// Every operation tide knows, by the name X sends it under. One entry each, so an operation X renames is one line here
+// (`{ renamed: "…" }`), and the server, the extension and the readers all follow it.
+const OPERATIONS: Readonly<Record<string, Rule | Renamed>> = {
+  // The feeds and pages whose posts tide reads now.
+  HomeTimeline: parsed("forYou"),
+  HomeLatestTimeline: parsed("following"),
+  TweetDetail: parsed("post"),
+  TweetResultByRestId: parsed("post"),
+  TweetResultsByRestIds: parsed("post"),
+  UserByScreenName: parsed("profile"),
+  UserByRestId: parsed("profile"),
+  UsersByRestIds: parsed("profile"),
+  UserTweets: parsed("profile"),
+  UserTweetsAndReplies: parsed("profile"),
+  UserOriginalsTimeline: parsed("profile"),
+  UserRepliesTimeline: parsed("profile"),
+  UserRepostsTimeline: parsed("profile"),
+  UserMedia: parsed("profile"),
+  UserHighlightsTweets: parsed("profile"),
+  Likes: parsed("profile"),
+  followersQuery: parsed("profile"),
+  followingQuery: parsed("profile"),
+  verifiedFollowersQuery: parsed("profile"),
+  Followers: parsed("profile"),
+  Following: parsed("profile"),
+  BlueVerifiedFollowers: parsed("profile"),
+  FollowersYouKnow: parsed("profile"),
+  SearchTimeline: parsed("search"),
+  Bookmarks: parsed("bookmarks"),
+  NotificationsTimeline: parsed("notifications"),
+  ExplorePage: parsed("explore"),
+  GenericTimelineById: parsed("explore"),
+  ListLatestTweetsTimeline: parsed("list"),
+  CommunityTweetsTimeline: parsed("list"),
+  SidebarUserRecommendations: parsed("other"),
+  CreateTweet: parsed("other"),
+  // The account's own posts on its analytics page: text, media and organic counts.
+  contentPageQuery: { rule: "parsed", surface: "other", analytics: true },
+  // Pages X's newer client sends under names of their own, seen in the owner's recording on 2026-12-11 (the hook
+  // reported them as unknown): Explore's trends, profile tabs, articles, people lists and cards.
+  AiTrendById: parsed("explore"),
+  UserVideoTimeline: parsed("profile"),
+  UserArticlesTweets: parsed("profile"),
+  ArticleByTweetId: parsed("post"),
+  userHoverCardBodyQuery: parsed("profile"),
+  userFollowersQuery: parsed("profile"),
+  followersYouFollowQuery: parsed("profile"),
+  whoToFollowListQuery: parsed("other"),
+  relevantPeopleSidebarUsersQuery: parsed("other"),
+
+  // Kept for the parsers that come next: the account's own actions, analytics, trends, lists of people.
+  FavoriteTweet: KEPT,
+  UnfavoriteTweet: KEPT,
+  CreateRetweet: KEPT,
+  DeleteRetweet: KEPT,
+  CreateBookmark: KEPT,
+  DeleteBookmark: KEPT,
+  CreateShareLink: KEPT,
+  DeleteTweet: KEPT,
+  "/1.1/friendships/create.json": KEPT,
+  "/1.1/friendships/destroy.json": KEPT,
+  "/2/timeline/feedback.json": KEPT,
+  "/1.1/friends/following/list.json": KEPT,
+  "/1.1/followers/list.json": KEPT,
+  "/1.1/users/recommendations.json": KEPT,
+  accountOverviewDailyQuery: ANALYTICS,
+  audienceOverviewDataQuery: ANALYTICS,
+  mediaMetricsQuery: ANALYTICS,
+  videoListProviderQuery: ANALYTICS,
+  liveOverviewProviderQuery: ANALYTICS,
+  spacesOverviewProviderQuery: ANALYTICS,
+  ExploreSidebar: KEPT,
+  AboutAccountQuery: KEPT,
+  AudioSpaceById: KEPT,
+
+  // X's newer client names for requests tide knows (2026-12-11): the Following tab, Explore, search, likes and
+  // bookmarks, a notification's detail, the trend and news sidebars, and the bookmark, undo-repost and share actions.
+  HomeLatestTimelineQuery: { renamed: "HomeLatestTimeline" },
+  explorePageQuery: { renamed: "ExplorePage" },
+  genericTimelineQuery: { renamed: "GenericTimelineById" },
+  SearchByRawQuery: { renamed: "SearchTimeline" },
+  likesQuery: { renamed: "Likes" },
+  BookmarkTimeline: { renamed: "Bookmarks" },
+  notificationDetailQuery: { renamed: "NotificationsTimeline" },
+  exploreSidebarQuery: { renamed: "ExploreSidebar" },
+  newsSidebarQuery: { renamed: "ExploreSidebar" },
+  BookmarkAdd: { renamed: "CreateBookmark" },
+  BookmarkDelete: { renamed: "DeleteBookmark" },
+  retweetButtonUnretweetMutation: { renamed: "DeleteRetweet" },
+  shareButtonCreateShareLinkMutation: { renamed: "CreateShareLink" },
+
+  // X's background requests looked at (2026-12-11) and not wanted: badge counts, the viewer's client context and
+  // flows, feature switches and education prompts, sports and live streams, Premium and money, the compose audience
+  // menu, recent searches and typeahead, topic snoozing and pinned lists. Neither kept nor reported as unknown, so the
+  // drift report stays about operations nobody has looked at yet.
+  fetchNotificationBadgeCountsQuery: BACKGROUND,
+  "/2/badge_count/badge_count.json": BACKGROUND,
+  "/1.1/graphql/viewer_context.json": BACKGROUND,
+  "/1.1/flow/timeline.json": BACKGROUND,
+  "/1.1/hashflags.json": BACKGROUND,
+  earlyActiveUserRequestQuery: BACKGROUND,
+  grokTabEducationQuery: BACKGROUND,
+  videoPreferencesQuery: BACKGROUND,
+  useReportNotificationsSeenMutation: BACKGROUND,
+  pinnedTimelinesQuery: BACKGROUND,
+  PremiumHubQuery: BACKGROUND,
+  BroadcastQuery: BACKGROUND,
+  recentSearchesUsersQuery: BACKGROUND,
+  "/1.1/search/typeahead.json": BACKGROUND,
+  globalSearchTypeaheadQuery: BACKGROUND,
+  AudienceMenuCommunitiesQuery: BACKGROUND,
+  smartTagAttachmentCardQuery: BACKGROUND,
+  snoozeTopicsMenuQuery: BACKGROUND,
+  sportsRailScoresFollowsQuery: BACKGROUND,
+  UserSportsProfile: BACKGROUND,
+  HistoryFoldersQuery: BACKGROUND,
+  listHoverCardBodyQuery: BACKGROUND
+}
+
+const entryOf = (operation: string) => Object.hasOwn(OPERATIONS, operation) ? OPERATIONS[operation] : undefined
+
+// `operation`'s rule, through its older name when X renamed it.
+const ruleOf = (operation: string): Rule | undefined => {
+  const entry = entryOf(operation)
+  if (entry === undefined || !("renamed" in entry)) return entry
+  const older = entryOf(entry.renamed)
+  return older === undefined || "renamed" in older ? undefined : older
+}
 
 /**
  * Whether `operation` is one of X's background requests already looked at and not wanted: dropped without being
@@ -145,7 +172,7 @@ const BACKGROUND = new Set([
  * @since 0.0.1
  */
 export const isBackground = (operation: string): boolean =>
-  BACKGROUND.has(operation) || operation.startsWith("/1.1/live_video_stream/")
+  ruleOf(operation)?.rule === "background" || operation.startsWith("/1.1/live_video_stream/")
 
 // Whatever names an operation that touches direct messages, X's chat, credentials, account delegation, settings,
 // sign-in or payments: never kept, even if a list above named it by mistake.
@@ -201,9 +228,8 @@ export const isNeverKept = (operation: string): boolean => {
  */
 export const captureRule = (operation: string): CaptureRule => {
   if (isNeverKept(operation)) return "refused"
-  if (Object.hasOwn(PARSED, operation)) return "parsed"
-  if (KEPT.has(operation)) return "kept"
-  return "dropped"
+  const rule = ruleOf(operation)?.rule
+  return rule === "parsed" || rule === "kept" ? rule : "dropped"
 }
 
 /**
@@ -213,23 +239,22 @@ export const captureRule = (operation: string): CaptureRule => {
  * @category constructors
  * @since 0.0.1
  */
-export const surfaceOf = (operation: string): Surface => Object.hasOwn(PARSED, operation) ? PARSED[operation]! : "other"
+export const surfaceOf = (operation: string): Surface => {
+  const rule = ruleOf(operation)
+  return rule?.rule === "parsed" ? rule.surface : "other"
+}
 
-// X's newer client names, by the older name tide's readers know them as: the same request, renamed.
-const CANONICAL: Readonly<Record<string, string>> = {
-  BookmarkAdd: "CreateBookmark",
-  BookmarkDelete: "DeleteBookmark",
-  retweetButtonUnretweetMutation: "DeleteRetweet",
-  shareButtonCreateShareLinkMutation: "CreateShareLink",
-  SearchByRawQuery: "SearchTimeline",
-  exploreSidebarQuery: "ExploreSidebar",
-  newsSidebarQuery: "ExploreSidebar",
-  explorePageQuery: "ExplorePage",
-  notificationDetailQuery: "NotificationsTimeline",
-  HomeLatestTimelineQuery: "HomeLatestTimeline",
-  likesQuery: "Likes",
-  BookmarkTimeline: "Bookmarks",
-  genericTimelineQuery: "GenericTimelineById"
+/**
+ * Whether `operation` is a page of the account's analytics, which the extension captures only while its analytics
+ * switch is on.
+ *
+ * @stability unstable
+ * @category predicates
+ * @since 0.1.0
+ */
+export const isAnalytics = (operation: string): boolean => {
+  const rule = ruleOf(operation)
+  return rule !== undefined && rule.rule !== "background" && rule.analytics === true
 }
 
 /**
@@ -250,8 +275,10 @@ const CANONICAL: Readonly<Record<string, string>> = {
  * @category constructors
  * @since 0.1.0
  */
-export const canonicalOperation = (operation: string): string =>
-  Object.hasOwn(CANONICAL, operation) ? CANONICAL[operation]! : operation
+export const canonicalOperation = (operation: string): string => {
+  const entry = entryOf(operation)
+  return entry !== undefined && "renamed" in entry ? entry.renamed : operation
+}
 
 /**
  * Every operation tide parses or keeps, for the extension's allowlist.
@@ -260,4 +287,7 @@ export const canonicalOperation = (operation: string): string =>
  * @category constants
  * @since 0.0.1
  */
-export const ALLOWED_OPERATIONS: ReadonlyArray<string> = [...Object.keys(PARSED), ...KEPT].sort()
+export const ALLOWED_OPERATIONS: ReadonlyArray<string> = Object.keys(OPERATIONS).filter((operation) => {
+  const rule = captureRule(operation)
+  return rule === "parsed" || rule === "kept"
+}).sort()

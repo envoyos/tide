@@ -1,6 +1,7 @@
 // The upload policy, as pure decisions: which records the background keeps, how many go in a batch, and how long it
 // waits after a failed upload.
 import { MAX_BATCH_RECORDS } from "@envoyos/tide-domain/capture/Capture"
+import { isAnalytics } from "@envoyos/tide-x/Operations"
 import type { PageRecord } from "../capture/PageRecord.ts"
 import type { Settings } from "../shared/Settings.ts"
 import type { CaptureRecord } from "./Queue.ts"
@@ -10,20 +11,6 @@ export const BATCH_LIMITS = { records: MAX_BATCH_RECORDS, bytes: 16_000_000 } as
 
 /** The queue's limit while tide can't be reached: past it the oldest records go. */
 export const QUEUE_LIMIT_BYTES = 512_000_000
-
-/** Analytics pages, captured only while `captureAnalytics` is on. */
-const ANALYTICS = new Set([
-  "contentPageQuery",
-  "accountOverviewDailyQuery",
-  "audienceOverviewDataQuery",
-  "mediaMetricsQuery",
-  "videoListProviderQuery",
-  "liveOverviewProviderQuery",
-  "spacesOverviewProviderQuery"
-])
-
-/** Whether `operation` is a page of X's analytics. */
-export const isAnalytics = (operation: string): boolean => ANALYTICS.has(operation)
 
 /**
  * Whether `record` is kept under `settings`: nothing while paused, and only what the capture toggles allow. Reports of

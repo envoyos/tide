@@ -2,7 +2,7 @@
 
 This package extracts Tide records from captured X responses without making network requests.
 
-Check [Pages.ts](src/Pages.ts) and [Operations.ts](src/Operations.ts) first. They define which pages and operations the extension must skip and which responses Tide may retain. Keep the extension and server on the same rules.
+Check [Pages.ts](src/Pages.ts) and [Operations.ts](src/Operations.ts) first. They define which pages and operations the extension must skip and which responses Tide may retain. Keep the extension and server on the same rules. Operations.ts lists each operation once. When X renames one, add the new name as `{ renamed: "OldName" }`: it takes the old name's rule, surface and reader.
 
 [Raw.ts](src/Raw.ts) describes the fields Tide reads. [Responses.ts](src/Responses.ts) collects records and reports parse failures by path. [Posts.ts](src/Posts.ts) and [Users.ts](src/Users.ts) handle individual records. [Actions.ts](src/Actions.ts) interprets user actions.
 
