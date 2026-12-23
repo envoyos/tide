@@ -1,4 +1,6 @@
-import { ArrowUpRightIcon } from "lucide-react"
+import { useEffect } from "react"
+
+import { ArrowRightIcon } from "lucide-react"
 import { motion } from "motion/react"
 
 import { FADE_UP, staggered } from "../docs/motion.ts"
@@ -7,11 +9,18 @@ import { PAGES, SECTIONS } from "../registry.ts"
 import { Mark } from "./logo.tsx"
 
 export function Home() {
+  useEffect(() => {
+    document.title = "tide UI"
+  }, [])
+
   return (
     <div className="mx-auto w-full max-w-[860px] px-4 pt-16 pb-24 sm:px-8 lg:pt-24">
       <motion.div {...FADE_UP} className="flex flex-col gap-5">
         <Mark size={44} />
-        <h1 className="font-display text-[52px] leading-[56px] font-medium tracking-[-0.035em] text-fg text-balance">
+        <h1
+          tabIndex={-1}
+          className="outline-none font-display text-[52px] leading-[56px] font-medium tracking-[-0.035em] text-fg text-balance"
+        >
           tide UI
         </h1>
         <p className="max-w-[560px] text-[17px] leading-[26px] text-fg-muted">
@@ -43,8 +52,8 @@ export function Home() {
                   >
                     <span className="flex items-start justify-between gap-2 leading-5 font-medium text-fg">
                       <span className="min-w-0 text-pretty">{page.meta.title}</span>
-                      <ArrowUpRightIcon
-                        className="mt-0.5 hidden size-4 shrink-0 text-icon opacity-0 sm:block transition-[opacity,translate] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100"
+                      <ArrowRightIcon
+                        className="mt-0.5 hidden size-4 shrink-0 text-icon opacity-0 sm:block transition-[opacity,translate] group-hover:translate-x-0.5 group-hover:opacity-100"
                         aria-hidden="true"
                       />
                     </span>

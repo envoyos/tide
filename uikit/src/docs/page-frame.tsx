@@ -1,4 +1,4 @@
-import type { MouseEvent } from "react"
+import { type MouseEvent, useEffect } from "react"
 
 import { ArrowLeftIcon, ArrowRightIcon } from "lucide-react"
 import { motion } from "motion/react"
@@ -45,6 +45,10 @@ export function PageFrame({ page }: { readonly page: DocPage }) {
   const next = PAGES[index + 1]
   const { meta, Component } = page
 
+  useEffect(() => {
+    document.title = `${meta.title} · tide UI`
+  }, [meta.title])
+
   return (
     <motion.article
       key={`${page.section}/${page.slug}`}
@@ -54,7 +58,10 @@ export function PageFrame({ page }: { readonly page: DocPage }) {
     >
       <header className="mb-12 flex flex-col gap-3">
         <p className="text-sm font-medium text-fg-subtle">{meta.group}</p>
-        <h1 className="font-display text-[40px] leading-[44px] font-medium tracking-[-0.03em] text-fg sm:text-[44px] sm:leading-[48px]">
+        <h1
+          tabIndex={-1}
+          className="font-display text-[40px] leading-[44px] font-medium tracking-[-0.03em] text-fg sm:text-[44px] sm:leading-[48px] outline-none"
+        >
           {meta.title}
         </h1>
         {meta.lead ?
@@ -89,7 +96,7 @@ export function PageFrame({ page }: { readonly page: DocPage }) {
       </div>
 
       <nav
-        aria-label="Pager"
+        aria-label="Previous and next page"
         className="mt-24 grid grid-cols-2 gap-3 border-t border-hairline pt-8"
       >
         {previous ?
