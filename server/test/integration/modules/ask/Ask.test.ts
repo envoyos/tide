@@ -1,4 +1,6 @@
 import { assert, layer } from "@effect/vitest"
+import { MAX_MESSAGE_LENGTH } from "@envoyos/tide-domain/ask/Conversation"
+import { InvalidRequest } from "@envoyos/tide-domain/Errors"
 import { type ConversationId, type UserId, XPostId, XUserId } from "@envoyos/tide-domain/Ids"
 import * as Effect from "effect/Effect"
 import * as Stream from "effect/Stream"
@@ -58,5 +60,28 @@ layer(TestFeatures)("Ask", (it) => {
       ])
       assert.include(asked[1]?.parts[0]?.type === "xPost" ? asked[1].parts[0].text : "", "Retries hide outages.")
       assert.strictEqual(named.title, "Retries and outages")
+    }))
+
+  it.effect("a turn with no words, or more than a message holds, is refused as InvalidRequest before it runs", () =>
+    Effect.gen(function*() {
+      const { user } = yield* ownerFixture
+      const ask = yield* Ask
+      const conversation = yield* (yield* Conversations).start(user.id, { surface: "web" })
+      const refused = (content: string) =>
+        Effect.flip(ask.run(user.id, {
+          threadId: conversation.id,
+          runId: crypto.randomUUID(),
+          messages: [{ id: "m", role: "user", content }],
+          tools: [],
+          context: []
+        }))
+
+      assert.deepStrictEqual(
+        [yield* refused("  "), yield* refused("a".repeat(MAX_MESSAGE_LENGTH + 1))],
+        [
+          new InvalidRequest({ field: "messages", problem: "missing" }),
+          new InvalidRequest({ field: "messages", problem: "outOfRange" })
+        ]
+      )
     }))
 })

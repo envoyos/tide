@@ -14,7 +14,7 @@ import {
   type Message,
   type MessagePart
 } from "@envoyos/tide-domain/ask/Conversation"
-import { NotFound } from "@envoyos/tide-domain/Errors"
+import { InvalidRequest, NotFound } from "@envoyos/tide-domain/Errors"
 import { ConversationId, MessageId, type UserId, type XUserId } from "@envoyos/tide-domain/Ids"
 import { MemoryEntry } from "@envoyos/tide-domain/memory/Memory"
 import { AnglesShow } from "@envoyos/tide-domain/tools/AskTools"
@@ -41,7 +41,6 @@ import type * as Cause from "effect/Cause"
 import * as Context from "effect/Context"
 import * as Deferred from "effect/Deferred"
 import * as Effect from "effect/Effect"
-import * as HttpApiError from "effect/http-api/HttpApiError"
 import * as Layer from "effect/Layer"
 import * as Option from "effect/Option"
 import * as Queue from "effect/Queue"
@@ -117,11 +116,14 @@ interface Run {
  * @since 0.0.1
  */
 export class Ask extends Context.Service<Ask, {
-  /** Starts a turn; `BadRequest` before anything is stored when it can't run, `NotFound` for another's conversation. */
+  /**
+   * Starts a turn; before anything is stored, `InvalidRequest` on `messages` without words or with too many, on `runId`
+   * while another turn runs; `NotFound` for another's conversation.
+   */
   readonly run: (
     userId: UserId,
     input: AgUiSchema.RunAgentInput
-  ) => Effect.Effect<Stream.Stream<AgUiSchema.Event>, HttpApiError.BadRequest | NotFound>
+  ) => Effect.Effect<Stream.Stream<AgUiSchema.Event>, InvalidRequest | NotFound>
   /** Stops one of the user's runs: the round going on is stored as far as it got. */
   readonly cancel: (userId: UserId, runId: string) => Effect.Effect<void, NotFound>
 }>()("@envoyos/tide-server/Ask") {
@@ -151,9 +153,13 @@ export class Ask extends Context.Service<Ask, {
         const text = last?.role !== "user" ? "" : (typeof last.content === "string" ?
           last.content :
           last.content.flatMap((part) => part.type === "text" ? [part.text] : []).join("\n")).trim()
-        if (text.length === 0 || text.length > MAX_MESSAGE_LENGTH) return yield* new HttpApiError.BadRequest({})
+        if (text.length === 0 || text.length > MAX_MESSAGE_LENGTH) {
+          return yield* new InvalidRequest({ field: "messages", problem: text.length === 0 ? "missing" : "outOfRange" })
+        }
         const lock = `${userId}:${conversation.surface}`
-        if (busy.has(lock) || runs.has(input.runId)) return yield* new HttpApiError.BadRequest({})
+        if (busy.has(lock) || runs.has(input.runId)) {
+          return yield* new InvalidRequest({ field: "runId", problem: "notAllowed" })
+        }
         busy.add(lock)
         const release = Effect.sync(() => busy.delete(lock))
 

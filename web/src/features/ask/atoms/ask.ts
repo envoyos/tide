@@ -98,7 +98,8 @@ export const keepAngleAtom = () =>
 
 /**
  * One turn over AG-UI: posts the input, then hands each event of its stream to `onEvent` until the run ends. Fails
- * before the stream opens when the server refuses the turn (`BadRequest` for a second one while one runs).
+ * before the stream opens when the server refuses the turn (`InvalidRequest` on `runId` for a second one while one
+ * runs).
  */
 export const runAtom = TideApiClient.runtime.fn(
   Effect.fnUntraced(function*(run: {

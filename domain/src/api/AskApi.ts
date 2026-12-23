@@ -3,7 +3,6 @@
  */
 import * as AgUiSchema from "effect/ai/AgUiSchema"
 import * as HttpApiEndpoint from "effect/http-api/HttpApiEndpoint"
-import * as HttpApiError from "effect/http-api/HttpApiError"
 import * as HttpApiGroup from "effect/http-api/HttpApiGroup"
 import * as HttpApiSchema from "effect/http-api/HttpApiSchema"
 import * as Schema from "effect/Schema"
@@ -53,7 +52,8 @@ const conversation = { id: ConversationId }
 
 /**
  * Ask tide: conversations (listed newest first, started about a post, a link, a screenshot or text, read and
- * deleted), a turn run over AG-UI (`threadId` is the conversation; a spent budget or no key answers in words), the
+ * deleted), a turn run over AG-UI (`threadId` is the conversation; a spent budget or no key answers in words; no words
+ * or too many is `InvalidRequest` on `messages`, a turn while one runs is `InvalidRequest` on `runId`), the
  * angles it showed kept as suggestions (`open` adds X's intent link), screenshots uploaded for a subject, and
  * "Check with tide" on a draft. Reads need `read`; turns, keeps, screenshots and checks need `ask` (a session, or the
  * paired extension).
@@ -99,7 +99,7 @@ export class AskApi extends HttpApiGroup.make("ask").add(
       HttpApiSchema.StreamSse({ data: AgUiSchema.Event, keepAlive: "15 seconds" }),
       { "cache-control": Schema.Literals(["no-cache", "no-store"]) }
     ),
-    error: [HttpApiError.BadRequest, Forbidden, NotFound]
+    error: [InvalidRequest, Forbidden, NotFound]
   }),
   HttpApiEndpoint.post("cancel", "/ask/runs/:id/cancel", {
     params: { id: Schema.String },

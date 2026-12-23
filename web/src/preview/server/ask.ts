@@ -16,7 +16,6 @@ import * as AgUiServer from "effect/ai/AgUiServer"
 import * as DateTime from "effect/DateTime"
 import * as Effect from "effect/Effect"
 import * as HttpApiBuilder from "effect/http-api/HttpApiBuilder"
-import * as HttpApiError from "effect/http-api/HttpApiError"
 import * as Stream from "effect/Stream"
 import {
   addProposal,
@@ -108,7 +107,9 @@ export const AskGroupLive = HttpApiBuilder.group(
       run: ({ payload }) =>
         Effect.gen(function*() {
           const record = yield* find(payload.threadId as ConversationId)
-          if (running.has(record.conversation.id)) return yield* new HttpApiError.BadRequest()
+          if (running.has(record.conversation.id)) {
+            return yield* new InvalidRequest({ field: "runId", problem: "notAllowed" })
+          }
           const { settings, world } = preview
           const at = Date.now()
           const text = textOf(payload)

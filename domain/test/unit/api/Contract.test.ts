@@ -97,11 +97,7 @@ const publicEndpoints = new Set(
 )
 
 // Errors declared outside @envoyos/tide-domain/Errors, by why.
-const allowedForeignErrors = new Set(
-  Object.values({
-    "fix: AG-UI input failures use effect's HttpApiError.BadRequest, not InvalidRequest": ["ask.run"]
-  }).flat()
-)
+const allowedForeignErrors = new Set(Object.values<ReadonlyArray<string>>({}).flat())
 
 const errorClasses: ReadonlyArray<Schema.Top> = Object.values<unknown>(Errors).filter(Schema.isSchema)
 

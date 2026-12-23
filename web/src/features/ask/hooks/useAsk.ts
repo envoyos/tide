@@ -134,7 +134,11 @@ export function useAsk(opening: AskOpening, defaultAccount: AccountId | null) {
     if (ended) return setState((now) => ({ ...now, runId: null }))
     if (exit._tag === "Success" || opened) return fail(CONNECTION_LOST)
     const error = Cause.findErrorOption(exit.cause)
-    fail(Option.isSome(error) && error.value._tag === "BadRequest" ? STILL_RUNNING : COULD_NOT_START)
+    fail(
+      Option.isSome(error) && error.value._tag === "InvalidRequest" && error.value.field === "runId"
+        ? STILL_RUNNING
+        : COULD_NOT_START
+    )
   }, [opening, run, start, state.account, state.conversationId, state.runId, state.subject])
 
   const stop = useCallback(async () => {
