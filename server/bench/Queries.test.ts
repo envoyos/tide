@@ -120,7 +120,7 @@ layer(TestFeatures, { excludeTestServices: true })("query plans", (it) => {
           "Captures.receive",
           Effect.suspend(() => captures.receive(userId, device, upload([responseRecord("HomeTimeline")])))
         ],
-        ["Captures.resume", captures.resume],
+        ["Captures.resume", captures.resume(userId)],
         ["Captures.attributePending", captures.attributePending(userId)],
         ...SMART_LISTS.map((list) => [`PeopleLists.list ${list}`, lists.list(userId, list, { account: id })] as const),
         ["Directory.search", directory.search(userId, { q: "person_1" })],

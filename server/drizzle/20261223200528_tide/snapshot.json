@@ -2,11 +2,7 @@
   "type": "base",
   "version": "10",
   "dialect": "postgres",
-<<<<<<<< HEAD:server/drizzle/20261223194446_tide/snapshot.json
-  "id": "fd36cdfe-f8a7-4d44-8a58-86fad3745f91",
-========
-  "id": "57e553ec-6ce2-47de-b2d6-4bcddb4e9061",
->>>>>>>> fca9f27 (perf(capture): keep each account's last capture instead of scanning history):server/drizzle/20261223194252_tide/snapshot.json
+  "id": "74604f11-a1f2-420f-8ba4-8db28fff2d75",
   "prevIds": [
     "00000000-0000-0000-0000-000000000000"
   ],
