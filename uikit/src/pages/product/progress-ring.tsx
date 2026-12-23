@@ -69,7 +69,7 @@ export default function ProgressRingPage() {
       title="In the session header"
       lead="Switch the first example account's day; the second stays partway. On a phone the cycle line wraps under the rings."
     >
-      <Preview stage="beige" height="sm">
+      <Preview height="sm">
         <States />
       </Preview>
       <Note>

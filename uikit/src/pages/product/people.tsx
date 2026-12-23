@@ -100,13 +100,13 @@ export default function PeoplePage() {
         title="Person card"
         lead="Use it in lists of people. The name opens the person; the badges show each account's tie."
       >
-        <Preview stage="beige" height="xl">
+        <Preview height="xl">
           <CardStates />
         </Preview>
       </Section>
 
       <Section title="Profile header" lead="The top of a person's page. Use it once per screen.">
-        <Preview stage="beige" height="xl">
+        <Preview height="xl">
           <HeaderStates />
         </Preview>
       </Section>
@@ -115,7 +115,7 @@ export default function PeoplePage() {
         title="No banner"
         lead="Without a banner or an image the shapes stay; the initial takes the avatar's place."
       >
-        <Preview stage="beige" height="lg">
+        <Preview height="lg">
           <div className="flex w-full max-w-[640px] flex-col gap-3">
             <DemoBar />
             <ProfileHeader person={LENA} standings={FOLLOWING} />

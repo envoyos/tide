@@ -117,7 +117,7 @@ export default function PairingDialogPage() {
       title="States"
       lead="Choosing the name, showing the code (counting down each second), and run out, with a new code a press away."
     >
-      <Preview stage="beige" height="lg">
+      <Preview height="lg">
         <States />
       </Preview>
       <Note>

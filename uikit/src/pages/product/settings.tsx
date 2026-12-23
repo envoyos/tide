@@ -1,18 +1,17 @@
 import { useCallback, useMemo, useState } from "react"
 
-import { Badge } from "@envoyos/tide-ui/badge"
 import { Button } from "@envoyos/tide-ui/button"
-import { Skeleton } from "@envoyos/tide-ui/skeleton"
 import { Switch } from "@envoyos/tide-ui/switch"
 import { StackedColumns } from "@envoyos/tide-ui/tide/charts/stacked-columns"
-import { LoadProblem } from "@envoyos/tide-ui/tide/load-problem"
-import { CopyField } from "@envoyos/tide-ui/tide/settings/copy-field"
 import { SettingsRow, SettingsSection } from "@envoyos/tide-ui/tide/settings/settings-section"
 import { UsageBar, type UsagePart } from "@envoyos/tide-ui/tide/settings/usage-bar"
-import { BotIcon, EllipsisIcon, KeyRoundIcon, MoonIcon, PlusIcon, PuzzleIcon, SparklesIcon } from "lucide-react"
+import { KeyRoundIcon, SparklesIcon } from "lucide-react"
 
 import { Note, Preview, Section } from "../../docs/kit.tsx"
-import { DemoBar, retry, useDemoState } from "../../docs/states.tsx"
+import { DemoBar } from "../../docs/states.tsx"
+import cardAndRows from "../../examples/settings/CardAndRows.tsx?example"
+import copyFields from "../../examples/settings/CopyFields.tsx?example"
+import usage from "../../examples/settings/Usage.tsx?example"
 import type { PageMeta } from "../../registry.ts"
 
 export const meta: PageMeta = {
@@ -22,106 +21,6 @@ export const meta: PageMeta = {
   lead:
     "A card per subject (its title and one line, an action level with the title) and a row per setting, with what it offers on the right.",
   uses: ["motion", "usehooks-ts", "skullet"]
-}
-
-const AGENT = <BotIcon />
-const EXTENSION = <PuzzleIcon />
-const QUIET = <MoonIcon />
-const NEW_DEVICE = (
-  <Button variant="outline" size="sm">
-    <PlusIcon aria-hidden="true" />
-    New device
-  </Button>
-)
-const MENU = (
-  <Button variant="ghost" size="icon-sm" aria-label="More" className="text-icon">
-    <EllipsisIcon aria-hidden="true" />
-  </Button>
-)
-const DEVICES = [
-  { name: "Claude on the laptop", line: "Reads and writes, used 2 hours ago.", icon: AGENT, fresh: false },
-  { name: "Chrome on macOS", line: "Reads, uploads captures and asks tide, never used.", icon: EXTENSION, fresh: true }
-] as const
-
-function DeviceRows({ devices }: { readonly devices: typeof DEVICES }) {
-  return devices.map((device) => (
-    <SettingsRow
-      key={device.name}
-      icon={device.icon}
-      title={
-        <>
-          <span className="truncate">{device.name}</span>
-          {device.fresh ? <Badge tone="neutral" size="sm">New</Badge> : null}
-        </>
-      }
-      description={device.line}
-    >
-      {MENU}
-    </SettingsRow>
-  ))
-}
-
-const renderDevices = (devices: typeof DEVICES) => <DeviceRows devices={devices} />
-
-function CardStates() {
-  const [state, control] = useDemoState()
-  const [quiet, setQuiet] = useState(true)
-  const toggle = useCallback((on: boolean) => setQuiet(on), [])
-  return (
-    <div className="flex w-full max-w-[680px] flex-col gap-3">
-      <DemoBar>{control}</DemoBar>
-      <SettingsSection
-        title="Devices"
-        description="Tokens that let the extension and your agents reach tide."
-        action={NEW_DEVICE}
-      >
-        {state === "error" ?
-          <LoadProblem onRetry={retry} className="my-3">Couldn't load your devices.</LoadProblem> :
-          state === "empty" ?
-          (
-            <p className="py-5 text-[14px] text-fg-muted">
-              No devices yet. Make one for the extension, then one for each agent.
-            </p>
-          ) :
-          (
-            <Skeleton data={state === "loading" ? undefined : DEVICES} sample={DEVICES} label="Loading devices">
-              {renderDevices}
-            </Skeleton>
-          )}
-        <SettingsRow icon={QUIET} title="Quiet hours" description="Nothing arrives between these times.">
-          <Switch aria-label="Quiet hours" checked={quiet} onCheckedChange={toggle} />
-        </SettingsRow>
-      </SettingsSection>
-    </div>
-  )
-}
-
-const CONFIG = JSON.stringify({ mcpServers: { workspace: { type: "http", url: "https://tide.example/mcp" } } }, null, 2)
-
-function Usage() {
-  const [full, setFull] = useState(false)
-  const flip = useCallback(() => setFull((was) => !was), [])
-  const parts = useMemo<ReadonlyArray<UsagePart>>(() => [
-    { key: "drafts", label: "Draft images", value: (full ? 210 : 42) * 1024 * 1024, colour: "var(--color-chart-1)" },
-    {
-      key: "posts",
-      label: "Your posts' images",
-      value: (full ? 790 : 260) * 1024 * 1024,
-      colour: "var(--color-chart-2)"
-    }
-  ], [full])
-  return (
-    <div className="flex w-full max-w-[560px] flex-col gap-3">
-      <DemoBar>
-        <Button variant="ghost" size="xs" onClick={flip}>{full ? "Show some used" : "Show nearly full"}</Button>
-      </DemoBar>
-      <SettingsSection title="Storage" description="Images tide keeps for you, privately.">
-        <div className="py-4">
-          <UsageBar parts={parts} limit={1024 * 1024 * 1024} />
-        </div>
-      </SettingsSection>
-    </div>
-  )
 }
 
 const SPARKLES = <SparklesIcon />
@@ -213,13 +112,7 @@ export default function SettingsPage() {
         title="Card and rows"
         lead="Loading draws the rows' own shapes; an error says what didn't load with a retry; empty says what goes here and how to start."
       >
-        <Preview
-          stage="beige"
-          height="xl"
-          code={`<SettingsSection title="Devices" description="…" action={…}>\n  <SettingsRow icon={<BotIcon />} title="Claude on the laptop" description="…">…</SettingsRow>\n</SettingsSection>`}
-        >
-          <CardStates />
-        </Preview>
+        <Preview example={cardAndRows} height="xl" />
         <Note>
           A small control (a switch, a menu) stays beside the words on a phone; pass `stack` for a wide one (a field,
           two buttons) and it drops under them.
@@ -229,22 +122,13 @@ export default function SettingsPage() {
         title="Copy field"
         lead="A value to paste elsewhere: a token shown once, or a config kept as written. The icon turns to a check once copied."
       >
-        <Preview
-          stage="beige"
-          height="lg"
-          code={`<CopyField value={token} label="the token" />\n<CopyField value={config} label="the config" block />`}
-        >
-          <div className="flex w-full max-w-[520px] flex-col gap-3">
-            <CopyField value="tide_dev_9f3k2m7q1x8v4b6n0z5c" label="the token" />
-            <CopyField value={CONFIG} label="the config" block />
-          </div>
-        </Preview>
+        <Preview example={copyFields} height="lg" />
       </Section>
       <Section
         title="AI rows"
         lead="Settings, AI: the models' switch (and what's missing without a key), the budget, a switch per job with its state in words, and spend by day."
       >
-        <Preview stage="beige" height="xl">
+        <Preview height="xl">
           <AiRows />
         </Preview>
         <Note>
@@ -256,9 +140,7 @@ export default function SettingsPage() {
         title="Usage bar"
         lead="A limit and what fills it, each part in its colour with a legend. The share turns red past 90%."
       >
-        <Preview stage="beige" height="md" code={`<UsageBar parts={parts} limit={limitBytes} />`}>
-          <Usage />
-        </Preview>
+        <Preview example={usage} height="md" />
       </Section>
     </>
   )

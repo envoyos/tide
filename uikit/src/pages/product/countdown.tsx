@@ -67,7 +67,7 @@ export default function CountdownPage() {
       title="States"
       lead="Fresh, closing (the last 15 minutes) and closed (counting to the expiry), alone and in an example reply row."
     >
-      <Preview stage="beige" height="md">
+      <Preview height="md">
         <States />
       </Preview>
       <Note>

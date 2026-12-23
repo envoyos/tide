@@ -78,7 +78,7 @@ export default function PostPiecesPage() {
         title="Bylines and checks"
         lead="The check keeps X's colours: blue for Premium, gold for businesses, grey for governments. An organisation's badge follows it. Hover a name for the profile card."
       >
-        <Preview stage="beige" height="md">
+        <Preview height="md">
           <div className={`${FRAME} flex flex-col gap-4`}>
             <DemoBar />
             {BYLINE_PEOPLE.map((person) => (
@@ -97,7 +97,7 @@ export default function PostPiecesPage() {
         title="Profile card"
         lead="What the hover card shows: banner, avatar, name with its check and badge, bio and counts."
       >
-        <Preview stage="beige" height="lg">
+        <Preview height="lg">
           <div className="flex w-full flex-col items-center gap-4">
             <DemoBar />
             <div className="w-[300px] overflow-hidden rounded-2xl bg-popover shadow-hairline">
@@ -118,7 +118,7 @@ export default function PostPiecesPage() {
         title="Quotes"
         lead="One photo or video runs to the edges, several scroll sideways. When the post above has its own media, the quote's media shrinks to a square beside its text."
       >
-        <Preview stage="beige" height="xl">
+        <Preview height="xl">
           <div className={`${FRAME} flex flex-col gap-6`}>
             <DemoBar />
             {QUOTES.map((card) => <PostBody key={card.post.id} card={card} now={SHOWN_AT} />)}
@@ -130,7 +130,7 @@ export default function PostPiecesPage() {
         title="Articles, polls and links"
         lead="Votes show as bars once X reported them; until then, the choices are outlined. A link card shows only when nothing else takes its place."
       >
-        <Preview stage="beige" height="xl">
+        <Preview height="xl">
           <div className={`${FRAME} flex flex-col gap-6`}>
             <DemoBar />
             {EMBEDS.map((card) => <PostBody key={card.post.id} card={card} now={SHOWN_AT} />)}
@@ -139,7 +139,7 @@ export default function PostPiecesPage() {
       </Section>
 
       <Section title="Long posts" lead="A long post opens cut at eight lines, with X's Show more under it.">
-        <Preview stage="beige" height="lg">
+        <Preview height="lg">
           <div className={`${FRAME} flex flex-col gap-4`}>
             <DemoBar />
             <PostBody card={LONG_POST} now={SHOWN_AT} />
@@ -151,7 +151,7 @@ export default function PostPiecesPage() {
         title="Counts"
         lead="The row layout spreads replies, reposts, likes and views, then bookmarks and a link to the post on X."
       >
-        <Preview stage="beige" height="sm">
+        <Preview height="sm">
           <div className={`${FRAME} flex flex-col gap-4`}>
             <DemoBar />
             <PostMetrics counts={TEXT_POST.post.counts} layout="row" href="https://x.com/mira_builds" />
@@ -163,7 +163,7 @@ export default function PostPiecesPage() {
         title="New items pill"
         lead="Floats under the top bar while new items wait, and goes once they are shown."
       >
-        <Preview stage="beige" height="md">
+        <Preview height="md">
           <Pill />
         </Preview>
         <Note>

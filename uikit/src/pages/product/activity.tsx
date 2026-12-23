@@ -80,13 +80,13 @@ export default function ActivityPage() {
         title="Activity row"
         lead="One row per thing done, in a list. With an account, its avatar marks which account did it: use that when showing all accounts."
       >
-        <Preview stage="beige" height="xl">
+        <Preview height="xl">
           <Timeline />
         </Preview>
       </Section>
 
       <Section title="Session summary" lead="A browsing session at a glance, above its rows.">
-        <Preview stage="beige" height="lg">
+        <Preview height="lg">
           <Session />
         </Preview>
       </Section>

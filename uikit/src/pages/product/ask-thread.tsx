@@ -143,7 +143,7 @@ export default function AskThreadPage() {
       title="Turns and their endings"
       lead="Pick a state. Streaming replays an answer word by word under its cards: nothing above it moves."
     >
-      <Preview stage="beige" height="xl">
+      <Preview height="xl">
         <States />
       </Preview>
       <Note>

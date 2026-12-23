@@ -50,7 +50,7 @@ export default function PersonPagePage() {
   return (
     <>
       <Section title="On a list" lead="A card that opens the person, with what the list knows of them under it.">
-        <Preview stage="beige">
+        <Preview>
           <div className="w-full max-w-[560px]">
             <PersonCard person={KAITO} standings={STANDING} link={OPENS}>
               <p className="text-[13px] leading-[18px] text-fg-muted">
@@ -62,7 +62,7 @@ export default function PersonPagePage() {
       </Section>
 
       <Section title="Between you" lead="Each exchange both ways: an arrow in from them, out from your account.">
-        <Preview stage="beige">
+        <Preview>
           <ul className="w-full max-w-[560px] rounded-[14px] bg-bg px-5 shadow-card dark:bg-bg-2 [&>li+li]:shadow-[inset_0_1px_0_var(--color-hairline)]">
             {INTERACTIONS.map((interaction) => (
               <InteractionRow
@@ -80,7 +80,7 @@ export default function PersonPagePage() {
         title="With your accounts"
         lead="The tie both ways per account, its latest change, and the lists they are on."
       >
-        <Preview stage="beige">
+        <Preview>
           <div className="w-full max-w-[340px] rounded-[14px] bg-bg px-4 shadow-card dark:bg-bg-2 [&>*+*]:shadow-[inset_0_1px_0_var(--color-hairline)]">
             <AccountRelation relation={MUTUAL} account={PERSONAL_REF} now={NOW_DATE} lists={LISTS} />
             <AccountRelation relation={FOLLOWS_YOU} account={PRODUCT_REF} now={NOW_DATE} change={CHANGE} />

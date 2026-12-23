@@ -76,7 +76,7 @@ export default function PersonChipPage() {
   return (
     <>
       <Section title="States" lead="Each circle by its name as written; Never reply in danger, Careful in warn.">
-        <Preview stage="beige" height="md">
+        <Preview height="md">
           <States />
         </Preview>
       </Section>
@@ -85,7 +85,7 @@ export default function PersonChipPage() {
         title="In a row"
         lead="Small, with each account's tie and how long they have waited for an answer. The badges wrap on a phone."
       >
-        <Preview stage="beige" height="sm">
+        <Preview height="sm">
           <div className="flex w-full max-w-[560px] flex-col gap-3">
             <DemoBar />
             <PersonChip
@@ -100,7 +100,7 @@ export default function PersonChipPage() {
       </Section>
 
       <Section title="Profile card" lead="The hover card shows the same badges under the handle.">
-        <Preview stage="beige" height="sm">
+        <Preview height="sm">
           <div className="flex w-full max-w-[560px] flex-col gap-3">
             <DemoBar />
             <p className="text-[15px] text-fg">

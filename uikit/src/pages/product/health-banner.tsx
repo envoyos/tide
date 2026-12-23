@@ -70,7 +70,7 @@ export default function HealthBannerPage() {
       title="States"
       lead="One flag, several on one account (the most telling leads), and two accounts each with its own line. Close hides one."
     >
-      <Preview stage="beige" height="sm">
+      <Preview height="sm">
         <States />
       </Preview>
       <Note>

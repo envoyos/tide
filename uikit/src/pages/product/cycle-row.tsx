@@ -45,7 +45,7 @@ function Cycles() {
 export default function CycleRowPage() {
   return (
     <Section title="States" lead="Running, finished, finished with a long summary, and left unfinished.">
-      <Preview stage="beige" height="xl">
+      <Preview height="xl">
         <Cycles />
       </Preview>
       <Note>

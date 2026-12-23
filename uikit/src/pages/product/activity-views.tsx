@@ -92,13 +92,13 @@ export default function ActivityViewsPage() {
         title="Session block"
         lead="A browsing session over its rows: when and how long, how it went, and a bar of reads against what was engaged with."
       >
-        <Preview stage="beige" height="xl">
+        <Preview height="xl">
           <Session />
         </Preview>
       </Section>
 
       <Section title="Video watched" lead="The poster with how far it was played along its bottom edge.">
-        <Preview stage="beige">
+        <Preview>
           <ul className="w-full max-w-[640px] rounded-[14px] bg-bg px-3 sm:px-5 shadow-card dark:bg-bg-2 [&>li+li]:shadow-[inset_0_1px_0_var(--color-hairline)]">
             {VIDEOS.map((video) => <VideoWatchRow key={video.at.epochMilliseconds} video={video} timeZone={ZONE} />)}
           </ul>
@@ -106,7 +106,7 @@ export default function ActivityViewsPage() {
       </Section>
 
       <Section title="Search" lead="A search made on X, a way to run it again, and the posts opened from it.">
-        <Preview stage="beige">
+        <Preview>
           <ul className="w-full max-w-[640px] rounded-[14px] bg-bg px-3 sm:px-5 shadow-card dark:bg-bg-2 [&>li+li]:shadow-[inset_0_1px_0_var(--color-hairline)]">
             <SearchRow search={SEARCHES[0]!} timeZone={ZONE}>{OPENED}</SearchRow>
             <SearchRow search={SEARCHES[1]!} timeZone={ZONE} />
@@ -115,7 +115,7 @@ export default function ActivityViewsPage() {
       </Section>
 
       <Section title="Links by site" lead="Links opened from posts, as an automatic reading list grouped by site.">
-        <Preview stage="beige" height="lg">
+        <Preview height="lg">
           <Links />
         </Preview>
       </Section>

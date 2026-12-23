@@ -96,7 +96,7 @@ export default function WaitingRowPage() {
       title="States"
       lead="With the reply tide drafted for their post, with nothing drafted, and in a list of several accounts (each row says which account they wait on)."
     >
-      <Preview stage="beige" height="md">
+      <Preview height="md">
         <States />
       </Preview>
       <Note>

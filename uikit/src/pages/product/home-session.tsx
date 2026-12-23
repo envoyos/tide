@@ -98,7 +98,7 @@ export default function HomeSessionPage() {
   return (
     <>
       <Section title="Session header" lead="How the last cycle went, as an icon and words, never colour alone.">
-        <Preview stage="beige" height="sm">
+        <Preview height="sm">
           <HeaderStates />
         </Preview>
         <Note>
@@ -111,7 +111,7 @@ export default function HomeSessionPage() {
         title="Brief card"
         lead="The latest cycle, followed by a report for each account."
       >
-        <Preview stage="beige" height="lg">
+        <Preview height="lg">
           <BriefStates />
         </Preview>
         <Note>

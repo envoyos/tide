@@ -148,7 +148,7 @@ export default function MemoryPage() {
   return (
     <>
       <Section title="Memory row" lead="One entry per row, per scope: you, an account, a person, a post.">
-        <Preview stage="beige" height="lg">
+        <Preview height="lg">
           <ScopeStates />
         </Preview>
         <Note>
@@ -159,7 +159,7 @@ export default function MemoryPage() {
       </Section>
 
       <Section title="Typed fields" lead="Fields with data draw it: pillars as chips, the goal and cadence in words.">
-        <Preview stage="beige" height="xl">
+        <Preview height="xl">
           <div className="flex w-full max-w-[640px] flex-col gap-3">
             <DemoBar />
             <Rows rows={FIELDS} />
@@ -168,13 +168,13 @@ export default function MemoryPage() {
       </Section>
 
       <Section title="Editing" lead="Edit changes the text in place. ⌘↩ saves, Esc cancels, empty text can't be saved.">
-        <Preview stage="beige" height="md">
+        <Preview height="md">
           <Editing />
         </Preview>
       </Section>
 
       <Section title="Proposal row" lead="An entry waiting for you: accept it, edit then accept, or reject with why.">
-        <Preview stage="beige" height="lg">
+        <Preview height="lg">
           <Proposals />
         </Preview>
       </Section>
@@ -183,7 +183,7 @@ export default function MemoryPage() {
         title="Evidence chips"
         lead="What an entry was learned from. Each chip opens its record when it has one."
       >
-        <Preview stage="beige" height="sm">
+        <Preview height="sm">
           <div className="flex w-full max-w-[640px] flex-col gap-3">
             <DemoBar />
             <EvidenceChips evidence={EVIDENCE} hrefOf={hrefOf} />
@@ -192,7 +192,7 @@ export default function MemoryPage() {
       </Section>
 
       <Section title="History item" lead="Every change to an entry, who made it and when.">
-        <Preview stage="beige" height="lg">
+        <Preview height="lg">
           <div className="flex w-full max-w-[640px] flex-col gap-3">
             <DemoBar />
             <div className="flex flex-col rounded-[14px] bg-bg px-5 shadow-card dark:bg-bg-2">

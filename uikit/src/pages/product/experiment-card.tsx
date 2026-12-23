@@ -88,7 +88,7 @@ export default function ExperimentCardPage() {
       title="States"
       lead="Running, ready to judge (every arm has its posts), finished with its verdict and lesson, and abandoned."
     >
-      <Preview stage="beige" height="lg">
+      <Preview height="lg">
         <States />
       </Preview>
       <Note>

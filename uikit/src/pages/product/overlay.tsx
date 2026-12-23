@@ -104,7 +104,7 @@ export default function OverlayPage() {
   return (
     <>
       <Section title="The dot" lead="Example accounts. A filled dot: tide suggests answering. A ring: posted.">
-        <Preview stage="beige">
+        <Preview>
           <Dots />
         </Preview>
         <Note>
@@ -113,18 +113,18 @@ export default function OverlayPage() {
         </Note>
       </Section>
       <Section title="Check's notes" lead="Example notes on an example draft. Each one dismisses on its own.">
-        <Preview stage="beige" height="lg">
+        <Preview height="lg">
           <Notes />
         </Preview>
         <Note>At most four notes show. They appear only after the owner presses Check: nothing is read before.</Note>
       </Section>
       <Section title="Badges" lead="Example people, beside a name on a profile or in a hover card.">
-        <Preview stage="beige">
+        <Preview>
           <Badges />
         </Preview>
       </Section>
       <Section title="Angle card, compact" lead="An example angle, at the panel's size beside X's timeline.">
-        <Preview stage="beige" height="lg">
+        <Preview height="lg">
           <div className="w-[360px]">
             <AngleCard angle={ANGLES.reply} account={PERSONAL_REF} onUse={used} onKeep={used} size="compact" />
           </div>

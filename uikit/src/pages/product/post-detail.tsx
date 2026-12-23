@@ -55,7 +55,7 @@ export default function PostPagePage() {
         title="Card that opens"
         lead="With a link the whole card opens the post in tide; its own links, media and buttons still work. The line above says why it is in a list."
       >
-        <Preview stage="beige">
+        <Preview>
           <div className="w-full max-w-[560px]">
             <PostCard card={TEXT_POST} link={OPENS} context={CONTEXT} />
           </div>
@@ -63,7 +63,7 @@ export default function PostPagePage() {
       </Section>
 
       <Section title="Conversation" lead="Oldest first on X's rail; posts by your accounts are tinted and named.">
-        <Preview stage="beige">
+        <Preview>
           <div className="w-full max-w-[560px] rounded-[14px] bg-bg p-1.5 shadow-card dark:bg-bg-2">
             <PostThread posts={THREAD} accounts={BY_X} currentId={TEXT_POST.post.id} />
           </div>
@@ -74,7 +74,7 @@ export default function PostPagePage() {
         title="Sightings"
         lead="Each time an account was shown the post: where, how far down, X's reason, and paid placement."
       >
-        <Preview stage="beige">
+        <Preview>
           <div className="w-full max-w-[360px] rounded-[14px] bg-bg p-4 shadow-card dark:bg-bg-2">
             <PostSightings sightings={SIGHTINGS} accounts={REFS} />
           </div>

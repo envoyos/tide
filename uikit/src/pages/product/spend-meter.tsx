@@ -61,7 +61,7 @@ export default function SpendMeterPage() {
       title="In the session header"
       lead="Switch the spend: the meter shows from 80%, and says when models pause."
     >
-      <Preview stage="beige" height="sm">
+      <Preview height="sm">
         <Readings />
       </Preview>
       <Note>

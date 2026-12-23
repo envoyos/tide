@@ -135,7 +135,7 @@ export default function CalendarPage() {
         title="Week"
         lead="No frame of its own: in the app it fills the window under the top bar. Moves snap to 15 minutes. Posts too close to another of the account's turn amber while you drag, a fourth original tints its day, and the quiet hours (tinted) hold a dragged post back."
       >
-        <Preview stage="beige" height="xl" className="p-3 sm:p-6">
+        <Preview height="xl" className="p-3 sm:p-6">
           <Week />
         </Preview>
         <Note>
@@ -150,7 +150,7 @@ export default function CalendarPage() {
         title="Drafts panel"
         lead="Open from the toolbar, it slides over the grid's right side. Drag a draft onto a day, or a scheduled post onto the panel to unschedule it. With the panel shut, a dragged post shows a drop zone at the bottom."
       >
-        <Preview stage="beige" height="xl" className="p-3 sm:p-6">
+        <Preview height="xl" className="p-3 sm:p-6">
           <div className="flex w-full flex-col gap-4">
             <DemoBar />
             <div className="h-[620px] w-full overflow-hidden rounded-[10px] border border-hairline bg-bg">
@@ -164,7 +164,7 @@ export default function CalendarPage() {
         title="Busy"
         lead="A full day: scheduled posts tinted, published ones quieter, posts side by side, and a suggested time drawn as a dashed ghost."
       >
-        <Preview stage="beige" height="xl" className="p-3 sm:p-6">
+        <Preview height="xl" className="p-3 sm:p-6">
           <div className="flex w-full flex-col gap-4">
             <DemoBar />
             <div className="h-[620px] w-full overflow-hidden rounded-[10px] border border-hairline bg-bg">
@@ -178,7 +178,7 @@ export default function CalendarPage() {
         title="Linked posts"
         lead="Posts planned together, like a launch, its quote from another account and a recap, joined by a thin dashed line on the week; the list (phone, then List) shows each under the one before with then between them."
       >
-        <Preview stage="beige" height="xl" className="p-3 sm:p-6">
+        <Preview height="xl" className="p-3 sm:p-6">
           <div className="flex w-full flex-col gap-4">
             <DemoBar />
             <div className="h-[620px] w-full overflow-hidden rounded-[10px] border border-hairline bg-bg">
@@ -192,7 +192,7 @@ export default function CalendarPage() {
         title="Phone"
         lead="Three days by default, a swipe to move one day, the drafts as a bottom sheet from the toolbar (tap a draft, then a time), and a list for the coming days."
       >
-        <Preview stage="beige" height="xl">
+        <Preview height="xl">
           <div className="flex w-full flex-col items-center gap-4">
             <DemoBar />
             <div className="h-[720px] w-[390px] max-w-full overflow-hidden rounded-[28px] border border-hairline bg-bg">

@@ -52,7 +52,7 @@ function Kinds() {
 export default function AngleCardPage() {
   return (
     <Section title="Each kind" lead="Pick a kind and a state. Keep turns the card to Kept in place.">
-      <Preview stage="beige" height="xl">
+      <Preview height="xl">
         <Kinds />
       </Preview>
       <Note>
