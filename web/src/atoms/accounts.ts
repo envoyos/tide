@@ -5,6 +5,7 @@ import * as Atom from "effect/reactivity/Atom"
 import { type AccountScope, accountsInScope, ALL_ACCOUNTS } from "../lib/accountScope.ts"
 import { accountsReactivityKey, liveReactivityKey, TideApiClient } from "../lib/api/client.ts"
 import { duringRefresh, take } from "../lib/launch.ts"
+import { retryable } from "../lib/retryable.ts"
 
 /** The user's active X accounts, oldest first. */
 export const accountsAtom = TideApiClient.runtime.atom((get) => {
@@ -26,7 +27,7 @@ export const accountOverviewsAtom = TideApiClient.query("accounts", "overview", 
 export const accountScopeAtom = Atom.make<AccountScope>(ALL_ACCOUNTS).pipe(Atom.keepAlive)
 
 /** The accounts the screens show now: every account, or the ones picked. */
-export const scopedAccountsAtom = Atom.make((get) => {
+export const scopedAccountsAtom = retryable((get) => {
   const scope = get(accountScopeAtom)
   return AsyncResult.map(get(accountsAtom), (accounts) => accountsInScope(accounts, scope))
 })

@@ -4,6 +4,7 @@ import * as Effect from "effect/Effect"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import * as Atom from "effect/reactivity/Atom"
 import { liveReactivityKey, planReactivityKey, suggestionsReactivityKey, TideApiClient } from "../lib/api/client.ts"
+import { retryable } from "../lib/retryable.ts"
 import { afterMove, type SuggestionMove } from "../lib/suggestionMoves.ts"
 import { scopedAccountsAtom } from "./accounts.ts"
 
@@ -80,7 +81,7 @@ export const moveSuggestionAtom = (account: AccountId) =>
   })
 
 /** Every open suggestion of the accounts shown, in one list; a failure of any account's list fails it. */
-export const scopedOpenSuggestionsAtom = Atom.make((get) =>
+export const scopedOpenSuggestionsAtom = retryable((get) =>
   AsyncResult.flatMap(get(scopedAccountsAtom), (accounts) =>
     AsyncResult.map(
       AsyncResult.all(accounts.map((account) => get(openSuggestionsAtom(account.id)))),

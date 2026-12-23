@@ -1,12 +1,13 @@
-// Overlapping writes through the app's own atoms, against the preview's mock API over fetch. A slow write must not be
-// interrupted by a quicker one after it: an interrupted request is aborted, so the server never sees it.
+// The app's own atoms against the preview's mock API over fetch: overlapping writes, and retrying a failed read.
 import { afterEach, assert, beforeAll, describe, it, vi } from "@effect/vitest"
 import type { AccountId, SuggestionId } from "@envoyos/tide-domain/Ids"
 import type { SuggestionStatus } from "@envoyos/tide-domain/suggestions/Lifecycle"
 import * as Exit from "effect/Exit"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
+import type * as Atom from "effect/reactivity/Atom"
 import * as AtomRegistry from "effect/reactivity/AtomRegistry"
-import { moveSuggestionAtom, openSuggestionsAtom } from "../../../src/atoms/suggestions.ts"
+import { scopedAccountsAtom } from "../../../src/atoms/accounts.ts"
+import { moveSuggestionAtom, openSuggestionsAtom, scopedOpenSuggestionsAtom } from "../../../src/atoms/suggestions.ts"
 import { scheduleAtom } from "../../../src/features/calendar/atoms/calendar.ts"
 import { apiConnectionAtom } from "../../../src/lib/api/client.ts"
 import { writeIsolated } from "../../../src/lib/isolatedWrite.ts"
@@ -18,6 +19,8 @@ import { arriveSuggestion } from "../../../src/preview/world/toggles.ts"
 
 // Writes about one of these suggestions take longer than the rest; reads answer at once.
 const slow = new Set<string>()
+// Reads of these paths fail as a dropped connection does, until taken out.
+const down = new Set<string>()
 let serve: (request: Request) => Promise<Response> = () => Promise.reject(new Error("No world"))
 
 beforeAll(() => {
@@ -25,6 +28,7 @@ beforeAll(() => {
   vi.stubGlobal("fetch", async (input: RequestInfo | URL, init?: RequestInit) => {
     const request = new Request(input, init)
     const path = new URL(request.url).pathname
+    if (request.method === "GET" && down.has(path.replace(/^\/tide/, ""))) throw new TypeError("Failed to fetch")
     const ms = request.method === "GET" ? 0 : [...slow].some((id) => path.includes(id)) ? 40 : 5
     await new Promise<void>((resolve, reject) => {
       const timer = setTimeout(resolve, ms)
@@ -40,6 +44,7 @@ beforeAll(() => {
 const disposals: Array<() => Promise<void>> = []
 afterEach(async () => {
   slow.clear()
+  down.clear()
   await Promise.all(disposals.splice(0).map((dispose) => dispose()))
 })
 
@@ -66,15 +71,21 @@ const worldOf = async () => {
   return { account, registry, statusOf, first: first!, second: second! }
 }
 
-/** The ids in an account's open list once it has settled. */
-const openIds = (registry: AtomRegistry.AtomRegistry, account: AccountId) =>
-  new Promise<ReadonlyArray<SuggestionId>>((resolve) => {
-    const cancel = registry.subscribe(openSuggestionsAtom(account), (result) => {
-      if (!AsyncResult.isSuccess(result) || result.waiting) return
-      queueMicrotask(cancel)
-      resolve(result.value.items.map((suggestion) => suggestion.id))
+/** A read's next answer: its value or its failure, once it is no longer waiting. */
+const settled = <A, E>(registry: AtomRegistry.AtomRegistry, atom: Atom.Atom<AsyncResult.AsyncResult<A, E>>) =>
+  new Promise<AsyncResult.Success<A, E> | AsyncResult.Failure<A, E>>((resolve) => {
+    const cancel = registry.subscribe(atom, (result) => {
+      if (AsyncResult.isInitial(result) || result.waiting) return
+      queueMicrotask(() => cancel())
+      resolve(result)
     }, { immediate: true })
   })
+
+/** The ids in an account's open list once it has settled. */
+const openIds = async (registry: AtomRegistry.AtomRegistry, account: AccountId) => {
+  const result = await settled(registry, openSuggestionsAtom(account))
+  return AsyncResult.isSuccess(result) ? result.value.items.map((suggestion) => suggestion.id) : []
+}
 
 describe("overlapping writes", () => {
   it("a quick skip lets a slower keep of another suggestion finish", async () => {
@@ -103,5 +114,36 @@ describe("overlapping writes", () => {
 
     assert.deepStrictEqual(exits.map(Exit.isSuccess), [true, true])
     assert.deepStrictEqual([statusOf(first), statusOf(second)], ["scheduled", "scheduled"])
+  })
+})
+
+describe("Try again on a list across the accounts shown", () => {
+  it("reads the account list again after it failed", async () => {
+    const { registry } = await worldOf()
+    down.add("/accounts")
+    registry.mount(scopedAccountsAtom)
+    assert.isTrue(AsyncResult.isFailure(await settled(registry, scopedAccountsAtom)))
+
+    down.clear()
+    registry.refresh(scopedAccountsAtom)
+
+    assert.isTrue(AsyncResult.isSuccess(await settled(registry, scopedAccountsAtom)))
+  })
+
+  it("reads an account's suggestions again after they failed", async () => {
+    const { account, registry, first, second } = await worldOf()
+    down.add("/suggestions")
+    registry.refresh(openSuggestionsAtom(account))
+    registry.mount(scopedOpenSuggestionsAtom)
+    assert.isTrue(AsyncResult.isFailure(await settled(registry, scopedOpenSuggestionsAtom)))
+
+    down.clear()
+    registry.refresh(scopedOpenSuggestionsAtom)
+
+    const result = await settled(registry, scopedOpenSuggestionsAtom)
+    assert.deepStrictEqual(AsyncResult.isSuccess(result) && result.value.map((suggestion) => suggestion.id), [
+      first,
+      second
+    ])
   })
 })

@@ -8,6 +8,7 @@ import * as FetchHttpClient from "effect/http/FetchHttpClient"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import * as Atom from "effect/reactivity/Atom"
 import { liveReactivityKey, peopleReactivityKey, TideApiClient } from "../lib/api/client.ts"
+import { retryable } from "../lib/retryable.ts"
 import { scopedAccountsAtom } from "./accounts.ts"
 
 // Waiting lasts a week at most, so one page holds everyone on any account that answers its people at all.
@@ -42,7 +43,7 @@ export const waitingAtom = Atom.family((account: AccountId) =>
 )
 
 /** Who waits for any account shown, in one list: by circle, then the longest waiting first. */
-export const scopedWaitingAtom = Atom.make((get) =>
+export const scopedWaitingAtom = retryable((get) =>
   AsyncResult.flatMap(get(scopedAccountsAtom), (accounts) =>
     AsyncResult.map(
       AsyncResult.all(accounts.map((account) => get(waitingAtom(account.id)))),
