@@ -51,8 +51,8 @@ export function RecentlyClosed({ accounts, timeZone, now }: {
 }) {
   const since = startOfDay(new TZDate(now, timeZone)).toISOString()
   const closed = useAtomValue(scopedClosedAtom(since))
-  if (!AsyncResult.isSuccess(closed) || closed.value.length === 0) return null
-  const count = closed.value.length
+  if (!AsyncResult.isSuccess(closed) || closed.value.items.length === 0) return null
+  const count = `${closed.value.items.length}${closed.value.more ? "+" : ""}`
   return (
     <Collapsible className="flex flex-col">
       <CollapsibleTrigger className="h-11 self-start text-[14px]">
@@ -61,7 +61,7 @@ export function RecentlyClosed({ accounts, timeZone, now }: {
       </CollapsibleTrigger>
       <CollapsiblePanel>
         <ul className="flex flex-col divide-y divide-divider">
-          {closed.value.map((suggestion) => {
+          {closed.value.items.map((suggestion) => {
             const account = accounts.get(suggestion.accountId)
             return account === undefined ?
               null :

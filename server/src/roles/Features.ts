@@ -66,6 +66,7 @@ import { Related } from "../modules/suggestions/Related.ts"
 import { SuggestionFeedback } from "../modules/suggestions/SuggestionFeedback.ts"
 import { SuggestionMedia } from "../modules/suggestions/SuggestionMedia.ts"
 import { Suggestions } from "../modules/suggestions/Suggestions.ts"
+import { SuggestionSummaries } from "../modules/suggestions/SuggestionSummaries.ts"
 import { SuggestionTags } from "../modules/suggestions/SuggestionTags.ts"
 import { Tagger } from "../modules/tags/Tagger.ts"
 import { Tags } from "../modules/tags/Tags.ts"
@@ -102,6 +103,7 @@ const ReadsLive = Layer.mergeAll(
 const LoopLive = Layer.mergeAll(
   SuggestionMedia.layer,
   SuggestionFeedback.layer,
+  SuggestionSummaries.layer,
   MemoryContext.layer.pipe(Layer.provide(SuggestionFeedback.layer)),
   Plans.layer,
   WhatWorks.layer,

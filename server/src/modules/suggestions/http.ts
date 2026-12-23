@@ -8,6 +8,7 @@ import { Posting } from "./Posting.ts"
 import { SuggestionFeedback } from "./SuggestionFeedback.ts"
 import { SuggestionMedia } from "./SuggestionMedia.ts"
 import { Suggestions } from "./Suggestions.ts"
+import { SuggestionSummaries } from "./SuggestionSummaries.ts"
 
 /** Feedback reads this far back when the query names no time. */
 const FEEDBACK_WINDOW = Duration.days(7)
@@ -25,6 +26,7 @@ export const SuggestionsHandlers = HttpApiBuilder.group(
     const posting = yield* Posting
     const media = yield* SuggestionMedia
     const feedback = yield* SuggestionFeedback
+    const summaries = yield* SuggestionSummaries
     const writer = Effect.zip(requireScope("write"), requestOwner)
 
     return handlers.handleAll({
@@ -43,6 +45,10 @@ export const SuggestionsHandlers = HttpApiBuilder.group(
           pageSize: query.pageSize,
           pageToken: query.pageToken
         })
+      }),
+      summary: Effect.fn(function*({ query }) {
+        const user = yield* requireScope("read")
+        return yield* summaries.summary(user.id, query.account)
       }),
       feedback: Effect.fn(function*({ query }) {
         const user = yield* requireScope("read")

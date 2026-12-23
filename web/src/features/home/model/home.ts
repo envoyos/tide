@@ -1,5 +1,6 @@
 // What Home lists: the suggestions that wait on the owner, the tabs over them, and the order they come in.
 import type { SuggestionKind } from "@envoyos/tide-domain/suggestions/Kinds"
+import { awaitsReview } from "@envoyos/tide-domain/suggestions/Lifecycle"
 import type { Suggestion } from "@envoyos/tide-domain/suggestions/Suggestion"
 import * as Schema from "effect/Schema"
 
@@ -53,19 +54,10 @@ export const tabOf = (kind: SuggestionKind): Exclude<HomeTab, "all" | "kept"> =>
 /** Whether tide is waiting for the owner to say which post a suggestion became: "Is this the post?" asks instead. */
 export const isUnsure = (suggestion: Pick<Suggestion, "match">): boolean => suggestion.match?.confidence === "unsure"
 
-/**
- * Whether a suggestion is in Home's list: proposed ones of every kind, and kept replies (they never go to the
- * Calendar's tray). Scheduled ones live on the Calendar; unsure matches wait in "Is this the post?".
- */
-const isListed = (suggestion: Listed): boolean =>
-  !isUnsure(suggestion) &&
-  (suggestion.status === "proposed" ||
-    (suggestion.status === "kept" && tabOf(suggestion.kind) === "replies"))
-
-/** Whether a suggestion is in `tab`: the list's for All and each kind, every kept one for Kept. */
+/** Whether a suggestion is in `tab`: those awaiting review for All and each kind, every kept one for Kept. */
 const isIn = (suggestion: Listed, tab: HomeTab): boolean => {
   if (tab === "kept") return suggestion.status === "kept" && !isUnsure(suggestion)
-  return isListed(suggestion) && (tab === "all" || tabOf(suggestion.kind) === tab)
+  return awaitsReview(suggestion) && (tab === "all" || tabOf(suggestion.kind) === tab)
 }
 
 /** Whether a suggestion is still worth posting at `now`. */

@@ -2,14 +2,21 @@
 // as the server checks it (refused on purpose when the panel says so, after a moment, so the screens' rollback shows),
 // draft images uploaded to a made-up storage, and the draft, timing, conflict and duplicate checks the server runs.
 import { TideApi } from "@envoyos/tide-domain/Api"
-import { Created, MediaUpload, Scheduled, SuggestionDetail } from "@envoyos/tide-domain/api/SuggestionsApi"
+import {
+  Created,
+  MediaUpload,
+  Scheduled,
+  SuggestionDetail,
+  SuggestionSummary,
+  UPCOMING
+} from "@envoyos/tide-domain/api/SuggestionsApi"
 import { Conflict, InvalidRequest, NotFound } from "@envoyos/tide-domain/Errors"
 import type { MediaId, SuggestionId, XPostId } from "@envoyos/tide-domain/Ids"
 import { scheduleWarnings } from "@envoyos/tide-domain/plan/Timing"
 import { DRAFT_MEDIA, mediaCapacity, mediaOf, withMedia } from "@envoyos/tide-domain/suggestions/Draft"
 import { feedbackOf } from "@envoyos/tide-domain/suggestions/Feedback"
 import { answersPost, isOriginal } from "@envoyos/tide-domain/suggestions/Kinds"
-import { effectiveDraft, isOpen } from "@envoyos/tide-domain/suggestions/Lifecycle"
+import { awaitsReview, effectiveDraft, isOpen } from "@envoyos/tide-domain/suggestions/Lifecycle"
 import type { Suggestion } from "@envoyos/tide-domain/suggestions/Suggestion"
 import * as DateTime from "effect/DateTime"
 import * as Effect from "effect/Effect"
@@ -131,6 +138,30 @@ export const SuggestionsGroupLive = HttpApiBuilder.group(
             )
             .sort((a, b) => b.createdAt.epochMilliseconds - a.createdAt.epochMilliseconds)
           return pageOf(items, query)
+        }),
+      summary: ({ query }) =>
+        Effect.gen(function*() {
+          yield* requireAccount(preview.world, query.account)
+          const now = Date.now()
+          const open = preview.world.suggestions.map((record) => record.suggestion).filter((suggestion) =>
+            suggestion.accountId === query.account
+          )
+          const rank = { now: 0, today: 1, week: 2 }
+          const review = open.filter((suggestion) =>
+            awaitsReview(suggestion) && suggestion.expiresAt.epochMilliseconds > now
+          )
+            .toSorted((a, b) =>
+              rank[a.priority] - rank[b.priority] ||
+              a.expiresAt.epochMilliseconds - b.expiresAt.epochMilliseconds ||
+              b.createdAt.epochMilliseconds - a.createdAt.epochMilliseconds
+            )
+          const upcoming = open.flatMap((suggestion) =>
+            suggestion.status === "scheduled" && suggestion.scheduledAt !== null &&
+              suggestion.scheduledAt.epochMilliseconds >= now
+              ? [{ suggestion, at: suggestion.scheduledAt.epochMilliseconds }]
+              : []
+          ).toSorted((a, b) => a.at - b.at).slice(0, UPCOMING).map(({ suggestion }) => suggestion)
+          return new SuggestionSummary({ review: review.length, next: review[0] ?? null, upcoming })
         }),
       feedback: ({ query }) =>
         Effect.gen(function*() {

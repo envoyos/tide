@@ -11,6 +11,7 @@ import { moveSuggestionAtom, openSuggestionsAtom, scopedOpenSuggestionsAtom } fr
 import { scheduleAtom } from "../../../src/features/calendar/atoms/calendar.ts"
 import { postStoryAtom } from "../../../src/features/growth/atoms/results.ts"
 import { setPostTagsAtom } from "../../../src/features/growth/atoms/whatWorks.ts"
+import { homeWaitingAtom } from "../../../src/features/home/atoms/home.ts"
 import { searchPages } from "../../../src/features/library/atoms/library.ts"
 import { apiConnectionAtom } from "../../../src/lib/api/client.ts"
 import { writeIsolated } from "../../../src/lib/isolatedWrite.ts"
@@ -215,5 +216,28 @@ describe("a Library search over the past day", () => {
     await until(registry, page, () => fromOf() !== before)
 
     assert.strictEqual(Date.parse(fromOf()!) - Date.parse(before!), 86_400_000)
+  })
+})
+
+describe("Home's counts", () => {
+  it("the badge counts every suggestion awaiting review, past a page of them, from one summary per account", async () => {
+    const { store, registry } = serving("newPerson")
+    store.act(createAccount(JSON.stringify({ handle: "overlap", colour: "#6461e8" })))
+    const account = store.world.accounts.at(-1)!.account.id
+    for (let n = 0; n < 105; n++) store.act(arriveSuggestion(account, "post", Date.now()))
+
+    registry.mount(homeWaitingAtom)
+    const count = await new Promise<number>((resolve) => {
+      const cancel = registry.subscribe(homeWaitingAtom, (waiting) => {
+        if (waiting === undefined) return
+        queueMicrotask(() => cancel())
+        resolve(waiting)
+      }, { immediate: true })
+    })
+
+    assert.deepStrictEqual(
+      [count, requests.filter((url) => url.pathname.startsWith("/tide/suggestions")).map((url) => url.pathname)],
+      [105, ["/tide/suggestions/summary"]]
+    )
   })
 })

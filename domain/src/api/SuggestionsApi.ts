@@ -103,6 +103,32 @@ export class MediaUpload extends Schema.Class<MediaUpload>("@envoyos/tide-domain
   expiresAt: Schema.DateTimeUtc
 }) {}
 
+/**
+ * How many suggestions of one account wait for review, as Home counts them (`awaitsReview` and not past their time),
+ * the one to review next (`now` before `today` before `week`, then the soonest to expire, then the newest), and the
+ * next {@link UPCOMING} scheduled from now, the soonest first.
+ *
+ * @stability unstable
+ * @category models
+ * @since 0.1.0
+ */
+export class SuggestionSummary
+  extends Schema.Class<SuggestionSummary>("@envoyos/tide-domain/api/SuggestionsApi/SuggestionSummary")({
+    review: Schema.Int,
+    next: Schema.NullOr(Suggestion),
+    upcoming: Schema.Array(Suggestion)
+  })
+{}
+
+/**
+ * How many scheduled suggestions a {@link SuggestionSummary} holds: Home's "Coming up".
+ *
+ * @stability unstable
+ * @category constants
+ * @since 0.1.0
+ */
+export const UPCOMING = 4
+
 const id = { id: SuggestionId }
 const errors = [Forbidden, NotFound, Conflict]
 const Note = Schema.String.check(Schema.isTrimmed(), Schema.isMinLength(1), Schema.isMaxLength(2000))
@@ -112,7 +138,8 @@ const Note = Schema.String.check(Schema.isTrimmed(), Schema.isMinLength(1), Sche
  * status, kind and priority, each a repeated key, and changed `since` a time), read with their events, edited by the owner (their version beside the author's), kept,
  * scheduled (with a reminder), skipped with reasons and a note, restored within a week, noted for the agent, posted
  * (with or without the post; an unsure match confirmed or rejected), and given up to four images a post or thread part, uploaded straight to
- * storage. `feedback` groups what the owner's answers said since a time (7 days by default). Reads take `read`,
+ * storage. `summary` is what Home shows of one account: the count waiting for review, the next to review and the next
+ * scheduled. `feedback` groups what the owner's answers said since a time (7 days by default). Reads take `read`,
  * changes `write`. Another user's suggestion is `NotFound`; a move its status doesn't allow is
  * `Conflict { statusNotAllowed }`; a second open reply, mention reply or quote of one post on one account is
  * `Conflict { openTarget }` with the open one's `existingId`.
@@ -140,6 +167,11 @@ export class SuggestionsApi extends HttpApiGroup.make("suggestions").add(
     },
     success: Page(Suggestion),
     error: [Forbidden, NotFound, InvalidRequest]
+  }),
+  HttpApiEndpoint.get("summary", "/suggestions/summary", {
+    query: AccountQuery,
+    success: SuggestionSummary,
+    error: [Forbidden, NotFound]
   }),
   HttpApiEndpoint.get("feedback", "/suggestions/feedback", {
     query: { account: Schema.optionalKey(AccountId), ...SinceQuery },

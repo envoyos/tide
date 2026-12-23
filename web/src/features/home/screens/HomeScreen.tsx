@@ -1,6 +1,7 @@
 import { TZDate } from "@date-fns/tz"
 import { useAtomRefresh, useAtomValue } from "@effect/atom-react/Hooks"
 import type { Account } from "@envoyos/tide-domain/accounts/Account"
+import { UPCOMING } from "@envoyos/tide-domain/api/SuggestionsApi"
 import { textOf } from "@envoyos/tide-domain/suggestions/Draft"
 import { effectiveDraft } from "@envoyos/tide-domain/suggestions/Lifecycle"
 import { Empty } from "@envoyos/tide-ui/empty"
@@ -14,7 +15,6 @@ import { CalendarDaysIcon, ChevronRightIcon, InboxIcon, MessageCircleIcon, Users
 import { useMemo } from "react"
 import { accountOverviewsAtom, accountsAtom, scopedAccountsAtom } from "../../../atoms/accounts.ts"
 import { settingsAtom } from "../../../atoms/settings.ts"
-import { scopedOpenSuggestionsAtom } from "../../../atoms/suggestions.ts"
 import { scopedWaitingAtom, waitingKey } from "../../../atoms/waiting.ts"
 import { CaptureSetup } from "../../../components/CaptureSetup.tsx"
 import { deferred } from "../../../components/Deferred.tsx"
@@ -22,8 +22,9 @@ import { Page } from "../../../components/layout/Page.tsx"
 import { useAccountRefs } from "../../../hooks/useAccountRef.ts"
 import { useNow } from "../../../hooks/useNow.ts"
 import { SAMPLE_ACCOUNTS } from "../../../lib/samples.ts"
+import { scopedSummariesAtom } from "../atoms/home.ts"
 import { Conversation } from "../components/Conversation.tsx"
-import { inOrder, inTab, isLive } from "../model/home.ts"
+import { inOrder } from "../model/home.ts"
 
 const Sparkline = deferred(async () => (await import("@envoyos/tide-ui/chart")).Sparkline)
 const users = <UsersIcon />
@@ -125,13 +126,14 @@ function Overview(
   const refs = useAccountRefs(accounts)
   const profiles = useAtomValue(accountOverviewsAtom)
   const waiting = useAtomValue(scopedWaitingAtom)
-  const open = useAtomValue(scopedOpenSuggestionsAtom)
+  const summaries = useAtomValue(scopedSummariesAtom)
   const retryProfiles = useAtomRefresh(accountOverviewsAtom)
   const retryWaiting = useAtomRefresh(scopedWaitingAtom)
-  const retryOpen = useAtomRefresh(scopedOpenSuggestionsAtom)
+  const retrySummaries = useAtomRefresh(scopedSummariesAtom)
   const now = date.getTime()
-  const review = AsyncResult.isSuccess(open) ? inTab(open.value, "all").filter((item) => isLive(item, now)) : undefined
-  const first = review && inOrder(review, "priority")[0]
+  const summary = AsyncResult.isSuccess(summaries) ? [...summaries.value.values()] : undefined
+  const review = summary?.reduce((sum, each) => sum + each.review, 0)
+  const first = summary && inOrder(summary.flatMap((each) => each.next ?? []), "priority")[0]
   const rows = useMemo(() =>
     accounts.map((account) => {
       const overview = AsyncResult.isSuccess(profiles)
@@ -145,12 +147,12 @@ function Overview(
       }
     }), [profiles, accounts])
   const zone = date.timeZone
-  const upcoming = AsyncResult.isSuccess(open) ?
-    open.value.flatMap((item) => {
-      if (item.status !== "scheduled" || !item.scheduledAt || item.scheduledAt.epochMilliseconds < now) return []
+  const upcoming = summary ?
+    summary.flatMap((each) => each.upcoming).flatMap((item) => {
+      if (!item.scheduledAt || item.scheduledAt.epochMilliseconds < now) return []
       const at = new TZDate(item.scheduledAt.epochMilliseconds, zone)
       return [{ item, at, search: { week: format(at, "yyyy-MM-dd"), view: "day" as const } }]
-    }).toSorted((a, b) => a.at.getTime() - b.at.getTime()).slice(0, 4) :
+    }).toSorted((a, b) => a.at.getTime() - b.at.getTime()).slice(0, UPCOMING) :
     undefined
   return (
     <div className="grid min-w-0 gap-7">
@@ -165,7 +167,7 @@ function Overview(
               to="/suggestions"
               className="inline-flex min-h-9 min-w-44 items-center justify-center gap-2 rounded-full bg-ink px-4 text-sm font-bold text-on-ink hover:opacity-90 focus-ring"
             >
-              <InboxIcon className="size-4" />Suggestions{review?.length ? ` (${review.length})` : ""}
+              <InboxIcon className="size-4" />Suggestions{review ? ` (${review})` : ""}
             </Link>
           </div>
         </div>
@@ -190,7 +192,9 @@ function Overview(
               const count = AsyncResult.isSuccess(waiting)
                 ? waiting.value.filter((entry) => entry.accountId === account.id).length
                 : undefined
-              const suggestions = review?.filter((entry) => entry.accountId === account.id).length
+              const suggestions = AsyncResult.isSuccess(summaries)
+                ? summaries.value.get(account.id)?.review
+                : undefined
               return (
                 <article
                   key={account.id}
@@ -271,8 +275,8 @@ function Overview(
               Calendar <ChevronRightIcon className="size-4" />
             </Link>
           </div>
-          {AsyncResult.isFailure(open) ?
-            <LoadProblem onRetry={retryOpen}>Couldn't load scheduled drafts.</LoadProblem> :
+          {AsyncResult.isFailure(summaries) ?
+            <LoadProblem onRetry={retrySummaries}>Couldn't load scheduled drafts.</LoadProblem> :
             pending || !upcoming ?
             loadingSchedule :
             upcoming.length === 0 ?

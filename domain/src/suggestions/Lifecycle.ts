@@ -8,6 +8,7 @@ import * as Duration from "effect/Duration"
 import * as Schema from "effect/Schema"
 import { zonedOf } from "../time/LocalClock.ts"
 import type { Draft } from "./Draft.ts"
+import { isOriginal, type SuggestionKind } from "./Kinds.ts"
 
 /**
  * Where a suggestion is in its life:
@@ -151,6 +152,22 @@ export const canMove = (from: SuggestionStatus, to: SuggestionStatus): boolean =
  */
 export const isOpen = (status: SuggestionStatus): status is OpenStatus =>
   status === "proposed" || status === "kept" || status === "scheduled"
+
+/**
+ * Whether a suggestion waits for the owner's review: proposed ones of every kind, and kept replies (kept originals wait
+ * in the Calendar's tray, scheduled ones on the Calendar). None whose post match is unsure: "Is this the post?" asks.
+ *
+ * @stability unstable
+ * @category predicates
+ * @since 0.1.0
+ */
+export const awaitsReview = (suggestion: {
+  readonly kind: SuggestionKind
+  readonly status: SuggestionStatus
+  readonly match: { readonly confidence: "sure" | "unsure" } | null
+}): boolean =>
+  suggestion.match?.confidence !== "unsure" &&
+  (suggestion.status === "proposed" || (suggestion.status === "kept" && !isOriginal(suggestion.kind)))
 
 /**
  * The draft as it stands: the owner's version when they made one, else the author's.
