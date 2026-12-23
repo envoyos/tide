@@ -20,14 +20,26 @@ export const meta: PageMeta = {
 }
 
 const KIND_OPTIONS = [["reply", "Reply"], ["quote", "Quote"], ["post", "Post"], ["thread", "Thread"]] as const
-const STATE_OPTIONS = [["fresh", "New"], ["kept", "Kept"], ["edited", "With your edit"]] as const
+const STATE_OPTIONS = [
+  ["fresh", "New"],
+  ["busy", "Keeping"],
+  ["kept", "Kept"],
+  ["edited", "With your edit"],
+  ["unkeepable", "Can't keep"]
+] as const
+
+type State = (typeof STATE_OPTIONS)[number][0]
+
+// The app's words when the post it answers was never captured, so the angle can't become a suggestion.
+const NOT_KEPT = "Keep needs the post captured: open it in X while the extension runs. Use copies the words."
 
 const used = (angle: Angle) => toast.success({ title: "Kept, and X opens with it", description: angle.why })
+const copied = () => toast.success({ title: "Copied", description: "Paste it under their post on X." })
 const edit = () => toast.success({ title: "The editor opens here" })
 
 function Kinds() {
   const [kind, setKind] = useState<Angle["kind"]>("reply")
-  const [state, setState] = useState<"fresh" | "kept" | "edited">("fresh")
+  const [state, setState] = useState<State>("fresh")
   const keep = useCallback(() => setState("kept"), [])
   return (
     <div className="flex w-full max-w-[520px] flex-col gap-3">
@@ -39,11 +51,12 @@ function Kinds() {
         key={`${kind}-${state}`}
         angle={ANGLES[kind]}
         account={PERSONAL_REF}
-        onUse={used}
-        onKeep={keep}
+        onUse={state === "unkeepable" ? copied : used}
+        {...(state === "unkeepable" ? { keepNote: NOT_KEPT } : { onKeep: keep })}
         onEdit={edit}
-        kept={state !== "fresh"}
+        kept={state === "kept" || state === "edited"}
         edited={state === "edited" ? EDITS[kind] : null}
+        busy={state === "busy"}
       />
     </div>
   )
@@ -51,14 +64,22 @@ function Kinds() {
 
 export default function AngleCardPage() {
   return (
-    <Section title="Each kind" lead="Pick a kind and a state. Keep turns the card to Kept in place.">
+    <Section
+      title="Each kind"
+      lead="Pick a kind and a state. Keep turns the card to Kept in place. Keeping disables the buttons while the angle saves."
+    >
       <Preview height="xl">
         <Kinds />
       </Preview>
       <Note>
         A reply reads as the post it will be, by the account that posts it. Use keeps the angle and opens X with its
-        text in a new tab; Keep keeps it for Home; Edit opens the suggestion editor and keeps your version, shown first
+        text in a new tab. Keep keeps it for later. Edit opens the suggestion editor and keeps your version, shown first
         with a switch to the original. Nothing here posts.
+      </Note>
+      <Note>
+        When the post it answers was never captured, there is no Keep, and a line says why. Use then copies the words to
+        paste under the post on X. If you already have a reply to the post, keeping fails with "You already have a reply
+        to this post" and a link to Suggestions.
       </Note>
     </Section>
   )
