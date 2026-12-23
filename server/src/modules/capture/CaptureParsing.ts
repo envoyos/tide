@@ -3,7 +3,7 @@ import { LiveEvent } from "@envoyos/tide-domain/events/LiveEvent"
 import type { AccountId, CaptureId, UserId, XPostId, XUserId } from "@envoyos/tide-domain/Ids"
 import { pageKindOf } from "@envoyos/tide-x/Pages"
 import { PARSER_VERSION } from "@envoyos/tide-x/ParserVersion"
-import { and, eq } from "drizzle-orm"
+import { and, eq, sql } from "drizzle-orm"
 import * as Cause from "effect/Cause"
 import * as Context from "effect/Context"
 import * as Data from "effect/Data"
@@ -35,7 +35,7 @@ import { accountRows } from "./AccountRows.ts"
 import { storedRecordsOf } from "./BatchRecords.ts"
 import { diffOf, snapshotOf } from "./CaptureDiff.ts"
 import { firstFailureOf, MAX_SAMPLES, type OperationTally, type ReadCapture, readCapture } from "./Readings.ts"
-import { captureOperations, captures, parseFailures, unknownOperations } from "./tables.ts"
+import { accountCaptures, captureOperations, captures, parseFailures, unknownOperations } from "./tables.ts"
 
 // What the security log says a verification came from.
 const EXTENSION = { address: "", from: "the extension" }
@@ -359,6 +359,17 @@ export class CaptureParsing extends Context.Service<CaptureParsing, {
             capturedTo: times.length === 0 ? null : DateTime.makeUnsafe(Math.max(...times)),
             flags: read.skew === 0 ? [] : ["clockSkew"]
           }).where(owned(userId, captureId))
+          // In key order, so parses of the user lock these rows one way round.
+          const accountIds = [...new Set(written.found.values())].sort()
+          if (accountIds.length > 0) {
+            yield* tx.insert(accountCaptures).values(
+              accountIds.map((accountId) => ({ userId, accountId, lastReceivedAt: loaded.row.receivedAt }))
+            ).onConflictDoUpdate({
+              target: [accountCaptures.userId, accountCaptures.accountId],
+              set: { lastReceivedAt: sql`excluded.last_received_at` },
+              setWhere: sql`excluded.last_received_at > ${accountCaptures.lastReceivedAt}`
+            })
+          }
           for (const post of written.rows.ownMedia) yield* queue(userId, "media.copy", { post: post.id })
           return { ...written, status }
         })).pipe(

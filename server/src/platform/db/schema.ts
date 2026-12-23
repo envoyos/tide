@@ -12,6 +12,7 @@ export { conversationMessages, conversations } from "../../modules/ask/tables.ts
 export { auditEvents } from "../../modules/audit/tables.ts"
 export { morningBriefs } from "../../modules/brief/tables.ts"
 export {
+  accountCaptures,
   captureOperations,
   captures,
   parseFailures,

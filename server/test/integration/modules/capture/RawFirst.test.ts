@@ -39,7 +39,7 @@ layer(TestFeatures)("Captures, raw first", (it) => {
       const { user } = yield* ownerFixture
       const account = yield* (yield* Accounts).create(user.id, accountInput(VIEWER.handle))
       const service = yield* Captures
-      yield* ingest(user.id, [responseRecord("HomeTimeline", { viewer: VIEWER })])
+      const captureId = yield* ingest(user.id, [responseRecord("HomeTimeline", { viewer: VIEWER })])
       const first = (yield* service.health(user.id)).accounts.find((row) => row.accountId === account.id)
       assert.strictEqual(first?.captures, 1)
       assert.isNotNull(first?.lastCaptureAt)
@@ -47,6 +47,11 @@ layer(TestFeatures)("Captures, raw first", (it) => {
       const later = (yield* service.health(user.id)).accounts.find((row) => row.accountId === account.id)
       assert.strictEqual(later?.captures, 0)
       assert.deepStrictEqual(later?.lastCaptureAt, first?.lastCaptureAt)
+      // A newer upload moves it on; parsing the older one again doesn't move it back.
+      yield* ingest(user.id, [responseRecord("HomeTimeline", { viewer: VIEWER })])
+      yield* (yield* CaptureParsing).parse(user.id, captureId)
+      const newest = (yield* service.health(user.id)).accounts.find((row) => row.accountId === account.id)
+      assert.strictEqual(newest?.lastCaptureAt?.epochMilliseconds, yield* Clock.currentTimeMillis)
     }))
 
   describe("receive", () => {

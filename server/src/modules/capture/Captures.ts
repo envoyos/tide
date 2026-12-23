@@ -25,7 +25,7 @@ import { settings } from "../settings/tables.ts"
 import { fateOf } from "./BatchRecords.ts"
 import { CaptureParsing } from "./CaptureParsing.ts"
 import { CLOCK_SKEW_MS } from "./Readings.ts"
-import { captureOperations, captures, unknownOperations } from "./tables.ts"
+import { accountCaptures, captureOperations, captures, unknownOperations } from "./tables.ts"
 
 /**
  * The most a batch may hold once unzipped: a guard against a small upload that unzips into gigabytes.
@@ -261,11 +261,10 @@ export class Captures extends Context.Service<Captures, {
         const since = DateTime.subtract(yield* DateTime.now, { days: CAPTURE_HEALTH_DAYS })
         const active = yield* accounts.list(userId)
         // Keep the all-time last upload even when the account has been silent for the whole reporting week.
-        const accountId = sql<string>`unnest(${captures.accountIds})`
-        const last = yield* db.select({
-          accountId,
-          at: sql`max(${captures.receivedAt})`.mapWith(captures.receivedAt)
-        }).from(captures).where(eq(captures.userId, userId)).groupBy(accountId)
+        const last = new Map(
+          (yield* db.select().from(accountCaptures).where(eq(accountCaptures.userId, userId)))
+            .map((row) => [row.accountId, row.lastReceivedAt])
+        )
         const recent = yield* db.select({
           accountIds: captures.accountIds,
           receivedAt: captures.receivedAt,
@@ -306,7 +305,9 @@ export class Captures extends Context.Service<Captures, {
         const byOperation = new Map<string, Array<typeof unknown[number]>>()
         for (const row of unknown) {
           if (captureRule(row.operation) !== "dropped" || isBackground(row.operation)) continue
-          byOperation.set(row.operation, [...(byOperation.get(row.operation) ?? []), row])
+          const rows = byOperation.get(row.operation)
+          if (rows === undefined) byOperation.set(row.operation, [row])
+          else rows.push(row)
         }
 
         return new CaptureHealth({
@@ -324,7 +325,7 @@ export class Captures extends Context.Service<Captures, {
             }
             return {
               accountId: account.id,
-              lastCaptureAt: last.find((row) => row.accountId === account.id)?.at ?? null,
+              lastCaptureAt: last.get(account.id) ?? null,
               captures: mine.length,
               failing: [...failing.values()].sort((a, b) => b.failures - a.failures)
             }

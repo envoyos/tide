@@ -1,3 +1,10 @@
+CREATE TABLE "account_captures" (
+	"user_id" uuid,
+	"account_id" uuid,
+	"last_received_at" timestamp with time zone NOT NULL,
+	CONSTRAINT "account_captures_pkey" PRIMARY KEY("user_id","account_id")
+);
+--> statement-breakpoint
 CREATE TABLE "account_daily" (
 	"user_id" uuid,
 	"account_id" uuid,
@@ -838,6 +845,8 @@ CREATE INDEX "unknown_operations_user_seen_idx" ON "unknown_operations" ("user_i
 CREATE INDEX "views_user_account_at_idx" ON "views" ("user_id","account_id","at");--> statement-breakpoint
 CREATE INDEX "views_user_post_idx" ON "views" ("user_id","x_post_id");--> statement-breakpoint
 CREATE INDEX "x_notifications_user_account_at_idx" ON "x_notifications" ("user_id","account_id","at");--> statement-breakpoint
+ALTER TABLE "account_captures" ADD CONSTRAINT "account_captures_user_id_users_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE;--> statement-breakpoint
+ALTER TABLE "account_captures" ADD CONSTRAINT "account_captures_user_id_account_id_accounts_user_id_id_fkey" FOREIGN KEY ("user_id","account_id") REFERENCES "accounts"("user_id","id") ON DELETE CASCADE;--> statement-breakpoint
 ALTER TABLE "account_daily" ADD CONSTRAINT "account_daily_user_id_users_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE;--> statement-breakpoint
 ALTER TABLE "account_daily" ADD CONSTRAINT "account_daily_user_id_account_id_accounts_user_id_id_fkey" FOREIGN KEY ("user_id","account_id") REFERENCES "accounts"("user_id","id") ON DELETE CASCADE;--> statement-breakpoint
 ALTER TABLE "account_health_daily" ADD CONSTRAINT "account_health_daily_user_id_users_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE;--> statement-breakpoint

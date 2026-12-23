@@ -4,6 +4,7 @@ import { sql } from "drizzle-orm"
 import { boolean, foreignKey, index, integer, pgTable, primaryKey, text, uniqueIndex } from "drizzle-orm/pg-core"
 import * as Schema from "effect/Schema"
 import { dateTimeUtc, jsonbSchema, typeId } from "../../platform/db/columns.ts"
+import { accounts } from "../accounts/tables.ts"
 import { userId } from "../users/tables.ts"
 
 /**
@@ -54,6 +55,24 @@ export const captures = pgTable("captures", {
   // An account's last capture: found by its id, not by walking back through every capture of the user.
   index("captures_account_ids_idx").using("gin", table.accountIds),
   index("captures_stored_idx").on(table.dispatchedAt).where(sql`${table.status} = 'stored'`)
+])
+
+/**
+ * When each of the user's accounts last had a capture: the latest `received_at` of the captures parsed for it. Parsing
+ * keeps it, so capture health reads one row per account instead of every capture; sweeping old captures leaves it.
+ *
+ * @stability unstable
+ * @category operations
+ * @since 0.1.0
+ */
+export const accountCaptures = pgTable("account_captures", {
+  userId: userId(),
+  accountId: typeId<AccountId>("account")("account_id").notNull(),
+  lastReceivedAt: dateTimeUtc("last_received_at").notNull()
+}, (table) => [
+  primaryKey({ columns: [table.userId, table.accountId] }),
+  foreignKey({ columns: [table.userId, table.accountId], foreignColumns: [accounts.userId, accounts.id] })
+    .onDelete("cascade")
 ])
 
 /**
