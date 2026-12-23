@@ -1,19 +1,13 @@
-import { type ReactNode, useCallback, useState } from "react"
-
 import { Button } from "@envoyos/tide-ui/button"
-import { Tooltip, TooltipContent, TooltipTrigger } from "@envoyos/tide-ui/tooltip"
-import {
-  ArrowRightIcon,
-  CopyIcon,
-  MoreHorizontalIcon,
-  PlusIcon,
-  SendIcon,
-  SettingsIcon,
-  Trash2Icon
-} from "lucide-react"
 
-import { ConfirmDialog } from "../../docs/confirm-dialog.tsx"
-import { Preview, PropsTable, Section, Specimen } from "../../docs/kit.tsx"
+import { Preview, PropsTable, Section } from "../../docs/kit.tsx"
+import disabled from "../../examples/button/Disabled.tsx?example"
+import iconButtons from "../../examples/button/IconButtons.tsx?example"
+import longLabels from "../../examples/button/LongLabels.tsx?example"
+import pending from "../../examples/button/Pending.tsx?example"
+import sizes from "../../examples/button/Sizes.tsx?example"
+import variants from "../../examples/button/Variants.tsx?example"
+import withIcons from "../../examples/button/WithIcons.tsx?example"
 import type { PageMeta } from "../../registry.ts"
 
 export const meta: PageMeta = {
@@ -24,19 +18,6 @@ export const meta: PageMeta = {
   uses: ["@ui-sdk/react/button", "web-haptics"]
 }
 
-/** Stays focusable and hoverable so its tooltip can say why it is disabled. */
-const DISABLED_TRIGGER = <Button disabled focusableWhenDisabled />
-
-const wait = () => new Promise((resolve) => setTimeout(resolve, 1800))
-
-const deploy = wait
-const saveChanges = wait
-
-const share = () => navigator.clipboard.writeText("https://app.example.com/p/website")
-const copyId = () => navigator.clipboard.writeText("prj_1")
-
-const SIZES = ["xs", "sm", "md", "lg", "xl"] as const
-const ICON_SIZES = ["icon-xs", "icon-sm", "icon", "icon-lg"] as const
 const VARIANTS = [
   "primary",
   "secondary",
@@ -95,108 +76,11 @@ const PROPS = [
   }
 ] as const
 
-function ConfirmButton({
-  variant,
-  size,
-  label,
-  children,
-  title,
-  description,
-  confirmLabel
-}: {
-  readonly variant: "danger" | "danger-soft"
-  readonly size?: "md" | "icon"
-  readonly label?: string
-  readonly children: ReactNode
-  readonly title: string
-  readonly description: string
-  readonly confirmLabel: string
-}) {
-  const [open, setOpen] = useState(false)
-  const ask = useCallback(() => setOpen(true), [])
-  const close = useCallback(() => setOpen(false), [])
-  return (
-    <>
-      <Button variant={variant} size={size ?? "md"} aria-label={label} onClick={ask}>
-        {children}
-      </Button>
-      <ConfirmDialog
-        open={open}
-        onOpenChange={setOpen}
-        title={title}
-        description={description}
-        confirmLabel={confirmLabel}
-        onConfirm={close}
-      />
-    </>
-  )
-}
-
 export default function ButtonPage() {
   return (
     <>
       <Section title="Variants">
-        <Preview
-          code={`<Button>Continue</Button>
-<Button variant="secondary">Add member</Button>
-<Button variant="outline">Share</Button>
-<Button variant="accent">Upgrade</Button>
-<Button variant="danger-soft">Clear history</Button>`}
-        >
-          <Specimen label="primary">
-            <Button>Continue</Button>
-          </Specimen>
-          <Specimen label="secondary">
-            <Button variant="secondary">
-              Add member
-            </Button>
-          </Specimen>
-          <Specimen label="soft">
-            <Button variant="soft">
-              Edit
-            </Button>
-          </Specimen>
-          <Specimen label="outline">
-            <Button variant="outline" onClick={share}>
-              Share
-            </Button>
-          </Specimen>
-          <Specimen label="ghost">
-            <Button variant="ghost">
-              Cancel
-            </Button>
-          </Specimen>
-          <Specimen label="accent">
-            <Button variant="accent">
-              Upgrade
-            </Button>
-          </Specimen>
-          <Specimen label="danger">
-            <ConfirmButton
-              variant="danger"
-              title="Delete the Website project?"
-              description="The project, its 24 tasks and its files are gone for good."
-              confirmLabel="Delete"
-            >
-              Delete
-            </ConfirmButton>
-          </Specimen>
-          <Specimen label="danger-soft">
-            <ConfirmButton
-              variant="danger-soft"
-              title="Clear your history?"
-              description="Recent searches and opened files are forgotten on every device."
-              confirmLabel="Clear history"
-            >
-              Clear history
-            </ConfirmButton>
-          </Specimen>
-          <Specimen label="link">
-            <Button variant="link">
-              View changelog
-            </Button>
-          </Specimen>
-        </Preview>
+        <Preview example={variants} />
       </Section>
 
       <Section title="On a card">
@@ -212,162 +96,39 @@ export default function ButtonPage() {
       </Section>
 
       <Section title="Sizes">
-        <Preview
-          code={`<Button size="xs">Deploy</Button>\n<Button size="lg">Deploy</Button>\n<Button size="xl" shape="pill">Deploy</Button>`}
-        >
-          {SIZES.map((size) => (
-            <Specimen key={size} label={size}>
-              <Button size={size} onClick={deploy} pendingAnnouncement="Deploying">
-                Deploy
-              </Button>
-            </Specimen>
-          ))}
-          <Specimen label="xl, pill">
-            <Button size="xl" shape="pill">
-              Get started
-            </Button>
-          </Specimen>
-        </Preview>
+        <Preview example={sizes} />
       </Section>
 
       <Section title="With icons">
-        <Preview
-          code={`<Button><PlusIcon /> New project</Button>\n<Button size="icon" variant="soft" aria-label="Send"><SendIcon /></Button>`}
-        >
-          <Button variant="secondary">
-            <PlusIcon aria-hidden="true" />
-            New project
-          </Button>
-          <Button>
-            Continue
-            <ArrowRightIcon aria-hidden="true" />
-          </Button>
-          <Button size="icon" variant="soft" aria-label="Send">
-            <SendIcon aria-hidden="true" />
-          </Button>
-          <ConfirmButton
-            variant="danger-soft"
-            size="icon"
-            label="Delete"
-            title="Delete this task?"
-            description="Its comments and attachments are deleted with it."
-            confirmLabel="Delete task"
-          >
-            <Trash2Icon aria-hidden="true" />
-          </ConfirmButton>
-        </Preview>
+        <Preview example={withIcons} />
       </Section>
 
       <Section
         title="Icon buttons"
         lead="Name each with aria-label."
       >
-        <Preview
-          code={`<Button size="icon-sm" variant="ghost" aria-label="Settings"><SettingsIcon /></Button>`}
-        >
-          {ICON_SIZES.map((size) => (
-            <Specimen key={size} label={size}>
-              <Button size={size} variant="secondary" aria-label="Copy project id" onClick={copyId}>
-                <CopyIcon aria-hidden="true" />
-              </Button>
-            </Specimen>
-          ))}
-          <Specimen label="ghost">
-            <Button size="icon" variant="ghost" aria-label="Settings">
-              <SettingsIcon aria-hidden="true" />
-            </Button>
-          </Specimen>
-          <Specimen label="outline">
-            <Button size="icon" variant="outline" aria-label="More">
-              <MoreHorizontalIcon aria-hidden="true" />
-            </Button>
-          </Specimen>
-          <Specimen label="pill">
-            <Button size="icon" shape="pill" aria-label="Add a task">
-              <PlusIcon aria-hidden="true" />
-            </Button>
-          </Specimen>
-        </Preview>
+        <Preview example={iconButtons} />
       </Section>
 
       <Section
         title="Pending"
         lead="The width never changes while pending."
       >
-        <Preview
-          code={`<Button onClick={() => deploy()} pendingAnnouncement="Deploying">Deploy</Button>
-<Button loading>Saving</Button>`}
-        >
-          <Button onClick={deploy} pendingAnnouncement="Deploying">
-            Deploy
-          </Button>
-          <Button variant="secondary" onClick={saveChanges} pendingAnnouncement="Saving">
-            Save changes
-          </Button>
-          <Button variant="outline" loading>
-            Loading
-          </Button>
-          <Button variant="accent" loading>
-            Upgrading
-          </Button>
-          <Button variant="danger" loading>
-            Deleting
-          </Button>
-          <Button size="icon" variant="soft" loading aria-label="Sending">
-            <SendIcon aria-hidden="true" />
-          </Button>
-        </Preview>
+        <Preview example={pending} />
       </Section>
 
       <Section
         title="Disabled"
         lead="Keep it focusable when a tooltip explains why."
       >
-        <Preview
-          code={`<Tooltip>
-  <TooltipTrigger render={<Button disabled focusableWhenDisabled />}>Deploy</TooltipTrigger>
-  <TooltipContent>Add a title to deploy</TooltipContent>
-</Tooltip>`}
-        >
-          {VARIANTS.map((variant) => (
-            <Button key={variant} variant={variant} disabled>
-              {variant}
-            </Button>
-          ))}
-          <Tooltip>
-            <TooltipTrigger render={DISABLED_TRIGGER}>
-              Deploy
-            </TooltipTrigger>
-            <TooltipContent>Add a title to deploy</TooltipContent>
-          </Tooltip>
-        </Preview>
+        <Preview example={disabled} />
       </Section>
 
       <Section
         title="Long and short labels"
         lead="Labels never wrap. Wrap one in a truncate span to clip it."
       >
-        <Preview
-          code={`<Button block><span className="truncate">Invite a_very_long_name@example.com</span></Button>`}
-        >
-          <div className="flex w-full max-w-[280px] flex-col gap-3">
-            <Button block>
-              Continue with email
-            </Button>
-            <Button block variant="secondary">
-              <PlusIcon aria-hidden="true" />
-              <span className="truncate">Invite a_very_long_email_address_that_keeps_going@example.com</span>
-            </Button>
-            <div className="flex gap-2">
-              <Button variant="outline">
-                OK
-              </Button>
-              <Button variant="ghost">
-                No
-              </Button>
-            </div>
-          </div>
-        </Preview>
+        <Preview example={longLabels} />
       </Section>
 
       <Section title="Props">
