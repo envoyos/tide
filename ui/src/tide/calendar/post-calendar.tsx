@@ -1,7 +1,8 @@
 import { POSTING_LIMITS } from "@envoyos/tide-domain/plan/Timing"
-import type { QuietHours } from "@envoyos/tide-domain/settings/Settings"
+import { isQuiet, type QuietHours } from "@envoyos/tide-domain/settings/Settings"
 import { useHotkey } from "@tanstack/react-hotkeys"
 import { addDays, format } from "date-fns"
+import * as DateTime from "effect/DateTime"
 import {
   type KeyboardEvent,
   type PointerEvent,
@@ -22,10 +23,10 @@ import { CalendarHeader } from "./calendar-header.tsx"
 import { DraftTray, type TrayPlacement } from "./draft-tray.tsx"
 import { atMinutes, minutesOfDay, timeLabel } from "./layout.ts"
 import type { CalendarLink } from "./links.ts"
-import type { CalendarAccount, CalendarDraft, CalendarPost, CalendarView, PostingLimits } from "./model.ts"
+import type { CalendarAccount, CalendarDraft, CalendarPost, CalendarView } from "./model.ts"
 import { DAYS_OF, periodDays, periodStart, rangeLabel } from "./period.ts"
 import type { BlockPost } from "./post-block.tsx"
-import { fullDays, isQuietAt, quietSpans, resistQuiet, type RulePost, spacingOf } from "./rules.ts"
+import { fullDays, quietSpans, resistQuiet, type RulePost, spacingOf } from "./rules.ts"
 import { ShortcutsDialog } from "./shortcuts-dialog.tsx"
 import { SlotPicker } from "./slot-picker.tsx"
 import { TimeGrid } from "./time-grid.tsx"
@@ -39,15 +40,13 @@ import type { DragLook } from "./week-view-grid.tsx"
 import { TIME_AXIS_WIDTH } from "./week-view-time-axis.tsx"
 
 export type { CalendarLink } from "./links.ts"
-export type { CalendarAccount, CalendarDraft, CalendarPost, CalendarView, PostingLimits } from "./model.ts"
+export type { CalendarAccount, CalendarDraft, CalendarPost, CalendarView } from "./model.ts"
 
 export interface PostCalendarProps {
   readonly posts: ReadonlyArray<CalendarPost>
   /** Accepted drafts with no time yet: the tray. */
   readonly drafts: ReadonlyArray<CalendarDraft>
   readonly accounts: ReadonlyArray<CalendarAccount>
-  /** The domain's `POSTING_LIMITS` unless given. */
-  readonly limits?: PostingLimits
   readonly quietHours?: QuietHours | null
   /** The user's time zone; the viewer's without one. */
   readonly timeZone?: string
@@ -125,7 +124,8 @@ function useControllable<A>(value: A | undefined, initial: () => A, onChange: ((
  */
 export function PostCalendar(props: PostCalendarProps) {
   const { accounts, dayEndHour = 24, dayStartHour = 6, hourCycle = 24, timeZone } = props
-  const limits = props.limits ?? POSTING_LIMITS
+  // The domain reads days and quiet hours in a named zone: the viewer's, without one
+  const zone = timeZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone
   const narrow = useMediaQuery("(max-width: 639px)")
   const phone = props.phone ?? narrow
   const now = useNow(timeZone)
@@ -165,8 +165,7 @@ export function PostCalendar(props: PostCalendarProps) {
     () =>
       blocks.map((block) => ({
         ...block,
-        at: fromWallClock(block.start, timeZone).getTime(),
-        day: dayKey(block.start)
+        at: fromWallClock(block.start, timeZone).getTime()
       })),
     [blocks, timeZone]
   )
@@ -186,7 +185,7 @@ export function PostCalendar(props: PostCalendarProps) {
     // The pointer's minutes run past midnight-relative time only within one day: resist that day's clock
     return (minutes: number) => resistQuiet(minutes, quiet, grid)
   }, [quiet, dayStartHour, dayEndHour])
-  const full = useMemo(() => fullDays(rulePosts, limits), [rulePosts, limits])
+  const full = useMemo(() => fullDays(rulePosts, zone), [rulePosts, zone])
   const when = useCallback((at: Date) => `${format(at, "EEEE")}, ${timeLabel(minutesOfDay(at), hourCycle)}`, [
     hourCycle
   ])
@@ -195,22 +194,17 @@ export function PostCalendar(props: PostCalendarProps) {
 
   /** What the rules say about putting `item` at `at`: its spacing, quiet hours, and why it is amber or resists. */
   const rulesAt = useCallback((item: Pick<CalendarDraft, "id" | "accountId" | "original">, at: Date) => {
-    const spacing = spacingOf(rulePosts, {
-      id: item.id,
-      accountId: item.accountId,
-      original: item.original,
-      at: fromWallClock(at, timeZone).getTime(),
-      day: dayKey(at)
-    }, limits)
-    const isQuiet = isQuietAt(props.quietHours, minutesOfDay(at))
+    const epoch = fromWallClock(at, timeZone).getTime()
+    const spacing = spacingOf(rulePosts, { ...item, at: epoch }, zone)
+    const quiet = isQuiet({ timeZone: zone, quietHours: quietHours ?? null }, DateTime.makeUnsafe(epoch))
     const tooClose = spacing.tooClose.length > 0
     return {
       spacing,
-      quiet: isQuiet,
+      quiet,
       warn: tooClose || spacing.dayFull,
-      note: noteOf([tooClose && "too close", spacing.dayFull && "day full", isQuiet && "quiet hours"])
+      note: noteOf([tooClose && "too close", spacing.dayFull && "day full", quiet && "quiet hours"])
     }
-  }, [limits, props.quietHours, rulePosts, timeZone])
+  }, [quietHours, rulePosts, timeZone, zone])
 
   const step = useCallback((direction: -1 | 1) => setDate(addDays(date, direction * DAYS_OF[view])), [
     setDate,
@@ -323,10 +317,10 @@ export function PostCalendar(props: PostCalendarProps) {
       note: onGrid ? rules.note : undefined,
       tooClose: new Set(onGrid ? rules.spacing.tooClose : []),
       count: onGrid && item.original ?
-        { day: dayKey(at), originals: rules.spacing.originals, limit: limits.originalsPerDay } :
+        { day: dayKey(at), originals: rules.spacing.originals, limit: POSTING_LIMITS.originalsPerDay } :
         null
     }
-  }, [drag, limits.originalsPerDay, now, placing, rulesAt, x, y])
+  }, [drag, now, placing, rulesAt, x, y])
 
   const trayPlacement = useMemo((): TrayPlacement | null => {
     if (!placing || !dragLook) return null

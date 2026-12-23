@@ -1,15 +1,7 @@
 import { assert, describe, it } from "@effect/vitest"
 
-import {
-  fullDays,
-  isQuietAt,
-  quietSpans,
-  resistQuiet,
-  type RulePost,
-  spacingOf
-} from "../../../src/tide/calendar/rules.ts"
+import { fullDays, quietSpans, resistQuiet, type RulePost, spacingOf } from "../../../src/tide/calendar/rules.ts"
 
-const LIMITS = { originalsPerDay: 3, minutesBetween: 90 }
 const HOUR = 3_600_000
 const NINE = Date.UTC(2026, 11, 10, 9)
 
@@ -17,17 +9,16 @@ const post = (id: string, at: number, extra: Partial<RulePost> = {}): RulePost =
   id,
   accountId: "a",
   at,
-  day: "2026-12-10",
   original: true,
   state: "scheduled",
   ...extra
 })
 
 describe("spacingOf", () => {
-  const placed = { id: "moving", accountId: "a", at: NINE, day: "2026-12-10", original: true }
+  const placed = { id: "moving", accountId: "a", at: NINE, original: true }
 
   it("an original alone on its day: nothing too close, one original", () => {
-    assert.deepStrictEqual(spacingOf([], placed, LIMITS), { tooClose: [], originals: 1, dayFull: false })
+    assert.deepStrictEqual(spacingOf([], placed, "UTC"), { tooClose: [], originals: 1, dayFull: false })
   })
 
   it.each([
@@ -35,7 +26,7 @@ describe("spacingOf", () => {
     ["90 minutes away is far enough", 90 * 60_000, []],
     ["89 minutes before is too close", -89 * 60_000, ["b"]]
   ])("%s", (_, offset, expected) => {
-    assert.deepStrictEqual(spacingOf([post("b", NINE + offset)], placed, LIMITS).tooClose, expected)
+    assert.deepStrictEqual(spacingOf([post("b", NINE + offset)], placed, "UTC").tooClose, expected)
   })
 
   it.each([
@@ -44,7 +35,7 @@ describe("spacingOf", () => {
     ["a proposed time", { state: "proposed" as const }],
     ["the moved post itself", { id: "moving" }]
   ])("%s never counts", (_, extra) => {
-    assert.deepStrictEqual(spacingOf([post("b", NINE + 60_000, extra)], placed, LIMITS), {
+    assert.deepStrictEqual(spacingOf([post("b", NINE + 60_000, extra)], placed, "UTC"), {
       tooClose: [],
       originals: 1,
       dayFull: false
@@ -52,29 +43,35 @@ describe("spacingOf", () => {
   })
 
   it("a posted original counts", () => {
-    assert.deepStrictEqual(spacingOf([post("b", NINE + 60_000, { state: "posted" })], placed, LIMITS).tooClose, [
+    assert.deepStrictEqual(spacingOf([post("b", NINE + 60_000, { state: "posted" })], placed, "UTC").tooClose, [
       "b"
     ])
   })
 
   it("a third original fills the day without passing it", () => {
     const posts = [post("b", NINE + 3 * HOUR), post("c", NINE + 6 * HOUR)]
-    assert.deepStrictEqual(spacingOf(posts, placed, LIMITS), { tooClose: [], originals: 3, dayFull: false })
+    assert.deepStrictEqual(spacingOf(posts, placed, "UTC"), { tooClose: [], originals: 3, dayFull: false })
   })
 
   it("a fourth original passes the limit", () => {
     const posts = [post("b", NINE + 3 * HOUR), post("c", NINE + 6 * HOUR), post("d", NINE + 9 * HOUR)]
-    assert.deepStrictEqual(spacingOf(posts, placed, LIMITS), { tooClose: [], originals: 4, dayFull: true })
+    assert.deepStrictEqual(spacingOf(posts, placed, "UTC"), { tooClose: [], originals: 4, dayFull: true })
   })
 
   it("originals on another day are not counted for this one", () => {
-    const posts = [post("b", NINE + 24 * HOUR, { day: "2026-12-11" })]
-    assert.deepStrictEqual(spacingOf(posts, placed, LIMITS).originals, 1)
+    const posts = [post("b", NINE + 24 * HOUR)]
+    assert.deepStrictEqual(spacingOf(posts, placed, "UTC").originals, 1)
+  })
+
+  it("days are read in the time zone: 20:00 UTC is the next day in Kolkata", () => {
+    const posts = [post("b", NINE + 11 * HOUR)]
+    assert.deepStrictEqual(spacingOf(posts, placed, "UTC").originals, 2)
+    assert.deepStrictEqual(spacingOf(posts, placed, "Asia/Kolkata").originals, 1)
   })
 
   it("a reply breaks no limit", () => {
     const posts = [post("b", NINE + 60_000)]
-    assert.deepStrictEqual(spacingOf(posts, { ...placed, original: false }, LIMITS), {
+    assert.deepStrictEqual(spacingOf(posts, { ...placed, original: false }, "UTC"), {
       tooClose: [],
       originals: 0,
       dayFull: false
@@ -85,14 +82,14 @@ describe("spacingOf", () => {
 describe("fullDays", () => {
   it("a day with four originals of one account", () => {
     const posts = ["b", "c", "d", "e"].map((id, index) => post(id, NINE + index * 2 * HOUR))
-    assert.deepStrictEqual([...fullDays(posts, LIMITS)], ["2026-12-10"])
+    assert.deepStrictEqual([...fullDays(posts, "UTC")], ["2026-12-10"])
   })
 
   it("four originals across two accounts fill nothing", () => {
     const posts = ["b", "c", "d", "e"].map((id, index) =>
       post(id, NINE + index * 2 * HOUR, { accountId: index % 2 === 0 ? "a" : "z" })
     )
-    assert.deepStrictEqual([...fullDays(posts, LIMITS)], [])
+    assert.deepStrictEqual([...fullDays(posts, "UTC")], [])
   })
 
   it("proposed times and replies are not counted", () => {
@@ -102,7 +99,7 @@ describe("fullDays", () => {
       post("d", NINE + 2 * HOUR, { state: "proposed" }),
       post("e", NINE + 3 * HOUR, { original: false })
     ]
-    assert.deepStrictEqual([...fullDays(posts, LIMITS)], [])
+    assert.deepStrictEqual([...fullDays(posts, "UTC")], [])
   })
 })
 
@@ -117,18 +114,6 @@ describe("quietSpans", () => {
     ["overnight, ending before the grid starts", { from: "23:00", to: "05:00" }, [{ from: 1380, to: 1440 }]]
   ])("%s", (_, quiet, expected) => {
     assert.deepStrictEqual(quietSpans(quiet, 6, 24), expected)
-  })
-})
-
-describe("isQuietAt", () => {
-  const quiet = { from: "22:00", to: "08:00" }
-  it.each([
-    ["the start is quiet", 22 * 60, true],
-    ["past midnight is quiet", 60, true],
-    ["the end is not", 8 * 60, false],
-    ["midday is not", 12 * 60, false]
-  ])("%s", (_, minutes, expected) => {
-    assert.strictEqual(isQuietAt(quiet, minutes), expected)
   })
 })
 

@@ -56,6 +56,44 @@ export interface Clock {
 }
 
 /**
+ * Where an original at `at` (epoch milliseconds) stands among the account's other originals posted or scheduled
+ * (`others`): the ones within `POSTING_LIMITS.minutesBetween` of it, how many share its day in `timeZone`, and whether
+ * that day is already full. The caller picks `others`: replies and the post itself never count.
+ *
+ * **Example** (A second original an hour later)
+ *
+ * ```ts import.meta.vitest
+ * import { assert } from "@effect/vitest"
+ * import { spacing } from "@envoyos/tide-domain/plan/Timing"
+ *
+ * const nine = Date.UTC(2026, 11, 7, 9)
+ * const placed = spacing(nine + 3_600_000, [{ id: "a", at: nine }], "UTC")
+ * assert.deepStrictEqual(placed, { tooClose: [{ id: "a", at: nine }], sameDay: 1, dayFull: false })
+ * ```
+ *
+ * @stability unstable
+ * @category constructors
+ * @since 0.1.0
+ */
+export const spacing = <A extends { readonly at: number }>(
+  at: number,
+  others: ReadonlyArray<A>,
+  timeZone: string
+): {
+  readonly tooClose: ReadonlyArray<A>
+  readonly sameDay: number
+  readonly dayFull: boolean
+} => {
+  const day = dayOf(at, timeZone)
+  const sameDay = others.filter((other) => dayOf(other.at, timeZone) === day).length
+  return {
+    tooClose: others.filter((other) => Math.abs(other.at - at) < POSTING_LIMITS.minutesBetween * MINUTE),
+    sameDay,
+    dayFull: sameDay >= POSTING_LIMITS.originalsPerDay
+  }
+}
+
+/**
  * The warnings for posting an original at `at` (epoch milliseconds), given the account's other originals posted or
  * scheduled (`others`): its day already full, another too close, or the user's quiet hours.
  *
@@ -78,23 +116,22 @@ export const scheduleWarnings = (
     })
   }
   if (!original) return warnings
-  const day = dayOf(at, clock.timeZone)
-  const sameDay = others.filter((other) => dayOf(other, clock.timeZone) === day).length
-  if (sameDay >= POSTING_LIMITS.originalsPerDay) {
+  const placed = spacing(at, others.map((other) => ({ at: other })), clock.timeZone)
+  if (placed.dayFull) {
     warnings.push({
       rule: "dayFull",
       severity: "warning",
-      message: `The account already has ${sameDay} posts that day: one good post beats three average ones.`
+      message: `The account already has ${placed.sameDay} posts that day: one good post beats three average ones.`
     })
   }
-  const nearest = Math.min(...others.map((other) => Math.abs(other - at)))
-  if (nearest < POSTING_LIMITS.minutesBetween * MINUTE) {
+  if (placed.tooClose.length > 0) {
+    const nearest = Math.min(...placed.tooClose.map((other) => Math.abs(other.at - at)))
     warnings.push({
       rule: "tooClose",
       severity: "warning",
       message: `${
         Math.round(nearest / MINUTE)
-      } minutes from another post of the account: space them at least 90 minutes apart.`
+      } minutes from another post of the account: space them at least ${POSTING_LIMITS.minutesBetween} minutes apart.`
     })
   }
   return warnings

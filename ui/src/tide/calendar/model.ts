@@ -33,11 +33,5 @@ export interface CalendarDraft {
   readonly original: boolean
 }
 
-/** The posting limits per account: originals a day, and minutes between two of them (`POSTING_LIMITS` by default). */
-export interface PostingLimits {
-  readonly originalsPerDay: number
-  readonly minutesBetween: number
-}
-
 /** The views: a week, three days, a day, and the coming days as a list (the phone's fallback). */
 export type CalendarView = "week" | "3day" | "day" | "agenda"

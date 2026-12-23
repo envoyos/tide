@@ -1,64 +1,65 @@
 /**
- * tide's posting rules as the calendar draws them: the domain's limits (`scheduleWarnings` in
- * `@envoyos/tide-domain/plan/Timing`) read live while a post is dragged, and the quiet hours as tinted spans.
+ * tide's posting rules as the calendar draws them: the domain's spacing (`spacing` in `@envoyos/tide-domain/plan/Timing`)
+ * read live while a post is dragged, and the quiet hours as tinted spans.
  */
+import { POSTING_LIMITS, spacing } from "@envoyos/tide-domain/plan/Timing"
 import type { QuietHours } from "@envoyos/tide-domain/settings/Settings"
+import { dayOf } from "@envoyos/tide-domain/time/LocalClock"
 
-import type { CalendarPost, PostingLimits } from "./model.ts"
+import type { CalendarPost } from "./model.ts"
 
-/** A post the rules read: its day (`YYYY-MM-DD` on the calendar's clock) worked out by the caller. */
+/** A post the rules read. */
 export interface RulePost {
   readonly id: string
   readonly accountId: string
   readonly at: number
-  readonly day: string
   readonly original: boolean
   readonly state: CalendarPost["state"]
 }
 
 /** What placing a post at a time would break: the account's originals too close to it, and its day's originals. */
 export interface Spacing {
-  /** Ids of the account's other originals within `minutesBetween`. */
+  /** Ids of the account's other originals within `POSTING_LIMITS.minutesBetween`. */
   readonly tooClose: ReadonlyArray<string>
   /** The account's originals on that day, the placed one included. */
   readonly originals: number
-  /** Whether the day holds more originals than `originalsPerDay`. */
+  /** Whether the day holds more originals than `POSTING_LIMITS.originalsPerDay`. */
   readonly dayFull: boolean
 }
 
-/**
- * The spacing of `placed` among `posts`, by the domain's rules: only originals count, against the account's other
- * originals that are scheduled or posted (a proposed time is nobody's yet).
- */
+/** The account's other originals that the limits weigh: scheduled or posted (a proposed time is nobody's yet). */
+const othersOf = (posts: ReadonlyArray<RulePost>, placed: Pick<RulePost, "id" | "accountId">) =>
+  posts.filter((post) =>
+    post.accountId === placed.accountId && post.id !== placed.id && post.original && post.state !== "proposed"
+  )
+
+/** The spacing of `placed` among `posts`, its day read in `timeZone`. A reply breaks no limit. */
 export const spacingOf = (
   posts: ReadonlyArray<RulePost>,
   placed: Omit<RulePost, "state">,
-  limits: PostingLimits
+  timeZone: string
 ): Spacing => {
   if (!placed.original) return { tooClose: [], originals: 0, dayFull: false }
 
-  const others = posts.filter((post) =>
-    post.accountId === placed.accountId && post.id !== placed.id && post.original && post.state !== "proposed"
-  )
-  const tooClose = others
-    .filter((post) => Math.abs(post.at - placed.at) < limits.minutesBetween * 60_000)
-    .map((post) => post.id)
-  const originals = others.filter((post) => post.day === placed.day).length + 1
-
-  return { tooClose, originals, dayFull: originals > limits.originalsPerDay }
+  const placedAt = spacing(placed.at, othersOf(posts, placed), timeZone)
+  return {
+    tooClose: placedAt.tooClose.map((post) => post.id),
+    originals: placedAt.sameDay + 1,
+    dayFull: placedAt.dayFull
+  }
 }
 
-/** The days on which some account has more originals than `originalsPerDay`. */
-export const fullDays = (posts: ReadonlyArray<RulePost>, limits: PostingLimits): ReadonlySet<string> => {
+/** The days (`YYYY-MM-DD` in `timeZone`) on which some account has more originals than `originalsPerDay`. */
+export const fullDays = (posts: ReadonlyArray<RulePost>, timeZone: string): ReadonlySet<string> => {
   const counts = new Map<string, number>()
   for (const post of posts) {
     if (!post.original || post.state === "proposed") continue
-    const key = `${post.day} ${post.accountId}`
+    const key = `${dayOf(post.at, timeZone)} ${post.accountId}`
     counts.set(key, (counts.get(key) ?? 0) + 1)
   }
   const days = new Set<string>()
   for (const [key, count] of counts) {
-    if (count > limits.originalsPerDay) days.add(key.slice(0, key.indexOf(" ")))
+    if (count > POSTING_LIMITS.originalsPerDay) days.add(key.slice(0, key.indexOf(" ")))
   }
   return days
 }
@@ -88,10 +89,6 @@ export const quietSpans = (
     .map((span) => ({ from: Math.max(span.from, dayStartHour * 60), to: Math.min(span.to, dayEndHour * 60) }))
     .filter((span) => span.from < span.to)
 }
-
-/** Whether `minutes` since midnight fall in the quiet hours. */
-export const isQuietAt = (quiet: QuietHours | null | undefined, minutes: number): boolean =>
-  quietSpans(quiet, 0, 24).some((span) => minutes >= span.from && minutes < span.to)
 
 /** How far into the quiet hours (minutes) a dragged post resists, and how much of the pointer's travel it follows. */
 export const QUIET_DETENT = { minutes: 30, give: 0.35 } as const
