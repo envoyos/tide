@@ -2,6 +2,7 @@ import { assert, describe, it } from "@effect/vitest"
 import { AccountId, SuggestionId } from "@envoyos/tide-domain/Ids"
 import { WeekPlan } from "@envoyos/tide-domain/plan/Plan"
 import { Suggestion } from "@envoyos/tide-domain/suggestions/Suggestion"
+import { Day } from "@envoyos/tide-domain/time/LocalClock"
 import * as DateTime from "effect/DateTime"
 import {
   calendarSearch,
@@ -87,7 +88,7 @@ describe("postsOf", () => {
       accountId: ACCOUNT,
       timeZone: "UTC",
       days: [{
-        day: "2026-12-10",
+        day: Day.make("2026-12-10"),
         gap: false,
         posts: [
           {
@@ -178,7 +179,7 @@ describe("linksOf", () => {
       accountId: ACCOUNT,
       timeZone: "UTC",
       days: [{
-        day: "2026-12-10",
+        day: Day.make("2026-12-10"),
         gap: false,
         posts: [{
           suggestionId: ID,

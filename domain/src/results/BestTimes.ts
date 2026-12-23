@@ -6,6 +6,7 @@
 import * as DateTime from "effect/DateTime"
 import * as Schema from "effect/Schema"
 import { isQuiet, type QuietHours } from "../settings/Settings.ts"
+import { type Day, zonedAt } from "../time/LocalClock.ts"
 
 /**
  * An hour of the week (in the user's time zone) and how active the audience was then, on average.
@@ -182,18 +183,14 @@ export const bestTimesGridOf = (input: {
  * @category getters
  * @since 0.0.1
  */
-export const bestSlotsOn = (grid: BestTimesGrid, day: string, options: {
+export const bestSlotsOn = (grid: BestTimesGrid, day: Day, options: {
   readonly from: number
   readonly quietHours: QuietHours | null
   readonly count: number
   readonly gapHours: number
 }): ReadonlyArray<{ readonly at: number; readonly activity: number }> => {
-  const [year, month, date] = day.split("-").map(Number)
   const hours = Array.from({ length: 24 }, (_, hour) => {
-    const at = DateTime.makeZonedUnsafe(
-      { year: year!, month: month!, day: date!, hour, minute: 0, second: 0 },
-      { timeZone: grid.timeZone, adjustForTimeZone: true }
-    )
+    const at = zonedAt(day, hour, grid.timeZone)
     const weekday = DateTime.toParts(at).weekDay
     return {
       at: at.epochMilliseconds,

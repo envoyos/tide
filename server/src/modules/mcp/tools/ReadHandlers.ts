@@ -3,6 +3,7 @@ import type { AccountId, UserId, XPostId, XUserId } from "@envoyos/tide-domain/I
 import type { PostCard } from "@envoyos/tide-domain/library/PostCard"
 import { PostResult } from "@envoyos/tide-domain/results/Results"
 import { OpenStatus } from "@envoyos/tide-domain/suggestions/Lifecycle"
+import { zonedOf } from "@envoyos/tide-domain/time/LocalClock"
 import { ToolCaller } from "@envoyos/tide-domain/tools/Caller"
 import {
   MentionsSince,
@@ -327,7 +328,7 @@ export const ReadHandlers = ReadToolkit.toLayer(Effect.gen(function*() {
       if (view === "posts" && today === true && account === undefined) {
         const { timeZone } = yield* settings.get(userId)
         const start = DateTime.toUtc(
-          DateTime.startOf(DateTime.makeZonedUnsafe(yield* DateTime.now, { timeZone }), "day")
+          DateTime.startOf(zonedOf(yield* DateTime.now, timeZone), "day")
         )
         const all = yield* Effect.forEach(
           [...handles.keys()],
@@ -356,7 +357,7 @@ export const ReadHandlers = ReadToolkit.toLayer(Effect.gen(function*() {
           }
           const since = today === true
             ? DateTime.toUtc(DateTime.startOf(
-              DateTime.makeZonedUnsafe(yield* DateTime.now, { timeZone: (yield* settings.get(userId)).timeZone }),
+              zonedOf(yield* DateTime.now, (yield* settings.get(userId)).timeZone),
               "day"
             ))
             : days === undefined

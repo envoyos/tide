@@ -4,6 +4,7 @@ import { BriefFacts } from "@envoyos/tide-domain/brief/Brief"
 import { Cycle } from "@envoyos/tide-domain/cycles/Cycle"
 import { CycleId, SuggestionId } from "@envoyos/tide-domain/Ids"
 import { Suggestion } from "@envoyos/tide-domain/suggestions/Suggestion"
+import { Day } from "@envoyos/tide-domain/time/LocalClock"
 
 import { ACCOUNTS } from "./accounts.ts"
 import { ago, hours, LINK_POST, minutes, REPLY_POST, TEXT_POST } from "./x.ts"
@@ -190,7 +191,7 @@ const LAST_CYCLE = {
 export const BRIEF_FACTS: ReadonlyArray<BriefFacts> = [
   new BriefFacts({
     accountId: PERSONAL.id,
-    day: "2026-12-11",
+    day: Day.make("2026-12-11"),
     sections: [
       {
         kind: "people",
@@ -211,7 +212,7 @@ export const BRIEF_FACTS: ReadonlyArray<BriefFacts> = [
   }),
   new BriefFacts({
     accountId: PRODUCT.id,
-    day: "2026-12-11",
+    day: Day.make("2026-12-11"),
     sections: [
       {
         kind: "trends",

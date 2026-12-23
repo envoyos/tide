@@ -9,6 +9,7 @@ import * as DateTime from "effect/DateTime"
 import * as Schema from "effect/Schema"
 import type { ActivitySlot } from "../results/BestTimes.ts"
 import { isQuiet, type QuietHours } from "../settings/Settings.ts"
+import { dayOf, partsOf } from "../time/LocalClock.ts"
 
 /**
  * One posting limit a time breaks: the account's day already full, another post too close, or the user's quiet hours.
@@ -54,14 +55,6 @@ export interface Clock {
   readonly quietHours: QuietHours | null
 }
 
-const partsOf = (at: number, clock: Clock) =>
-  DateTime.toParts(DateTime.makeZonedUnsafe(at, { timeZone: clock.timeZone }))
-
-const dayOf = (at: number, clock: Clock) => {
-  const parts = partsOf(at, clock)
-  return `${parts.year}-${String(parts.month).padStart(2, "0")}-${String(parts.day).padStart(2, "0")}`
-}
-
 /**
  * The warnings for posting an original at `at` (epoch milliseconds), given the account's other originals posted or
  * scheduled (`others`): its day already full, another too close, or the user's quiet hours.
@@ -85,8 +78,8 @@ export const scheduleWarnings = (
     })
   }
   if (!original) return warnings
-  const day = dayOf(at, clock)
-  const sameDay = others.filter((other) => dayOf(other, clock) === day).length
+  const day = dayOf(at, clock.timeZone)
+  const sameDay = others.filter((other) => dayOf(other, clock.timeZone) === day).length
   if (sameDay >= POSTING_LIMITS.originalsPerDay) {
     warnings.push({
       rule: "dayFull",
@@ -142,7 +135,7 @@ export const nextSlots = (input: {
   const first = Math.ceil((input.now + 1) / HOUR) * HOUR
   const hours = Array.from({ length: input.days * 24 }, (_, index) => first + index * HOUR).flatMap((at) => {
     if (isQuiet(input.clock, DateTime.makeUnsafe(at))) return []
-    const parts = partsOf(at, input.clock)
+    const parts = partsOf(at, input.clock.timeZone)
     return [{ at, activity: activityOf.get(`${parts.weekDay}:${parts.hour}`) ?? 0 }]
   })
 

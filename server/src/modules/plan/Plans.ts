@@ -1,10 +1,11 @@
 import type { NotFound } from "@envoyos/tide-domain/Errors"
 import type { AccountId, SuggestionId, UserId } from "@envoyos/tide-domain/Ids"
-import { dayOf, weekFrom, weekOf, WeekPlan, type WeekPost } from "@envoyos/tide-domain/plan/Plan"
+import { weekFrom, weekOf, WeekPlan, type WeekPost } from "@envoyos/tide-domain/plan/Plan"
 import { nextSlots } from "@envoyos/tide-domain/plan/Timing"
 import { textOf } from "@envoyos/tide-domain/suggestions/Draft"
 import { isOriginal, type SuggestionKind } from "@envoyos/tide-domain/suggestions/Kinds"
 import { effectiveDraft } from "@envoyos/tide-domain/suggestions/Lifecycle"
+import { type Day, dayOf } from "@envoyos/tide-domain/time/LocalClock"
 import { and, eq, gte, isNull, lt, sql } from "drizzle-orm"
 import * as Context from "effect/Context"
 import * as DateTime from "effect/DateTime"
@@ -31,7 +32,7 @@ const TIMING_DAYS = 3
  */
 export class Plans extends Context.Service<Plans, {
   /** The week holding `start` (a day; today by default), from its Monday. */
-  readonly week: (userId: UserId, account: AccountId, start?: string | undefined) => Effect.Effect<WeekPlan, NotFound>
+  readonly week: (userId: UserId, account: AccountId, start?: Day | undefined) => Effect.Effect<WeekPlan, NotFound>
   /** The next `count` (3 by default) good hours to post a `kind` on the account, from its audience's activity. */
   readonly timing: (userId: UserId, query: {
     readonly account: AccountId
@@ -47,7 +48,7 @@ export class Plans extends Context.Service<Plans, {
       const results = yield* Results
       const settings = yield* UserSettings
 
-      const week = Effect.fn("Plans.week")(function*(userId: UserId, accountId: AccountId, start?: string | undefined) {
+      const week = Effect.fn("Plans.week")(function*(userId: UserId, accountId: AccountId, start?: Day | undefined) {
         const account = yield* accounts.get(userId, accountId)
         const { quietHours, timeZone } = yield* settings.get(userId)
         const days = weekFrom(start ?? dayOf((yield* DateTime.now).epochMilliseconds, timeZone), timeZone)

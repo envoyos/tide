@@ -3,14 +3,14 @@
 import { TideApi } from "@envoyos/tide-domain/Api"
 import { BriefFacts, type BriefSection } from "@envoyos/tide-domain/brief/Brief"
 import type { AccountId } from "@envoyos/tide-domain/Ids"
-import { dayOf } from "@envoyos/tide-domain/plan/Plan"
+import { type Day, dayOf } from "@envoyos/tide-domain/time/LocalClock"
 import * as Effect from "effect/Effect"
 import * as HttpApiBuilder from "effect/http-api/HttpApiBuilder"
 import type { World } from "../world/World.ts"
 import { capturedFor, ownPosts, requireAccount } from "./lookups.ts"
 import { Preview } from "./Preview.ts"
 
-const factsOf = (world: World, account: AccountId, day: string): BriefFacts => {
+const factsOf = (world: World, account: AccountId, day: Day): BriefFacts => {
   const captured = capturedFor(world, account)
   const waiting = world.suggestions.filter(({ suggestion }) =>
     suggestion.accountId === account && (suggestion.status === "proposed" || suggestion.status === "kept")

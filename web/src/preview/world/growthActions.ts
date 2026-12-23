@@ -7,11 +7,11 @@ import { HealthDay, type HealthFlag } from "@envoyos/tide-domain/health/Health"
 import type { AccountId, XPostId } from "@envoyos/tide-domain/Ids"
 import type { PostCard } from "@envoyos/tide-domain/library/PostCard"
 import { PostTags } from "@envoyos/tide-domain/tags/Tags"
+import { dayOf } from "@envoyos/tide-domain/time/LocalClock"
 import type { XUser } from "@envoyos/tide-domain/x/XUser"
 import * as DateTime from "effect/DateTime"
 import { defineAction } from "../store.ts"
 import { openWindowOn, waitingOf } from "./growth.ts"
-import { dayOn } from "./health.ts"
 import { xId } from "./ids.ts"
 import { PEOPLE, personProfile } from "./people.ts"
 import { countsOf, makePost } from "./posts.ts"
@@ -134,7 +134,7 @@ export const finishExperiment = defineAction("finishExperiment", (world, at) => 
 export const raiseHealthFlag = defineAction("raiseHealthFlag", (world, at) => {
   const account = world.accounts.at(-1)?.account.id
   if (account === undefined) return []
-  const day = dayOn(Number(at), world.settings.timeZone)
+  const day = dayOf(Number(at), world.settings.timeZone)
   const days = world.growth.health.get(account) ?? []
   const today = days[0]?.day === day ? days[0] : undefined
   const flag = { code: "unfollowSpike" as const, value: 14, threshold: 10.5 }

@@ -10,6 +10,7 @@ import * as Option from "effect/Option"
 import * as Schema from "effect/Schema"
 import { AccountId } from "../Ids.ts"
 import { ModelJob } from "../models/Jobs.ts"
+import { wallTimeOf } from "../time/LocalClock.ts"
 
 /**
  * An IANA time zone ("Asia/Kolkata", "Europe/London", "UTC").
@@ -260,10 +261,7 @@ export const isQuiet = (
   instant: DateTime.DateTime
 ): boolean => {
   if (settings.quietHours === null) return false
-  const local = DateTime.setZoneNamed(instant, settings.timeZone)
-  if (Option.isNone(local)) return false
-  const parts = DateTime.toParts(local.value)
-  const now = `${String(parts.hour).padStart(2, "0")}:${String(parts.minute).padStart(2, "0")}`
+  const now = wallTimeOf(instant, settings.timeZone)
   const { from, to } = settings.quietHours
   return from < to ? from <= now && now < to : now >= from || now < to
 }

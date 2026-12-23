@@ -1,7 +1,7 @@
 import { driftOf } from "@envoyos/tide-domain/capture/Drift"
 import type { UserId } from "@envoyos/tide-domain/Ids"
 import { xChangedMessage, xFixedMessage, xUnknownMessage } from "@envoyos/tide-domain/notifications/DriftMessages"
-import { dayOf } from "@envoyos/tide-domain/plan/Plan"
+import { dayOf } from "@envoyos/tide-domain/time/LocalClock"
 import { PARSER_VERSION } from "@envoyos/tide-x/ParserVersion"
 import { and, count, desc, eq, gte, isNotNull, min, sql } from "drizzle-orm"
 import * as Context from "effect/Context"

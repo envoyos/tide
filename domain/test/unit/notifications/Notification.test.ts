@@ -1,6 +1,6 @@
 import { assert, describe, it } from "@effect/vitest"
 import { AccountId } from "@envoyos/tide-domain/Ids"
-import { hasPassed, heldBack, pauseFor, sendableAt } from "@envoyos/tide-domain/notifications/Notification"
+import { heldBack, pauseFor, sendableAt } from "@envoyos/tide-domain/notifications/Notification"
 import { DEFAULT_NOTIFICATIONS } from "@envoyos/tide-domain/settings/Settings"
 import * as DateTime from "effect/DateTime"
 import * as Duration from "effect/Duration"
@@ -131,19 +131,6 @@ describe("heldBack", () => {
 
   it("nothing in the way: sent", () => {
     assert.strictEqual(heldBack(DEFAULT_NOTIFICATIONS, replyWindow, none), null)
-  })
-})
-
-describe("hasPassed", () => {
-  it.each([
-    ["before the time", "2026-12-09T07:29:00Z", "UTC", false],
-    ["at the time", "2026-12-09T07:30:00Z", "UTC", true],
-    ["after the time", "2026-12-09T07:31:00Z", "UTC", true],
-    ["on the user's clock, not UTC (02:00 UTC is 07:30 in Kolkata)", "2026-12-09T02:00:00Z", "Asia/Kolkata", true],
-    ["on the user's clock, not UTC (01:59 UTC is 07:29 in Kolkata)", "2026-12-09T01:59:00Z", "Asia/Kolkata", false],
-    ["an unknown time zone: never", "2026-12-09T12:00:00Z", "Mars/Olympus", false]
-  ])("%s", (_, instant, timeZone, expected) => {
-    assert.strictEqual(hasPassed(DateTime.makeUnsafe(instant), timeZone, "07:30"), expected)
   })
 })
 

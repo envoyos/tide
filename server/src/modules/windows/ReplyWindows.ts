@@ -2,9 +2,9 @@ import type { NotFound } from "@envoyos/tide-domain/Errors"
 import { LiveEvent } from "@envoyos/tide-domain/events/LiveEvent"
 import type { AccountId, SuggestionId, UserId, XPostId } from "@envoyos/tide-domain/Ids"
 import { reciprocityLine } from "@envoyos/tide-domain/people/PeopleStats"
-import { boundsOf, dayOf } from "@envoyos/tide-domain/plan/Plan"
 import { isQuiet } from "@envoyos/tide-domain/settings/Settings"
 import { OpenStatus } from "@envoyos/tide-domain/suggestions/Lifecycle"
+import { boundsOf, dayOf } from "@envoyos/tide-domain/time/LocalClock"
 import { OpenWindow, WINDOW_TARGET_AGE, type WindowDecision, windowGate } from "@envoyos/tide-domain/windows/Window"
 import {
   WindowDraft,

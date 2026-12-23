@@ -6,6 +6,7 @@
 import * as DateTime from "effect/DateTime"
 import * as Duration from "effect/Duration"
 import * as Schema from "effect/Schema"
+import { zonedOf } from "../time/LocalClock.ts"
 import type { Draft } from "./Draft.ts"
 
 /**
@@ -182,7 +183,7 @@ export const effectiveDraft = (suggestion: { readonly draft: Draft; readonly you
  * @since 0.0.1
  */
 export const expiryWhenScheduled = (expiresAt: DateTime.Utc, at: DateTime.Utc, timeZone: string): DateTime.Utc =>
-  DateTime.max(expiresAt, DateTime.toUtc(DateTime.endOf(DateTime.makeZonedUnsafe(at, { timeZone }), "day")))
+  DateTime.max(expiresAt, DateTime.toUtc(DateTime.endOf(zonedOf(at, timeZone), "day")))
 
 const OPENED_BY: Readonly<Record<string, OpenStatus>> = {
   created: "proposed",

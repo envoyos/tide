@@ -2,8 +2,8 @@ import type { NotFound } from "@envoyos/tide-domain/Errors"
 import { flagsOf, newFlags } from "@envoyos/tide-domain/health/Flags"
 import { type FlagCode, HealthDay, HealthToday } from "@envoyos/tide-domain/health/Health"
 import type { AccountId, UserId } from "@envoyos/tide-domain/Ids"
-import { boundsOf, dayOf } from "@envoyos/tide-domain/plan/Plan"
 import { median } from "@envoyos/tide-domain/results/Median"
+import { boundsOf, type Day, dayOf } from "@envoyos/tide-domain/time/LocalClock"
 import { and, arrayContains, desc, eq, gte, isNull, lt, lte, max, sql } from "drizzle-orm"
 import * as Context from "effect/Context"
 import * as DateTime from "effect/DateTime"
@@ -67,7 +67,7 @@ export class HealthDaily extends Context.Service<HealthDaily, {
   readonly compute: (
     userId: UserId,
     accountId: AccountId,
-    day: string
+    day: Day
   ) => Effect.Effect<{ readonly day: HealthDay; readonly newFlags: ReadonlyArray<FlagCode> }>
   /** The account's days, newest first. */
   readonly list: (
@@ -94,7 +94,7 @@ export class HealthDaily extends Context.Service<HealthDaily, {
           eq(accountHealthDaily.accountId, accountId as `account_${string}`)
         )
 
-      const compute = Effect.fn("HealthDaily.compute")(function*(userId: UserId, accountId: AccountId, day: string) {
+      const compute = Effect.fn("HealthDaily.compute")(function*(userId: UserId, accountId: AccountId, day: Day) {
         const owner = userId as `user_${string}`
         const account = yield* accounts.get(userId, accountId).pipe(Effect.orDie)
         const { timeZone } = yield* settings.get(userId)

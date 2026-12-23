@@ -5,10 +5,9 @@ import {
   milestoneMessage,
   postUrl
 } from "@envoyos/tide-domain/notifications/Messages"
-import { hasPassed } from "@envoyos/tide-domain/notifications/Notification"
-import { dayOf } from "@envoyos/tide-domain/plan/Plan"
 import { median } from "@envoyos/tide-domain/results/Median"
 import { morningBriefMessage, proposalsMessage } from "@envoyos/tide-domain/telegram/Messages"
+import { dayOf, hasPassed, partsOf } from "@envoyos/tide-domain/time/LocalClock"
 import { and, count, eq, lt, min, sql } from "drizzle-orm"
 import * as ChatUi from "effect/chat/ChatUi"
 import * as Context from "effect/Context"
@@ -123,8 +122,7 @@ export class Alerts extends Context.Service<Alerts, {
       const proposals = Effect.fn("Alerts.proposals")(function*(userId: UserId) {
         const { timeZone } = yield* settings.get(userId)
         const now = yield* DateTime.now
-        const local = DateTime.makeZonedUnsafe(now, { timeZone })
-        if (DateTime.toParts(local).weekDay !== 0 || !hasPassed(now, timeZone, "10:00")) return 0
+        if (partsOf(now, timeZone).weekDay !== 0 || !hasPassed(now, timeZone, "10:00")) return 0
 
         const day = dayOf(now.epochMilliseconds, timeZone)
         const [row] = yield* db.select({

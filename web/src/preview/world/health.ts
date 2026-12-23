@@ -3,14 +3,11 @@
 import type { HealthFlag } from "@envoyos/tide-domain/health/Health"
 import { HealthDay } from "@envoyos/tide-domain/health/Health"
 import type { AccountId } from "@envoyos/tide-domain/Ids"
+import { dayOf } from "@envoyos/tide-domain/time/LocalClock"
 import * as DateTime from "effect/DateTime"
 import type { World } from "./World.ts"
 
 const DAY = 86_400_000
-
-/** A moment's day on the person's clock, `YYYY-MM-DD`. */
-export const dayOn = (at: number, timeZone: string): string =>
-  new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(at)
 
 /** `days` of health for the `n`th account, newest first; `dropToday` makes today's reach fall to 54% of its usual. */
 const daysOf = (world: World, account: AccountId, n: number, dropToday: boolean): Array<HealthDay> => {
@@ -21,7 +18,7 @@ const daysOf = (world: World, account: AccountId, n: number, dropToday: boolean)
     const flags: Array<HealthFlag> = dropToday && ago === 0 ? [{ code: "reachDrop", value: 0.54, threshold: 0.6 }] : []
     return new HealthDay({
       accountId: account,
-      day: dayOn(world.now - ago * DAY, world.settings.timeZone),
+      day: dayOf(world.now - ago * DAY, world.settings.timeZone),
       reachMedian7d: reach,
       reachMedian28d: usual,
       engagementRate7d: 0.031 + wiggle / 50,

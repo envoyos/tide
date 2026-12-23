@@ -9,6 +9,7 @@ import type { ReminderId, SuggestionId, UserId } from "@envoyos/tide-domain/Ids"
 import { openInX, reminderMessage } from "@envoyos/tide-domain/notifications/Messages"
 import { sendableAt } from "@envoyos/tide-domain/notifications/Notification"
 import { Reminder } from "@envoyos/tide-domain/plan/Plan"
+import { partsOf, wallTimeOf } from "@envoyos/tide-domain/time/LocalClock"
 import { and, asc, eq, inArray, isNotNull } from "drizzle-orm"
 import * as ChatUi from "effect/chat/ChatUi"
 import * as Context from "effect/Context"
@@ -117,14 +118,9 @@ export class Reminders extends Context.Service<Reminders, {
 
       const timeLabel = Effect.fn("Reminders.timeLabel")(function*(userId: UserId, at: DateTime.Utc) {
         const { timeZone } = yield* settings.get(userId)
-        const zone = (instant: DateTime.Utc) =>
-          Option.getOrElse(
-            DateTime.setZoneNamed(instant, timeZone),
-            () => DateTime.setZone(instant, DateTime.zoneMakeOffset(0))
-          )
-        const local = DateTime.toParts(zone(at))
-        const today = DateTime.toParts(zone(yield* DateTime.now))
-        const time = `${String(local.hour).padStart(2, "0")}:${String(local.minute).padStart(2, "0")}`
+        const local = partsOf(at, timeZone)
+        const today = partsOf(yield* DateTime.now, timeZone)
+        const time = wallTimeOf(at, timeZone)
         const days = Math.round(
           (Date.UTC(local.year, local.month - 1, local.day) - Date.UTC(today.year, today.month - 1, today.day)) /
             86_400_000

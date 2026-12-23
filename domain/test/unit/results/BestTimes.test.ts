@@ -1,5 +1,6 @@
 import { assert, describe, it } from "@effect/vitest"
 import { bestSlotsOn, type BestTimesGrid, bestTimesGridOf, bestTimesOf } from "@envoyos/tide-domain/results/BestTimes"
+import { Day } from "@envoyos/tide-domain/time/LocalClock"
 
 describe("bestTimesOf", () => {
   it("the busiest hours, far enough apart: most active first", () => {
@@ -98,7 +99,7 @@ describe("bestSlotsOn", () => {
   })
 
   it("gives the best hours of the day picked, apart, past from and outside quiet hours, in time order", () => {
-    const slots = bestSlotsOn(grid, "2026-12-16", {
+    const slots = bestSlotsOn(grid, Day.make("2026-12-16"), {
       from: Date.UTC(2026, 11, 16, 7, 30),
       quietHours: { from: "22:00", to: "07:00" },
       count: 3,

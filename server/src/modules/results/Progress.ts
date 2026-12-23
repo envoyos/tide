@@ -2,6 +2,7 @@ import type { Account } from "@envoyos/tide-domain/accounts/Account"
 import { AccountProgress, type Done, progressOf } from "@envoyos/tide-domain/cadence/Cadence"
 import type { NotFound } from "@envoyos/tide-domain/Errors"
 import type { AccountId, UserId } from "@envoyos/tide-domain/Ids"
+import { zonedOf } from "@envoyos/tide-domain/time/LocalClock"
 import { and, eq, gte, inArray, isNull, or, sql } from "drizzle-orm"
 import * as Context from "effect/Context"
 import * as DateTime from "effect/DateTime"
@@ -45,7 +46,7 @@ export class Progress extends Context.Service<Progress, {
       const done = Effect.fn("Progress.done")(function*(userId: UserId, account: Account) {
         const owner = userId as `user_${string}`
         const { timeZone } = yield* settings.get(userId)
-        const now = DateTime.makeZonedUnsafe(yield* DateTime.now, { timeZone })
+        const now = zonedOf(yield* DateTime.now, timeZone)
         const dayStart = DateTime.toUtc(DateTime.startOf(now, "day"))
         // Weeks start on Monday, as the plan's do.
         const weekStart = DateTime.toUtc(DateTime.startOf(now, "week", { weekStartsOn: 1 }))

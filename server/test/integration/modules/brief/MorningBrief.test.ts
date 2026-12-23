@@ -1,6 +1,7 @@
 import { assert, describe, layer } from "@effect/vitest"
 import { BriefFacts } from "@envoyos/tide-domain/brief/Brief"
 import type { DeviceId } from "@envoyos/tide-domain/Ids"
+import { Day } from "@envoyos/tide-domain/time/LocalClock"
 import * as Effect from "effect/Effect"
 import { Accounts } from "../../../../src/modules/accounts/Accounts.ts"
 import { MorningBrief } from "../../../../src/modules/brief/MorningBrief.ts"
@@ -13,7 +14,7 @@ import { TestFeatures } from "../../../utils/TestFeatures.ts"
 const OWNER = { kind: "owner" } as const
 const LAPTOP = "device_01m9d3xr80f8dr5gymwqvafe69" as DeviceId
 const SAVE = { dryRun: false }
-const DAY = "2026-12-11"
+const DAY = Day.make("2026-12-11")
 
 layer(TestFeatures)("MorningBrief", (it) => {
   describe("facts", () => {

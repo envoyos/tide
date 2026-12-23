@@ -4,11 +4,12 @@
  *
  * @since 0.0.1
  */
-import * as DateTime from "effect/DateTime"
+import type * as DateTime from "effect/DateTime"
 import type { BriefFacts } from "../brief/Brief.ts"
 import { type Draft, textOf } from "../suggestions/Draft.ts"
 import type { SuggestionKind } from "../suggestions/Kinds.ts"
 import type { SkipReason } from "../suggestions/Lifecycle.ts"
+import { partsOf } from "../time/LocalClock.ts"
 
 /**
  * Text as Markdown that reads exactly as written: the characters that would start emphasis, code, a link or raw HTML
@@ -328,9 +329,8 @@ export const missedCycleMessage = (missed: {
   readonly now: DateTime.Utc
   readonly timeZone: string
 }): string => {
-  const local = (at: DateTime.Utc) => DateTime.toParts(DateTime.makeZonedUnsafe(at, { timeZone: missed.timeZone }))
-  const last = local(missed.lastAt)
-  const today = local(missed.now)
+  const last = partsOf(missed.lastAt, missed.timeZone)
+  const today = partsOf(missed.now, missed.timeZone)
   const daysAgo = Math.round(
     (Date.UTC(today.year, today.month - 1, today.day) - Date.UTC(last.year, last.month - 1, last.day)) / 86_400_000
   )

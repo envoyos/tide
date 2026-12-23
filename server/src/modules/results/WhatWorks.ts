@@ -6,6 +6,7 @@ import { ByTag, byTagOf, type TaggedOutcome } from "@envoyos/tide-domain/results
 import { median } from "@envoyos/tide-domain/results/Median"
 import { isRepurposable } from "@envoyos/tide-domain/results/Repurpose"
 import { type SourceStat, sourceStatsOf } from "@envoyos/tide-domain/suggestions/SourceStats"
+import { partsOf } from "@envoyos/tide-domain/time/LocalClock"
 import { and, desc, eq, gte, isNull, sql } from "drizzle-orm"
 import * as Context from "effect/Context"
 import * as DateTime from "effect/DateTime"
@@ -202,7 +203,7 @@ export class WhatWorks extends Context.Service<WhatWorks, {
         const posted = own.flatMap((post) => {
           const base = usual.get(post.kind)
           if (base === null || base === undefined || base === 0) return []
-          const parts = DateTime.toParts(DateTime.makeZonedUnsafe(post.at, { timeZone }))
+          const parts = partsOf(post.at, timeZone)
           return [{ weekday: parts.weekDay, hour: parts.hour, relativeImpressions: post.impressions / base }]
         })
         return bestTimesGridOf({ posts: posted, audience: heatmap, timeZone })

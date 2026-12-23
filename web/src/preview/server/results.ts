@@ -12,11 +12,11 @@ import { median } from "@envoyos/tide-domain/results/Median"
 import { patternsOf, type PostOutcome } from "@envoyos/tide-domain/results/Patterns"
 import { Audience, Growth, Patterns, PostResult, PostStory } from "@envoyos/tide-domain/results/Results"
 import { sourceStatsOf } from "@envoyos/tide-domain/suggestions/SourceStats"
+import { dayOf, partsOf } from "@envoyos/tide-domain/time/LocalClock"
 import * as DateTime from "effect/DateTime"
 import * as Effect from "effect/Effect"
 import * as HttpApiBuilder from "effect/http-api/HttpApiBuilder"
 import { setTags } from "../world/growthActions.ts"
-import { dayOn } from "../world/health.ts"
 import { PEOPLE, peopleOn, personProfile } from "../world/people.ts"
 import { pointAfter, type PostRecord } from "../world/posts.ts"
 import type { AccountRecord } from "../world/World.ts"
@@ -27,10 +27,6 @@ const HOUR = 3_600_000
 const DAY = 24 * HOUR
 const ENGAGEMENTS = ["like", "repost", "reply", "like", "bookmark", "quote", "like", "follow"] as const
 
-// A moment's day on the person's clock, as `YYYY-MM-DD`.
-const dayOf = (at: number, timeZone: string) =>
-  new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(at)
-
 const engagementsOf = (post: PostRecord) => {
   const { likes, replies, reposts, quotes, bookmarks } = post.card.post.counts
   return post.analytics.at(-1)?.metrics["Engagements"] ?? (likes + replies + reposts + quotes + bookmarks)
@@ -40,7 +36,7 @@ const followsOf = (record: PostRecord) => record.analytics.at(-1)?.metrics["Foll
 
 const outcomeOf = (record: PostRecord, pillars: ReadonlyArray<string>, timeZone: string): PostOutcome => {
   const { post } = record.card
-  const parts = DateTime.toParts(DateTime.makeZonedUnsafe(post.createdAt, { timeZone }))
+  const parts = partsOf(post.createdAt, timeZone)
   const latest = record.analytics.at(-1)
   const media = post.media[0]?.kind
   return {
@@ -299,7 +295,7 @@ export const ResultsHandlers = HttpApiBuilder.group(
         }),
       healthToday: () =>
         Effect.sync(() => {
-          const today = dayOn(Date.now(), preview.world.settings.timeZone)
+          const today = dayOf(Date.now(), preview.world.settings.timeZone)
           return [...preview.world.growth.health.values()].flatMap((days) =>
             days[0] === undefined || days[0].day !== today ?
               [] :
@@ -323,7 +319,7 @@ export const ResultsHandlers = HttpApiBuilder.group(
           const usual = median(posts.map(reach)) ?? 0
           return bestTimesGridOf({
             posts: posts.map((post) => {
-              const parts = DateTime.toParts(DateTime.makeZonedUnsafe(post.card.post.createdAt, { timeZone }))
+              const parts = partsOf(post.card.post.createdAt, timeZone)
               return {
                 weekday: parts.weekDay,
                 hour: parts.hour,

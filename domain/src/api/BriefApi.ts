@@ -5,9 +5,10 @@ import * as HttpApiEndpoint from "effect/http-api/HttpApiEndpoint"
 import * as HttpApiGroup from "effect/http-api/HttpApiGroup"
 import * as Schema from "effect/Schema"
 import { Authentication } from "../Auth.ts"
-import { BriefFacts, Day } from "../brief/Brief.ts"
+import { BriefFacts } from "../brief/Brief.ts"
 import { Forbidden, NotFound } from "../Errors.ts"
 import { AccountQuery } from "../Queries.ts"
+import { Day } from "../time/LocalClock.ts"
 
 /**
  * The morning brief's facts for an account's day (`day`, today in the user's time zone by default).

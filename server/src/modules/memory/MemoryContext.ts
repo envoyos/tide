@@ -6,6 +6,7 @@ import { type BriefLine, type ContextDocument, contextOf, type ContextWorld } fr
 import { type AccountBrief, briefOf, type Cadence } from "@envoyos/tide-domain/memory/Memory"
 import { textOf } from "@envoyos/tide-domain/suggestions/Draft"
 import { effectiveDraft, OpenStatus } from "@envoyos/tide-domain/suggestions/Lifecycle"
+import { dayOf, zonedOf } from "@envoyos/tide-domain/time/LocalClock"
 import { unescapeText } from "@envoyos/tide-domain/x/XPost"
 import { and, desc, eq, inArray, ne, sql } from "drizzle-orm"
 import * as Context from "effect/Context"
@@ -231,7 +232,7 @@ export class MemoryContext extends Context.Service<MemoryContext, {
       }) {
         const account = query.account === undefined ? null : yield* accounts.get(userId, query.account)
         const { timeZone } = yield* settings.get(userId)
-        const now = DateTime.makeZonedUnsafe(yield* DateTime.now, { timeZone })
+        const now = zonedOf(yield* DateTime.now, timeZone)
 
         const open = yield* db.select().from(memory).where(and(
           eq(memory.userId, userId as `user_${string}`),
@@ -268,7 +269,7 @@ export class MemoryContext extends Context.Service<MemoryContext, {
           people: yield* peopleOf(userId, account, active, query.people).pipe(Effect.orDie),
           ideas: active.filter((row) => row.kind === "idea").map(toEntry),
           lastCycle: cycle === undefined || cycle.summary === null || cycle.finishedAt === null ? null : {
-            day: DateTime.formatIsoDate(DateTime.makeZonedUnsafe(cycle.finishedAt, { timeZone })),
+            day: dayOf(cycle.finishedAt, timeZone),
             summary: cycle.summary
           }
         }

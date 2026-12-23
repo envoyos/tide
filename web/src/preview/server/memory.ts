@@ -10,6 +10,7 @@ import { MemoryEvent, type MemoryEventData } from "@envoyos/tide-domain/memory/E
 import { briefOf, isSingleValued, MemoryEntry, type MemoryStatus } from "@envoyos/tide-domain/memory/Memory"
 import { retirement, statusOnArrival } from "@envoyos/tide-domain/memory/Promotion"
 import type { Origin } from "@envoyos/tide-domain/Origin"
+import { dayOf } from "@envoyos/tide-domain/time/LocalClock"
 import * as DateTime from "effect/DateTime"
 import * as Effect from "effect/Effect"
 import * as HttpApiBuilder from "effect/http-api/HttpApiBuilder"
@@ -66,9 +67,7 @@ export const MemoryGroupLive = HttpApiBuilder.group(
     }
 
     const contextWorld = (account: World["accounts"][number] | undefined): ContextWorld => {
-      const day = DateTime.formatIsoDate(
-        DateTime.makeZonedUnsafe(preview.world.now, { timeZone: preview.world.settings.timeZone })
-      )
+      const day = dayOf(preview.world.now, preview.world.settings.timeZone)
       const active = preview.world.memory.map((record) => record.entry).filter((entry) =>
         entry.status === "active" && (entry.accountId === null || entry.accountId === account?.account.id)
       )

@@ -14,6 +14,7 @@ import {
   PostStory
 } from "@envoyos/tide-domain/results/Results"
 import { PostTags } from "@envoyos/tide-domain/tags/Tags"
+import { partsOf } from "@envoyos/tide-domain/time/LocalClock"
 import type { XPost } from "@envoyos/tide-domain/x/XPost"
 import { and, asc, desc, eq, gte, inArray, isNull, sql } from "drizzle-orm"
 import * as Context from "effect/Context"
@@ -233,7 +234,7 @@ export class Results extends Context.Service<Results, {
         // Reposts aren't the account's writing; without analytics, a post's views and counts stand in for them.
         const outcomes = own.filter((post) => post.repostOf === null).map((post): PostOutcome => {
           const latest = analytics.get(post.id)?.at(-1)
-          const parts = DateTime.toParts(DateTime.makeZonedUnsafe(post.createdAt, { timeZone }))
+          const parts = partsOf(post.createdAt, timeZone)
           return {
             format: formatOf(post),
             topics: onTopics.get(post.id) ?? [],
@@ -268,7 +269,7 @@ export class Results extends Context.Service<Results, {
         // Each hour of the week's average over the times it was seen.
         const slots = new Map<string, { weekday: number; hour: number; total: number; seen: number }>()
         for (const row of hourly) {
-          const parts = DateTime.toParts(DateTime.makeZonedUnsafe(row.hour, { timeZone }))
+          const parts = partsOf(row.hour, timeZone)
           const key = `${parts.weekDay}:${parts.hour}`
           const slot = slots.get(key) ?? { weekday: parts.weekDay, hour: parts.hour, total: 0, seen: 0 }
           slot.total += row.count

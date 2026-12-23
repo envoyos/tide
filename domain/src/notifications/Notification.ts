@@ -5,10 +5,10 @@
  */
 import * as DateTime from "effect/DateTime"
 import * as Duration from "effect/Duration"
-import * as Option from "effect/Option"
 import * as Schema from "effect/Schema"
 import type { AccountId } from "../Ids.ts"
 import { isQuiet, type NotificationSettings, type QuietHours } from "../settings/Settings.ts"
+import { nextAt } from "../time/LocalClock.ts"
 
 /**
  * The kinds of message tide sends: a reminder at a scheduled post's time, the alerts (`replyWindow`: a fresh post by
@@ -83,18 +83,6 @@ export interface SendingClock {
   readonly pausedUntil: DateTime.Utc | null
 }
 
-// The next time the clock reads `time` (HH:MM) in `timeZone` after `instant`.
-const nextLocal = (instant: DateTime.Utc, timeZone: string, time: string): DateTime.Utc => {
-  const [hour = 0, minute = 0] = time.split(":").map(Number)
-  const local = Option.getOrElse(
-    DateTime.setZoneNamed(instant, timeZone),
-    () => DateTime.setZone(instant, DateTime.zoneMakeOffset(0))
-  )
-  const today = DateTime.setParts(local, { hour, minute, second: 0, millisecond: 0 })
-  const next = DateTime.isGreaterThan(today, local) ? today : DateTime.add(today, { days: 1 })
-  return DateTime.toUtc(next)
-}
-
 /**
  * The first time from `instant` a message may be sent: past a pause, and past quiet hours read on the user's clock
  * (a pause that ends in quiet hours waits for them to end too).
@@ -120,24 +108,8 @@ export const sendableAt = (clock: SendingClock, instant: DateTime.Utc): DateTime
     ? clock.pausedUntil
     : instant
   if (clock.quietHours === null || !isQuiet(clock, unpaused)) return unpaused
-  return nextLocal(unpaused, clock.timeZone, clock.quietHours.to)
+  return nextAt(unpaused, clock.timeZone, clock.quietHours.to)
 }
-
-/**
- * Whether the user's clock has passed `time` (HH:MM) on its day: the morning brief goes once it has.
- *
- * @stability unstable
- * @category time
- * @since 0.0.1
- */
-export const hasPassed = (instant: DateTime.Utc, timeZone: string, time: string): boolean =>
-  Option.match(DateTime.setZoneNamed(instant, timeZone), {
-    onNone: () => false,
-    onSome: (local) => {
-      const parts = DateTime.toParts(local)
-      return `${String(parts.hour).padStart(2, "0")}:${String(parts.minute).padStart(2, "0")}` >= time
-    }
-  })
 
 /**
  * Why a message is held back, or `null` when it may go: the alert is off, its account is muted, or a cap is reached.

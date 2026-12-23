@@ -3,11 +3,11 @@
  *
  * @since 0.0.1
  */
-import * as DateTime from "effect/DateTime"
 import * as Effect from "effect/Effect"
 import * as Schema from "effect/Schema"
 import { AccountId, ReminderId, SuggestionId } from "../Ids.ts"
 import { SuggestionKind } from "../suggestions/Kinds.ts"
+import { boundsOf, Day, dayOf, partsOf } from "../time/LocalClock.ts"
 import { type Clock, ScheduleWarning, scheduleWarnings } from "./Timing.ts"
 
 /**
@@ -39,7 +39,7 @@ export const PlannedPost = Schema.Struct({
 export class WeekPlan extends Schema.Class<WeekPlan>("@envoyos/tide-domain/plan/Plan/WeekPlan")({
   accountId: AccountId,
   timeZone: Schema.String,
-  days: Schema.Array(Schema.Struct({ day: Schema.String, posts: Schema.Array(PlannedPost), gap: Schema.Boolean }))
+  days: Schema.Array(Schema.Struct({ day: Day, posts: Schema.Array(PlannedPost), gap: Schema.Boolean }))
 }) {}
 
 /**
@@ -83,7 +83,7 @@ export interface WeekPost {
  * @since 0.0.1
  */
 export const weekOf = (
-  days: ReadonlyArray<{ readonly day: string; readonly start: number; readonly end: number }>,
+  days: ReadonlyArray<{ readonly day: Day; readonly start: number; readonly end: number }>,
   posts: ReadonlyArray<WeekPost>,
   clock: Clock
 ) =>
@@ -105,56 +105,17 @@ export const weekOf = (
   })
 
 /**
- * The day `at` (epoch milliseconds) falls on in `timeZone`, as `YYYY-MM-DD`.
- *
- * @stability unstable
- * @category constructors
- * @since 0.0.1
- */
-export const dayOf = (at: number, timeZone: string): string => {
-  const parts = DateTime.toParts(DateTime.makeZonedUnsafe(at, { timeZone }))
-  return `${parts.year}-${String(parts.month).padStart(2, "0")}-${String(parts.day).padStart(2, "0")}`
-}
-
-/**
- * When `day` (`YYYY-MM-DD`) starts and ends in `timeZone`, as epoch milliseconds (its end is the next day's start).
- *
- * **Example** (A day in Kolkata)
- *
- * ```ts import.meta.vitest
- * import { assert } from "@effect/vitest"
- * import { boundsOf } from "@envoyos/tide-domain/plan/Plan"
- *
- * const { start } = boundsOf("2026-12-07", "Asia/Kolkata")
- * assert.strictEqual(new Date(start).toISOString(), "2026-12-06T18:30:00.000Z")
- * ```
- *
- * @stability unstable
- * @category constructors
- * @since 0.0.1
- */
-export const boundsOf = (day: string, timeZone: string) => {
-  const [year, month, date] = day.split("-").map(Number) as [number, number, number]
-  const startOf = (offset: number) =>
-    DateTime.makeZonedUnsafe(
-      { year, month, day: date + offset, hour: 0, minute: 0, second: 0, millisecond: 0 },
-      { timeZone, adjustForTimeZone: true }
-    ).epochMilliseconds
-  return { start: startOf(0), end: startOf(1) }
-}
-
-/**
  * The seven days from the Monday of the week holding `day`, each with its bounds in `timeZone`.
  *
  * @stability unstable
  * @category constructors
  * @since 0.0.1
  */
-export const weekFrom = (day: string, timeZone: string) => {
+export const weekFrom = (day: Day, timeZone: string) => {
   const { start } = boundsOf(day, timeZone)
-  const weekday = DateTime.toParts(DateTime.makeZonedUnsafe(start, { timeZone })).weekDay
+  const weekday = partsOf(start, timeZone).weekDay
   const monday = dayOf(start - ((weekday + 6) % 7) * 86_400_000 + 12 * 3_600_000, timeZone)
-  const days: Array<{ day: string; start: number; end: number }> = []
+  const days: Array<{ day: Day; start: number; end: number }> = []
   let current = monday
   for (let index = 0; index < 7; index++) {
     const bounds = boundsOf(current, timeZone)

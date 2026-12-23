@@ -2,6 +2,7 @@
 import type { AccountId, SuggestionId } from "@envoyos/tide-domain/Ids"
 import type { WeekPlan } from "@envoyos/tide-domain/plan/Plan"
 import type { Suggestion } from "@envoyos/tide-domain/suggestions/Suggestion"
+import { Day } from "@envoyos/tide-domain/time/LocalClock"
 import type {
   CalendarAccount,
   CalendarDraft,
@@ -24,7 +25,7 @@ import { draftsOf, linksOf, postsOf, proposedOf } from "../model/calendar.ts"
 
 /** An account's week from its Monday (`2026-12-07`): scheduled and posted posts day by day. */
 export const weekAtom = Atom.family((account: AccountId) =>
-  Atom.family((start: string) =>
+  Atom.family((start: Day) =>
     TideApiClient.query("plan", "week", {
       query: { account, start },
       reactivityKeys: [planReactivityKey, liveReactivityKey]
@@ -74,7 +75,7 @@ export const calendarAtom = Atom.family((weeks: string) =>
 
     for (const account of shown) {
       for (const week of weeks.split(",")) {
-        const plan = read(weekAtom(account.id)(week))
+        const plan = read(weekAtom(account.id)(Day.make(week)))
         if (plan) {
           posts.push(...postsOf(plan))
           plans.push(plan)

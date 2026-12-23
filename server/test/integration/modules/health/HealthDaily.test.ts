@@ -1,6 +1,6 @@
 import { assert, describe, layer } from "@effect/vitest"
 import type { XPostId, XUserId } from "@envoyos/tide-domain/Ids"
-import { dayOf } from "@envoyos/tide-domain/plan/Plan"
+import { dayOf } from "@envoyos/tide-domain/time/LocalClock"
 import * as ChatTest from "effect/chat/ChatTest"
 import * as DateTime from "effect/DateTime"
 import * as Effect from "effect/Effect"

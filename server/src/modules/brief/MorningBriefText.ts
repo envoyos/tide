@@ -1,7 +1,6 @@
 import type { BriefFacts } from "@envoyos/tide-domain/brief/Brief"
 import type { UserId } from "@envoyos/tide-domain/Ids"
-import { hasPassed } from "@envoyos/tide-domain/notifications/Notification"
-import { dayOf } from "@envoyos/tide-domain/plan/Plan"
+import { dayOf, hasPassed } from "@envoyos/tide-domain/time/LocalClock"
 import { and, eq, isNull } from "drizzle-orm"
 import type * as Prompt from "effect/ai/Prompt"
 import * as Context from "effect/Context"

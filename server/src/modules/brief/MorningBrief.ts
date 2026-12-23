@@ -2,9 +2,9 @@ import { BriefFacts, type BriefSection } from "@envoyos/tide-domain/brief/Brief"
 import type { NotFound } from "@envoyos/tide-domain/Errors"
 import type { AccountId, SuggestionId, UserId, XPostId, XUserId } from "@envoyos/tide-domain/Ids"
 import type { PostCard } from "@envoyos/tide-domain/library/PostCard"
-import { boundsOf, dayOf } from "@envoyos/tide-domain/plan/Plan"
 import { textOf } from "@envoyos/tide-domain/suggestions/Draft"
 import { effectiveDraft } from "@envoyos/tide-domain/suggestions/Lifecycle"
+import { boundsOf, type Day, dayOf, wallTimeOf } from "@envoyos/tide-domain/time/LocalClock"
 import { and, asc, count, eq, gte, inArray, lt } from "drizzle-orm"
 import * as Context from "effect/Context"
 import * as DateTime from "effect/DateTime"
@@ -49,7 +49,7 @@ export class MorningBrief extends Context.Service<MorningBrief, {
   readonly facts: (
     userId: UserId,
     account: AccountId,
-    day?: string | undefined
+    day?: Day | undefined
   ) => Effect.Effect<BriefFacts, NotFound>
 }>()("@envoyos/tide-server/MorningBrief") {
   static readonly layer = Layer.effect(
@@ -68,7 +68,7 @@ export class MorningBrief extends Context.Service<MorningBrief, {
       const cycles = yield* Cycles
 
       const facts = Effect.fn("MorningBrief.facts")(
-        function*(userId: UserId, account: AccountId, day?: string | undefined) {
+        function*(userId: UserId, account: AccountId, day?: Day | undefined) {
           yield* accounts.get(userId, account)
           const { timeZone } = yield* settings.get(userId)
           const date = day ?? dayOf((yield* DateTime.now).epochMilliseconds, timeZone)
@@ -200,7 +200,7 @@ export class MorningBrief extends Context.Service<MorningBrief, {
                 text: `${
                   row.at === null
                     ? ""
-                    : DateTime.formatIsoZoned(DateTime.makeZonedUnsafe(row.at, { timeZone })).slice(11, 16)
+                    : wallTimeOf(row.at, timeZone)
                 } ${snippet(textOf(effectiveDraft(row)))}`.trim(),
                 suggestionId: row.id as SuggestionId
               }))

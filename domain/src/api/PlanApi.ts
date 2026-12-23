@@ -5,11 +5,11 @@ import * as HttpApiEndpoint from "effect/http-api/HttpApiEndpoint"
 import * as HttpApiGroup from "effect/http-api/HttpApiGroup"
 import * as Schema from "effect/Schema"
 import { Authentication } from "../Auth.ts"
-import { Day } from "../brief/Brief.ts"
 import { Forbidden, NotFound } from "../Errors.ts"
 import { WeekPlan } from "../plan/Plan.ts"
 import { AccountQuery } from "../Queries.ts"
 import { SuggestionKind } from "../suggestions/Kinds.ts"
+import { Day } from "../time/LocalClock.ts"
 
 /**
  * An account's week: scheduled and posted posts day by day from `start` (a day; this week's Monday by default), the

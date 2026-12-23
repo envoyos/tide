@@ -2,11 +2,12 @@
 // the posting limits' warnings), and the next good hours to post.
 import { TideApi } from "@envoyos/tide-domain/Api"
 import type { SuggestionId } from "@envoyos/tide-domain/Ids"
-import { dayOf, weekFrom, weekOf, WeekPlan, type WeekPost } from "@envoyos/tide-domain/plan/Plan"
+import { weekFrom, weekOf, WeekPlan, type WeekPost } from "@envoyos/tide-domain/plan/Plan"
 import { nextSlots } from "@envoyos/tide-domain/plan/Timing"
 import { textOf } from "@envoyos/tide-domain/suggestions/Draft"
 import { isOriginal } from "@envoyos/tide-domain/suggestions/Kinds"
 import { effectiveDraft } from "@envoyos/tide-domain/suggestions/Lifecycle"
+import { dayOf } from "@envoyos/tide-domain/time/LocalClock"
 import * as DateTime from "effect/DateTime"
 import * as Effect from "effect/Effect"
 import * as HttpApiBuilder from "effect/http-api/HttpApiBuilder"
