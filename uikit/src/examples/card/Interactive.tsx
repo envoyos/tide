@@ -24,13 +24,13 @@ export default function Interactive() {
           className={cardVariants({ variant, interactive: true, className: "no-underline" })}
         >
           <CardHeader className="pb-5">
-            <span className="flex items-center justify-between gap-3">
-              <span className="flex items-center gap-2">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2">
                 <FolderIcon aria-hidden="true" className="size-4 shrink-0 text-icon" />
                 <CardTitle>Northwind</CardTitle>
-              </span>
+              </div>
               <ChevronRightIcon aria-hidden="true" className="size-4 shrink-0 text-icon" />
-            </span>
+            </div>
             <CardDescription>{variant}, 1,947 members</CardDescription>
           </CardHeader>
         </a>

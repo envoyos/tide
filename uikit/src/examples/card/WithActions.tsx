@@ -25,7 +25,7 @@ export default function WithActions() {
   return (
     <Card className="w-full max-w-[360px]">
       <CardHeader>
-        <span className="flex items-center justify-between gap-3">
+        <div className="flex items-center justify-between gap-3">
           <CardTitle>{pro ? "You're on Pro" : "Upgrade to Pro"}</CardTitle>
           {pro ?
             (
@@ -39,7 +39,7 @@ export default function WithActions() {
                 Popular
               </Badge>
             )}
-        </span>
+        </div>
         <CardDescription>Unlimited projects and priority support</CardDescription>
       </CardHeader>
       <CardContent>

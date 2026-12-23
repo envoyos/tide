@@ -1,6 +1,7 @@
 import { useCallback, useState } from "react"
 
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "@envoyos/tide-ui/collapsible"
+import { cn } from "@envoyos/tide-ui/lib/cn"
 import {
   DollarSignIcon,
   type LucideIcon,
@@ -36,9 +37,10 @@ function MetricRow({ metric }: { readonly metric: Metric }) {
       <dt className="flex-1 text-fg-muted">{metric.name}</dt>
       <dd className="m-0 font-medium tabular">{metric.value}</dd>
       <dd
-        className={`m-0 flex w-20 items-center justify-end gap-1 text-sm font-medium tabular ${
+        className={cn(
+          "m-0 flex w-20 items-center justify-end gap-1 text-sm font-medium tabular",
           metric.up ? "text-valid-fg" : "text-danger-fg"
-        }`}
+        )}
       >
         <Trend aria-hidden="true" className="size-3.5" />
         {metric.change}

@@ -8,6 +8,7 @@ import {
   CarouselPrevious,
   CarouselViewport
 } from "@envoyos/tide-ui/carousel"
+import { cn } from "@envoyos/tide-ui/lib/cn"
 import {
   BarChart3Icon,
   CalendarIcon,
@@ -36,7 +37,7 @@ export default function SeveralPerPage() {
           {FEATURES.map((item) => (
             <CarouselItem key={item.title} className="basis-[calc((100%-1.5rem)/3)]">
               <div className="flex h-36 flex-col rounded-xl bg-bg p-4 shadow-hairline">
-                <span className={`mb-auto grid size-9 place-items-center rounded-lg ${item.tint}`}>
+                <span className={cn("mb-auto grid size-9 place-items-center rounded-lg", item.tint)}>
                   <item.Icon aria-hidden="true" className="size-[18px]" />
                 </span>
                 <span className="font-semibold">{item.title}</span>

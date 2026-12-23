@@ -7,11 +7,11 @@ import { TRAFFIC } from "../../docs/samples/team.ts"
 
 const MONTH_LABELS = TRAFFIC.map((month) => month.month)
 
-const DEVICES = { all: "All", desktop: "Desktop", mobile: "Mobile" } as const
+const DEVICE_KEYS = ["all", "desktop", "mobile"] as const
 
-type Device = keyof typeof DEVICES
+type Device = (typeof DEVICE_KEYS)[number]
 
-const DEVICE_KEYS = Object.keys(DEVICES) as Array<Device>
+const DEVICES: Record<Device, string> = { all: "All", desktop: "Desktop", mobile: "Mobile" }
 
 const isDevice = (value: string | null): value is Device => value !== null && value in DEVICES
 
@@ -45,7 +45,7 @@ export default function Line() {
   )
   const total = series.reduce((sum, line) => sum + (line.values.at(-1) ?? 0), 0)
   const before = series.reduce((sum, line) => sum + (line.values.at(-2) ?? 0), 0)
-  const change = before === 0 ? 0 : ((total - before) / before) * 100
+  const growth = before === 0 ? 0 : ((total - before) / before) * 100
   const picker = useMemo(
     () => (
       <SegmentedControl value={device} onValueChange={change} aria-label="Device">
@@ -62,8 +62,8 @@ export default function Line() {
     <ChartCard
       title="Visitors in December"
       value={formatNumber(total)}
-      delta={`${change >= 0 ? "+" : "−"}${Math.abs(change).toFixed(1)}%`}
-      trend={change >= 0 ? "up" : "down"}
+      delta={`${growth >= 0 ? "+" : "−"}${Math.abs(growth).toFixed(1)}%`}
+      trend={growth >= 0 ? "up" : "down"}
       actions={picker}
     >
       <Chart

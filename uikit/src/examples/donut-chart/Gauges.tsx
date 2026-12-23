@@ -5,7 +5,7 @@ import { RadialGauge } from "@envoyos/tide-ui/donut-chart"
 import { toast } from "@envoyos/tide-ui/toast"
 import { PlusIcon, Trash2Icon } from "lucide-react"
 
-const formatVisits = (value: number) => value.toLocaleString()
+const formatCount = (value: number) => value.toLocaleString()
 const formatPercent = (value: number) => `${value}%`
 
 function UsageGauge() {
@@ -27,7 +27,7 @@ function UsageGauge() {
         max={1000}
         label="Storage used"
         caption="of 1,000 GB"
-        format={formatVisits}
+        format={formatCount}
       />
       <div className="flex gap-2">
         <Button variant="secondary" onClick={clear} disabled={used === 0}>

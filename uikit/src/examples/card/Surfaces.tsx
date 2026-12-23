@@ -10,10 +10,10 @@ export default function Surfaces() {
         <div key={variant} className="flex flex-col items-center gap-3">
           <Card variant={variant} className="w-full">
             <CardHeader className="pb-5">
-              <span className="flex items-center gap-2">
+              <div className="flex items-center gap-2">
                 <HardDriveIcon aria-hidden="true" className="size-4 text-icon" />
                 <CardTitle>Storage</CardTitle>
-              </span>
+              </div>
               <CardDescription>42 GB of 100 GB used</CardDescription>
             </CardHeader>
           </Card>

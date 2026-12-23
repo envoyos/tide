@@ -5,11 +5,13 @@ import { SegmentedControl, SegmentedControlItem } from "@envoyos/tide-ui/segment
 
 import { TRAFFIC } from "../../docs/samples/team.ts"
 
-const RANGES = { "3M": 3, "6M": 6, "12M": 12 } as const
+const RANGE_KEYS = ["3M", "6M", "12M"] as const
 
-type Range = keyof typeof RANGES
+type Range = (typeof RANGE_KEYS)[number]
 
-const RANGE_KEYS = Object.keys(RANGES) as Array<Range>
+const RANGES: Record<Range, number> = { "3M": 3, "6M": 6, "12M": 12 }
+
+const isRange = (value: string | null): value is Range => value !== null && value in RANGES
 
 const formatNumber = (value: number) => value.toLocaleString()
 
@@ -22,8 +24,8 @@ function RangePicker({
 }) {
   const change = useCallback(
     (next: string | null) => {
-      if (next && next in RANGES) {
-        onChange(next as Range)
+      if (isRange(next)) {
+        onChange(next)
       }
     },
     [onChange]

@@ -1,11 +1,10 @@
 import { useMemo } from "react"
 
 import { Link } from "@tanstack/react-router"
-
 import { ArrowUpRightIcon } from "lucide-react"
 
 import { Section } from "../../docs/kit.tsx"
-import { findPage, type PageMeta } from "../../registry.ts"
+import { findPage, type PageMeta, PAGES } from "../../registry.ts"
 
 export const meta: PageMeta = {
   title: "shadcn equivalents",
@@ -82,19 +81,7 @@ const EQUIVALENTS: ReadonlyArray<Equivalent> = [
   { shadcn: "typography", slug: "typography" }
 ]
 
-const EXTRAS = [
-  "number-input",
-  "password-input",
-  "autocomplete",
-  "segmented-control",
-  "timeline",
-  "toolbar",
-  "meter",
-  "donut-chart",
-  "text-morph",
-  "sort-menu",
-  "time-picker"
-] as const
+const MAPPED = new Set(EQUIVALENTS.map((entry) => entry.slug))
 
 function ComponentLink({ slug }: { readonly slug: string }) {
   const page = findPage("components", slug)
@@ -116,6 +103,13 @@ function ComponentLink({ slug }: { readonly slug: string }) {
 }
 
 export default function EquivalentsPage() {
+  // Read in render, not at module scope: the registry imports this page, so PAGES is not ready while it loads.
+  const extras = useMemo(
+    () =>
+      PAGES.filter((page) => page.section === "components" && page.meta.group !== "Reference" && !MAPPED.has(page.slug))
+        .toSorted((a, b) => a.meta.title.localeCompare(b.meta.title)),
+    []
+  )
   return (
     <>
       <Section title="Mapping">
@@ -145,9 +139,9 @@ export default function EquivalentsPage() {
 
       <Section title="Only in this kit">
         <ul className="flex flex-wrap gap-x-5 gap-y-2.5 text-sm">
-          {EXTRAS.map((slug) => (
-            <li key={slug}>
-              <ComponentLink slug={slug} />
+          {extras.map((page) => (
+            <li key={page.slug}>
+              <ComponentLink slug={page.slug} />
             </li>
           ))}
         </ul>

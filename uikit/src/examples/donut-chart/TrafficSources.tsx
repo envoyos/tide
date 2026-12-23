@@ -43,15 +43,15 @@ const SEGMENTS: ReadonlyArray<DonutSegment> = [
 ]
 
 // Each source's share drifts a little with the range, so switching it moves the ring.
-const RANGES = {
+const RANGE_KEYS = ["7d", "30d", "90d"] as const
+
+type Range = (typeof RANGE_KEYS)[number]
+
+const RANGES: Record<Range, { readonly label: string; readonly scale: ReadonlyArray<number> }> = {
   "7d": { label: "7 days", scale: [0.22, 0.27, 0.3, 0.2, 0.31] },
   "30d": { label: "30 days", scale: [1, 1, 1, 1, 1] },
   "90d": { label: "90 days", scale: [3.1, 2.7, 3.6, 2.4, 3.3] }
-} as const
-
-type Range = keyof typeof RANGES
-
-const RANGE_KEYS = Object.keys(RANGES) as Array<Range>
+}
 
 const isRange = (value: string | null): value is Range => value !== null && value in RANGES
 
