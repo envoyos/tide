@@ -13,7 +13,11 @@ declare module "vitest" {
   }
 }
 
-export default async function setup(project: TestProject) {
+/**
+ * Starts disposable, migrated PostgreSQL in Docker with extra server `settings` (`-c name=value` pairs), and
+ * returns its loopback URL and how to remove it.
+ */
+export const startPostgres = async (settings: ReadonlyArray<string> = []) => {
   const run = promisify(execFile)
   const name = "tide-test-" + randomUUID()
   const password = randomUUID()
@@ -42,7 +46,8 @@ export default async function setup(project: TestProject) {
     "-c",
     "synchronous_commit=off",
     "-c",
-    "full_page_writes=off"
+    "full_page_writes=off",
+    ...settings.flatMap((setting) => ["-c", setting])
   ], { env: { ...process.env, POSTGRES_PASSWORD: password } })
   try {
     for (let n = 0; n < 60; n++) {
@@ -64,10 +69,15 @@ export default async function setup(project: TestProject) {
         yield* verify("tide", steps)
       }).pipe(Effect.provide(connection), Effect.provide(NodeServices.layer))
     )
-    project.provide("tideConnection", url)
-    return stop
+    return { url, stop }
   } catch (error) {
     await stop()
     throw error
   }
+}
+
+export default async function setup(project: TestProject) {
+  const { url, stop } = await startPostgres()
+  project.provide("tideConnection", url)
+  return stop
 }
