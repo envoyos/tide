@@ -6,3 +6,6 @@ dist/
 coverage/
 .tanstack/
 vendor/
+
+# Vitest browser failure screenshots
+.vitest/
