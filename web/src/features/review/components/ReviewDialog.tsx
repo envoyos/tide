@@ -15,7 +15,7 @@ import { Textarea } from "@envoyos/tide-ui/textarea"
 import { DateTime, Effect } from "effect"
 import { useCallback, useEffect, useMemo, useState } from "react"
 
-import { reviews } from "./client.ts"
+import { reviews } from "../api/reviews.ts"
 
 type Props = {
   readonly suggestion: Suggestion

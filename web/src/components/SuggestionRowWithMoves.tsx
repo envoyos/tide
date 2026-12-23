@@ -33,7 +33,7 @@ import { useSuggestionMoves } from "../hooks/useSuggestionMoves.ts"
 import { apiConnectionAtom } from "../lib/api/client.ts"
 import { uploadProblem } from "../lib/api/imageUpload.ts"
 
-const ReviewDialog = deferred(async () => (await import("../features/review/ReviewDialog.tsx")).ReviewDialog)
+const ReviewDialog = deferred(async () => (await import("../features/review/components/ReviewDialog.tsx")).ReviewDialog)
 const ScheduleDialog = deferred(async () => (await import("./ScheduleSuggestion.tsx")).ScheduleSuggestion)
 const SkipDialog = deferred(async () => (await import("@envoyos/tide-ui/tide/suggestions/skip-dialog")).SkipDialog)
 const NoteDialog = deferred(async () => (await import("@envoyos/tide-ui/tide/suggestions/note-dialog")).NoteDialog)
