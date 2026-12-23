@@ -51,6 +51,8 @@ export const interactions = pgTable("interactions", {
 }, (table) => [
   primaryKey({ columns: [table.userId, table.accountId, table.xUserId, table.kind, table.xPostId] }),
   index("interactions_user_account_at_idx").on(table.userId, table.accountId, table.at),
+  // Who engaged with one post, for its story.
+  index("interactions_user_account_post_idx").on(table.userId, table.accountId, table.xPostId),
   foreignKey({ columns: [table.userId, table.accountId], foreignColumns: [accounts.userId, accounts.id] })
     .onDelete("cascade")
 ])

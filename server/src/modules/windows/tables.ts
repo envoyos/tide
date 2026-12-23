@@ -1,5 +1,6 @@
 import type { AccountId, SuggestionId, XPostId } from "@envoyos/tide-domain/Ids"
 import { WindowDecision } from "@envoyos/tide-domain/windows/Window"
+import { sql } from "drizzle-orm"
 import { foreignKey, index, pgTable, primaryKey, text } from "drizzle-orm/pg-core"
 import { dateTimeUtc, typeId } from "../../platform/db/columns.ts"
 import { accounts } from "../accounts/tables.ts"
@@ -30,6 +31,8 @@ export const replyWindows = pgTable("reply_windows", {
   primaryKey({ columns: [table.userId, table.accountId, table.postId] }),
   // The pings cap counts the day's pings.
   index("reply_windows_user_pinged_idx").on(table.userId, table.pingedAt),
+  // The windows that pinged, open or not: the open windows' list and counts.
+  index("reply_windows_pings_idx").on(table.userId, table.accountId).where(sql`${table.decision} = 'ping'`),
   foreignKey({ columns: [table.userId, table.accountId], foreignColumns: [accounts.userId, accounts.id] })
     .onDelete("cascade"),
   foreignKey({ columns: [table.userId, table.postId], foreignColumns: [posts.userId, posts.xPostId] })

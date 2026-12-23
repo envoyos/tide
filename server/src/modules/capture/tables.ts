@@ -54,7 +54,11 @@ export const captures = pgTable("captures", {
   index("captures_user_received_idx").on(table.userId, table.receivedAt),
   // An account's last capture: found by its id, not by walking back through every capture of the user.
   index("captures_account_ids_idx").using("gin", table.accountIds),
-  index("captures_stored_idx").on(table.dispatchedAt).where(sql`${table.status} = 'stored'`)
+  index("captures_stored_idx").on(table.dispatchedAt).where(sql`${table.status} = 'stored'`),
+  // The parsed captures waiting for an account of theirs to be added: few, found without reading the rest.
+  index("captures_unattributed_idx").on(table.userId).where(
+    sql`not ${table.attributed} and ${table.status} in ('parsed', 'partial')`
+  )
 ])
 
 /**

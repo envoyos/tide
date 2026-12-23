@@ -117,6 +117,8 @@ export const postStates = pgTable("post_states", {
   parserVersion: parserVersion()
 }, (table) => [
   primaryKey({ columns: [table.userId, table.accountId, table.xPostId] }),
+  // The saved posts: the bookmarks, without the likes and reposts.
+  index("post_states_bookmarked_idx").on(table.userId).where(sql`${table.bookmarked}`),
   foreignKey({ columns: [table.userId, table.accountId], foreignColumns: [accounts.userId, accounts.id] })
     .onDelete("cascade"),
   foreignKey({ columns: [table.userId, table.xPostId], foreignColumns: [posts.userId, posts.xPostId] }).onDelete(
