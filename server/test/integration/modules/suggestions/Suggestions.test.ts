@@ -2,7 +2,7 @@
 // the clock by hours, so no other file's suggestions come due.
 import { assert, describe, layer } from "@effect/vitest"
 import { Conflict, InvalidRequest, NotFound } from "@envoyos/tide-domain/Errors"
-import type { DeviceId, XPostId, XUserId } from "@envoyos/tide-domain/Ids"
+import { DeviceId, XPostId, XUserId } from "@envoyos/tide-domain/Ids"
 import type { SuggestionInput } from "@envoyos/tide-domain/suggestions/Suggestion"
 import { and, eq } from "drizzle-orm"
 import * as DateTime from "effect/DateTime"
@@ -21,9 +21,9 @@ import { savePosts } from "../../../utils/TestCaptures.ts"
 import { TestFeatures } from "../../../utils/TestFeatures.ts"
 
 const ME = { kind: "owner" } as const
-const CYCLE = { kind: "cycle", deviceId: "device_01m9d3xr80f8dr5gymwqvafe69" as DeviceId } as const
-const TARGET = "2130361565185044645" as XPostId
-const AUTHOR = "25161893" as XUserId
+const CYCLE = { kind: "cycle", deviceId: DeviceId.make("device_01m9d3xr80f8dr5gymwqvafe69") } as const
+const TARGET = XPostId.make("2130361565185044645")
+const AUTHOR = XUserId.make("25161893")
 const SAVE = { dryRun: false }
 
 layer(TestFeatures)("Suggestions", (it) => {

@@ -1,5 +1,5 @@
 import { type Conflict, InvalidRequest, NotFound } from "@envoyos/tide-domain/Errors"
-import type { AccountId, SuggestionId, UserId, XPostId } from "@envoyos/tide-domain/Ids"
+import type { SuggestionId, UserId, XPostId } from "@envoyos/tide-domain/Ids"
 import type { Match } from "@envoyos/tide-domain/matching/Match"
 import type { Origin } from "@envoyos/tide-domain/Origin"
 import { isOpen, lastOpenStatus, OpenStatus } from "@envoyos/tide-domain/suggestions/Lifecycle"
@@ -80,7 +80,7 @@ export class Posting extends Context.Service<Posting, {
    * Withdraws every open suggestion that answers one of these posts, deleted on X: nothing is left to answer. Withdrawn
    * from any open status (the lifecycle lets only a proposal be withdrawn by its author), with why. Returns how many.
    */
-  readonly targetsDeleted: (userId: UserId, postIds: ReadonlyArray<string>) => Effect.Effect<number>
+  readonly targetsDeleted: (userId: UserId, postIds: ReadonlyArray<XPostId>) => Effect.Effect<number>
 }>()("@envoyos/tide-server/Posting") {
   static readonly layer = Layer.effect(
     Posting,
@@ -101,7 +101,7 @@ export class Posting extends Context.Service<Posting, {
           let postedAt = as.postedAt
           // Only a post the suggestion's own account made can be what it became.
           if (by.kind === "owner" && as.postId !== null) {
-            const account = yield* accounts.get(userId, row.accountId as AccountId).pipe(Effect.orDie)
+            const account = yield* accounts.get(userId, row.accountId).pipe(Effect.orDie)
             const [made] = yield* db.select({ at: posts.createdAt }).from(posts).where(and(
               eq(posts.userId, userId),
               eq(posts.xPostId, as.postId),
@@ -217,7 +217,7 @@ export class Posting extends Context.Service<Posting, {
       })
 
       const targetsDeleted = Effect.fn("Posting.targetsDeleted")(
-        function*(userId: UserId, postIds: ReadonlyArray<string>) {
+        function*(userId: UserId, postIds: ReadonlyArray<XPostId>) {
           if (postIds.length === 0) return 0
           const open = yield* db.select({ id: suggestions.id }).from(suggestions).where(and(
             eq(suggestions.userId, userId),
@@ -225,7 +225,7 @@ export class Posting extends Context.Service<Posting, {
             inArray(suggestions.status, [...OpenStatus.literals])
           )).pipe(Effect.orDie)
           for (const { id } of open) {
-            yield* move(userId, TARGET_DELETED, id as SuggestionId, {
+            yield* move(userId, TARGET_DELETED, id, {
               to: () => "withdrawn",
               allowed: (row) => isOpen(row.status),
               event: () => ({ kind: "withdrawn", why: "The post it answers was deleted on X." })

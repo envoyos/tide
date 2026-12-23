@@ -4,7 +4,9 @@ import type {
   CycleId,
   ExperimentId,
   SuggestionEventId,
-  SuggestionId
+  SuggestionId,
+  XPostId,
+  XUserId
 } from "@envoyos/tide-domain/Ids"
 import { Match } from "@envoyos/tide-domain/matching/Match"
 import { Origin } from "@envoyos/tide-domain/Origin"
@@ -43,12 +45,12 @@ export const suggestions = pgTable("suggestions", {
   yourDraft: jsonbSchema(Schema.NullOr(Draft))("your_draft"),
   why: text("why"),
   priority: text("priority", { enum: Priority.literals }).notNull(),
-  targetPostId: text("target_post_id"),
-  targetAuthorId: text("target_author_id"),
+  targetPostId: text("target_post_id").$type<XPostId>(),
+  targetAuthorId: text("target_author_id").$type<XUserId>(),
   suggestedAt: dateTimeUtc("suggested_at"),
   scheduledAt: dateTimeUtc("scheduled_at"),
   expiresAt: dateTimeUtc("expires_at").notNull(),
-  postedPostId: text("posted_post_id"),
+  postedPostId: text("posted_post_id").$type<XPostId>(),
   postedAt: dateTimeUtc("posted_at"),
   match: jsonbSchema(Schema.NullOr(Match))("match"),
   outcome: jsonbSchema(Schema.NullOr(Outcome))("outcome"),

@@ -1,6 +1,6 @@
 import { assert, describe, layer } from "@effect/vitest"
 import { Conflict, InvalidRequest } from "@envoyos/tide-domain/Errors"
-import type { DeviceId, XPostId } from "@envoyos/tide-domain/Ids"
+import { DeviceId, XPostId } from "@envoyos/tide-domain/Ids"
 import * as Duration from "effect/Duration"
 import * as Effect from "effect/Effect"
 import * as Option from "effect/Option"
@@ -18,8 +18,8 @@ import { IMAGE } from "../../../utils/TestHttp.ts"
 import { keyOfSignedUrl, StorageLimits } from "../../../utils/TestStores.ts"
 
 const USER = { kind: "owner" } as const
-const CYCLE = { kind: "cycle", deviceId: "device_01m9d3xr80f8dr5gymwqvafe69" as DeviceId } as const
-const TARGET = "2130361565185044645" as XPostId
+const CYCLE = { kind: "cycle", deviceId: DeviceId.make("device_01m9d3xr80f8dr5gymwqvafe69") } as const
+const TARGET = XPostId.make("2130361565185044645")
 // A GIF's header: what the file really is when it was announced as a PNG.
 const GIF = new Uint8Array([0x47, 0x49, 0x46, 0x38, 0x39, 0x61, 1, 0, 1, 0, 0, 0, 0])
 

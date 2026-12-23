@@ -9,7 +9,7 @@ import {
   ReminderId,
   SuggestionId,
   type UserId,
-  type XUserId
+  XUserId
 } from "@envoyos/tide-domain/Ids"
 import type { Origin } from "@envoyos/tide-domain/Origin"
 import { scheduleWarnings } from "@envoyos/tide-domain/plan/Timing"
@@ -167,13 +167,13 @@ export class Suggestions extends Context.Service<Suggestions, {
         const targetPostId = input.targetPostId ?? null
 
         // A reply, mention reply or quote answers a post the user's captures hold.
-        let target: { readonly author: string; readonly at: DateTime.Utc } | undefined
+        let target: { readonly author: XUserId; readonly at: DateTime.Utc } | undefined
         if (answersPost(input.kind) && targetPostId !== null) {
           const [post] = yield* db.select({ author: posts.authorXUserId, at: posts.createdAt }).from(posts).where(
             and(eq(posts.userId, userId), eq(posts.xPostId, targetPostId))
           ).pipe(Effect.orDie)
           if (post === undefined) return yield* new NotFound({ resource: "post", id: targetPostId })
-          target = post
+          target = { author: XUserId.make(post.author), at: post.at }
         }
 
         const expiresAt = input.expiresAt ?? expiryOf(input.kind, now, target?.at ?? null)
@@ -236,7 +236,7 @@ export class Suggestions extends Context.Service<Suggestions, {
           userId,
           LiveEvent.cases.SuggestionCreated.make({
             accountId: input.account,
-            suggestionId: row.id as SuggestionId,
+            suggestionId: row.id,
             status: "proposed"
           })
         )
@@ -385,7 +385,7 @@ export class Suggestions extends Context.Service<Suggestions, {
             [] :
             yield* db.select({ at: posts.createdAt }).from(posts).where(and(
               eq(posts.userId, userId),
-              eq(posts.authorXUserId, account.xUserId as XUserId),
+              eq(posts.authorXUserId, account.xUserId),
               sql`${posts.post}->'replyTo' = 'null'::jsonb`,
               gte(posts.createdAt, around.from),
               lte(posts.createdAt, around.to)
@@ -467,7 +467,7 @@ export class Suggestions extends Context.Service<Suggestions, {
           lt(suggestions.expiresAt, now)
         )).pipe(Effect.orDie)
         for (const row of due) {
-          yield* move(row.userId as UserId, EXPIRY, row.id as SuggestionId, {
+          yield* move(row.userId, EXPIRY, row.id, {
             to: () => "expired",
             event: () => ({ kind: "expired" })
           }).pipe(

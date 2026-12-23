@@ -36,12 +36,11 @@ export class SuggestionFeedback extends Context.Service<SuggestionFeedback, {
         query: { readonly since: DateTime.Utc; readonly account?: AccountId | undefined }
       ) {
         if (query.account !== undefined) yield* accounts.get(userId, query.account)
-        const owner = userId
         const rows = yield* db.select().from(suggestionEvents).innerJoin(
           suggestions,
           and(eq(suggestions.userId, suggestionEvents.userId), eq(suggestions.id, suggestionEvents.suggestionId))
         ).where(and(
-          eq(suggestionEvents.userId, owner),
+          eq(suggestionEvents.userId, userId),
           gte(suggestionEvents.at, query.since),
           query.account === undefined ? undefined : eq(suggestions.accountId, query.account)
         )).orderBy(asc(suggestionEvents.at)).pipe(Effect.orDie)

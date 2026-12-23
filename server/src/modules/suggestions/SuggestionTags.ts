@@ -51,7 +51,7 @@ export class SuggestionTags extends Context.Service<SuggestionTags, {
           inArray(suggestions.status, ["proposed", "kept", "scheduled"]),
           isNull(suggestions.tags)
         )).orderBy(asc(suggestions.createdAt)).limit(limit).pipe(Effect.orDie)
-        return rows.map((row) => ({ id: row.id as SuggestionId, kind: row.kind, text: textOf(effectiveDraft(row)) }))
+        return rows.map((row) => ({ id: row.id, kind: row.kind, text: textOf(effectiveDraft(row)) }))
       })
 
       const tag = Effect.fn("SuggestionTags.tag")(function*(userId: UserId, id: SuggestionId, tags: Tags) {

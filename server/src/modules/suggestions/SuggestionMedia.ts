@@ -77,7 +77,6 @@ export class SuggestionMedia extends Context.Service<SuggestionMedia, {
       const db = yield* Database
       const storage = yield* ObjectStorage
       const { move } = yield* SuggestionMoves
-      const owner = (userId: UserId) => userId
 
       const suggestionOf = Effect.fnUntraced(function*(userId: UserId, id: SuggestionId) {
         const [row] = yield* db.select().from(suggestions).where(owned(userId, id)).pipe(Effect.orDie)
@@ -87,7 +86,7 @@ export class SuggestionMedia extends Context.Service<SuggestionMedia, {
 
       const mediaOf = Effect.fnUntraced(function*(userId: UserId, id: SuggestionId, mediaId: MediaId) {
         const [row] = yield* db.select().from(storedMedia).where(and(
-          eq(storedMedia.userId, owner(userId)),
+          eq(storedMedia.userId, userId),
           eq(storedMedia.id, mediaId),
           eq(storedMedia.suggestionId, id)
         )).pipe(Effect.orDie)
@@ -106,7 +105,7 @@ export class SuggestionMedia extends Context.Service<SuggestionMedia, {
           return yield* new InvalidRequest({ field: "bytes", problem: "outOfRange" })
         }
         const [held] = yield* db.select({ n: count() }).from(storedMedia).where(
-          and(eq(storedMedia.userId, owner(userId)), eq(storedMedia.suggestionId, id))
+          and(eq(storedMedia.userId, userId), eq(storedMedia.suggestionId, id))
         ).pipe(Effect.orDie)
         // The part is named only at confirm, so an upload counts against the whole draft; confirm checks the part.
         const capacity = Math.max(
@@ -121,7 +120,7 @@ export class SuggestionMedia extends Context.Service<SuggestionMedia, {
         const now = yield* DateTime.now
         const url = yield* db.transaction((tx) => Effect.gen(function*() {
           yield* tx.insert(storedMedia).values({
-            userId: owner(userId),
+            userId: userId,
             id: mediaId,
             source: "draft",
             xPostId: null,
@@ -142,13 +141,13 @@ export class SuggestionMedia extends Context.Service<SuggestionMedia, {
             ? Effect.fail(new Conflict({ reason: "storageFull" }))
             : Effect.die(cause)
         ))
-        return new MediaUpload({ mediaId: mediaId as MediaId, url, expiresAt: DateTime.addDuration(now, UPLOAD_TTL) })
+        return new MediaUpload({ mediaId, url, expiresAt: DateTime.addDuration(now, UPLOAD_TTL) })
       })
 
       const forget = Effect.fnUntraced(function*(userId: UserId, row: { readonly id: MediaId; readonly key: string }) {
         yield* storage.delete(row.key)
         yield* db.delete(storedMedia).where(
-          and(eq(storedMedia.userId, owner(userId)), eq(storedMedia.id, row.id))
+          and(eq(storedMedia.userId, userId), eq(storedMedia.id, row.id))
         ).pipe(Effect.orDie)
       })
 
@@ -187,7 +186,7 @@ export class SuggestionMedia extends Context.Service<SuggestionMedia, {
               width: size.width,
               height: size.height,
               confirmedAt: yield* DateTime.now
-            }).where(and(eq(storedMedia.userId, owner(userId)), eq(storedMedia.id, mediaId))).pipe(
+            }).where(and(eq(storedMedia.userId, userId), eq(storedMedia.id, mediaId))).pipe(
               Effect.orDie
             )
           }
@@ -238,7 +237,7 @@ export class SuggestionMedia extends Context.Service<SuggestionMedia, {
           )).pipe(Effect.orDie)
         let removed = 0
         for (const row of rows) {
-          const result = yield* Effect.result(forget(row.userId as UserId, row))
+          const result = yield* Effect.result(forget(row.userId, row))
           if (result._tag === "Success") removed++
           else {
             yield* Effect.logWarning("Draft cleanup deferred", { mediaId: row.id, operation: result.failure.operation })

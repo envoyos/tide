@@ -118,7 +118,7 @@ export class LightRefresh extends Context.Service<LightRefresh, {
           since,
           pageSize: PER_ACCOUNT
         }).pipe(Effect.orDie)
-        const ids = page.items.map((mention) => mention.card.post.id as string)
+        const ids = page.items.map((mention) => mention.card.post.id)
         if (ids.length === 0) return []
         const answered = yield* db.select({ id: suggestions.targetPostId }).from(suggestions).where(and(
           eq(suggestions.userId, userId),

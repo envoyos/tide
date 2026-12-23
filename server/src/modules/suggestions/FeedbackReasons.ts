@@ -1,4 +1,4 @@
-import type { AccountId, MemoryId, SuggestionEventId, UserId } from "@envoyos/tide-domain/Ids"
+import type { AccountId, SuggestionEventId, UserId } from "@envoyos/tide-domain/Ids"
 import { type Draft, textOf } from "@envoyos/tide-domain/suggestions/Draft"
 import { type Derived, EditChange, LESSON_TEXT } from "@envoyos/tide-domain/suggestions/EditChange"
 import type { SuggestionEventData } from "@envoyos/tide-domain/suggestions/Events"
@@ -74,7 +74,6 @@ export class FeedbackReasons extends Context.Service<FeedbackReasons, {
       const learn = Effect.fnUntraced(function*(event: Pending, code: SkipReason | EditChange, by: Derived["by"]) {
         const text = LESSON_TEXT[code]
         if (text === null) return
-        const userId = event.userId as UserId
         const since = DateTime.subtractDuration(yield* DateTime.now, WINDOW)
         const recent = yield* db.select({ data: suggestionEvents.data }).from(suggestionEvents)
           .innerJoin(
@@ -92,8 +91,8 @@ export class FeedbackReasons extends Context.Service<FeedbackReasons, {
 
         const key = `feedback:${event.accountId}:${code}`
         const evidence = [{ type: "event" as const, id: event.id }]
-        const proposed = yield* memory.list(userId, {
-          account: event.accountId as AccountId,
+        const proposed = yield* memory.list(event.userId, {
+          account: event.accountId,
           kind: "lesson",
           statuses: ["proposed", "active"],
           pageSize: 100
@@ -102,12 +101,12 @@ export class FeedbackReasons extends Context.Service<FeedbackReasons, {
           entry.evidence.some((each) => each.type === "stat" && each.id === key)
         )
         if (existing !== undefined) {
-          yield* memory.reinforce(userId, by, existing.id as MemoryId, evidence).pipe(Effect.ignore)
+          yield* memory.reinforce(event.userId, by, existing.id, evidence).pipe(Effect.ignore)
           return
         }
-        yield* memory.write(userId, by, {
+        yield* memory.write(event.userId, by, {
           scope: "account",
-          account: event.accountId as AccountId,
+          account: event.accountId,
           kind: "lesson",
           text,
           source: event.kind === "skipped" ? "skip" : "edit",
@@ -116,7 +115,7 @@ export class FeedbackReasons extends Context.Service<FeedbackReasons, {
       })
 
       const explain = Effect.fnUntraced(function*(event: Pending, draft: Draft) {
-        const userId = event.userId as UserId
+        const { userId } = event
         const derived = event.data.kind === "edited" ?
           yield* jobs.generate(userId, "feedbackReasons", {
             schema: Changes,
@@ -207,7 +206,7 @@ export class FeedbackReasons extends Context.Service<FeedbackReasons, {
         const users = yield* db.selectDistinct({ userId: suggestionEvents.userId }).from(suggestionEvents)
           .where(waiting(yield* pendingSince)).pipe(Effect.orDie)
         let explained = 0
-        for (const { userId } of users) explained += yield* explainAll(userId as UserId)
+        for (const { userId } of users) explained += yield* explainAll(userId)
         return explained
       }).pipe(Effect.withSpan("FeedbackReasons.sweep"))
 

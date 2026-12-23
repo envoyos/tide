@@ -1,12 +1,3 @@
-import type {
-  AccountId,
-  ConversationId,
-  ExperimentId,
-  SuggestionEventId,
-  SuggestionId,
-  XPostId,
-  XUserId
-} from "@envoyos/tide-domain/Ids"
 import { SuggestionEvent } from "@envoyos/tide-domain/suggestions/Events"
 import { Suggestion } from "@envoyos/tide-domain/suggestions/Suggestion"
 import type { suggestionEvents, suggestions } from "./tables.ts"
@@ -38,31 +29,31 @@ export type EventRow = typeof suggestionEvents.$inferSelect
  */
 export const toSuggestion = (row: Row) =>
   new Suggestion({
-    id: row.id as SuggestionId,
-    accountId: row.accountId as AccountId,
+    id: row.id,
+    accountId: row.accountId,
     kind: row.kind,
     status: row.status,
     draft: row.draft,
     yourDraft: row.yourDraft,
     why: row.why,
     priority: row.priority,
-    targetPostId: row.targetPostId as XPostId | null,
-    targetAuthorId: row.targetAuthorId as XUserId | null,
+    targetPostId: row.targetPostId,
+    targetAuthorId: row.targetAuthorId,
     suggestedAt: row.suggestedAt,
     scheduledAt: row.scheduledAt,
     expiresAt: row.expiresAt,
-    postedPostId: row.postedPostId as XPostId | null,
+    postedPostId: row.postedPostId,
     postedAt: row.postedAt,
     match: row.match,
     outcome: row.outcome,
     origin: row.origin,
     lastNote: row.lastNote,
-    conversationId: row.conversationId as ConversationId | null,
+    conversationId: row.conversationId,
     tags: row.tags,
     links: row.links ?? [],
     experiment: row.experimentId === null || row.arm === null
       ? null
-      : { id: row.experimentId as ExperimentId, arm: row.arm },
+      : { id: row.experimentId, arm: row.arm },
     createdAt: row.createdAt,
     updatedAt: row.updatedAt
   })
@@ -76,8 +67,8 @@ export const toSuggestion = (row: Row) =>
  */
 export const toEvent = (row: EventRow) =>
   new SuggestionEvent({
-    id: row.id as SuggestionEventId,
-    suggestionId: row.suggestionId as SuggestionId,
+    id: row.id,
+    suggestionId: row.suggestionId,
     at: row.at,
     by: row.by,
     data: row.data

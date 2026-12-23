@@ -367,7 +367,7 @@ export class PeopleStats extends Context.Service<PeopleStats, {
 
         const page = ordered.slice(0, size)
         const found = yield* cards.cards(userId, page.flatMap((row) => row.waitingPostId ?? []))
-        const postIds = [...found.keys()]
+        const postIds = [...found.values()].map((card) => card.post.id)
         const open = postIds.length === 0 ? [] : yield* db.select({
           id: suggestions.id,
           accountId: suggestions.accountId,

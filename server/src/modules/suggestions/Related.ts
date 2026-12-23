@@ -1,5 +1,5 @@
 import { Related as RelatedFacts } from "@envoyos/tide-domain/api/SuggestionsApi"
-import type { AccountId, SuggestionId, UserId, XPostId } from "@envoyos/tide-domain/Ids"
+import { type AccountId, type UserId, XPostId } from "@envoyos/tide-domain/Ids"
 import { similarity } from "@envoyos/tide-domain/matching/Similarity"
 import { type Draft, textOf } from "@envoyos/tide-domain/suggestions/Draft"
 import { ageLabel } from "@envoyos/tide-domain/suggestions/Kinds"
@@ -48,7 +48,6 @@ export class Related extends Context.Service<Related, {
         userId: UserId,
         suggestion: { readonly draft: Draft; readonly targetPostId: XPostId | null }
       ) {
-        const owner = userId
         const now = yield* DateTime.now
         const text = textOf(suggestion.draft)
 
@@ -59,13 +58,13 @@ export class Related extends Context.Service<Related, {
           draft: suggestions.draft,
           yourDraft: suggestions.yourDraft
         }).from(suggestions).where(and(
-          eq(suggestions.userId, owner),
+          eq(suggestions.userId, userId),
           inArray(suggestions.status, [...OpenStatus.literals])
         )).pipe(Effect.orDie)
 
-        const byAuthor = new Map(
+        const byAuthor = new Map<string, AccountId>(
           (yield* accounts.list(userId)).flatMap((account) =>
-            account.xUserId === null ? [] : [[account.xUserId as string, account.id] as const]
+            account.xUserId === null ? [] : [[account.xUserId, account.id] as const]
           )
         )
         const own = byAuthor.size === 0 ? [] : yield* db.select({
@@ -74,27 +73,29 @@ export class Related extends Context.Service<Related, {
           text: posts.text,
           at: posts.createdAt
         }).from(posts).where(and(
-          eq(posts.userId, owner),
+          eq(posts.userId, userId),
           inArray(posts.authorXUserId, [...byAuthor.keys()]),
           gte(posts.createdAt, DateTime.subtractDuration(now, POSTED_WINDOW)),
           sql`${posts.post}->'repostOf' = 'null'::jsonb`
         )).pipe(Effect.orDie)
 
         const [target] = suggestion.targetPostId === null ? [] : yield* db.select({ at: posts.createdAt }).from(posts)
-          .where(and(eq(posts.userId, owner), eq(posts.xPostId, suggestion.targetPostId))).pipe(Effect.orDie)
+          .where(and(eq(posts.userId, userId), eq(posts.xPostId, suggestion.targetPostId))).pipe(Effect.orDie)
         const [counts] = suggestion.targetPostId === null ? [] : yield* db.select({ replies: postMetrics.replies })
-          .from(postMetrics).where(and(eq(postMetrics.userId, owner), eq(postMetrics.xPostId, suggestion.targetPostId)))
+          .from(postMetrics).where(
+            and(eq(postMetrics.userId, userId), eq(postMetrics.xPostId, suggestion.targetPostId))
+          )
           .orderBy(desc(postMetrics.capturedAt)).limit(1).pipe(Effect.orDie)
 
         return new RelatedFacts({
           similarOpen: closest(open.map((row) => ({
-            id: row.id as SuggestionId,
+            id: row.id,
             kind: row.kind,
-            accountId: row.accountId as AccountId,
+            accountId: row.accountId,
             similarity: similarity(text, textOf(effectiveDraft(row)))
           }))),
           similarPosted: closest(own.map((post) => ({
-            postId: post.id as XPostId,
+            postId: XPostId.make(post.id),
             accountId: byAuthor.get(post.author)!,
             at: post.at,
             similarity: similarity(text, post.text)

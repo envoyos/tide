@@ -1,5 +1,5 @@
 import { changesOf, type Sighting } from "@envoyos/tide-domain/capture/ChangeHistory"
-import type { AccountId, CaptureId, UserId } from "@envoyos/tide-domain/Ids"
+import { type AccountId, type CaptureId, type UserId, XPostId } from "@envoyos/tide-domain/Ids"
 import { mergeSightings } from "@envoyos/tide-domain/posts/Sightings"
 import { XPost, type XPostState } from "@envoyos/tide-domain/x/XPost"
 import { PARSER_VERSION } from "@envoyos/tide-x/ParserVersion"
@@ -88,7 +88,7 @@ export class Posts extends Context.Service<Posts, {
    * returns those newly marked. Called with every post a capture saved and every post it saw deleted, so a deletion
    * seen before or after its post lands either way.
    */
-  readonly deleted: (executor: Executor, userId: UserId, ids: ReadonlyArray<string>) => Effect.Effect<Array<string>>
+  readonly deleted: (executor: Executor, userId: UserId, ids: ReadonlyArray<string>) => Effect.Effect<Array<XPostId>>
   readonly states: (executor: Executor, userId: UserId, states: ReadonlyArray<PostStateSeen>) => Effect.Effect<void>
 }>()("@envoyos/tide-server/Posts") {
   static readonly layer = Layer.succeed(
@@ -96,7 +96,6 @@ export class Posts extends Context.Service<Posts, {
     Posts.of({
       save: Effect.fn("Posts.save")(function*(executor: Executor, userId: UserId, seen: ReadonlyArray<SeenPost>) {
         if (seen.length === 0) return
-        const owner = userId
         const byPost = groupBy(
           [...seen].sort((a, b) => a.seenAt.epochMilliseconds - b.seenAt.epochMilliseconds),
           (entry) => entry.post.id
@@ -115,7 +114,7 @@ export class Posts extends Context.Service<Posts, {
             firstSeenAt: posts.firstSeenAt,
             lastSeenAt: posts.lastSeenAt
           }).from(posts)
-            .where(and(eq(posts.userId, owner), inArray(posts.xPostId, chunk))).for("update")
+            .where(and(eq(posts.userId, userId), inArray(posts.xPostId, chunk))).for("update")
           for (const row of rows) stored.set(row.xPostId, row)
         }
 
@@ -124,7 +123,7 @@ export class Posts extends Context.Service<Posts, {
         const history = new Map<string, Array<Sighting<XPost["counts"]>>>()
         for (const chunk of chunksOf(ids, CHUNK)) {
           const rows = yield* executor.select().from(postMetrics)
-            .where(and(eq(postMetrics.userId, owner), inArray(postMetrics.xPostId, chunk)))
+            .where(and(eq(postMetrics.userId, userId), inArray(postMetrics.xPostId, chunk)))
           for (const row of rows) {
             const list = history.get(row.xPostId) ?? []
             list.push({
@@ -183,7 +182,7 @@ export class Posts extends Context.Service<Posts, {
             ...(before === undefined ? [] : [before.firstSeenAt, before.lastSeenAt])
           ]
           return {
-            userId: owner,
+            userId,
             xPostId: id,
             authorXUserId: post.authorId,
             post,
@@ -212,7 +211,7 @@ export class Posts extends Context.Service<Posts, {
         for (const [id, { insert, remove }] of changes) {
           if (remove.length > 0) {
             yield* executor.delete(postMetrics).where(and(
-              eq(postMetrics.userId, owner),
+              eq(postMetrics.userId, userId),
               eq(postMetrics.xPostId, id),
               inArray(postMetrics.capturedAt, remove.map((at) => DateTime.makeUnsafe(at)))
             ))
@@ -220,7 +219,7 @@ export class Posts extends Context.Service<Posts, {
           if (insert.length > 0) {
             yield* executor.insert(postMetrics).values(
               insert.map((point) => ({
-                userId: owner,
+                userId,
                 xPostId: id,
                 capturedAt: DateTime.makeUnsafe(point.at),
                 ...point.value,
@@ -250,18 +249,17 @@ export class Posts extends Context.Service<Posts, {
 
       deleted: Effect.fn("Posts.deleted")(function*(executor: Executor, userId: UserId, ids: ReadonlyArray<string>) {
         if (ids.length === 0) return []
-        const owner = userId
-        const marked: Array<string> = []
+        const marked: Array<XPostId> = []
         for (const chunk of chunksOf([...new Set(ids)], CHUNK)) {
           const gone = executor.select({ xPostId: actions.xPostId, at: min(actions.at).as("at") }).from(actions).where(
-            and(eq(actions.userId, owner), eq(actions.kind, "deletePost"), inArray(actions.xPostId, chunk))
+            and(eq(actions.userId, userId), eq(actions.kind, "deletePost"), inArray(actions.xPostId, chunk))
           ).groupBy(actions.xPostId).as("gone")
           const rows = yield* executor.update(posts).set({ deletedAt: sql`${gone.at}` }).from(gone).where(and(
-            eq(posts.userId, owner),
+            eq(posts.userId, userId),
             eq(posts.xPostId, gone.xPostId),
             isNull(posts.deletedAt)
           )).returning({ xPostId: posts.xPostId })
-          marked.push(...rows.map((row) => row.xPostId))
+          marked.push(...rows.map((row) => XPostId.make(row.xPostId)))
         }
         return marked
       }, Effect.orDie),

@@ -3,7 +3,13 @@
 // user's open tabs told after the commit. Reopening a reply whose post another open suggestion holds is a `Conflict`.
 import { Conflict, NotFound } from "@envoyos/tide-domain/Errors"
 import { LiveEvent } from "@envoyos/tide-domain/events/LiveEvent"
-import { type AccountId, SuggestionEventId, type SuggestionId, type UserId } from "@envoyos/tide-domain/Ids"
+import {
+  type AccountId,
+  SuggestionEventId,
+  type SuggestionId,
+  type UserId,
+  type XPostId
+} from "@envoyos/tide-domain/Ids"
 import type { Origin } from "@envoyos/tide-domain/Origin"
 import type { SuggestionEventData } from "@envoyos/tide-domain/suggestions/Events"
 import { canMove, OpenStatus, type SuggestionStatus } from "@envoyos/tide-domain/suggestions/Lifecycle"
@@ -114,8 +120,8 @@ export const SuggestionMoves = Effect.gen(function*() {
     yield* live.publish(
       userId,
       LiveEvent.cases.SuggestionChanged.make({
-        accountId: row.accountId as AccountId,
-        suggestionId: row.id as SuggestionId,
+        accountId: row.accountId,
+        suggestionId: row.id,
         status: row.status
       })
     )
@@ -123,7 +129,7 @@ export const SuggestionMoves = Effect.gen(function*() {
   })
 
   /** The suggestion already open for an account and post, as the `Conflict` to return; none when there is none. */
-  const openTarget = Effect.fnUntraced(function*(userId: UserId, accountId: AccountId, targetPostId: string) {
+  const openTarget = Effect.fnUntraced(function*(userId: UserId, accountId: AccountId, targetPostId: XPostId) {
     const [open] = yield* db.select({ id: suggestions.id }).from(suggestions).where(and(
       eq(suggestions.userId, userId),
       eq(suggestions.accountId, accountId),
@@ -140,7 +146,7 @@ export const SuggestionMoves = Effect.gen(function*() {
       .from(suggestions).where(owned(userId, id)).pipe(Effect.orDie)
     const taken = row === undefined || row.targetPostId === null
       ? undefined
-      : yield* openTarget(userId, row.accountId as AccountId, row.targetPostId)
+      : yield* openTarget(userId, row.accountId, row.targetPostId)
     // The holder closed again before the lookup: nothing to point at, so the failure stays unexpected.
     if (taken === undefined) return yield* Effect.die(error)
     return yield* Effect.fail(taken)
