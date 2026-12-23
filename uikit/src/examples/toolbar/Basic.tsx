@@ -98,7 +98,7 @@ export default function Basic() {
       {shown.length === 0 ?
         (
           <p className="flex h-24 items-center justify-center rounded-xl text-sm text-fg-muted shadow-hairline">
-            No projects match “{query.trim()}”
+            No projects match "{query.trim()}"
           </p>
         ) :
         (

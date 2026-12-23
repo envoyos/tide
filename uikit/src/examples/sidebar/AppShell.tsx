@@ -394,7 +394,7 @@ export function AppSidebar({ loading = false }: { readonly loading?: boolean }) 
                     </SidebarMenuItem>
                   ))}
                 {!loading && main.length === 0 ?
-                  <li className="px-3 py-2 text-sm text-fg-subtle">Nothing matches “{query.trim()}”</li> :
+                  <li className="px-3 py-2 text-sm text-fg-subtle">Nothing matches "{query.trim()}"</li> :
                   null}
                 <SidebarMenuItem collapsible defaultOpen>
                   <SidebarMenuButton tooltip="Projects">
