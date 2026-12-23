@@ -97,6 +97,25 @@ export const DeviceId = typeId("device").pipe(
 export type DeviceId = typeof DeviceId.Type
 
 /**
+ * A one-time pairing code issued to a device before it holds a token.
+ *
+ * @stability unstable
+ * @category ids
+ * @since 0.0.1
+ */
+export const PairingId = typeId("pairing").pipe(
+  Schema.brand("PairingId"),
+  Schema.annotate({ identifier: "@envoyos/tide-domain/Ids/PairingId" })
+)
+
+/**
+ * @stability unstable
+ * @category ids
+ * @since 0.0.1
+ */
+export type PairingId = typeof PairingId.Type
+
+/**
  * One upload of captured X responses and UI events from the extension.
  *
  * @stability unstable

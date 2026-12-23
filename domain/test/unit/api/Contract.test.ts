@@ -84,7 +84,6 @@ const allowedOpen = new Set(
       "ask.thread success.messages[].parts[].params",
       "ask.thread success.messages[].parts[].result"
     ],
-    "fix: the MCP client config is a fixed shape (T04-10)": ["mcp.config success.config.*"],
     "fix: each preference key has a known value type": ["me.preferences success.*", "me.setPreference payload.value"]
   }).flat()
 )

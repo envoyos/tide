@@ -3,7 +3,7 @@ import { Device, NewDevice } from "@envoyos/tide-domain/devices/Device"
 import { Pairing, PAIRING_MINUTES, type PairingCode, pairingCodeFrom } from "@envoyos/tide-domain/devices/Pairing"
 import { Conflict, NotFound } from "@envoyos/tide-domain/Errors"
 import { LiveEvent } from "@envoyos/tide-domain/events/LiveEvent"
-import { DeviceId, type UserId } from "@envoyos/tide-domain/Ids"
+import { DeviceId, PairingId, type UserId } from "@envoyos/tide-domain/Ids"
 import { and, count, desc, eq, gt, isNull, lte, or } from "drizzle-orm"
 import * as Context from "effect/Context"
 import * as DateTime from "effect/DateTime"
@@ -167,7 +167,7 @@ export class Devices extends Context.Service<Devices, {
         )).pipe(Effect.orDie)
         yield* db.insert(devicePairings).values({
           userId,
-          id: typeid("pairing").toString() as `pairing_${string}`,
+          id: PairingId.make(typeid("pairing").toString()),
           codeHash: digest(code),
           name: input.name,
           scopes: [...input.scopes],

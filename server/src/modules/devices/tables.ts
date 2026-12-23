@@ -1,4 +1,4 @@
-import type { DeviceId } from "@envoyos/tide-domain/Ids"
+import type { DeviceId, PairingId } from "@envoyos/tide-domain/Ids"
 import { foreignKey, pgTable, primaryKey, text } from "drizzle-orm/pg-core"
 import { dateTimeUtc, typeId } from "../../platform/db/columns.ts"
 import { userId } from "../users/tables.ts"
@@ -33,7 +33,7 @@ export const devices = pgTable("devices", {
  */
 export const devicePairings = pgTable("device_pairings", {
   userId: userId(),
-  id: typeId<`pairing_${string}`>("pairing")("id").notNull(),
+  id: typeId<PairingId>("pairing")("id").notNull(),
   codeHash: text("code_hash").notNull().unique(),
   name: text("name").notNull(),
   scopes: text("scopes", { enum: ["read", "write", "ingest", "admin", "ask"] }).array().notNull(),
