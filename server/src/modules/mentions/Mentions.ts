@@ -1,7 +1,7 @@
 import type { InvalidRequest, NotFound } from "@envoyos/tide-domain/Errors"
 import type { AccountId, UserId } from "@envoyos/tide-domain/Ids"
 import { Mention, Notification } from "@envoyos/tide-domain/mentions/Mention"
-import { and, desc, eq, exists, gte, inArray, ne, or, type SQL, sql } from "drizzle-orm"
+import { and, type AnyColumn, desc, eq, exists, gte, ne, or, type SQL, sql } from "drizzle-orm"
 import { alias, union } from "drizzle-orm/pg-core"
 import * as Context from "effect/Context"
 import type * as DateTime from "effect/DateTime"
@@ -69,54 +69,67 @@ export class Mentions extends Context.Service<Mentions, {
 
         const replied = sql`${posts.post}->'replyTo'->>'userId' = ${me}`
         const mentioned = sql`${posts.post}->'entities'->'mentions' @> ${JSON.stringify([{ xUserId: me }])}::jsonb`
-        const quoted = inArray(
-          sql`${posts.post}->>'quoteOf'`,
-          db.select({ id: answers.xPostId }).from(answers).where(
-            and(eq(answers.userId, userId), eq(answers.authorXUserId, me))
-          )
-        )
-        const answered = or(
-          exists(
-            db.select().from(answers).where(and(
-              eq(answers.userId, userId),
-              eq(answers.authorXUserId, me),
-              sql`${answers.post}->'replyTo'->>'postId' = ${posts.xPostId}`
-            ))
-          ),
-          exists(
-            db.select().from(actions).where(and(
-              eq(actions.userId, userId),
-              eq(actions.accountId, account.id),
-              eq(actions.kind, "reply"),
-              eq(actions.xPostId, posts.xPostId)
-            ))
-          )
-        )!
+        const quotedPost = db.select({ xPostId: answers.xPostId }).from(answers).where(and(
+          eq(answers.userId, userId),
+          eq(answers.xPostId, sql`${posts.post}->>'quoteOf'`),
+          eq(answers.authorXUserId, me)
+        ))
+        const quoted = exists(quotedPost)
+        const answeredOf = (postId: AnyColumn) =>
+          or(
+            exists(
+              db.select().from(answers).where(and(
+                eq(answers.userId, userId),
+                eq(answers.authorXUserId, me),
+                sql`${answers.post}->'replyTo'->>'postId' = ${postId}`
+              ))
+            ),
+            exists(
+              db.select().from(actions).where(and(
+                eq(actions.userId, userId),
+                eq(actions.accountId, account.id),
+                eq(actions.kind, "reply"),
+                eq(actions.xPostId, postId)
+              ))
+            )
+          )!
 
         // Replies, mentions and quotes each have their own index: one page of each, merged, instead of one filter
         // that no index serves.
-        const page = (match: SQL) =>
-          db.select({ xPostId: posts.xPostId, at: posts.createdAt }).from(posts).where(and(
-            eq(posts.userId, userId),
-            match,
-            ne(posts.authorXUserId, me),
-            // A repost ("RT @me: …") names the account but says nothing to it.
-            sql`${posts.post}->>'repostOf' is null`,
-            query.since === undefined ? undefined : gte(posts.createdAt, query.since),
-            query.unanswered === true ? sql`not ${answered}` : undefined,
-            before(posts.createdAt, posts.xPostId, cursor)
-          )).orderBy(desc(posts.createdAt), desc(posts.xPostId)).limit(size + 1)
-        const candidates = union(page(replied), page(mentioned), page(quoted)).orderBy(
-          sql`created_at desc`,
-          sql`x_post_id desc`
-        ).limit(size + 1).as("candidates")
+        const page = (match: SQL, quotes = false) => {
+          const from = db.select({ xPostId: posts.xPostId, at: posts.createdAt }).from(posts).$dynamic()
+          const newest = (quotes
+            // Quotes probe the quoted post, one quote at a time: as a semi-join, PostgreSQL reads and sorts every
+            // post the account wrote instead.
+            ? from.innerJoinLateral(quotedPost.limit(1).as("quoted"), sql`true`)
+            : from).where(and(
+              eq(posts.userId, userId),
+              match,
+              ne(posts.authorXUserId, me),
+              // A repost ("RT @me: …") names the account but says nothing to it.
+              sql`${posts.post}->>'repostOf' is null`,
+              query.since === undefined ? undefined : gte(posts.createdAt, query.since),
+              before(posts.createdAt, posts.xPostId, cursor)
+            )).orderBy(desc(posts.createdAt), desc(posts.xPostId))
+            // Whether a post was answered is asked of the newest first, until the page is full. The offset keeps
+            // PostgreSQL from asking it of every match before sorting them: mentions and quotes have no index by time.
+            .offset(0).as("newest")
+          return db.select({ xPostId: newest.xPostId, at: newest.at }).from(newest).where(
+            query.unanswered === true ? sql`not ${answeredOf(newest.xPostId)}` : undefined
+          ).orderBy(desc(newest.at), desc(newest.xPostId)).limit(size + 1)
+        }
+        const candidates = union(page(replied), page(mentioned), page(sql`${posts.post}->>'quoteOf' is not null`, true))
+          .orderBy(
+            sql`created_at desc`,
+            sql`x_post_id desc`
+          ).limit(size + 1).as("candidates")
 
         const rows = yield* db.select({
           xPostId: posts.xPostId,
           at: posts.createdAt,
           replied: sql<boolean>`${replied}`,
           quoted: sql<boolean>`${quoted}`,
-          answered: sql<boolean>`${answered}`
+          answered: sql<boolean>`${answeredOf(posts.xPostId)}`
         }).from(candidates).innerJoin(
           posts,
           and(eq(posts.userId, userId), eq(posts.xPostId, candidates.xPostId))

@@ -73,6 +73,21 @@ layer(TestFeatures)("Mentions", (it) => {
         assert.deepStrictEqual(page.items.filter((mention) => mention.card.post.repostOf !== null), [])
       }))
 
+    it.effect("a quote of the account’s post: quoted, and waiting", () =>
+      Effect.gen(function*() {
+        const { user } = yield* ownerFixture
+        const quotedAuthor = { id: "1974625581270036645", handle: "NeKezat_Omo" }
+        const account = yield* (yield* Accounts).create(user.id, accountInput(quotedAuthor.handle))
+        yield* ingest(user.id, [responseRecord("HomeTimeline", { viewer: quotedAuthor })])
+
+        const page = yield* (yield* Mentions).mentions(user.id, { account: account.id, unanswered: true })
+
+        assert.deepStrictEqual(
+          page.items.filter((mention) => mention.kind === "quoted").map((mention) => mention.card.post.id),
+          ["2130431152882708645"]
+        )
+      }))
+
     it.effect("an account tide hasn't learned the X id of: nothing yet", () =>
       Effect.gen(function*() {
         const { user } = yield* ownerFixture
