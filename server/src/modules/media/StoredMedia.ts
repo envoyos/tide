@@ -71,11 +71,10 @@ export class StoredMedia extends Context.Service<StoredMedia, {
       const db = yield* Database
       const storage = yield* ObjectStorage
       const http = (yield* HttpClient.HttpClient).pipe(HttpClient.filterStatusOk)
-      const owner = (userId: UserId) => userId
 
       const copyPost = Effect.fn("StoredMedia.copyPost")(function*(userId: UserId, post: XPost) {
         const stored = yield* db.select({ n: storedMedia.n }).from(storedMedia)
-          .where(and(eq(storedMedia.userId, owner(userId)), eq(storedMedia.xPostId, post.id))).pipe(Effect.orDie)
+          .where(and(eq(storedMedia.userId, userId), eq(storedMedia.xPostId, post.id))).pipe(Effect.orDie)
         const done = new Set(stored.map((row) => row.n))
         let copied = 0
 
@@ -118,7 +117,7 @@ export class StoredMedia extends Context.Service<StoredMedia, {
           if (!saved) return { copied, limited: true }
 
           yield* db.insert(storedMedia).values({
-            userId: owner(userId),
+            userId,
             id: MediaId.make(typeid("media").toString()),
             source: "post",
             xPostId: post.id,
@@ -140,7 +139,7 @@ export class StoredMedia extends Context.Service<StoredMedia, {
       const link = Effect.fn("StoredMedia.link")(function*(userId: UserId, id: MediaId) {
         const [row] = yield* db.select({ key: storedMedia.key }).from(storedMedia)
           .where(and(
-            eq(storedMedia.userId, owner(userId)),
+            eq(storedMedia.userId, userId),
             eq(storedMedia.id, id),
             // A draft image is shown once its upload is confirmed.
             isNotNull(storedMedia.confirmedAt)
@@ -152,7 +151,7 @@ export class StoredMedia extends Context.Service<StoredMedia, {
 
       const usageOf = Effect.fn("StoredMedia.usageOf")(function*(userId: UserId) {
         const rows = yield* db.select({ source: storedMedia.source, count: count(), bytes: sum(storedMedia.bytes) })
-          .from(storedMedia).where(eq(storedMedia.userId, owner(userId))).groupBy(storedMedia.source)
+          .from(storedMedia).where(eq(storedMedia.userId, userId)).groupBy(storedMedia.source)
         const of = (source: "post" | "draft") => {
           const row = rows.find((each) => each.source === source)
           return { count: row?.count ?? 0, bytes: Number(row?.bytes ?? 0) }

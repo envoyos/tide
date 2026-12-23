@@ -1,5 +1,5 @@
 import { assert, describe, layer } from "@effect/vitest"
-import type { UserId, XPostId, XUserId } from "@envoyos/tide-domain/Ids"
+import { type UserId, XPostId, XUserId } from "@envoyos/tide-domain/Ids"
 import { and, eq } from "drizzle-orm"
 import * as DateTime from "effect/DateTime"
 import * as Effect from "effect/Effect"
@@ -15,13 +15,13 @@ import { RecordedModel } from "../../../utils/RecordedModel.ts"
 import { savePosts } from "../../../utils/TestCaptures.ts"
 import { TestFeatures } from "../../../utils/TestFeatures.ts"
 
-const ME = "1000000000000000001" as XUserId
+const ME = XUserId.make("1000000000000000001")
 const BY = { kind: "model", job: "tagger", model: "claude-haiku-5-5" } as const
 const TAGS = { hook: "a number", format: "take", topics: ["effect"], length: "short" } as const
 // 21 of the account's own posts, newest first (`701` is the newest): two requests, of 20 and of 1.
 const OWN = Array.from({ length: 21 }, (_, n) =>
   plainPost({
-    id: `${721 - n}` as XPostId,
+    id: XPostId.make(`${721 - n}`),
     authorId: ME,
     text: `Post ${721 - n}`,
     createdAt: DateTime.makeUnsafe(Date.UTC(2026, 11, 9) - n * 60_000)
@@ -44,7 +44,7 @@ layer(TestFeatures)("Tagger", (it) => {
     it.effect("tags own posts without tags in groups of 20, and nobody else's", () =>
       Effect.gen(function*() {
         const { user } = yield* owner
-        yield* savePosts(user.id, [...OWN, plainPost({ id: "800" as XPostId, authorId: "2" as XUserId })])
+        yield* savePosts(user.id, [...OWN, plainPost({ id: XPostId.make("800"), authorId: XUserId.make("2") })])
         yield* (yield* RecordedModel).answer(
           {
             job: "tagger",

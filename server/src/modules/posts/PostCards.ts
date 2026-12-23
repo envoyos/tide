@@ -45,7 +45,10 @@ export class PostCards extends Context.Service<PostCards, {
             eq(posts.userId, userId),
             inArray(posts.xPostId, [...new Set(ids)]),
             isNull(posts.deletedAt)
-          )).pipe(Effect.map((rows) => new Map(rows.map((row) => [row.post.id as string, row.post]))), Effect.orDie)
+          )).pipe(
+            Effect.map((rows) => new Map<string, XPost>(rows.map((row) => [row.post.id, row.post]))),
+            Effect.orDie
+          )
 
       const cards = Effect.fn("PostCards.cards")(function*(userId: UserId, ids: ReadonlyArray<string>) {
         const found = yield* postsOf(userId, ids)

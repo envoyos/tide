@@ -36,12 +36,11 @@ export class Tags extends Context.Service<Tags, {
       const accounts = yield* Accounts
 
       const correct = Effect.fn("Tags.correct")(function*(userId: UserId, postId: string, input: PostTagsInput) {
-        const owner = userId
         const own = (yield* accounts.list(userId)).flatMap((account) =>
-          account.verifiedAt === null || account.xUserId === null ? [] : [account.xUserId as string]
+          account.verifiedAt === null || account.xUserId === null ? [] : [account.xUserId]
         )
         const [post] = own.length === 0 ? [] : yield* db.select({ id: posts.xPostId }).from(posts).where(and(
-          eq(posts.userId, owner),
+          eq(posts.userId, userId),
           eq(posts.xPostId, postId),
           inArray(posts.authorXUserId, own),
           isNull(posts.deletedAt)
@@ -49,7 +48,7 @@ export class Tags extends Context.Service<Tags, {
         if (post === undefined) return yield* new NotFound({ resource: "post", id: postId })
 
         const [stored] = yield* db.select().from(postTags).where(
-          and(eq(postTags.userId, owner), eq(postTags.xPostId, postId))
+          and(eq(postTags.userId, userId), eq(postTags.xPostId, postId))
         ).pipe(Effect.orDie)
         const hook = input.hook ?? stored?.hook
         const format = input.format ?? stored?.format
@@ -69,7 +68,7 @@ export class Tags extends Context.Service<Tags, {
           taggerVersion: TAGGER_VERSION,
           taggedAt: yield* DateTime.now
         }
-        yield* db.insert(postTags).values({ userId: owner, xPostId: postId, ...row }).onConflictDoUpdate({
+        yield* db.insert(postTags).values({ userId, xPostId: postId, ...row }).onConflictDoUpdate({
           target: [postTags.userId, postTags.xPostId],
           set: row
         }).pipe(Effect.orDie)

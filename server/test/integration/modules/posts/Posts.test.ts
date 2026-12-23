@@ -1,5 +1,5 @@
 import { assert, describe, layer } from "@effect/vitest"
-import type { UserId, XPostId } from "@envoyos/tide-domain/Ids"
+import { type UserId, XPostId } from "@envoyos/tide-domain/Ids"
 import { PARSER_VERSION } from "@envoyos/tide-x/ParserVersion"
 import { and, eq } from "drizzle-orm"
 import * as DateTime from "effect/DateTime"
@@ -103,8 +103,8 @@ layer(TestFeatures)("Posts", (it) => {
           counts: { views: 900, likes: 40, replies: 2, reposts: 7, quotes: 1, bookmarks: 3 }
         })
         const repost = plainPost({
-          id: "5" as XPostId,
-          repostOf: "1" as XPostId,
+          id: XPostId.make("5"),
+          repostOf: XPostId.make("1"),
           counts: { views: null, likes: 0, replies: 0, reposts: 0, quotes: 0, bookmarks: 0 }
         })
 

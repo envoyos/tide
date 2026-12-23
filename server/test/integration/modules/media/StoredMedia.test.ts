@@ -1,6 +1,5 @@
 import { assert, describe, layer } from "@effect/vitest"
 import { NotFound } from "@envoyos/tide-domain/Errors"
-import type { MediaId } from "@envoyos/tide-domain/Ids"
 import { XPost } from "@envoyos/tide-domain/x/XPost"
 import { eq } from "drizzle-orm"
 import * as Effect from "effect/Effect"
@@ -131,7 +130,7 @@ layer(TestFeatures)("StoredMedia", (it) => {
         yield* media.copyPost(user.id, TWO_PHOTOS)
         const [row] = yield* db.select().from(storedMedia).where(eq(storedMedia.userId, user.id))
 
-        const link = yield* media.link(user.id, row!.id as MediaId)
+        const link = yield* media.link(user.id, row!.id)
 
         assert.isTrue(new URL(link.url).pathname.endsWith(row!.key))
       }))
@@ -147,7 +146,7 @@ layer(TestFeatures)("StoredMedia", (it) => {
           eq(storedMedia.userId, owner.user.id)
         )
 
-        const error = yield* Effect.flip(media.link(other.user.id, row!.id as MediaId))
+        const error = yield* Effect.flip(media.link(other.user.id, row!.id))
 
         assert.deepStrictEqual(error, new NotFound({ resource: "media", id: row!.id }))
       }))

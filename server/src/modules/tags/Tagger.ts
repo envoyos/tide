@@ -80,7 +80,6 @@ export class Tagger extends Context.Service<Tagger, {
       const suggestionTags = yield* SuggestionTags
 
       const run = Effect.fn("Tagger.run")(function*(userId: UserId) {
-        const owner = userId
         const own = yield* db.select({ id: posts.xPostId, text: posts.text }).from(posts)
           .innerJoin(
             accounts,
@@ -92,7 +91,7 @@ export class Tagger extends Context.Service<Tagger, {
           )
           .leftJoin(postTags, and(eq(postTags.userId, posts.userId), eq(postTags.xPostId, posts.xPostId)))
           .where(and(
-            eq(posts.userId, owner),
+            eq(posts.userId, userId),
             sql`${posts.post}->>'repostOf' is null`,
             or(
               isNull(postTags.xPostId),
@@ -100,8 +99,8 @@ export class Tagger extends Context.Service<Tagger, {
             )
           )).orderBy(desc(posts.createdAt), desc(posts.xPostId)).limit(PER_RUN).pipe(Effect.orDie)
         const drafts = yield* suggestionTags.untagged(userId, PER_RUN - own.length)
-        const postIds = new Set(own.map((post) => post.id))
-        const items = [...own, ...drafts.map((draft) => ({ id: draft.id as string, text: draft.text }))]
+        const draftIds = new Map<string, SuggestionId>(drafts.map((draft) => [draft.id, draft.id]))
+        const items = [...own, ...drafts.map(({ id, text }) => ({ id, text }))]
 
         let tagged = 0
         for (const batch of Array.chunksOf(items, PER_REQUEST)) {
@@ -118,12 +117,13 @@ export class Tagger extends Context.Service<Tagger, {
             if (!asked.has(id)) continue
             asked.delete(id)
             tagged++
-            if (!postIds.has(id)) {
-              yield* suggestionTags.tag(userId, id as SuggestionId, tags)
+            const draftId = draftIds.get(id)
+            if (draftId !== undefined) {
+              yield* suggestionTags.tag(userId, draftId, tags)
               continue
             }
             const row = { ...tags, by, taggerVersion: TAGGER_VERSION, taggedAt: now }
-            yield* db.insert(postTags).values({ userId: owner, xPostId: id, ...row }).onConflictDoUpdate({
+            yield* db.insert(postTags).values({ userId, xPostId: id, ...row }).onConflictDoUpdate({
               target: [postTags.userId, postTags.xPostId],
               set: row,
               // The owner may have tagged it since it was read.
@@ -139,7 +139,7 @@ export class Tagger extends Context.Service<Tagger, {
           .where(isNull(accounts.archivedAt)).pipe(Effect.orDie)
         let tagged = 0
         for (const { userId } of users) {
-          tagged += yield* run(userId as UserId).pipe(
+          tagged += yield* run(userId).pipe(
             Effect.catchCause((cause) => Effect.as(Effect.logError("Tagging failed for a user", { userId }, cause), 0))
           )
         }
