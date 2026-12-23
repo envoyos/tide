@@ -8,7 +8,7 @@ import * as Effect from "effect/Effect"
 import * as Layer from "effect/Layer"
 import { publicPartOf } from "../capture/Privacy.ts"
 import { committed, openDatabase, result } from "../shared/IndexedDb.ts"
-import { batchSize } from "./Batches.ts"
+import { fitsInBatch } from "./Batches.ts"
 
 /** A record as uploaded: stamped with when it was captured and as which X account. */
 export type CaptureRecord = CaptureBatch["records"][number]
@@ -154,15 +154,36 @@ export class Queue extends Context.Service<Queue, {
               batches.delete(formed.batchId)
             }
 
+            // The oldest connection's records, oldest first, read one at a time and only until the batch is full: the
+            // queue can hold hundreds of MB, and the service worker must never load more than one batch of it.
             for (;;) {
               const [oldest] = (await result(queued.getAll(null, 1))) as Array<QueuedRow>
               if (oldest === undefined) return undefined
-              const rows = await publicRows(
-                (await result(queued.index("connection").getAll(oldest.connection, limits.records))) as Array<QueuedRow>
-              )
-              // Every record read was private and has left the queue: the next ones are read.
-              if (rows.length === 0) continue
-              const taken = rows.slice(0, batchSize(rows.map((row) => row.bytes), limits))
+              const taken: Array<QueuedRow> = []
+              let bytes = 0
+              let dropped = 0
+              let droppedBytes = 0
+              let cursor = await result(queued.index("connection").openCursor(IDBKeyRange.only(oldest.connection)))
+              while (cursor !== null) {
+                const row = cursor.value as QueuedRow
+                const record = publicPartOf(row.record)
+                if (record === undefined) {
+                  cursor.delete()
+                  dropped += 1
+                  droppedBytes += row.bytes
+                } else if (fitsInBatch({ records: taken.length, bytes }, row.bytes, limits)) {
+                  taken.push(record === row.record ? row : { ...row, record })
+                  bytes += row.bytes
+                } else break
+                cursor.continue()
+                cursor = await result(cursor.request as IDBRequest<IDBCursorWithValue | null>)
+              }
+              if (dropped > 0) {
+                const totals = await totalsOf(stats)
+                stats.put({ ...totals, records: totals.records - dropped, bytes: totals.bytes - droppedBytes })
+              }
+              // Every record of that connection was private and has left the queue: the next connection's are read.
+              if (taken.length === 0) continue
               const batch: BatchRow = {
                 batchId: crypto.randomUUID(),
                 connection: oldest.connection,

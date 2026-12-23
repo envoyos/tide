@@ -1,5 +1,5 @@
 import { assert, describe, it } from "@effect/vitest"
-import { batchSize, isWanted, retryDelay } from "../../../src/background/Batches.ts"
+import { fitsInBatch, isWanted, retryDelay } from "../../../src/background/Batches.ts"
 import { DEFAULT_SETTINGS } from "../../../src/shared/Settings.ts"
 
 describe("isWanted", () => {
@@ -28,25 +28,18 @@ describe("isWanted", () => {
   })
 })
 
-describe("batchSize", () => {
-  it("records within both limits: all of them", () => {
-    assert.strictEqual(batchSize([10, 20, 30], { records: 5, bytes: 100 }), 3)
-  })
+describe("fitsInBatch", () => {
+  const limits = { records: 3, bytes: 100 }
 
-  it("more records than the limit: up to the limit", () => {
-    assert.strictEqual(batchSize([1, 1, 1, 1], { records: 2, bytes: 100 }), 2)
-  })
-
-  it("more bytes than the limit: those that fit", () => {
-    assert.strictEqual(batchSize([40, 40, 40], { records: 5, bytes: 100 }), 2)
-  })
-
-  it("a first record larger than the limit: it alone", () => {
-    assert.strictEqual(batchSize([500, 10], { records: 5, bytes: 100 }), 1)
-  })
-
-  it("nothing queued: none", () => {
-    assert.strictEqual(batchSize([], { records: 5, bytes: 100 }), 0)
+  it.each(
+    [
+      ["within both limits", { records: 2, bytes: 50 }, 50, true],
+      ["at the record limit", { records: 3, bytes: 10 }, 1, false],
+      ["past the byte limit", { records: 2, bytes: 80 }, 21, false],
+      ["as the first, larger than the byte limit", { records: 0, bytes: 0 }, 500, true]
+    ] as const
+  )("a record %s: %s", (_, batch, size, fits) => {
+    assert.strictEqual(fitsInBatch(batch, size, limits), fits)
   })
 })
 

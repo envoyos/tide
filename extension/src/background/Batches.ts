@@ -36,22 +36,14 @@ export const isWanted = (record: PageRecord, settings: Settings): boolean => {
 }
 
 /**
- * How many of `sizes` (the queued records' sizes in bytes, oldest first) the next batch takes: as many as fit in
- * `limits`, and always at least one, so a record larger than the limit still goes (alone).
+ * Whether a record of `size` bytes joins a batch that holds `batch` so far: while both of `limits` allow it, and always
+ * as the first, so a record larger than the limit still goes (alone).
  */
-export const batchSize = (
-  sizes: ReadonlyArray<number>,
+export const fitsInBatch = (
+  batch: { readonly records: number; readonly bytes: number },
+  size: number,
   limits: { readonly records: number; readonly bytes: number }
-) => {
-  let bytes = 0
-  let taken = 0
-  for (const size of sizes) {
-    if (taken === limits.records || (taken > 0 && bytes + size > limits.bytes)) break
-    bytes += size
-    taken += 1
-  }
-  return taken
-}
+): boolean => batch.records < limits.records && (batch.records === 0 || batch.bytes + size <= limits.bytes)
 
 const FIRST_RETRY_MS = 30_000
 const LAST_RETRY_MS = 30 * 60_000
