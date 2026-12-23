@@ -9,7 +9,7 @@ import {
   MEMORY_EVENT,
   MemoryProposalEvent
 } from "@envoyos/tide-domain/ask/Angles"
-import type { Message } from "@envoyos/tide-domain/ask/Conversation"
+import { type Message, paramsJson, resultJson } from "@envoyos/tide-domain/ask/Conversation"
 import type { MemoryEntry } from "@envoyos/tide-domain/memory/Memory"
 import type * as AgUiSchema from "effect/ai/AgUiSchema"
 import * as Option from "effect/Option"
@@ -134,13 +134,20 @@ export const turnsOf = (messages: ReadonlyArray<Message>): Array<Turn> => {
           turn = addText(turn, part.text)
           break
         case "toolCall":
-          turn = addTool(turn, { id: part.id, name: part.name, state: "running", params: part.params, result: null })
+          // As JSON, as a run streams it, so a stored turn reads the same as a live one.
+          turn = addTool(turn, {
+            id: part.id,
+            name: part.name,
+            state: "running",
+            params: paramsJson(part),
+            result: null
+          })
           break
         case "toolResult":
           turn = updateRows(
             turn,
             (row) =>
-              row.id === part.id ? { ...row, state: part.isFailure ? "failed" : "done", result: part.result } : row
+              row.id === part.id ? { ...row, state: part.isFailure ? "failed" : "done", result: resultJson(part) } : row
           )
           break
         case "angles":

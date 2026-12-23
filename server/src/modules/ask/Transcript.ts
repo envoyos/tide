@@ -1,14 +1,28 @@
 // Conversions between what the model streams, what tide stores, and what the model reads back: a stored conversation
 // is the only history a turn sends, so these decide what the model remembers of earlier turns.
-import type { Message, MessagePart } from "@envoyos/tide-domain/ask/Conversation"
+import {
+  type Message,
+  type MessagePart,
+  paramsJson,
+  resultJson,
+  ToolCallPart,
+  ToolResultPart
+} from "@envoyos/tide-domain/ask/Conversation"
 import { type TokenUsage, tokenUsage } from "@envoyos/tide-domain/models/Usage"
 import * as Prompt from "effect/ai/Prompt"
 import * as Response from "effect/ai/Response"
+import * as Option from "effect/Option"
+import * as Schema from "effect/Schema"
+
+// The model sends, and the toolkit returns, each tool's values as JSON.
+const decodeCall = Schema.decodeUnknownOption(Schema.toCodecJson(ToolCallPart))
+const decodeResult = Schema.decodeUnknownOption(Schema.toCodecJson(ToolResultPart))
 
 /**
  * A model round's parts as stored: its text and tool calls with their results. A round cut off keeps the text it was
  * writing as far as it got; a tool call without a result is dropped, since the model can't be shown a call that never
- * answered.
+ * answered, and so is a call and its result when either doesn't fit its tool's schemas (a call the model sent with
+ * wrong parameters as the round was cut off: no handler ever ran it).
  *
  * @stability unstable
  * @category operations
@@ -28,22 +42,27 @@ export const storedParts = (parts: ReadonlyArray<Response.AnyPart>): ReadonlyArr
     for (const part of message.content) {
       if (part.type === "text") stored.push({ type: "text", text: part.text })
       if (part.type === "tool-call") {
-        stored.push({ type: "toolCall", id: part.id, name: part.name, params: part.params })
+        const call = decodeCall({ type: "toolCall", id: part.id, name: part.name, params: part.params })
+        if (Option.isSome(call)) stored.push(call.value)
       }
       if (part.type === "tool-result") {
-        stored.push({
+        const result = decodeResult({
           type: "toolResult",
           id: part.id,
           name: part.name,
           result: part.result,
           isFailure: part.isFailure
         })
+        if (Option.isSome(result)) stored.push(result.value)
       }
     }
   }
 
+  const called = new Set(stored.flatMap((part) => part.type === "toolCall" ? [part.id] : []))
   const answered = new Set(stored.flatMap((part) => part.type === "toolResult" ? [part.id] : []))
-  return stored.filter((part) => part.type !== "toolCall" || answered.has(part.id))
+  return stored.filter((part) =>
+    part.type === "toolCall" ? answered.has(part.id) : part.type !== "toolResult" || called.has(part.id)
+  )
 }
 
 /**
@@ -72,15 +91,16 @@ export const promptOf = (messages: ReadonlyArray<Message>): Prompt.Prompt => {
     const results: Array<Prompt.ToolResultPartEncoded> = []
     for (const part of message.parts) {
       if (part.type === "text") assistant.push({ type: "text", text: part.text })
+      // The model reads the JSON it sent and the toolkit returned, not the decoded values.
       if (part.type === "toolCall") {
-        assistant.push({ type: "tool-call", id: part.id, name: part.name, params: part.params })
+        assistant.push({ type: "tool-call", id: part.id, name: part.name, params: paramsJson(part) })
       }
       if (part.type === "toolResult") {
         results.push({
           type: "tool-result",
           id: part.id,
           name: part.name,
-          result: part.result,
+          result: resultJson(part),
           isFailure: part.isFailure
         })
       }

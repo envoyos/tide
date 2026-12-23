@@ -9,8 +9,18 @@ import {
   MEMORY_EVENT,
   MemoryProposalEvent
 } from "@envoyos/tide-domain/ask/Angles"
-import { Conversation, Message, type MessagePart, type Subject } from "@envoyos/tide-domain/ask/Conversation"
+import {
+  Conversation,
+  Message,
+  type MessagePart,
+  paramsJson,
+  resultJson,
+  type Subject,
+  type ToolCallPart,
+  type ToolResultPart
+} from "@envoyos/tide-domain/ask/Conversation"
 import type { AccountId, ConversationId, MemoryEventId, MemoryId, MessageId } from "@envoyos/tide-domain/Ids"
+import { PostDetail, Thread } from "@envoyos/tide-domain/library/PostCard"
 import { MemoryEvent } from "@envoyos/tide-domain/memory/Events"
 import { MemoryEntry } from "@envoyos/tide-domain/memory/Memory"
 import type * as AgUiSchema from "effect/ai/AgUiSchema"
@@ -55,11 +65,17 @@ const textEvents = (messageId: string, text: string): ReadonlyArray<AgUiSchema.E
   { type: "TEXT_MESSAGE_END", messageId }
 ]
 
-const callEvents = (id: string, name: string, params: unknown, result: unknown): ReadonlyArray<AgUiSchema.Event> => [
-  { type: "TOOL_CALL_START", toolCallId: id, toolCallName: name },
-  { type: "TOOL_CALL_ARGS", toolCallId: id, delta: JSON.stringify(params) },
-  { type: "TOOL_CALL_END", toolCallId: id },
-  { type: "TOOL_CALL_RESULT", messageId: `${id}:result`, toolCallId: id, content: JSON.stringify(result), role: "tool" }
+const callEvents = (call: ToolCallPart, result: ToolResultPart): ReadonlyArray<AgUiSchema.Event> => [
+  { type: "TOOL_CALL_START", toolCallId: call.id, toolCallName: call.name },
+  { type: "TOOL_CALL_ARGS", toolCallId: call.id, delta: JSON.stringify(paramsJson(call)) },
+  { type: "TOOL_CALL_END", toolCallId: call.id },
+  {
+    type: "TOOL_CALL_RESULT",
+    messageId: `${call.id}:result`,
+    toolCallId: call.id,
+    content: JSON.stringify(resultJson(result)),
+    role: "tool"
+  }
 ]
 
 const message = (world: World, parts: ReadonlyArray<MessagePart>, at: number, untrusted: boolean) =>
@@ -144,25 +160,46 @@ export const cannedTurn = (world: World, record: AskRecord, runId: string, at: n
   const angles = choices.map((angle, index) => ({ ...angle, id: AngleId.make(`${show}:${index}`) }))
   const proposal = turns % 2 === 1 ? proposalOf(world, conversation, at) : null
 
-  const calls = [
-    ...(postId === null ? [] : [{
-      id: read,
-      name: "tide_posts_get",
-      params: { posts: [postId], thread: true },
-      result: [{ thread: { posts: Array.from({ length: replies + 1 }, (_, n) => ({ n })) } }]
-    }]),
-    ...(account === null ? [] : [{
-      id: context,
-      name: "tide_context_get",
-      params: { account },
-      result: voice.brief
-    }]),
-    { id: show, name: "angles_show", params: { angles: choices }, result: { shown: angles.length } }
+  // Each tool's call and what it returned, as the server would have them: the post Ask read with its replies, what
+  // tide knows about the account, and the angles it showed.
+  const calls: ReadonlyArray<readonly [ToolCallPart, ToolResultPart]> = [
+    ...(postId === null || source === undefined ? [] : [
+      [
+        { type: "toolCall", id: read, name: "tide_posts_get", params: { posts: [postId], thread: true } },
+        {
+          type: "toolResult",
+          id: read,
+          name: "tide_posts_get",
+          result: [{
+            post: new PostDetail({ card: source, metrics: [], sightings: [], states: [], growth: null }),
+            thread: new Thread({
+              conversationId: source.post.conversationId ?? postId,
+              posts: Array.from({ length: replies + 1 }, () => source),
+              participants: [],
+              accounts: []
+            }),
+            story: null,
+            memory: []
+          }],
+          isFailure: false
+        }
+      ] as const
+    ]),
+    ...(account === null ? [] : [
+      [
+        { type: "toolCall", id: context, name: "tide_context_get", params: { account } },
+        { type: "toolResult", id: context, name: "tide_context_get", result: voice.brief, isFailure: false }
+      ] as const
+    ]),
+    [
+      { type: "toolCall", id: show, name: "angles_show", params: { angles: choices } },
+      { type: "toolResult", id: show, name: "angles_show", result: { shown: angles.length }, isFailure: false }
+    ]
   ]
 
   const events: Array<AgUiSchema.Event> = [
     { type: "RUN_STARTED", threadId: conversation.id, runId },
-    ...calls.flatMap((call) => callEvents(call.id, call.name, call.params, call.result)),
+    ...calls.flatMap(([call, result]) => callEvents(call, result)),
     { type: "CUSTOM", name: ANGLES_EVENT, value: encodeAngles({ toolCallId: show, angles }) },
     ...textEvents(`${runId}:text`, answer),
     ...(proposal === null
@@ -175,10 +212,7 @@ export const cannedTurn = (world: World, record: AskRecord, runId: string, at: n
     message(
       world,
       [
-        ...calls.flatMap((call): ReadonlyArray<MessagePart> => [
-          { type: "toolCall", id: call.id, name: call.name, params: call.params },
-          { type: "toolResult", id: call.id, name: call.name, result: call.result, isFailure: false }
-        ]),
+        ...calls.flat(),
         { type: "angles", toolCallId: show, angles }
       ],
       at,

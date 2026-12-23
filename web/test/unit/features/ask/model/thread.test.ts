@@ -1,11 +1,13 @@
 import { assert, describe, it } from "@effect/vitest"
 import { AngleId, MemoryProposalEvent } from "@envoyos/tide-domain/ask/Angles"
-import { Message } from "@envoyos/tide-domain/ask/Conversation"
-import { MessageId } from "@envoyos/tide-domain/Ids"
+import { Message, resultJson, type ToolResultPart } from "@envoyos/tide-domain/ask/Conversation"
+import { MessageId, XPostId } from "@envoyos/tide-domain/Ids"
+import { PostDetail, Thread } from "@envoyos/tide-domain/library/PostCard"
 import type * as AgUiSchema from "effect/ai/AgUiSchema"
 import * as DateTime from "effect/DateTime"
 import * as Schema from "effect/Schema"
 import { applyEvent, emptyTurn, toolWords, turnsOf } from "../../../../../src/features/ask/model/thread.ts"
+import { SAMPLE_POST } from "../../../../../src/lib/samples.ts"
 import { memoryOf } from "../../../../fixtures/Memory.ts"
 
 const TURN = "message_01jf8zq3m27ab8c4d5e6f7g8h2"
@@ -21,7 +23,25 @@ const ANGLES = [
 ] as const
 const PROPOSAL = memoryOf(1, { status: "proposed", text: "Cap is my co-founder." })
 const ENCODED_PROPOSAL = Schema.encodeSync(Schema.toCodecJson(MemoryProposalEvent))({ entry: PROPOSAL })
-const THREAD_RESULT = JSON.stringify([{ thread: { posts: Array.from({ length: 13 }, (_, n) => ({ n })) } }])
+// The post read with its thread of 12 replies, as stored and as the run streamed it.
+const READ: ToolResultPart = {
+  type: "toolResult",
+  id: "call_0",
+  name: "tide_posts_get",
+  result: [{
+    post: new PostDetail({ card: SAMPLE_POST, metrics: [], sightings: [], states: [], growth: null }),
+    thread: new Thread({
+      conversationId: SAMPLE_POST.post.id,
+      posts: Array.from({ length: 13 }, () => SAMPLE_POST),
+      participants: [],
+      accounts: []
+    }),
+    story: null,
+    memory: []
+  }],
+  isFailure: false
+}
+const THREAD_RESULT = JSON.stringify(resultJson(READ))
 
 const STREAM: ReadonlyArray<AgUiSchema.Event> = [
   { type: "TOOL_CALL_START", toolCallId: "call_0", toolCallName: "tide_posts_get" },
@@ -44,9 +64,14 @@ const STORED = [
     id: MessageId.make(TURN),
     role: "assistant",
     parts: [
-      { type: "toolCall", id: "call_0", name: "tide_posts_get", params: { posts: ["1"], thread: true } },
-      { type: "toolResult", id: "call_0", name: "tide_posts_get", result: JSON.parse(THREAD_RESULT), isFailure: false },
-      { type: "toolCall", id: "call_1", name: "angles_show", params: {} },
+      { type: "toolCall", id: "call_0", name: "tide_posts_get", params: { posts: [XPostId.make("1")], thread: true } },
+      READ,
+      {
+        type: "toolCall",
+        id: "call_1",
+        name: "angles_show",
+        params: { angles: ANGLES.map(({ id: _, ...angle }) => angle) }
+      },
       { type: "toolResult", id: "call_1", name: "angles_show", result: { shown: 2 }, isFailure: false },
       { type: "angles", toolCallId: "call_1", angles: ANGLES }
     ],

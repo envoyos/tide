@@ -79,10 +79,6 @@ const allowedOpen = new Set(
       "ask.run payload.state",
       "ask.run payload.tools[].metadata.*",
       "ask.run payload.tools[].parameters"
-    ],
-    "fix: tool arguments and results, typed by each Ask tool's own schema": [
-      "ask.thread success.messages[].parts[].params",
-      "ask.thread success.messages[].parts[].result"
     ]
   }).flat()
 )
