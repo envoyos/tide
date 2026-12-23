@@ -54,10 +54,22 @@ const PROPS = [
   },
   { name: "Sidebar side", type: "\"left\" | \"right\"", default: "\"left\"", description: "Edge it sits on." },
   {
+    name: "Sidebar label",
+    type: "string",
+    default: "\"Navigation\"",
+    description: "Names the sheet for screen readers on phones."
+  },
+  {
     name: "SidebarMenuButton isActive",
     type: "boolean",
     default: "false",
     description: "Marks the current item."
+  },
+  {
+    name: "SidebarMenuButton size",
+    type: "\"sm\" | \"md\" | \"lg\"",
+    default: "\"md\"",
+    description: "Row height: 32, 36 or 48px. Medium rows grow to 44px on phones."
   },
   {
     name: "SidebarMenuButton tooltip",
@@ -86,6 +98,22 @@ const PROPS = [
     type: "\"count\" | \"accent\"",
     default: "\"count\"",
     description: "Quiet number, or an accent pill for unread."
+  },
+  {
+    name: "SidebarSearch end",
+    type: "ReactNode",
+    description: "A hint at the end of the field, like a match count. Hidden in the rail."
+  },
+  {
+    name: "SidebarGroupAction",
+    type: "component",
+    description: "An icon button in a group's label row. Hidden in the rail."
+  },
+  {
+    name: "SidebarMenuSkeleton width / showIcon",
+    type: "string / boolean",
+    default: "\"62%\" / true",
+    description: "A loading row: an icon square and a bar this wide."
   },
   {
     name: "useSidebar()",
