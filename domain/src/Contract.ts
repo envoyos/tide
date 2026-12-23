@@ -5,7 +5,7 @@
  * @since 0.0.1
  */
 import * as HttpApiMiddleware from "effect/http-api/HttpApiMiddleware"
-import { ClientOutdated, Internal, NotFound, PayloadTooLarge, RateLimited } from "./Errors.ts"
+import { ClientOutdated, Internal, NotFound, PayloadTooLarge, RateLimited, Unavailable } from "./Errors.ts"
 
 /**
  * @stability unstable
@@ -52,7 +52,7 @@ export class ContractCheck
 
 /**
  * Turns an unexpected failure (a defect) into {@link Internal} with the request id, so clients get a typed error and
- * the details stay in the server logs.
+ * the details stay in the server logs, or into {@link Unavailable} when the database was down and a retry can succeed.
  *
  * @stability unstable
  * @category middleware
@@ -60,7 +60,7 @@ export class ContractCheck
  */
 export class DefectReporting extends HttpApiMiddleware.Service<DefectReporting>()(
   "@envoyos/tide-domain/Contract/DefectReporting",
-  { error: Internal }
+  { error: [Internal, Unavailable] }
 ) {}
 
 /**

@@ -1,11 +1,8 @@
 import { installed, InstalledSession } from "@envoyos/runtime/Installed"
 import type { Manifest } from "@envoyos/sdk/Manifest"
-import { DefectReporting } from "@envoyos/tide-domain/Contract"
-import { Internal } from "@envoyos/tide-domain/Errors"
 import { MediaId, UserId } from "@envoyos/tide-domain/Ids"
 import { Config, Effect, Layer, Schema } from "effect"
 import { HttpRouter, HttpServerResponse } from "effect/http"
-import { randomUUID } from "node:crypto"
 import { fromUUID } from "typeid-js"
 
 import { bootstrapRoute } from "../../modules/auth/Bootstrap.ts"
@@ -14,6 +11,7 @@ import { reviewRoutes } from "../../modules/review/Routes.ts"
 import { trialRoutes } from "../../modules/trial/Routes.ts"
 import { ApiRoutes } from "../../roles/Api.ts"
 import { mediaRoutes } from "../storage/Transfers.ts"
+import { DefectReportingLive } from "./Contract.ts"
 import { ingress } from "./Ingress.ts"
 
 /**
@@ -54,16 +52,6 @@ export const tideHttp = Effect.fn("Tide.http")(function*(manifest: Manifest) {
       )
     )
   )
-  const defects = Layer.succeed(DefectReporting, (request) =>
-    request.pipe(
-      Effect.catchDefect(() => Effect.gen(function*() {
-        const requestId = randomUUID()
-        yield* Effect.logError("Tide request failed").pipe(Effect.annotateLogs({ requestId }))
-
-        return yield* new Internal({ requestId })
-      }))
-    ))
-
   return {
     background: auth.background,
     routes: Layer.mergeAll(
@@ -76,6 +64,6 @@ export const tideHttp = Effect.fn("Tide.http")(function*(manifest: Manifest) {
       preflight,
       ApiRoutes.pipe(Layer.provide(middleware))
     ),
-    access: defects
+    access: DefectReportingLive
   }
 })
