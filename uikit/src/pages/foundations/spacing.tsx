@@ -25,7 +25,7 @@ const WIDTHS = [
 ] as const
 
 const SIZES = [
-  { name: "Control", value: "48px", use: "Fields and large buttons, like a dialog's" },
+  { name: "Control", value: "48px", use: "Fields and large buttons" },
   { name: "Menu item", value: "40px", use: "Dropdown and context menu items" },
   { name: "Icon button", value: "32px", use: "Close, back, copy" },
   { name: "Dialog", value: "400px", use: "Dialog width, with 24px side padding" },
