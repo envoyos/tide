@@ -2,28 +2,28 @@ import { Accordion, AccordionItem, AccordionPanel, AccordionTrigger } from "@env
 
 const FAQ = [
   {
-    value: "what",
+    value: "accessible",
     q: "Is it accessible?",
-    a: "Yes. It follows the WAI-ARIA accordion pattern, with full keyboard support and the right roles on every part."
+    a: "Yes. It follows the WAI-ARIA accordion pattern, and each trigger says if its panel is open."
   },
   {
-    value: "cost",
+    value: "styled",
     q: "Is it styled?",
-    a: "It comes with calm defaults that follow your theme tokens. Pass a className to change anything."
+    a: "Yes. It uses your theme tokens. Pass a className to change anything."
   },
   {
-    value: "accounts",
+    value: "multiple",
     q: "Can several items be open?",
     a: "Yes. Set multiple and each item opens and closes on its own."
   },
   {
-    value: "rules",
+    value: "animated",
     q: "Is it animated?",
-    a: "Panels animate their measured height, and the icon turns with a small spring. Reduced motion skips both."
+    a: "Panels animate their measured height, and the plus turns into a cross. Reduced motion skips both."
   }
 ] as const
 
-const FIRST_OPEN = ["what"]
+const FIRST_OPEN = ["accessible"]
 
 export default function Cards() {
   return (
