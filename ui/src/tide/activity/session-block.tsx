@@ -1,24 +1,15 @@
 import { type ReactNode, useId, useMemo } from "react"
 
 import type { BrowsingSession } from "@envoyos/tide-domain/activity/Activity"
-import { differenceInMinutes } from "date-fns"
 import * as DateTime from "effect/DateTime"
 
 import { Badge } from "../../badge.tsx"
 import { cn } from "../../lib/cn.ts"
 import { formatInZone } from "../time-words.ts"
+import { sessionLength } from "./activity-words.ts"
 import { SESSION_STYLE } from "./session-summary.tsx"
 
 const PERCENT = new Intl.NumberFormat("en", { style: "percent", maximumFractionDigits: 0 })
-
-/** How long a session lasted, in words a person says: "under a minute", "18 min", "1 h 12 min". */
-export const sessionLength = (session: Pick<BrowsingSession, "startedAt" | "endedAt">): string => {
-  const minutes = differenceInMinutes(DateTime.toDate(session.endedAt), DateTime.toDate(session.startedAt))
-  if (minutes < 1) return "under a minute"
-  if (minutes < 60) return `${minutes} min`
-  const rest = minutes % 60
-  return rest === 0 ? `${Math.floor(minutes / 60)} h` : `${Math.floor(minutes / 60)} h ${rest} min`
-}
 
 /**
  * One browsing session with what was done in it: when and how long, how it went, a bar of the posts read against

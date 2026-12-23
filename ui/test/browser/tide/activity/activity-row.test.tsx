@@ -6,6 +6,7 @@ import { act, type ReactNode } from "react"
 
 import { ActivityRow } from "../../../../src/tide/activity/activity-row.tsx"
 import { SessionBlock } from "../../../../src/tide/activity/session-block.tsx"
+import { SessionSummary } from "../../../../src/tide/activity/session-summary.tsx"
 import { mount, unmountAll } from "../../mount.ts"
 
 // React flushes renders inside `act` only when told it runs under a test
@@ -64,21 +65,29 @@ describe("ActivityRow", () => {
   })
 })
 
+const END = new Date(AT.getTime() + 75 * 60_000)
+const SESSION = new BrowsingSession({
+  startedAt: DateTime.fromDateUnsafe(AT),
+  endedAt: DateTime.fromDateUnsafe(END),
+  pages: 3,
+  read: 4,
+  engaged: 1,
+  style: "reading",
+  engagedShare: null
+})
+
 describe("SessionBlock", () => {
   it("heads the session with its start and end on the owner's clock", async () => {
-    const end = new Date(AT.getTime() + 75 * 60_000)
-    const session = new BrowsingSession({
-      startedAt: DateTime.fromDateUnsafe(AT),
-      endedAt: DateTime.fromDateUnsafe(end),
-      pages: 3,
-      read: 4,
-      engaged: 1,
-      style: "reading",
-      engagedShare: null
-    })
+    const host = await render(<SessionBlock session={SESSION} timeZone={OWNER_ZONE}>{null}</SessionBlock>)
 
-    const host = await render(<SessionBlock session={session} timeZone={OWNER_ZONE}>{null}</SessionBlock>)
+    assert.strictEqual(host.querySelector("h3")?.textContent, `${ownerClock(AT)} to ${ownerClock(END)}, 1 h 15 min`)
+  })
+})
 
-    assert.strictEqual(host.querySelector("h3")?.textContent, `${ownerClock(AT)} to ${ownerClock(end)}, 1 h 15 min`)
+describe("SessionSummary", () => {
+  it("says how long the session lasted as its block does", async () => {
+    const host = await render(<SessionSummary session={SESSION} timeZone={OWNER_ZONE} />)
+
+    assert.strictEqual(host.querySelector("p")?.textContent, `${ownerClock(AT)} to ${ownerClock(END)}, 1 h 15 min`)
   })
 })

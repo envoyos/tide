@@ -1,8 +1,18 @@
-import type { ActivityItem } from "@envoyos/tide-domain/activity/Activity"
+import type { ActivityItem, BrowsingSession } from "@envoyos/tide-domain/activity/Activity"
 import { profileHandleOf } from "@envoyos/tide-domain/x/XAction"
-import { formatDuration, intervalToDuration } from "date-fns"
+import { differenceInMinutes, formatDuration, intervalToDuration } from "date-fns"
+import * as DateTime from "effect/DateTime"
 
 import { clock } from "../time-words.ts"
+
+/** How long a session lasted, in words a person says: "under a minute", "18 min", "1 h 12 min". */
+export const sessionLength = (session: Pick<BrowsingSession, "startedAt" | "endedAt">): string => {
+  const minutes = differenceInMinutes(DateTime.toDate(session.endedAt), DateTime.toDate(session.startedAt))
+  if (minutes < 1) return "under a minute"
+  if (minutes < 60) return `${minutes} min`
+  const rest = minutes % 60
+  return rest === 0 ? `${Math.floor(minutes / 60)} h` : `${Math.floor(minutes / 60)} h ${rest} min`
+}
 
 type Of<K extends ActivityItem["kind"]> = Extract<ActivityItem, { readonly kind: K }>
 

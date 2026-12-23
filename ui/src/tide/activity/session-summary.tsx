@@ -1,7 +1,6 @@
 import { useMemo } from "react"
 
 import type { BrowsingSession } from "@envoyos/tide-domain/activity/Activity"
-import { differenceInMinutes } from "date-fns"
 import * as DateTime from "effect/DateTime"
 
 import { Badge } from "../../badge.tsx"
@@ -9,6 +8,7 @@ import { cn } from "../../lib/cn.ts"
 import { Figure } from "../figure.tsx"
 import { type Stat, StatStrip } from "../overview/stat-strip.tsx"
 import { formatInZone } from "../time-words.ts"
+import { sessionLength } from "./activity-words.ts"
 
 /** How a session went, as a badge: its label and tone. */
 export const SESSION_STYLE = {
@@ -29,11 +29,8 @@ export function SessionSummary({ session, timeZone, className }: {
   readonly timeZone: string
   readonly className?: string
 }) {
-  const startedAt = DateTime.toDate(session.startedAt)
-  const endedAt = DateTime.toDate(session.endedAt)
-  const minutes = Math.max(1, differenceInMinutes(endedAt, startedAt))
-  const start = formatInZone(startedAt, "HH:mm", timeZone)
-  const end = formatInZone(endedAt, "HH:mm", timeZone)
+  const start = formatInZone(DateTime.toDate(session.startedAt), "HH:mm", timeZone)
+  const end = formatInZone(DateTime.toDate(session.endedAt), "HH:mm", timeZone)
   const style = SESSION_STYLE[session.style]
   const stats = useMemo<ReadonlyArray<Stat>>(() => [
     { label: "Pages", value: <Figure value={session.pages} /> },
@@ -54,7 +51,7 @@ export function SessionSummary({ session, timeZone, className }: {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-[15px] leading-5 font-semibold text-fg tabular">
           {start} to {end}
-          <span className="font-normal text-fg-muted">{`, ${minutes} min`}</span>
+          <span className="font-normal text-fg-muted">{`, ${sessionLength(session)}`}</span>
         </p>
         <Badge tone={style.tone} size="sm">{style.label}</Badge>
       </div>

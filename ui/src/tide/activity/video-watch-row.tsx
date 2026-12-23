@@ -14,7 +14,7 @@ import { PostPhoto } from "../post/post-photo.tsx"
 import { clock, formatInZone, isSameDayInZone } from "../time-words.ts"
 
 /** How far a video was watched, in words: "To the end", "0:12 of 1:04", "0:12". */
-export const watchDepth = (video: Pick<VideoWatched, "furthestS" | "durationS" | "ended">): string =>
+const watchDepth = (video: Pick<VideoWatched, "furthestS" | "durationS" | "ended">): string =>
   video.ended ?
     "To the end" :
     video.durationS === null ?

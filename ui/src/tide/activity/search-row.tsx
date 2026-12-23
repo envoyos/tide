@@ -9,7 +9,7 @@ import { cn } from "../../lib/cn.ts"
 import { formatInZone } from "../time-words.ts"
 
 /** The search on X again, as it was made: "Latest" opens the live tab. */
-export const searchUrl = (search: Pick<SearchDone, "query" | "product">): string =>
+const searchUrl = (search: Pick<SearchDone, "query" | "product">): string =>
   `https://x.com/search?q=${encodeURIComponent(search.query)}&src=typed_query${
     search.product === "Latest" ? "&f=live" : ""
   }`
