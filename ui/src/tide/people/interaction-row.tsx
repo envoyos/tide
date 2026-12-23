@@ -1,12 +1,12 @@
 import type { Interaction } from "@envoyos/tide-domain/people/Person"
 import { renderElement, type RenderProp } from "@ui-sdk/react/primitive"
-import { format } from "date-fns"
 import * as DateTime from "effect/DateTime"
 import { ArrowDownLeftIcon, ArrowUpRightIcon } from "lucide-react"
 
 import { unescapeText } from "@envoyos/tide-domain/x/XPost"
 import { cn } from "../../lib/cn.ts"
 import { AccountAvatar, type AccountRef } from "../account-avatar.tsx"
+import { formatInZone } from "../time-words.ts"
 
 const THEIRS: Readonly<Record<string, string>> = {
   liked: "liked a post of",
@@ -50,17 +50,21 @@ export const interactionSentence = (interaction: Pick<Interaction, "direction" |
 
 /**
  * One exchange between a person and one of the user's accounts: which way it went (an arrow in from them, out from
- * the account), what it was, the words of a reply or the post's opening, and when. With `link` it opens the post.
+ * the account), what it was, the words of a reply or the post's opening, and its day on the owner's clock
+ * (`timeZone`). With `link` it opens the post.
  */
 export function InteractionRow({
   interaction,
   account,
   link,
+  timeZone,
   className
 }: {
   readonly interaction: Interaction
   readonly account: AccountRef
   readonly link?: RenderProp
+  /** The owner's time zone, for its day. */
+  readonly timeZone: string
   readonly className?: string
 }) {
   const incoming = interaction.direction === "fromThem"
@@ -103,7 +107,7 @@ export function InteractionRow({
         {words === null ? null : <p className="line-clamp-2 text-[13px] leading-[18px] text-fg-muted">{words}</p>}
       </div>
       <time dateTime={at.toISOString()} className="pt-px text-[13px] leading-5 whitespace-nowrap text-fg-muted tabular">
-        {format(at, "d MMM")}
+        {formatInZone(at, "d MMM", timeZone)}
       </time>
     </li>
   )

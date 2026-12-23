@@ -14,6 +14,7 @@ import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { type ChangeEvent, useCallback, useMemo } from "react"
 import { accountsAtom } from "../../../atoms/accounts.ts"
 import { type MemoryFilters, memoryHistoryPages, memoryListPages, memoryQuery } from "../../../atoms/memory.ts"
+import { settingsAtom } from "../../../atoms/settings.ts"
 import { ListFooter } from "../../../components/ListFooter.tsx"
 import { useMemoryMove } from "../../../hooks/useMemoryMove.ts"
 import { usePaged } from "../../../hooks/usePaged.ts"
@@ -119,6 +120,8 @@ function Filters({ search, accounts, onSearch }: {
 }
 
 function History({ account }: { readonly account: AccountId | undefined }) {
+  const settings = useAtomValue(settingsAtom)
+  const timeZone = AsyncResult.isSuccess(settings) ? settings.value.timeZone : "UTC"
   const query = useMemo(() => JSON.stringify(account === undefined ? {} : { account }), [account])
   const history = usePaged(memoryHistoryPages.pages, memoryHistoryPages.page, query)
   if (history.failed) return <LoadProblem onRetry={history.retry}>Couldn't load memory's history.</LoadProblem>
@@ -131,6 +134,7 @@ function History({ account }: { readonly account: AccountId | undefined }) {
           key={change.event.id}
           event={change.event}
           entryText={change.text}
+          timeZone={timeZone}
         />
       ))}
       <ListFooter list={history} loading={LOADING} problem="Couldn't load older changes." />

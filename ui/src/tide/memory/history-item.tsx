@@ -1,14 +1,16 @@
 import type { MemoryEvent, MemoryEventData } from "@envoyos/tide-domain/memory/Events"
-import { format } from "date-fns"
 import * as DateTime from "effect/DateTime"
 
 import { cn } from "../../lib/cn.ts"
+import { formatInZone } from "../time-words.ts"
 import { authorWords } from "./memory-words.ts"
 
 export interface HistoryItemProps {
   readonly event: MemoryEvent
   /** The entry's text now, so the change reads with what it was about. */
   readonly entryText: string
+  /** The owner's time zone, for when it happened. */
+  readonly timeZone: string
   readonly className?: string
 }
 
@@ -46,7 +48,7 @@ const changeWords = (data: MemoryEventData): { readonly what: string; readonly d
  * One change in memory's history: what happened and who did it ("Edited by you"), when, the entry's text, and what
  * it said before or why, when the change says.
  */
-export function HistoryItem({ event, entryText, className }: HistoryItemProps) {
+export function HistoryItem({ event, entryText, timeZone, className }: HistoryItemProps) {
   const { what, detail } = changeWords(event.data)
   const at = DateTime.toDateUtc(event.at)
   return (
@@ -55,7 +57,9 @@ export function HistoryItem({ event, entryText, className }: HistoryItemProps) {
     >
       <p className="flex flex-wrap items-baseline justify-between gap-x-3 text-[13px] leading-[18px]">
         <span className="font-medium text-fg">{what} {authorWords(event.by)}</span>
-        <time dateTime={at.toISOString()} className="text-fg-subtle tabular">{format(at, "d MMM, HH:mm")}</time>
+        <time dateTime={at.toISOString()} className="text-fg-subtle tabular">
+          {formatInZone(at, "d MMM, HH:mm", timeZone)}
+        </time>
       </p>
       <p className="line-clamp-2 text-[14px] leading-5 text-fg-muted [overflow-wrap:anywhere]">{entryText}</p>
       {detail === null ?

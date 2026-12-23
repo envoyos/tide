@@ -160,7 +160,7 @@ function PersonBody({
               </TabsList>
               {selected && (
                 <TabsPanel value="history">
-                  <InteractionHistory handle={person.handle} account={selected} detail={detail} />
+                  <InteractionHistory handle={person.handle} account={selected} detail={detail} timeZone={timeZone} />
                 </TabsPanel>
               )}
               <TabsPanel value="posts">

@@ -6,8 +6,11 @@ import {
   differenceInSeconds,
   format,
   intervalToDuration,
+  isSameDay,
   isSameYear
 } from "date-fns"
+
+import { toWallClock } from "./calendar/time-zone.ts"
 
 /** A post's age the way X's byline writes it: "now", "42s", "5m", "3h", then "Dec 4", with the year once it differs. */
 export const postAge = (at: Date, now: Date): string => {
@@ -53,3 +56,11 @@ export const clock = (totalSeconds: number): string => {
   const { hours = 0, minutes = 0, seconds = 0 } = intervalToDuration({ start: 0, end: whole * 1000 })
   return hours > 0 ? `${hours}:${twoDigits(minutes)}:${twoDigits(seconds)}` : `${minutes}:${twoDigits(seconds)}`
 }
+
+/** `at` written with a date-fns `pattern` as a clock in `timeZone` reads it: "23:30" in Europe/London. */
+export const formatInZone = (at: Date, pattern: string, timeZone: string): string =>
+  format(toWallClock(at, timeZone), pattern)
+
+/** Whether `at` and `now` fall on the same day in `timeZone`. */
+export const isSameDayInZone = (at: Date, now: Date, timeZone: string): boolean =>
+  isSameDay(toWallClock(at, timeZone), toWallClock(now, timeZone))

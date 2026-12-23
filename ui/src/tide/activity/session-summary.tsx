@@ -1,13 +1,14 @@
 import { useMemo } from "react"
 
 import type { BrowsingSession } from "@envoyos/tide-domain/activity/Activity"
-import { differenceInMinutes, format } from "date-fns"
+import { differenceInMinutes } from "date-fns"
 import * as DateTime from "effect/DateTime"
 
 import { Badge } from "../../badge.tsx"
 import { cn } from "../../lib/cn.ts"
 import { Figure } from "../figure.tsx"
 import { type Stat, StatStrip } from "../overview/stat-strip.tsx"
+import { formatInZone } from "../time-words.ts"
 
 /** How a session went, as a badge: its label and tone. */
 export const SESSION_STYLE = {
@@ -18,13 +19,21 @@ export const SESSION_STYLE = {
 
 const PERCENT = new Intl.NumberFormat("en", { style: "percent", maximumFractionDigits: 0 })
 
-/** A browsing session at a glance: when and how long, how it went, and what was opened, read and engaged with. */
-export function SessionSummary(
-  { session, className }: { readonly session: BrowsingSession; readonly className?: string }
-) {
-  const start = DateTime.toDate(session.startedAt)
-  const end = DateTime.toDate(session.endedAt)
-  const minutes = Math.max(1, differenceInMinutes(end, start))
+/**
+ * A browsing session at a glance: when (on the owner's clock, `timeZone`) and how long, how it went, and what was
+ * opened, read and engaged with.
+ */
+export function SessionSummary({ session, timeZone, className }: {
+  readonly session: BrowsingSession
+  /** The owner's time zone, for its start and end. */
+  readonly timeZone: string
+  readonly className?: string
+}) {
+  const startedAt = DateTime.toDate(session.startedAt)
+  const endedAt = DateTime.toDate(session.endedAt)
+  const minutes = Math.max(1, differenceInMinutes(endedAt, startedAt))
+  const start = formatInZone(startedAt, "HH:mm", timeZone)
+  const end = formatInZone(endedAt, "HH:mm", timeZone)
   const style = SESSION_STYLE[session.style]
   const stats = useMemo<ReadonlyArray<Stat>>(() => [
     { label: "Pages", value: <Figure value={session.pages} /> },
@@ -39,12 +48,12 @@ export function SessionSummary(
   return (
     <section
       data-slot="session-summary"
-      aria-label={`Session from ${format(start, "HH:mm")} to ${format(end, "HH:mm")}`}
+      aria-label={`Session from ${start} to ${end}`}
       className={cn("flex flex-col gap-4 rounded-[10px] bg-bg p-5 shadow-card dark:bg-bg-2", className)}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-[15px] leading-5 font-semibold text-fg tabular">
-          {format(start, "HH:mm")} to {format(end, "HH:mm")}
+          {start} to {end}
           <span className="font-normal text-fg-muted">{`, ${minutes} min`}</span>
         </p>
         <Badge tone={style.tone} size="sm">{style.label}</Badge>

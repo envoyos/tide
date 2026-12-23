@@ -2,7 +2,6 @@ import { createElement } from "react"
 
 import type { ActivityItem } from "@envoyos/tide-domain/activity/Activity"
 import { renderElement, type RenderProp } from "@ui-sdk/react/primitive"
-import { format } from "date-fns"
 import * as DateTime from "effect/DateTime"
 import {
   BookmarkIcon,
@@ -21,6 +20,7 @@ import {
 
 import { cn } from "../../lib/cn.ts"
 import { AccountAvatar, type AccountRef } from "../account-avatar.tsx"
+import { formatInZone } from "../time-words.ts"
 import { activityDetail, activityTitle } from "./activity-words.ts"
 
 const ACTION_ICONS: Partial<Record<Extract<ActivityItem, { kind: "action" }>["action"], LucideIcon>> = {
@@ -56,17 +56,20 @@ const made = (item: ActivityItem) =>
 /**
  * One thing done on X, for a timeline list (`<ul>`): what, in a sentence; the post's opening words or how long it
  * took; and when. With `account`, its avatar marks which account did it. With `link` (a router's `<Link>`), the whole
- * row opens what it is about: the post in tide.
+ * row opens what it is about: the post in tide. Its time reads on the owner's clock (`timeZone`).
  */
 export function ActivityRow({
   item,
   account,
   link,
+  timeZone,
   className
 }: {
   readonly item: ActivityItem
   readonly account?: AccountRef
   readonly link?: RenderProp
+  /** The owner's time zone, for when it happened. */
+  readonly timeZone: string
   readonly className?: string
 }) {
   const at = DateTime.toDate(item.at)
@@ -114,7 +117,7 @@ export function ActivityRow({
         {detail === null ? null : <p className="text-[13px] leading-[18px] text-fg-muted tabular">{detail}</p>}
       </div>
       <time dateTime={at.toISOString()} className="pt-px text-[13px] leading-5 whitespace-nowrap text-fg-muted tabular">
-        {format(at, "HH:mm")}
+        {formatInZone(at, "HH:mm", timeZone)}
       </time>
     </li>
   )

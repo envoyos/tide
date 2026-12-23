@@ -1,12 +1,12 @@
 import type { ReactNode } from "react"
 
 import type { SearchDone } from "@envoyos/tide-domain/activity/Activity"
-import { format } from "date-fns"
 import * as DateTime from "effect/DateTime"
 import { ExternalLinkIcon, SearchIcon } from "lucide-react"
 
 import { Badge } from "../../badge.tsx"
 import { cn } from "../../lib/cn.ts"
+import { formatInZone } from "../time-words.ts"
 
 /** The search on X again, as it was made: "Latest" opens the live tab. */
 export const searchUrl = (search: Pick<SearchDone, "query" | "product">): string =>
@@ -16,16 +16,20 @@ export const searchUrl = (search: Pick<SearchDone, "query" | "product">): string
 
 /**
  * A search made on X: what was searched and in which tab, when, a way to run it on X again, then what was opened
- * from it (`children`, usually compact post cards), or a line saying nothing was.
+ * from it (`children`, usually compact post cards), or a line saying nothing was. Its time reads on the owner's clock
+ * (`timeZone`).
  */
 export function SearchRow({
   search,
   children,
+  timeZone,
   className
 }: {
   readonly search: SearchDone
   /** The posts opened from it. */
   readonly children?: ReactNode
+  /** The owner's time zone, for when it was made. */
+  readonly timeZone: string
   readonly className?: string
 }) {
   const at = DateTime.toDate(search.at)
@@ -43,7 +47,7 @@ export function SearchRow({
           {search.product === null ? null : <Badge size="sm">{search.product}</Badge>}
         </div>
         <p className="flex flex-wrap items-center gap-x-3 text-[13px] leading-[18px] text-fg-muted">
-          <time dateTime={at.toISOString()} className="tabular">{format(at, "EEE d MMM, HH:mm")}</time>
+          <time dateTime={at.toISOString()} className="tabular">{formatInZone(at, "EEE d MMM, HH:mm", timeZone)}</time>
           <span>
             {search.opened.length === 0 ?
               "Nothing opened" :

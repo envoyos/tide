@@ -21,6 +21,9 @@ export const meta: PageMeta = {
   uses: ["skullet", "torph", "date-fns"]
 }
 
+// The owner's time zone, which the rows read their times in.
+const ZONE = "Europe/London"
+
 function Timeline() {
   const [state, control] = useDemoState()
   return (
@@ -46,6 +49,7 @@ function Timeline() {
                     // oxlint-disable-next-line react/no-array-index-key
                     key={index}
                     item={item}
+                    timeZone={ZONE}
                     {...(index % 3 === 0 ? { account: PERSONAL_REF } : {})}
                   />
                 ))}
@@ -63,7 +67,7 @@ function Session() {
     <div className="flex w-full max-w-[560px] flex-col gap-3">
       <DemoBar>{control}</DemoBar>
       <Skeleton data={state === "loading" ? null : SESSION} sample={SESSION} label="Loading session">
-        {(session) => <SessionSummary session={session} />}
+        {(session) => <SessionSummary session={session} timeZone={ZONE} />}
       </Skeleton>
     </div>
   )

@@ -1,0 +1,70 @@
+import { afterEach, assert, describe, it } from "@effect/vitest"
+import type { ActivityItem } from "@envoyos/tide-domain/activity/Activity"
+import { BrowsingSession } from "@envoyos/tide-domain/activity/Activity"
+import * as DateTime from "effect/DateTime"
+import { act, type ReactNode } from "react"
+
+import { ActivityRow } from "../../../../src/tide/activity/activity-row.tsx"
+import { SessionBlock } from "../../../../src/tide/activity/session-block.tsx"
+import { mount, unmountAll } from "../../mount.ts"
+
+// React flushes renders inside `act` only when told it runs under a test
+Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
+
+afterEach(unmountAll)
+
+const AT = new Date("2026-12-11T23:30:00Z")
+
+// An owner's zone whose clock differs from the browser's at AT, so a row that read the browser's clock would show.
+const browserOffset = -AT.getTimezoneOffset()
+const OWNER_ZONE = browserOffset === 14 * 60 ? "Etc/GMT+12" : "Pacific/Kiritimati"
+const ownerClock = (at: Date) =>
+  new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: OWNER_ZONE })
+    .format(at)
+
+const LIKE: ActivityItem = {
+  kind: "action",
+  at: DateTime.fromDateUnsafe(AT),
+  action: "like",
+  post: null,
+  person: null,
+  text: null
+}
+
+const render = async (node: ReactNode) => {
+  const host = document.createElement("div")
+  const root = mount(host)
+  await act(async () => root.render(node))
+  return host
+}
+
+describe("ActivityRow", () => {
+  it("shows when it happened on the owner's clock", async () => {
+    const host = await render(
+      <ul>
+        <ActivityRow item={LIKE} timeZone={OWNER_ZONE} />
+      </ul>
+    )
+
+    assert.strictEqual(host.querySelector("time")?.textContent, ownerClock(AT))
+  })
+})
+
+describe("SessionBlock", () => {
+  it("heads the session with its start and end on the owner's clock", async () => {
+    const end = new Date(AT.getTime() + 75 * 60_000)
+    const session = new BrowsingSession({
+      startedAt: DateTime.fromDateUnsafe(AT),
+      endedAt: DateTime.fromDateUnsafe(end),
+      pages: 3,
+      read: 4,
+      engaged: 1,
+      style: "reading",
+      engagedShare: null
+    })
+
+    const host = await render(<SessionBlock session={session} timeZone={OWNER_ZONE}>{null}</SessionBlock>)
+
+    assert.strictEqual(host.querySelector("h3")?.textContent, `${ownerClock(AT)} to ${ownerClock(end)}, 1 h 15 min`)
+  })
+})

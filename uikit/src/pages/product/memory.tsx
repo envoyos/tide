@@ -38,6 +38,9 @@ export const meta: PageMeta = {
   uses: ["date-fns"]
 }
 
+// The owner's time zone, which the rows read their times in.
+const ZONE = "Europe/London"
+
 const SCOPES = {
   you: { label: "You", rows: [{ entry: YOU_FACT, scope: "You" }] },
   account: {
@@ -193,7 +196,9 @@ export default function MemoryPage() {
           <div className="flex w-full max-w-[640px] flex-col gap-3">
             <DemoBar />
             <div className="flex flex-col rounded-[14px] bg-bg px-5 shadow-card dark:bg-bg-2">
-              {HISTORY.map(({ event, text }) => <HistoryItem key={event.id} event={event} entryText={text} />)}
+              {HISTORY.map(({ event, text }) => (
+                <HistoryItem key={event.id} event={event} entryText={text} timeZone={ZONE} />
+              ))}
             </div>
           </div>
         </Preview>

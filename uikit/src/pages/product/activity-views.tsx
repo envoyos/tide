@@ -24,9 +24,14 @@ export const meta: PageMeta = {
   uses: ["skullet", "date-fns", "motion"]
 }
 
+// The owner's time zone, which the rows read their times in.
+const ZONE = "Europe/London"
+
 const CHAIN = <LinkIcon />
 const NOW_DATE = new Date(NOW)
-const ROWS = ACTIVITY.map((item) => <ActivityRow key={`${item.kind}-${item.at.epochMilliseconds}`} item={item} />)
+const ROWS = ACTIVITY.map((item) => (
+  <ActivityRow key={`${item.kind}-${item.at.epochMilliseconds}`} item={item} timeZone={ZONE} />
+))
 
 const VIDEOS = [
   new VideoWatched({ post: VIDEO_POST, at: ago(minutes(12)), plays: 1, furthestS: 21, durationS: 64, ended: false }),
@@ -61,7 +66,7 @@ function Session() {
         <LoadProblem onRetry={retry}>Couldn't load your activity.</LoadProblem> :
         (
           <Skeleton loading={state === "loading"} label="Loading activity">
-            <SessionBlock session={SESSION}>{ROWS}</SessionBlock>
+            <SessionBlock session={SESSION} timeZone={ZONE}>{ROWS}</SessionBlock>
           </Skeleton>
         )}
     </div>
@@ -95,7 +100,7 @@ export default function ActivityViewsPage() {
       <Section title="Video watched" lead="The poster with how far it was played along its bottom edge.">
         <Preview stage="beige">
           <ul className="w-full max-w-[640px] rounded-[14px] bg-bg px-3 sm:px-5 shadow-card dark:bg-bg-2 [&>li+li]:shadow-[inset_0_1px_0_var(--color-hairline)]">
-            {VIDEOS.map((video) => <VideoWatchRow key={video.at.epochMilliseconds} video={video} />)}
+            {VIDEOS.map((video) => <VideoWatchRow key={video.at.epochMilliseconds} video={video} timeZone={ZONE} />)}
           </ul>
         </Preview>
       </Section>
@@ -103,8 +108,8 @@ export default function ActivityViewsPage() {
       <Section title="Search" lead="A search made on X, a way to run it again, and the posts opened from it.">
         <Preview stage="beige">
           <ul className="w-full max-w-[640px] rounded-[14px] bg-bg px-3 sm:px-5 shadow-card dark:bg-bg-2 [&>li+li]:shadow-[inset_0_1px_0_var(--color-hairline)]">
-            <SearchRow search={SEARCHES[0]!}>{OPENED}</SearchRow>
-            <SearchRow search={SEARCHES[1]!} />
+            <SearchRow search={SEARCHES[0]!} timeZone={ZONE}>{OPENED}</SearchRow>
+            <SearchRow search={SEARCHES[1]!} timeZone={ZONE} />
           </ul>
         </Preview>
       </Section>

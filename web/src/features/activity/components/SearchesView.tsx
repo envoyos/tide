@@ -36,16 +36,16 @@ function Opened({ card }: { readonly card: PostCardData }) {
   return <PostCard card={card} variant="compact" {...(link === undefined ? {} : { link })} />
 }
 
-function Row({ search }: { readonly search: SearchDone }) {
+function Row({ search, timeZone }: { readonly search: SearchDone; readonly timeZone: string }) {
   return (
-    <SearchRow search={search}>
+    <SearchRow search={search} timeZone={timeZone}>
       {search.opened.length === 0 ? undefined : search.opened.map((card) => <Opened key={card.post.id} card={card} />)}
     </SearchRow>
   )
 }
 
 /** The searches the user made on X, newest first, each with the posts opened from its results. */
-export function SearchesView({ account }: { readonly account: AccountId }) {
+export function SearchesView({ account, timeZone }: { readonly account: AccountId; readonly timeZone: string }) {
   const list = usePaged(searchesPages.pages, searchesPages.page, JSON.stringify({ account }))
 
   if (list.failed) return <LoadProblem onRetry={list.retry}>Couldn't load your searches.</LoadProblem>
@@ -62,7 +62,9 @@ export function SearchesView({ account }: { readonly account: AccountId }) {
   return (
     <div className="flex flex-col gap-3">
       <ul className="rounded-[14px] bg-bg px-4 shadow-card sm:px-5 dark:bg-bg-2 [&>li+li]:shadow-[inset_0_1px_0_var(--color-hairline)]">
-        {list.items.map((search) => <Row key={`${search.query}-${search.at.epochMilliseconds}`} search={search} />)}
+        {list.items.map((search) => (
+          <Row key={`${search.query}-${search.at.epochMilliseconds}`} search={search} timeZone={timeZone} />
+        ))}
       </ul>
       <ListFooter list={list} loading={MORE} problem="Couldn't load more searches." />
     </div>

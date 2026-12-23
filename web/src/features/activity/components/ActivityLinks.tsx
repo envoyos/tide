@@ -16,11 +16,16 @@ function useRowLink(item: ActivityItem) {
 }
 
 /** A timeline row that opens what it is about in tide. */
-export function LinkedActivityRow({ item, account }: { readonly item: ActivityItem; readonly account?: AccountRef }) {
+export function LinkedActivityRow({ item, account, timeZone }: {
+  readonly item: ActivityItem
+  readonly account?: AccountRef
+  readonly timeZone: string
+}) {
   const link = useRowLink(item)
   return (
     <ActivityRow
       item={item}
+      timeZone={timeZone}
       {...(account === undefined ? {} : { account })}
       {...(link === undefined ? {} : { link })}
     />

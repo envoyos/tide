@@ -6,7 +6,7 @@ import { Skeleton } from "@envoyos/tide-ui/skeleton"
 import { SessionBlock } from "@envoyos/tide-ui/tide/activity/session-block"
 import { LoadProblem } from "@envoyos/tide-ui/tide/load-problem"
 import { FunnelIcon, MousePointerIcon } from "lucide-react"
-import { Fragment, useEffect, useMemo, useState } from "react"
+import { Fragment, useCallback, useEffect, useMemo, useState } from "react"
 import { ListFooter } from "../../../components/ListFooter.tsx"
 import { WindowList } from "../../../components/WindowList.tsx"
 import { useNow } from "../../../hooks/useNow.ts"
@@ -36,7 +36,8 @@ const SAMPLE_ROWS = [0, 1, 2, 3].map((n) => (
     <span className="h-5 w-10">00:00</span>
   </li>
 ))
-const SAMPLE_BLOCK = <SessionBlock session={SAMPLE_SESSION}>{SAMPLE_ROWS}</SessionBlock>
+// A placeholder's shape only: its times are never read.
+const SAMPLE_BLOCK = <SessionBlock session={SAMPLE_SESSION} timeZone="UTC">{SAMPLE_ROWS}</SessionBlock>
 const SAMPLE = (
   <div className="flex flex-col gap-3">
     <span className="h-6 w-24">Today</span>
@@ -46,10 +47,10 @@ const SAMPLE = (
 
 const keyOf = (line: TimelineLine) => line.key
 
-function Events({ group }: { readonly group: SessionGroup }) {
+function Events({ group, timeZone }: { readonly group: SessionGroup; readonly timeZone: string }) {
   return clickRuns(group.items).map(({ first, repeats }) => (
     <Fragment key={`${first.at.epochMilliseconds}-${first.kind}`}>
-      <LinkedActivityRow item={first} />
+      <LinkedActivityRow item={first} timeZone={timeZone} />
       {repeats.length > 0 && (
         <li className="pb-2">
           <details>
@@ -57,7 +58,9 @@ function Events({ group }: { readonly group: SessionGroup }) {
               {repeats.length} more {repeats.length === 1 ? "click" : "clicks"} here
             </summary>
             <ul>
-              {repeats.map((item) => <LinkedActivityRow key={item.at.epochMilliseconds} item={item} />)}
+              {repeats.map((item) => (
+                <LinkedActivityRow key={item.at.epochMilliseconds} item={item} timeZone={timeZone} />
+              ))}
             </ul>
           </details>
         </li>
@@ -66,34 +69,32 @@ function Events({ group }: { readonly group: SessionGroup }) {
   ))
 }
 
-function Loose({ group }: { readonly group: SessionGroup }) {
+function Loose({ group, timeZone }: { readonly group: SessionGroup; readonly timeZone: string }) {
   return (
     <section
       aria-label="Outside a session"
       className="rounded-[14px] bg-bg px-4 shadow-card sm:px-5 dark:bg-bg-2"
     >
       <ul className="[&>li+li]:shadow-[inset_0_1px_0_var(--color-hairline)]">
-        <Events group={group} />
+        <Events group={group} timeZone={timeZone} />
       </ul>
     </section>
   )
 }
 
-function Line({ line }: { readonly line: TimelineLine }) {
+function Line({ line, timeZone }: { readonly line: TimelineLine; readonly timeZone: string }) {
   if (line._tag === "Day") {
     return <h2 className="px-0.5 pt-3 text-[15px] leading-5 font-semibold text-fg">{line.label}</h2>
   }
   const { group } = line
   return group.session === null ?
-    <Loose group={group} /> :
+    <Loose group={group} timeZone={timeZone} /> :
     (
-      <SessionBlock session={group.session}>
-        <Events group={group} />
+      <SessionBlock session={group.session} timeZone={timeZone}>
+        <Events group={group} timeZone={timeZone} />
       </SessionBlock>
     )
 }
-
-const renderLine = (line: TimelineLine) => <Line line={line} />
 
 /**
  * The account's sessions back past the oldest item loaded: its first page starts with the timeline's, and older pages
@@ -152,6 +153,7 @@ export function TimelineView({
         timelineLines(groupBySession(list.items, sessions.items), now, timeZone),
     [list.items, now, sessions.items, timeZone]
   )
+  const renderLine = useCallback((line: TimelineLine) => <Line line={line} timeZone={timeZone} />, [timeZone])
   const showAll = useMemo(
     () => <Button variant="secondary" onClick={onShowEverything}>Show everything</Button>,
     [onShowEverything]

@@ -30,13 +30,13 @@ const SAMPLE = (
 )
 const MORE = <Skeleton loading label="Loading more videos">{SAMPLE_ROW}</Skeleton>
 
-function Row({ video }: { readonly video: VideoWatched }) {
+function Row({ video, timeZone }: { readonly video: VideoWatched; readonly timeZone: string }) {
   const link = usePostLink(video.post?.post.id)
-  return <VideoWatchRow video={video} {...(link === undefined ? {} : { link })} />
+  return <VideoWatchRow video={video} timeZone={timeZone} {...(link === undefined ? {} : { link })} />
 }
 
 /** The videos the user played on X, newest first, each with how far it was watched. */
-export function VideosView({ account }: { readonly account: AccountId }) {
+export function VideosView({ account, timeZone }: { readonly account: AccountId; readonly timeZone: string }) {
   const list = usePaged(videosPages.pages, videosPages.page, JSON.stringify({ account }))
 
   if (list.failed) return <LoadProblem onRetry={list.retry}>Couldn't load your videos.</LoadProblem>
@@ -54,7 +54,11 @@ export function VideosView({ account }: { readonly account: AccountId }) {
     <div className="flex flex-col gap-3">
       <ul className="rounded-[14px] bg-bg px-4 shadow-card sm:px-5 dark:bg-bg-2 [&>li+li]:shadow-[inset_0_1px_0_var(--color-hairline)]">
         {list.items.map((video) => (
-          <Row key={`${video.post?.post.id ?? "none"}-${video.at.epochMilliseconds}`} video={video} />
+          <Row
+            key={`${video.post?.post.id ?? "none"}-${video.at.epochMilliseconds}`}
+            video={video}
+            timeZone={timeZone}
+          />
         ))}
       </ul>
       <ListFooter list={list} loading={MORE} problem="Couldn't load more videos." />

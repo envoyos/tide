@@ -2,7 +2,6 @@ import { useMemo } from "react"
 
 import type { VideoWatched } from "@envoyos/tide-domain/activity/Activity"
 import { renderElement, type RenderProp } from "@ui-sdk/react/primitive"
-import { format, isToday } from "date-fns"
 import * as DateTime from "effect/DateTime"
 import { PlayIcon } from "lucide-react"
 
@@ -11,7 +10,7 @@ import { Avatar } from "../../avatar.tsx"
 import { cn } from "../../lib/cn.ts"
 import { avatarSource } from "../post/media-sources.ts"
 import { PostPhoto } from "../post/post-photo.tsx"
-import { clock } from "../time-words.ts"
+import { clock, formatInZone, isSameDayInZone } from "../time-words.ts"
 
 /** How far a video was watched, in words: "To the end", "0:12 of 1:04", "0:12". */
 export const watchDepth = (video: Pick<VideoWatched, "furthestS" | "durationS" | "ended">): string =>
@@ -30,15 +29,19 @@ const share = (video: Pick<VideoWatched, "furthestS" | "durationS" | "ended">): 
 
 /**
  * A video watched on X: its poster with how far it was played drawn along the bottom, whose it was and its opening
- * words, and the depth in words. With `link` the row opens the post in tide.
+ * words, and the depth in words. With `link` the row opens the post in tide. Its time reads on the owner's clock
+ * (`timeZone`): the hour today, else the day.
  */
 export function VideoWatchRow({
   video,
   link,
+  timeZone,
   className
 }: {
   readonly video: VideoWatched
   readonly link?: RenderProp
+  /** The owner's time zone, for when it was watched. */
+  readonly timeZone: string
   readonly className?: string
 }) {
   const post = video.post?.post ?? null
@@ -86,7 +89,7 @@ export function VideoWatchRow({
           />
           <span className="truncate font-semibold text-fg">{author?.name ?? "Unknown account"}</span>
           <time dateTime={at.toISOString()} className="ms-auto shrink-0 text-[13px] text-fg-muted tabular">
-            {format(at, isToday(at) ? "HH:mm" : "d MMM")}
+            {formatInZone(at, isSameDayInZone(at, new Date(), timeZone) ? "HH:mm" : "d MMM", timeZone)}
           </time>
         </div>
         {post === null ?
