@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react"
+import { useCallback, useMemo, useRef, useState } from "react"
 
 import { Button } from "@envoyos/tide-ui/button"
 import { Empty } from "@envoyos/tide-ui/empty"
@@ -15,22 +15,31 @@ const SYNCED = [
   { name: "Launch hero.png", size: "1.8 MB", icon: <ImageIcon aria-hidden="true" /> }
 ] as const
 
+// Connecting swaps the empty state for the list, so after a press the button that appears takes focus.
 export default function WithIcon() {
   const [connected, setConnected] = useState(false)
+  const acted = useRef(false)
+  const focusAction = useCallback((node: HTMLButtonElement | null) => {
+    if (node !== null && acted.current) node.focus()
+  }, [])
   const connect = useCallback(async () => {
     await wait(1200)
+    acted.current = true
     setConnected(true)
     toast.success("Folder connected", { description: "Design, 3 files synced." })
   }, [])
-  const disconnect = useCallback(() => setConnected(false), [])
+  const disconnect = useCallback(() => {
+    acted.current = true
+    setConnected(false)
+  }, [])
   const action = useMemo(
     () => (
-      <Button variant="outline" onClick={connect}>
+      <Button ref={focusAction} variant="outline" onClick={connect}>
         <FolderOpenIcon aria-hidden="true" />
         Choose a folder
       </Button>
     ),
-    [connect]
+    [connect, focusAction]
   )
 
   if (!connected) {
@@ -57,7 +66,7 @@ export default function WithIcon() {
           </li>
         ))}
       </ul>
-      <Button variant="ghost" className="self-center" onClick={disconnect}>
+      <Button ref={focusAction} variant="ghost" className="self-center" onClick={disconnect}>
         <UnplugIcon aria-hidden="true" />
         Disconnect folder
       </Button>

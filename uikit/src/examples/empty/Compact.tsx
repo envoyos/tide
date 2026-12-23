@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react"
+import { useCallback, useMemo, useRef, useState } from "react"
 
 import { Button } from "@envoyos/tide-ui/button"
 import { Empty } from "@envoyos/tide-ui/empty"
@@ -15,7 +15,12 @@ const FILES = [
 
 export default function Compact() {
   const [query, setQuery] = useState("quarterly report")
-  const clear = useCallback(() => setQuery(""), [])
+  const search = useRef<HTMLInputElement>(null)
+  // Clear search leaves with the empty state, so focus goes back to the search field.
+  const clear = useCallback(() => {
+    setQuery("")
+    search.current?.focus()
+  }, [])
   const matches = FILES.filter((file) => file.toLowerCase().includes(query.trim().toLowerCase()))
   const action = useMemo(
     () => (
@@ -31,14 +36,20 @@ export default function Compact() {
         <InputIcon>
           <SearchIcon />
         </InputIcon>
-        <InputGroupInput value={query} onValueChange={setQuery} placeholder="Search files" aria-label="Search files" />
-        {query ? <InputClear /> : null}
+        <InputGroupInput
+          ref={search}
+          value={query}
+          onValueChange={setQuery}
+          placeholder="Search files"
+          aria-label="Search files"
+        />
+        <InputClear />
       </InputGroup>
       {matches.length === 0 ?
         (
           <Empty
             title="No matches"
-            description={`Nothing matches “${query.trim()}”. Try a different name or a shorter phrase.`}
+            description={`Nothing matches "${query.trim()}". Try a different name or a shorter phrase.`}
             actions={action}
             className="w-full rounded-2xl bg-bg-2 py-8 shadow-hairline"
           />

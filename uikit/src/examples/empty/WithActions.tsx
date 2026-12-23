@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react"
+import { useCallback, useMemo, useRef, useState } from "react"
 
 import { Button } from "@envoyos/tide-ui/button"
 import { Empty } from "@envoyos/tide-ui/empty"
@@ -15,9 +15,15 @@ interface Listed {
   readonly description: string
 }
 
+// Each change swaps the visible buttons, so after a press the New project button that appears takes focus.
 export default function WithActions() {
   const [projects, setProjects] = useState<ReadonlyArray<Listed>>([])
+  const acted = useRef(false)
+  const focusPrimary = useCallback((node: HTMLButtonElement | null) => {
+    if (node !== null && acted.current) node.focus()
+  }, [])
   const create = useCallback(() => {
+    acted.current = true
     setProjects((list) => [
       ...list,
       { id: `new-${list.length}`, name: `Untitled project ${list.length + 1}`, description: "Just created" }
@@ -26,14 +32,18 @@ export default function WithActions() {
   }, [])
   const importProjects = useCallback(async () => {
     await wait(1200)
+    acted.current = true
     setProjects(PROJECTS.slice(0, 3))
     toast.success("3 projects imported", { description: "From the Acme Inc. export." })
   }, [])
-  const clear = useCallback(() => setProjects([]), [])
+  const clear = useCallback(() => {
+    acted.current = true
+    setProjects([])
+  }, [])
   const actions = useMemo(
     () => (
       <>
-        <Button onClick={create}>
+        <Button ref={focusPrimary} onClick={create}>
           <PlusIcon aria-hidden="true" />
           New project
         </Button>
@@ -43,7 +53,7 @@ export default function WithActions() {
         </Button>
       </>
     ),
-    [create, importProjects]
+    [create, focusPrimary, importProjects]
   )
 
   if (projects.length === 0) {
@@ -64,7 +74,7 @@ export default function WithActions() {
         ))}
       </ul>
       <div className="flex justify-center gap-2">
-        <Button variant="secondary" onClick={create}>
+        <Button ref={focusPrimary} variant="secondary" onClick={create}>
           <PlusIcon aria-hidden="true" />
           New project
         </Button>
