@@ -28,13 +28,31 @@ const PROPS = [
   {
     name: "expandOnScroll",
     type: "boolean",
-    default: "false",
-    description: "Scrolling grows the sheet first."
+    default: "true",
+    description: "Dragging scrollable content grows the sheet first, until it's at its largest."
   },
   {
     name: "modalAbove",
     type: "SnapPoint",
     description: "At or below it, the page stays usable."
+  },
+  {
+    name: "modal",
+    type: "boolean | \"trap-focus\"",
+    default: "true",
+    description: "False leaves the page usable beside the drawer. \"trap-focus\" traps focus only."
+  },
+  {
+    name: "dismissible",
+    type: "boolean",
+    default: "true",
+    description: "Escape, an outside press and a swipe can close it."
+  },
+  {
+    name: "preventEdgeSwipe",
+    type: "boolean",
+    default: "false",
+    description: "Keeps presses near the screen edges from starting the iOS Safari back swipe."
   },
   {
     name: "grip",
@@ -47,6 +65,11 @@ const PROPS = [
     type: "boolean",
     default: "false",
     description: "On DrawerContent: a corner close button."
+  },
+  {
+    name: "DrawerHandle",
+    type: "component",
+    description: "A grabber you place yourself, with grip={false}. Press it to step through snap points."
   }
 ] as const
 
