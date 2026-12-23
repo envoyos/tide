@@ -24,7 +24,7 @@ const PROPS = [
   { name: "BreadcrumbEllipsis", type: "span", description: "Stands in for collapsed levels." }
 ] as const
 
-export default function BreadcrumbDocs() {
+export default function BreadcrumbPage() {
   return (
     <>
       <Section title="Basic">
