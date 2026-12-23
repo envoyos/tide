@@ -775,6 +775,7 @@ CREATE INDEX "actions_user_post_idx" ON "actions" ("user_id","x_post_id");--> st
 CREATE INDEX "browsing_sessions_user_account_ended_idx" ON "browsing_sessions" ("user_id","account_id","ended_at");--> statement-breakpoint
 CREATE UNIQUE INDEX "captures_user_batch_idx" ON "captures" ("user_id","batch_id");--> statement-breakpoint
 CREATE INDEX "captures_user_received_idx" ON "captures" ("user_id","received_at");--> statement-breakpoint
+CREATE INDEX "captures_account_ids_idx" ON "captures" USING gin ("account_ids");--> statement-breakpoint
 CREATE INDEX "captures_stored_idx" ON "captures" ("dispatched_at") WHERE "status" = 'stored';--> statement-breakpoint
 CREATE INDEX "clicks_user_account_at_idx" ON "clicks" ("user_id","account_id","at");--> statement-breakpoint
 CREATE INDEX "conversation_messages_user_conversation_created_idx" ON "conversation_messages" ("user_id","conversation_id","created_at");--> statement-breakpoint

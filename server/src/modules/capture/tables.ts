@@ -51,6 +51,8 @@ export const captures = pgTable("captures", {
   primaryKey({ columns: [table.userId, table.id] }),
   uniqueIndex("captures_user_batch_idx").on(table.userId, table.batchId),
   index("captures_user_received_idx").on(table.userId, table.receivedAt),
+  // An account's last capture: found by its id, not by walking back through every capture of the user.
+  index("captures_account_ids_idx").using("gin", table.accountIds),
   index("captures_stored_idx").on(table.dispatchedAt).where(sql`${table.status} = 'stored'`)
 ])
 
