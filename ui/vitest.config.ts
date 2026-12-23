@@ -5,7 +5,10 @@ import { defineConfig } from "vitest/config"
 export default defineConfig({
   test: {
     projects: [
-      { test: { name: "unit", include: ["test/unit/**/*.test.{ts,tsx}"] } },
+      {
+        ssr: { resolve: { conditions: ["tide-source", "node", "development"] } },
+        test: { name: "unit", include: ["test/unit/**/*.test.{ts,tsx}"] }
+      },
       {
         // A test that imports `test/browser/kit.css` renders with the kit's real Tailwind build.
         plugins: [tailwindcss()],
