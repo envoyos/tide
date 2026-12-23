@@ -224,6 +224,7 @@ export class Results extends Context.Service<Results, {
         const me = ownId(account)
         if (me === null) return new Patterns(patternsOf([]))
         const { timeZone } = yield* settings.get(userId)
+        const { pillars } = yield* memory.brief(userId, account.id)
 
         // Each own post's latest analytics, one index probe per post; and what patterns read of the post, not all of
         // it: 90 days return hundreds. Reposts aren't the account's writing.
@@ -246,6 +247,8 @@ export class Results extends Context.Service<Results, {
           length: sql<number>`char_length(${posts.post}->>'text')`,
           isReply: sql<boolean>`${posts.post}->>'replyTo' is not null`,
           counts: sql<XCounts>`${posts.post}->'counts'`,
+          // Matched in the same read, not a second one over every post's id.
+          topics: topics.about(pillars),
           impressions: latest.impressions,
           metrics: latest.metrics
         }).from(posts).leftJoinLateral(latest, sql`true`).where(and(
@@ -255,17 +258,12 @@ export class Results extends Context.Service<Results, {
           gte(posts.createdAt, yield* windowStart(query.days ?? DEFAULT_DAYS.patterns)),
           sql`${posts.post}->>'repostOf' is null`
         )).orderBy(desc(posts.createdAt)).pipe(Effect.orDie)
-        const onTopics = yield* topics.of(
-          userId,
-          (yield* memory.brief(userId, account.id)).pillars,
-          own.map((post) => post.id)
-        )
         // Without analytics, a post's views and counts stand in for them.
         const outcomes = own.map((post): PostOutcome => {
           const parts = partsOf(post.at, timeZone)
           return {
             format: formatOf(post),
-            topics: onTopics.get(post.id) ?? [],
+            topics: post.topics,
             length: post.length,
             hour: parts.hour,
             weekday: parts.weekDay,

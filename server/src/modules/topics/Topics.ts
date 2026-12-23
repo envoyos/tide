@@ -22,6 +22,8 @@ export class Topics extends Context.Service<Topics, {
     pillars: ReadonlyArray<string>,
     ids: ReadonlyArray<XPostId>
   ) => Effect.Effect<ReadonlyMap<XPostId, ReadonlyArray<string>>>
+  /** A column on `posts`: the pillars of `pillars` the post is about, in their order (empty with none). */
+  readonly about: (pillars: ReadonlyArray<string>) => SQL<Array<string>>
   /** A condition on `posts`: about any of `pillars` (never true with none). */
   readonly onAny: (pillars: ReadonlyArray<string>) => SQL
 }>()("@envoyos/tide-server/Topics") {
@@ -37,6 +39,19 @@ export class Topics extends Context.Service<Topics, {
             sql.join(pillars.map((pillar) => sql`plainto_tsquery('english', ${pillar})`), sql` || `)
           })`
 
+      // A test per pillar, not a subquery over them: the subquery ran for every post and parsed each pillar again.
+      const about = (pillars: ReadonlyArray<string>) =>
+        pillars.length === 0
+          ? sql<Array<string>>`'{}'::text[]`
+          : sql<Array<string>>`array_remove(array[${
+            sql.join(
+              pillars.map((pillar) =>
+                sql`case when ${posts.search} @@ plainto_tsquery('english', ${pillar}) then ${pillar}::text end`
+              ),
+              sql`, `
+            )
+          }], null)`
+
       const of = Effect.fn("Topics.of")(function*(
         userId: UserId,
         pillars: ReadonlyArray<string>,
@@ -45,16 +60,14 @@ export class Topics extends Context.Service<Topics, {
         if (pillars.length === 0 || ids.length === 0) return new Map<XPostId, ReadonlyArray<string>>()
         const rows = yield* db.select({
           id: posts.xPostId,
-          topics: sql<Array<string>>`array(select pillar from unnest(${sql`array[${
-            sql.join(pillars.map((pillar) => sql`${pillar}`), sql`, `)
-          }]::text[]`}) as pillar where ${posts.search} @@ plainto_tsquery('english', pillar))`
+          topics: about(pillars)
         }).from(posts).where(
           and(eq(posts.userId, userId), inArray(posts.xPostId, [...new Set(ids)]))
         ).pipe(Effect.orDie)
         return new Map(rows.filter((row) => row.topics.length > 0).map((row) => [row.id, row.topics]))
       })
 
-      return Topics.of({ of, onAny })
+      return Topics.of({ of, about, onAny })
     })
   )
 }

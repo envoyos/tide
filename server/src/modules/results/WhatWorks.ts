@@ -109,22 +109,66 @@ export class WhatWorks extends Context.Service<WhatWorks, {
         return last
       })
 
+      // Which posts are the account's own in `days`, without reposts or posts deleted on X; null for an unverified
+      // account.
+      const ownPostsWhere = Effect.fnUntraced(
+        function*(userId: UserId, query: { readonly account: AccountId; readonly days: number }) {
+          const account = yield* accounts.get(userId, query.account)
+          if (account.verifiedAt === null || account.xUserId === null) return null
+          const since = DateTime.subtractDuration(yield* DateTime.now, Duration.days(query.days))
+          return and(
+            eq(posts.userId, userId),
+            eq(posts.authorXUserId, account.xUserId),
+            gte(posts.createdAt, since),
+            isNull(posts.deletedAt),
+            // Not a repost, written so PostgreSQL can estimate it: it guesses `->>'repostOf' is null` matches 0.5% of
+            // posts, then probes tags one post at a time instead of hashing them.
+            sql`jsonb_typeof(${posts.post}->'repostOf') is distinct from 'string'`
+          )
+        }
+      )
+
+      // Each post's latest analytics for the account: one index probe per post in the window, not the whole history.
+      const latestAnalytics = (userId: UserId, account: AccountId) =>
+        db.select({ impressions: postAnalytics.impressions, metrics: postAnalytics.metrics })
+          .from(postAnalytics).where(and(
+            eq(postAnalytics.userId, userId),
+            eq(postAnalytics.accountId, account),
+            eq(postAnalytics.xPostId, posts.xPostId)
+          )).orderBy(desc(postAnalytics.capturedAt)).limit(1).as("latest")
+
+      // What best times and repurposing read of each own post: when, which kind and its impressions; no tags.
+      const performance = Effect.fnUntraced(function*(
+        userId: UserId,
+        query: { readonly account: AccountId; readonly days: number }
+      ) {
+        const where = yield* ownPostsWhere(userId, query)
+        if (where === null) return []
+        const latest = latestAnalytics(userId, query.account)
+        const rows = yield* db.select({
+          xPostId: posts.xPostId,
+          at: posts.createdAt,
+          isReply: sql<boolean>`${posts.post}->>'replyTo' is not null`,
+          views: sql<number | null>`(${posts.post}->'counts'->>'views')::float8`,
+          impressions: latest.impressions
+        }).from(posts).leftJoinLateral(latest, sql`true`).where(where).orderBy(desc(posts.createdAt))
+          .pipe(Effect.orDie)
+        return rows.map((row) => ({
+          postId: row.xPostId,
+          at: row.at,
+          kind: row.isReply ? "reply" as const : "original" as const,
+          // Without analytics, a post's views stand in for them.
+          impressions: row.impressions ?? row.views ?? 0
+        }))
+      })
+
       const outcomes = Effect.fn("WhatWorks.outcomes")(function*(
         userId: UserId,
         query: { readonly account: AccountId; readonly days: number }
       ) {
-        const account = yield* accounts.get(userId, query.account)
-        if (account.verifiedAt === null || account.xUserId === null) return []
-        const since = DateTime.subtractDuration(yield* DateTime.now, Duration.days(query.days))
-
-        // Each post's latest analytics for the account: one index probe per post in the window, not the whole history.
-        const latest = db.select({ impressions: postAnalytics.impressions, metrics: postAnalytics.metrics })
-          .from(postAnalytics).where(and(
-            eq(postAnalytics.userId, userId),
-            eq(postAnalytics.accountId, account.id),
-            eq(postAnalytics.xPostId, posts.xPostId)
-          )).orderBy(desc(postAnalytics.capturedAt)).limit(1).as("latest")
-
+        const where = yield* ownPostsWhere(userId, query)
+        if (where === null) return []
+        const latest = latestAnalytics(userId, query.account)
         const repurposed = yield* lastRepurposed(userId)
         // What an outcome reads of each post, not the whole post: a 90-day read returns hundreds.
         const rows = yield* db.select({
@@ -141,13 +185,7 @@ export class WhatWorks extends Context.Service<WhatWorks, {
         }).from(posts)
           .leftJoin(postTags, and(eq(postTags.userId, posts.userId), eq(postTags.xPostId, posts.xPostId)))
           .leftJoinLateral(latest, sql`true`)
-          .where(and(
-            eq(posts.userId, userId),
-            eq(posts.authorXUserId, account.xUserId),
-            gte(posts.createdAt, since),
-            isNull(posts.deletedAt),
-            sql`${posts.post}->>'repostOf' is null`
-          )).orderBy(desc(posts.createdAt)).pipe(Effect.orDie)
+          .where(where).orderBy(desc(posts.createdAt)).pipe(Effect.orDie)
 
         return rows.map((row): OwnOutcome => ({
           postId: row.xPostId,
@@ -194,7 +232,7 @@ export class WhatWorks extends Context.Service<WhatWorks, {
         userId: UserId,
         query: { readonly account: AccountId }
       ) {
-        const own = yield* outcomes(userId, { account: query.account, days: BEST_TIMES_DAYS })
+        const own = yield* performance(userId, { account: query.account, days: BEST_TIMES_DAYS })
         const { heatmap, timeZone } = yield* results.audience(userId, { account: query.account, days: AUDIENCE_DAYS })
         const usual = new Map((["original", "reply"] as const).map((kind) => [
           kind,
@@ -214,7 +252,7 @@ export class WhatWorks extends Context.Service<WhatWorks, {
         query: { readonly account: AccountId }
       ) {
         const now = yield* DateTime.now
-        const own = yield* outcomes(userId, { account: query.account, days: REPURPOSE_DAYS })
+        const own = yield* performance(userId, { account: query.account, days: REPURPOSE_DAYS })
         const recent = own.filter((post) => now.epochMilliseconds - post.at.epochMilliseconds <= MEDIAN_DAYS * DAY)
         const usual = new Map((["original", "reply"] as const).map((kind) => [
           kind,

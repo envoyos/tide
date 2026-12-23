@@ -1,17 +1,19 @@
 import { assert, describe, layer } from "@effect/vitest"
 import { NotFound } from "@envoyos/tide-domain/Errors"
 import { XPostId } from "@envoyos/tide-domain/Ids"
-import { and, eq } from "drizzle-orm"
+import { and, eq, sql } from "drizzle-orm"
 import * as DateTime from "effect/DateTime"
 import * as Effect from "effect/Effect"
 import { Accounts } from "../../../../src/modules/accounts/Accounts.ts"
 import { postAnalytics } from "../../../../src/modules/analytics/tables.ts"
+import { Memory } from "../../../../src/modules/memory/Memory.ts"
 import { posts } from "../../../../src/modules/posts/tables.ts"
 import { Results } from "../../../../src/modules/results/Results.ts"
 import { WhatWorks } from "../../../../src/modules/results/WhatWorks.ts"
 import { Database } from "../../../../src/platform/db/Database.ts"
 import { accountInput } from "../../../fixtures/Accounts.ts"
 import { responseRecord, VIEWER } from "../../../fixtures/Captures.ts"
+import { pillarsEntry } from "../../../fixtures/Memory.ts"
 import { ownerFixture } from "../../../fixtures/Users.ts"
 import { ingest } from "../../../utils/TestCaptures.ts"
 import { TestFeatures } from "../../../utils/TestFeatures.ts"
@@ -129,6 +131,22 @@ layer(TestFeatures)("Results", (it) => {
           [OWN.slice(1), 4]
         )
       }))
+
+    it.effect("the account's pillars: a group for each pillar three or more of its posts are about", () =>
+      Effect.gen(function*() {
+        const { user } = yield* ownerFixture
+        const account = yield* (yield* Accounts).create(user.id, accountInput(THREAD_AUTHOR.handle))
+        yield* ingest(user.id, [responseRecord("TweetDetail", { viewer: THREAD_AUTHOR })])
+        // All five link with t.co; one says "edofim", too few for a group.
+        yield* (yield* Memory).write(user.id, { kind: "owner" }, pillarsEntry(account.id, ["edofim", "t.co"]))
+
+        const patterns = yield* (yield* Results).patterns(user.id, { account: account.id, days: 365_000 })
+
+        assert.deepStrictEqual(
+          patterns.groups.filter((group) => group.dimension === "topic").map((group) => [group.value, group.posts]),
+          [["t.co", 5]]
+        )
+      }))
   })
 
   describe("audience", () => {
@@ -187,6 +205,22 @@ layer(TestFeatures)("Results", (it) => {
           ],
           [70, [[OWN[0], 70, 2]]]
         )
+      }))
+  })
+
+  describe("outcomes", () => {
+    it.effect("one of the account's posts a repost: left out of its outcomes", () =>
+      Effect.gen(function*() {
+        const db = yield* Database
+        const { user } = yield* ownerFixture
+        const account = yield* (yield* Accounts).create(user.id, accountInput(THREAD_AUTHOR.handle))
+        yield* ingest(user.id, [responseRecord("TweetDetail", { viewer: THREAD_AUTHOR })])
+        yield* db.update(posts).set({ post: sql`jsonb_set(${posts.post}, '{repostOf}', '"2130535343588372645"')` })
+          .where(and(eq(posts.userId, user.id), eq(posts.xPostId, OWN[0]!)))
+
+        const outcomes = yield* (yield* WhatWorks).outcomes(user.id, { account: account.id, days: 365_000 })
+
+        assert.deepStrictEqual(outcomes.map((outcome) => outcome.postId), OWN.slice(1))
       }))
   })
 })
