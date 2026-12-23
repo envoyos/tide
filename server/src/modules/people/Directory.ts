@@ -157,20 +157,23 @@ export class Directory extends Context.Service<Directory, {
         )).orderBy(desc(interactions.at), desc(theirKey)).limit(size + 1).pipe(Effect.orDie)
 
         const ourKey = sql<string>`'a:' || ${actions.captureId}::text || ':' || ${actions.record}`
+        // Their posts as an array, not a join or `in`: the planner then reads each side of the `or` by its index
+        // instead of every action of the account.
+        const theirPosts = db.select({ xPostId: posts.xPostId }).from(posts).where(
+          and(eq(posts.userId, userId), eq(posts.authorXUserId, person.xUserId))
+        )
         const ours = yield* db.select({
           at: actions.at,
           key: ourKey,
           kind: actions.kind,
           xPostId: actions.xPostId,
           text: actions.text
-        })
-          .from(actions).leftJoin(posts, and(eq(posts.userId, actions.userId), eq(posts.xPostId, actions.xPostId)))
-          .where(and(
-            eq(actions.userId, userId),
-            eq(actions.accountId, query.account),
-            or(eq(actions.xUserId, person.xUserId), eq(posts.authorXUserId, person.xUserId)),
-            before(actions.at, ourKey, cursor)
-          )).orderBy(desc(actions.at), desc(ourKey)).limit(size + 1).pipe(Effect.orDie)
+        }).from(actions).where(and(
+          eq(actions.userId, userId),
+          eq(actions.accountId, query.account),
+          or(eq(actions.xUserId, person.xUserId), sql`${actions.xPostId} = any(array(${theirPosts}))`),
+          before(actions.at, ourKey, cursor)
+        )).orderBy(desc(actions.at), desc(ourKey)).limit(size + 1).pipe(Effect.orDie)
 
         const merged = [
           ...theirs.map((row) => ({ ...row, direction: "fromThem" as const, text: null })),

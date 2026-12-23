@@ -35,6 +35,8 @@ export const actions = pgTable("actions", {
   index("actions_user_account_at_idx").on(table.userId, table.accountId, table.at),
   // Whether the account answered a post.
   index("actions_user_post_idx").on(table.userId, table.xPostId),
+  // A person's history: the account's actions on them (follows, blocks, …).
+  index("actions_user_person_idx").on(table.userId, table.xUserId),
   owned(table)
 ])
 

@@ -2,11 +2,15 @@
   "type": "base",
   "version": "10",
   "dialect": "postgres",
+<<<<<<<< HEAD:server/drizzle/20261223202136_tide/snapshot.json
 <<<<<<<< HEAD:server/drizzle/20261223201213_tide/snapshot.json
   "id": "8f976b0c-84b2-4b80-adfa-08821f7cbfdb",
 ========
   "id": "70099497-17cc-4b77-a8d6-2a604872a744",
 >>>>>>>> 26be63b (perf(people): join smart lists' follower counts instead of looking them up by id):server/drizzle/20261223202136_tide/snapshot.json
+========
+  "id": "77786b91-f70c-4191-bcd8-fc73f6d60331",
+>>>>>>>> e13d689 (perf(server): read a person's history by index):server/drizzle/20261223201952_tide/snapshot.json
   "prevIds": [
     "00000000-0000-0000-0000-000000000000"
   ],
@@ -1236,6 +1240,27 @@
         "n|sch|public",
         "n|col|public.actions.user_id",
         "n|col|public.actions.x_post_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "actions",
+        "actions_user_person_idx"
+      ],
+      "writes": [
+        "s|idx|public.actions_user_person_idx",
+        "n|idx|public.actions_user_person_idx",
+        "e|idx|public.actions_user_person_idx",
+        "n|rel|public.actions_user_person_idx"
+      ],
+      "reads": [
+        "n|tbl|public.actions",
+        "n|sch|public",
+        "n|col|public.actions.user_id",
+        "n|col|public.actions.x_user_id"
       ]
     },
     {
@@ -12825,6 +12850,33 @@
         },
         {
           "value": "x_post_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "actions",
+      "name": "actions_user_person_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "user_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "x_user_id",
           "isExpression": false,
           "asc": true,
           "nullsFirst": false,

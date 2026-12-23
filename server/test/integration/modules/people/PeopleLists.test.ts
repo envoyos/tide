@@ -396,7 +396,7 @@ layer(TestFeatures)("Directory", (it) => {
   })
 
   describe("history", () => {
-    it.effect("their likes and the account's like back: both ways, newest first", () =>
+    it.effect("their like, the account's reply and its follow: both ways, newest first", () =>
       Effect.gen(function*() {
         const NOW = (yield* DateTime.now).epochMilliseconds
         const { user } = yield* ownerFixture
@@ -428,6 +428,16 @@ layer(TestFeatures)("Directory", (it) => {
             text: "Agreed",
             madePostId: null,
             at: DateTime.makeUnsafe(NOW - DAY / 2)
+          }, {
+            accountId: account.id,
+            captureId: CAPTURE,
+            record: 1,
+            kind: "follow",
+            xPostId: null,
+            xUserId: CONTACT,
+            text: null,
+            madePostId: null,
+            at: DateTime.makeUnsafe(NOW - DAY / 4)
           }]
         })
 
@@ -435,7 +445,11 @@ layer(TestFeatures)("Directory", (it) => {
 
         assert.deepStrictEqual(
           page.items.map((item) => [item.direction, item.kind, item.post?.post.id ?? null, item.text]),
-          [["fromAccount", "reply", CONTACT_POST, "Agreed"], ["fromThem", "liked", null, null]]
+          [
+            ["fromAccount", "follow", null, null],
+            ["fromAccount", "reply", CONTACT_POST, "Agreed"],
+            ["fromThem", "liked", null, null]
+          ]
         )
       }))
   })
