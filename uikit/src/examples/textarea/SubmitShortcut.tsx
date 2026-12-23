@@ -2,8 +2,9 @@ import { useCallback, useState } from "react"
 
 import { Avatar } from "@envoyos/tide-ui/avatar"
 import { Button } from "@envoyos/tide-ui/button"
-import { Kbd, KbdGroup } from "@envoyos/tide-ui/kbd"
+import { Kbd } from "@envoyos/tide-ui/kbd"
 import { Textarea } from "@envoyos/tide-ui/textarea"
+import { formatShortcut } from "@ui-sdk/core/shortcuts"
 import { SendIcon } from "lucide-react"
 
 import { avatar, type Member, teamMember } from "../../docs/samples/team.ts"
@@ -15,6 +16,7 @@ interface Comment {
   readonly when: string
 }
 
+const SUBMIT = "mod+enter"
 const ME = teamMember("rauchg")
 
 const FIRST_COMMENTS: ReadonlyArray<Comment> = [
@@ -60,16 +62,14 @@ export default function SubmitShortcut() {
         value={draft}
         onValueChange={change}
         onSubmit={post}
-        submitShortcut="mod+enter"
+        submitShortcut={SUBMIT}
         placeholder="Write a comment"
         aria-label="Comment"
       />
       <div className="flex items-center justify-between gap-3">
         <span className="flex items-center gap-1.5 text-[13px] text-fg-subtle">
-          <KbdGroup>
-            <Kbd size="sm">⌘</Kbd>
-            <Kbd size="sm">Enter</Kbd>
-          </KbdGroup>
+          {/* "mod" is Command on Apple platforms and Control elsewhere, so the cap shows the keys this platform binds. */}
+          <Kbd size="sm">{formatShortcut(SUBMIT)}</Kbd>
           to post
         </span>
         <Button disabled={empty} onClick={post}>

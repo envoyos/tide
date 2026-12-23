@@ -45,7 +45,7 @@ export default function TextareaPage() {
         <Preview example={autoResize} />
       </Section>
 
-      <Section title="Submit with ⌘ Enter">
+      <Section title="Submit with a shortcut">
         <Preview height="lg" example={submitShortcut} />
       </Section>
 

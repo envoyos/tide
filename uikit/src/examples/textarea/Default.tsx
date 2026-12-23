@@ -14,14 +14,17 @@ export default function Default() {
     <Field className="max-w-96" invalid={left < 0}>
       <FieldLabel>
         Bio
-        <TextMorph className="text-[13px] font-normal text-fg-subtle tabular-nums">
-          {left < 0 ? `${-left} over` : `${left} left`}
-        </TextMorph>
+        {/* Out of the field's name, so it does not change on every keystroke. The description says the limit. */}
+        <span aria-hidden="true">
+          <TextMorph className="text-[13px] font-normal text-fg-subtle tabular-nums">
+            {left < 0 ? `${-left} over` : `${left} left`}
+          </TextMorph>
+        </span>
       </FieldLabel>
       <Textarea value={bio} onValueChange={change} placeholder="Tell people a little about yourself" />
       {left < 0 ?
-        <FieldError>Keep it to {BIO_LIMIT} characters</FieldError> :
-        <FieldDescription>Shown on your public profile.</FieldDescription>}
+        <FieldError>Keep it to {BIO_LIMIT} characters.</FieldError> :
+        <FieldDescription>Shown on your public profile. Up to {BIO_LIMIT} characters.</FieldDescription>}
     </Field>
   )
 }

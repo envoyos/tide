@@ -11,7 +11,7 @@ export default function States() {
       <Field invalid>
         <FieldLabel>Invalid</FieldLabel>
         <Textarea defaultValue="<script>" />
-        <FieldError>Remove the HTML tags</FieldError>
+        <FieldError>Remove the HTML tags.</FieldError>
       </Field>
       <Field>
         <FieldLabel>Read-only</FieldLabel>
