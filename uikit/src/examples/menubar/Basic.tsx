@@ -50,6 +50,8 @@ const PLAY = <PlayIcon aria-hidden="true" />
 const KEYBOARD = <KeyboardIcon aria-hidden="true" />
 const BOOK = <BookOpenIcon aria-hidden="true" />
 
+const slug = (name: string) => name.toLowerCase().replaceAll(/\s+/g, "-")
+
 /** Resolves to whether the text landed, so the caller confirms only a real copy. */
 async function copyText(text: string) {
   try {
@@ -88,33 +90,34 @@ export default function Basic() {
       setProject(recent.name)
       return
     }
-    if (value === "new") {
-      setProject("Untitled project")
-      toast.success("Created Untitled project")
-    }
-    if (value === "tab") {
-      toast(`Opened ${project} in a new tab`)
-    }
-    if (value === "copy") {
-      if (await copyText(project)) toast.success(`Copied “${project}”`)
-    }
-    if (value === "link") {
-      if (await copyText("https://app.example.com/p/website")) {
-        toast.success("Link copied", { description: "app.example.com/p/website" })
+    switch (value) {
+      case "new":
+        setProject("Untitled project")
+        toast.success("Created Untitled project")
+        return
+      case "tab":
+        toast(`Opened ${project} in a new tab`)
+        return
+      case "copy":
+        if (await copyText(project)) toast.success(`Copied "${project}"`)
+        return
+      case "link": {
+        const link = `app.example.com/p/${slug(project)}`
+        if (await copyText(`https://${link}`)) toast.success("Link copied", { description: link })
+        return
       }
-    }
-    if (value === "pause") {
-      setPaused(!paused)
-      toast(paused ? `${project} resumed` : `${project} paused`)
-    }
-    if (value === "delete") {
-      setConfirming(true)
-    }
-    if (value === "shortcuts") {
-      toast("Opened keyboard shortcuts")
-    }
-    if (value === "docs") {
-      toast("Opened the documentation")
+      case "pause":
+        setPaused(!paused)
+        toast(paused ? `${project} resumed` : `${project} paused`)
+        return
+      case "delete":
+        setConfirming(true)
+        return
+      case "shortcuts":
+        toast("Opened keyboard shortcuts")
+        return
+      case "docs":
+        toast("Opened the documentation")
     }
   }, [paused, project])
   const changeLayout = useCallback((value: string | null) => {
