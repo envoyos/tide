@@ -12,7 +12,7 @@ In Console, assign Tide's model roles for AI actions and connect Telegram for al
 
 Run `node scripts/launch.ts` from the root to measure Home’s production JavaScript. CI warns above 300 kB gzip and rejects eager imports of optional features. The SDK patch supplies the phase 5 bootstrap contract until the next SDK release.
 
-1. Run `pnpm test web/test` from the repository root. Run `pnpm --filter @envoyos/tide-web build` to produce `dist/web` at the repository root.
+1. Run `pnpm test web/test` from the repository root, and `pnpm --filter @envoyos/tide-web test --project browser` for the Chromium tests. Run `pnpm --filter @envoyos/tide-web build` to produce `dist/web` at the repository root.
 2. Check the first action in the empty account. In the sample workspace, open a record from a list and reload the page. Verify Back returns to the list.
 3. Repeat at phone width and with the keyboard. Use the [component catalog](../uikit/README.md) to isolate a control.
 
