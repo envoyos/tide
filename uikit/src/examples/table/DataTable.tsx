@@ -24,6 +24,7 @@ import {
 import { toast } from "@envoyos/tide-ui/toast"
 import { CopyIcon, EllipsisIcon, MailIcon, UserMinusIcon } from "lucide-react"
 
+import { PRESENCE } from "../../docs/samples/status.ts"
 import { avatar, type Member, TEAM } from "../../docs/samples/team.ts"
 
 interface Row extends Member {
@@ -53,12 +54,6 @@ const COMPARE: Record<Key, (a: Row, b: Row) => number> = {
   name: (a, b) => a.name.localeCompare(b.name),
   projects: (a, b) => a.projects - b.projects,
   active: (a, b) => a.lastActiveDays - b.lastActiveDays
-}
-
-const PRESENCE: Record<Member["status"], { readonly label: string; readonly tone: "live" | "paused" | "neutral" }> = {
-  online: { label: "Online", tone: "live" },
-  away: { label: "Away", tone: "paused" },
-  offline: { label: "Offline", tone: "neutral" }
 }
 
 const tasksDetail = (member: Row) => `${member.tasks} open ${member.tasks === 1 ? "task" : "tasks"}`

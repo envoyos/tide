@@ -5,11 +5,10 @@ import { Badge } from "@envoyos/tide-ui/badge"
 import { Resizable, ResizableHandle, ResizablePanel } from "@envoyos/tide-ui/resizable"
 import { FolderIcon } from "lucide-react"
 
+import { PROJECT_STATUS } from "../../docs/samples/status.ts"
 import { avatar, type Project, PROJECTS, TEAM } from "../../docs/samples/team.ts"
 
 const LISTED = PROJECTS.slice(0, 5)
-
-const STATUS_TONE = { active: "live", paused: "paused", archived: "neutral" } as const
 
 function ProjectButton({
   project,
@@ -54,8 +53,8 @@ function Workspace() {
         <div className="flex h-full flex-col gap-3 bg-bg-2/50 p-5">
           <div className="flex items-center justify-between gap-3">
             <span className="truncate text-[17px] font-semibold">{project.name}</span>
-            <Badge tone={STATUS_TONE[project.status]} dot>
-              {project.status === "active" ? "Active" : project.status === "paused" ? "Paused" : "Archived"}
+            <Badge tone={PROJECT_STATUS[project.status].tone} dot>
+              {PROJECT_STATUS[project.status].label}
             </Badge>
           </div>
           <span className="text-fg-muted">{project.description}</span>

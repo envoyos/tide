@@ -5,7 +5,8 @@ import { Badge } from "@envoyos/tide-ui/badge"
 import { GroupedList, GroupedListRow } from "@envoyos/tide-ui/table"
 import { BellIcon, GlobeIcon, LanguagesIcon, ShieldCheckIcon } from "lucide-react"
 
-import { avatar, type Member, TEAM } from "../../docs/samples/team.ts"
+import { PRESENCE } from "../../docs/samples/status.ts"
+import { avatar, TEAM } from "../../docs/samples/team.ts"
 
 const LANGUAGES = ["English", "Deutsch", "Français", "日本語"] as const
 const ZONES = ["UTC+1", "UTC", "UTC−5", "UTC+5:30"] as const
@@ -14,12 +15,6 @@ const BELL_ICON = <BellIcon aria-hidden="true" className="size-5 text-icon" />
 const LANGUAGES_ICON = <LanguagesIcon aria-hidden="true" className="size-5 text-icon" />
 const GLOBE_ICON = <GlobeIcon aria-hidden="true" className="size-5 text-icon" />
 const SHIELD_CHECK_ICON = <ShieldCheckIcon aria-hidden="true" className="size-5 text-icon" />
-
-const PRESENCE: Record<Member["status"], { readonly label: string; readonly tone: "live" | "paused" | "neutral" }> = {
-  online: { label: "Online", tone: "live" },
-  away: { label: "Away", tone: "paused" },
-  offline: { label: "Offline", tone: "neutral" }
-}
 
 const TEAM_ROWS = TEAM.slice(0, 3).map((member) => ({
   username: member.username,

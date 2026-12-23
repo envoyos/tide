@@ -2,6 +2,7 @@ import { Avatar } from "@envoyos/tide-ui/avatar"
 import { Badge } from "@envoyos/tide-ui/badge"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableValue } from "@envoyos/tide-ui/table"
 
+import { PRESENCE } from "../../docs/samples/status.ts"
 import { avatar, type Member, TEAM } from "../../docs/samples/team.ts"
 
 interface Row extends Member {
@@ -24,12 +25,6 @@ const MEMBER_ROWS: ReadonlyArray<Row> = WORKLOAD.flatMap((workload, index) => {
   const member = TEAM[index]
   return member === undefined ? [] : [{ ...member, ...workload }]
 })
-
-const PRESENCE: Record<Member["status"], { readonly label: string; readonly tone: "live" | "paused" | "neutral" }> = {
-  online: { label: "Online", tone: "live" },
-  away: { label: "Away", tone: "paused" },
-  offline: { label: "Offline", tone: "neutral" }
-}
 
 const tasksDetail = (member: Row) => `${member.tasks} open ${member.tasks === 1 ? "task" : "tasks"}`
 

@@ -2,13 +2,8 @@ import { Avatar } from "@envoyos/tide-ui/avatar"
 import { Badge } from "@envoyos/tide-ui/badge"
 import { ScrollArea } from "@envoyos/tide-ui/scroll-area"
 
-import { avatar, type Member, TEAM } from "../../docs/samples/team.ts"
-
-const PRESENCE: Record<Member["status"], { readonly label: string; readonly tone: "live" | "paused" | "neutral" }> = {
-  online: { label: "Online", tone: "live" },
-  away: { label: "Away", tone: "paused" },
-  offline: { label: "Offline", tone: "neutral" }
-}
+import { PRESENCE } from "../../docs/samples/status.ts"
+import { avatar, TEAM } from "../../docs/samples/team.ts"
 
 export default function Vertical() {
   return (
