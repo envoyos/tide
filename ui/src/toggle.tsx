@@ -22,7 +22,7 @@ export const toggleVariants = cva(
       variant: {
         ghost: "data-pressed:bg-pressed",
         outline:
-          "bg-bg shadow-hairline hover:bg-bg-2 data-pressed:bg-accent-50 data-pressed:text-accent-700 data-pressed:shadow-[inset_0_0_0_1px_var(--color-accent-200)]",
+          "bg-bg shadow-hairline hover:bg-bg-2 data-pressed:bg-accent-50 data-pressed:text-accent-700 data-pressed:shadow-[inset_0_0_0_1px_var(--color-accent-200)] data-pressed:focus-visible:shadow-[inset_0_0_0_1px_var(--color-accent-200),var(--shadow-focus)]",
         solid: "data-pressed:bg-ink data-pressed:text-on-ink data-pressed:hover:bg-ink-hover",
         /*
          * The icon is the state: outlined when off, filled in the tone when on, the way X's like works.

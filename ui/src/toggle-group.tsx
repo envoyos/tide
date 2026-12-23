@@ -54,7 +54,9 @@ const joined = [
   "before:pointer-events-none before:absolute before:inset-y-2 before:start-0 before:w-px before:bg-border before:transition-opacity first:before:opacity-0",
   "in-data-[orientation=vertical]:before:inset-x-2 in-data-[orientation=vertical]:before:inset-y-auto in-data-[orientation=vertical]:before:top-0 in-data-[orientation=vertical]:before:h-px in-data-[orientation=vertical]:before:w-auto",
   "focus-visible:z-10 focus-visible:shadow-[inset_0_0_0_2px_var(--color-accent)]",
-  "data-pressed:z-[1] data-pressed:shadow-[inset_0_0_0_1px_var(--color-accent-200)] data-pressed:before:opacity-0 data-pressed:[&+*]:before:opacity-0"
+  "data-pressed:z-[1] data-pressed:shadow-[inset_0_0_0_1px_var(--color-accent-200)] data-pressed:before:opacity-0 data-pressed:[&+*]:before:opacity-0",
+  // The pressed border would otherwise replace the focus ring.
+  "data-pressed:focus-visible:z-10 data-pressed:focus-visible:shadow-[inset_0_0_0_2px_var(--color-accent)]"
 ].join(" ")
 
 export type ToggleGroupProps =
