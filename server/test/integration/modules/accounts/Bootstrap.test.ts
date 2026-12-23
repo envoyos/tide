@@ -1,4 +1,5 @@
 import { assert, layer } from "@effect/vitest"
+import { InstallationId, PrincipalId } from "@envoyos/sdk/Identifiers"
 import { bootstrapSchema } from "@envoyos/sdk/Session"
 import { ContractVersion } from "@envoyos/tide-domain/Contract"
 import { Launch } from "@envoyos/tide-domain/Launch"
@@ -18,12 +19,18 @@ layer(TestFeatures)("Workspace bootstrap", (it) => {
     Effect.gen(function*() {
       const users = yield* Users
       const accounts = yield* Accounts
-      const actor = { kind: "owner" as const, id: randomUUID(), fresh: true }
+      const actor = { kind: "owner" as const, id: PrincipalId.make(randomUUID()), fresh: true }
       const user = yield* users.ensure(actor.id)
       const mine = yield* accounts.create(user.id, accountInput("sample_one"))
       const other = yield* accounts.create((yield* users.ensure(randomUUID())).id, accountInput("sample_two"))
       yield* users.setPreference(user.id, "accounts.selected", [mine.id, other.id])
-      const session = { actor, installation: randomUUID(), revision: 2, name: "Tide", csrf: randomUUID() }
+      const session = {
+        actor,
+        installation: InstallationId.make(randomUUID()),
+        revision: 2,
+        name: "Tide",
+        csrf: randomUUID()
+      }
       const services = Context.make(Users, users).pipe(
         Context.add(Accounts, accounts),
         Context.add(UserSettings, yield* UserSettings)

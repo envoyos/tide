@@ -184,11 +184,11 @@ settings:
 catalogs:
   default:
     '@effect/platform-node':
-      specifier: 4.2.1
-      version: 4.2.1
+      specifier: 4.2.2
+      version: 4.2.2
     '@effect/sql-pg':
-      specifier: 4.2.1
-      version: 4.2.1
+      specifier: 4.2.2
+      version: 4.2.2
     '@types/node':
       specifier: 26.6.12
       version: 26.6.12
@@ -196,15 +196,11 @@ catalogs:
       specifier: 1.0.0-rc.6
       version: 1.0.0-rc.6
     effect:
-      specifier: 4.2.1
-      version: 4.2.1
+      specifier: 4.2.2
+      version: 4.2.2
     vite:
       specifier: 8.4.2
       version: 8.4.2
-
-patchedDependencies:
-  '@envoyos/runtime@0.1.0-beta.2': f0455d9412477602e7b0c2893b0ef930f22c8d95061fdbf90d03749af13c5681
-  '@envoyos/sdk@0.1.0-beta.2': 191303a187a2d773b97124680f8c9f6e463fc7c2465ff039f92cc0c55e8cda6f
 
 importers:
 
@@ -212,19 +208,19 @@ importers:
     dependencies:
       '@effect/platform-node':
         specifier: 'catalog:'
-        version: 4.2.1(effect@4.2.1)(redis@6.4.0)
+        version: 4.2.2(effect@4.2.2)(redis@6.4.0)
       '@envoyos/runtime':
-        specifier: 0.1.0-beta.2
-        version: 0.1.0-beta.2(patch_hash=f0455d9412477602e7b0c2893b0ef930f22c8d95061fdbf90d03749af13c5681)(effect@4.2.1)(redis@6.4.0)
+        specifier: 0.1.0-beta.3
+        version: 0.1.0-beta.3(effect@4.2.2)(redis@6.4.0)
       '@envoyos/sdk':
-        specifier: 0.1.0-beta.2
-        version: 0.1.0-beta.2(patch_hash=191303a187a2d773b97124680f8c9f6e463fc7c2465ff039f92cc0c55e8cda6f)(effect@4.2.1)
+        specifier: 0.1.0-beta.3
+        version: 0.1.0-beta.3(effect@4.2.2)
       '@envoyos/tide-server':
         specifier: workspace:*
         version: link:server
       effect:
         specifier: 'catalog:'
-        version: 4.2.1
+        version: 4.2.2
     devDependencies:
       '@changesets/cli':
         specifier: 3.2.0
@@ -236,8 +232,8 @@ importers:
         specifier: 0.77.1
         version: 0.77.1
       '@effect/vitest':
-        specifier: 4.2.1
-        version: 4.2.1(effect@4.2.1)(vitest@5.1.2)
+        specifier: 4.2.2
+        version: 4.2.2(effect@4.2.2)(vitest@5.1.2)
       '@interfere/landmines':
         specifier: 0.4.0
         version: 0.4.0(oxlint@1.97.0)
@@ -249,7 +245,7 @@ importers:
         version: 0.66.3
       drizzle-kit:
         specifier: 1.0.0-rc.6
-        version: 1.0.0-rc.6(drizzle-orm@1.0.0-rc.6(@effect/sql-pg@4.2.1(effect@4.2.1))(effect@4.2.1)(zod@4.6.7))
+        version: 1.0.0-rc.6(drizzle-orm@1.0.0-rc.6(@effect/sql-pg@4.2.2(effect@4.2.2))(effect@4.2.2)(zod@4.6.7))
       oxlint:
         specifier: 1.97.0
         version: 1.97.0
@@ -267,7 +263,7 @@ importers:
     dependencies:
       effect:
         specifier: 'catalog:'
-        version: 4.2.1
+        version: 4.2.2
 
   extension:
     dependencies:
@@ -285,7 +281,7 @@ importers:
         version: 0.1.0-beta.24
       effect:
         specifier: 'catalog:'
-        version: 4.2.1
+        version: 4.2.2
       lucide-react:
         specifier: 1.89.0
         version: 1.89.0(@types/react@19.3.3)(react@19.3.1)
@@ -328,16 +324,16 @@ importers:
     dependencies:
       '@effect/platform-node':
         specifier: 'catalog:'
-        version: 4.2.1(effect@4.2.1)(redis@6.4.0)
+        version: 4.2.2(effect@4.2.2)(redis@6.4.0)
       '@effect/sql-pg':
         specifier: 'catalog:'
-        version: 4.2.1(effect@4.2.1)
+        version: 4.2.2(effect@4.2.2)
       '@envoyos/runtime':
-        specifier: 0.1.0-beta.2
-        version: 0.1.0-beta.2(patch_hash=f0455d9412477602e7b0c2893b0ef930f22c8d95061fdbf90d03749af13c5681)(effect@4.2.1)(redis@6.4.0)
+        specifier: 0.1.0-beta.3
+        version: 0.1.0-beta.3(effect@4.2.2)(redis@6.4.0)
       '@envoyos/sdk':
-        specifier: 0.1.0-beta.2
-        version: 0.1.0-beta.2(patch_hash=191303a187a2d773b97124680f8c9f6e463fc7c2465ff039f92cc0c55e8cda6f)(effect@4.2.1)
+        specifier: 0.1.0-beta.3
+        version: 0.1.0-beta.3(effect@4.2.2)
       '@envoyos/tide-domain':
         specifier: workspace:*
         version: link:../domain
@@ -346,10 +342,10 @@ importers:
         version: link:../x
       drizzle-orm:
         specifier: 'catalog:'
-        version: 1.0.0-rc.6(@effect/sql-pg@4.2.1(effect@4.2.1))(effect@4.2.1)(zod@4.6.7)
+        version: 1.0.0-rc.6(@effect/sql-pg@4.2.2(effect@4.2.2))(effect@4.2.2)(zod@4.6.7)
       effect:
         specifier: 'catalog:'
-        version: 4.2.1
+        version: 4.2.2
       typeid-js:
         specifier: 1.2.0
         version: 1.2.0
@@ -395,7 +391,7 @@ importers:
         version: 4.4.0
       effect:
         specifier: 'catalog:'
-        version: 4.2.1
+        version: 4.2.2
       hls.js:
         specifier: 1.7.5
         version: 1.7.5
@@ -459,7 +455,7 @@ importers:
         version: 0.1.0-beta.24
       effect:
         specifier: 'catalog:'
-        version: 4.2.1
+        version: 4.2.2
       lucide-react:
         specifier: 1.89.0
         version: 1.89.0(@types/react@19.3.3)(react@19.3.1)
@@ -501,14 +497,14 @@ importers:
         specifier: 1.5.0
         version: 1.5.0
       '@effect/atom-react':
-        specifier: 4.2.1
-        version: 4.2.1(effect@4.2.1)(react@19.3.1)(scheduler@0.28.0)
+        specifier: 4.2.2
+        version: 4.2.2(effect@4.2.2)(react@19.3.1)(scheduler@0.28.0)
       '@envoyos/react':
-        specifier: 0.1.0-beta.2
-        version: 0.1.0-beta.2(@effect/atom-react@4.2.1(effect@4.2.1)(react@19.3.1)(scheduler@0.28.0))(effect@4.2.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: 0.1.0-beta.3
+        version: 0.1.0-beta.3(@effect/atom-react@4.2.2(effect@4.2.2)(react@19.3.1)(scheduler@0.28.0))(effect@4.2.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@envoyos/sdk':
-        specifier: 0.1.0-beta.2
-        version: 0.1.0-beta.2(patch_hash=191303a187a2d773b97124680f8c9f6e463fc7c2465ff039f92cc0c55e8cda6f)(effect@4.2.1)
+        specifier: 0.1.0-beta.3
+        version: 0.1.0-beta.3(effect@4.2.2)
       '@envoyos/tide-domain':
         specifier: workspace:*
         version: link:../domain
@@ -547,7 +543,7 @@ importers:
         version: 4.4.0
       effect:
         specifier: 'catalog:'
-        version: 4.2.1
+        version: 4.2.2
       lucide-react:
         specifier: 1.89.0
         version: 1.89.0(@types/react@19.3.3)(react@19.3.1)
@@ -593,7 +589,7 @@ importers:
         version: link:../domain
       effect:
         specifier: 'catalog:'
-        version: 4.2.1
+        version: 4.2.2
 
 packages:
 
@@ -868,30 +864,30 @@ packages:
     peerDependencies:
       oxlint: ^1.94.0
 
-  '@effect/atom-react@4.2.1':
-    resolution: {integrity: sha512-xM80ymZEG6ZfH3xyGnYZS+haJ2gL6ywkcF7o2bUhXb8/Buh5mGthNM8UDsH07R7L2RFixJu+rWDQtCt1QKGZjQ==}
+  '@effect/atom-react@4.2.2':
+    resolution: {integrity: sha512-wTTvbS6QjkRV0GJcg2uqU5J6/9Sv6srnqJ+x60xe6pNDg5QaB8aV+OxyhhcZqsmVdEHk55F4kI8mWI6S6cb2zg==}
     peerDependencies:
-      effect: ^4.2.1
+      effect: ^4.2.2
       react: '>=19.0.0 <20.0.0'
       scheduler: '>=0.25.0 <0.29.0'
 
-  '@effect/platform-node-shared@4.2.1':
-    resolution: {integrity: sha512-c2dtjIuXQZ9O5NfizsFnV5ecIDGx/AekcS8dMXT1WVAf+hreBypVyYnpWYjkKqCxaJUqBfFkByJWsm8yruzsMQ==}
+  '@effect/platform-node-shared@4.2.2':
+    resolution: {integrity: sha512-Q61yhwkWlxfDVQnkl32talb9ZXkeE+Y9TL3l/3iOrpeaSyAz+s2m3HBKlcj9dREdtcaXc4C2IXmWpWkXw3HC5A==}
     engines: {node: '>=22.19.0'}
     peerDependencies:
-      effect: ^4.2.1
+      effect: ^4.2.2
 
-  '@effect/platform-node@4.2.1':
-    resolution: {integrity: sha512-CnhbuIoM8oxEzgsRznv7cCyaQtN8XBMoDuUtd7z/V759GlJOBZccu6L84Su5LQb+i1ywoZQ+K2laF8ZX9v7rHQ==}
+  '@effect/platform-node@4.2.2':
+    resolution: {integrity: sha512-oZq3tVjlIdZrpBq7ZJs1t/HJwCXRqEWb9p3RI1rfNMiWCmiaohq2hSmXmTo3YxmvfFPfBWteCaJccdRuFJ86mQ==}
     engines: {node: '>=22.19.0'}
     peerDependencies:
-      effect: ^4.2.1
+      effect: ^4.2.2
       redis: '>=5.1.0 <7.0.0'
 
-  '@effect/sql-pg@4.2.1':
-    resolution: {integrity: sha512-C4WzGmF60i0oss4KAxw4XRgquLIx/dciz3DVFAxNluho0to5DXzfHLYXbvO00YNz/pngc3K89bTO8kmAFweV2w==}
+  '@effect/sql-pg@4.2.2':
+    resolution: {integrity: sha512-TV/WWBHvUZEfY9sPCDDi/+I08vxo9AVnK3eREOc5XC2AnWJT2SZ27X5A+AZnox2ZNvDqSqxDlGWskGIkv8zp4Q==}
     peerDependencies:
-      effect: ^4.2.1
+      effect: ^4.2.2
 
   '@effect/tsgo-darwin-arm64@0.77.1':
     resolution: {integrity: sha512-1mnBCy0J5GZHx3BIfuMO/Dxl+OLjFJhn0SDt/2Xa+zfIp/jru5jjeO6cCjrbW1wQVo7h9twiFLJ8PMq91YZMEw==}
@@ -932,10 +928,10 @@ packages:
     resolution: {integrity: sha512-q2R5JNJwHiSu8SL/M28mN3mA4NgDIBfza5ARYhMUmqt0VrRgEizOXim5CIMup60gueULI7gH78t8+38FIppOXA==}
     hasBin: true
 
-  '@effect/vitest@4.2.1':
-    resolution: {integrity: sha512-7F/u/v1xbegPssiyTjGUzpFe2U0V/+jJ4I0KgPPjdc4HNHb35fDPJBWd57Ok8GdT2EDF9n8DIa6EHMcFCCFQfg==}
+  '@effect/vitest@4.2.2':
+    resolution: {integrity: sha512-AGtOutaOrjsVsRKEcx+1cn8Q+uySJNGrXS30QlHWEs0RpphJ7oWw6Z8KC0oB2frQk/Te0zwwSBBcr307nvYpzw==}
     peerDependencies:
-      effect: ^4.2.1
+      effect: ^4.2.2
       vitest: '>=5.0.0 <6.0.0'
 
   '@emnapi/core@1.11.2':
@@ -947,23 +943,23 @@ packages:
   '@emnapi/wasi-threads@1.2.2':
     resolution: {integrity: sha512-c95qOXkHdydNKhscBTebqEC1CVAZpyqOfVfBzQ1qgzyl3gfeldUjIggDbIZgDKsHLgnsM+igH7TJ/eAasaVuMA==}
 
-  '@envoyos/react@0.1.0-beta.2':
-    resolution: {integrity: sha512-IB3Rf6KzI//F4QTmXRCA3FH0IIjFrmw2VshuYIf9rDnOGkxhRLU20qRsadQ2fClww8ubaITRHUgMDm3pHt8t2g==}
+  '@envoyos/react@0.1.0-beta.3':
+    resolution: {integrity: sha512-On3DpkE3xLWaieC+ayHaqMexRA0DA/KB0/k1fx6V6Vlw32GnLgkDZgBGE34IFR8OlZY5jWouzxNpAwXMC5tygA==}
     peerDependencies:
-      '@effect/atom-react': 4.2.1
-      effect: 4.2.1
+      '@effect/atom-react': '>=4.2.1 <4.3.0'
+      effect: '>=4.2.1 <4.3.0'
       react: 19.3.1
       react-dom: 19.3.1
 
-  '@envoyos/runtime@0.1.0-beta.2':
-    resolution: {integrity: sha512-Z/hTVneFdROfTWyXV3cH8lLT4Gnv5K70nSreP0GZpZn4CMp28KCCGNYTqkHIx9h1Lp+sQuBCf95wJKdCe/Bqdw==}
+  '@envoyos/runtime@0.1.0-beta.3':
+    resolution: {integrity: sha512-h9Q3d6r/SM+7jla8Pcq/hHW7O0oy8eW4upeAfMMeBNHPkXBibjLvoZa3s2iMf7ADPf2OSbpBA/fJNI+5K8UCaA==}
     peerDependencies:
-      effect: 4.2.1
+      effect: '>=4.2.1 <4.3.0'
 
-  '@envoyos/sdk@0.1.0-beta.2':
-    resolution: {integrity: sha512-zscGP3+Mz/AyTCfUchZDwTFhE2Xu65SAvAf6oLi8eV1Z61zVea/BRaLnSZvmoOTz6FJzZHFCBik4HYWlUWJyvQ==}
+  '@envoyos/sdk@0.1.0-beta.3':
+    resolution: {integrity: sha512-V10/Id7HJMCjDtd5u8bUppI0NoppNAIOPXZOR5HTuWB2TrE9+BCkMcBIgfKHpxZdZoEZ5CkG/hOKxOjWTevkkw==}
     peerDependencies:
-      effect: 4.2.1
+      effect: '>=4.2.1 <4.3.0'
 
   '@hugeicons/core-free-icons@4.5.0':
     resolution: {integrity: sha512-rtYzoqplxsB+pY9FRMkSb3CC8wCQkI8yNcBv4b1323SyYbQHpghK4hn4Mg7RxvA8hPtDka0aPXnyz/iZRzCn9w==}
@@ -2252,8 +2248,8 @@ packages:
       zod:
         optional: true
 
-  effect@4.2.1:
-    resolution: {integrity: sha512-8iAVVp7ERkoZ/UnvdLryTMv84qJZTdcBHDJgKuPWsfZNrIvcE+otuWtFeEXvobvCmJqoJ++V18Va7ZjNbF2+xw==}
+  effect@4.2.2:
+    resolution: {integrity: sha512-iYBilUlMJY+NaRfUTB9XmljxG4Dm/q7NDTo6CP5qocYvB91+3XzcFtJnVxKHqU09HZ509TxPtQegXad6Uqnrpg==}
 
   electron-to-chromium@1.5.506:
     resolution: {integrity: sha512-JhFskueBono6E/zOUXtRaCigBZ/jMcHXk5xhm3yIoQxTTSjmtff89uj8JbI7xUxRYuTJ5FhArUlfqF1MkD+wjw==}
@@ -3215,34 +3211,34 @@ snapshots:
       oxlint: 1.97.0
       typescript: 6.0.3
 
-  '@effect/atom-react@4.2.1(effect@4.2.1)(react@19.3.1)(scheduler@0.28.0)':
+  '@effect/atom-react@4.2.2(effect@4.2.2)(react@19.3.1)(scheduler@0.28.0)':
     dependencies:
-      effect: 4.2.1
+      effect: 4.2.2
       react: 19.3.1
       scheduler: 0.28.0
 
-  '@effect/platform-node-shared@4.2.1(effect@4.2.1)':
+  '@effect/platform-node-shared@4.2.2(effect@4.2.2)':
     dependencies:
       '@types/ws': 8.18.2
-      effect: 4.2.1
+      effect: 4.2.2
       ws: 8.23.2
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
 
-  '@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.4.0)':
+  '@effect/platform-node@4.2.2(effect@4.2.2)(redis@6.4.0)':
     dependencies:
-      '@effect/platform-node-shared': 4.2.1(effect@4.2.1)
-      effect: 4.2.1
+      '@effect/platform-node-shared': 4.2.2(effect@4.2.2)
+      effect: 4.2.2
       redis: 6.4.0
       undici: 8.14.1
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
 
-  '@effect/sql-pg@4.2.1(effect@4.2.1)':
+  '@effect/sql-pg@4.2.2(effect@4.2.2)':
     dependencies:
-      effect: 4.2.1
+      effect: 4.2.2
 
   '@effect/tsgo-darwin-arm64@0.77.1':
     optional: true
@@ -3275,9 +3271,9 @@ snapshots:
       '@effect/tsgo-win32-arm64': 0.77.1
       '@effect/tsgo-win32-x64': 0.77.1
 
-  '@effect/vitest@4.2.1(effect@4.2.1)(vitest@5.1.2)':
+  '@effect/vitest@4.2.2(effect@4.2.2)(vitest@5.1.2)':
     dependencies:
-      effect: 4.2.1
+      effect: 4.2.2
       vitest: 5.1.2(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
 
   '@emnapi/core@1.11.2':
@@ -3296,30 +3292,30 @@ snapshots:
       tslib: 2.9.1
     optional: true
 
-  '@envoyos/react@0.1.0-beta.2(@effect/atom-react@4.2.1(effect@4.2.1)(react@19.3.1)(scheduler@0.28.0))(effect@4.2.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@envoyos/react@0.1.0-beta.3(@effect/atom-react@4.2.2(effect@4.2.2)(react@19.3.1)(scheduler@0.28.0))(effect@4.2.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@effect/atom-react': 4.2.1(effect@4.2.1)(react@19.3.1)(scheduler@0.28.0)
-      '@envoyos/sdk': 0.1.0-beta.2(patch_hash=191303a187a2d773b97124680f8c9f6e463fc7c2465ff039f92cc0c55e8cda6f)(effect@4.2.1)
-      effect: 4.2.1
+      '@effect/atom-react': 4.2.2(effect@4.2.2)(react@19.3.1)(scheduler@0.28.0)
+      '@envoyos/sdk': 0.1.0-beta.3(effect@4.2.2)
+      effect: 4.2.2
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
       usehooks-ts: 3.1.1(react@19.3.1)
 
-  '@envoyos/runtime@0.1.0-beta.2(patch_hash=f0455d9412477602e7b0c2893b0ef930f22c8d95061fdbf90d03749af13c5681)(effect@4.2.1)(redis@6.4.0)':
+  '@envoyos/runtime@0.1.0-beta.3(effect@4.2.2)(redis@6.4.0)':
     dependencies:
-      '@effect/platform-node': 4.2.1(effect@4.2.1)(redis@6.4.0)
-      '@effect/sql-pg': 4.2.1(effect@4.2.1)
-      '@envoyos/sdk': 0.1.0-beta.2(patch_hash=191303a187a2d773b97124680f8c9f6e463fc7c2465ff039f92cc0c55e8cda6f)(effect@4.2.1)
+      '@effect/platform-node': 4.2.2(effect@4.2.2)(redis@6.4.0)
+      '@effect/sql-pg': 4.2.2(effect@4.2.2)
+      '@envoyos/sdk': 0.1.0-beta.3(effect@4.2.2)
       '@types/node': 26.6.12
-      effect: 4.2.1
+      effect: 4.2.2
     transitivePeerDependencies:
       - bufferutil
       - redis
       - utf-8-validate
 
-  '@envoyos/sdk@0.1.0-beta.2(patch_hash=191303a187a2d773b97124680f8c9f6e463fc7c2465ff039f92cc0c55e8cda6f)(effect@4.2.1)':
+  '@envoyos/sdk@0.1.0-beta.3(effect@4.2.2)':
     dependencies:
-      effect: 4.2.1
+      effect: 4.2.2
 
   '@hugeicons/core-free-icons@4.5.0': {}
 
@@ -4205,17 +4201,17 @@ snapshots:
       '@dprint/win32-arm64': 0.66.3
       '@dprint/win32-x64': 0.66.3
 
-  drizzle-kit@1.0.0-rc.6(drizzle-orm@1.0.0-rc.6(@effect/sql-pg@4.2.1(effect@4.2.1))(effect@4.2.1)(zod@4.6.7)):
+  drizzle-kit@1.0.0-rc.6(drizzle-orm@1.0.0-rc.6(@effect/sql-pg@4.2.2(effect@4.2.2))(effect@4.2.2)(zod@4.6.7)):
     optionalDependencies:
-      drizzle-orm: 1.0.0-rc.6(@effect/sql-pg@4.2.1(effect@4.2.1))(effect@4.2.1)(zod@4.6.7)
+      drizzle-orm: 1.0.0-rc.6(@effect/sql-pg@4.2.2(effect@4.2.2))(effect@4.2.2)(zod@4.6.7)
 
-  drizzle-orm@1.0.0-rc.6(@effect/sql-pg@4.2.1(effect@4.2.1))(effect@4.2.1)(zod@4.6.7):
+  drizzle-orm@1.0.0-rc.6(@effect/sql-pg@4.2.2(effect@4.2.2))(effect@4.2.2)(zod@4.6.7):
     optionalDependencies:
-      '@effect/sql-pg': 4.2.1(effect@4.2.1)
-      effect: 4.2.1
+      '@effect/sql-pg': 4.2.2(effect@4.2.2)
+      effect: 4.2.2
       zod: 4.6.7
 
-  effect@4.2.1: {}
+  effect@4.2.2: {}
 
   electron-to-chromium@1.5.506: {}
 

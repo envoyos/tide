@@ -4,12 +4,12 @@ packages:
 # Versions referenced by more than one package.json. A dependency only one package uses is pinned
 # in that package.json instead.
 catalog:
-  "@effect/sql-pg": "4.2.1"
+  "@effect/sql-pg": "4.2.2"
   drizzle-orm: "1.0.0-rc.6"
-  "@effect/platform-node": "4.2.1"
+  "@effect/platform-node": "4.2.2"
   vite: "8.4.2"
   "@types/node": "26.6.12"
-  effect: "4.2.1"
+  effect: "4.2.2"
 
 engineStrict: true
 # Exact versions when adding dependencies; published libraries write their ranges by hand.
@@ -34,6 +34,3 @@ allowBuilds:
   skills: false
   dprint: false
   lefthook: false
-patchedDependencies:
-  "@envoyos/runtime@0.1.0-beta.2": patches/@envoyos__runtime@0.1.0-beta.2.patch
-  "@envoyos/sdk@0.1.0-beta.2": patches/@envoyos__sdk@0.1.0-beta.2.patch

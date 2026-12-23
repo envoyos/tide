@@ -1,5 +1,6 @@
 import { assert, layer } from "@effect/vitest"
 import { InstalledSession } from "@envoyos/runtime/Installed"
+import { InstallationId, PrincipalId, RunId } from "@envoyos/sdk/Identifiers"
 import type { Alert } from "@envoyos/sdk/Notifications"
 import type { SuggestionId } from "@envoyos/tide-domain/Ids"
 import { PRESSED } from "@envoyos/tide-domain/telegram/Messages"
@@ -32,15 +33,15 @@ layer(TestFeatures)("TelegramLinks", (it) => {
   it.effect("a command requires the current owner link, and re-pairing clears the old conversation", () =>
     Effect.gen(function*() {
       const { user } = yield* ownerFixture
-      const owner = toUUID(fromString(user.id, "user"))
+      const owner = PrincipalId.make(toUUID(fromString(user.id, "user")))
       const db = yield* Database
       const link = crypto.randomUUID()
       const previous = crypto.randomUUID()
       yield* db.insert(telegramThreads).values({ userId: user.id as `user_${string}`, link: previous })
       const assignment = {
-        id: crypto.randomUUID(),
+        id: RunId.make(crypto.randomUUID()),
         generation: 1,
-        installation: crypto.randomUUID(),
+        installation: InstallationId.make(crypto.randomUUID()),
         installationRevision: 1,
         restoreGeneration: 1,
         operationKey: "key",
@@ -75,7 +76,7 @@ layer(TestFeatures)("TelegramLinks", (it) => {
         Effect.provide(Messenger.layer),
         Effect.provideService(InstalledSession, {
           actor: { id: owner, kind: "owner", fresh: false },
-          installation: crypto.randomUUID(),
+          installation: InstallationId.make(crypto.randomUUID()),
           revision: 1,
           name: "Tide",
           csrf: "test",
@@ -99,7 +100,7 @@ layer(TestFeatures)("TelegramLinks", (it) => {
     Effect.gen(function*() {
       const { user } = yield* ownerFixture
       const { user: other } = yield* ownerFixture
-      const owner = toUUID(fromString(user.id, "user"))
+      const owner = PrincipalId.make(toUUID(fromString(user.id, "user")))
       const link = crypto.randomUUID()
       const sent: Array<typeof Alert.Type> = []
       yield* (yield* UserSettings).update(user.id, { quietHours: null })
@@ -116,9 +117,9 @@ layer(TestFeatures)("TelegramLinks", (it) => {
         sentAt: DateTime.makeUnsafe(0)
       })
       const assignment = {
-        id: crypto.randomUUID(),
+        id: RunId.make(crypto.randomUUID()),
         generation: 1,
-        installation: crypto.randomUUID(),
+        installation: InstallationId.make(crypto.randomUUID()),
         installationRevision: 1,
         restoreGeneration: 1,
         operationKey: "key",
@@ -176,7 +177,7 @@ layer(TestFeatures)("TelegramLinks", (it) => {
         Effect.provide(Messenger.layer),
         Effect.provideService(InstalledSession, {
           actor: { id: owner, kind: "owner", fresh: false },
-          installation: crypto.randomUUID(),
+          installation: InstallationId.make(crypto.randomUUID()),
           revision: 1,
           name: "Tide",
           csrf: "test",

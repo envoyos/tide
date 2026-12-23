@@ -1,4 +1,4 @@
-import type { IssuerUnavailable } from "@envoyos/runtime/Installed"
+import type { IssuerUnavailable, Refusal } from "@envoyos/runtime/Installed"
 import type { AccessDenied } from "@envoyos/sdk/Access"
 import type { BrowserSession } from "@envoyos/sdk/Installation"
 import { bootstrapSchema } from "@envoyos/sdk/Session"
@@ -28,7 +28,7 @@ const failure = (status: number) => HttpServerResponse.empty({ status, headers }
 export const bootstrapRoute = (
   owner: Effect.Effect<
     typeof BrowserSession.Type,
-    AccessDenied | IssuerUnavailable,
+    AccessDenied | IssuerUnavailable | Refusal,
     HttpServerRequest.HttpServerRequest
   >
 ) =>

@@ -83,6 +83,8 @@ const program = Effect.gen(function*() {
 
 /** @internal */
 export const main = program.pipe(
+  // The server, worker and journal live as long as the process.
+  Effect.scoped,
   Effect.provide(database),
   Effect.provide(layerWebCrypto),
   Effect.provide(FetchHttpClient.layer),

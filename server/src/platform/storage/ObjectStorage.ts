@@ -5,9 +5,11 @@
  */
 import { InstalledSession } from "@envoyos/runtime/Installed"
 import * as Storage from "@envoyos/runtime/Storage"
+import { PrincipalId } from "@envoyos/sdk/Identifiers"
 import { StorageFailure } from "@envoyos/sdk/Storage"
 import { and, eq, gt, isNotNull, sql } from "drizzle-orm"
 import { Clock, Context, Effect, Layer, Option } from "effect"
+import { HttpClient } from "effect/http"
 import { createHash, randomUUID } from "node:crypto"
 import { fromString, toUUID } from "typeid-js"
 import { capabilities } from "../Capabilities.ts"
@@ -109,19 +111,20 @@ export class ObjectStorage extends Context.Service<ObjectStorage, {
   ) => Effect.Effect<string, StorageError>
   readonly confirmUpload: (key: string, object: StoredObject) => Effect.Effect<void, StorageError>
 }>()("@envoyos/tide-server/ObjectStorage") {
-  static readonly layer = (background: (owner: string) => InstalledSession["Service"]) =>
+  static readonly layer = (background: (owner: PrincipalId) => InstalledSession["Service"]) =>
     Layer.effect(
       ObjectStorage,
       Effect.gen(function*() {
         const db = yield* Database
         const config = yield* AppConfig
+        const client = yield* HttpClient.HttpClient
         const run = <A, E>(
           key: string,
           operation: string,
-          action: Effect.Effect<A, E, InstalledSession | Database | AppConfig>
+          action: Effect.Effect<A, E, InstalledSession | Database | AppConfig | HttpClient.HttpClient>
         ) => Effect.gen(function*() {
           const session = yield* Effect.serviceOption(InstalledSession)
-          const id = toUUID(fromString(key.split("/")[1], "user"))
+          const id = PrincipalId.make(toUUID(fromString(key.split("/")[1], "user")))
           if (
             Option.isSome(session) &&
             (session.value.grant || session.value.actor.kind !== "owner" || session.value.actor.id !== id)
@@ -132,6 +135,7 @@ export class ObjectStorage extends Context.Service<ObjectStorage, {
             Effect.provideService(InstalledSession, Option.getOrElse(session, () => background(id))),
             Effect.provideService(Database, db),
             Effect.provideService(AppConfig, config),
+            Effect.provideService(HttpClient.HttpClient, client),
             Effect.mapError((cause) =>
               cause instanceof StorageError
                 ? cause

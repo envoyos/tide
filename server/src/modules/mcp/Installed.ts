@@ -13,14 +13,20 @@ import { Guide, readGuide } from "./Guide.ts"
 import { callerContext } from "./McpCaller.ts"
 import { Handlers, ReadTools, WriteTools } from "./Toolkit.ts"
 
-/** @internal */
+/**
+ * The operations Tide provides to the owner's MCP clients. MCP names each one `tide.<name>`.
+ * @internal
+ */
 export const tools = [
   ...TOOL_NAMES.map((key) => {
     const name = key.slice("tide_".length)
 
     return {
       name,
+      version: 1,
       job: "mcp." + name,
+      title: name[0].toUpperCase() + name.slice(1).replaceAll("_", " "),
+      audiences: ["mcp" as const],
       description: TideTools[key].description?.replaceAll("tide_", "tide.").replace(
         "tide://guide/kinds",
         "tide.guide (topic kinds)"
@@ -30,7 +36,10 @@ export const tools = [
   }),
   {
     name: "guide",
+    version: 1,
     job: "mcp.guide",
+    title: "Guide",
+    audiences: ["mcp" as const],
     risk: "read" as const,
     description: "Read safety first. Load a Tide skill, X ranking guidance or suggestion draft fields by topic."
   }

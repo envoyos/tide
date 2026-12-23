@@ -21,13 +21,14 @@ import { accountInput } from "../../../fixtures/Accounts.ts"
 import { ownerFixture } from "../../../fixtures/Users.ts"
 import { TestFeatures } from "../../../utils/TestFeatures.ts"
 import { IMAGE } from "../../../utils/TestHttp.ts"
+import { authorization, proofKey, watch } from "../../../utils/TestIssuer.ts"
 import { keyOfSignedUrl } from "../../../utils/TestStores.ts"
 
 const author = { kind: "owner" } as const
 const origin = "https://tide.example.org"
 const installation = randomUUID()
 const credential = randomUUID()
-const key = createHash("sha256").update(credential).digest("base64url")
+const key = proofKey(credential)
 const issuer = "https://api.example.org"
 const binding = { installation, origin, issuer, application: "tide" }
 const csrf = randomUUID()
@@ -69,7 +70,7 @@ it.live("only owners can publish a pinned excerpt, read comments and withdraw a 
       owner: { id: userId, kind: "owner", fresh: false },
       other: { id: randomUUID(), kind: "owner", fresh: false },
       guest: { id: userId, kind: "guest", fresh: false }
-    }
+    } as const
     const published: Array<typeof publish.Type> = []
     let allowed = false
     const calls: Array<string> = []
@@ -81,20 +82,20 @@ it.live("only owners can publish a pinned excerpt, read comments and withdraw a 
       )
       const reply = (output: object) =>
         HttpClientResponse.fromWeb(request, Response.json({ ...binding, _tag: input._tag, ...output }))
-      if (input._tag === "Session") {
-        return reply({
+      if (input._tag === "Watch") return watch(request)
+      if (input._tag === "Authorize") {
+        return reply(authorization(credential, input.token, {
+          ...binding,
           actor: sessions[input.token.replace(/0+$/, "") as keyof typeof sessions],
           name: "Tide",
           revision: 1,
-          csrf
-        })
+          csrf,
+          operations: allowed ? ["sharing.documents"] : []
+        }))
       }
-      if (input._tag !== "Check" && input._tag !== "Data") return assert.fail("Unexpected external operation")
+      if (input._tag !== "Data") return assert.fail("Unexpected external operation")
       assert.strictEqual(input.operation, "sharing.documents")
       assert.strictEqual(input.resource, "draft")
-      if (input._tag === "Check") {
-        return reply({ decision: allowed ? "allow" : "deny", reason: "grant", source: "test" })
-      }
       const { action } = Schema.decodeUnknownSync(Schema.Struct({ action: Schema.String }))(input.payload)
       calls.push(action)
       if (action === "publish") {

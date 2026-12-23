@@ -1,5 +1,6 @@
 import { assert, describe, layer } from "@effect/vitest"
 import { InstalledSession } from "@envoyos/runtime/Installed"
+import { InstallationId, PrincipalId } from "@envoyos/sdk/Identifiers"
 import { Unavailable } from "@envoyos/tide-domain/Errors"
 import { DEFAULT_NOTIFICATIONS } from "@envoyos/tide-domain/settings/Settings"
 import { Transport } from "effect/chat/ChatError"
@@ -65,8 +66,8 @@ layer(TestFeatures)("Notifications", (it) => {
         Effect.provide(Layer.fresh(Notifications.layer)),
         Effect.provide(Messenger.layer),
         Effect.provideService(InstalledSession, {
-          actor: { id: owner, kind: "owner", fresh: false },
-          installation: crypto.randomUUID(),
+          actor: { id: PrincipalId.make(owner), kind: "owner", fresh: false },
+          installation: InstallationId.make(crypto.randomUUID()),
           revision: 1,
           name: "Tide",
           csrf: "test",

@@ -4,6 +4,7 @@
  * @since 0.0.1
  */
 import { type installed, InstalledSession } from "@envoyos/runtime/Installed"
+import { PrincipalId } from "@envoyos/sdk/Identifiers"
 import { sessionCookie } from "@envoyos/tide-domain/Auth"
 import { ContractVersion, contractVersionHeader } from "@envoyos/tide-domain/Contract"
 import { Effect, Schema, Stream } from "effect"
@@ -102,7 +103,7 @@ export const ingress = (
           return extensionRequest ? cors(response) : response
         }
 
-        const backend = auth.background(toUUID(fromString(principal.success.id, "user")))
+        const backend = auth.background(PrincipalId.make(toUUID(fromString(principal.success.id, "user"))))
         let revision = 0
         if (path === "/tide/ingest" && request.method === "POST") {
           const current = yield* backend.invoke("services.background", "revision", null).pipe(

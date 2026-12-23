@@ -4,6 +4,7 @@
  * @since 0.0.1
  */
 import * as Storage from "@envoyos/runtime/Storage"
+import type { ObjectId } from "@envoyos/sdk/Identifiers"
 import { Effect, Schema, Stream } from "effect"
 import { createHash } from "node:crypto"
 
@@ -15,7 +16,7 @@ export class IntegrityError extends Schema.TaggedError<IntegrityError>()("Integr
 
 /** @internal */
 export const write = Effect.fn("Tide.write")(
-  function*(key: string, object: StoredObject, attempt: string, sha256: string, previousId?: string) {
+  function*(key: string, object: StoredObject, attempt: string, sha256: string, previousId?: ObjectId) {
     const { body, contentType } = object
     const input = {
       key: attempt,

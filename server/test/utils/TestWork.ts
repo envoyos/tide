@@ -1,4 +1,5 @@
 import { InstalledSession } from "@envoyos/runtime/Installed"
+import { InstallationId, PrincipalId } from "@envoyos/sdk/Identifiers"
 import { Effect, type Schema } from "effect"
 import { SqlClient } from "effect/sql"
 import { reference } from "../../src/roles/Intents.ts"
@@ -39,8 +40,8 @@ export const assignment = (
   invoke: InstalledSession["Service"]["invoke"] = () => Effect.die("Unexpected provider request")
 ) =>
   work(owner, job, input).pipe(Effect.provideService(InstalledSession, {
-    installation,
-    actor: { kind: "owner", id: owner, fresh: false },
+    installation: InstallationId.make(installation),
+    actor: { kind: "owner", id: PrincipalId.make(owner), fresh: false },
     revision: 1,
     csrf: "",
     name: "Tide",

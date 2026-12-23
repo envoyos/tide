@@ -1,6 +1,7 @@
 import { assert, layer } from "@effect/vitest"
 import { InstalledSession } from "@envoyos/runtime/Installed"
 import { AccessDenied } from "@envoyos/sdk/Access"
+import { InstallationId, PrincipalId } from "@envoyos/sdk/Identifiers"
 import type { DeviceId } from "@envoyos/tide-domain/Ids"
 import { DEFAULT_AGENT_SETTINGS } from "@envoyos/tide-domain/settings/Settings"
 import * as Duration from "effect/Duration"
@@ -48,8 +49,8 @@ layer(TestFeatures)("MissedCyclesCron", (it) => {
           Effect.provideService(
             InstalledSession,
             InstalledSession.of({
-              installation: randomUUID(),
-              actor: { kind: "owner", id: toUUID(fromString(user.id, "user")), fresh: false },
+              installation: InstallationId.make(randomUUID()),
+              actor: { kind: "owner", id: PrincipalId.make(toUUID(fromString(user.id, "user"))), fresh: false },
               name: "Tide",
               revision: 1,
               csrf: "",

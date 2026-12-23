@@ -1,6 +1,7 @@
 import { assert, it } from "@effect/vitest"
 import { InstalledSession } from "@envoyos/runtime/Installed"
 import { AccessDenied } from "@envoyos/sdk/Access"
+import { InstallationId, PrincipalId } from "@envoyos/sdk/Identifiers"
 import { Reservation } from "@envoyos/sdk/Storage"
 import { Effect, Layer, Option, Schema } from "effect"
 import { FetchHttpClient, HttpRouter } from "effect/http"
@@ -32,8 +33,8 @@ it.live("stages bytes once, validates grants at read time and never retargets an
     let body = ""
 
     const background = (actor: string) => InstalledSession.of({
-      installation: randomUUID(),
-      actor: { kind: "owner", id: actor, fresh: false },
+      installation: InstallationId.make(randomUUID()),
+      actor: { kind: "owner", id: PrincipalId.make(actor), fresh: false },
       name: "Tide",
       revision: 1,
       csrf: "",

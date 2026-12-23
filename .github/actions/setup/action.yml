@@ -16,7 +16,7 @@ runs:
       shell: bash
       run: |
         echo "path=$(pnpm store path)" >> "$GITHUB_OUTPUT"
-        echo "key=pnpm-${{ runner.os }}-${{ runner.arch }}-$(node -v)-$(pnpm -v)-${{ hashFiles('pnpm-lock.yaml', 'pnpm-workspace.yaml', '**/package.json', '.npmrc', 'patches/**') }}" >> "$GITHUB_OUTPUT"
+        echo "key=pnpm-${{ runner.os }}-${{ runner.arch }}-$(node -v)-$(pnpm -v)-${{ hashFiles('pnpm-lock.yaml', 'pnpm-workspace.yaml', '**/package.json', '.npmrc') }}" >> "$GITHUB_OUTPUT"
     - id: restore
       uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:

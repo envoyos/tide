@@ -14,7 +14,7 @@ const generation = {
   charge: "settled" as const,
   profile: "writer",
   revision: 3,
-  provider: "local",
+  provider: "ollama" as const,
   text: "Here is a draft.",
   tools: [],
   reserved: 130,

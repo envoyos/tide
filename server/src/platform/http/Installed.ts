@@ -1,5 +1,5 @@
 import { installed, InstalledSession } from "@envoyos/runtime/Installed"
-import type { Manifest } from "@envoyos/sdk/Application"
+import type { Manifest } from "@envoyos/sdk/Manifest"
 import { DefectReporting } from "@envoyos/tide-domain/Contract"
 import { Internal } from "@envoyos/tide-domain/Errors"
 import { MediaId, UserId } from "@envoyos/tide-domain/Ids"

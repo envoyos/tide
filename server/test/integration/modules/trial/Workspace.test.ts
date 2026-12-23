@@ -3,8 +3,8 @@ import { Exchange } from "@envoyos/sdk/Installation"
 import { TideApi } from "@envoyos/tide-domain/Api"
 import { ContractVersion } from "@envoyos/tide-domain/Contract"
 import { TrialSession } from "@envoyos/tide-domain/trial/Workspace"
-import { eq } from "drizzle-orm"
-import { ConfigProvider, Effect, Layer, Schema } from "effect"
+import { eq, sql } from "drizzle-orm"
+import { ConfigProvider, Deferred, Effect, Fiber, Layer, Schema } from "effect"
 import { layerWebCrypto } from "effect/crypto/Digest"
 import { HttpClient, HttpClientResponse, HttpRouter, HttpServer } from "effect/http"
 import { randomUUID } from "node:crypto"
@@ -22,12 +22,14 @@ import { RateLimiterLive } from "../../../../src/platform/ratelimit/RateLimits.t
 import { accountInput } from "../../../fixtures/Accounts.ts"
 import { ownerFixture } from "../../../fixtures/Users.ts"
 import { TestFeatures } from "../../../utils/TestFeatures.ts"
+import { authorization, watch } from "../../../utils/TestIssuer.ts"
 
 const origin = "https://tide.example.org"
 const issuer = "https://api.example.org"
 const path = "/trial/workspace"
 const bootstrap = "/auth/bootstrap?contract=" + ContractVersion
 const csrf = randomUUID()
+const credential = randomUUID()
 const decode = (response: Response) =>
   Effect.promise(() => response.json()).pipe(Effect.flatMap(Schema.decodeUnknownEffect(TrialSession)))
 
@@ -49,13 +51,13 @@ it.live(
         actions: ["trial.read", "trial.write"],
         revision: 1
       })
+      // Every declared operation is granted. The grant's actions alone limit a tester.
+      const operations = [...application.capabilities.required, ...application.capabilities.optional].sort()
       const first = grant(randomUUID())
       const second = grant(randomUUID())
       let current = first
       let actor = guest
       let revoked = false
-      let writes = 0
-      let revokeOnCommit = false
       let external = 0
       const client = HttpClient.make((request) => Effect.sync(() => {
         assert.strictEqual(request.url, issuer + "/installed/session")
@@ -68,22 +70,35 @@ it.live(
             request,
             Response.json({ installation, origin, issuer, application: "tide", _tag: input._tag, ...output })
           )
-        if (input._tag === "Session") {
-          if (input.token.startsWith("owner")) {
-            return reply({ actor: { id: owner, kind: "owner", fresh: true }, csrf, name: "Tide", revision: 1 })
-          }
-          if (revoked) return HttpClientResponse.fromWeb(request, new Response(null, { status: 401 }))
-          return reply({
-            actor: { id: actor, kind: "guest", fresh: false },
+        if (input._tag === "Watch") return watch(request)
+        if (input._tag === "Authorize") {
+          const decision = {
+            installation,
+            origin,
+            issuer,
+            application: "tide",
             csrf,
             name: "Tide",
             revision: 1,
+            operations
+          }
+          if (input.token.startsWith("owner")) {
+            return reply(authorization(credential, input.token, {
+              ...decision,
+              actor: { id: owner, kind: "owner", fresh: true }
+            }))
+          }
+          if (revoked) {
+            return HttpClientResponse.fromWeb(
+              request,
+              Response.json({ _tag: "Unauthorized", requestId: "test" }, { status: 401 })
+            )
+          }
+          return reply(authorization(credential, input.token, {
+            ...decision,
+            actor: { id: actor, kind: "guest", fresh: false },
             grant: current
-          })
-        }
-        if (input._tag === "Check") {
-          if (input.operation === "trial.write" && ++writes === 2 && revokeOnCommit) revoked = true
-          return reply({ decision: revoked ? "deny" : "allow", reason: "test", source: "test" })
+          }))
         }
         external++
         return assert.fail("No provider or background calls from a trial")
@@ -93,7 +108,7 @@ it.live(
           ENVOYOS_ISSUER: issuer,
           ENVOYOS_ORIGIN: origin,
           ENVOYOS_INSTALLATION: installation,
-          ENVOYOS_CREDENTIAL: randomUUID(),
+          ENVOYOS_CREDENTIAL: credential,
           TIDE_AUDIT_IP_SALT: randomUUID(),
           ...(enabled ? { TIDE_TESTERS: "true" } : {})
         }))
@@ -150,6 +165,8 @@ it.live(
           ["/transfers/private", "PUT", 403]
         ] as const
       ) assert.strictEqual((yield* request(route, method)).status, status, route)
+      // The runtime reuses a decision for its one millisecond lifetime. Outlive it after each change.
+      const change = (apply: () => void) => Effect.sync(apply).pipe(Effect.andThen(Effect.sleep("2 millis")))
       const load = () => request(path).pipe(Effect.flatMap(decode), Effect.map((result) => result.workspace))
       const initial = yield* load()
       const draft = { ...initial.drafts[0]!, text: "tester canary" }
@@ -159,14 +176,18 @@ it.live(
       const parallel = yield* Effect.all([request(path, "POST", edit), request(path, "POST", edit)], { concurrency: 2 })
       assert.deepStrictEqual(parallel.map((r) => r.status).sort(), [200, 409])
       assert.strictEqual((yield* load()).drafts[0]?.text, draft.text)
-      current = second
+      yield* change(() => current = second)
       assert.deepStrictEqual((yield* load()).revision, 0)
       assert.strictEqual((yield* request(path, "POST", edit)).status, 403)
-      current = first
-      actor = randomUUID()
+      yield* change(() => {
+        current = first
+        actor = randomUUID()
+      })
       assert.notInclude(JSON.stringify(yield* load()), draft.text)
-      actor = guest
-      current = { ...first, actions: ["trial.read"] }
+      yield* change(() => {
+        actor = guest
+        current = { ...first, actions: ["trial.read"] }
+      })
       assert.isFalse((yield* load()).writable)
       assert.strictEqual((yield* request(path, "POST", edit)).status, 403)
       for (const invalid of [
@@ -174,15 +195,31 @@ it.live(
         { ...first, expires: 1 },
         { ...first, workspace: second.workspace }
       ]) {
-        current = invalid
+        yield* change(() => current = invalid)
         assert.strictEqual((yield* request(path)).status, 403)
       }
-      current = first
-      writes = 0
-      revokeOnCommit = true
-      assert.strictEqual((yield* request(path, "POST", { ...edit, revision: 1 })).status, 403)
-      assert.strictEqual((yield* request(path)).status, 401)
+      yield* change(() => current = first)
+      // An edit queued behind another tab's lock while the invitation is revoked must not commit.
       const rows = () => db.select().from(trialWorkspaces).where(eq(trialWorkspaces.installation, installation))
+      const locked = yield* Deferred.make<void>()
+      const release = yield* Deferred.make<void>()
+      const holder = yield* db.transaction((tx) =>
+        tx.select().from(trialWorkspaces).where(eq(trialWorkspaces.grant, first.id)).for("update").pipe(
+          Effect.andThen(Deferred.succeed(locked, undefined)),
+          Effect.andThen(Deferred.await(release))
+        )
+      ).pipe(Effect.forkChild)
+      yield* Deferred.await(locked)
+      const queued = yield* request(path, "POST", { ...edit, revision: 1 }).pipe(Effect.forkChild)
+      const waiting = db.execute<{ count: number }>(
+        sql`select count(*)::int as count from pg_stat_activity where wait_event_type = 'Lock'`
+      ).pipe(Effect.map(({ rows }) => rows[0]!.count))
+      while ((yield* waiting) === 0) yield* Effect.sleep("5 millis")
+      yield* change(() => revoked = true)
+      yield* Deferred.succeed(release, undefined)
+      yield* Fiber.join(holder)
+      assert.strictEqual((yield* Fiber.join(queued)).status, 403)
+      assert.strictEqual((yield* request(path)).status, 401)
       assert.strictEqual((yield* rows()).find((r) => r.actor === guest && r.grant === first.id)?.revision, 1)
       yield* db.update(trialWorkspaces).set({ expires: 1 }).where(eq(trialWorkspaces.grant, first.id))
       yield* expireTrials

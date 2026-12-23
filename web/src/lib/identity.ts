@@ -1,15 +1,20 @@
 import { installation } from "@envoyos/react/Branding"
-import { bootstrap } from "@envoyos/sdk/Client"
+import { bootstrap } from "@envoyos/sdk/Bootstrap"
 import { bootstrapSchema } from "@envoyos/sdk/Session"
 import { Launch } from "@envoyos/tide-domain/Launch"
 import { Effect, Schema } from "effect"
+import { FetchHttpClient } from "effect/http"
 
 const configured = installation?.apps.tide
 export let brand: Partial<NonNullable<typeof configured>> | undefined = configured
 export let appName = brand?.name === "Tide" ? "tide" : brand?.name ?? "tide"
 
 export const readIdentity = Effect.fn("Tide.readIdentity")(function*(url: string, pending?: Promise<Response | null>) {
-  const result = yield* Effect.result(bootstrap(bootstrapSchema(Schema.Json), url, pending))
+  // A failed early request yields null, so bootstrap fetches the URL itself.
+  const early = pending && Effect.promise(() => pending.catch(() => null))
+  const result = yield* Effect.result(
+    bootstrap(bootstrapSchema(Schema.Json), url, early).pipe(Effect.provide(FetchHttpClient.layer))
+  )
 
   if (result._tag === "Failure") {
     switch (result.failure._tag) {

@@ -1,17 +1,19 @@
 import { assert, layer } from "@effect/vitest"
-import { Tools } from "@envoyos/sdk/Tools"
-import { Effect, Schema } from "effect"
+import { InstallationId, PrincipalId, RunId } from "@envoyos/sdk/Identifiers"
+import { Effect } from "effect"
+import { application } from "../../../../src/Application.ts"
 import { runTool, tools } from "../../../../src/modules/mcp/Installed.ts"
 import { TestFeatures } from "../../../utils/TestFeatures.ts"
 
 layer(TestFeatures)("Installed tools", (it) => {
   it.effect("only the broker-approved tool and risk can run", () => Effect.gen(function*() {
-    assert.isTrue(Schema.is(Tools)(tools))
+    // The manifest decoder drops unknown keys, so check the tools survived into the decoded manifest.
+    assert.deepStrictEqual(application.provides?.map(({ name }) => name), tools.map(({ name }) => name))
     const assignment = {
-      id: crypto.randomUUID(),
-      owner: crypto.randomUUID(),
+      id: RunId.make(crypto.randomUUID()),
+      owner: PrincipalId.make(crypto.randomUUID()),
       generation: 1,
-      installation: crypto.randomUUID(),
+      installation: InstallationId.make(crypto.randomUUID()),
       installationRevision: 1,
       restoreGeneration: 1,
       operationKey: "key",

@@ -2,7 +2,6 @@ FROM node:26.15.0-bookworm-slim AS dependencies
 WORKDIR /app
 RUN npm install -g pnpm@12.29.0
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-COPY patches patches/
 COPY domain/package.json domain/
 COPY x/package.json x/
 COPY server/package.json server/

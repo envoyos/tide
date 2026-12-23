@@ -20,8 +20,8 @@
   },
   "dependencies": {
     "@effect/platform-node": "catalog:",
-    "@envoyos/runtime": "0.1.0-beta.2",
-    "@envoyos/sdk": "0.1.0-beta.2",
+    "@envoyos/runtime": "0.1.0-beta.3",
+    "@envoyos/sdk": "0.1.0-beta.3",
     "@envoyos/tide-server": "workspace:*",
     "effect": "catalog:"
   },
@@ -29,7 +29,7 @@
     "@changesets/cli": "3.2.0",
     "@effect-kit/oxc": "0.1.0",
     "@effect/tsgo": "0.77.1",
-    "@effect/vitest": "4.2.1",
+    "@effect/vitest": "4.2.2",
     "@interfere/landmines": "0.4.0",
     "@types/node": "catalog:",
     "dprint": "0.66.3",

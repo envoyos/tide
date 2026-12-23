@@ -3,7 +3,7 @@
  * @stability unstable
  * @since 0.0.1
  */
-import { Manifest } from "@envoyos/sdk/Application"
+import { Manifest } from "@envoyos/sdk/Manifest"
 
 import { extensionId, TideRelease } from "@envoyos/tide-domain/Contract"
 import { NotificationKind } from "@envoyos/tide-domain/notifications/Notification"
@@ -55,7 +55,7 @@ export const application = Schema.decodeUnknownSync(Manifest)({
   ],
   notifications: [...NotificationKind.literals, "conversation"],
   telegram,
-  tools,
+  provides: tools,
   mcp,
   jobs: [...toolJobs, telegramJob, ...workerJobs, ...schedules]
 })

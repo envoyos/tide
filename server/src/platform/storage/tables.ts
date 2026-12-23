@@ -3,12 +3,14 @@
  * @stability unstable
  * @since 0.0.1
  */
+import type { ObjectId } from "@envoyos/sdk/Identifiers"
 import { bigint, integer, pgTable, text, uuid } from "drizzle-orm/pg-core"
 
 /** @internal */
 export const files = pgTable("files", {
   key: text().primaryKey(),
-  id: uuid().notNull(),
+  // Core's object ID for the stored version.
+  id: uuid().$type<ObjectId>().notNull(),
   sha256: text().notNull(),
   bytes: integer().notNull(),
   contentType: text().notNull()
