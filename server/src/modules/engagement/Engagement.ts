@@ -40,7 +40,6 @@ export class Engagement extends Context.Service<Engagement, {
     Engagement,
     Engagement.of({
       save: Effect.fn("Engagement.save")(function*(executor: Executor, userId: UserId, rows: EngagementRows) {
-        const owner = userId
         // The latest sighting of each notification: X rewords one as more people join it ("and 3 others").
         const latest = new Map<string, Row<typeof xNotifications>>()
         for (const row of rows.notifications) {
@@ -50,7 +49,7 @@ export class Engagement extends Context.Service<Engagement, {
           if (before === undefined || at(row) >= at(before)) latest.set(key, row)
         }
         for (const chunk of chunksOf([...latest.values()], CHUNK)) {
-          yield* executor.insert(xNotifications).values(chunk.map((row) => ({ ...row, userId: owner } as never)))
+          yield* executor.insert(xNotifications).values(chunk.map((row) => ({ ...row, userId })))
             .onConflictDoUpdate({
               target: [xNotifications.userId, xNotifications.accountId, xNotifications.xNotificationId],
               set: {
@@ -75,7 +74,7 @@ export class Engagement extends Context.Service<Engagement, {
           if (before === undefined || row.at.epochMilliseconds < before.at.epochMilliseconds) earliest.set(key, row)
         }
         for (const chunk of chunksOf([...earliest.values()], CHUNK)) {
-          yield* executor.insert(interactions).values(chunk.map((row) => ({ ...row, userId: owner } as never)))
+          yield* executor.insert(interactions).values(chunk.map((row) => ({ ...row, userId })))
             .onConflictDoUpdate({
               target: [
                 interactions.userId,

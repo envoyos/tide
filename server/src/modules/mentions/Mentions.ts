@@ -65,7 +65,6 @@ export class Mentions extends Context.Service<Mentions, {
         const cursor = yield* cursorOf(query.pageToken)
         const size = query.pageSize ?? DEFAULT_PAGE_SIZE
         if (account.xUserId === null) return { items: [], nextPageToken: null }
-        const owner = userId
         const me = account.xUserId
 
         const replied = sql`${posts.post}->'replyTo'->>'userId' = ${me}`
@@ -73,20 +72,20 @@ export class Mentions extends Context.Service<Mentions, {
         const quoted = inArray(
           sql`${posts.post}->>'quoteOf'`,
           db.select({ id: answers.xPostId }).from(answers).where(
-            and(eq(answers.userId, owner), eq(answers.authorXUserId, me))
+            and(eq(answers.userId, userId), eq(answers.authorXUserId, me))
           )
         )
         const answered = or(
           exists(
             db.select().from(answers).where(and(
-              eq(answers.userId, owner),
+              eq(answers.userId, userId),
               eq(answers.authorXUserId, me),
               sql`${answers.post}->'replyTo'->>'postId' = ${posts.xPostId}`
             ))
           ),
           exists(
             db.select().from(actions).where(and(
-              eq(actions.userId, owner),
+              eq(actions.userId, userId),
               eq(actions.accountId, account.id),
               eq(actions.kind, "reply"),
               eq(actions.xPostId, posts.xPostId)
@@ -101,7 +100,7 @@ export class Mentions extends Context.Service<Mentions, {
           quoted: sql<boolean>`${quoted}`,
           answered: sql<boolean>`${answered}`
         }).from(posts).where(and(
-          eq(posts.userId, owner),
+          eq(posts.userId, userId),
           ne(posts.authorXUserId, me),
           // A repost ("RT @me: …") names the account but says nothing to it.
           sql`${posts.post}->>'repostOf' is null`,
