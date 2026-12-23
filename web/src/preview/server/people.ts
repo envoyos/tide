@@ -82,7 +82,8 @@ export const PeopleGroupLive = HttpApiBuilder.group(
     const detail = ({ params }: { readonly params: { readonly handle: string } }) =>
       Effect.gen(function*() {
         const world = preview.world
-        const saved = captured.get(params.handle.toLowerCase())
+        // Someone outside the world's people (a waiting stranger the panel made) has only their captured profile.
+        const saved = personIndex(params.handle) === -1 ? captured.get(params.handle.toLowerCase()) : undefined
         if (saved !== undefined) {
           return new PersonDetail({
             profile: saved,

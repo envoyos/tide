@@ -10,6 +10,7 @@ import * as Effect from "effect/Effect"
 import * as Schema from "effect/Schema"
 import { CANNED_WORDS, cannedTurn, failedTurn, newConversation, wordsTurn } from "../../../../src/preview/world/asks.ts"
 import { openWindow, raiseHealthFlag, someoneWaits } from "../../../../src/preview/world/growthActions.ts"
+import { arriveSuggestion } from "../../../../src/preview/world/toggles.ts"
 import { PreviewApi } from "../../../utils/PreviewApi.ts"
 
 const SCENARIOS = [
@@ -298,6 +299,73 @@ layer(PreviewApi.layer("newPerson"))("the new person's world", (it) => {
           reply: null
         }]
       )
+    }))
+})
+
+layer(PreviewApi.layer("heavy"))("the heavy world", (it) => {
+  it.effect("fills every account's activity, mentions, notifications and the brief's people", () =>
+    Effect.gen(function*() {
+      const { client } = yield* PreviewApi
+      const accounts = yield* client.accounts.list({ query: {} })
+      const counts = yield* Effect.forEach(accounts, (account) =>
+        Effect.gen(function*() {
+          const query = { account: account.id }
+          const brief = yield* client.brief.get({ query })
+          return [
+            (yield* client.activity.timeline({ query })).items.length,
+            (yield* client.activity.sessions({ query })).items.length,
+            (yield* client.activity.reading({ query })).items.length,
+            (yield* client.activity.links({ query })).items.length,
+            (yield* client.activity.searches({ query })).items.length,
+            (yield* client.activity.videos({ query })).items.length,
+            (yield* client.mentions.mentions({ query })).items.length,
+            (yield* client.mentions.notifications({ query })).items.length,
+            (yield* client.people.waiting({ query })).items.length,
+            (yield* client.library.search({ query: { ...query, did: "liked" } })).items.length,
+            brief.sections.filter((section) => section.kind === "people").length
+          ]
+        }))
+      assert.isTrue(accounts.length === 2)
+      for (const each of counts) assert.isTrue(each.every((count) => count > 0), `empty in ${each.join(", ")}`)
+      assert.isTrue((yield* client.library.saved({ query: {} })).items.length > 0)
+    }))
+
+  it.effect("lists each person with the counts their history shows", () =>
+    Effect.gen(function*() {
+      const { client } = yield* PreviewApi
+      const accounts = yield* client.accounts.list({ query: {} })
+      yield* Effect.forEach(accounts, (account) =>
+        Effect.gen(function*() {
+          const query = { account: account.id }
+          const seen = new Set<string>()
+          for (const list of SMART_LISTS) {
+            const { items } = yield* client.people.list({ params: { list }, query })
+            if (list !== "rising" && list !== "unfollowed") assert.isTrue(items.length > 0, `${list} is empty`)
+            for (const person of items) {
+              if (seen.has(person.profile.handle)) continue
+              seen.add(person.profile.handle)
+              const history = yield* client.people.history({
+                params: { handle: person.profile.handle },
+                query: { ...query, pageSize: 100 }
+              })
+              const from = (direction: string) => history.items.filter((each) => each.direction === direction).length
+              assert.deepStrictEqual(
+                [person.fromThem, person.fromAccount],
+                [from("fromThem"), from("fromAccount")],
+                `@${person.profile.handle}`
+              )
+            }
+          }
+        }))
+    }))
+
+  it.effect("makes a reply to a mention arrive", () =>
+    Effect.gen(function*() {
+      const { client, store } = yield* PreviewApi
+      const before = store.world.suggestions.length
+      store.act(arriveSuggestion(null, "mentionReply", Date.now()))
+      assert.strictEqual(store.world.suggestions.length, before + 1)
+      yield* client.accounts.list({ query: {} })
     }))
 })
 

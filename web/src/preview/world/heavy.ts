@@ -1,4 +1,4 @@
-// Heavy shaped into a day's session: its made-up cycles and memory, and a session's worth of states on its recorded
+// Heavy shaped into a day's session: its made-up cycles and memory, and a session's worth of states on its
 // suggestions (priorities, kept, closed today, unsure matches). Built as data, like the rest of the world, so it never
 // depends on the store's actions.
 import type { AccountId, SuggestionEventId, XPostId, XUserId } from "@envoyos/tide-domain/Ids"
@@ -77,7 +77,7 @@ export const unsure = (suggestion: Suggestion, candidates: ReadonlyArray<XPostId
   })
 
 /**
- * Heavy shaped into a day's session: cycles and memory made up, the recorded suggestions spread over the three
+ * Heavy shaped into a day's session: cycles and memory made up, its suggestions spread over the three
  * priorities, two originals and a reply kept, one posted, one skipped and one expired today, and two unsure matches
  * (one with two candidates).
  */

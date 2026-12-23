@@ -20,7 +20,7 @@ export const SCENARIOS: ReadonlyArray<Scenario> = [
   {
     id: "heavy",
     label: "Heavy",
-    description: "Two example accounts with posts, suggestions and growth history."
+    description: "Two example accounts with six weeks of browsing, mentions, suggestions and growth history."
   }
 ]
 

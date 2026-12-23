@@ -1,5 +1,5 @@
 // The mock API's activity group: what the person did on X with each account, every answer read from the account's log
-// (`world/activity.ts`): the same items in order, as sessions, posts read, links opened, searches and videos.
+// (`world/browsing.ts`): the same items in order, as sessions, posts read, links opened, searches and videos.
 import {
   type ActivityItem,
   OpenedLink,

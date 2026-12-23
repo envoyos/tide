@@ -1,6 +1,7 @@
-// The three people each account has a fixed relationship with, so every smart list is filled in every scenario however
-// the log falls: someone it is close to, someone whose posts it reads and never answers, and someone who engages with it
-// and is never answered. The log never engages with the last two.
+// The four people each account has a fixed relationship with, so the log and the mentions fill every smart list:
+// someone it is close to, someone whose posts it reads and never answers, someone who engages with it and is never
+// answered, and someone it talked with weeks ago and not since. The log never engages with the second and third, and
+// nothing passes with the fourth in the last three weeks.
 import type { CastAccount } from "./cast.ts"
 import { peopleOn } from "./people.ts"
 
@@ -11,10 +12,13 @@ export interface Roles {
   readonly reader: number
   /** Who engages with it, never answered. */
   readonly unanswered: number
+  /** Who it talked with over a month ago, and not in the last three weeks. */
+  readonly cold: number
 }
 
-/** The people of `account`'s topic in each role. */
+/** The people of `account`'s topic in each role; the cold one talks launches, or indie work on a launch account. */
 export const rolesOf = (account: Pick<CastAccount, "topic">): Roles => {
   const people = peopleOn(account.topic)
-  return { inner: people[1]!, reader: people[2]!, unanswered: people[3]! }
+  const elsewhere = peopleOn(account.topic === "launch" ? "indie" : "launch")
+  return { inner: people[1]!, reader: people[2]!, unanswered: people[3]!, cold: elsewhere[1]! }
 }

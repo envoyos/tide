@@ -1,5 +1,5 @@
 // Growth as the preview makes it up: who waits for an answer, the reply windows open, each own post's tags and each
-// account's cadence. New person has none of it. Heavy's is shaped from its recording (`shapeGrowth`): people who
+// account's cadence. New person has none of it. Heavy's is shaped from its mentions and feed (`shapeGrowth`): people who
 // replied to or mentioned an account and were never answered wait, two fresh posts in the feed open windows. The
 // panel opens more (`growthActions.ts`).
 import type { Cadence } from "@envoyos/tide-domain/cadence/Cadence"
@@ -183,7 +183,7 @@ const authorOf = (world: World, card: PostCard): XUser | null =>
     card.author
 
 /**
- * Heavy's growth from its recording: a cadence for each account, tags for its own posts, up to three people waiting
+ * Heavy's growth from its mentions and feed: a cadence for each account, tags for its own posts, up to three people waiting
  * per account (those who replied to, quoted or mentioned it and were never answered), 28 days of health, two
  * experiments and a linked pair on the first account, and two windows open on its feed, one fresh and one about to
  * close.
@@ -206,7 +206,7 @@ export const shapeGrowth = (world: World) => {
       const person = authorOf(world, mention.card)
       if (mention.answered || person === null || seen.has(person.id) || seen.size === 3) continue
       seen.add(person.id)
-      // Within the week people wait, however old the recording is.
+      // Within the week people wait, however old the mention is.
       const since = Math.max(mention.card.post.createdAt.epochMilliseconds, now - (seen.size * 9 + 2) * HOUR)
       world.growth.waiting.push(waitingOf(account, person, mention.card, since, world.growth.waiting.length, now))
     }

@@ -114,11 +114,12 @@ export const interactionsFromAccount = (browsing: Browsing): ReadonlyArray<Inter
       }]
   })
 
-/** How many of each person's posts the log shows read for at least `minDwellMs`, by handle. */
-export const readsByPerson = (browsing: Browsing, minDwellMs: number): ReadonlyMap<string, number> => {
+/** How many of each person's posts the log shows read for at least `minDwellMs` since `since`, by handle. */
+export const readsByPerson = (browsing: Browsing, minDwellMs: number, since: number): ReadonlyMap<string, number> => {
   const counts = new Map<string, number>()
   for (const item of browsing.items) {
-    const handle = item.kind === "read" && item.dwellMs >= minDwellMs ? item.post?.author?.handle : undefined
+    const read = item.kind === "read" && item.dwellMs >= minDwellMs && item.at.epochMilliseconds >= since
+    const handle = read ? item.post?.author?.handle : undefined
     if (handle !== undefined) counts.set(handle, (counts.get(handle) ?? 0) + 1)
   }
   return counts

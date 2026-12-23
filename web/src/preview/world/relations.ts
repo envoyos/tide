@@ -6,11 +6,14 @@ import { Interaction } from "@envoyos/tide-domain/people/Person"
 import type { PersonSignals } from "@envoyos/tide-domain/people/SmartLists"
 import type * as DateTime from "effect/DateTime"
 import { interactionsFromAccount, readsByPerson } from "./activityLog.ts"
+import type { CastAccount } from "./cast.ts"
 import { accountXId, PEOPLE } from "./people.ts"
 import { rolesOf } from "./roles.ts"
 import type { AccountRecord, World } from "./World.ts"
 
 const DAY = 86_400_000
+/** What the lists count as recent, as on the server. */
+const RECENT_DAYS = 21
 
 /** A post's text as it shows: without the mention a reply starts with. */
 const shown = (card: PostCard) =>
@@ -63,43 +66,44 @@ export const interactionsOf = (world: World, account: AccountRecord, handle: str
   return [...mine, ...theirs].sort((a, b) => b.at.epochMilliseconds - a.at.epochMilliseconds)
 }
 
+/** Who follows whom between the world's `index`th person and an account, and when they last followed or unfollowed it. */
+export const followsOf = (now: number, index: number, account: CastAccount) => {
+  const onTopic = PEOPLE[index]!.topic === account.topic
+  const inner = index === rolesOf(account).inner
+  const followedBy = inner || (onTopic ? (index + account.n) % 2 === 0 : index % 5 === 0)
+  return {
+    follows: inner || onTopic && (index + account.n) % 3 !== 0,
+    followedBy,
+    followedAt: followedBy && !inner ? now - (index % 3 === 0 ? 2 : 90) * DAY : null,
+    unfollowedAt: !followedBy && !inner && index % 4 === 1 ? now - 5 * DAY : null
+  }
+}
+
 /**
- * How the world's `index`th person stands with an account: on its topic they follow each other more and talk more.
- * What passed between them lately is what the account's log and the notifications show; an older, quieter history of
- * likes and replies sits under it, so every smart list has someone.
+ * How the world's `index`th person stands with an account: on its topic they follow each other more. What passed
+ * between them is exactly what the account's log and its mentions and notifications hold, the last three weeks counted
+ * as recent, so a person's counts in the lists add up to their history.
  */
 export const signalsOf = (world: World, index: number, account: AccountRecord): PersonSignals => {
   const person = PEOPLE[index]!
-  const onTopic = person.topic === account.cast.topic
-  const n = account.cast.n
-  const followedBy = onTopic ? (index + n) % 2 === 0 : index % 5 === 0
   const log = world.browsing.get(account.account.id)
-  const lately = interactionsOf(world, account, person.handle).filter((each) =>
-    world.now - each.at.epochMilliseconds <= 21 * DAY
-  )
-  const earlier = (index * 3) % 4
-  const roles = rolesOf(account.cast)
-  const inner = index === roles.inner
+  const recentFrom = world.now - RECENT_DAYS * DAY
+  const all = interactionsOf(world, account, person.handle)
+  const count = (direction: Interaction["direction"]) => {
+    const theirs = all.filter((each) => each.direction === direction)
+    const recent = theirs.filter((each) => each.at.epochMilliseconds >= recentFrom).length
+    return { recent, earlier: theirs.length - recent }
+  }
+  const follows = followsOf(world.now, index, account.cast)
 
   return {
-    follows: inner || onTopic && (index + n) % 3 !== 0,
-    followedBy: inner || followedBy,
+    ...follows,
     followers: person.followers,
     followersBefore: Math.round(person.followers * (index % 5 === 2 ? 0.85 : 0.98)),
-    fromThem: {
-      recent: lately.filter((each) => each.direction === "fromThem").length + (onTopic ? (index * 7 + n) % 3 : 0) +
-        (inner || index === roles.unanswered ? 3 : 0),
-      earlier
-    },
-    fromAccount: {
-      recent: lately.filter((each) => each.direction === "fromAccount").length + (inner ? 3 : 0),
-      earlier: index % 3
-    },
-    read: (log === undefined ? 0 : readsByPerson(log, 2_000).get(person.handle) ?? 0) + (index * 5) % 4 +
-      (index === roles.reader ? 6 : 0),
-    followedAt: followedBy && !inner ? world.now - (index % 3 === 0 ? 2 : 90) * DAY : null,
-    unfollowedAt: !followedBy && !inner && index % 4 === 1 ? world.now - 5 * DAY : null,
-    inNiche: onTopic
+    fromThem: count("fromThem"),
+    fromAccount: count("fromAccount"),
+    read: log === undefined ? 0 : readsByPerson(log, 2_000, recentFrom).get(person.handle) ?? 0,
+    inNiche: person.topic === account.cast.topic
   }
 }
 
