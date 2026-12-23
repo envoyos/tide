@@ -73,7 +73,7 @@ export class InvalidRequest extends Schema.TaggedError<InvalidRequest>("@envoyos
 /**
  * The request clashes with what is stored: a request id reused for a different write, an update based on an older
  * version, an X account the user already added, the user's account limit reached, their device limit reached, a
- * suggestion's status not allowing the move, a draft holding its four images, the user's storage full, no Telegram chat linked,
+ * suggestion's status not allowing the move, a draft holding all the images it can, the user's storage full, no Telegram chat linked,
  * or a memory field (an account's brief
  * field, a person's reply rule) taken by another active entry written at the same moment (`fieldTaken`: retry), a
  * suggestion already open for the same account and post (`openTarget`, with that one's `existingId`), an author's

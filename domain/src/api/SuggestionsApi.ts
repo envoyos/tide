@@ -100,7 +100,7 @@ const Note = Schema.String.check(Schema.isTrimmed(), Schema.isMinLength(1), Sche
  * Suggestions for the user's accounts: made (with related facts; `dryRun` saves nothing), listed (newest first, by
  * status, kind and priority, and changed `since` a time), read with their events, edited by the owner (their version beside the author's), kept,
  * scheduled (with a reminder), skipped with reasons and a note, restored within a week, noted for the agent, posted
- * (with or without the post; an unsure match confirmed or rejected), and given up to four images uploaded straight to
+ * (with or without the post; an unsure match confirmed or rejected), and given up to four images a post or thread part, uploaded straight to
  * storage. `feedback` groups what the owner's answers said since a time (7 days by default). Reads take `read`,
  * changes `write`. Another user's suggestion is `NotFound`; a move its status doesn't allow is
  * `Conflict { statusNotAllowed }`; a second open reply, mention reply or quote of one post on one account is

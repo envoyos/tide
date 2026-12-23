@@ -124,10 +124,9 @@ layer(TestFeatures)("SuggestionMedia", (it) => {
         )
       }))
 
-    it.effect("an image for a reply: InvalidRequest, mediaId", () =>
+    it.effect("an image for a reply, which holds none: Conflict, mediaLimit", () =>
       Effect.gen(function*() {
         const media = yield* SuggestionMedia
-        const storage = yield* ObjectStorage
         const { user } = yield* ownerFixture
         const account = yield* (yield* Accounts).create(user.id, accountInput("sample123"))
         yield* savePosts(user.id, [plainPost({ id: TARGET })])
@@ -138,11 +137,11 @@ layer(TestFeatures)("SuggestionMedia", (it) => {
           { dryRun: false }
         )).suggestion
 
-        const upload = yield* media.upload(user.id, made.id, { contentType: "image/png", bytes: IMAGE.length })
-        yield* storage.put(keyOfSignedUrl(upload.url), { body: IMAGE, contentType: "image/png" })
-        const error = yield* media.confirm(user.id, USER, made.id, upload.mediaId, 0).pipe(Effect.flip)
+        const error = yield* media.upload(user.id, made.id, { contentType: "image/png", bytes: IMAGE.length }).pipe(
+          Effect.flip
+        )
 
-        assert.deepStrictEqual(error, new InvalidRequest({ field: "mediaId", problem: "notAllowed" }))
+        assert.deepStrictEqual(error, new Conflict({ reason: "mediaLimit" }))
       }))
 
     it.effect("a GIF uploaded as a PNG: refused at confirm, the file deleted", () =>
@@ -220,6 +219,40 @@ layer(TestFeatures)("SuggestionMedia", (it) => {
         const error = yield* media.upload(user.id, made.id, { contentType: "image/png", bytes: 100 }).pipe(Effect.flip)
 
         assert.deepStrictEqual(error, new Conflict({ reason: "mediaLimit" }))
+      }))
+
+    it.effect("a thread's fifth image: added on another part, refused on a full one", () =>
+      Effect.gen(function*() {
+        const media = yield* SuggestionMedia
+        const storage = yield* ObjectStorage
+        const { user } = yield* ownerFixture
+        const account = yield* (yield* Accounts).create(user.id, accountInput("sample123"))
+        const made = (yield* (yield* Suggestions).create(
+          user.id,
+          USER,
+          {
+            account: account.id,
+            kind: "thread",
+            draft: { kind: "thread", parts: [{ text: "One" }, { text: "Two" }] }
+          },
+          { dryRun: false }
+        )).suggestion
+        const uploaded = Effect.gen(function*() {
+          const upload = yield* media.upload(user.id, made.id, { contentType: "image/png", bytes: IMAGE.length })
+          yield* storage.put(keyOfSignedUrl(upload.url), { body: IMAGE, contentType: "image/png" })
+          return upload.mediaId
+        })
+        for (let n = 0; n < 4; n++) yield* media.confirm(user.id, USER, made.id, yield* uploaded, 0)
+
+        const full = yield* media.confirm(user.id, USER, made.id, yield* uploaded, 0).pipe(Effect.flip)
+        const fifth = yield* uploaded
+        const confirmed = yield* media.confirm(user.id, USER, made.id, fifth, 1)
+
+        assert.deepStrictEqual(full, new InvalidRequest({ field: "mediaId", problem: "notAllowed" }))
+        assert.deepStrictEqual(
+          confirmed.yourDraft?.kind === "thread" ? confirmed.yourDraft.parts.map((part) => part.media?.length) : [],
+          [4, 1]
+        )
       }))
 
     it.effect("another user's suggestion: NotFound", () =>

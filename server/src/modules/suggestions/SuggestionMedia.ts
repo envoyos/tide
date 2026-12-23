@@ -2,7 +2,7 @@ import { MediaUpload } from "@envoyos/tide-domain/api/SuggestionsApi"
 import { Conflict, InvalidRequest, NotFound } from "@envoyos/tide-domain/Errors"
 import type { MediaId, SuggestionId, UserId } from "@envoyos/tide-domain/Ids"
 import type { Origin } from "@envoyos/tide-domain/Origin"
-import { DRAFT_MEDIA, DRAFT_MEDIA_COUNT, withMedia, withoutMedia } from "@envoyos/tide-domain/suggestions/Draft"
+import { type Draft, DRAFT_MEDIA, mediaCapacity, withMedia, withoutMedia } from "@envoyos/tide-domain/suggestions/Draft"
 import { isOpen } from "@envoyos/tide-domain/suggestions/Lifecycle"
 import type { Suggestion } from "@envoyos/tide-domain/suggestions/Suggestion"
 import { and, count, eq, inArray, isNotNull, isNull, lt, or } from "drizzle-orm"
@@ -34,9 +34,16 @@ const EXTENSION = { "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp
 
 type DraftType = keyof typeof DRAFT_MEDIA
 
+/** The draft an image confirmed by `by` goes into: the author's untouched proposal, else the owner's version. */
+const draftFor = (
+  by: Origin,
+  current: { readonly status: string; readonly draft: Draft; readonly yourDraft: Draft | null }
+): "draft" | "yourDraft" =>
+  by.kind !== "owner" && current.status === "proposed" && current.yourDraft === null ? "draft" : "yourDraft"
+
 /**
  * Images for a draft, uploaded by the browser or agent straight to storage, never through the server: a five-minute
- * upload link for an image of X's types and sizes (at most four a suggestion, within the user's storage), then a
+ * upload link for an image of X's types and sizes (at most four a post, or a thread's part, within the user's storage), then a
  * confirm that checks the file is what it said (type, size), reads its dimensions and writes it into a draft: the
  * author's while it is their proposal the owner hasn't edited, else the owner's version. A sweep deletes images of
  * closed drafts after a while, of suggestions gone, and uploads never confirmed.
@@ -101,7 +108,12 @@ export class SuggestionMedia extends Context.Service<SuggestionMedia, {
         const [held] = yield* db.select({ n: count() }).from(storedMedia).where(
           and(eq(storedMedia.userId, owner(userId)), eq(storedMedia.suggestionId, id as `suggestion_${string}`))
         ).pipe(Effect.orDie)
-        if ((held?.n ?? 0) >= DRAFT_MEDIA_COUNT) return yield* new Conflict({ reason: "mediaLimit" })
+        // The part is named only at confirm, so an upload counts against the whole draft; confirm checks the part.
+        const capacity = Math.max(
+          mediaCapacity(suggestion.draft),
+          suggestion.yourDraft === null ? 0 : mediaCapacity(suggestion.yourDraft)
+        )
+        if ((held?.n ?? 0) >= capacity) return yield* new Conflict({ reason: "mediaLimit" })
 
         // Pending until confirmed; its declared size counts towards the limit meanwhile.
         const mediaId = typeid("media").toString() as `media_${string}`
@@ -144,8 +156,11 @@ export class SuggestionMedia extends Context.Service<SuggestionMedia, {
         function*(userId: UserId, by: Origin, id: SuggestionId, mediaId: MediaId, part: number) {
           const suggestion = yield* suggestionOf(userId, id)
           const row = yield* mediaOf(userId, id, mediaId)
-          // Replies, articles and video ideas hold no images; a thread only on the parts it has.
-          if (withMedia(suggestion.draft, mediaId as MediaId, part) === undefined) {
+          // Replies, articles and video ideas hold no images; a thread only on the parts it has, four a part.
+          const target = draftFor(by, suggestion) === "draft"
+            ? suggestion.draft
+            : suggestion.yourDraft ?? suggestion.draft
+          if (withMedia(target, mediaId, part) === undefined) {
             return yield* new InvalidRequest({ field: "mediaId", problem: "notAllowed" })
           }
 
@@ -180,9 +195,8 @@ export class SuggestionMedia extends Context.Service<SuggestionMedia, {
           return yield* move(userId, by, id, {
             to: (current) => current.status,
             allowed: () => true,
-            // The author adds to its own untouched proposal; anyone else's image is the owner's version.
             changes: (current) =>
-              by.kind !== "owner" && current.status === "proposed" && current.yourDraft === null
+              draftFor(by, current) === "draft"
                 ? { draft: withMedia(current.draft, mediaId, part) ?? current.draft }
                 : { yourDraft: withMedia(current.yourDraft ?? current.draft, mediaId, part) ?? current.yourDraft },
             event: () => undefined

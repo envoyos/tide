@@ -6,7 +6,7 @@ import { Created, MediaUpload, Scheduled, SuggestionDetail } from "@envoyos/tide
 import { Conflict, InvalidRequest, NotFound } from "@envoyos/tide-domain/Errors"
 import type { MediaId, SuggestionId, XPostId } from "@envoyos/tide-domain/Ids"
 import { scheduleWarnings } from "@envoyos/tide-domain/plan/Timing"
-import { DRAFT_MEDIA, DRAFT_MEDIA_COUNT, mediaOf, withMedia } from "@envoyos/tide-domain/suggestions/Draft"
+import { DRAFT_MEDIA, mediaCapacity, mediaOf, withMedia } from "@envoyos/tide-domain/suggestions/Draft"
 import { feedbackOf } from "@envoyos/tide-domain/suggestions/Feedback"
 import { answersPost, isOriginal } from "@envoyos/tide-domain/suggestions/Kinds"
 import { effectiveDraft, isOpen } from "@envoyos/tide-domain/suggestions/Lifecycle"
@@ -219,7 +219,8 @@ export const SuggestionsGroupLive = HttpApiBuilder.group(
           if (payload.bytes > DRAFT_MEDIA[payload.contentType]) {
             return yield* new InvalidRequest({ field: "bytes", problem: "outOfRange" })
           }
-          if (mediaOf(effectiveDraft(suggestion)).length >= DRAFT_MEDIA_COUNT) {
+          const draft = effectiveDraft(suggestion)
+          if (mediaOf(draft).length >= mediaCapacity(draft)) {
             return yield* new Conflict({ reason: "mediaLimit" })
           }
           const mediaId = previewId("media", nextNumber(preview.world)) as MediaId

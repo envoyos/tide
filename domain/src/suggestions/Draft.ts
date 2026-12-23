@@ -24,7 +24,7 @@ export const DRAFT_MEDIA = {
 } as const
 
 /**
- * The most images a draft (or a thread's part) holds.
+ * The most images a quote, post or visual holds, and each part of a thread, as on X.
  *
  * @stability unstable
  * @category constants
@@ -240,8 +240,33 @@ export const mediaOf = (draft: Draft): ReadonlyArray<MediaId> => {
   }
 }
 
-const appended = (media: ReadonlyArray<MediaId> | undefined, id: MediaId) =>
-  media?.includes(id) ? media : [...(media ?? []), id]
+/**
+ * The most images `draft` holds in all: `DRAFT_MEDIA_COUNT` for a quote, post or visual, that many for each part of a
+ * thread, none for the other kinds.
+ *
+ * @stability unstable
+ * @category getters
+ * @since 0.1.0
+ */
+export const mediaCapacity = (draft: Draft): number => {
+  switch (draft.kind) {
+    case "quote":
+    case "post":
+    case "visual":
+      return DRAFT_MEDIA_COUNT
+    case "thread":
+      return DRAFT_MEDIA_COUNT * draft.parts.length
+    default:
+      return 0
+  }
+}
+
+// `undefined` when `media` is full and `id` isn't in it already.
+const appended = (media: ReadonlyArray<MediaId> | undefined, id: MediaId) => {
+  if (media?.includes(id)) return media
+  if ((media?.length ?? 0) >= DRAFT_MEDIA_COUNT) return undefined
+  return [...(media ?? []), id]
+}
 
 const removed = <A extends { readonly media?: ReadonlyArray<MediaId> }>(value: A, id: MediaId): A => {
   if (value.media === undefined) return value
@@ -251,8 +276,8 @@ const removed = <A extends { readonly media?: ReadonlyArray<MediaId> }>(value: A
 }
 
 /**
- * `draft` with the image `id` added (in a thread, to its part `part`); `undefined` for a kind that holds no images or a
- * part the thread doesn't have.
+ * `draft` with the image `id` added (in a thread, to its part `part`); `undefined` for a kind that holds no images, a
+ * part the thread doesn't have, or a draft or part that already holds `DRAFT_MEDIA_COUNT` images.
  *
  * **Example** (An image on a thread's second part)
  *
@@ -274,14 +299,15 @@ export const withMedia = (draft: Draft, id: MediaId, part: number): Draft | unde
   switch (draft.kind) {
     case "quote":
     case "post":
-    case "visual":
-      return { ...draft, media: appended(draft.media, id) }
-    case "thread":
-      if (part < 0 || part >= draft.parts.length) return undefined
-      return {
-        ...draft,
-        parts: draft.parts.map((each, index) => index === part ? { ...each, media: appended(each.media, id) } : each)
-      }
+    case "visual": {
+      const media = appended(draft.media, id)
+      return media === undefined ? undefined : { ...draft, media }
+    }
+    case "thread": {
+      const media = appended(draft.parts[part]?.media, id)
+      if (part < 0 || part >= draft.parts.length || media === undefined) return undefined
+      return { ...draft, parts: draft.parts.map((each, index) => index === part ? { ...each, media } : each) }
+    }
     default:
       return undefined
   }
