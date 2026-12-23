@@ -6,7 +6,7 @@ import { userId } from "../users/tables.ts"
 
 /**
  * Each user's security log, written in the transaction of what it records (`AuditLog.record`). The client's address
- * is kept only as a salted hash (`AUDIT_IP_SALT`).
+ * is kept only as a salted hash (`TIDE_AUDIT_IP_SALT`).
  *
  * @stability unstable
  * @category operations

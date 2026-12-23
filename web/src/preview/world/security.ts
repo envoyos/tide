@@ -35,22 +35,14 @@ export const devicesOf = (cast: Cast, userId: UserId, now: number): Array<Device
   ]
 }
 
-/** The security log, newest first: sign-ins, devices and passkeys over the person's time on tide. */
+/** The security log, newest first: devices and X accounts over the person's time on tide. */
 export const securityLogOf = (cast: Cast, now: number): ReadonlyArray<AuditEvent> => {
   const entries: ReadonlyArray<readonly [AuditEvent["kind"], string, string, number]> = cast.scenario === "newPerson" ?
+    [] :
     [
-      ["signedIn", "Signed in on Chrome on macOS", "Chrome on macOS", 6 * DAY],
-      ["signedUp", "Joined tide with an invite", "Chrome on macOS", 70 * DAY]
-    ] :
-    [
-      ["signedIn", "Signed in on Chrome on macOS", "Chrome on macOS", 6 * DAY],
-      ["sessionEnded", "Ended the session on Edge on Windows", "Chrome on macOS", 8 * DAY],
-      ["signedIn", "Signed in on Safari on iPhone", "Safari on iPhone", 12 * DAY],
       ["deviceCreated", "Added the device Local API client", "Chrome on macOS", 30 * DAY],
-      ["passkeyAdded", "Added the passkey Google Password Manager on Android", "Chrome on Android", 40 * DAY],
       ["accountVerified", `Verified @${cast.accounts[0]?.handle ?? "mayabuilds"}`, "the extension", 60 * DAY],
-      ["deviceCreated", "Paired the device Chrome on macOS (ingest, read, ask)", "Chrome on macOS", 60 * DAY],
-      ["signedUp", "Joined tide with an invite", "Chrome on macOS", 70 * DAY]
+      ["deviceCreated", "Paired the device Chrome on macOS (ingest, read, ask)", "Chrome on macOS", 60 * DAY]
     ]
   return entries.map(([kind, summary, from, ago], index) =>
     new AuditEvent({ id: previewId("audit", index + 1) as AuditEventId, kind, summary, from, at: at(now, ago) })

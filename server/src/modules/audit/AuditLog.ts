@@ -1,4 +1,4 @@
-// The security log: what happened to a user's sign-in, sessions and devices, written in the transaction of the change
+// The security log: what happened to a user's devices and X accounts, written in the transaction of the change
 // (`record`), so a change never lands without its entry. The client is a salted hash of its address and what it was
 // ("Chrome on Mac", or the device's name), never the address itself.
 import { AuditEvent, type AuditEventKind } from "@envoyos/tide-domain/audit/AuditEvent"

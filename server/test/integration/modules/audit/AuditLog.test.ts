@@ -15,7 +15,7 @@ layer(TestFeatures)("AuditLog", (it) => {
         const db = yield* Database
         const { user } = yield* ownerFixture
         for (const summary of ["first", "second", "third"]) {
-          yield* audit.record(db, { userId: user.id, kind: "signedIn", summary, client: testClient })
+          yield* audit.record(db, { userId: user.id, kind: "accountVerified", summary, client: testClient })
         }
 
         const first = yield* audit.list(user.id, { size: 2 })
@@ -32,7 +32,12 @@ layer(TestFeatures)("AuditLog", (it) => {
         const db = yield* Database
         const owner = yield* ownerFixture
         const other = yield* ownerFixture
-        yield* audit.record(db, { userId: owner.user.id, kind: "signedIn", summary: "owner's", client: testClient })
+        yield* audit.record(db, {
+          userId: owner.user.id,
+          kind: "accountVerified",
+          summary: "owner's",
+          client: testClient
+        })
 
         assert.deepStrictEqual((yield* audit.list(other.user.id, { size: 10 })).items, [])
       }))
@@ -42,7 +47,7 @@ layer(TestFeatures)("AuditLog", (it) => {
         const audit = yield* AuditLog
         const db = yield* Database
         const { user } = yield* ownerFixture
-        yield* audit.record(db, { userId: user.id, kind: "signedIn", summary: "s", client: testClient })
+        yield* audit.record(db, { userId: user.id, kind: "accountVerified", summary: "s", client: testClient })
 
         const rows = yield* db.select().from(auditEvents).where(eq(auditEvents.userId, user.id))
 

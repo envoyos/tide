@@ -6,39 +6,19 @@ import { SettingsRow, SettingsSection } from "@envoyos/tide-ui/tide/settings/set
 import { format } from "date-fns"
 import * as DateTime from "effect/DateTime"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
-import {
-  AtSignIcon,
-  BadgeCheckIcon,
-  KeyRoundIcon,
-  LogInIcon,
-  LogOutIcon,
-  MonitorSmartphoneIcon,
-  UserPlusIcon
-} from "lucide-react"
+import { AtSignIcon, BadgeCheckIcon, MonitorSmartphoneIcon } from "lucide-react"
 import { type ReactNode, useCallback, useState } from "react"
 import { securityLogAtom } from "../atoms/settings.ts"
 import { Loaded } from "./Loaded.tsx"
 
-const SIGN_IN = <LogInIcon />
-const SIGN_OUT = <LogOutIcon />
 const DEVICE = <MonitorSmartphoneIcon />
-const PASSKEY = <KeyRoundIcon />
 const VERIFIED = <BadgeCheckIcon />
-const JOINED = <UserPlusIcon />
 const ACCOUNT = <AtSignIcon />
 
 const ICONS: Readonly<Record<AuditEventKind, ReactNode>> = {
-  signedUp: JOINED,
-  signedIn: SIGN_IN,
-  signedOut: SIGN_OUT,
-  signedOutEverywhere: SIGN_OUT,
-  sessionEnded: SIGN_OUT,
   deviceCreated: DEVICE,
   deviceRenamed: DEVICE,
   deviceRevoked: DEVICE,
-  passkeyAdded: PASSKEY,
-  passkeyRenamed: PASSKEY,
-  passkeyRemoved: PASSKEY,
   accountVerified: VERIFIED,
   accountDeleted: ACCOUNT
 }
@@ -47,7 +27,7 @@ const SAMPLE = {
   items: [1, 2, 3].map((n) =>
     new AuditEvent({
       id: AuditEventId.make(`audit_01jf8zq3m27ab8c4d5e6f7g8h${n}`),
-      kind: "signedIn",
+      kind: "accountVerified",
       summary: "Something that happened to your account",
       from: "A browser",
       at: DateTime.makeUnsafe(0)
@@ -56,7 +36,7 @@ const SAMPLE = {
   nextPageToken: null
 }
 
-/** The security log, newest first: sign-ins, sessions, devices and passkeys, 20 at a time. */
+/** The security log, newest first: devices and X accounts, 20 at a time. */
 export function SecurityLogCard() {
   const [pages, setPages] = useState<ReadonlyArray<string>>([""])
   const more = useCallback(
