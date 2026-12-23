@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 
 import { Avatar } from "@envoyos/tide-ui/avatar"
 import { Button } from "@envoyos/tide-ui/button"
@@ -14,6 +14,9 @@ const ROLES = ["Owner", "Editor", "Viewer"] as const
 
 export default function Basic() {
   const [copied, setCopied] = useState(false)
+  // One reset timer, restarted on each copy, so rapid presses keep "Copied" up until the last one settles.
+  const reset = useRef(0)
+  useEffect(() => () => window.clearTimeout(reset.current), [])
   const copy = useCallback(async () => {
     try {
       await navigator.clipboard.writeText("https://app.example.com/p/website")
@@ -22,7 +25,8 @@ export default function Basic() {
       return
     }
     setCopied(true)
-    window.setTimeout(() => setCopied(false), 1500)
+    window.clearTimeout(reset.current)
+    reset.current = window.setTimeout(() => setCopied(false), 1500)
   }, [])
   return (
     <Popover>
