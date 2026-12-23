@@ -15,7 +15,9 @@ export default function Controlled() {
     <Field className="max-w-80">
       <FieldLabel>
         Storage for backups
-        <TextMorph className="text-fg tabular-nums">{formatPercent(value)}</TextMorph>
+        <span aria-hidden="true">
+          <TextMorph className="text-fg tabular-nums">{formatPercent(value)}</TextMorph>
+        </span>
       </FieldLabel>
       <Slider
         value={value}
@@ -23,6 +25,7 @@ export default function Controlled() {
         min={0}
         max={100}
         step={5}
+        format={formatPercent}
         formatValue={formatPercent}
       />
       <FieldDescription>

@@ -26,12 +26,24 @@ const PROPS = [
     description: "When the drag ends; also a selection haptic."
   },
   { name: "min / max / step / largeStep", type: "number", description: "Bounds and increments." },
+  {
+    name: "format",
+    type: "Intl.NumberFormatOptions | (value) => string",
+    description: "What screen readers hear for the value. Pass the same format as formatValue."
+  },
   { name: "formatValue", type: "(value: number) => string", description: "What the bubble shows." },
   {
     name: "thumbLabels",
     type: "readonly string[]",
+    default: "[\"Value\", \"End\"]",
     description: "Accessible names, one per thumb."
-  }
+  },
+  {
+    name: "minStepsBetweenThumbs",
+    type: "number",
+    description: "How many steps apart the thumbs of a range stay."
+  },
+  { name: "disabled", type: "boolean", description: "Or from the surrounding Field." }
 ] as const
 
 export default function SliderPage() {

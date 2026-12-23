@@ -17,9 +17,19 @@ export default function Single() {
     <Field className="max-w-80">
       <FieldLabel>
         Sales tax rate
-        <TextMorph className="text-fg tabular-nums">{formatRate(rate)}</TextMorph>
+        <span aria-hidden="true">
+          <TextMorph className="text-fg tabular-nums">{formatRate(rate)}</TextMorph>
+        </span>
       </FieldLabel>
-      <Slider value={rate} onValueChange={change} min={0} max={0.1} step={0.005} formatValue={formatRate} />
+      <Slider
+        value={rate}
+        onValueChange={change}
+        min={0}
+        max={0.1}
+        step={0.005}
+        format={formatRate}
+        formatValue={formatRate}
+      />
       <FieldDescription>
         <TextMorph className="tabular-nums">
           {`${MONEY.format(ORDER_TOTAL * rate)} on a ${MONEY.format(ORDER_TOTAL)} order`}

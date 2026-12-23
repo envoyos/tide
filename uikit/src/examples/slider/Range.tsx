@@ -20,7 +20,9 @@ export default function Range() {
     <Field className="max-w-80">
       <FieldLabel>
         Price range
-        <TextMorph className="text-fg tabular-nums">{`${formatPrice(low)} to ${formatPrice(high)}`}</TextMorph>
+        <span aria-hidden="true">
+          <TextMorph className="text-fg tabular-nums">{`${formatPrice(low)} to ${formatPrice(high)}`}</TextMorph>
+        </span>
       </FieldLabel>
       <Slider
         value={range}
@@ -28,6 +30,7 @@ export default function Range() {
         min={0}
         max={1000}
         step={50}
+        format={formatPrice}
         formatValue={formatPrice}
         thumbLabels={RANGE_LABELS}
       />
