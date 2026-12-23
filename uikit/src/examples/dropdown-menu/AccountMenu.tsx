@@ -10,7 +10,7 @@ import {
 import { toast } from "@envoyos/tide-ui/toast"
 import { CreditCardIcon, KeyboardIcon, LogOutIcon, SettingsIcon, UserIcon } from "lucide-react"
 
-import { avatar } from "../../docs/samples/team.ts"
+import { avatar, teamMember } from "../../docs/samples/team.ts"
 
 const SETTINGS = <SettingsIcon aria-hidden="true" />
 const USER = <UserIcon aria-hidden="true" />
@@ -18,7 +18,7 @@ const CARD = <CreditCardIcon aria-hidden="true" />
 const KEYBOARD = <KeyboardIcon aria-hidden="true" />
 const LOG_OUT = <LogOutIcon aria-hidden="true" />
 
-const ME = { name: "Guillermo Rauch", username: "rauchg", email: "guillermo@example.com" } as const
+const ME = teamMember("rauchg")
 
 const ACCOUNT_ACTIONS: Record<string, string> = {
   profile: "Opened your profile",
