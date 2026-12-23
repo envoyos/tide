@@ -15,7 +15,7 @@ export const meta: PageMeta = {
   group: "Home",
   order: 4,
   lead:
-    "A quiet line on Home when an account looks unwell today: the leading flag in words, Why? for the explanation, and hidden for the day on close.",
+    "A quiet line on Growth when an account looks unwell today: the leading flag in words, Why? for the explanation, and hidden for the day on close.",
   uses: []
 }
 
@@ -75,8 +75,8 @@ export default function HealthBannerPage() {
       </Preview>
       <Note>
         It informs and never stops anything. A reach drop leads, then an unfollow spike, no posts, a posting burst and
-        few replies; a stale capture never makes a banner, since Home already nudges to capture. Closing hides it until
-        tomorrow in this browser. Why? opens a sheet with every flag and tide's explanation, or says there's none yet.
+        few replies. A stale capture never makes a banner. Closing hides it until tomorrow. Why? opens a sheet with
+        every flag and tide's explanation, or says there's none yet, and links to the account's health over four weeks.
       </Note>
     </Section>
   )
