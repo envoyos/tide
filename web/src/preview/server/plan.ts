@@ -80,7 +80,7 @@ export const PlanGroupLive = HttpApiBuilder.group(
               day: day.day,
               gap: day.gap,
               posts: day.posts.map((post) => ({
-                suggestionId: post.suggestionId as never,
+                suggestionId: post.suggestionId,
                 kind: post.kind,
                 text: post.text,
                 at: DateTime.makeUnsafe(post.at),

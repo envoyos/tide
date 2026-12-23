@@ -65,7 +65,7 @@ export class Reminder extends Schema.Class<Reminder>("@envoyos/tide-domain/plan/
  * @since 0.0.1
  */
 export interface WeekPost {
-  readonly suggestionId: string | null
+  readonly suggestionId: SuggestionId | null
   readonly kind: SuggestionKind
   readonly text: string
   readonly at: number

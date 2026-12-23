@@ -1,5 +1,5 @@
 import type { NotFound } from "@envoyos/tide-domain/Errors"
-import type { AccountId, SuggestionId, UserId } from "@envoyos/tide-domain/Ids"
+import { type AccountId, SuggestionId, type UserId } from "@envoyos/tide-domain/Ids"
 import { weekFrom, weekOf, WeekPlan, type WeekPost } from "@envoyos/tide-domain/plan/Plan"
 import { nextSlots } from "@envoyos/tide-domain/plan/Timing"
 import { textOf } from "@envoyos/tide-domain/suggestions/Draft"
@@ -12,12 +12,15 @@ import * as DateTime from "effect/DateTime"
 import * as Duration from "effect/Duration"
 import * as Effect from "effect/Effect"
 import * as Layer from "effect/Layer"
+import * as Schema from "effect/Schema"
 import { Database } from "../../platform/db/Database.ts"
 import { Accounts } from "../accounts/Accounts.ts"
 import { posts } from "../posts/tables.ts"
 import { Results } from "../results/Results.ts"
 import { UserSettings } from "../settings/UserSettings.ts"
 import { suggestions } from "../suggestions/tables.ts"
+
+const isSuggestionId = Schema.is(SuggestionId)
 
 /** Timing looks this many days ahead. */
 const TIMING_DAYS = 3
@@ -54,17 +57,16 @@ export class Plans extends Context.Service<Plans, {
         const days = weekFrom(start ?? dayOf((yield* DateTime.now).epochMilliseconds, timeZone), timeZone)
         const from = DateTime.makeUnsafe(days[0]!.start)
         const to = DateTime.makeUnsafe(days[6]!.end)
-        const owner = userId
 
         const scheduled = yield* db.select().from(suggestions).where(and(
-          eq(suggestions.userId, owner),
+          eq(suggestions.userId, userId),
           eq(suggestions.accountId, accountId),
           eq(suggestions.status, "scheduled"),
           gte(suggestions.scheduledAt, from),
           lt(suggestions.scheduledAt, to)
         )).pipe(Effect.orDie)
         const made = account.xUserId === null ? [] : yield* db.select({ post: posts.post }).from(posts).where(and(
-          eq(posts.userId, owner),
+          eq(posts.userId, userId),
           eq(posts.authorXUserId, account.xUserId),
           isNull(posts.deletedAt),
           gte(posts.createdAt, from),
@@ -92,9 +94,10 @@ export class Plans extends Context.Service<Plans, {
           }))
         ]
 
+        // A link's id is a plain string; a `partOf` link's names a suggestion.
         const partOf = new Map(scheduled.map((row) => [
-          row.id as string,
-          (row.links ?? []).flatMap((link) => link.type === "partOf" ? [link.id as SuggestionId] : [])
+          row.id,
+          (row.links ?? []).flatMap((link) => link.type === "partOf" && isSuggestionId(link.id) ? [link.id] : [])
         ]))
         return new WeekPlan({
           accountId,
@@ -103,7 +106,7 @@ export class Plans extends Context.Service<Plans, {
             day: day.day,
             gap: day.gap,
             posts: day.posts.map((post) => ({
-              suggestionId: post.suggestionId as never,
+              suggestionId: post.suggestionId,
               kind: post.kind,
               text: post.text,
               at: DateTime.makeUnsafe(post.at),

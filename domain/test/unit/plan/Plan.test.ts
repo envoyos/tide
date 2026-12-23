@@ -1,4 +1,5 @@
 import { assert, describe, it } from "@effect/vitest"
+import { SuggestionId } from "@envoyos/tide-domain/Ids"
 import { weekFrom, weekOf } from "@envoyos/tide-domain/plan/Plan"
 import { Day } from "@envoyos/tide-domain/time/LocalClock"
 
@@ -9,7 +10,13 @@ const DAYS = [
   { day: Day.make("2026-12-07"), start: MON, end: MON + DAY },
   { day: Day.make("2026-12-08"), start: MON + DAY, end: MON + 2 * DAY }
 ]
-const POST = { suggestionId: "s1", kind: "post" as const, text: "A post", posted: false, original: true }
+const POST = {
+  suggestionId: SuggestionId.make("suggestion_01m9d3xr80f8dr5gymwqvafe69"),
+  kind: "post" as const,
+  text: "A post",
+  posted: false,
+  original: true
+}
 
 describe("weekOf", () => {
   it("a post on Monday: Monday planned, Tuesday a gap", () => {
@@ -24,7 +31,7 @@ describe("weekOf", () => {
   it("two posts half an hour apart: each warned it is too close", () => {
     const week = weekOf(DAYS, [
       { ...POST, at: MON + 9 * 3_600_000 },
-      { ...POST, suggestionId: "s2", at: MON + 9.5 * 3_600_000 }
+      { ...POST, suggestionId: SuggestionId.make("suggestion_01m9d3xr80f8dr5gymwqvafe70"), at: MON + 9.5 * 3_600_000 }
     ], UTC)
 
     assert.deepStrictEqual(week[0]!.posts.map((post) => post.warnings.map((warning) => warning.rule)), [
@@ -42,7 +49,7 @@ describe("weekOf", () => {
   it("a post already made: no warnings", () => {
     const week = weekOf(DAYS, [
       { ...POST, posted: true, at: MON + 9 * 3_600_000 },
-      { ...POST, suggestionId: "s2", at: MON + 9.5 * 3_600_000 }
+      { ...POST, suggestionId: SuggestionId.make("suggestion_01m9d3xr80f8dr5gymwqvafe70"), at: MON + 9.5 * 3_600_000 }
     ], UTC)
 
     assert.deepStrictEqual(week[0]!.posts.map((post) => post.warnings.length), [0, 1])
