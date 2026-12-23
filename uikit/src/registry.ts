@@ -1,9 +1,81 @@
 import type { ComponentType } from "react"
 
+import {
+  ActivityIcon,
+  BookOpenIcon,
+  BrainIcon,
+  CalendarIcon,
+  ChartColumnIcon,
+  CompassIcon,
+  DropletIcon,
+  FileTextIcon,
+  HouseIcon,
+  LayersIcon,
+  LayoutGridIcon,
+  LayoutPanelLeftIcon,
+  LightbulbIcon,
+  ListIcon,
+  type LucideIcon,
+  MessageCircleIcon,
+  MessageCircleQuestionMarkIcon,
+  MousePointerClickIcon,
+  PackageIcon,
+  PaletteIcon,
+  RssIcon,
+  SettingsIcon,
+  SparklesIcon,
+  TableIcon,
+  TextCursorInputIcon,
+  UsersIcon
+} from "lucide-react"
+
+export type Section = "brand" | "foundations" | "components" | "product"
+
+export const SECTIONS: ReadonlyArray<{ readonly id: Section; readonly label: string }> = [
+  { id: "brand", label: "Brand" },
+  { id: "foundations", label: "Foundations" },
+  { id: "components", label: "Components" },
+  { id: "product", label: "Product" }
+]
+
+/** Every sidebar group: its section and icon. Key order is the order groups are listed in. */
+export const GROUPS = {
+  Logo: { section: "brand", icon: DropletIcon },
+  Basics: { section: "foundations", icon: PaletteIcon },
+  Motion: { section: "foundations", icon: SparklesIcon },
+  Actions: { section: "components", icon: MousePointerClickIcon },
+  Forms: { section: "components", icon: TextCursorInputIcon },
+  Overlays: { section: "components", icon: LayersIcon },
+  Menus: { section: "components", icon: ListIcon },
+  Navigation: { section: "components", icon: CompassIcon },
+  Display: { section: "components", icon: LayoutGridIcon },
+  Feedback: { section: "components", icon: MessageCircleIcon },
+  Layout: { section: "components", icon: LayoutPanelLeftIcon },
+  Data: { section: "components", icon: TableIcon },
+  Reference: { section: "components", icon: BookOpenIcon },
+  Posts: { section: "product", icon: FileTextIcon },
+  People: { section: "product", icon: UsersIcon },
+  Activity: { section: "product", icon: ActivityIcon },
+  Home: { section: "product", icon: HouseIcon },
+  Suggestions: { section: "product", icon: LightbulbIcon },
+  Ask: { section: "product", icon: MessageCircleQuestionMarkIcon },
+  Memory: { section: "product", icon: BrainIcon },
+  Results: { section: "product", icon: ChartColumnIcon },
+  Planning: { section: "product", icon: CalendarIcon },
+  Feed: { section: "product", icon: RssIcon },
+  Settings: { section: "product", icon: SettingsIcon },
+  /** Kit components that no screen in the app renders yet. */
+  "No screen yet": { section: "product", icon: PackageIcon }
+} as const satisfies Readonly<Record<string, { readonly section: Section; readonly icon: LucideIcon }>>
+
+export type Group = keyof typeof GROUPS
+
+const GROUP_ORDER = Object.keys(GROUPS)
+
 export interface PageMeta {
   readonly title: string
   /** Sidebar group inside its section. */
-  readonly group: string
+  readonly group: Group
   readonly order?: number
   /** One line under the page title. */
   readonly lead?: string
@@ -16,8 +88,6 @@ interface PageModule {
   readonly default: ComponentType
 }
 
-export type Section = "brand" | "foundations" | "components" | "product"
-
 export interface DocPage {
   readonly section: Section
   readonly slug: string
@@ -27,41 +97,12 @@ export interface DocPage {
 
 const modules = import.meta.glob<PageModule>("./pages/*/*.tsx", { eager: true })
 
-export const SECTIONS: ReadonlyArray<{ readonly id: Section; readonly label: string }> = [
-  { id: "brand", label: "Brand" },
-  { id: "foundations", label: "Foundations" },
-  { id: "components", label: "Components" },
-  { id: "product", label: "Product" }
-]
-
-const GROUP_ORDER = [
-  "Logo",
-  "Basics",
-  "Motion",
-  "Actions",
-  "Forms",
-  "Overlays",
-  "Menus",
-  "Navigation",
-  "Display",
-  "Feedback",
-  "Layout",
-  "Data",
-  "Overview",
-  "Posts",
-  "People",
-  "Activity",
-  "Home",
-  "Suggestions",
-  "Ask",
-  "Memory",
-  "Results",
-  "Feed"
-]
-
 export const PAGES: ReadonlyArray<DocPage> = Object.entries(modules)
   .map(([path, module]) => {
     const [, section = "", file = ""] = /\.\/pages\/([^/]+)\/([^/]+)\.tsx$/.exec(path) ?? []
+    if (GROUPS[module.meta.group].section !== section) {
+      throw new Error(`${path}: group ${module.meta.group} belongs to ${GROUPS[module.meta.group].section}`)
+    }
     return {
       section: section as Section,
       slug: file,
@@ -81,9 +122,8 @@ function sectionRank(section: Section): number {
   return SECTIONS.findIndex((entry) => entry.id === section)
 }
 
-function groupRank(group: string): number {
-  const index = GROUP_ORDER.indexOf(group)
-  return index === -1 ? GROUP_ORDER.length : index
+function groupRank(group: Group): number {
+  return GROUP_ORDER.indexOf(group)
 }
 
 export function findPage(section: string, slug: string): DocPage | undefined {
@@ -92,8 +132,8 @@ export function findPage(section: string, slug: string): DocPage | undefined {
 
 export function groupsOf(
   section: Section
-): ReadonlyArray<{ group: string; pages: ReadonlyArray<DocPage> }> {
-  const groups = new Map<string, Array<DocPage>>()
+): ReadonlyArray<{ group: Group; pages: ReadonlyArray<DocPage> }> {
+  const groups = new Map<Group, Array<DocPage>>()
   for (const page of PAGES) {
     if (page.section !== section) {
       continue

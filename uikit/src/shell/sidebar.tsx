@@ -1,4 +1,4 @@
-import { type ChangeEvent, type ComponentType, useCallback, useDeferredValue, useMemo, useState } from "react"
+import { type ChangeEvent, useCallback, useDeferredValue, useMemo, useState } from "react"
 
 import { Link, useRouterState } from "@tanstack/react-router"
 
@@ -20,47 +20,10 @@ import {
   useSidebar
 } from "@envoyos/tide-ui/sidebar"
 import { type ThemePreference, ThemeSwitch, useTheme } from "@envoyos/tide-ui/theme"
-import {
-  BookOpenIcon,
-  CircleDotIcon,
-  CompassIcon,
-  DropletIcon,
-  GaugeIcon,
-  LayersIcon,
-  LayoutGridIcon,
-  LayoutPanelLeftIcon,
-  ListIcon,
-  type LucideProps,
-  MessageCircleIcon,
-  MonitorIcon,
-  MoonIcon,
-  MousePointerClickIcon,
-  PaletteIcon,
-  SparklesIcon,
-  SunIcon,
-  TableIcon,
-  TextCursorInputIcon
-} from "lucide-react"
+import { MonitorIcon, MoonIcon, SunIcon } from "lucide-react"
 
-import { type DocPage, groupsOf, SECTIONS } from "../registry.ts"
+import { type DocPage, type Group, GROUPS, groupsOf, SECTIONS } from "../registry.ts"
 import { Logo } from "./logo.tsx"
-
-const GROUP_ICONS: Readonly<Record<string, ComponentType<LucideProps>>> = {
-  Logo: DropletIcon,
-  Basics: PaletteIcon,
-  Motion: SparklesIcon,
-  Actions: MousePointerClickIcon,
-  Forms: TextCursorInputIcon,
-  Overlays: LayersIcon,
-  Menus: ListIcon,
-  Navigation: CompassIcon,
-  Display: LayoutGridIcon,
-  Feedback: MessageCircleIcon,
-  Layout: LayoutPanelLeftIcon,
-  Data: TableIcon,
-  Reference: BookOpenIcon,
-  Meters: GaugeIcon
-}
 
 function hrefOf(page: DocPage): string {
   return `/${page.section}/${page.slug}`
@@ -83,14 +46,14 @@ function PageItem({ page, active }: { readonly page: DocPage; readonly active: b
 
 /** A group of one page is that page: a link, with nothing to open. */
 function PageLink(
-  { group, page, active }: { readonly group: string; readonly page: DocPage; readonly active: boolean }
+  { group, page, active }: { readonly group: Group; readonly page: DocPage; readonly active: boolean }
 ) {
   const params = useMemo(() => ({ section: page.section, slug: page.slug }), [page.section, page.slug])
   const renderLink = useCallback(
     (props: Record<string, unknown>) => <Link {...props} to="/$section/$slug" params={params} />,
     [params]
   )
-  const Icon = GROUP_ICONS[group] ?? CircleDotIcon
+  const Icon = GROUPS[group].icon
   return (
     <SidebarMenuItem>
       <SidebarMenuButton render={renderLink} tooltip={page.meta.title} isActive={active}>
@@ -107,7 +70,7 @@ function NavGroup({
   pathname,
   searching
 }: {
-  readonly group: string
+  readonly group: Group
   readonly pages: ReadonlyArray<DocPage>
   readonly pathname: string
   readonly searching: boolean
@@ -117,7 +80,7 @@ function NavGroup({
   const [open, setOpen] = useState(containsActive)
   const [wasActive, setWasActive] = useState(containsActive)
   const expanded = open || searching
-  const Icon = GROUP_ICONS[group] ?? CircleDotIcon
+  const Icon = GROUPS[group].icon
 
   // Navigating into the group opens it; adjusting state during render avoids an extra effect pass.
   if (containsActive !== wasActive) {
