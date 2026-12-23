@@ -145,7 +145,7 @@ function WeekPager() {
           <ChevronLeftIcon aria-hidden="true" />
         </Button>
         <ButtonGroupSeparator />
-        <Button variant="secondary" onClick={today} disabled={offset === 0}>
+        <Button variant="secondary" onClick={today} disabled={offset === 0} focusableWhenDisabled>
           This week
         </Button>
         <ButtonGroupSeparator />
@@ -175,13 +175,28 @@ function ZoomControls() {
           aria-label="Zoom in"
           onClick={zoomIn}
           disabled={step === ZOOM_STEPS.length - 1}
+          focusableWhenDisabled
         >
           <ZoomInIcon aria-hidden="true" />
         </Button>
-        <Button variant="outline" size="icon" aria-label="Reset zoom" onClick={reset} disabled={step === 2}>
+        <Button
+          variant="outline"
+          size="icon"
+          aria-label="Reset zoom"
+          onClick={reset}
+          disabled={step === 2}
+          focusableWhenDisabled
+        >
           <RotateCcwIcon aria-hidden="true" />
         </Button>
-        <Button variant="outline" size="icon" aria-label="Zoom out" onClick={zoomOut} disabled={step === 0}>
+        <Button
+          variant="outline"
+          size="icon"
+          aria-label="Zoom out"
+          onClick={zoomOut}
+          disabled={step === 0}
+          focusableWhenDisabled
+        >
           <ZoomOutIcon aria-hidden="true" />
         </Button>
       </ButtonGroup>

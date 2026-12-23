@@ -16,13 +16,27 @@ export default function Stepper() {
   return (
     <div className="flex flex-col items-center gap-2">
       <ButtonGroup aria-label="Seats">
-        <Button variant="soft" size="icon" aria-label="Remove a seat" onClick={remove} disabled={seats <= MIN_SEATS}>
+        <Button
+          variant="soft"
+          size="icon"
+          aria-label="Remove a seat"
+          onClick={remove}
+          disabled={seats <= MIN_SEATS}
+          focusableWhenDisabled
+        >
           <MinusIcon aria-hidden="true" />
         </Button>
         <ButtonGroupText className="min-w-[88px] justify-center tabular" aria-live="polite">
           {seats} {seats === 1 ? "seat" : "seats"}
         </ButtonGroupText>
-        <Button variant="soft" size="icon" aria-label="Add a seat" onClick={add} disabled={seats >= MAX_SEATS}>
+        <Button
+          variant="soft"
+          size="icon"
+          aria-label="Add a seat"
+          onClick={add}
+          disabled={seats >= MAX_SEATS}
+          focusableWhenDisabled
+        >
           <PlusIcon aria-hidden="true" />
         </Button>
       </ButtonGroup>
