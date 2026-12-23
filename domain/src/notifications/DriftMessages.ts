@@ -41,8 +41,8 @@ export const xChangedMessage = (drift: OperationDrift): string =>
       drift.streak > 1 ? `, ${drift.streak} captures in a row` : ""
     }.`,
     ...(drift.firstFailure === null ? [] : [`First error: ${code(cut(drift.firstFailure, 200))}`]),
-    "Nothing is lost: the captures are kept. Fix the parser in `x/src`, then raise `PARSER_VERSION` in " +
-    "`x/src/ParserVersion.ts`, so the kept captures can be read again."
+    "Nothing is lost: the captures are kept. Fix the parser in `x/src` and raise `PARSER_VERSION` in " +
+    "`x/src/ParserVersion.ts`. Then choose Rebuild from captures in Settings, Extension to read them again."
   ].join("\n\n")
 
 /**
@@ -55,7 +55,8 @@ export const xChangedMessage = (drift: OperationDrift): string =>
 export const xFixedMessage = (operation: string): string =>
   `**Reading X again**\n\n${
     code(operation)
-  } parsed clean in the latest capture. The captures taken while it failed are kept, to read again with the fixed parser.`
+  } parsed clean in the latest capture. The captures taken while it failed are kept: choose Rebuild from captures in ` +
+  `Settings, Extension to read them again with the fixed parser.`
 
 /**
  * Requests on pages tide reads whose operation it doesn't know, seen first today: X may have renamed one tide reads.

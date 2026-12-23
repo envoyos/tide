@@ -32,6 +32,7 @@ describe("TideApi", () => {
       "/tide/brief",
       "/tide/captures/health",
       "/tide/captures/rebuilds",
+      "/tide/captures/restores",
       "/tide/cycles",
       "/tide/devices",
       "/tide/devices/me",

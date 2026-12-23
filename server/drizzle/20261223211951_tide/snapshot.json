@@ -2,11 +2,15 @@
   "type": "base",
   "version": "10",
   "dialect": "postgres",
+<<<<<<<< HEAD:server/drizzle/20261223212344_tide/snapshot.json
 <<<<<<<< HEAD:server/drizzle/20261223212748_tide/snapshot.json
   "id": "12762f31-f3c3-4e80-ba15-35e28275e938",
 ========
   "id": "60944cdd-4169-4f1e-a322-9046e6712109",
 >>>>>>>> e3a741c (feat(events): send live updates through Core live hints):server/drizzle/20261223212344_tide/snapshot.json
+========
+  "id": "2494a839-a95b-4304-ab4a-c1722a5d6612",
+>>>>>>>> afcd911 (feat(capture): start rebuilds and restores from the API as jobs):server/drizzle/20261223211951_tide/snapshot.json
   "prevIds": [
     "00000000-0000-0000-0000-000000000000"
   ],
@@ -2160,6 +2164,26 @@
         "n|sch|public",
         "n|col|public.rebuilds.user_id",
         "n|col|public.rebuilds.started_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "rebuilds",
+        "rebuilds_user_running_idx"
+      ],
+      "writes": [
+        "s|idx|public.rebuilds_user_running_idx",
+        "n|idx|public.rebuilds_user_running_idx",
+        "e|idx|public.rebuilds_user_running_idx",
+        "n|rel|public.rebuilds_user_running_idx"
+      ],
+      "reads": [
+        "n|tbl|public.rebuilds",
+        "n|sch|public",
+        "n|col|public.rebuilds.user_id"
       ]
     },
     {
@@ -10268,6 +10292,19 @@
     {
       "schema": "public",
       "table": "rebuilds",
+      "name": "kind",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "rebuilds",
       "name": "dry_run",
       "type": "boolean",
       "typeSchema": null,
@@ -10307,11 +10344,50 @@
     {
       "schema": "public",
       "table": "rebuilds",
-      "name": "capture_ids",
+      "name": "sample",
       "type": "text",
       "typeSchema": null,
       "notNull": true,
       "dimensions": 1,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "rebuilds",
+      "name": "total",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "rebuilds",
+      "name": "cursor_received_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "rebuilds",
+      "name": "cursor_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
       "default": null,
       "generated": null,
       "identity": null,
@@ -10372,6 +10448,32 @@
     {
       "schema": "public",
       "table": "rebuilds",
+      "name": "device_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "rebuilds",
+      "name": "restore",
+      "type": "jsonb",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "rebuilds",
       "name": "error",
       "type": "text",
       "typeSchema": null,
@@ -10386,6 +10488,19 @@
       "schema": "public",
       "table": "rebuilds",
       "name": "started_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "rebuilds",
+      "name": "updated_at",
       "type": "timestamp with time zone",
       "typeSchema": null,
       "notNull": true,
@@ -14258,6 +14373,26 @@
       ],
       "isUnique": false,
       "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "rebuilds",
+      "name": "rebuilds_user_running_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "user_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": true,
+      "where": "\"status\" = 'running'",
       "with": "",
       "method": "btree",
       "entityType": "indexes"

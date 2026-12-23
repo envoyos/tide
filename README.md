@@ -37,7 +37,7 @@ Verify the release checksums before extracting `extension.zip`. In Chromium, ope
 
 When upgrading from beta.1 or earlier, disable the old extension first. Review any local data you need before removing it. Earlier builds could capture activity on private pages. Do not import an old queue. Revoke the old device in Tide. On manual installs, update the server origin below and restart Tide. Pair again. Reload any open X tabs. Review existing archives, exports and backups separately. Updating does not erase previously captured data.
 
-Parser 3 can read more of your saved history. Settings → Extension shows rebuild history. Upgrading alone does not reprocess older captures. A rebuild can only recover fields present in retained captures. It skips private-page records and leaves the original archive in place.
+Parser 3 can read more of your saved history. Upgrading alone does not reprocess older captures: choose Rebuild from captures in Settings → Extension, check the dry run, then confirm. Restore after reset there brings stored captures back after a database reset. A rebuild can only recover fields present in retained captures. It skips private-page records and leaves the original archive in place.
 
 ## Install a signed release
 

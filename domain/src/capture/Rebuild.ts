@@ -5,7 +5,7 @@
  * @since 0.0.1
  */
 import * as Schema from "effect/Schema"
-import { RebuildId } from "../Ids.ts"
+import { DeviceId, RebuildId } from "../Ids.ts"
 
 /**
  * A capture's parse status: `stored` until parsed, then `parsed`, `partial` (some items failed or some records
@@ -79,8 +79,82 @@ export const RebuildReport = Schema.Struct({
 export type RebuildReport = typeof RebuildReport.Type
 
 /**
- * A rebuild as Settings shows it: real or a dry run, what it selected, how far it got, the parser version it reads
- * with, and how it ended (a dry run's report).
+ * What a restore after a reset found in storage and did: the stored batches it listed, those the user already had a
+ * row for, the rows it made, the batches copied from another user's files, and those that didn't read as a batch.
+ *
+ * @stability unstable
+ * @category models
+ * @since 0.1.0
+ */
+export const RestoreReport = Schema.Struct({
+  objects: Schema.Int,
+  present: Schema.Int,
+  restored: Schema.Int,
+  copied: Schema.Int,
+  broken: Schema.Int
+})
+
+/**
+ * @stability unstable
+ * @category models
+ * @since 0.1.0
+ */
+export type RestoreReport = typeof RestoreReport.Type
+
+/**
+ * What a run does: `rebuild` reads the user's stored captures again with the current parser; `restore` makes their
+ * `captures` rows again from the batches in storage after a database reset.
+ *
+ * @stability unstable
+ * @category models
+ * @since 0.1.0
+ */
+export const RebuildKind = Schema.Literals(["rebuild", "restore"])
+
+/**
+ * @stability unstable
+ * @category models
+ * @since 0.1.0
+ */
+export type RebuildKind = typeof RebuildKind.Type
+
+/**
+ * A rebuild to start: the captures it reads, and whether it is a dry run that reads a sample in transactions it rolls
+ * back and reports what would change.
+ *
+ * @stability unstable
+ * @category models
+ * @since 0.1.0
+ */
+export const RebuildRequest = Schema.Struct({ selection: RebuildSelection, dryRun: Schema.Boolean })
+
+/**
+ * @stability unstable
+ * @category models
+ * @since 0.1.0
+ */
+export type RebuildRequest = typeof RebuildRequest.Type
+
+/**
+ * A restore after a reset to start: `deviceId` is the device named for stored batches that don't name theirs (batches
+ * stored before 2026-12-11); without one, such batches stop the restore before it writes anything.
+ *
+ * @stability unstable
+ * @category models
+ * @since 0.1.0
+ */
+export const RestoreRequest = Schema.Struct({ deviceId: Schema.NullOr(DeviceId) })
+
+/**
+ * @stability unstable
+ * @category models
+ * @since 0.1.0
+ */
+export type RestoreRequest = typeof RestoreRequest.Type
+
+/**
+ * A run as Settings shows it: a rebuild (real or a dry run) or a restore, what it selected, how far it got, the parser
+ * version it reads with, and how it ended (a dry run's report, a restore's, or why it stopped). One runs at a time.
  *
  * @stability unstable
  * @category models
@@ -88,6 +162,7 @@ export type RebuildReport = typeof RebuildReport.Type
  */
 export class Rebuild extends Schema.Class<Rebuild>("@envoyos/tide-domain/capture/Rebuild/Rebuild")({
   id: RebuildId,
+  kind: RebuildKind,
   dryRun: Schema.Boolean,
   status: Schema.Literals(["running", "done", "failed"]),
   selection: RebuildSelection,
@@ -96,6 +171,7 @@ export class Rebuild extends Schema.Class<Rebuild>("@envoyos/tide-domain/capture
   failed: Schema.Int,
   parserVersion: Schema.Int,
   report: Schema.NullOr(RebuildReport),
+  restore: Schema.NullOr(RestoreReport),
   error: Schema.NullOr(Schema.String),
   startedAt: Schema.DateTimeUtc,
   finishedAt: Schema.NullOr(Schema.DateTimeUtc)

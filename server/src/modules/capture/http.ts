@@ -2,7 +2,7 @@ import { TideApi } from "@envoyos/tide-domain/Api"
 import { Forbidden } from "@envoyos/tide-domain/Errors"
 import * as Effect from "effect/Effect"
 import * as HttpApiBuilder from "effect/http-api/HttpApiBuilder"
-import { requireScope } from "../auth/Authentication.ts"
+import { requireScope, requireSession } from "../auth/Authentication.ts"
 import { Captures } from "./Captures.ts"
 import { Rebuilds } from "./Rebuilds.ts"
 
@@ -48,6 +48,15 @@ export const CapturesHandlers = HttpApiBuilder.group(
       rebuilds: Effect.fn(function*() {
         const user = yield* requireScope("read")
         return yield* rebuilds.list(user.id)
+      }),
+      // Only the owner's browser starts one: a device token never reprocesses what it uploaded.
+      rebuild: Effect.fn(function*({ payload }) {
+        const { user } = yield* requireSession
+        return yield* rebuilds.create(user.id, payload.selection, { dryRun: payload.dryRun })
+      }),
+      restore: Effect.fn(function*({ payload }) {
+        const { user } = yield* requireSession
+        return yield* rebuilds.restore(user.id, payload.deviceId)
       })
     })
   })

@@ -484,16 +484,23 @@ CREATE TABLE "posts" (
 CREATE TABLE "rebuilds" (
 	"user_id" uuid,
 	"id" uuid,
+	"kind" text NOT NULL,
 	"dry_run" boolean NOT NULL,
 	"status" text NOT NULL,
 	"selection" jsonb NOT NULL,
-	"capture_ids" text[] NOT NULL,
+	"sample" text[] NOT NULL,
+	"total" integer NOT NULL,
+	"cursor_received_at" timestamp with time zone,
+	"cursor_id" uuid,
 	"done" integer NOT NULL,
 	"failed" integer NOT NULL,
 	"parser_version" integer NOT NULL,
 	"report" jsonb,
+	"device_id" uuid,
+	"restore" jsonb,
 	"error" text,
 	"started_at" timestamp with time zone NOT NULL,
+	"updated_at" timestamp with time zone NOT NULL,
 	"finished_at" timestamp with time zone,
 	CONSTRAINT "rebuilds_pkey" PRIMARY KEY("user_id","id")
 );
@@ -824,6 +831,7 @@ CREATE INDEX "posts_user_reply_post_idx" ON "posts" ("user_id",("post"->'replyTo
 CREATE INDEX "posts_user_quote_of_idx" ON "posts" ("user_id",("post"->>'quoteOf'));--> statement-breakpoint
 CREATE INDEX "posts_mentions_idx" ON "posts" USING gin (("post"->'entities'->'mentions'));--> statement-breakpoint
 CREATE INDEX "rebuilds_user_started_idx" ON "rebuilds" ("user_id","started_at");--> statement-breakpoint
+CREATE UNIQUE INDEX "rebuilds_user_running_idx" ON "rebuilds" ("user_id") WHERE "status" = 'running';--> statement-breakpoint
 CREATE INDEX "relationship_changes_user_account_at_idx" ON "relationship_changes" ("user_id","account_id","at");--> statement-breakpoint
 CREATE INDEX "relationship_history_user_person_idx" ON "relationship_history" ("user_id","x_user_id");--> statement-breakpoint
 CREATE INDEX "reminders_user_suggestion_idx" ON "reminders" ("user_id","suggestion_id");--> statement-breakpoint

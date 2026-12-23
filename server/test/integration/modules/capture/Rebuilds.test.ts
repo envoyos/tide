@@ -1,4 +1,5 @@
 import { assert, describe, layer } from "@effect/vitest"
+import { Conflict } from "@envoyos/tide-domain/Errors"
 import { DeviceId, type UserId } from "@envoyos/tide-domain/Ids"
 import { and, count, eq } from "drizzle-orm"
 import * as Duration from "effect/Duration"
@@ -12,13 +13,14 @@ import { captures as capturesTable } from "../../../../src/modules/capture/table
 import { posts } from "../../../../src/modules/posts/tables.ts"
 import { Database } from "../../../../src/platform/db/Database.ts"
 import { ObjectStorage } from "../../../../src/platform/storage/ObjectStorage.ts"
-import { responseRecord, upload } from "../../../fixtures/Captures.ts"
+import { captureIdAt, responseRecord, upload } from "../../../fixtures/Captures.ts"
 import { ownerFixture } from "../../../fixtures/Users.ts"
 import { TestFeatures } from "../../../utils/TestFeatures.ts"
 import { drain } from "../../../utils/TestWork.ts"
 
 const device = DeviceId.make("device_01m9d3xr80f8dr5gymwqvafe69")
 const ALL = { from: null, to: null, belowVersion: null, statuses: [] }
+const DECEMBER_10 = Date.UTC(2026, 11, 10, 9)
 
 layer(TestFeatures)("Rebuilds", (it) => {
   // A capture whose stored batch couldn't be read when it arrived (left failed), its batch put back since: what a
@@ -77,9 +79,58 @@ layer(TestFeatures)("Rebuilds", (it) => {
         ))
 
         const below = yield* (yield* Rebuilds).create(user.id, { ...ALL, belowVersion: 2 }, { dryRun: false })
+        yield* drain(user.id, "capture.rebuild")
         const partial = yield* (yield* Rebuilds).create(user.id, { ...ALL, statuses: ["partial"] }, { dryRun: false })
 
         assert.deepStrictEqual([below.total, below.status, partial.total], [1, "running", 0])
+      }))
+
+    it.effect("a second start while one runs, a rebuild or a restore: Conflict with the running one's id", () =>
+      Effect.gen(function*() {
+        const { user } = yield* ownerFixture
+        const rebuilds = yield* Rebuilds
+        yield* (yield* Captures).receive(user.id, device, upload([responseRecord("HomeTimeline")]))
+        const running = yield* rebuilds.create(user.id, ALL, { dryRun: true })
+
+        const again = yield* Effect.flip(rebuilds.create(user.id, ALL, { dryRun: false }))
+        const restore = yield* Effect.flip(rebuilds.restore(user.id, null))
+        yield* drain(user.id, "capture.rebuild")
+        const after = yield* rebuilds.create(user.id, ALL, { dryRun: false })
+
+        const busy = new Conflict({ reason: "rebuildRunning", existingId: running.id })
+        assert.deepStrictEqual([again, restore, after.status], [busy, busy, "running"])
+      }))
+
+    it.effect("a run that stopped making progress an hour ago: marked failed by the next start", () =>
+      Effect.gen(function*() {
+        const { user } = yield* ownerFixture
+        const rebuilds = yield* Rebuilds
+        const stalled = yield* rebuilds.create(user.id, ALL, { dryRun: false })
+
+        yield* TestClock.adjust("61 minutes")
+        const next = yield* rebuilds.create(user.id, ALL, { dryRun: false })
+        const before = yield* rebuilds.get(user.id, stalled.id)
+
+        assert.deepStrictEqual(
+          [before?.status, before?.error, next.status],
+          ["failed", "Stopped making progress.", "running"]
+        )
+      }))
+
+    it.effect("a capture that arrives once the rebuild started: not read by it", () =>
+      Effect.gen(function*() {
+        const { user } = yield* ownerFixture
+        const captures = yield* Captures
+        const rebuilds = yield* Rebuilds
+        yield* captures.receive(user.id, device, upload([responseRecord("TweetDetail", { body: "{}" })]))
+        const rebuild = yield* rebuilds.create(user.id, ALL, { dryRun: false })
+        yield* TestClock.adjust("1 second")
+        yield* captures.receive(user.id, device, upload([responseRecord("TweetDetail", { body: "{}" })]))
+
+        yield* drain(user.id, "capture.rebuild")
+        const done = yield* rebuilds.get(user.id, rebuild.id)
+
+        assert.deepStrictEqual([done?.status, done?.total, done?.done], ["done", 1, 1])
       }))
 
     it.effect("another user's captures: never selected", () =>
@@ -142,6 +193,48 @@ layer(TestFeatures)("Rebuilds", (it) => {
         const after = yield* rebuilds.get(user.id, rebuild.id)
 
         assert.deepStrictEqual([after?.done, after?.failed], [1, 0])
+      }))
+  })
+
+  describe("restore", () => {
+    it.effect("a reset: the restore job makes the rows again, asks for their parse, and keeps its report", () =>
+      Effect.gen(function*() {
+        const db = yield* Database
+        const { user } = yield* ownerFixture
+        const receipt = yield* (yield* Captures).receive(user.id, device, upload([responseRecord("HomeTimeline")]))
+        yield* drain(user.id, "capture.parse")
+        yield* db.delete(capturesTable).where(eq(capturesTable.id, receipt.captureId))
+        yield* TestClock.adjust("1 minute")
+        const rebuilds = yield* Rebuilds
+
+        const started = yield* rebuilds.restore(user.id, null)
+        yield* drain(user.id, "capture.restore")
+        const done = yield* rebuilds.get(user.id, started.id)
+
+        assert.deepStrictEqual(
+          [started.kind, started.status, done?.status, done?.restore, done?.total, done?.done],
+          ["restore", "running", "done", { objects: 1, present: 0, restored: 1, copied: 0, broken: 0 }, 1, 1]
+        )
+        assert.strictEqual(yield* drain(user.id, "capture.parse"), 1)
+      }))
+
+    it.effect("batches that don't name their device and no device given: the restore fails saying so", () =>
+      Effect.gen(function*() {
+        const { user } = yield* ownerFixture
+        yield* (yield* ObjectStorage).put(`users/${user.id}/captures/2026-12-10/${captureIdAt(DECEMBER_10)}.json.gz`, {
+          body: upload([responseRecord("HomeTimeline")]),
+          contentType: "application/gzip"
+        })
+        const rebuilds = yield* Rebuilds
+
+        const started = yield* rebuilds.restore(user.id, null)
+        yield* drain(user.id, "capture.restore")
+        const done = yield* rebuilds.get(user.id, started.id)
+
+        assert.deepStrictEqual(
+          [done?.status, done?.error],
+          ["failed", "1 stored batch doesn't name the device that sent it. Choose a device and restore again."]
+        )
       }))
   })
 })

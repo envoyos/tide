@@ -1,4 +1,4 @@
-import { RebuildReport, RebuildSelection } from "@envoyos/tide-domain/capture/Rebuild"
+import { RebuildReport, RebuildSelection, RestoreReport } from "@envoyos/tide-domain/capture/Rebuild"
 import type { AccountId, CaptureId, DeviceId, RebuildId } from "@envoyos/tide-domain/Ids"
 import { sql } from "drizzle-orm"
 import { boolean, foreignKey, index, integer, pgTable, primaryKey, text, uniqueIndex } from "drizzle-orm/pg-core"
@@ -162,9 +162,12 @@ export const unknownOperations = pgTable("unknown_operations", {
 ])
 
 /**
- * Rebuilds: a user's stored captures read again by the current parser (`RebuildCaptures`), or a dry run reading a
- * sample of them in transactions it rolls back. `capture_ids` is what the selection chose, in the order they are read;
- * `done` how many are read (where a resumed rebuild carries on), `failed` how many of those failed to parse.
+ * Runs over a user's stored captures, one running at a time: a rebuild reads them again with the current parser
+ * (`RebuildCaptures`), a dry run reads a `sample` of them in transactions it rolls back, and a restore makes their rows
+ * again from storage after a reset (`RestoreCaptures`). A rebuild pages its selection by `(received_at, id)` after
+ * `cursor_received_at` and `cursor_id`, so a slice reads only its own captures; `total` is how many the selection
+ * chose when it started, `done` how many are read (where a resumed rebuild carries on), `failed` how many of those
+ * failed to parse. `updated_at` moves with each slice: a run that stopped moving is stalled.
  *
  * @stability unstable
  * @category operations
@@ -173,18 +176,28 @@ export const unknownOperations = pgTable("unknown_operations", {
 export const rebuilds = pgTable("rebuilds", {
   userId: userId(),
   id: typeId<RebuildId>("rebuild")("id").notNull(),
+  kind: text("kind", { enum: ["rebuild", "restore"] }).notNull(),
   dryRun: boolean("dry_run").notNull(),
   status: text("status", { enum: ["running", "done", "failed"] }).notNull(),
   selection: jsonbSchema(RebuildSelection)("selection").notNull(),
-  captureIds: text("capture_ids").$type<CaptureId>().array().notNull(),
+  sample: text("sample").$type<CaptureId>().array().notNull(),
+  total: integer("total").notNull(),
+  cursorReceivedAt: dateTimeUtc("cursor_received_at"),
+  cursorId: typeId<CaptureId>("capture")("cursor_id"),
   done: integer("done").notNull(),
   failed: integer("failed").notNull(),
   parserVersion: integer("parser_version").notNull(),
   report: jsonbSchema(RebuildReport)("report"),
+  /** A restore's device for stored batches that don't name theirs. */
+  deviceId: typeId<DeviceId>("device")("device_id"),
+  restore: jsonbSchema(RestoreReport)("restore"),
   error: text("error"),
   startedAt: dateTimeUtc("started_at").notNull(),
+  updatedAt: dateTimeUtc("updated_at").notNull(),
   finishedAt: dateTimeUtc("finished_at")
 }, (table) => [
   primaryKey({ columns: [table.userId, table.id] }),
-  index("rebuilds_user_started_idx").on(table.userId, table.startedAt)
+  index("rebuilds_user_started_idx").on(table.userId, table.startedAt),
+  // One running run per user: a second start is `Conflict { rebuildRunning }`, even when two arrive at once.
+  uniqueIndex("rebuilds_user_running_idx").on(table.userId).where(sql`${table.status} = 'running'`)
 ])

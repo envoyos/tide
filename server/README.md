@@ -42,7 +42,7 @@ Grant `intelligence.use` and assign profiles to Tide in Console. Both profiles m
 
 ## Background work
 
-Tide writes job references into `job_outbox` alongside the domain change. Core owns scheduling, leases and retries. Look up the run ID in Console. Raw captures, post text and model prompts stay out of job inputs. Rebuilds commit a cursor and the next job every 25 batches. A dry run writes a sample report.
+Tide writes job references into `job_outbox` alongside the domain change. Core owns scheduling, leases and retries. Look up the run ID in Console. Raw captures, post text and model prompts stay out of job inputs. Rebuilds page captures by arrival and commit a cursor and the next job every 25 batches. A dry run writes a sample report. A restore (`capture.restore`) runs in one job. Each user runs one rebuild or restore at a time.
 
 A scheduled post gets a timer keyed by reminder ID and wait number. Moving the post replaces the reminder. Each wake checks the current schedule, account and quiet hours. After six waits Tide cancels the reminder. A notification uses the same delivery key on replay. Review failed model calls before retrying them.
 

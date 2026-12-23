@@ -1,4 +1,4 @@
-import { AccountId, CaptureId, SuggestionId, UserId, XPostId } from "@envoyos/tide-domain/Ids"
+import { AccountId, CaptureId, RebuildId, SuggestionId, UserId, XPostId } from "@envoyos/tide-domain/Ids"
 import { and, eq, isNotNull, isNull } from "drizzle-orm"
 import { Effect, Schema } from "effect"
 import { fromUUID } from "typeid-js"
@@ -8,6 +8,7 @@ import { CaptureParsing } from "../modules/capture/CaptureParsing.ts"
 import { armResume } from "../modules/capture/CaptureResume.ts"
 import { Captures } from "../modules/capture/Captures.ts"
 import { rebuildBatch } from "../modules/capture/RebuildCaptures.ts"
+import { Rebuilds } from "../modules/capture/Rebuilds.ts"
 import { StoredMedia } from "../modules/media/StoredMedia.ts"
 import { posts } from "../modules/posts/tables.ts"
 import { MatchJudge } from "../modules/publishing/MatchJudge.ts"
@@ -37,6 +38,11 @@ export const work = Effect.fn("Tide.work")(function*(owner: string, job: string,
     case "capture.rebuild": {
       const { rebuild, start } = yield* read(references[job], input)
       yield* rebuildBatch(user, rebuild, start)
+      break
+    }
+    case "capture.restore": {
+      const { rebuild } = yield* read(references[job], input)
+      yield* (yield* Rebuilds).runRestore(user, RebuildId.make(fromUUID(rebuild, "rebuild")))
       break
     }
     case "capture.arm": {

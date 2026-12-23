@@ -107,11 +107,10 @@ export class CaptureRestore extends Context.Service<CaptureRestore, {
           const captureId = NAME.exec(file.name)?.[1]
           return Schema.is(CaptureId)(captureId) ? [{ file, captureId }] : []
         })
-        const present = new Set(
-          (yield* db.select({ batchId: captures.batchId }).from(captures)
-            .where(eq(captures.userId, options.userId)).pipe(Effect.orDie))
-            .map(({ batchId }) => batchId)
-        )
+        const rows = yield* db.select({ id: captures.id, batchId: captures.batchId }).from(captures)
+          .where(eq(captures.userId, options.userId)).pipe(Effect.orDie)
+        const present = new Set(rows.map(({ batchId }) => batchId))
+        const presentIds = new Set<string>(rows.map(({ id }) => id))
 
         // Every batch read first, so a missing device fails the restore before anything is written.
         const broken: Array<{ readonly key: string; readonly why: string }> = []
@@ -128,6 +127,11 @@ export class CaptureRestore extends Context.Service<CaptureRestore, {
             DateTime.formatIso(DateTime.makeUnsafe(receivedAt)).slice(0, 10)
           }/${captureId}.json.gz`
         for (const { captureId, file } of listed) {
+          // A batch whose row is back is left unread, so a restore run again after it stopped reads only what's left.
+          if (presentIds.has(captureId)) {
+            already += 1
+            continue
+          }
           const key = keyOf(captureId, createdAt(captureId))
           const object = yield* storage.read(from, file).pipe(Effect.orDie)
           const text = yield* gunzipText(object.body).pipe(Effect.result)

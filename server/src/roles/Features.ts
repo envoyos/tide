@@ -160,7 +160,8 @@ export const FeaturesLive = Layer.mergeAll(
   // Who calls, their session or device checked by the auth module.
   Callers.layer.pipe(Layer.provideMerge(LiveCredentialsLive))
 ).pipe(
-  Layer.provideMerge(Layer.mergeAll(Captures.layer, Rebuilds.layer, CaptureRestore.layer)),
+  Layer.provideMerge(Layer.mergeAll(Captures.layer, Rebuilds.layer)),
+  Layer.provideMerge(CaptureRestore.layer),
   Layer.provideMerge(CaptureParsing.layer),
   // Parsing a capture matches the accounts' posts to their suggestions.
   Layer.provideMerge(Publishing.layer),

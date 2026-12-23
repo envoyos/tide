@@ -6,7 +6,7 @@
  */
 import { PayloadTooLarge, RateLimited } from "@envoyos/sdk/Errors"
 import * as Schema from "effect/Schema"
-import { CycleId, ExperimentId, MemoryId, SuggestionId } from "./Ids.ts"
+import { CycleId, ExperimentId, MemoryId, RebuildId, SuggestionId } from "./Ids.ts"
 
 /**
  * No valid session or device token: signed out, expired, or revoked.
@@ -79,8 +79,9 @@ export class InvalidRequest extends Schema.TaggedError<InvalidRequest>("@envoyos
  * or a memory field (an account's brief
  * field, a person's reply rule) taken by another active entry written at the same moment (`fieldTaken`: retry), a
  * suggestion already open for the same account and post (`openTarget`, with that one's `existingId`), an author's
- * revision of a suggestion the owner edited (`editedByOwner`), or a skip older than the restore window
- * (`restoreWindowPassed`).
+ * revision of a suggestion the owner edited (`editedByOwner`), a skip older than the restore window
+ * (`restoreWindowPassed`), or a rebuild or restore of captures while one runs (`rebuildRunning`, with that one's
+ * `existingId`).
  *
  * @stability unstable
  * @category errors
@@ -103,9 +104,10 @@ export class Conflict extends Schema.TaggedError<Conflict>("@envoyos/tide-domain
       "openTarget",
       "editedByOwner",
       "restoreWindowPassed",
-      "experimentRunning"
+      "experimentRunning",
+      "rebuildRunning"
     ]),
-    existingId: Schema.optionalKey(Schema.Union([SuggestionId, ExperimentId]))
+    existingId: Schema.optionalKey(Schema.Union([SuggestionId, ExperimentId, RebuildId]))
   },
   { httpApiStatus: 409 }
 ) {}

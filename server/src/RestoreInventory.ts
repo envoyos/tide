@@ -27,6 +27,7 @@ WHERE o.run_id IS NULL AND o.due IS NOT NULL AND CASE o.job
  WHEN 'capture.parse' THEN EXISTS (SELECT FROM captures c WHERE c.user_id=o.owner_id AND c.id::text=v->>'capture' AND c.status='stored')
  WHEN 'capture.arm' THEN EXISTS (SELECT FROM captures c WHERE c.user_id=o.owner_id AND c.status='stored')
  WHEN 'capture.rebuild' THEN EXISTS (SELECT FROM rebuilds b WHERE b.user_id=o.owner_id AND b.id::text=v->>'rebuild' AND b.status='running' AND b.done::text=v->>'start')
+ WHEN 'capture.restore' THEN EXISTS (SELECT FROM rebuilds b WHERE b.user_id=o.owner_id AND b.id::text=v->>'rebuild' AND b.status='running' AND b.kind='restore')
  WHEN 'media.copy' THEN EXISTS (SELECT FROM posts p JOIN accounts a ON a.user_id=p.user_id AND a.x_user_id=p.author_x_user_id
  WHERE p.user_id=o.owner_id AND p.x_post_id=v->>'post' AND a.archived_at IS NULL AND a.verified_at IS NOT NULL AND p.deleted_at IS NULL)
  WHEN 'window.open' THEN EXISTS (SELECT FROM reply_windows w WHERE w.user_id=o.owner_id AND w.account_id::text=v->>'account' AND w.post_id=v->>'post' AND w.decision IS NULL)

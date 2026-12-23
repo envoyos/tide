@@ -19,6 +19,7 @@ const hour = Schema.Struct({ hour: Schema.Int.check(Schema.isGreaterThanOrEqualT
 export const references = {
   "capture.parse": Schema.Struct({ capture: uuid }),
   "capture.rebuild": Schema.Struct({ rebuild: uuid, start: Schema.Int.check(Schema.isGreaterThanOrEqualTo(0)) }),
+  "capture.restore": Schema.Struct({ rebuild: uuid }),
   "capture.arm": hour,
   "capture.resume": hour,
   "media.copy": Schema.Struct({ post: text }),
@@ -42,7 +43,9 @@ export const storage = [
 export const optional = ["notifications.send", "telegram.commands", "intelligence.use"]
 /** @internal */
 export const workerJobs = Object.entries(references).map(([name, input]) => {
-  const safe = ["capture.parse", "capture.rebuild", "capture.arm", "media.copy", "reminder.arm"].includes(name)
+  // A restore run again makes no row twice and leaves the rows already back unread.
+  const safe = ["capture.parse", "capture.rebuild", "capture.restore", "capture.arm", "media.copy", "reminder.arm"]
+    .includes(name)
   // Core starts these from a timer, never from an outbox intent.
   const timed = name === "reminder.deliver" || name === "capture.resume"
   const { schema, definitions } = Schema.toJsonSchemaDocument(input)
