@@ -7,7 +7,11 @@ export default defineConfig({
       { test: { name: "unit", include: ["test/unit/**/*.test.{ts,tsx}"] } },
       {
         resolve: { conditions: ["tide-source", "browser", "module", "development|production"] },
-        optimizeDeps: { entries: ["test/browser/**/*.test.{ts,tsx}"] },
+        optimizeDeps: {
+          entries: ["test/browser/**/*.test.{ts,tsx}"],
+          // The scan misses it. Found mid-run, it reloads the page and breaks the tests already loading.
+          include: ["@ui-sdk/core/toast"]
+        },
         test: {
           name: "browser",
           include: ["test/browser/**/*.test.{ts,tsx}"],
