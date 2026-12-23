@@ -2,7 +2,7 @@ import { assert, layer } from "@effect/vitest"
 import { InstalledSession } from "@envoyos/runtime/Installed"
 import { AccessDenied } from "@envoyos/sdk/Access"
 import { InstallationId, PrincipalId } from "@envoyos/sdk/Identifiers"
-import type { DeviceId } from "@envoyos/tide-domain/Ids"
+import { DeviceId } from "@envoyos/tide-domain/Ids"
 import { DEFAULT_AGENT_SETTINGS } from "@envoyos/tide-domain/settings/Settings"
 import * as Duration from "effect/Duration"
 import * as Effect from "effect/Effect"
@@ -19,7 +19,7 @@ import { Messenger } from "../../../../src/modules/telegram/Messenger.ts"
 import { ownerFixture } from "../../../fixtures/Users.ts"
 import { TestFeatures } from "../../../utils/TestFeatures.ts"
 
-const LAPTOP = "device_01m9d3xr80f8dr5gymwqvafe69" as DeviceId
+const LAPTOP = DeviceId.make("device_01m9d3xr80f8dr5gymwqvafe69")
 
 layer(TestFeatures)("MissedCyclesCron", (it) => {
   for (const alert of [true, false]) {

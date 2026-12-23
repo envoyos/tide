@@ -1,5 +1,5 @@
 import { assert, describe, layer } from "@effect/vitest"
-import type { CycleId, UserId, XPostId, XUserId } from "@envoyos/tide-domain/Ids"
+import { type UserId, XPostId, XUserId } from "@envoyos/tide-domain/Ids"
 import { DEFAULT_AGENT_SETTINGS } from "@envoyos/tide-domain/settings/Settings"
 import * as DateTime from "effect/DateTime"
 import * as Effect from "effect/Effect"
@@ -21,14 +21,14 @@ layer(TestFeatures)("LightRefresh", (it) => {
   // An account of the user's whose post `id` someone answered, unanswered yet.
   const mentioned = Effect.fnUntraced(function*(userId: UserId, handle: string, xUserId: string, id: string) {
     const account = yield* (yield* Accounts).create(userId, accountInput(handle))
-    yield* (yield* Accounts).identify(userId, handle, xUserId as XUserId)
+    yield* (yield* Accounts).identify(userId, handle, XUserId.make(xUserId))
     yield* savePosts(userId, [
       plainPost({
-        id: id as XPostId,
-        authorId: "2" as XUserId,
+        id: XPostId.make(id),
+        authorId: XUserId.make("2"),
         text: "How did the retries go?",
         createdAt: DateTime.makeUnsafe(0),
-        replyTo: { postId: "1" as XPostId, userId: xUserId as XUserId, handle }
+        replyTo: { postId: XPostId.make("1"), userId: XUserId.make(xUserId), handle }
       })
     ])
     return account
@@ -52,7 +52,8 @@ layer(TestFeatures)("LightRefresh", (it) => {
 
         const written = yield* (yield* LightRefresh).run(user.id)
         const [cycle] = yield* (yield* Cycles).list(user.id, 1)
-        const made = yield* (yield* Suggestions).list(user.id, { cycle: cycle?.id as CycleId })
+        assert.isDefined(cycle)
+        const made = yield* (yield* Suggestions).list(user.id, { cycle: cycle.id })
 
         assert.deepStrictEqual(
           [written, cycle?.trigger, cycle?.client, cycle?.status, cycle?.summary],
@@ -73,7 +74,7 @@ layer(TestFeatures)("LightRefresh", (it) => {
           })),
           [{
             kind: "mentionReply",
-            targetPostId: "901" as XPostId,
+            targetPostId: XPostId.make("901"),
             draft: { kind: "mentionReply", angle: ANGLE.angle },
             origin: { kind: "model", job: "lightRefresh", model: "claude-sonnet-5-5", cycleId: cycle?.id }
           }]
@@ -122,11 +123,11 @@ layer(TestFeatures)("LightRefresh", (it) => {
         yield* (yield* LightRefresh).run(user.id)
         yield* savePosts(user.id, [
           plainPost({
-            id: "906" as XPostId,
-            authorId: "2" as XUserId,
+            id: XPostId.make("906"),
+            authorId: XUserId.make("2"),
             text: "And the timeouts?",
             createdAt: DateTime.makeUnsafe(0),
-            replyTo: { postId: "1" as XPostId, userId: "11" as XUserId, handle: "sample123" }
+            replyTo: { postId: XPostId.make("1"), userId: XUserId.make("11"), handle: "sample123" }
           })
         ])
 

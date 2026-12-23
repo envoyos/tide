@@ -1,5 +1,5 @@
 import type { Account } from "@envoyos/tide-domain/accounts/Account"
-import type { CycleId, UserId, XPostId } from "@envoyos/tide-domain/Ids"
+import type { UserId, XPostId } from "@envoyos/tide-domain/Ids"
 import type { AccountBrief } from "@envoyos/tide-domain/memory/Memory"
 import type { Mention } from "@envoyos/tide-domain/mentions/Mention"
 import { and, eq, inArray } from "drizzle-orm"
@@ -141,7 +141,7 @@ export class LightRefresh extends Context.Service<LightRefresh, {
         // Ran already since the agent's last cycle, or the agent is at work after all.
         const started = yield* cycles.startFallback(userId)
         if (started === null) return 0
-        const cycleId = started.cycle.id as CycleId
+        const cycleId = started.cycle.id
 
         let spent = 0
         let written = 0
@@ -167,12 +167,14 @@ export class LightRefresh extends Context.Service<LightRefresh, {
             spent += outcome.costMicros
             const by = { kind: "model", job: "lightRefresh", model: outcome.model, cycleId } as const
 
-            const open = new Set(mentions.map((mention) => mention.card.post.id as string))
+            // Keyed by the model's string: only a mention this run sent comes back as a post id.
+            const open = new Map<string, XPostId>(mentions.map(({ card }) => [card.post.id, card.post.id]))
             let wrote = 0
             for (const angle of outcome.value.angles) {
               const line = angle.angle.trim().slice(0, 280).trim()
-              if (!open.has(angle.mentionPostId) || line.length === 0) continue
-              open.delete(angle.mentionPostId)
+              const postId = open.get(angle.mentionPostId)
+              if (postId === undefined || line.length === 0) continue
+              open.delete(postId)
               const text = angle.text?.trim().slice(0, 4000).trim()
               const why = angle.why.trim().slice(0, 2000).trim()
               const created = yield* suggestionWrites.create(
@@ -181,7 +183,7 @@ export class LightRefresh extends Context.Service<LightRefresh, {
                 {
                   account: account.id,
                   kind: "mentionReply",
-                  targetPostId: angle.mentionPostId as XPostId,
+                  targetPostId: postId,
                   draft: {
                     kind: "mentionReply",
                     angle: line,

@@ -11,21 +11,19 @@ import {
   startDecision
 } from "@envoyos/tide-domain/cycles/Cycle"
 import { Conflict, CycleRunning, NotFound } from "@envoyos/tide-domain/Errors"
-import { type AccountId, CycleId, type DeviceId, type MemoryId, type UserId } from "@envoyos/tide-domain/Ids"
+import { type AccountId, CycleId, type DeviceId, type UserId } from "@envoyos/tide-domain/Ids"
 import { escapeMarkdown, missedCycleMessage } from "@envoyos/tide-domain/notifications/Messages"
 import { WAITING_DAYS } from "@envoyos/tide-domain/people/Waiting"
 import { learnedMessage } from "@envoyos/tide-domain/telegram/Messages"
 import { and, count, desc, eq, gte, inArray, isNull, ne, notInArray, or, sql } from "drizzle-orm"
-import { EffectDrizzleQueryError } from "drizzle-orm/effect-core"
-import * as Cause from "effect/Cause"
 import * as Context from "effect/Context"
 import * as DateTime from "effect/DateTime"
 import * as Duration from "effect/Duration"
 import * as Effect from "effect/Effect"
 import * as Layer from "effect/Layer"
-import * as SqlError from "effect/sql/SqlError"
 import { typeid } from "typeid-js"
 import { Database } from "../../platform/db/Database.ts"
+import { isUniqueViolation } from "../../platform/db/DatabaseError.ts"
 import { Accounts } from "../accounts/Accounts.ts"
 import { views } from "../activity/tables.ts"
 import { interactions } from "../engagement/tables.ts"
@@ -45,7 +43,7 @@ type Row = typeof cycles.$inferSelect
 
 const toCycle = (row: Row) =>
   new Cycle({
-    id: row.id as CycleId,
+    id: row.id,
     trigger: row.trigger,
     client: row.client,
     status: row.status,
@@ -55,13 +53,6 @@ const toCycle = (row: Row) =>
     summary: row.summary,
     counts: row.counts
   })
-
-const isRunningTaken = (error: unknown) => {
-  if (!(error instanceof EffectDrizzleQueryError) || !Cause.isCause(error.cause)) return false
-  const failure = Cause.squash(error.cause)
-  return SqlError.isSqlError(failure) && failure.reason._tag === "UniqueViolation" &&
-    failure.reason.constraint === "cycles_user_running_idx"
-}
 
 /**
  * The agent's cycles: one running per user, abandoned by the next start after 3 hours; each starts from what is new
@@ -135,7 +126,6 @@ export class Cycles extends Context.Service<Cycles, {
         )
 
       const newsOf = Effect.fnUntraced(function*(userId: UserId, account: Account, since: DateTime.Utc) {
-        const owner = userId
         const id = account.id
         const total = (rows: Effect.Effect<Array<{ n: number }>, unknown>) =>
           rows.pipe(Effect.map(([row]) => row?.n ?? 0), Effect.orDie)
@@ -143,7 +133,7 @@ export class Cycles extends Context.Service<Cycles, {
         // Only originals count against the cycle's budget; replies follow conversations.
         const proposed = yield* total(
           db.select({ n: count() }).from(suggestions).where(and(
-            eq(suggestions.userId, owner),
+            eq(suggestions.userId, userId),
             eq(suggestions.accountId, id),
             eq(suggestions.status, "proposed"),
             notInArray(suggestions.kind, ["reply", "mentionReply"])
@@ -151,21 +141,21 @@ export class Cycles extends Context.Service<Cycles, {
         )
         const openSuggestions = yield* total(
           db.select({ n: count() }).from(suggestions).where(and(
-            eq(suggestions.userId, owner),
+            eq(suggestions.userId, userId),
             eq(suggestions.accountId, id),
             inArray(suggestions.status, ["proposed", "kept", "scheduled"])
           ))
         )
         const feedPosts = yield* total(
           db.select({ n: count() }).from(views).where(and(
-            eq(views.userId, owner),
+            eq(views.userId, userId),
             eq(views.accountId, id),
             gte(views.at, since)
           ))
         )
         const mentions = yield* total(
           db.select({ n: count() }).from(interactions).where(and(
-            eq(interactions.userId, owner),
+            eq(interactions.userId, userId),
             eq(interactions.accountId, id),
             inArray(interactions.kind, ["replied", "mentioned", "quoted"]),
             gte(interactions.at, since)
@@ -173,7 +163,7 @@ export class Cycles extends Context.Service<Cycles, {
         )
         const peopleWaiting = yield* total(
           db.select({ n: count() }).from(peopleStats).where(and(
-            eq(peopleStats.userId, owner),
+            eq(peopleStats.userId, userId),
             eq(peopleStats.accountId, id),
             gte(peopleStats.waitingSince, DateTime.subtractDuration(yield* DateTime.now, Duration.days(WAITING_DAYS)))
           ))
@@ -183,7 +173,7 @@ export class Cycles extends Context.Service<Cycles, {
             suggestions,
             and(eq(suggestions.userId, replyWindows.userId), eq(suggestions.id, replyWindows.suggestionId))
           ).where(and(
-            eq(replyWindows.userId, owner),
+            eq(replyWindows.userId, userId),
             eq(replyWindows.accountId, id),
             eq(replyWindows.decision, "ping"),
             inArray(suggestions.status, ["proposed", "kept", "scheduled"])
@@ -194,7 +184,7 @@ export class Cycles extends Context.Service<Cycles, {
             suggestions,
             and(eq(suggestions.userId, suggestionEvents.userId), eq(suggestions.id, suggestionEvents.suggestionId))
           ).where(and(
-            eq(suggestionEvents.userId, owner),
+            eq(suggestionEvents.userId, userId),
             eq(suggestions.accountId, id),
             inArray(suggestionEvents.kind, ["posted", "skipped", "edited", "noted"]),
             gte(suggestionEvents.at, since)
@@ -202,14 +192,14 @@ export class Cycles extends Context.Service<Cycles, {
         const answered = (kind: string) => answers.find((row) => row.kind === kind)?.n ?? 0
         const proposedMemory = yield* total(
           db.select({ n: count() }).from(memory).where(and(
-            eq(memory.userId, owner),
+            eq(memory.userId, userId),
             eq(memory.status, "proposed"),
             or(eq(memory.accountId, id), isNull(memory.accountId))
           ))
         )
         const running = yield* arms.running(userId, account.id)
         const [cadence] = yield* db.select({ data: memory.data }).from(memory).where(and(
-          eq(memory.userId, owner),
+          eq(memory.userId, userId),
           eq(memory.accountId, id),
           eq(memory.kind, "brief"),
           eq(memory.field, "cadence"),
@@ -281,17 +271,15 @@ export class Cycles extends Context.Service<Cycles, {
             summary: null,
             counts: null
           }).returning()
-          return { row: row!, abandoned: current === undefined ? null : current.id as CycleId } as const
+          return { row: row!, abandoned: current === undefined ? null : current.id } as const
         })).pipe(
           // Two starts at once: the second insert meets the first's running row.
-          Effect.catch((error) =>
-            isRunningTaken(error)
-              ? Effect.flatMap(
-                running(userId),
-                (busy) => busy === undefined ? Effect.die(error) : Effect.succeed({ busy } as const)
-              )
-              : Effect.die(error)
-          )
+          Effect.catchIf(isUniqueViolation("cycles_user_running_idx"), (error) =>
+            Effect.flatMap(
+              running(userId),
+              (busy) => busy === undefined ? Effect.die(error) : Effect.succeed({ busy } as const)
+            )),
+          Effect.orDie
         )
         if ("ran" in opened) return null
         if ("busy" in opened) {
@@ -331,7 +319,6 @@ export class Cycles extends Context.Service<Cycles, {
 
       // What a cycle wrote, from the events labelled with its id, per account.
       const countsOf = Effect.fnUntraced(function*(userId: UserId, id: CycleId) {
-        const owner = userId
         const suggestionRows = yield* db.select({
           accountId: suggestions.accountId,
           kind: suggestionEvents.kind,
@@ -340,7 +327,7 @@ export class Cycles extends Context.Service<Cycles, {
           suggestions,
           and(eq(suggestions.userId, suggestionEvents.userId), eq(suggestions.id, suggestionEvents.suggestionId))
         ).where(and(
-          eq(suggestionEvents.userId, owner),
+          eq(suggestionEvents.userId, userId),
           sql`${suggestionEvents.by}->>'cycleId' = ${id}`,
           inArray(suggestionEvents.kind, ["created", "updated", "withdrawn"])
         )).groupBy(suggestions.accountId, suggestionEvents.kind).pipe(Effect.orDie)
@@ -349,7 +336,7 @@ export class Cycles extends Context.Service<Cycles, {
             memory,
             and(eq(memory.userId, memoryEvents.userId), eq(memory.id, memoryEvents.memoryId))
           ).where(and(
-            eq(memoryEvents.userId, owner),
+            eq(memoryEvents.userId, userId),
             sql`${memoryEvents.by}->>'cycleId' = ${id}`,
             inArray(memoryEvents.kind, ["created", "promoted", "retired"])
           )).groupBy(memory.accountId, memoryEvents.kind).pipe(Effect.orDie)
@@ -358,12 +345,12 @@ export class Cycles extends Context.Service<Cycles, {
           // Memory for every account first, then each account in a fixed order.
           .sort((a, b) => (a ?? "").localeCompare(b ?? ""))
         const n = (
-          rows: ReadonlyArray<{ accountId: string | null; kind: string; n: number }>,
-          accountId: string | null,
+          rows: ReadonlyArray<{ accountId: AccountId | null; kind: string; n: number }>,
+          accountId: AccountId | null,
           kind: string
         ) => rows.find((row) => row.accountId === accountId && row.kind === kind)?.n ?? 0
         const accountsCounted: CycleCounts["accounts"] = accountIds.map((accountId) => ({
-          accountId: accountId as AccountId | null,
+          accountId,
           suggestions: {
             created: n(suggestionRows, accountId, "created"),
             updated: n(suggestionRows, accountId, "updated"),
@@ -417,7 +404,7 @@ export class Cycles extends Context.Service<Cycles, {
           // An entry written and promoted together needs one Undo that removes the new entry.
           const learned = new Map(rows.map((row) => [row.memoryId, row]))
           const entries = Array.from(learned.values()).slice(0, 3).map((row) => ({
-            memoryId: row.memoryId as MemoryId,
+            memoryId: row.memoryId,
             text: row.text,
             was: row.kind === "created" ? "created" as const : "promoted" as const
           }))
@@ -455,7 +442,7 @@ export class Cycles extends Context.Service<Cycles, {
           eq(cycles.status, "running"),
           eq(cycles.deviceId, deviceId)
         )).pipe(Effect.orDie)
-        return row === undefined ? null : row.id as CycleId
+        return row === undefined ? null : row.id
       })
 
       const list = Effect.fn("Cycles.list")(function*(userId: UserId, limit: number) {

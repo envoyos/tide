@@ -1,6 +1,6 @@
 import { assert, describe, layer } from "@effect/vitest"
 import { CycleRunning, NotFound } from "@envoyos/tide-domain/Errors"
-import type { DeviceId } from "@envoyos/tide-domain/Ids"
+import { DeviceId } from "@envoyos/tide-domain/Ids"
 import * as ChatTest from "effect/chat/ChatTest"
 import * as Duration from "effect/Duration"
 import * as Effect from "effect/Effect"
@@ -16,8 +16,8 @@ import { linkedUser } from "../../../fixtures/Telegram.ts"
 import { ownerFixture } from "../../../fixtures/Users.ts"
 import { TestFeatures } from "../../../utils/TestFeatures.ts"
 
-const LAPTOP = "device_01m9d3xr80f8dr5gymwqvafe69" as DeviceId
-const PHONE = "device_01m9d3xr80f8dr5gymwqvafe70" as DeviceId
+const LAPTOP = DeviceId.make("device_01m9d3xr80f8dr5gymwqvafe69")
+const PHONE = DeviceId.make("device_01m9d3xr80f8dr5gymwqvafe70")
 const BY = { deviceId: LAPTOP, client: "T3 Code 1.0" }
 const SAVE = { dryRun: false }
 
