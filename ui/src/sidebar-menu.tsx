@@ -6,8 +6,8 @@ import { ChevronRightIcon } from "lucide-react"
 import { motion, useReducedMotion } from "motion/react"
 
 import { cn } from "./lib/cn.ts"
-import { spring } from "./lib/motion.ts"
-import { INSTANT, useOpenState, useSidebar } from "./lib/sidebar-state.ts"
+import { INSTANT, spring } from "./lib/motion.ts"
+import { useOpenState, useSidebar } from "./lib/sidebar-state.ts"
 import { Tooltip, TooltipContent, TooltipTrigger } from "./tooltip.tsx"
 
 const GroupContext = createContext(false)

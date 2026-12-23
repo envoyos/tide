@@ -3,8 +3,8 @@ import { type ReactNode, useLayoutEffect, useMemo, useRef, useState } from "reac
 import { AnimatePresence, motion, useReducedMotion, type Variants } from "motion/react"
 
 import { cn } from "./lib/cn.ts"
+import { INSTANT } from "./lib/motion.ts"
 
-const INSTANT = { duration: 0 } as const
 // CSS's own `ease`, which ConnectKit uses for both the box and its pages.
 const CSS_EASE = [0.25, 0.1, 0.25, 1] as const
 // ConnectKit's box: height follows the page over 200ms.

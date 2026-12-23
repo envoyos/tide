@@ -30,6 +30,9 @@ export const spring = {
   layout: { type: "spring", stiffness: 480, damping: 44, mass: 1 }
 } as const satisfies Record<string, Transition>
 
+/** A transition that jumps to the end, for reduced motion. */
+export const INSTANT = { duration: 0 } as const satisfies Transition
+
 export const transition = {
   morph: { duration: duration.morph, ease: ease.snappy },
   swift: { duration: duration.base, ease: ease.swift },

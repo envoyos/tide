@@ -3,7 +3,6 @@ import { createContext, use, useCallback, useState } from "react"
 
 // Matches Tailwind's `md`: below it the sidebar is an off-canvas sheet.
 const MOBILE_QUERY = "(max-width: 767px)"
-export const INSTANT = { duration: 0 } as const
 
 export function subscribeMobile(listener: () => void): () => void {
   const media = matchMedia(MOBILE_QUERY)

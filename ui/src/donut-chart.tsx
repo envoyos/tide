@@ -10,7 +10,7 @@ import { TextMorph } from "torph/react"
 import { CHART_COLORS, type ChartColor } from "./chart.tsx"
 import { cn } from "./lib/cn.ts"
 import { compactNumber } from "./lib/data-chart.ts"
-import { cssBezier, ease } from "./lib/motion.ts"
+import { cssBezier, ease, INSTANT } from "./lib/motion.ts"
 
 export interface DonutSegment {
   readonly key: string
@@ -21,7 +21,6 @@ export interface DonutSegment {
 }
 
 const SNAPPY = cssBezier(ease.snappy)
-const INSTANT = { duration: 0 } as const
 
 function pointAt(center: number, radius: number, degrees: number): string {
   const radians = ((degrees - 90) * Math.PI) / 180
