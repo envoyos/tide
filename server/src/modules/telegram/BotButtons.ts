@@ -1,8 +1,10 @@
+import { Conflict, Forbidden, InvalidRequest, NotEnoughSignals, NotFound } from "@envoyos/tide-domain/Errors"
 import type { SuggestionId, UserId } from "@envoyos/tide-domain/Ids"
 import { escapeMarkdown, reminderOutcome, SKIP_REASONS } from "@envoyos/tide-domain/notifications/Messages"
 import { isOpen, type SkipReason } from "@envoyos/tide-domain/suggestions/Lifecycle"
 import type { TelegramAction } from "@envoyos/tide-domain/telegram/Actions"
 import { PRESSED } from "@envoyos/tide-domain/telegram/Messages"
+import * as Cause from "effect/Cause"
 import * as ChatInteraction from "effect/chat/ChatInteraction"
 import * as ChatUi from "effect/chat/ChatUi"
 import * as Context from "effect/Context"
@@ -22,6 +24,11 @@ import { TelegramActions } from "./TelegramActions.ts"
 import { TelegramLinks } from "./TelegramLinks.ts"
 
 const OWNER = { kind: "owner" } as const
+/** Failures that mean the move no longer applies, so pressing again can't help; `fieldTaken` asks for a retry. */
+const isGone = (error: unknown): boolean =>
+  error instanceof NotFound || error instanceof InvalidRequest || error instanceof Forbidden ||
+  error instanceof NotEnoughSignals || (error instanceof Conflict && error.reason !== "fieldTaken")
+
 const TELEGRAM_SKIPS: ReadonlyArray<SkipReason> = ["notMyVoice", "wrongTopic", "tooLate", "notNow", "other"]
 
 /**
@@ -231,7 +238,19 @@ export class BotButtons extends Context.Service<BotButtons, {
             )
             break
           case "Action":
-            yield* perform(click, userId, taken.action).pipe(Effect.catch(() => edit(click, PRESSED.gone)))
+            // A single-use button is taken before its move runs, so a failure that may pass gives it back.
+            yield* perform(click, userId, taken.action).pipe(
+              Effect.catchIf(isGone, () => edit(click, PRESSED.gone)),
+              Effect.onError(() => actions.release(userId, click.value)),
+              Effect.catchCause((cause) =>
+                Cause.hasInterruptsOnly(cause) ?
+                  Effect.interrupt :
+                  Effect.logWarning("A Telegram button failed", cause).pipe(
+                    Effect.andThen(chat.post(click.thread, { markdown: PRESSED.failed })),
+                    Effect.catch((error) => Effect.logWarning("A Telegram reply couldn't be sent", error))
+                  )
+              )
+            )
         }
         return ChatInteraction.ack
       })

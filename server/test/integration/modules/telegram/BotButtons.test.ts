@@ -5,6 +5,7 @@ import * as ChatTest from "effect/chat/ChatTest"
 import * as DateTime from "effect/DateTime"
 import * as Effect from "effect/Effect"
 import * as Layer from "effect/Layer"
+import { SqlClient } from "effect/sql"
 import { Accounts } from "../../../../src/modules/accounts/Accounts.ts"
 import { Memory } from "../../../../src/modules/memory/Memory.ts"
 import { People } from "../../../../src/modules/people/People.ts"
@@ -143,5 +144,47 @@ layer(BotInteractionsLive.pipe(Layer.provideMerge(TestFeatures)))("Telegram remo
       yield* chat.interact(yield* chat.click(message.id, "wk", { userId: LINKER }))
 
       assert.strictEqual((yield* suggestions.get(user.id, suggestion.id)).suggestion.status, "kept")
+    }))
+
+  it.effect("a Keep that fails stays pressable", () =>
+    Effect.gen(function*() {
+      const { thread, user } = yield* linkedUser
+      const chat = yield* ChatTest.ChatTest
+      const sql = yield* SqlClient.SqlClient
+      const suggestions = yield* Suggestions
+      const account = yield* (yield* Accounts).create(user.id, accountInput("me"))
+      const targetPostId = "4200061" as XPostId
+      yield* savePosts(user.id, [plainPost({ id: targetPostId, createdAt: yield* DateTime.now })])
+      const { suggestion } = yield* suggestions.create(
+        user.id,
+        { kind: "owner" },
+        { account: account.id, kind: "reply", targetPostId, draft: { kind: "reply", angle: "What broke?" } },
+        { dryRun: false }
+      )
+      const button = yield* (yield* TelegramActions).button(
+        user.id,
+        { _tag: "windowKeep", suggestionId: suggestion.id },
+        "Keep",
+        { windowEnds: suggestion.expiresAt }
+      )
+      const message = yield* (yield* Chat.Chat).post(thread, { markdown: "Reply now", actions: [button] })
+      // The database refuses updates to this one suggestion, as an outage would. Other tests share the table.
+      const trigger = sql.literal("fail_" + suggestion.id)
+      yield* sql`CREATE FUNCTION ${trigger}() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'outage'; END $$`
+      yield* sql`CREATE TRIGGER ${trigger} BEFORE UPDATE ON suggestions FOR EACH ROW
+        WHEN (OLD.target_post_id = '4200061') EXECUTE FUNCTION ${trigger}()`
+
+      yield* chat.interact(yield* chat.click(message.id, "wk", { userId: LINKER })).pipe(
+        Effect.ensuring(sql`DROP FUNCTION ${trigger}() CASCADE`.pipe(Effect.orDie))
+      )
+      yield* chat.interact(yield* chat.click(message.id, "wk", { userId: LINKER }))
+
+      assert.deepStrictEqual(
+        [
+          (yield* chat.messages(thread)).map((sent) => sent.text),
+          (yield* suggestions.get(user.id, suggestion.id)).suggestion.status
+        ],
+        [["Kept in Suggestions.", "That didn't go through. Try the button again in a moment."], "kept"]
+      )
     }))
 })

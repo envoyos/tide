@@ -55,6 +55,8 @@ export class TelegramActions extends Context.Service<TelegramActions, {
    * or an update Telegram sends again runs the move once.
    */
   readonly take: (userId: UserId, id: string) => Effect.Effect<Taken>
+  /** Lets the user's button `id` be pressed again, after the move it took failed. */
+  readonly release: (userId: UserId, id: string) => Effect.Effect<void>
   /** Deletes rows expired more than 30 days ago; how many. */
   readonly sweep: Effect.Effect<number>
 }>()("@envoyos/tide-server/TelegramActions") {
@@ -100,6 +102,12 @@ export class TelegramActions extends Context.Service<TelegramActions, {
         return claimed.length === 0 ? { _tag: "Used" } as const : { _tag: "Action", action: row.action } as const
       })
 
+      const release = Effect.fn("TelegramActions.release")(function*(userId: UserId, id: string) {
+        yield* db.update(telegramActions).set({ usedAt: null }).where(
+          and(eq(telegramActions.userId, owner(userId)), eq(telegramActions.id, id))
+        ).pipe(Effect.orDie)
+      })
+
       const sweep = Effect.gen(function*() {
         const before = DateTime.subtractDuration(yield* DateTime.now, KEPT_AFTER_EXPIRY)
         const deleted = yield* db.delete(telegramActions).where(lt(telegramActions.expiresAt, before))
@@ -107,7 +115,7 @@ export class TelegramActions extends Context.Service<TelegramActions, {
         return deleted.length
       }).pipe(Effect.withSpan("TelegramActions.sweep"))
 
-      return TelegramActions.of({ button, take, sweep })
+      return TelegramActions.of({ button, take, release, sweep })
     })
   )
 }

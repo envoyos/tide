@@ -254,5 +254,6 @@ export const PRESSED = {
   rejected: "Rejected.",
   gone: "This one is no longer open, so there's nothing to do.",
   expired: "This has expired.",
-  used: "Already done."
+  used: "Already done.",
+  failed: "That didn't go through. Try the button again in a moment."
 } as const
