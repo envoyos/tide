@@ -471,9 +471,8 @@ export class Suggestions extends Context.Service<Suggestions, {
             to: () => "expired",
             event: () => ({ kind: "expired" })
           }).pipe(
-            // Moved meanwhile (posted, skipped): nothing to expire.
-            Effect.catchTag("Conflict", () => Effect.void),
-            Effect.orDie
+            // Gone or moved meanwhile (posted, skipped): nothing to expire.
+            Effect.catchTags({ NotFound: () => Effect.void, Conflict: () => Effect.void })
           )
         }
         return due.length
