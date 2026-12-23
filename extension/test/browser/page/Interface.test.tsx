@@ -1,6 +1,8 @@
-import { afterEach, assert, beforeEach, describe, it } from "@effect/vitest"
+import { afterEach, assert, beforeEach, describe, it, vi } from "@effect/vitest"
+import { flushSync } from "react-dom"
 import { userEvent } from "vitest/browser"
 import type { PageRecord } from "../../../src/capture/PageRecord.ts"
+import { hostAt } from "../../../src/overlay/Host.ts"
 import { watchInterface } from "../../../src/page/Interface.ts"
 import home from "../../fixtures/x/home.html?raw"
 
@@ -21,6 +23,7 @@ beforeEach(() => {
 afterEach(() => {
   lifetime.abort()
   page.remove()
+  vi.unstubAllGlobals()
   history.replaceState(null, "", path)
 })
 
@@ -31,6 +34,33 @@ const actions = () =>
   )
 
 describe("watchInterface", () => {
+  it("never logs what is typed into tide's own panel, inside its closed shadow root", async () => {
+    const host = hostAt(document.body)
+    let input: HTMLInputElement | null = null
+    flushSync(() => host.root.render(<input aria-label="Ask" ref={(element) => void (input = element)} />))
+    input!.focus()
+
+    await userEvent.keyboard("is this a scam?{Enter}")
+    host.remove()
+
+    assert.deepStrictEqual(actions(), [])
+  })
+
+  it("treats keys inside another closed shadow root as typing", async () => {
+    const host = document.createElement("span")
+    const shadow = host.attachShadow({ mode: "closed" })
+    const input = document.createElement("input")
+    shadow.append(input)
+    page.append(host)
+    // The isolated world sees inside closed roots through `chrome.dom`, which a test page lacks.
+    vi.stubGlobal("chrome", { dom: { openOrClosedShadowRoot: (element: Element) => element === host ? shadow : null } })
+    input.focus()
+
+    await userEvent.keyboard("hunter2")
+
+    assert.deepStrictEqual(actions(), [])
+  })
+
   it("keeps X's shortcuts on the page", async () => {
     document.body.focus()
 

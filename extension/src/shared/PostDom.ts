@@ -10,6 +10,9 @@ export const POST = "article, [data-testid='tweet']"
 export const PRIVATE_PANEL =
   "[data-testid='DMDrawer'], [data-testid='DMConversation'], [data-testid='DmActivityContainer']"
 
+/** The attribute on the element that hosts each piece of tide's own interface in X's page. */
+export const TIDE_HOST = "data-tide-host"
+
 /** A post may have a text timestamp or just a link to its analytics. Ignore embedded quotes. */
 export const postIdOf = (article: Element): XPostId | undefined => {
   // An analytics link belongs to the post itself. A quote can also have a hidden permalink.

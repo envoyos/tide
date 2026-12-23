@@ -1,14 +1,17 @@
 // What is done in X's interface: clicks on buttons, links, menu items and tabs (with the post they were on), keyboard
 // shortcuts, video playing, and the tab gaining or losing focus. Never on private pages (messages, settings, sign-in
-// flows) or in the messages drawer, never a click on a link to one, never what is typed, and never what is copied.
+// flows) or in the messages drawer, never a click on a link to one, never in tide's own interface, never what is typed,
+// and never what is copied.
 import { isPrivatePage, isPrivateUrl } from "@envoyos/tide-x/Pages"
 import type { PageRecord } from "../capture/PageRecord.ts"
-import { authorOf, POST, postIdOf, PRIVATE_PANEL } from "../shared/PostDom.ts"
+import { authorOf, POST, postIdOf, PRIVATE_PANEL, TIDE_HOST } from "../shared/PostDom.ts"
 
 type UiRecord = Extract<PageRecord, { readonly kind: "ui" }>
 
 const CLICKABLE =
   "a[href], button, [role='button'], [role='menuitem'], [role='tab'], [role='link'], [role='option'], [data-testid]"
+
+const EDITABLE = "input, textarea, select, [contenteditable]:not([contenteditable='false']), [role='textbox']"
 
 // The same text collapsed and cut, or nothing when empty.
 const clip = (value: string | null | undefined, max: number) => {
@@ -58,8 +61,20 @@ export const actionOf = (target: NonNullable<UiRecord["target"]>, inMenu: boolea
   return `${target.role ?? "?"}:${target.label ?? target.text ?? "?"}`
 }
 
-// Inside the messages drawer.
-const isExcluded = (target: EventTarget | null) => target instanceof Element && target.closest(PRIVATE_PANEL) !== null
+// Whether a key goes into a field, found from where the key came from through open shadow roots. A closed one shows
+// only its host, and a key there counts as typed. Content scripts see closed roots through `chrome.dom`, which Orion
+// and test pages may lack.
+const isTyping = (event: KeyboardEvent) => {
+  const origin = event.composedPath()[0]
+  if (!(origin instanceof HTMLElement)) return false
+  if (origin.isContentEditable || origin.closest(EDITABLE) !== null) return true
+  const openOrClosed = typeof chrome === "undefined" ? undefined : chrome.dom?.openOrClosedShadowRoot
+  return openOrClosed !== undefined && openOrClosed(origin) !== null
+}
+
+// Inside the messages drawer, or inside tide's own interface.
+const isExcluded = (target: EventTarget | null) =>
+  target instanceof Element && target.closest(`${PRIVATE_PANEL}, [${TIDE_HOST}]`) !== null
 
 /** Watches `document` for what is done in X's interface, handing each record to `emit`. */
 export const watchInterface = (document: Document, emit: (record: UiRecord) => void, signal?: AbortSignal) => {
@@ -83,8 +98,7 @@ export const watchInterface = (document: Document, emit: (record: UiRecord) => v
 
   document.addEventListener("keydown", (event) => {
     if (isPrivate() || event.repeat || isExcluded(event.target)) return
-    const typing = event.target instanceof Element &&
-      event.target.closest("input, textarea, [contenteditable='true'], [role='textbox']") !== null
+    const typing = isTyping(event)
     const submit = typing && event.key === "Enter" && (event.metaKey || event.ctrlKey)
     if (typing && !submit) return
     if (!typing && event.key.length !== 1 && !["Enter", "Escape"].includes(event.key)) return

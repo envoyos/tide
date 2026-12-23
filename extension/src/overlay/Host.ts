@@ -1,4 +1,5 @@
 import { createRoot } from "react-dom/client"
+import { TIDE_HOST } from "../shared/PostDom.ts"
 import styles from "./overlay.css?inline"
 
 // Construct one sheet for the tab. The hosts share it, even on a long timeline.
@@ -7,6 +8,8 @@ sheet.replaceSync(styles)
 
 export const hostAt = (parent: Element, before: Element | null = null) => {
   const host = document.createElement("span")
+  // The capture skips everything done inside tide's own interface, which it can't see into.
+  host.setAttribute(TIDE_HOST, "")
   host.style.cssText = "display:inline-flex; flex:none; align-self:center"
   const shadow = host.attachShadow({ mode: "closed" })
   shadow.adoptedStyleSheets = [sheet]
