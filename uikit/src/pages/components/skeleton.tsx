@@ -31,7 +31,18 @@ const PROPS = [
   {
     name: "reveal",
     type: "\"smart\" | \"together\" | \"sequence\" | \"sweep\" | RevealSpec",
-    description: "SkeletonProvider: how content replaces bars."
+    default: "instant, together",
+    description: "SkeletonProvider: how content replaces bars. Tide swaps everything in at once, with no fade."
+  },
+  {
+    name: "skeleton",
+    type: "ReactNode",
+    description: "SkeletonSuspense: content rendered from sample data, measured into the Suspense fallback."
+  },
+  {
+    name: "id / label",
+    type: "string",
+    description: "SkeletonSuspense: keeps the shape across visits, and what screen readers hear while suspended."
   }
 ] as const
 
