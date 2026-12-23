@@ -3,7 +3,7 @@ import { Avatar, AvatarGroup } from "@envoyos/tide-ui/avatar"
 import { avatar, TEAM, teamMember } from "../../docs/samples/team.ts"
 
 const EDITORS = TEAM.slice(0, 7)
-const DAN = teamMember("gaearon")
+const DEV = teamMember("dev_malhotra")
 
 export default function Group() {
   return (
@@ -15,7 +15,7 @@ export default function Group() {
         <span className="text-sm text-fg-muted">{EDITORS.length} people are editing this week</span>
       </div>
       <AvatarGroup max={4}>
-        <Avatar name={DAN.name} src={avatar(DAN.username)} />
+        <Avatar name={DEV.name} src={avatar(DEV.username)} />
       </AvatarGroup>
     </div>
   )

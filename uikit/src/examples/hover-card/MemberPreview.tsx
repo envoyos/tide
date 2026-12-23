@@ -5,7 +5,7 @@ import { CalendarIcon } from "lucide-react"
 
 import { avatar, teamMember } from "../../docs/samples/team.ts"
 
-const MEMBER = teamMember("shadcn")
+const MEMBER = teamMember("iris_chen")
 
 const STATS = [
   ["Projects", "3"],

@@ -35,7 +35,7 @@ export default function Ratios() {
     <div className="grid w-full grid-cols-1 items-end gap-6 sm:grid-cols-3">
       <div className="flex flex-col items-center gap-3">
         <AspectRatio ratio={1} className="rounded-xl">
-          <img src={avatar("shadcn")} alt="shadcn" className="rounded-xl object-cover" />
+          <img src={avatar("iris_chen")} alt="iris_chen" className="rounded-xl object-cover" />
         </AspectRatio>
         <span className="font-mono text-[11px] text-fg-subtle">1 / 1, avatar</span>
       </div>

@@ -16,20 +16,20 @@ import { avatar } from "../../docs/samples/team.ts"
 const QUOTES = [
   {
     quote: "We replaced three internal dashboards in a week. The tables alone saved us a sprint.",
-    name: "Lee Robinson",
-    username: "leerob",
+    name: "Leah Moreno",
+    username: "leah_moreno",
     role: "Developer relations"
   },
   {
     quote: "Every component already looks finished, so our reviews are about the product, not the padding.",
-    name: "Emil Kowalski",
-    username: "emilkowalski",
+    name: "Elias Brandt",
+    username: "elias_brandt",
     role: "Design engineer"
   },
   {
     quote: "Keyboard support everywhere. Our support team lives in the data table now.",
-    name: "Tanner Linsley",
-    username: "tannerlinsley",
+    name: "Tobias Lind",
+    username: "tobias_lind",
     role: "Library author"
   }
 ] as const

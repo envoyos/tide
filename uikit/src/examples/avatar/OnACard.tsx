@@ -9,12 +9,12 @@ import { CalendarIcon, CheckIcon, PlusIcon } from "lucide-react"
 
 import { avatar, TEAM, teamMember } from "../../docs/samples/team.ts"
 
-const GUILLERMO = teamMember("rauchg")
-const REVIEWERS = TEAM.slice(2, 7).filter((person) => person !== GUILLERMO)
+const GABRIEL = teamMember("gabe_stone")
+const REVIEWERS = TEAM.slice(2, 7).filter((person) => person !== GABRIEL)
 
 export default function OnACard() {
   const [joined, setJoined] = useState(false)
-  const people = useMemo(() => (joined ? [GUILLERMO, ...REVIEWERS] : REVIEWERS), [joined])
+  const people = useMemo(() => (joined ? [GABRIEL, ...REVIEWERS] : REVIEWERS), [joined])
   const toggle = useCallback(() => {
     if (joined) {
       toast("You left the design review")

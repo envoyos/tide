@@ -3,9 +3,9 @@ import { toast } from "@envoyos/tide-ui/toast"
 import { UsersIcon } from "lucide-react"
 
 const burst = () => {
-  toast("Lee Robinson joined the workspace")
-  window.setTimeout(() => toast("Guillermo Rauch joined the workspace"), 250)
-  window.setTimeout(() => toast("Dan Abramov joined the workspace"), 500)
+  toast("Leah Moreno joined the workspace")
+  window.setTimeout(() => toast("Gabriel Stone joined the workspace"), 250)
+  window.setTimeout(() => toast("Dev Malhotra joined the workspace"), 500)
   window.setTimeout(() => toast.success("3 new members"), 750)
 }
 

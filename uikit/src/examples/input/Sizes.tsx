@@ -11,7 +11,7 @@ export default function Sizes() {
       </div>
       <div className="flex flex-col gap-3">
         <div className="flex min-h-12 items-center">
-          <Input placeholder="shadcn" aria-label="Username" />
+          <Input placeholder="iris_chen" aria-label="Username" />
         </div>
         <span className="font-mono text-[11px] text-fg-subtle">md, 48</span>
       </div>

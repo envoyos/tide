@@ -23,8 +23,8 @@ interface Row {
   readonly member?: Member
 }
 
-const LEE = teamMember("leerob")
-const EMIL = teamMember("emilkowalski")
+const LEE = teamMember("leah_moreno")
+const EMIL = teamMember("elias_brandt")
 
 const PANES: Record<View, ReadonlyArray<Row>> = {
   Overview: [

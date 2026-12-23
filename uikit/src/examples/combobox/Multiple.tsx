@@ -25,7 +25,7 @@ const MEMBERS = TEAM.slice(0, 8).map((member) => ({
   )
 }))
 
-const REVIEWERS = ["leerob", "shadcn"]
+const REVIEWERS = ["leah_moreno", "iris_chen"]
 
 // Chips for the starting reviewers render before the list has mounted their items.
 const memberName = (username: string) => MEMBERS.find((member) => member.username === username)?.name ?? username

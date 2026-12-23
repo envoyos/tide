@@ -4,7 +4,7 @@ import { toast } from "@envoyos/tide-ui/toast"
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
 
 const showDefault = () => toast("Link copied")
-const showSuccess = () => toast.success("Invite sent", { description: "To lee@example.com for the Website project" })
+const showSuccess = () => toast.success("Invite sent", { description: "To leah@example.com for the Website project" })
 const showInfo = () => toast.info("Sync catches up in a minute")
 const showWarning = () => toast.warning("Storage is almost full")
 const showError = () => toast.error("Couldn't export the report", { description: "The server timed out. Try again." })

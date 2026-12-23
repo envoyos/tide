@@ -22,11 +22,11 @@ interface Invitee {
   readonly role: string
 }
 
-const STARTING_TEAM: ReadonlyArray<Invitee> = [teamMember("rauchg"), teamMember("shadcn")].map((member) => ({
+const STARTING_TEAM: ReadonlyArray<Invitee> = [teamMember("gabe_stone"), teamMember("iris_chen")].map((member) => ({
   email: member.email,
   name: member.name,
   username: member.username,
-  role: member.username === "rauchg" ? "Owner" : "Member"
+  role: member.username === "gabe_stone" ? "Owner" : "Member"
 }))
 
 function InviteeRow({ person, onRemove }: { readonly person: Invitee; readonly onRemove: (email: string) => void }) {

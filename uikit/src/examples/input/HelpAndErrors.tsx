@@ -7,7 +7,7 @@ import { TextMorph } from "torph/react"
 
 import { teamMember } from "../../docs/samples/team.ts"
 
-const EVAN = teamMember("yyx990803")
+const EVAN = teamMember("elin_sato")
 const NAME_LIMIT = 32
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 

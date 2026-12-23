@@ -85,7 +85,7 @@ export default function InputGroupPage() {
               <FieldLabel>Username</FieldLabel>
               <InputGroup>
                 <InputAddon>@</InputAddon>
-                <InputGroupInput defaultValue="evan you" />
+                <InputGroupInput defaultValue="elin sato" />
                 <InputClear />
               </InputGroup>
               <FieldError>Usernames can't contain spaces</FieldError>
@@ -103,7 +103,7 @@ export default function InputGroupPage() {
                 <InputIcon>
                   <AtSignIcon />
                 </InputIcon>
-                <InputGroupInput readOnly defaultValue="rauchg" />
+                <InputGroupInput readOnly defaultValue="gabe_stone" />
               </InputGroup>
             </Field>
             <Field>

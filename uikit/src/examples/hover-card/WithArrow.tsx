@@ -7,7 +7,7 @@ import { avatar, TEAM, teamMember } from "../../docs/samples/team.ts"
 
 const CONTRIBUTORS = TEAM.slice(0, 5)
 
-const REVIEWER = teamMember("mikearnaldi")
+const REVIEWER = teamMember("marta_albescu")
 
 export default function WithArrow() {
   return (

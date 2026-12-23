@@ -145,7 +145,7 @@ export default function DataTable() {
     key: "projects",
     dir: "descending"
   })
-  const [selected, setSelected] = useState<ReadonlySet<string>>(() => new Set(["leerob"]))
+  const [selected, setSelected] = useState<ReadonlySet<string>>(() => new Set(["leah_moreno"]))
   const [members, setMembers] = useState<ReadonlyArray<Row>>(MEMBER_ROWS)
   const rows = useMemo(() => {
     const sign = sort.dir === "descending" ? -1 : 1

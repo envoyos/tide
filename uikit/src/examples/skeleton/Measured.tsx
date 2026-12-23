@@ -15,7 +15,7 @@ interface Profile {
 }
 
 const SAMPLE: Profile = { name: "Sample Person", email: "sample@example.com", username: "sample", projects: 3 }
-const REAL: Profile = { name: "Guillermo Rauch", email: "guillermo@example.com", username: "rauchg", projects: 14 }
+const REAL: Profile = { name: "Gabriel Stone", email: "gabriel@example.com", username: "gabe_stone", projects: 14 }
 
 function PersonCard({ person }: { readonly person: Profile }) {
   return (

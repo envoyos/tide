@@ -8,20 +8,20 @@ import { avatar, teamMember } from "../../docs/samples/team.ts"
 
 const SIZES = ["sm", "md", "lg"] as const
 
-const GUILLERMO = teamMember("rauchg")
+const GABRIEL = teamMember("gabe_stone")
 
 const copyEmail = async () => {
   try {
-    await navigator.clipboard.writeText(GUILLERMO.email)
+    await navigator.clipboard.writeText(GABRIEL.email)
   } catch {
     toast.error("Couldn't copy", { description: "Select the email and copy it by hand." })
     return
   }
-  toast.success("Email copied", { description: GUILLERMO.email })
+  toast.success("Email copied", { description: GABRIEL.email })
 }
 
 const MEDIA = new Map(
-  SIZES.map((size) => [size, <Avatar key={size} name={GUILLERMO.name} src={avatar(GUILLERMO.username)} size={size} />])
+  SIZES.map((size) => [size, <Avatar key={size} name={GABRIEL.name} src={avatar(GABRIEL.username)} size={size} />])
 )
 
 const COPY = (
@@ -40,11 +40,11 @@ export default function Sizes() {
           size={size}
           media={MEDIA.get(size)}
           title={size === "lg"
-            ? "Guillermo Rauch, founder, reviewing the design system tokens and release notes"
-            : "Guillermo Rauch"}
+            ? "Gabriel Stone, founder, reviewing the design system tokens and release notes"
+            : "Gabriel Stone"}
           description={size === "sm"
             ? undefined
-            : "guillermo@example.com, last active two hours ago in the Design system project"}
+            : "gabriel@example.com, last active two hours ago in the Design system project"}
           actions={size === "lg" ? COPY : undefined}
         />
       ))}

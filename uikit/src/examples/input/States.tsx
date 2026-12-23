@@ -3,8 +3,8 @@ import { Input } from "@envoyos/tide-ui/input"
 
 import { teamMember } from "../../docs/samples/team.ts"
 
-const EMIL = teamMember("emilkowalski")
-const GUILLERMO = teamMember("rauchg")
+const EMIL = teamMember("elias_brandt")
+const GABRIEL = teamMember("gabe_stone")
 
 export default function States() {
   return (
@@ -19,7 +19,7 @@ export default function States() {
       </Field>
       <Field>
         <FieldLabel>Read-only</FieldLabel>
-        <Input readOnly defaultValue={GUILLERMO.email} />
+        <Input readOnly defaultValue={GABRIEL.email} />
       </Field>
       <Field invalid>
         <FieldLabel>Invalid</FieldLabel>

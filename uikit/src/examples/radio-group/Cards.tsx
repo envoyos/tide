@@ -3,11 +3,11 @@ import { RadioCard, RadioGroup } from "@envoyos/tide-ui/radio-group"
 
 import { avatar, teamMember } from "../../docs/samples/team.ts"
 
-const OWNERS = ["shadcn", "leerob", "gaearon", "rauchg"].map(teamMember)
+const OWNERS = ["iris_chen", "leah_moreno", "dev_malhotra", "gabe_stone"].map(teamMember)
 
 export default function Cards() {
   return (
-    <RadioGroup defaultValue="shadcn" aria-label="Owner" className="w-full max-w-96 gap-2">
+    <RadioGroup defaultValue="iris_chen" aria-label="Owner" className="w-full max-w-96 gap-2">
       {OWNERS.map((member) => (
         <RadioCard
           key={member.username}

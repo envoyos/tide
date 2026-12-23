@@ -17,16 +17,16 @@ interface Comment {
 }
 
 const SUBMIT = "mod+enter"
-const ME = teamMember("rauchg")
+const ME = teamMember("gabe_stone")
 
 const FIRST_COMMENTS: ReadonlyArray<Comment> = [
   {
     id: 1,
-    author: teamMember("leerob"),
+    author: teamMember("leah_moreno"),
     text: "Can we ship the new pricing page behind a flag first?",
     when: "2h ago"
   },
-  { id: 2, author: teamMember("emilkowalski"), text: "Yes, the flag is ready in staging.", when: "1h ago" }
+  { id: 2, author: teamMember("elias_brandt"), text: "Yes, the flag is ready in staging.", when: "1h ago" }
 ]
 
 export default function SubmitShortcut() {

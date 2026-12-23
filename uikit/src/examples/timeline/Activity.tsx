@@ -33,12 +33,12 @@ interface ActivityEvent {
   readonly actor: Member
 }
 
-const LEE = teamMember("leerob")
-const GUILLERMO = teamMember("rauchg")
-const DAN = teamMember("gaearon")
-const EMIL = teamMember("emilkowalski")
-const TANNER = teamMember("tannerlinsley")
-const SHADCN = teamMember("shadcn")
+const LEE = teamMember("leah_moreno")
+const GABRIEL = teamMember("gabe_stone")
+const DEV = teamMember("dev_malhotra")
+const EMIL = teamMember("elias_brandt")
+const TANNER = teamMember("tobias_lind")
+const IRIS = teamMember("iris_chen")
 
 const RECENT: ReadonlyArray<ActivityEvent> = [
   {
@@ -57,16 +57,16 @@ const RECENT: ReadonlyArray<ActivityEvent> = [
     detail: "No new invoices will be created. Open invoices stay as they are.",
     tone: "warning",
     Icon: PauseIcon,
-    actor: GUILLERMO
+    actor: GABRIEL
   },
   {
     title: "Pull request merged",
     time: "1d",
     date: "2026-12-06T10:02",
-    detail: `${DAN.name} merged the typed retries change into main.`,
+    detail: `${DEV.name} merged the typed retries change into main.`,
     tone: "accent",
     Icon: GitPullRequestIcon,
-    actor: DAN
+    actor: DEV
   },
   {
     title: "Version 2.4 released",
@@ -75,7 +75,7 @@ const RECENT: ReadonlyArray<ActivityEvent> = [
     detail: "Shipped to all workspaces, the biggest release this quarter.",
     tone: "valid",
     Icon: RocketIcon,
-    actor: GUILLERMO
+    actor: GABRIEL
   }
 ]
 
@@ -84,7 +84,7 @@ const OLDER: ReadonlyArray<ActivityEvent> = [
     title: `${EMIL.name} joined`,
     time: "5d",
     date: "2026-12-02T16:40",
-    detail: `Invited by ${SHADCN.name} to the Design system project.`,
+    detail: `Invited by ${IRIS.name} to the Design system project.`,
     tone: "neutral",
     Icon: UserPlusIcon,
     actor: EMIL

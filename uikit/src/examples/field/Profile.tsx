@@ -4,7 +4,7 @@ import { Switch } from "@envoyos/tide-ui/switch"
 
 import { teamMember } from "../../docs/samples/team.ts"
 
-const ME = teamMember("emilkowalski")
+const ME = teamMember("elias_brandt")
 
 export default function Profile() {
   return (

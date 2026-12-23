@@ -20,7 +20,7 @@ import { UsersIcon } from "lucide-react"
 import { avatar, TEAM } from "../../docs/samples/team.ts"
 
 export default function LongContent() {
-  const [reviewers, setReviewers] = useState<ReadonlyArray<string>>(["leerob", "gaearon"])
+  const [reviewers, setReviewers] = useState<ReadonlyArray<string>>(["leah_moreno", "dev_malhotra"])
   const [draft, setDraft] = useState<ReadonlyArray<string>>(reviewers)
   const sync = useCallback((open: boolean) => {
     if (open) {

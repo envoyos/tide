@@ -10,7 +10,7 @@ export default function Counts() {
   const [mentions, setMentions] = useState(3)
   const receive = useCallback(() => {
     setInbox((value) => value + 1)
-    toast("New message from Lee Robinson", { description: "Re: Website launch checklist" })
+    toast("New message from Leah Moreno", { description: "Re: Website launch checklist" })
   }, [])
   const readAll = useCallback(() => {
     setInbox(0)

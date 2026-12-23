@@ -109,7 +109,7 @@ function MemberItem({
 
 export default function Group() {
   const [people, setPeople] = useState<ReadonlyArray<Member>>(PEOPLE)
-  const [admins, setAdmins] = useState<ReadonlySet<string>>(() => new Set(["shadcn"]))
+  const [admins, setAdmins] = useState<ReadonlySet<string>>(() => new Set(["iris_chen"]))
   const [restored, setRestored] = useState(false)
   const toggleAdmin = useCallback(
     (username: string) =>

@@ -31,7 +31,7 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
 export default function Form() {
   const [open, setOpen] = useState(false)
-  const [invites, setInvites] = useState<ReadonlyArray<Invite>>([{ email: "paco@example.com", role: "Member" }])
+  const [invites, setInvites] = useState<ReadonlyArray<Invite>>([{ email: "pia@example.com", role: "Member" }])
   const [email, setEmail] = useState("")
   const [role, setRole] = useState<string>("Member")
   const [error, setError] = useState<string | null>(null)

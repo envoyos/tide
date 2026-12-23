@@ -5,12 +5,12 @@ import { Building2Icon, KeyRoundIcon, MailIcon } from "lucide-react"
 
 import { teamMember } from "../../docs/samples/team.ts"
 
-const GUILLERMO = teamMember("rauchg")
+const GABRIEL = teamMember("gabe_stone")
 
 const withSso = () => toast("Redirecting to your identity provider")
 const withPasskey = () => toast("Continuing with a passkey")
 const withEmail = () =>
-  toast.success("Check your inbox", { description: `We sent a sign-in link to ${GUILLERMO.email}.` })
+  toast.success("Check your inbox", { description: `We sent a sign-in link to ${GABRIEL.email}.` })
 
 export default function WithLabel() {
   return (

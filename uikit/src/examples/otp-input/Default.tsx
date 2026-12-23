@@ -11,7 +11,7 @@ import { TextMorph } from "torph/react"
 import { teamMember } from "../../docs/samples/team.ts"
 
 const RESEND_AFTER = 30
-const EMAIL = teamMember("rauchg").email
+const EMAIL = teamMember("gabe_stone").email
 
 type Status = "idle" | "checking" | "verified" | "wrong"
 

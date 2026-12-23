@@ -17,11 +17,11 @@ import { CircleCheckIcon, CircleIcon, MessageSquareIcon, SlidersHorizontalIcon }
 import { avatar } from "../../docs/samples/team.ts"
 
 const TASKS = [
-  { id: 1, title: "Write the launch email", done: true, assignee: "rauchg", comments: 4 },
-  { id: 2, title: "Fix the pricing table on mobile", done: false, assignee: "leerob", comments: 9 },
-  { id: 3, title: "Review the onboarding copy", done: false, assignee: "rauchg", comments: 2 },
-  { id: 4, title: "Record the product demo", done: true, assignee: "shadcn", comments: 0 },
-  { id: 5, title: "Ship dark mode for charts", done: false, assignee: "rauchg", comments: 6 }
+  { id: 1, title: "Write the launch email", done: true, assignee: "gabe_stone", comments: 4 },
+  { id: 2, title: "Fix the pricing table on mobile", done: false, assignee: "leah_moreno", comments: 9 },
+  { id: 3, title: "Review the onboarding copy", done: false, assignee: "gabe_stone", comments: 2 },
+  { id: 4, title: "Record the product demo", done: true, assignee: "iris_chen", comments: 0 },
+  { id: 5, title: "Ship dark mode for charts", done: false, assignee: "gabe_stone", comments: 6 }
 ] as const
 
 const SORTS = { newest: "Newest", oldest: "Oldest", active: "Most active" } as const
@@ -42,7 +42,7 @@ export default function CheckboxesAndRadios() {
     }
   }, [])
   const tasks = useMemo(() => {
-    const shown = TASKS.filter((task) => (completed || !task.done) && (!mine || task.assignee === "rauchg"))
+    const shown = TASKS.filter((task) => (completed || !task.done) && (!mine || task.assignee === "gabe_stone"))
     if (sort === "oldest") {
       return shown
     }

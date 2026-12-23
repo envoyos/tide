@@ -11,7 +11,7 @@ import { BellIcon, CreditCardIcon, LaptopIcon, ShieldCheckIcon, SmartphoneIcon, 
 
 import { avatar, teamMember } from "../../docs/samples/team.ts"
 
-const GUILLERMO = teamMember("rauchg")
+const GABRIEL = teamMember("gabe_stone")
 
 const SESSIONS = [
   { id: "mac", device: "MacBook Pro", where: "Berlin, this device", Icon: LaptopIcon, current: true },
@@ -92,10 +92,10 @@ export default function Grouped() {
         </AccordionTrigger>
         <AccordionPanel>
           <div className="flex items-center gap-3">
-            <Avatar name={GUILLERMO.name} src={avatar(GUILLERMO.username)} />
+            <Avatar name={GABRIEL.name} src={avatar(GABRIEL.username)} />
             <span className="flex min-w-0 flex-1 flex-col">
-              <span className="font-medium text-fg">{GUILLERMO.name}</span>
-              <span className="truncate text-sm">{GUILLERMO.email}</span>
+              <span className="font-medium text-fg">{GABRIEL.name}</span>
+              <span className="truncate text-sm">{GABRIEL.email}</span>
             </span>
             <Button variant="secondary" onClick={editProfile}>
               Edit

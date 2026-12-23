@@ -8,15 +8,15 @@ const SHOWN_PROJECTS = PROJECTS.slice(0, 3).map((project) => ({
   ownerName: TEAM.find((member) => member.username === project.owner)?.name ?? project.owner
 }))
 const ACCOUNT = [
-  ["Name", "Guillermo Rauch"],
-  ["Email", "guillermo@example.com"],
+  ["Name", "Gabriel Stone"],
+  ["Email", "gabriel@example.com"],
   ["Plan", "Team"]
 ] as const
 const ACTIVITY = [
-  { username: "leerob", name: "Lee Robinson", action: "merged the website redesign", when: "12m" },
-  { username: "shadcn", name: "shadcn", action: "published version 2.4", when: "1h" },
-  { username: "rauchg", name: "Guillermo Rauch", action: "invited 2 members", when: "3h" },
-  { username: "rauchg", name: "Guillermo Rauch", action: "moved billing to the Team plan", when: "Yesterday" }
+  { username: "leah_moreno", name: "Leah Moreno", action: "merged the website redesign", when: "12m" },
+  { username: "iris_chen", name: "iris_chen", action: "published version 2.4", when: "1h" },
+  { username: "gabe_stone", name: "Gabriel Stone", action: "invited 2 members", when: "3h" },
+  { username: "gabe_stone", name: "Gabriel Stone", action: "moved billing to the Team plan", when: "Yesterday" }
 ] as const
 
 export default function Underline() {

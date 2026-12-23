@@ -17,41 +17,47 @@ export interface Member {
 export const avatar = (username: string): string => portrait(username)
 
 export const TEAM: ReadonlyArray<Member> = [
-  { name: "shadcn", username: "shadcn", role: "Design engineer", email: "shadcn@example.com", status: "online" },
-  { name: "Theo Browne", username: "t3dotgg", role: "Founder", email: "theo@example.com", status: "online" },
-  { name: "Lee Robinson", username: "leerob", role: "Developer relations", email: "lee@example.com", status: "away" },
-  { name: "Guillermo Rauch", username: "rauchg", role: "CEO", email: "guillermo@example.com", status: "online" },
-  { name: "Dan Abramov", username: "gaearon", role: "Engineer", email: "dan@example.com", status: "offline" },
+  { name: "Iris Chen", username: "iris_chen", role: "Design engineer", email: "iris@example.com", status: "online" },
+  { name: "Tomas Reyes", username: "tomas_reyes", role: "Founder", email: "tomas@example.com", status: "online" },
   {
-    name: "Sindre Sorhus",
-    username: "sindresorhus",
-    role: "Open source",
-    email: "sindre@example.com",
+    name: "Leah Moreno",
+    username: "leah_moreno",
+    role: "Developer relations",
+    email: "leah@example.com",
     status: "away"
   },
-  { name: "Evan You", username: "yyx990803", role: "Framework author", email: "evan@example.com", status: "online" },
-  { name: "Rich Harris", username: "Rich-Harris", role: "Engineer", email: "rich@example.com", status: "offline" },
-  { name: "Kent C. Dodds", username: "kentcdodds", role: "Educator", email: "kent@example.com", status: "away" },
+  { name: "Gabriel Stone", username: "gabe_stone", role: "CEO", email: "gabriel@example.com", status: "online" },
+  { name: "Dev Malhotra", username: "dev_malhotra", role: "Engineer", email: "dev@example.com", status: "offline" },
   {
-    name: "Michael Arnaldi",
-    username: "mikearnaldi",
+    name: "Signe Halvorsen",
+    username: "signe_h",
+    role: "Open source",
+    email: "signe@example.com",
+    status: "away"
+  },
+  { name: "Elin Sato", username: "elin_sato", role: "Framework author", email: "elin@example.com", status: "online" },
+  { name: "Ruth Adeyemi", username: "ruth_adeyemi", role: "Engineer", email: "ruth@example.com", status: "offline" },
+  { name: "Kit Donnelly", username: "kit_donnelly", role: "Educator", email: "kit@example.com", status: "away" },
+  {
+    name: "Marta Albescu",
+    username: "marta_albescu",
     role: "Engineer",
-    email: "michael@example.com",
+    email: "marta@example.com",
     status: "online"
   },
   {
-    name: "Emil Kowalski",
-    username: "emilkowalski",
+    name: "Elias Brandt",
+    username: "elias_brandt",
     role: "Design engineer",
-    email: "emil@example.com",
+    email: "elias@example.com",
     status: "online"
   },
-  { name: "Paco Coursey", username: "pacocoursey", role: "Designer", email: "paco@example.com", status: "offline" },
+  { name: "Pia Castell", username: "pia_castell", role: "Designer", email: "pia@example.com", status: "offline" },
   {
-    name: "Tanner Linsley",
-    username: "tannerlinsley",
+    name: "Tobias Lind",
+    username: "tobias_lind",
     role: "Library author",
-    email: "tanner@example.com",
+    email: "tobias@example.com",
     status: "away"
   }
 ]
@@ -78,7 +84,7 @@ export const PROJECTS: ReadonlyArray<Project> = [
     id: "prj_1",
     name: "Website",
     description: "Marketing site and docs",
-    owner: "leerob",
+    owner: "leah_moreno",
     status: "active",
     updated: "2h ago",
     members: 6
@@ -87,7 +93,7 @@ export const PROJECTS: ReadonlyArray<Project> = [
     id: "prj_2",
     name: "Mobile app",
     description: "iOS and Android",
-    owner: "t3dotgg",
+    owner: "tomas_reyes",
     status: "active",
     updated: "Yesterday",
     members: 4
@@ -96,7 +102,7 @@ export const PROJECTS: ReadonlyArray<Project> = [
     id: "prj_3",
     name: "Design system",
     description: "Tokens and components",
-    owner: "shadcn",
+    owner: "iris_chen",
     status: "active",
     updated: "3d ago",
     members: 8
@@ -105,7 +111,7 @@ export const PROJECTS: ReadonlyArray<Project> = [
     id: "prj_4",
     name: "Billing",
     description: "Plans, invoices and usage",
-    owner: "rauchg",
+    owner: "gabe_stone",
     status: "paused",
     updated: "1w ago",
     members: 3
@@ -114,7 +120,7 @@ export const PROJECTS: ReadonlyArray<Project> = [
     id: "prj_5",
     name: "Analytics",
     description: "Events and dashboards",
-    owner: "tannerlinsley",
+    owner: "tobias_lind",
     status: "active",
     updated: "5h ago",
     members: 5
@@ -123,7 +129,7 @@ export const PROJECTS: ReadonlyArray<Project> = [
     id: "prj_6",
     name: "Legacy API",
     description: "v1 endpoints",
-    owner: "gaearon",
+    owner: "dev_malhotra",
     status: "archived",
     updated: "Mar 2",
     members: 2

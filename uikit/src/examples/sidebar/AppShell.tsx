@@ -122,10 +122,10 @@ const STATS = [
 ] as const
 
 const MESSAGES = [
-  { username: "leerob", subject: "Can you review the pricing page?", when: "9:41", unread: true },
-  { username: "shadcn", subject: "New button variants are ready", when: "8:15", unread: true },
-  { username: "rauchg", subject: "Launch moved to Thursday", when: "Yesterday", unread: false },
-  { username: "gaearon", subject: "Notes from the planning call", when: "Mon", unread: false }
+  { username: "leah_moreno", subject: "Can you review the pricing page?", when: "9:41", unread: true },
+  { username: "iris_chen", subject: "New button variants are ready", when: "8:15", unread: true },
+  { username: "gabe_stone", subject: "Launch moved to Thursday", when: "Yesterday", unread: false },
+  { username: "dev_malhotra", subject: "Notes from the planning call", when: "Mon", unread: false }
 ] as const
 
 const SETTING_ROWS = [

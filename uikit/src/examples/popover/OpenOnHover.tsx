@@ -12,9 +12,9 @@ import { MessageSquareIcon } from "lucide-react"
 
 import { avatar } from "../../docs/samples/team.ts"
 
-const OWNER = { name: "Guillermo Rauch", username: "rauchg", role: "Founder" } as const
+const OWNER = { name: "Gabriel Stone", username: "gabe_stone", role: "Founder" } as const
 
-const message = () => toast("Opened a message to Guillermo Rauch")
+const message = () => toast("Opened a message to Gabriel Stone")
 
 export default function OpenOnHover() {
   return (

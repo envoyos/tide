@@ -18,7 +18,7 @@ const CARD = <CreditCardIcon aria-hidden="true" />
 const KEYBOARD = <KeyboardIcon aria-hidden="true" />
 const LOG_OUT = <LogOutIcon aria-hidden="true" />
 
-const ME = teamMember("rauchg")
+const ME = teamMember("gabe_stone")
 
 const ACCOUNT_ACTIONS: Record<string, string> = {
   profile: "Opened your profile",

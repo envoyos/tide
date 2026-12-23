@@ -43,7 +43,7 @@ export default function Basic() {
         id: `prj_new_${list.length}`,
         name: `Untitled project ${list.length - PROJECTS.length + 1}`,
         description: "Just created",
-        owner: "rauchg",
+        owner: "gabe_stone",
         status: "active",
         updated: "Just now",
         members: 1

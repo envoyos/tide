@@ -4,16 +4,16 @@ import { CircleCheckIcon } from "lucide-react"
 
 import { avatar, teamMember } from "../../docs/samples/team.ts"
 
-const GUILLERMO = teamMember("rauchg")
+const GABRIEL = teamMember("gabe_stone")
 
 export default function Horizontal() {
   return (
     <div className="flex w-full max-w-[360px] flex-col gap-4 rounded-xl bg-bg p-5 shadow-card dark:bg-bg-2">
       <div className="flex items-center gap-3">
-        <Avatar name={GUILLERMO.name} src={avatar(GUILLERMO.username)} />
+        <Avatar name={GABRIEL.name} src={avatar(GABRIEL.username)} />
         <span className="flex flex-col">
-          <span className="font-semibold">{GUILLERMO.name}</span>
-          <span className="text-sm text-fg-muted">{GUILLERMO.role}</span>
+          <span className="font-semibold">{GABRIEL.name}</span>
+          <span className="text-sm text-fg-muted">{GABRIEL.role}</span>
         </span>
       </div>
       <Separator />

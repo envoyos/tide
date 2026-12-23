@@ -10,7 +10,7 @@ import {
 
 import { avatar, teamMember } from "../../docs/samples/team.ts"
 
-const LEE = teamMember("leerob")
+const LEE = teamMember("leah_moreno")
 
 export default function CustomSeparator() {
   return (
