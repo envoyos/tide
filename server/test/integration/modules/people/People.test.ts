@@ -10,6 +10,7 @@ import {
   peopleSnapshots,
   recommendations,
   relationshipChanges,
+  relationshipHistory,
   relationships
 } from "../../../../src/modules/people/tables.ts"
 import { Database } from "../../../../src/platform/db/Database.ts"
@@ -23,6 +24,8 @@ import { TestFeatures } from "../../../utils/TestFeatures.ts"
 // The person the account follows and unfollows in the fixtures, and one of its followers in `friends/following/list`.
 const FOLLOWED = XUserId.make("1518379258483830949")
 const FOLLOWER = "2024272718857236645"
+// A person in the `HomeTimeline` fixture.
+const CONTACT = XUserId.make("50327717")
 const [ten, eleven, noon] = [10, 11, 12].map((hour) => Date.UTC(2026, 11, 9, hour))
 
 layer(TestFeatures)("People", (it) => {
@@ -138,6 +141,36 @@ layer(TestFeatures)("People", (it) => {
         assert.deepStrictEqual(changes.map((row) => [row.xUserId, row.change, row.at.epochMilliseconds]), [
           ["1976799908463636645", "unfollowedBy", noon],
           [FOLLOWER, "unfollowedBy", noon]
+        ])
+      }))
+
+    it.effect("a follow seen late, before the one that recorded it: the follow moves back, once", () =>
+      Effect.gen(function*() {
+        const db = yield* Database
+        const { user } = yield* ownerFixture
+        const account = yield* (yield* Accounts).create(user.id, accountInput(VIEWER.handle))
+        // Signed out: the people, and no standing of the fixture's own.
+        yield* ingest(user.id, [responseRecord("HomeTimeline", { viewer: null })])
+        const seen = (following: boolean, at: number) => ({
+          accountId: account.id,
+          xUserId: CONTACT,
+          relationship: { following, followedBy: false },
+          seenAt: DateTime.makeUnsafe(at)
+        })
+        const people = yield* People
+
+        yield* people.relate(db, user.id, [seen(false, ten), seen(true, noon)])
+        yield* people.relate(db, user.id, [seen(true, eleven)])
+        const history = yield* db.select().from(relationshipHistory).where(eq(relationshipHistory.userId, user.id))
+          .orderBy(relationshipHistory.at)
+        const changes = yield* db.select().from(relationshipChanges).where(eq(relationshipChanges.userId, user.id))
+
+        assert.deepStrictEqual([
+          history.map((row) => [row.at.epochMilliseconds, row.following]),
+          changes.map((row) => [row.change, row.at.epochMilliseconds])
+        ], [
+          [[ten, false], [eleven, true]],
+          [["followed", eleven]]
         ])
       }))
 

@@ -2,7 +2,7 @@ import { changesOf } from "@envoyos/tide-domain/capture/ChangeHistory"
 import type { AccountId, CaptureId, UserId, XUserId } from "@envoyos/tide-domain/Ids"
 import { type XAbout, type XRelationship, XUser } from "@envoyos/tide-domain/x/XUser"
 import { PARSER_VERSION } from "@envoyos/tide-x/ParserVersion"
-import { and, eq, gte, inArray, sql } from "drizzle-orm"
+import { and, eq, inArray, sql } from "drizzle-orm"
 import { chunksOf, groupBy } from "effect/Array"
 import * as Context from "effect/Context"
 import * as DateTime from "effect/DateTime"
@@ -254,8 +254,17 @@ export class People extends Context.Service<People, {
             for (const row of standing) current.set(keyOf(row.accountId, row.xUserId), row)
           }
 
-          for (const [key, group] of Object.entries(byPair)) {
-            const { accountId, xUserId } = group[0]!
+          // Every pair's writes worked out first, then sent as a few statements per table. Pairs in key order, so two
+          // parses lock the same rows in the same order.
+          const removedHistory: Array<{ readonly accountId: AccountId; readonly xUserId: XUserId; readonly at: Date }> =
+            []
+          const addedHistory: Array<typeof relationshipHistory.$inferInsert> = []
+          const rederived: Array<{ readonly accountId: AccountId; readonly xUserId: XUserId; readonly from: Date }> = []
+          const derived: Array<typeof relationshipChanges.$inferInsert> = []
+          const standings: Array<typeof relationships.$inferInsert> = []
+          for (const key of Object.keys(byPair).sort()) {
+            const group = byPair[key]!
+            const { accountId, xUserId } = group[0]
             const before = current.get(key)
             const stored = history.get(key) ??
               (before === undefined ? [] : [{
@@ -268,26 +277,9 @@ export class People extends Context.Service<People, {
               group.map((entry) => ({ at: entry.seenAt.epochMilliseconds, value: entry.relationship })),
               (a, b) => a.following === b.following && a.followedBy === b.followedBy
             )
-            const pair = and(
-              eq(relationshipHistory.userId, userId),
-              eq(relationshipHistory.accountId, accountId),
-              eq(relationshipHistory.xUserId, xUserId)
-            )
-            if (changes.remove.length > 0) {
-              yield* executor.delete(relationshipHistory).where(and(
-                pair,
-                inArray(relationshipHistory.at, changes.remove.map((at) => DateTime.makeUnsafe(at)))
-              ))
-            }
-            const points = [...(seeded ? stored : []), ...changes.insert]
-            if (points.length > 0) {
-              yield* executor.insert(relationshipHistory).values(points.map((point) => ({
-                userId,
-                accountId,
-                xUserId,
-                at: DateTime.makeUnsafe(point.at),
-                ...point.value
-              }))).onConflictDoNothing()
+            for (const at of changes.remove) removedHistory.push({ accountId, xUserId, at: new Date(at) })
+            for (const point of [...(seeded ? stored : []), ...changes.insert]) {
+              addedHistory.push({ userId, accountId, xUserId, at: DateTime.makeUnsafe(point.at), ...point.value })
             }
 
             // The changes, read again from the history: each point that differs from the one before it. Changes from
@@ -297,18 +289,12 @@ export class People extends Context.Service<People, {
               .sort((a, b) => a.at - b.at)
             const first = timeline[0]
             if (first === undefined) continue
-            const derived: Array<typeof relationshipChanges.$inferInsert> = []
+            rederived.push({ accountId, xUserId, from: new Date(first.at) })
             timeline.forEach((point, index) => {
               const previous = timeline[index - 1]
               if (previous === undefined) return
               const change = (kind: typeof relationshipChanges.$inferInsert["change"]) =>
-                derived.push({
-                  userId,
-                  accountId,
-                  xUserId,
-                  change: kind,
-                  at: DateTime.makeUnsafe(point.at)
-                })
+                derived.push({ userId, accountId, xUserId, change: kind, at: DateTime.makeUnsafe(point.at) })
               if (previous.value.following !== point.value.following) {
                 change(point.value.following ? "followed" : "unfollowed")
               }
@@ -316,17 +302,10 @@ export class People extends Context.Service<People, {
                 change(point.value.followedBy ? "followedBy" : "unfollowedBy")
               }
             })
-            yield* executor.delete(relationshipChanges).where(and(
-              eq(relationshipChanges.userId, userId),
-              eq(relationshipChanges.accountId, accountId),
-              eq(relationshipChanges.xUserId, xUserId),
-              gte(relationshipChanges.at, DateTime.makeUnsafe(first.at))
-            ))
-            if (derived.length > 0) yield* executor.insert(relationshipChanges).values(derived).onConflictDoNothing()
 
             // The standing now: the history's latest point.
             const last = timeline[timeline.length - 1]!
-            yield* executor.insert(relationships).values({
+            standings.push({
               userId,
               accountId,
               xUserId,
@@ -340,7 +319,44 @@ export class People extends Context.Service<People, {
                 )
               ),
               parserVersion: PARSER_VERSION
-            }).onConflictDoUpdate({
+            })
+          }
+
+          // Each table's deletes before its inserts: a point removed and written again in one parse stays.
+          for (const chunk of chunksOf(removedHistory, CHUNK)) {
+            yield* executor.delete(relationshipHistory).where(and(
+              eq(relationshipHistory.userId, userId),
+              sql`(${relationshipHistory.accountId}, ${relationshipHistory.xUserId}, ${relationshipHistory.at}) in (
+                select * from unnest(
+                  ${
+                    sql.param(chunk.map((row) => relationshipHistory.accountId.mapToDriverValue(row.accountId)))
+                  }::uuid[],
+                  ${sql.param(chunk.map((row) => row.xUserId))}::text[],
+                  ${sql.param(chunk.map((row) => row.at))}::timestamptz[]
+                )
+              )`
+            ))
+          }
+          for (const chunk of chunksOf(addedHistory, CHUNK)) {
+            yield* executor.insert(relationshipHistory).values(chunk).onConflictDoNothing()
+          }
+          for (const chunk of chunksOf(rederived, CHUNK)) {
+            // `using`, not `exists`: Postgres then walks the key once per pair rather than hashing the user's changes.
+            yield* executor.execute(sql`
+              delete from ${relationshipChanges} using unnest(
+                ${sql.param(chunk.map((row) => relationshipChanges.accountId.mapToDriverValue(row.accountId)))}::uuid[],
+                ${sql.param(chunk.map((row) => row.xUserId))}::text[],
+                ${sql.param(chunk.map((row) => row.from))}::timestamptz[]
+              ) as pair(account_id, x_user_id, since)
+              where ${eq(relationshipChanges.userId, userId)} and ${relationshipChanges.accountId} = pair.account_id
+                and ${relationshipChanges.xUserId} = pair.x_user_id and ${relationshipChanges.at} >= pair.since
+            `)
+          }
+          for (const chunk of chunksOf(derived, CHUNK)) {
+            yield* executor.insert(relationshipChanges).values(chunk).onConflictDoNothing()
+          }
+          for (const chunk of chunksOf(standings, CHUNK)) {
+            yield* executor.insert(relationships).values(chunk).onConflictDoUpdate({
               target: [relationships.userId, relationships.accountId, relationships.xUserId],
               set: {
                 following: sql`excluded.following`,
