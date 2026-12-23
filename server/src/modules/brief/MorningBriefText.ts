@@ -91,7 +91,7 @@ export class MorningBriefText extends Context.Service<MorningBriefText, {
       const settings = yield* UserSettings
 
       const write = Effect.fn("MorningBriefText.write")(function*(userId: UserId) {
-        const owner = userId as `user_${string}`
+        const owner = userId
         const { notifications, timeZone } = yield* settings.get(userId)
         const at = DateTime.addDuration(yield* DateTime.now, AHEAD)
         if (!hasPassed(at, timeZone, notifications.briefAt)) return false

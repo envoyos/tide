@@ -2,7 +2,7 @@
 // (`record`), so a change never lands without its entry. The client is a salted hash of its address and what it was
 // ("Chrome on Mac", or the device's name), never the address itself.
 import { AuditEvent, type AuditEventKind } from "@envoyos/tide-domain/audit/AuditEvent"
-import type { AuditEventId, UserId } from "@envoyos/tide-domain/Ids"
+import { AuditEventId, type UserId } from "@envoyos/tide-domain/Ids"
 import { and, desc, eq, lt } from "drizzle-orm"
 import * as Context from "effect/Context"
 import * as DateTime from "effect/DateTime"
@@ -10,6 +10,7 @@ import * as Effect from "effect/Effect"
 import * as HttpServerRequest from "effect/http/HttpServerRequest"
 import * as Layer from "effect/Layer"
 import * as Redacted from "effect/Redacted"
+import * as Schema from "effect/Schema"
 import { createHash } from "node:crypto"
 import { typeid } from "typeid-js"
 import { AppConfig } from "../../config/AppConfig.ts"
@@ -90,8 +91,8 @@ export class AuditLog extends Context.Service<AuditLog, {
         readonly client: Client
       }) {
         yield* executor.insert(auditEvents).values({
-          userId: entry.userId as `user_${string}`,
-          id: typeid("audit").toString() as `audit_${string}`,
+          userId: entry.userId,
+          id: AuditEventId.make(typeid("audit").toString()),
           kind: entry.kind,
           summary: entry.summary,
           from: entry.client.from,
@@ -106,8 +107,8 @@ export class AuditLog extends Context.Service<AuditLog, {
         page: { readonly size: number; readonly after?: string | undefined }
       ) {
         const rows = yield* db.select().from(auditEvents).where(and(
-          eq(auditEvents.userId, userId as `user_${string}`),
-          page.after?.startsWith("audit_") === true ? lt(auditEvents.id, page.after as `audit_${string}`) : undefined
+          eq(auditEvents.userId, userId),
+          Schema.is(AuditEventId)(page.after) ? lt(auditEvents.id, page.after) : undefined
         )).orderBy(desc(auditEvents.id)).limit(page.size + 1)
         const items = rows.slice(0, page.size).map((row) =>
           new AuditEvent({

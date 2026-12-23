@@ -240,7 +240,7 @@ it.live("only owners can publish a pinned excerpt, read comments and withdraw a 
     yield* db.update(draftReviews).set({ expiresAt: DateTime.makeUnsafe(0) }).where(eq(draftReviews.id, text.id))
     yield* expireReviews
     assert.deepStrictEqual(
-      yield* db.select().from(draftReviews).where(eq(draftReviews.userId, user.id as `user_${string}`)),
+      yield* db.select().from(draftReviews).where(eq(draftReviews.userId, user.id)),
       []
     )
   }).pipe(Effect.provide(TestFeatures)))

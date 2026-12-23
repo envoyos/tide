@@ -1,4 +1,5 @@
 import { Arms, ExperimentStatus, Variable } from "@envoyos/tide-domain/experiments/Experiment"
+import type { AccountId, ExperimentId, MemoryId } from "@envoyos/tide-domain/Ids"
 import { sql } from "drizzle-orm"
 import { foreignKey, integer, pgTable, primaryKey, text, uniqueIndex } from "drizzle-orm/pg-core"
 import { dateTimeUtc, jsonbSchema, typeId } from "../../platform/db/columns.ts"
@@ -15,8 +16,8 @@ import { userId } from "../users/tables.ts"
  */
 export const experiments = pgTable("experiments", {
   userId: userId(),
-  id: typeId("experiment")("id").notNull(),
-  accountId: typeId("account")("account_id").notNull(),
+  id: typeId<ExperimentId>("experiment")("id").notNull(),
+  accountId: typeId<AccountId>("account")("account_id").notNull(),
   question: text("question").notNull(),
   variable: text("variable", { enum: Variable.literals }).notNull(),
   arms: jsonbSchema(Arms)("arms").notNull(),
@@ -27,7 +28,7 @@ export const experiments = pgTable("experiments", {
   finishedAt: dateTimeUtc("finished_at"),
   verdict: text("verdict"),
   // The lesson its verdict wrote, if any.
-  lessonId: typeId("memory")("lesson_id")
+  lessonId: typeId<MemoryId>("memory")("lesson_id")
 }, (table) => [
   primaryKey({ columns: [table.userId, table.id] }),
   // One running experiment per account: a second start is `Conflict { experimentRunning }`.

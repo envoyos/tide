@@ -90,12 +90,12 @@ export class HealthDaily extends Context.Service<HealthDaily, {
       const settings = yield* UserSettings
       const key = (userId: UserId, accountId: AccountId) =>
         and(
-          eq(accountHealthDaily.userId, userId as `user_${string}`),
-          eq(accountHealthDaily.accountId, accountId as `account_${string}`)
+          eq(accountHealthDaily.userId, userId),
+          eq(accountHealthDaily.accountId, accountId)
         )
 
       const compute = Effect.fn("HealthDaily.compute")(function*(userId: UserId, accountId: AccountId, day: Day) {
-        const owner = userId as `user_${string}`
+        const owner = userId
         const account = yield* accounts.get(userId, accountId).pipe(Effect.orDie)
         const { timeZone } = yield* settings.get(userId)
         const { end, start } = boundsOf(day, timeZone)
@@ -109,7 +109,7 @@ export class HealthDaily extends Context.Service<HealthDaily, {
           metrics: postAnalytics.metrics
         }).from(postAnalytics).where(and(
           eq(postAnalytics.userId, owner),
-          eq(postAnalytics.accountId, accountId as `account_${string}`),
+          eq(postAnalytics.accountId, accountId),
           lt(postAnalytics.capturedAt, at(end))
         )).orderBy(postAnalytics.xPostId, desc(postAnalytics.capturedAt)).as("latest")
         const own = me === null ? [] : yield* db.select({
@@ -150,7 +150,7 @@ export class HealthDaily extends Context.Service<HealthDaily, {
         const followersBefore = yield* followersAt(end - 7 * DAY)
         const unfollows = yield* db.select({ at: relationshipChanges.at }).from(relationshipChanges).where(and(
           eq(relationshipChanges.userId, owner),
-          eq(relationshipChanges.accountId, accountId as `account_${string}`),
+          eq(relationshipChanges.accountId, accountId),
           eq(relationshipChanges.change, "unfollowedBy"),
           gte(relationshipChanges.at, at(end - 28 * DAY)),
           lt(relationshipChanges.at, at(end))
@@ -199,7 +199,7 @@ export class HealthDaily extends Context.Service<HealthDaily, {
           stored.flags.map((flag) => flag.code).join() === flags.map((flag) => flag.code).join()
         const row = {
           userId: owner,
-          accountId: accountId as `account_${string}`,
+          accountId,
           day,
           ...numbers,
           flags,
@@ -228,7 +228,7 @@ export class HealthDaily extends Context.Service<HealthDaily, {
         const now = yield* DateTime.now
         const yesterday = dayOf(now.epochMilliseconds - DAY, timeZone)
         const rows = yield* db.selectDistinctOn([accountHealthDaily.accountId]).from(accountHealthDaily).where(and(
-          eq(accountHealthDaily.userId, userId as `user_${string}`),
+          eq(accountHealthDaily.userId, userId),
           gte(accountHealthDaily.day, yesterday)
         )).orderBy(accountHealthDaily.accountId, desc(accountHealthDaily.day)).pipe(Effect.orDie)
         const active = new Set((yield* accounts.list(userId)).map((account) => account.id as string))

@@ -41,12 +41,12 @@ export class AccountOverviews extends Context.Service<AccountOverviews, {
       const memory = yield* MemoryReads
 
       const list = Effect.fn("AccountOverviews.list")(function*(userId: UserId) {
-        const owner = userId as `user_${string}`
+        const owner = userId
         const weekAgo = DateTime.subtractDuration(yield* DateTime.now, Duration.days(7))
 
         return yield* Effect.forEach(yield* accounts.list(userId), (account) =>
           Effect.gen(function*() {
-            const id = account.id as `account_${string}`
+            const id = account.id
             const [served] = yield* db.select({ at: max(sightings.servedAt) }).from(sightings).where(
               and(eq(sightings.userId, owner), eq(sightings.accountId, id))
             )
@@ -114,7 +114,7 @@ export class AccountOverviews extends Context.Service<AccountOverviews, {
         const target = (yield* memory.brief(userId, accountId)).goal
         if (target === null) return null
 
-        const owner = userId as `user_${string}`
+        const owner = userId
         const xUserId = account.xUserId
         const [own] = xUserId === null ? [] : yield* db.select({ profile: people.profile }).from(people).where(
           and(eq(people.userId, owner), eq(people.xUserId, xUserId))

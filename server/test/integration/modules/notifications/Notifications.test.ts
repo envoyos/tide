@@ -109,7 +109,7 @@ layer(TestFeatures)("Notifications", (it) => {
         const message = { kind: "brief", key: "brief:1970-01-01", accountId: null, markdown: "Hello" } as const
 
         yield* (yield* Database).insert(notificationLog).values({
-          userId: user.id as `user_${string}`,
+          userId: user.id,
           key: message.key,
           kind: message.kind,
           day: "1970-01-01",

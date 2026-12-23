@@ -30,7 +30,7 @@ export const savePosts = Effect.fnUntraced(function*(userId: UserId, saved: Read
 /** How many rows of each kind `userId`'s captures wrote. */
 export const rowsOf = Effect.fnUntraced(function*(userId: UserId) {
   const db = yield* Database
-  const owner = userId as `user_${string}`
+  const owner = userId
   const total = (
     table:
       | typeof posts

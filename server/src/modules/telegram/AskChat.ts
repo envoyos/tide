@@ -58,13 +58,13 @@ export class AskChat extends Context.Service<AskChat, {
       const conversations = yield* Conversations
       const actions = yield* TelegramActions
       const chat = yield* Messenger
-      const owner = (userId: UserId) => userId as `user_${string}`
+      const owner = (userId: UserId) => userId
 
       const links = yield* TelegramLinks
       const remember = Effect.fnUntraced(function*(userId: UserId, conversationId: ConversationId | null) {
         const link = yield* links.ofUser(userId)
         if (!link) return
-        const values = { link: link.id, conversationId: conversationId as `conversation_${string}` | null }
+        const values = { link: link.id, conversationId: conversationId }
         yield* db.insert(telegramThreads).values({ userId: owner(userId), ...values }).onConflictDoUpdate({
           target: telegramThreads.userId,
           set: values

@@ -1,3 +1,4 @@
+import type { DeviceId } from "@envoyos/tide-domain/Ids"
 import { foreignKey, pgTable, primaryKey, text } from "drizzle-orm/pg-core"
 import { dateTimeUtc, typeId } from "../../platform/db/columns.ts"
 import { userId } from "../users/tables.ts"
@@ -11,7 +12,7 @@ import { userId } from "../users/tables.ts"
  */
 export const devices = pgTable("devices", {
   userId: userId(),
-  id: typeId("device")("id").notNull(),
+  id: typeId<DeviceId>("device")("id").notNull(),
   name: text("name").notNull(),
   scopes: text("scopes", { enum: ["read", "write", "ingest", "admin", "ask"] }).array().notNull(),
   createdAt: dateTimeUtc("created_at").notNull(),
@@ -32,13 +33,13 @@ export const devices = pgTable("devices", {
  */
 export const devicePairings = pgTable("device_pairings", {
   userId: userId(),
-  id: typeId("pairing")("id").notNull(),
+  id: typeId<`pairing_${string}`>("pairing")("id").notNull(),
   codeHash: text("code_hash").notNull().unique(),
   name: text("name").notNull(),
   scopes: text("scopes", { enum: ["read", "write", "ingest", "admin", "ask"] }).array().notNull(),
   expiresAt: dateTimeUtc("expires_at").notNull(),
   usedAt: dateTimeUtc("used_at"),
-  deviceId: typeId("device")("device_id"),
+  deviceId: typeId<DeviceId>("device")("device_id"),
   createdAt: dateTimeUtc("created_at").notNull()
 }, (table) => [
   primaryKey({ columns: [table.userId, table.id] }),

@@ -65,7 +65,7 @@ export class Mentions extends Context.Service<Mentions, {
         const cursor = yield* cursorOf(query.pageToken)
         const size = query.pageSize ?? DEFAULT_PAGE_SIZE
         if (account.xUserId === null) return { items: [], nextPageToken: null }
-        const owner = userId as `user_${string}`
+        const owner = userId
         const me = account.xUserId
 
         const replied = sql`${posts.post}->'replyTo'->>'userId' = ${me}`
@@ -87,7 +87,7 @@ export class Mentions extends Context.Service<Mentions, {
           exists(
             db.select().from(actions).where(and(
               eq(actions.userId, owner),
-              eq(actions.accountId, account.id as `account_${string}`),
+              eq(actions.accountId, account.id),
               eq(actions.kind, "reply"),
               eq(actions.xPostId, posts.xPostId)
             ))
@@ -136,8 +136,8 @@ export class Mentions extends Context.Service<Mentions, {
         const cursor = yield* cursorOf(query.pageToken)
         const size = query.pageSize ?? DEFAULT_PAGE_SIZE
         const rows = yield* db.select().from(xNotifications).where(and(
-          eq(xNotifications.userId, userId as `user_${string}`),
-          eq(xNotifications.accountId, query.account as `account_${string}`),
+          eq(xNotifications.userId, userId),
+          eq(xNotifications.accountId, query.account),
           query.since === undefined ? undefined : gte(xNotifications.at, query.since),
           before(xNotifications.at, xNotifications.xNotificationId, cursor)
         )).orderBy(desc(xNotifications.at), desc(xNotifications.xNotificationId)).limit(size + 1).pipe(Effect.orDie)

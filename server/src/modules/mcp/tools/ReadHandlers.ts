@@ -119,8 +119,8 @@ export const ReadHandlers = ReadToolkit.toLayer(Effect.gen(function*() {
   const windowsOn = Effect.fnUntraced(function*(userId: UserId, account: AccountId, posts: ReadonlyArray<string>) {
     if (posts.length === 0) return new Set<string>()
     const rows = yield* db.select({ postId: replyWindows.postId }).from(replyWindows).where(and(
-      eq(replyWindows.userId, userId as `user_${string}`),
-      eq(replyWindows.accountId, account as `account_${string}`),
+      eq(replyWindows.userId, userId),
+      eq(replyWindows.accountId, account),
       eq(replyWindows.decision, "ping"),
       inArray(replyWindows.postId, [...posts])
     )).pipe(Effect.orDie)

@@ -1,4 +1,5 @@
 import { AuditEventKind } from "@envoyos/tide-domain/audit/AuditEvent"
+import type { AuditEventId } from "@envoyos/tide-domain/Ids"
 import { pgTable, primaryKey, text } from "drizzle-orm/pg-core"
 import { dateTimeUtc, typeId } from "../../platform/db/columns.ts"
 import { userId } from "../users/tables.ts"
@@ -13,7 +14,7 @@ import { userId } from "../users/tables.ts"
  */
 export const auditEvents = pgTable("audit_events", {
   userId: userId(),
-  id: typeId("audit")("id").notNull(),
+  id: typeId<AuditEventId>("audit")("id").notNull(),
   kind: text("kind", { enum: AuditEventKind.literals }).notNull(),
   summary: text("summary").notNull(),
   /** The browser ("Chrome on Mac") or device ("T3 on the VPS") it came from. */

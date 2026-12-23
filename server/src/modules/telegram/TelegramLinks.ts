@@ -46,7 +46,7 @@ export class TelegramLinks extends Context.Service<TelegramLinks, {
         if (Option.isNone(installed) || installed.value.actor.kind !== "owner") return
 
         const userId = UserId.make(fromUUID(installed.value.actor.id, "user"))
-        const key = userId as `user_${string}`
+        const key = userId
         const status = yield* installed.value.invoke("telegram.commands", "link", null).pipe(
           Effect.flatMap(Schema.decodeUnknownEffect(Link)),
           Effect.catch((error) =>

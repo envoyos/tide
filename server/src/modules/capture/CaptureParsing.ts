@@ -123,7 +123,7 @@ export class CaptureParsing extends Context.Service<CaptureParsing, {
       const windows = yield* WindowClaims
       const live = yield* LiveEvents
       const owned = (userId: UserId, captureId: CaptureId) =>
-        and(eq(captures.userId, userId as `user_${string}`), eq(captures.id, captureId as `capture_${string}`))
+        and(eq(captures.userId, userId), eq(captures.id, captureId))
 
       // The stored batch read back: its row, and its records (those that read, and those set aside), or why it can't be.
       const load = Effect.fnUntraced(function*(userId: UserId, captureId: CaptureId) {
@@ -208,8 +208,8 @@ export class CaptureParsing extends Context.Service<CaptureParsing, {
       ) {
         const { read, stored } = loaded
         const { found, handles } = attribution
-        const owner = userId as `user_${string}`
-        const capture = captureId as `capture_${string}`
+        const owner = userId
+        const capture = captureId
         const known = (yield* accounts.list(userId)).map((account) => ({
           id: account.id,
           xUserId: account.xUserId,
@@ -432,8 +432,8 @@ export class CaptureParsing extends Context.Service<CaptureParsing, {
         if (loaded === undefined) return undefined
         const before = yield* db.select({ failures: captureOperations.failures }).from(captureOperations).where(
           and(
-            eq(captureOperations.userId, userId as `user_${string}`),
-            eq(captureOperations.captureId, captureId as `capture_${string}`)
+            eq(captureOperations.userId, userId),
+            eq(captureOperations.captureId, captureId)
           )
         ).pipe(Effect.orDie)
         const failuresBefore = before.reduce((sum, row) => sum + row.failures, 0)

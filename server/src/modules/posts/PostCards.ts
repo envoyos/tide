@@ -33,7 +33,7 @@ export class PostCards extends Context.Service<PostCards, {
         const wanted = [...new Set(ids)]
         if (wanted.length === 0) return new Map<string, XUser>()
         const rows = yield* db.select({ id: people.xUserId, profile: people.profile }).from(people).where(
-          and(eq(people.userId, userId as `user_${string}`), inArray(people.xUserId, wanted))
+          and(eq(people.userId, userId), inArray(people.xUserId, wanted))
         ).pipe(Effect.orDie)
         return new Map(rows.map((row) => [row.id, row.profile]))
       })
@@ -42,7 +42,7 @@ export class PostCards extends Context.Service<PostCards, {
         ids.length === 0
           ? Effect.succeed(new Map<string, XPost>())
           : db.select({ post: posts.post }).from(posts).where(and(
-            eq(posts.userId, userId as `user_${string}`),
+            eq(posts.userId, userId),
             inArray(posts.xPostId, [...new Set(ids)]),
             isNull(posts.deletedAt)
           )).pipe(Effect.map((rows) => new Map(rows.map((row) => [row.post.id as string, row.post]))), Effect.orDie)

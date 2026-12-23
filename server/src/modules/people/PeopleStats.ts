@@ -129,7 +129,7 @@ export class PeopleStats extends Context.Service<PeopleStats, {
         const account = yield* accounts.get(userId, accountId).pipe(Effect.orDie)
         const me = account.xUserId
         if (me === null) return 0
-        const owner = userId as `user_${string}`
+        const owner = userId
         const scoped = xUserIds === undefined ? undefined : [...new Set(xUserIds)].filter((id) => id !== me)
         if (scoped !== undefined && scoped.length === 0) return 0
         const now = yield* DateTime.now
@@ -182,7 +182,7 @@ export class PeopleStats extends Context.Service<PeopleStats, {
         const sent = theirIds.length === 0 ? [] : yield* db.select({ postId: actions.xPostId, at: actions.at })
           .from(actions).where(and(
             eq(actions.userId, owner),
-            eq(actions.accountId, accountId as `account_${string}`),
+            eq(actions.accountId, accountId),
             eq(actions.kind, "reply"),
             inArray(actions.xPostId, theirIds)
           )).pipe(Effect.orDie)
@@ -190,7 +190,7 @@ export class PeopleStats extends Context.Service<PeopleStats, {
         const likes = yield* db.select({ person: interactions.xUserId, at: interactions.at }).from(interactions).where(
           and(
             eq(interactions.userId, owner),
-            eq(interactions.accountId, accountId as `account_${string}`),
+            eq(interactions.accountId, accountId),
             eq(interactions.kind, "liked"),
             gte(interactions.at, since),
             scoped === undefined ? undefined : inArray(interactions.xUserId, scoped)
@@ -257,7 +257,7 @@ export class PeopleStats extends Context.Service<PeopleStats, {
         const stored = yield* db.select({ xUserId: peopleStats.xUserId, doneAt: peopleStats.doneAt }).from(peopleStats)
           .where(and(
             eq(peopleStats.userId, owner),
-            eq(peopleStats.accountId, accountId as `account_${string}`),
+            eq(peopleStats.accountId, accountId),
             scoped === undefined ? undefined : inArray(peopleStats.xUserId, scoped)
           )).pipe(Effect.orDie)
         const doneAt = new Map(stored.map((row) => [row.xUserId, row.doneAt]))
@@ -274,7 +274,7 @@ export class PeopleStats extends Context.Service<PeopleStats, {
           })
           return {
             userId: owner,
-            accountId: accountId as `account_${string}`,
+            accountId,
             xUserId: id,
             theirReplies30d: tally.theirReplies,
             yourReplies30d: tally.yourReplies,
@@ -294,7 +294,7 @@ export class PeopleStats extends Context.Service<PeopleStats, {
           // People with nothing in 30 days have no row.
           yield* tx.delete(peopleStats).where(and(
             eq(peopleStats.userId, owner),
-            eq(peopleStats.accountId, accountId as `account_${string}`),
+            eq(peopleStats.accountId, accountId),
             scoped === undefined ? undefined : inArray(peopleStats.xUserId, scoped),
             rows.length === 0 ? undefined : notInArray(peopleStats.xUserId, rows.map((row) => row.xUserId))
           ))
@@ -342,8 +342,8 @@ export class PeopleStats extends Context.Service<PeopleStats, {
         const size = query.pageSize ?? DEFAULT_PAGE_SIZE
         const now = yield* DateTime.now
         const rows = yield* db.select().from(peopleStats).where(and(
-          eq(peopleStats.userId, userId as `user_${string}`),
-          query.account === undefined ? undefined : eq(peopleStats.accountId, query.account as `account_${string}`),
+          eq(peopleStats.userId, userId),
+          query.account === undefined ? undefined : eq(peopleStats.accountId, query.account),
           gte(peopleStats.waitingSince, DateTime.subtractDuration(now, Duration.days(WAITING_DAYS)))
         )).pipe(Effect.orDie)
 
@@ -373,7 +373,7 @@ export class PeopleStats extends Context.Service<PeopleStats, {
           accountId: suggestions.accountId,
           target: suggestions.targetPostId
         }).from(suggestions).where(and(
-          eq(suggestions.userId, userId as `user_${string}`),
+          eq(suggestions.userId, userId),
           inArray(suggestions.targetPostId, postIds),
           inArray(suggestions.status, [...OpenStatus.literals]),
           inArray(suggestions.kind, ["mentionReply", "reply"])
@@ -408,7 +408,7 @@ export class PeopleStats extends Context.Service<PeopleStats, {
 
       const of = Effect.fn("PeopleStats.of")(function*(userId: UserId, xUserId: string) {
         const rows = yield* db.select().from(peopleStats).where(
-          and(eq(peopleStats.userId, userId as `user_${string}`), eq(peopleStats.xUserId, xUserId))
+          and(eq(peopleStats.userId, userId), eq(peopleStats.xUserId, xUserId))
         ).orderBy(peopleStats.accountId).pipe(Effect.orDie)
         return rows.map(toStats)
       })
@@ -420,8 +420,8 @@ export class PeopleStats extends Context.Service<PeopleStats, {
           waitingSince: null,
           waitingPostId: null
         }).where(and(
-          eq(peopleStats.userId, userId as `user_${string}`),
-          eq(peopleStats.accountId, accountId as `account_${string}`),
+          eq(peopleStats.userId, userId),
+          eq(peopleStats.accountId, accountId),
           eq(peopleStats.xUserId, xUserId)
         )).returning({ xUserId: peopleStats.xUserId }).pipe(Effect.orDie)
         if (row === undefined) return yield* new NotFound({ resource: "person", id: xUserId })

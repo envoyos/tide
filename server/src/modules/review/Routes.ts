@@ -5,7 +5,7 @@
  */
 import { type installed, InstalledSession } from "@envoyos/runtime/Installed"
 import { documentResolver } from "@envoyos/runtime/Sharing"
-import { MediaId, SuggestionId } from "@envoyos/tide-domain/Ids"
+import { MediaId, SuggestionId, UserId } from "@envoyos/tide-domain/Ids"
 import { Approval } from "@envoyos/tide-domain/review/Review"
 import { Config, Effect, Layer, Schema } from "effect"
 import * as ByteSize from "effect/ByteSize"
@@ -45,8 +45,8 @@ export const reviewRoutes = (owner: Owner) =>
         const params = yield* HttpRouter.params
         if (!Schema.is(SuggestionId)(params.suggestion)) return failure(404)
         const source = {
-          userId: fromUUID(session.actor.id, "user") as `user_${string}`,
-          suggestionId: params.suggestion as `suggestion_${string}`
+          userId: UserId.make(fromUUID(session.actor.id, "user")),
+          suggestionId: params.suggestion
         }
         return yield* action(source, params).pipe(Effect.provideService(InstalledSession, session))
       }).pipe(

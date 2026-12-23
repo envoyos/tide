@@ -1,5 +1,5 @@
 import { assert, describe, layer } from "@effect/vitest"
-import type { CaptureId, DeviceId } from "@envoyos/tide-domain/Ids"
+import type { CaptureId, DeviceId, UserId } from "@envoyos/tide-domain/Ids"
 import { and, count, eq } from "drizzle-orm"
 import * as Duration from "effect/Duration"
 import * as Effect from "effect/Effect"
@@ -30,19 +30,19 @@ layer(TestFeatures)("Rebuilds", (it) => {
     const receipt = yield* (yield* Captures).receive(user.id, device, upload([responseRecord("HomeTimeline")]))
     yield* drain(user.id, "capture.parse")
     const [row] = yield* db.select().from(capturesTable).where(
-      eq(capturesTable.id, receipt.captureId as `capture_${string}`)
+      eq(capturesTable.id, receipt.captureId)
     )
     const batch = Option.getOrThrow(yield* storage.get(row!.storageKey))
     yield* storage.delete(row!.storageKey)
-    yield* db.delete(posts).where(eq(posts.userId, user.id as `user_${string}`))
+    yield* db.delete(posts).where(eq(posts.userId, user.id))
     yield* (yield* CaptureParsing).parse(user.id, receipt.captureId as CaptureId)
     yield* storage.put(row!.storageKey, { body: batch.body, contentType: "application/gzip" })
     return { user, captureId: receipt.captureId as CaptureId }
   })
 
-  const postsOf = Effect.fnUntraced(function*(userId: string) {
+  const postsOf = Effect.fnUntraced(function*(userId: UserId) {
     const [row] = yield* (yield* Database).select({ n: count() }).from(posts)
-      .where(eq(posts.userId, userId as `user_${string}`))
+      .where(eq(posts.userId, userId))
     return row?.n ?? 0
   })
 
@@ -72,8 +72,8 @@ layer(TestFeatures)("Rebuilds", (it) => {
         yield* drain(user.id, "capture.parse")
         // What a capture read before parser versions were kept holds, as the migration left it.
         yield* db.update(capturesTable).set({ parserVersion: 1 }).where(and(
-          eq(capturesTable.userId, user.id as `user_${string}`),
-          eq(capturesTable.id, old.captureId as `capture_${string}`)
+          eq(capturesTable.userId, user.id),
+          eq(capturesTable.id, old.captureId)
         ))
 
         const below = yield* (yield* Rebuilds).create(user.id, { ...ALL, belowVersion: 2 }, { dryRun: false })
@@ -104,7 +104,7 @@ layer(TestFeatures)("Rebuilds", (it) => {
         yield* drain(user.id, "capture.rebuild")
         const done = yield* rebuilds.get(user.id, rebuild.id)
         const [capture] = yield* (yield* Database).select({ status: capturesTable.status }).from(capturesTable)
-          .where(eq(capturesTable.id, captureId as `capture_${string}`))
+          .where(eq(capturesTable.id, captureId))
 
         assert.deepStrictEqual(
           [done?.status, done?.done, done?.report?.sampled, done?.report?.tables["posts"], capture?.status],
@@ -122,7 +122,7 @@ layer(TestFeatures)("Rebuilds", (it) => {
         yield* drain(user.id, "capture.rebuild")
         const done = yield* rebuilds.get(user.id, rebuild.id)
         const [capture] = yield* (yield* Database).select({ status: capturesTable.status }).from(capturesTable)
-          .where(eq(capturesTable.id, captureId as `capture_${string}`))
+          .where(eq(capturesTable.id, captureId))
 
         assert.deepStrictEqual([done?.status, done?.done, done?.failed, capture?.status], ["done", 1, 0, "parsed"])
         assert.strictEqual(yield* postsOf(user.id), 8)

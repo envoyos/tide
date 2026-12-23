@@ -145,7 +145,7 @@ export const runCommand = Effect.fn("Tide.Telegram.dispatch")(function*(assignme
     if (!interaction) return yield* new Forbidden({ reason: "missingScope" })
     const [source] = yield* (yield* Database).select({ preview: notificationLog.preview }).from(notificationLog)
       .where(and(
-        eq(notificationLog.userId, user.id as `user_${string}`),
+        eq(notificationLog.userId, user.id),
         eq(notificationLog.chatId, identity.link),
         eq(notificationLog.dedupe, interaction)
       ))

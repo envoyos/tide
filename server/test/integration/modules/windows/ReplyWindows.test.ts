@@ -57,7 +57,7 @@ layer(TestFeatures)("ReplyWindows", (it) => {
   })
   const rowOf = Effect.fnUntraced(function*(userId: UserId, postId: string) {
     const [row] = yield* (yield* Database).select().from(replyWindows).where(
-      and(eq(replyWindows.userId, userId as `user_${string}`), eq(replyWindows.postId, postId))
+      and(eq(replyWindows.userId, userId), eq(replyWindows.postId, postId))
     )
     return row
   })
@@ -134,8 +134,8 @@ layer(TestFeatures)("ReplyWindows", (it) => {
         const { account, post, user } = yield* fresh("704")
         yield* (yield* UserSettings).update(user.id, { quietHours: { from: "00:00", to: "23:59" } })
         yield* (yield* Database).insert(replyWindows).values({
-          userId: user.id as `user_${string}`,
-          accountId: account.id as `account_${string}`,
+          userId: user.id,
+          accountId: account.id,
           postId: post.id,
           authorId: post.authorId,
           seenAt: DateTime.subtract(yield* DateTime.now, { minutes: 2 })

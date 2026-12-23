@@ -27,7 +27,7 @@ export class Trends extends Context.Service<Trends, {
       save: Effect.fn("Trends.save")(function*(executor, userId, rows) {
         for (const chunk of chunksOf(rows, 500)) {
           yield* executor.insert(trends).values(
-            chunk.map((row) => ({ ...row, userId: userId as `user_${string}` } as never))
+            chunk.map((row) => ({ ...row, userId: userId } as never))
           )
             .onConflictDoNothing()
         }

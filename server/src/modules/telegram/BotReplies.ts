@@ -57,7 +57,7 @@ export class BotReplies extends Context.Service<BotReplies, {
       const costs = yield* Spend
       const buttons = yield* TelegramActions
       const { publicOrigin } = yield* AppConfig
-      const owner = (userId: UserId) => userId as `user_${string}`
+      const owner = (userId: UserId) => userId
 
       // Waiting is ranked by circle in Suggestions. Telegram needs the oldest across all circles and an exact count.
       const allWaiting = (userId: UserId) =>

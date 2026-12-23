@@ -53,7 +53,7 @@ export class Directory extends Context.Service<Directory, {
 
       const personOf = Effect.fnUntraced(function*(userId: UserId, handle: string) {
         const [row] = yield* db.select().from(people).where(and(
-          eq(people.userId, userId as `user_${string}`),
+          eq(people.userId, userId),
           sql`lower(${people.handle}) = lower(${handle})`
         )).orderBy(desc(people.updatedAt)).limit(1).pipe(Effect.orDie)
         if (row === undefined) return yield* new NotFound({ resource: "person", id: handle })
@@ -65,7 +65,7 @@ export class Directory extends Context.Service<Directory, {
         readonly pageSize?: number | undefined
         readonly pageToken?: string | undefined
       }) {
-        const owner = userId as `user_${string}`
+        const owner = userId
         const cursor = yield* cursorOf(query.pageToken)
         const size = query.pageSize ?? DEFAULT_PAGE_SIZE
         const words = `%${escapeLike(query.q.trim().replace(/^@/, ""))}%`
@@ -91,7 +91,7 @@ export class Directory extends Context.Service<Directory, {
       })
 
       const get = Effect.fn("Directory.get")(function*(userId: UserId, handle: string) {
-        const owner = userId as `user_${string}`
+        const owner = userId
         const person = yield* personOf(userId, handle)
         const ofPerson = <T extends typeof peopleSnapshots | typeof relationships | typeof relationshipChanges>(
           table: T
@@ -140,8 +140,8 @@ export class Directory extends Context.Service<Directory, {
         readonly pageSize?: number | undefined
         readonly pageToken?: string | undefined
       }) {
-        const owner = userId as `user_${string}`
-        const account = query.account as `account_${string}`
+        const owner = userId
+        const account = query.account
         yield* accounts.get(userId, query.account)
         const person = yield* personOf(userId, handle)
         const cursor = yield* cursorOf(query.pageToken)

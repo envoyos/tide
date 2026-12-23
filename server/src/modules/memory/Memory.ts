@@ -1,7 +1,14 @@
 import { MemoryDetail } from "@envoyos/tide-domain/api/MemoryApi"
 import { Conflict, Forbidden, InvalidRequest, NotEnoughSignals, NotFound } from "@envoyos/tide-domain/Errors"
 import { LiveEvent } from "@envoyos/tide-domain/events/LiveEvent"
-import type { AccountId, MemoryId, UserId, XPostId, XUserId } from "@envoyos/tide-domain/Ids"
+import {
+  type AccountId,
+  MemoryEventId,
+  MemoryId,
+  type UserId,
+  type XPostId,
+  type XUserId
+} from "@envoyos/tide-domain/Ids"
 import type { MemoryEventData } from "@envoyos/tide-domain/memory/Events"
 import {
   type Evidence,
@@ -143,21 +150,20 @@ export class Memory extends Context.Service<Memory, {
       const db = yield* Database
       const accounts = yield* Accounts
       const live = yield* LiveEvents
-      const owned = (userId: UserId, id: string) =>
-        and(eq(memory.userId, userId as `user_${string}`), eq(memory.id, id as `memory_${string}`))
+      const owned = (userId: UserId, id: MemoryId) => and(eq(memory.userId, userId), eq(memory.id, id))
 
       const record = (
         tx: Transaction,
         userId: UserId,
-        memoryId: string,
+        memoryId: MemoryId,
         by: Origin,
         data: MemoryEventData,
         at: DateTime.Utc
       ) =>
         tx.insert(memoryEvents).values({
-          userId: userId as `user_${string}`,
-          id: typeid("mevent").toString() as `mevent_${string}`,
-          memoryId: memoryId as `memory_${string}`,
+          userId,
+          id: MemoryEventId.make(typeid("mevent").toString()),
+          memoryId,
           at,
           by,
           kind: data.kind,
@@ -181,8 +187,8 @@ export class Memory extends Context.Service<Memory, {
         by: Origin,
         now: DateTime.Utc
       ) {
-        const user = userId as `user_${string}`
-        const replaced = new Map<string, Origin>()
+        const user = userId
+        const replaced = new Map<MemoryId, Origin>()
 
         if (isSingleValued(entry.field)) {
           const rows = yield* tx.select({ id: memory.id, author: memory.author }).from(memory).where(and(
@@ -288,15 +294,15 @@ export class Memory extends Context.Service<Memory, {
 
         const now = yield* DateTime.now
         const arrival = statusOnArrival(by.kind, input.kind, input.source, 1)
-        const id = typeid("memory").toString() as `memory_${string}`
+        const id = MemoryId.make(typeid("memory").toString())
         const target = {
           id,
           scope: input.scope,
           kind: input.kind,
           field: input.field ?? null,
-          accountId: (input.account ?? null) as `account_${string}` | null,
+          accountId: input.account ?? null,
           xUserId: input.person ?? null,
-          supersedes: (input.supersedes ?? null) as `memory_${string}` | null
+          supersedes: input.supersedes ?? null
         }
 
         const { replaced, row } = yield* settle(db.transaction(Effect.fnUntraced(function*(tx) {
@@ -307,7 +313,7 @@ export class Memory extends Context.Service<Memory, {
           const replaced = activated ?? []
           const [row] = yield* tx.insert(memory).values({
             ...target,
-            userId: userId as `user_${string}`,
+            userId,
             postId: input.post ?? null,
             text: input.text,
             data: input.data ?? null,
@@ -345,10 +351,10 @@ export class Memory extends Context.Service<Memory, {
         const key = sql<string>`${memory.id}::text`
 
         const rows = yield* db.select().from(memory).where(and(
-          eq(memory.userId, userId as `user_${string}`),
+          eq(memory.userId, userId),
           inArray(memory.status, [...statuses]),
           query.scope === undefined ? undefined : eq(memory.scope, query.scope),
-          query.account === undefined ? undefined : eq(memory.accountId, query.account as `account_${string}`),
+          query.account === undefined ? undefined : eq(memory.accountId, query.account),
           query.person === undefined ? undefined : eq(memory.xUserId, query.person),
           query.post === undefined ? undefined : eq(memory.postId, query.post),
           query.kind === undefined ? undefined : eq(memory.kind, query.kind),
@@ -368,8 +374,8 @@ export class Memory extends Context.Service<Memory, {
         const [row] = yield* db.select().from(memory).where(owned(userId, id)).pipe(Effect.orDie)
         if (row === undefined) return yield* new NotFound({ resource: "memory", id })
         const events = yield* db.select().from(memoryEvents).where(and(
-          eq(memoryEvents.userId, userId as `user_${string}`),
-          eq(memoryEvents.memoryId, id as `memory_${string}`)
+          eq(memoryEvents.userId, userId),
+          eq(memoryEvents.memoryId, id)
         )).orderBy(asc(memoryEvents.at), asc(memoryEvents.id)).pipe(Effect.orDie)
         return new MemoryDetail({ entry: toEntry(row), events: events.map(toEvent) })
       })
@@ -455,10 +461,10 @@ export class Memory extends Context.Service<Memory, {
           { kind: "owner" },
           id,
           Effect.fnUntraced(function*(tx, row, now) {
-            const latest = (memoryId: string) =>
+            const latest = (memoryId: MemoryId) =>
               tx.select({ data: memoryEvents.data }).from(memoryEvents).where(and(
                 eq(memoryEvents.userId, row.userId),
-                eq(memoryEvents.memoryId, memoryId as `memory_${string}`)
+                eq(memoryEvents.memoryId, memoryId)
               )).orderBy(desc(memoryEvents.at), desc(memoryEvents.id)).limit(1)
             const [last] = yield* latest(row.id)
             if (row.status !== "active" || last?.data.kind !== "promoted") {

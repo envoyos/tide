@@ -3,7 +3,7 @@ import { Device, NewDevice } from "@envoyos/tide-domain/devices/Device"
 import { Pairing, PAIRING_MINUTES, type PairingCode, pairingCodeFrom } from "@envoyos/tide-domain/devices/Pairing"
 import { Conflict, NotFound } from "@envoyos/tide-domain/Errors"
 import { LiveEvent } from "@envoyos/tide-domain/events/LiveEvent"
-import type { DeviceId, UserId } from "@envoyos/tide-domain/Ids"
+import { DeviceId, type UserId } from "@envoyos/tide-domain/Ids"
 import { and, count, desc, eq, gt, isNull, lte, or } from "drizzle-orm"
 import * as Context from "effect/Context"
 import * as DateTime from "effect/DateTime"
@@ -102,8 +102,7 @@ export class Devices extends Context.Service<Devices, {
       const db = yield* Database
       const audit = yield* AuditLog
       const events = yield* LiveEvents
-      const owned = (userId: UserId, id: DeviceId) =>
-        and(eq(devices.userId, userId as `user_${string}`), eq(devices.id, id as `device_${string}`))
+      const owned = (userId: UserId, id: DeviceId) => and(eq(devices.userId, userId), eq(devices.id, id))
 
       // A new device and its token, with the user's row locked so two at once can't pass the limit together;
       // `undefined` at the limit.
@@ -118,15 +117,15 @@ export class Devices extends Context.Service<Devices, {
         paired: boolean
       ) {
         const token = `${paired ? "tide_extension_" : "tide_"}${randomBytes(32).toString("base64url")}`
-        yield* tx.select({ id: users.id }).from(users).where(eq(users.id, userId as `user_${string}`)).for("update")
+        yield* tx.select({ id: users.id }).from(users).where(eq(users.id, userId)).for("update")
         const now = yield* DateTime.now
         const [live] = yield* tx.select({ n: count() }).from(devices).where(
-          and(eq(devices.userId, userId as `user_${string}`), active(now))
+          and(eq(devices.userId, userId), active(now))
         )
         if ((live?.n ?? 0) >= DEVICE_LIMIT) return undefined
         const [row] = yield* tx.insert(devices).values({
-          userId: userId as `user_${string}`,
-          id: typeid("device").toString() as `device_${string}`,
+          userId,
+          id: DeviceId.make(typeid("device").toString()),
           name: input.name,
           scopes: [...input.scopes],
           tokenDigest: digest(token),
@@ -163,11 +162,11 @@ export class Devices extends Context.Service<Devices, {
         const expiresAt = DateTime.add(now, { minutes: PAIRING_MINUTES })
         // Codes run out in minutes, so each new one clears the user's old ones and their rows can't pile up.
         yield* db.delete(devicePairings).where(and(
-          eq(devicePairings.userId, userId as `user_${string}`),
+          eq(devicePairings.userId, userId),
           lte(devicePairings.expiresAt, now)
         )).pipe(Effect.orDie)
         yield* db.insert(devicePairings).values({
-          userId: userId as `user_${string}`,
+          userId,
           id: typeid("pairing").toString() as `pairing_${string}`,
           codeHash: digest(code),
           name: input.name,
@@ -191,7 +190,7 @@ export class Devices extends Context.Service<Devices, {
           const userId = claimed.userId as UserId
           const device = yield* insert(tx, userId, claimed, client, true)
           if (device === undefined) return "limit" as const
-          yield* tx.update(devicePairings).set({ usedAt: now, deviceId: device.device.id as `device_${string}` }).where(
+          yield* tx.update(devicePairings).set({ usedAt: now, deviceId: device.device.id }).where(
             and(eq(devicePairings.userId, claimed.userId), eq(devicePairings.id, claimed.id))
           )
           return device
@@ -206,7 +205,7 @@ export class Devices extends Context.Service<Devices, {
         const now = yield* DateTime.now
         const since = DateTime.subtractDuration(now, LISTED_AFTER_INACTIVE)
         const rows = yield* db.select().from(devices).where(and(
-          eq(devices.userId, userId as `user_${string}`),
+          eq(devices.userId, userId),
           or(isNull(devices.revokedAt), gt(devices.revokedAt, since)),
           gt(devices.expiresAt, since)
         )).orderBy(desc(devices.id))

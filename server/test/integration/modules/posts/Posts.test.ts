@@ -24,7 +24,7 @@ layer(TestFeatures)("Posts", (it) => {
   const stored = Effect.fnUntraced(function*(userId: UserId, id: string) {
     const db = yield* Database
     const [row] = yield* db.select({ post: posts.post, parserVersion: posts.parserVersion }).from(posts)
-      .where(and(eq(posts.userId, userId as `user_${string}`), eq(posts.xPostId, id)))
+      .where(and(eq(posts.userId, userId), eq(posts.xPostId, id)))
     return row
   })
 
@@ -69,7 +69,7 @@ layer(TestFeatures)("Posts", (it) => {
         yield* (yield* Posts).save(db, user.id, [{ post: analytics, seenAt: eleven, unknownCounts: ["quotes"] }])
         const row = yield* stored(user.id, "1")
         const history = yield* db.select({ quotes: postMetrics.quotes }).from(postMetrics)
-          .where(eq(postMetrics.userId, user.id as `user_${string}`)).orderBy(postMetrics.capturedAt)
+          .where(eq(postMetrics.userId, user.id)).orderBy(postMetrics.capturedAt)
 
         assert.deepStrictEqual([row?.post.counts.quotes, history.map((point) => point.quotes)], [4, [4, 4]])
       }))
@@ -87,7 +87,7 @@ layer(TestFeatures)("Posts", (it) => {
         yield* (yield* Posts).save(db, user.id, [{ post: quoted, seenAt: ten }])
         const row = yield* stored(user.id, "1")
         const history = yield* db.select({ quotes: postMetrics.quotes, unknown: postMetrics.unknownCounts })
-          .from(postMetrics).where(eq(postMetrics.userId, user.id as `user_${string}`)).orderBy(postMetrics.capturedAt)
+          .from(postMetrics).where(eq(postMetrics.userId, user.id)).orderBy(postMetrics.capturedAt)
 
         assert.deepStrictEqual(
           [row?.post.counts.quotes, history],

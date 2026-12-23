@@ -1,6 +1,6 @@
 import { Account, type AccountChanges, type AccountInput, nextColour } from "@envoyos/tide-domain/accounts/Account"
 import { Conflict, NotFound } from "@envoyos/tide-domain/Errors"
-import type { AccountId, UserId, XUserId } from "@envoyos/tide-domain/Ids"
+import { AccountId, type UserId, type XUserId } from "@envoyos/tide-domain/Ids"
 import { and, asc, count, eq, inArray, isNotNull, isNull, ne, or, sql } from "drizzle-orm"
 import * as Context from "effect/Context"
 import * as DateTime from "effect/DateTime"
@@ -84,15 +84,13 @@ export class Accounts extends Context.Service<Accounts, {
       const db = yield* Database
       const audit = yield* AuditLog
       const { limits } = yield* AppConfig
-      const owned = (userId: UserId, id: AccountId) =>
-        and(eq(accounts.userId, userId as `user_${string}`), eq(accounts.id, id as `account_${string}`))
-      const active = (userId: UserId) =>
-        and(eq(accounts.userId, userId as `user_${string}`), isNull(accounts.archivedAt))
+      const owned = (userId: UserId, id: AccountId) => and(eq(accounts.userId, userId), eq(accounts.id, id))
+      const active = (userId: UserId) => and(eq(accounts.userId, userId), isNull(accounts.archivedAt))
       const notFound = (id: AccountId) => new NotFound({ resource: "account", id })
 
       // With the user's row locked, so two changes at once can't both pass the limit or add the same account.
       const lockUser = (tx: Transaction, userId: UserId) =>
-        tx.select({ id: users.id }).from(users).where(eq(users.id, userId as `user_${string}`)).for("update")
+        tx.select({ id: users.id }).from(users).where(eq(users.id, userId)).for("update")
 
       const isTaken = Effect.fnUntraced(function*(
         tx: Transaction,
@@ -102,7 +100,7 @@ export class Accounts extends Context.Service<Accounts, {
       ) {
         const [taken] = yield* tx.select({ id: accounts.id }).from(accounts).where(and(
           active(userId),
-          except === undefined ? undefined : ne(accounts.id, except as `account_${string}`),
+          except === undefined ? undefined : ne(accounts.id, except),
           or(
             eq(sql`lower(${accounts.handle})`, account.handle.toLowerCase()),
             account.xUserId === null ? undefined : eq(accounts.xUserId, account.xUserId)
@@ -118,7 +116,7 @@ export class Accounts extends Context.Service<Accounts, {
 
       const list = Effect.fn("Accounts.list")(function*(userId: UserId, options: { readonly archived?: boolean } = {}) {
         const rows = yield* db.select().from(accounts).where(
-          options.archived === true ? eq(accounts.userId, userId as `user_${string}`) : active(userId)
+          options.archived === true ? eq(accounts.userId, userId) : active(userId)
         ).orderBy(asc(accounts.id))
         return rows.map(toAccount)
       }, Effect.orDie)
@@ -137,8 +135,8 @@ export class Accounts extends Context.Service<Accounts, {
             return new Conflict({ reason: "accountExists" })
           }
           const [row] = yield* tx.insert(accounts).values({
-            userId: userId as `user_${string}`,
-            id: typeid("account").toString() as `account_${string}`,
+            userId,
+            id: AccountId.make(typeid("account").toString()),
             handle: input.handle,
             colour: input.colour,
             role: input.role ?? "main",
@@ -195,8 +193,8 @@ export class Accounts extends Context.Service<Accounts, {
           // memory: a chat, a suggestion kept from its conversation, an entry superseding its entry, an experiment's
           // lesson. They stay, and lose only the link. Suggestions' experiments and reply windows' suggestions always
           // share their account, so the cascade takes them together.
-          const owner = userId as `user_${string}`
-          const removed = id as `account_${string}`
+          const owner = userId
+          const removed = id
           const itsConversations = tx.select({ id: conversations.id }).from(conversations).where(and(
             eq(conversations.userId, owner),
             eq(conversations.accountId, removed)
@@ -269,7 +267,7 @@ export class Accounts extends Context.Service<Accounts, {
       ) {
         yield* lockUser(tx, userId)
         const mine = yield* tx.select().from(accounts).where(and(
-          eq(accounts.userId, userId as `user_${string}`),
+          eq(accounts.userId, userId),
           or(eq(accounts.xUserId, viewer.xUserId), eq(sql`lower(${accounts.handle})`, viewer.handle.toLowerCase()))
         ))
         const same = mine.find((row) => row.archivedAt === null && row.xUserId === viewer.xUserId)
@@ -279,8 +277,8 @@ export class Accounts extends Context.Service<Accounts, {
         const taken = yield* tx.select({ colour: accounts.colour }).from(accounts).where(active(userId))
         const now = yield* DateTime.now
         const [row] = yield* tx.insert(accounts).values({
-          userId: userId as `user_${string}`,
-          id: typeid("account").toString() as `account_${string}`,
+          userId,
+          id: AccountId.make(typeid("account").toString()),
           xUserId: viewer.xUserId,
           handle: viewer.handle,
           colour: nextColour(taken.map((account) => account.colour)),

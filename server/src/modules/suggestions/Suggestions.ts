@@ -1,14 +1,15 @@
 import { Created, Scheduled, SuggestionDetail } from "@envoyos/tide-domain/api/SuggestionsApi"
 import { Conflict, InvalidRequest, NotFound } from "@envoyos/tide-domain/Errors"
 import { LiveEvent } from "@envoyos/tide-domain/events/LiveEvent"
-import type {
-  AccountId,
-  ConversationId,
-  CycleId,
-  ExperimentId,
+import {
+  type AccountId,
+  type ConversationId,
+  type CycleId,
+  type ExperimentId,
+  ReminderId,
   SuggestionId,
-  UserId,
-  XUserId
+  type UserId,
+  type XUserId
 } from "@envoyos/tide-domain/Ids"
 import type { Origin } from "@envoyos/tide-domain/Origin"
 import { scheduleWarnings } from "@envoyos/tide-domain/plan/Timing"
@@ -169,7 +170,7 @@ export class Suggestions extends Context.Service<Suggestions, {
         let target: { readonly author: string; readonly at: DateTime.Utc } | undefined
         if (answersPost(input.kind) && targetPostId !== null) {
           const [post] = yield* db.select({ author: posts.authorXUserId, at: posts.createdAt }).from(posts).where(
-            and(eq(posts.userId, userId as `user_${string}`), eq(posts.xPostId, targetPostId))
+            and(eq(posts.userId, userId), eq(posts.xPostId, targetPostId))
           ).pipe(Effect.orDie)
           if (post === undefined) return yield* new NotFound({ resource: "post", id: targetPostId })
           target = post
@@ -187,9 +188,9 @@ export class Suggestions extends Context.Service<Suggestions, {
 
         const facts = yield* related.of(userId, { draft: input.draft, targetPostId })
         const row: Row = {
-          userId: userId as `user_${string}`,
-          id: typeid("suggestion").toString() as `suggestion_${string}`,
-          accountId: input.account as `account_${string}`,
+          userId,
+          id: SuggestionId.make(typeid("suggestion").toString()),
+          accountId: input.account,
           kind: input.kind,
           status: "proposed",
           draft: input.draft,
@@ -207,13 +208,11 @@ export class Suggestions extends Context.Service<Suggestions, {
           outcome: null,
           origin: by,
           lastNote: null,
-          cycleId: by.kind === "cycle" || by.kind === "model" ? (by.cycleId ?? null) as `cycle_${string}` | null : null,
-          conversationId: (options.conversationId ?? (by.kind === "ask" ? by.conversationId : null)) as
-            | `conversation_${string}`
-            | null,
+          cycleId: by.kind === "cycle" || by.kind === "model" ? (by.cycleId ?? null) : null,
+          conversationId: options.conversationId ?? (by.kind === "ask" ? by.conversationId : null),
           tags: null,
           links: input.links === undefined || input.links.length === 0 ? null : input.links,
-          experimentId: (input.experiment?.id ?? null) as `experiment_${string}` | null,
+          experimentId: input.experiment?.id ?? null,
           arm: input.experiment?.arm ?? null,
           createdAt: now,
           updatedAt: now
@@ -253,17 +252,17 @@ export class Suggestions extends Context.Service<Suggestions, {
           values === undefined || values.length === 0 ? undefined : inArray(column, [...values])
 
         const rows = yield* db.select().from(suggestions).where(and(
-          eq(suggestions.userId, userId as `user_${string}`),
-          query.account === undefined ? undefined : eq(suggestions.accountId, query.account as `account_${string}`),
+          eq(suggestions.userId, userId),
+          query.account === undefined ? undefined : eq(suggestions.accountId, query.account),
           among(suggestions.status, query.statuses),
           among(suggestions.kind, query.kinds),
           among(suggestions.priority, query.priorities),
           among(suggestions.id, query.ids),
           among(suggestions.targetPostId, query.targets),
-          query.cycle === undefined ? undefined : eq(suggestions.cycleId, query.cycle as `cycle_${string}`),
+          query.cycle === undefined ? undefined : eq(suggestions.cycleId, query.cycle),
           query.experiment === undefined
             ? undefined
-            : eq(suggestions.experimentId, query.experiment as `experiment_${string}`),
+            : eq(suggestions.experimentId, query.experiment),
           query.changedSince === undefined ? undefined : gte(suggestions.updatedAt, query.changedSince),
           before(suggestions.createdAt, key, cursor)
         )).orderBy(desc(suggestions.createdAt), desc(key)).limit(size + 1).pipe(Effect.orDie)
@@ -276,10 +275,10 @@ export class Suggestions extends Context.Service<Suggestions, {
         )
       })
 
-      const eventsOf = (userId: UserId, id: string) =>
+      const eventsOf = (userId: UserId, id: SuggestionId) =>
         db.select().from(suggestionEvents).where(and(
-          eq(suggestionEvents.userId, userId as `user_${string}`),
-          eq(suggestionEvents.suggestionId, id as `suggestion_${string}`)
+          eq(suggestionEvents.userId, userId),
+          eq(suggestionEvents.suggestionId, id)
         )).orderBy(asc(suggestionEvents.at), asc(suggestionEvents.id)).pipe(Effect.orDie)
 
       const get = Effect.fn("Suggestions.get")(function*(userId: UserId, id: SuggestionId) {
@@ -346,7 +345,7 @@ export class Suggestions extends Context.Service<Suggestions, {
 
       const schedule = Effect.fn("Suggestions.schedule")(
         function*(userId: UserId, by: Origin, id: SuggestionId, at: DateTime.Utc) {
-          const reminderId = typeid("reminder").toString() as `reminder_${string}`
+          const reminderId = ReminderId.make(typeid("reminder").toString())
           const clock = yield* settings.get(userId)
           const suggestion = yield* move(userId, by, id, {
             to: () => "scheduled",
@@ -355,9 +354,9 @@ export class Suggestions extends Context.Service<Suggestions, {
             after: Effect.fnUntraced(function*(tx: Transaction, row: Row, now: DateTime.Utc) {
               yield* cancelReminders(tx, userId, id)
               yield* tx.insert(reminders).values({
-                userId: userId as `user_${string}`,
+                userId,
                 id: reminderId,
-                suggestionId: id as `suggestion_${string}`,
+                suggestionId: id,
                 accountId: row.accountId,
                 at,
                 status: "pending",
@@ -375,9 +374,9 @@ export class Suggestions extends Context.Service<Suggestions, {
           }
           const scheduled = yield* db.select({ at: suggestions.scheduledAt, kind: suggestions.kind }).from(suggestions)
             .where(and(
-              eq(suggestions.userId, userId as `user_${string}`),
-              eq(suggestions.accountId, suggestion.accountId as `account_${string}`),
-              ne(suggestions.id, id as `suggestion_${string}`),
+              eq(suggestions.userId, userId),
+              eq(suggestions.accountId, suggestion.accountId),
+              ne(suggestions.id, id),
               eq(suggestions.status, "scheduled"),
               gte(suggestions.scheduledAt, around.from),
               lte(suggestions.scheduledAt, around.to)
@@ -385,7 +384,7 @@ export class Suggestions extends Context.Service<Suggestions, {
           const posted = account.xUserId === null ?
             [] :
             yield* db.select({ at: posts.createdAt }).from(posts).where(and(
-              eq(posts.userId, userId as `user_${string}`),
+              eq(posts.userId, userId),
               eq(posts.authorXUserId, account.xUserId as XUserId),
               sql`${posts.post}->'replyTo' = 'null'::jsonb`,
               gte(posts.createdAt, around.from),
@@ -429,8 +428,8 @@ export class Suggestions extends Context.Service<Suggestions, {
 
       const restore = Effect.fn("Suggestions.restore")(function*(userId: UserId, by: Origin, id: SuggestionId) {
         const [skipped] = yield* db.select({ at: suggestionEvents.at }).from(suggestionEvents).where(and(
-          eq(suggestionEvents.userId, userId as `user_${string}`),
-          eq(suggestionEvents.suggestionId, id as `suggestion_${string}`),
+          eq(suggestionEvents.userId, userId),
+          eq(suggestionEvents.suggestionId, id),
           eq(suggestionEvents.kind, "skipped")
         )).orderBy(desc(suggestionEvents.at)).limit(1).pipe(Effect.orDie)
         return yield* move<Conflict>(userId, by, id, {

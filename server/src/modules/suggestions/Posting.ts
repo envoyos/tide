@@ -103,7 +103,7 @@ export class Posting extends Context.Service<Posting, {
           if (by.kind === "owner" && as.postId !== null) {
             const account = yield* accounts.get(userId, row.accountId as AccountId).pipe(Effect.orDie)
             const [made] = yield* db.select({ at: posts.createdAt }).from(posts).where(and(
-              eq(posts.userId, userId as `user_${string}`),
+              eq(posts.userId, userId),
               eq(posts.xPostId, as.postId),
               eq(posts.authorXUserId, account.xUserId ?? "")
             )).pipe(Effect.orDie)
@@ -167,7 +167,7 @@ export class Posting extends Context.Service<Posting, {
             return yield* new InvalidRequest({ field: "postId", problem: "notAllowed" })
           }
           const [made] = yield* db.select({ at: posts.createdAt }).from(posts).where(
-            and(eq(posts.userId, userId as `user_${string}`), eq(posts.xPostId, postId))
+            and(eq(posts.userId, userId), eq(posts.xPostId, postId))
           ).pipe(Effect.orDie)
           return yield* post(userId, by, id, {
             postId,
@@ -181,8 +181,8 @@ export class Posting extends Context.Service<Posting, {
       const rejectPost = Effect.fn("Posting.rejectPost")(
         function*(userId: UserId, by: Origin, id: SuggestionId, postId: XPostId | null, only?: "candidate") {
           const events = yield* db.select({ data: suggestionEvents.data }).from(suggestionEvents).where(and(
-            eq(suggestionEvents.userId, userId as `user_${string}`),
-            eq(suggestionEvents.suggestionId, id as `suggestion_${string}`)
+            eq(suggestionEvents.userId, userId),
+            eq(suggestionEvents.suggestionId, id)
           )).orderBy(asc(suggestionEvents.at), asc(suggestionEvents.id)).pipe(Effect.orDie)
           const back = lastOpenStatus(events)
 
@@ -220,7 +220,7 @@ export class Posting extends Context.Service<Posting, {
         function*(userId: UserId, postIds: ReadonlyArray<string>) {
           if (postIds.length === 0) return 0
           const open = yield* db.select({ id: suggestions.id }).from(suggestions).where(and(
-            eq(suggestions.userId, userId as `user_${string}`),
+            eq(suggestions.userId, userId),
             inArray(suggestions.targetPostId, [...postIds]),
             inArray(suggestions.status, [...OpenStatus.literals])
           )).pipe(Effect.orDie)

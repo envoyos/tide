@@ -45,13 +45,13 @@ export class Users extends Context.Service<Users, {
       const notFound = (id: UserId) => new NotFound({ resource: "user", id })
 
       const get = Effect.fn("Users.get")(function*(id: UserId) {
-        const [row] = yield* db.select().from(users).where(eq(users.id, id as `user_${string}`)).pipe(Effect.orDie)
+        const [row] = yield* db.select().from(users).where(eq(users.id, id)).pipe(Effect.orDie)
         if (row === undefined) return yield* notFound(id)
         return toUser(row)
       })
 
       const rename = Effect.fn("Users.rename")(function*(id: UserId, name: string) {
-        const [row] = yield* db.update(users).set({ name }).where(eq(users.id, id as `user_${string}`)).returning()
+        const [row] = yield* db.update(users).set({ name }).where(eq(users.id, id)).returning()
           .pipe(Effect.orDie)
         if (row === undefined) return yield* notFound(id)
         return toUser(row)
@@ -65,7 +65,7 @@ export class Users extends Context.Service<Users, {
         const now = yield* DateTime.now
         const created = yield* db.transaction(Effect.fnUntraced(function*(tx) {
           const [row] = yield* tx.insert(users).values({
-            id: id as `user_${string}`,
+            id,
             name: "Owner",
             createdAt: now
           }).onConflictDoNothing().returning()
@@ -93,7 +93,7 @@ export class Users extends Context.Service<Users, {
 
       const preferences = Effect.fn("Users.preferences")(function*(id: UserId) {
         const [row] = yield* db.select({ values: users.preferences }).from(users)
-          .where(eq(users.id, id as `user_${string}`))
+          .where(eq(users.id, id))
 
         return row?.values ?? {}
       }, Effect.orDie)
@@ -101,7 +101,7 @@ export class Users extends Context.Service<Users, {
       const setPreference = Effect.fn("Users.setPreference")(function*(id: UserId, key: string, value: Schema.Json) {
         yield* db.update(users).set({
           preferences: sql`${users.preferences} || ${JSON.stringify({ [key]: value })}::jsonb`
-        }).where(eq(users.id, id as `user_${string}`))
+        }).where(eq(users.id, id))
       }, Effect.orDie)
 
       return Users.of({ ensure, get, rename, photo, setPhoto, preferences, setPreference })

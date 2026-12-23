@@ -1,3 +1,4 @@
+import type { AccountId, MemoryEventId, MemoryId } from "@envoyos/tide-domain/Ids"
 import { MemoryEventData, MemoryEventKind } from "@envoyos/tide-domain/memory/Events"
 import {
   BriefField,
@@ -29,9 +30,9 @@ import { userId } from "../users/tables.ts"
  */
 export const memory = pgTable("memory", {
   userId: userId(),
-  id: typeId("memory")("id").notNull(),
+  id: typeId<MemoryId>("memory")("id").notNull(),
   scope: text("scope", { enum: MemoryScope.literals }).notNull(),
-  accountId: typeId("account")("account_id"),
+  accountId: typeId<AccountId>("account")("account_id"),
   xUserId: text("x_user_id"),
   postId: text("post_id"),
   kind: text("kind", { enum: MemoryKind.literals }).notNull(),
@@ -44,7 +45,7 @@ export const memory = pgTable("memory", {
   confidence: real("confidence"),
   seenCount: integer("seen_count").notNull().default(1),
   author: jsonbSchema(Origin)("author").notNull(),
-  supersedes: typeId("memory")("supersedes"),
+  supersedes: typeId<MemoryId>("memory")("supersedes"),
   retireProposal: jsonbSchema(Schema.NullOr(RetireProposal))("retire_proposal"),
   expiresAt: dateTimeUtc("expires_at"),
   createdAt: dateTimeUtc("created_at").notNull(),
@@ -77,8 +78,8 @@ export const memory = pgTable("memory", {
  */
 export const memoryEvents = pgTable("memory_events", {
   userId: userId(),
-  id: typeId("mevent")("id").notNull(),
-  memoryId: typeId("memory")("memory_id").notNull(),
+  id: typeId<MemoryEventId>("mevent")("id").notNull(),
+  memoryId: typeId<MemoryId>("memory")("memory_id").notNull(),
   at: dateTimeUtc("at").notNull(),
   by: jsonbSchema(Origin)("by").notNull(),
   // `data.kind` again, so "what changed since" filters without reading jsonb.

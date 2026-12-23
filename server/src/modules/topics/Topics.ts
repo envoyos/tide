@@ -49,7 +49,7 @@ export class Topics extends Context.Service<Topics, {
             sql.join(pillars.map((pillar) => sql`${pillar}`), sql`, `)
           }]::text[]`}) as pillar where ${posts.search} @@ plainto_tsquery('english', pillar))`
         }).from(posts).where(
-          and(eq(posts.userId, userId as `user_${string}`), inArray(posts.xPostId, [...new Set(ids)]))
+          and(eq(posts.userId, userId), inArray(posts.xPostId, [...new Set(ids)]))
         ).pipe(Effect.orDie)
         return new Map(rows.filter((row) => row.topics.length > 0).map((row) => [row.id, row.topics]))
       })

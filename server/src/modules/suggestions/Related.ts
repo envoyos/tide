@@ -48,7 +48,7 @@ export class Related extends Context.Service<Related, {
         userId: UserId,
         suggestion: { readonly draft: Draft; readonly targetPostId: XPostId | null }
       ) {
-        const owner = userId as `user_${string}`
+        const owner = userId
         const now = yield* DateTime.now
         const text = textOf(suggestion.draft)
 

@@ -78,7 +78,7 @@ export class Publishing extends Context.Service<Publishing, {
       // The account's own replies under `post`, each answering the one before: a thread's later parts, oldest first.
       const chainOf = Effect.fnUntraced(function*(userId: UserId, post: XPost, own: ReadonlyArray<XPost>) {
         const stored = yield* db.select({ post: posts.post }).from(posts).where(and(
-          eq(posts.userId, userId as `user_${string}`),
+          eq(posts.userId, userId),
           eq(posts.authorXUserId, post.authorId),
           sql`${posts.post}->>'conversationId' = ${post.id}`
         )).pipe(Effect.orDie)
@@ -95,7 +95,7 @@ export class Publishing extends Context.Service<Publishing, {
 
       const posted = Effect.fn("Publishing.posted")(function*(userId: UserId, own: ReadonlyArray<XPost>) {
         if (own.length === 0) return []
-        const owner = userId as `user_${string}`
+        const owner = userId
         const byAuthor = new Map(
           (yield* accounts.list(userId)).flatMap((account) =>
             account.xUserId === null || account.verifiedAt === null
@@ -116,7 +116,7 @@ export class Publishing extends Context.Service<Publishing, {
           // Open suggestions, and posted ones the owner said were posted with no post yet, made around the post.
           const candidates = yield* db.select().from(suggestions).where(and(
             eq(suggestions.userId, owner),
-            eq(suggestions.accountId, account as `account_${string}`),
+            eq(suggestions.accountId, account),
             or(
               inArray(suggestions.status, [...OpenStatus.literals]),
               and(eq(suggestions.status, "posted"), isNull(suggestions.postedPostId))
@@ -189,7 +189,7 @@ export class Publishing extends Context.Service<Publishing, {
         postedAt: DateTime.Utc,
         stage: "h24" | "h72"
       ) {
-        const owner = userId as `user_${string}`
+        const owner = userId
         const account = yield* accounts.get(userId, accountId).pipe(Effect.orDie)
         if (account.xUserId === null) return []
         const earlier = (yield* db.select({ post: posts.post }).from(posts).where(and(
@@ -203,7 +203,7 @@ export class Publishing extends Context.Service<Publishing, {
         if (earlier.length === 0) return []
         const points = yield* db.select().from(postAnalytics).where(and(
           eq(postAnalytics.userId, owner),
-          eq(postAnalytics.accountId, accountId as `account_${string}`),
+          eq(postAnalytics.accountId, accountId),
           inArray(postAnalytics.xPostId, earlier.map((post) => post.id))
         )).orderBy(asc(postAnalytics.capturedAt)).pipe(Effect.orDie)
         return earlier.flatMap((post): ReadonlyArray<Metrics> => {
@@ -224,7 +224,7 @@ export class Publishing extends Context.Service<Publishing, {
         }>
       ) {
         if (points.length === 0) return
-        const owner = userId as `user_${string}`
+        const owner = userId
         const posted = yield* db.select({ suggestion: suggestions, post: posts.post }).from(suggestions).innerJoin(
           posts,
           and(eq(posts.userId, suggestions.userId), eq(posts.xPostId, suggestions.postedPostId))

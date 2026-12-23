@@ -45,7 +45,7 @@ export class DriftAlerts extends Context.Service<DriftAlerts, {
       const queue = yield* Intents
 
       const xChanged = Effect.fn("DriftAlerts.xChanged")(function*(userId: UserId) {
-        const owner = userId as `user_${string}`
+        const owner = userId
         const now = yield* DateTime.now
         const day = dayOf(now.epochMilliseconds, (yield* settings.get(userId)).timeZone)
         const since = DateTime.subtract(now, { days: WINDOW_DAYS })

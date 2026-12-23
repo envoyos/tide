@@ -1,5 +1,5 @@
 import { Rebuild, type RebuildReport, type RebuildSelection } from "@envoyos/tide-domain/capture/Rebuild"
-import type { CaptureId, RebuildId, UserId } from "@envoyos/tide-domain/Ids"
+import { type CaptureId, RebuildId, type UserId } from "@envoyos/tide-domain/Ids"
 import { PARSER_VERSION } from "@envoyos/tide-x/ParserVersion"
 import { and, asc, desc, eq, gte, inArray, isNull, lt, or, sql } from "drizzle-orm"
 import * as Context from "effect/Context"
@@ -96,8 +96,7 @@ export class Rebuilds extends Context.Service<Rebuilds, {
       const db = yield* Database
       const queue = yield* Intents
       const parsing = yield* CaptureParsing
-      const owned = (userId: UserId, id: RebuildId) =>
-        and(eq(rebuilds.userId, userId as `user_${string}`), eq(rebuilds.id, id as `rebuild_${string}`))
+      const owned = (userId: UserId, id: RebuildId) => and(eq(rebuilds.userId, userId), eq(rebuilds.id, id))
       const rowOf = (userId: UserId, id: RebuildId) =>
         db.select().from(rebuilds).where(owned(userId, id)).pipe(Effect.map((rows) => rows[0]), Effect.orDie)
 
@@ -107,7 +106,7 @@ export class Rebuilds extends Context.Service<Rebuilds, {
         options: { readonly dryRun: boolean; readonly sample?: number | undefined }
       ) {
         const selected = yield* db.select({ id: captures.id }).from(captures).where(and(
-          eq(captures.userId, userId as `user_${string}`),
+          eq(captures.userId, userId),
           selection.from === null ? undefined : gte(captures.receivedAt, selection.from),
           selection.to === null ? undefined : lt(captures.receivedAt, selection.to),
           selection.belowVersion === null
@@ -119,8 +118,8 @@ export class Rebuilds extends Context.Service<Rebuilds, {
 
         return yield* db.transaction(Effect.fnUntraced(function*(tx) {
           const [row] = yield* tx.insert(rebuilds).values({
-            userId: userId as `user_${string}`,
-            id: typeid("rebuild").toString() as `rebuild_${string}`,
+            userId,
+            id: RebuildId.make(typeid("rebuild").toString()),
             dryRun: options.dryRun,
             status: "running",
             selection,
@@ -209,7 +208,7 @@ export class Rebuilds extends Context.Service<Rebuilds, {
       })
 
       const list = Effect.fn("Rebuilds.list")(function*(userId: UserId) {
-        const rows = yield* db.select().from(rebuilds).where(eq(rebuilds.userId, userId as `user_${string}`))
+        const rows = yield* db.select().from(rebuilds).where(eq(rebuilds.userId, userId))
           .orderBy(desc(rebuilds.startedAt)).limit(HISTORY).pipe(Effect.orDie)
         return rows.map(toRebuild)
       })

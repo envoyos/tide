@@ -7,7 +7,7 @@ import {
   ExperimentState,
   isDue
 } from "@envoyos/tide-domain/experiments/Experiment"
-import type { AccountId, ExperimentId, UserId } from "@envoyos/tide-domain/Ids"
+import { type AccountId, ExperimentId, type UserId } from "@envoyos/tide-domain/Ids"
 import type { Origin } from "@envoyos/tide-domain/Origin"
 import { median } from "@envoyos/tide-domain/results/Median"
 import { OpenStatus } from "@envoyos/tide-domain/suggestions/Lifecycle"
@@ -79,8 +79,7 @@ export class Experiments extends Context.Service<Experiments, {
       const db = yield* Database
       const accounts = yield* Accounts
       const memory = yield* Memory
-      const owned = (userId: UserId, id: string) =>
-        and(eq(experiments.userId, userId as `user_${string}`), eq(experiments.id, id as `experiment_${string}`))
+      const owned = (userId: UserId, id: ExperimentId) => and(eq(experiments.userId, userId), eq(experiments.id, id))
 
       const rowOf = Effect.fnUntraced(function*(userId: UserId, id: ExperimentId) {
         const [row] = yield* db.select().from(experiments).where(owned(userId, id)).pipe(Effect.orDie)
@@ -96,8 +95,8 @@ export class Experiments extends Context.Service<Experiments, {
           outcome: suggestions.outcome
         })
           .from(suggestions).where(and(
-            eq(suggestions.userId, userId as `user_${string}`),
-            eq(suggestions.experimentId, experiment.id as `experiment_${string}`),
+            eq(suggestions.userId, userId),
+            eq(suggestions.experimentId, experiment.id),
             inArray(suggestions.status, [...OpenStatus.literals, "posted"])
           )).pipe(Effect.orDie)
         const posted = (arm: string) => rows.filter((row) => row.arm === arm && row.status === "posted")
@@ -130,9 +129,9 @@ export class Experiments extends Context.Service<Experiments, {
         if (account.archivedAt !== null) return yield* new NotFound({ resource: "account", id: input.account })
         const now = yield* DateTime.now
         const [row] = yield* db.insert(experiments).values({
-          userId: userId as `user_${string}`,
-          id: typeid("experiment").toString() as `experiment_${string}`,
-          accountId: input.account as `account_${string}`,
+          userId,
+          id: ExperimentId.make(typeid("experiment").toString()),
+          accountId: input.account,
           question: input.question,
           variable: input.variable,
           arms: input.arms,
@@ -148,8 +147,8 @@ export class Experiments extends Context.Service<Experiments, {
             isRunningTaken(error)
               ? Effect.flatMap(
                 db.select({ id: experiments.id }).from(experiments).where(and(
-                  eq(experiments.userId, userId as `user_${string}`),
-                  eq(experiments.accountId, input.account as `account_${string}`),
+                  eq(experiments.userId, userId),
+                  eq(experiments.accountId, input.account),
                   eq(experiments.status, "running")
                 )).pipe(Effect.orDie),
                 ([running]) => Effect.fail(new Conflict({ reason: "experimentRunning", existingId: running?.id }))
@@ -200,7 +199,7 @@ export class Experiments extends Context.Service<Experiments, {
               ...(input.lesson.evidence ?? [])
             ].slice(0, 20)
           })
-          const [linked] = yield* tx.update(experiments).set({ lessonId: lesson.id as `memory_${string}` })
+          const [linked] = yield* tx.update(experiments).set({ lessonId: lesson.id })
             .where(owned(userId, id)).returning().pipe(Effect.orDie)
           return toExperiment(linked!)
         })).pipe(Effect.catchTag("SqlError", Effect.die))
@@ -222,8 +221,8 @@ export class Experiments extends Context.Service<Experiments, {
       }) {
         if (query.account !== undefined) yield* accounts.get(userId, query.account)
         const rows = yield* db.select().from(experiments).where(and(
-          eq(experiments.userId, userId as `user_${string}`),
-          query.account === undefined ? undefined : eq(experiments.accountId, query.account as `account_${string}`),
+          eq(experiments.userId, userId),
+          query.account === undefined ? undefined : eq(experiments.accountId, query.account),
           query.status === undefined ? undefined : eq(experiments.status, query.status)
         )).orderBy(desc(experiments.startedAt)).pipe(Effect.orDie)
         // Running first, then the newest.

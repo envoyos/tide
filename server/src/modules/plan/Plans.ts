@@ -54,11 +54,11 @@ export class Plans extends Context.Service<Plans, {
         const days = weekFrom(start ?? dayOf((yield* DateTime.now).epochMilliseconds, timeZone), timeZone)
         const from = DateTime.makeUnsafe(days[0]!.start)
         const to = DateTime.makeUnsafe(days[6]!.end)
-        const owner = userId as `user_${string}`
+        const owner = userId
 
         const scheduled = yield* db.select().from(suggestions).where(and(
           eq(suggestions.userId, owner),
-          eq(suggestions.accountId, accountId as `account_${string}`),
+          eq(suggestions.accountId, accountId),
           eq(suggestions.status, "scheduled"),
           gte(suggestions.scheduledAt, from),
           lt(suggestions.scheduledAt, to)
@@ -128,12 +128,12 @@ export class Plans extends Context.Service<Plans, {
 
         const scheduled = yield* db.select({ at: suggestions.scheduledAt, kind: suggestions.kind }).from(suggestions)
           .where(and(
-            eq(suggestions.userId, userId as `user_${string}`),
-            eq(suggestions.accountId, query.account as `account_${string}`),
+            eq(suggestions.userId, userId),
+            eq(suggestions.accountId, query.account),
             eq(suggestions.status, "scheduled")
           )).pipe(Effect.orDie)
         const posted = account.xUserId === null ? [] : yield* db.select({ at: posts.createdAt }).from(posts).where(and(
-          eq(posts.userId, userId as `user_${string}`),
+          eq(posts.userId, userId),
           eq(posts.authorXUserId, account.xUserId),
           isNull(posts.deletedAt),
           sql`${posts.post}->'replyTo' = 'null'::jsonb`,

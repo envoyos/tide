@@ -289,13 +289,13 @@ layer(TestFeatures)("Accounts", (it) => {
 
         yield* accounts.remove(user.id, removed.id, testClient)
 
-        const userId = user.id as `user_${string}`
+        const userId = user.id
         const [suggestionRow] = yield* db.select({ conversationId: suggestions.conversationId }).from(suggestions)
-          .where(and(eq(suggestions.userId, userId), eq(suggestions.id, suggestion.id as `suggestion_${string}`)))
+          .where(and(eq(suggestions.userId, userId), eq(suggestions.id, suggestion.id)))
         const [memoryRow] = yield* db.select({ supersedes: memory.supersedes }).from(memory)
-          .where(and(eq(memory.userId, userId), eq(memory.id, newer.id as `memory_${string}`)))
+          .where(and(eq(memory.userId, userId), eq(memory.id, newer.id)))
         const [experimentRow] = yield* db.select({ lessonId: experiments.lessonId }).from(experiments)
-          .where(and(eq(experiments.userId, userId), eq(experiments.id, experiment.id as `experiment_${string}`)))
+          .where(and(eq(experiments.userId, userId), eq(experiments.id, experiment.id)))
         assert.deepStrictEqual(
           [suggestionRow, memoryRow, experimentRow],
           [{ conversationId: null }, { supersedes: null }, { lessonId: null }]

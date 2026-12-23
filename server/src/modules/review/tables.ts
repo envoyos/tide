@@ -1,5 +1,5 @@
 import { DocumentView } from "@envoyos/sdk/Sharing"
-import { MediaId } from "@envoyos/tide-domain/Ids"
+import { MediaId, type SuggestionId } from "@envoyos/tide-domain/Ids"
 import { foreignKey, index, pgTable, uuid } from "drizzle-orm/pg-core"
 import { Schema } from "effect"
 import { dateTimeUtc, jsonbSchema, typeId } from "../../platform/db/columns.ts"
@@ -10,7 +10,7 @@ import { userId } from "../users/tables.ts"
 export const draftReviews = pgTable("draft_reviews", {
   id: uuid("id").primaryKey(),
   userId: userId(),
-  suggestionId: typeId("suggestion")("suggestion_id").notNull(),
+  suggestionId: typeId<SuggestionId>("suggestion")("suggestion_id").notNull(),
   expiresAt: dateTimeUtc("expires_at").notNull(),
   view: jsonbSchema(DocumentView)("view").notNull(),
   media: jsonbSchema(Schema.Array(MediaId))("media").notNull()

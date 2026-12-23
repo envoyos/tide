@@ -64,7 +64,7 @@ export class Analytics extends Context.Service<Analytics, {
     Analytics,
     Analytics.of({
       save: Effect.fn("Analytics.save")(function*(executor: Executor, userId: UserId, rows: AnalyticsRows) {
-        const owner = userId as `user_${string}`
+        const owner = userId
 
         // Each post's metrics, a row wherever they differ from the ones before them in time, wherever that is.
         const history = new Map<string, Array<{ at: number; value: Readonly<Record<string, number>> }>>()
@@ -90,7 +90,7 @@ export class Analytics extends Context.Service<Analytics, {
           if (changes.remove.length > 0) {
             yield* executor.delete(postAnalytics).where(and(
               eq(postAnalytics.userId, owner),
-              eq(postAnalytics.accountId, accountId as `account_${string}`),
+              eq(postAnalytics.accountId, accountId),
               eq(postAnalytics.xPostId, xPostId),
               inArray(postAnalytics.capturedAt, changes.remove.map((at) => DateTime.makeUnsafe(at)))
             ))
@@ -98,7 +98,7 @@ export class Analytics extends Context.Service<Analytics, {
           for (const chunk of chunksOf(changes.insert, CHUNK)) {
             yield* executor.insert(postAnalytics).values(chunk.map((point) => ({
               userId: owner,
-              accountId: accountId as `account_${string}`,
+              accountId,
               xPostId,
               capturedAt: DateTime.makeUnsafe(point.at),
               impressions: point.value["Impressions"] ?? 0,

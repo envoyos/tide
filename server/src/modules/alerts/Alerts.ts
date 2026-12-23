@@ -130,7 +130,7 @@ export class Alerts extends Context.Service<Alerts, {
           oldest: min(memory.updatedAt),
           week: sql<string>`to_char(${day}::date, 'IYYY-"W"IW')`
         }).from(memory).where(and(
-          eq(memory.userId, userId as `user_${string}`),
+          eq(memory.userId, userId),
           eq(memory.status, "proposed"),
           lt(memory.updatedAt, DateTime.subtract(now, { days: 3 }))
         )).pipe(Effect.orDie)

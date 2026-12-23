@@ -80,7 +80,7 @@ export class Tagger extends Context.Service<Tagger, {
       const suggestionTags = yield* SuggestionTags
 
       const run = Effect.fn("Tagger.run")(function*(userId: UserId) {
-        const owner = userId as `user_${string}`
+        const owner = userId
         const own = yield* db.select({ id: posts.xPostId, text: posts.text }).from(posts)
           .innerJoin(
             accounts,

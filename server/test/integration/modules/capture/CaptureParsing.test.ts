@@ -32,7 +32,7 @@ layer(TestFeatures)("CaptureParsing", (it) => {
           responseRecord("UserByScreenName")
         ])
         const [account] = yield* (yield* Accounts).list(user.id)
-        const [capture] = yield* db.select().from(captures).where(eq(captures.id, captureId as `capture_${string}`))
+        const [capture] = yield* db.select().from(captures).where(eq(captures.id, captureId))
 
         assert.deepStrictEqual(yield* rowsOf(user.id), {
           posts: 8,
@@ -80,7 +80,7 @@ layer(TestFeatures)("CaptureParsing", (it) => {
         const outcome = yield* Effect.gen(function*() {
           return yield* (yield* CaptureParsing).parse(user.id, captureId)
         }).pipe(Effect.provide(Layer.fresh(CaptureParsing.layer).pipe(Layer.provide(failingWindows))))
-        const [capture] = yield* db.select().from(captures).where(eq(captures.id, captureId as `capture_${string}`))
+        const [capture] = yield* db.select().from(captures).where(eq(captures.id, captureId))
 
         assert.deepStrictEqual([outcome?.status, capture?.status, capture?.error], ["parsed", "parsed", null])
       }))
@@ -98,7 +98,7 @@ layer(TestFeatures)("CaptureParsing", (it) => {
           capturedAt: Date.UTC(2026, 11, 9, 12)
         })])
         const history = yield* db.select({ likes: postMetrics.likes }).from(postMetrics).where(and(
-          eq(postMetrics.userId, user.id as `user_${string}`),
+          eq(postMetrics.userId, user.id),
           eq(postMetrics.xPostId, "2130205130228756645")
         )).orderBy(postMetrics.capturedAt)
 
@@ -112,7 +112,7 @@ layer(TestFeatures)("CaptureParsing", (it) => {
 
         const captureId = yield* ingest(user.id, [responseRecord("HomeTimeline", { viewer: VIEWER })])
         const accounts = yield* (yield* Accounts).list(user.id)
-        const [capture] = yield* db.select().from(captures).where(eq(captures.id, captureId as `capture_${string}`))
+        const [capture] = yield* db.select().from(captures).where(eq(captures.id, captureId))
 
         assert.deepStrictEqual(
           accounts.map((account) => ({
@@ -164,7 +164,7 @@ layer(TestFeatures)("CaptureParsing", (it) => {
 
         const captureId = yield* ingest(user.id, [responseRecord("HomeTimeline", { viewer: VIEWER })])
         const all = yield* accounts.list(user.id, { archived: true })
-        const [capture] = yield* db.select().from(captures).where(eq(captures.id, captureId as `capture_${string}`))
+        const [capture] = yield* db.select().from(captures).where(eq(captures.id, captureId))
 
         assert.deepStrictEqual(all.map((account) => [account.id, account.archivedAt !== null]), [[added!.id, true]])
         assert.strictEqual(capture?.attributed, false)
@@ -182,7 +182,7 @@ layer(TestFeatures)("CaptureParsing", (it) => {
 
         const captureId = yield* ingest(user.id, [responseRecord("HomeTimeline", { viewer: VIEWER })])
         const handles = (yield* accounts.list(user.id)).map((account) => account.handle)
-        const [capture] = yield* db.select().from(captures).where(eq(captures.id, captureId as `capture_${string}`))
+        const [capture] = yield* db.select().from(captures).where(eq(captures.id, captureId))
         const rows = yield* rowsOf(user.id)
 
         assert.deepStrictEqual(
@@ -258,7 +258,7 @@ layer(TestFeatures)("CaptureParsing", (it) => {
           responseRecord("TweetDetail", { body: "not json" })
         ])
         const operations = yield* db.select().from(captureOperations).where(
-          eq(captureOperations.captureId, captureId as `capture_${string}`)
+          eq(captureOperations.captureId, captureId)
         ).orderBy(captureOperations.operation)
 
         assert.deepStrictEqual(

@@ -40,7 +40,7 @@ export class WindowClaims extends Context.Service<WindowClaims, {
         const now = yield* DateTime.now
         const rows = yield* db.select({ accountId: replyWindows.accountId, postId: replyWindows.postId })
           .from(replyWindows).where(and(
-            eq(replyWindows.userId, userId as `user_${string}`),
+            eq(replyWindows.userId, userId),
             isNull(replyWindows.decision),
             gt(replyWindows.seenAt, DateTime.subtractDuration(now, WINDOW_MAX_AGE)),
             lte(replyWindows.seenAt, DateTime.subtract(now, { minutes: 1 }))
@@ -70,8 +70,8 @@ export class WindowClaims extends Context.Service<WindowClaims, {
           )
           const claimed = fresh.filter((post) => standings.get(post.authorId)?.circle != null)
           if (claimed.length === 0) continue
-          const owner = userId as `user_${string}`
-          const accountId = account.id as `account_${string}`
+          const owner = userId
+          const accountId = account.id
           started += yield* db.transaction(Effect.fnUntraced(function*(tx) {
             yield* tx.insert(replyWindows).values(claimed.map((post) => ({
               userId: owner,

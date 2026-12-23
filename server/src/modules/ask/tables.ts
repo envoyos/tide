@@ -1,4 +1,5 @@
 import { AskSurface, MessagePart, Subject } from "@envoyos/tide-domain/ask/Conversation"
+import type { AccountId, ConversationId, MessageId } from "@envoyos/tide-domain/Ids"
 import { TokenUsage } from "@envoyos/tide-domain/models/Usage"
 import { boolean, foreignKey, index, pgTable, primaryKey, text } from "drizzle-orm/pg-core"
 import * as Schema from "effect/Schema"
@@ -16,9 +17,9 @@ import { userId } from "../users/tables.ts"
  */
 export const conversations = pgTable("conversations", {
   userId: userId(),
-  id: typeId("conversation")("id").notNull(),
+  id: typeId<ConversationId>("conversation")("id").notNull(),
   surface: text("surface", { enum: AskSurface.literals }).notNull(),
-  accountId: typeId("account")("account_id"),
+  accountId: typeId<AccountId>("account")("account_id"),
   subject: jsonbSchema(Schema.NullOr(Subject))("subject"),
   intent: text("intent", { enum: ["repurpose"] }),
   title: text("title"),
@@ -41,8 +42,8 @@ export const conversations = pgTable("conversations", {
  */
 export const conversationMessages = pgTable("conversation_messages", {
   userId: userId(),
-  conversationId: typeId("conversation")("conversation_id").notNull(),
-  id: typeId("message")("id").notNull(),
+  conversationId: typeId<ConversationId>("conversation")("conversation_id").notNull(),
+  id: typeId<MessageId>("message")("id").notNull(),
   role: text("role", { enum: ["user", "assistant"] }).notNull(),
   parts: jsonbSchema(Schema.Array(MessagePart))("parts").notNull(),
   model: text("model"),

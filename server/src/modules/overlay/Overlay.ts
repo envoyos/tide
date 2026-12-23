@@ -61,7 +61,7 @@ export class Overlay extends Context.Service<Overlay, {
         if (handles.length > OVERLAY_MAX_IDS) {
           return yield* new InvalidRequest({ field: "handles", problem: "outOfRange" })
         }
-        const owner = userId as `user_${string}`
+        const owner = userId
 
         const mine = yield* accounts.list(userId)
         const profiles = yield* cards.people(userId, mine.flatMap((a) => a.xUserId ? [a.xUserId] : []))

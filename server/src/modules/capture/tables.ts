@@ -1,4 +1,5 @@
 import { RebuildReport, RebuildSelection } from "@envoyos/tide-domain/capture/Rebuild"
+import type { CaptureId, DeviceId, RebuildId } from "@envoyos/tide-domain/Ids"
 import { sql } from "drizzle-orm"
 import { boolean, foreignKey, index, integer, pgTable, primaryKey, text, uniqueIndex } from "drizzle-orm/pg-core"
 import * as Schema from "effect/Schema"
@@ -24,9 +25,9 @@ import { userId } from "../users/tables.ts"
  */
 export const captures = pgTable("captures", {
   userId: userId(),
-  id: typeId("capture")("id").notNull(),
+  id: typeId<CaptureId>("capture")("id").notNull(),
   /** The device that uploaded it; kept when the device is revoked. */
-  deviceId: typeId("device")("device_id").notNull(),
+  deviceId: typeId<DeviceId>("device")("device_id").notNull(),
   batchId: text("batch_id").notNull(),
   extension: text("extension").notNull(),
   receivedAt: dateTimeUtc("received_at").notNull(),
@@ -64,7 +65,7 @@ export const captures = pgTable("captures", {
  */
 export const captureOperations = pgTable("capture_operations", {
   userId: userId(),
-  captureId: typeId("capture")("capture_id").notNull(),
+  captureId: typeId<CaptureId>("capture")("capture_id").notNull(),
   operation: text("operation").notNull(),
   responses: integer("responses").notNull(),
   items: integer("items").notNull().default(0),
@@ -91,7 +92,7 @@ const FailureSample = Schema.Struct({ path: Schema.String, message: Schema.Strin
  */
 export const parseFailures = pgTable("parse_failures", {
   userId: userId(),
-  captureId: typeId("capture")("capture_id").notNull(),
+  captureId: typeId<CaptureId>("capture")("capture_id").notNull(),
   operation: text("operation").notNull(),
   parserVersion: integer("parser_version").notNull(),
   count: integer("count").notNull(),
@@ -116,7 +117,7 @@ export const parseFailures = pgTable("parse_failures", {
  */
 export const unknownOperations = pgTable("unknown_operations", {
   userId: userId(),
-  captureId: typeId("capture")("capture_id").notNull(),
+  captureId: typeId<CaptureId>("capture")("capture_id").notNull(),
   record: integer("record").notNull(),
   operation: text("operation").notNull(),
   method: text("method").notNull(),
@@ -146,7 +147,7 @@ export const unknownOperations = pgTable("unknown_operations", {
  */
 export const rebuilds = pgTable("rebuilds", {
   userId: userId(),
-  id: typeId("rebuild")("id").notNull(),
+  id: typeId<RebuildId>("rebuild")("id").notNull(),
   dryRun: boolean("dry_run").notNull(),
   status: text("status", { enum: ["running", "done", "failed"] }).notNull(),
   selection: jsonbSchema(RebuildSelection)("selection").notNull(),

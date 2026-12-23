@@ -1,3 +1,4 @@
+import type { AccountId, CaptureId } from "@envoyos/tide-domain/Ids"
 import { XAbout, XUser } from "@envoyos/tide-domain/x/XUser"
 import { sql } from "drizzle-orm"
 import { boolean, foreignKey, index, integer, pgTable, primaryKey, text } from "drizzle-orm/pg-core"
@@ -59,7 +60,7 @@ export const peopleSnapshots = pgTable("people_snapshots", {
  */
 export const relationships = pgTable("relationships", {
   userId: userId(),
-  accountId: typeId("account")("account_id").notNull(),
+  accountId: typeId<AccountId>("account")("account_id").notNull(),
   xUserId: text("x_user_id").notNull(),
   following: boolean("following").notNull(),
   followedBy: boolean("followed_by").notNull(),
@@ -83,7 +84,7 @@ export const relationships = pgTable("relationships", {
  */
 export const relationshipHistory = pgTable("relationship_history", {
   userId: userId(),
-  accountId: typeId("account")("account_id").notNull(),
+  accountId: typeId<AccountId>("account")("account_id").notNull(),
   xUserId: text("x_user_id").notNull(),
   at: dateTimeUtc("at").notNull(),
   following: boolean("following").notNull(),
@@ -105,7 +106,7 @@ export const relationshipHistory = pgTable("relationship_history", {
  */
 export const relationshipChanges = pgTable("relationship_changes", {
   userId: userId(),
-  accountId: typeId("account")("account_id").notNull(),
+  accountId: typeId<AccountId>("account")("account_id").notNull(),
   xUserId: text("x_user_id").notNull(),
   change: text("change", { enum: ["followed", "unfollowed", "followedBy", "unfollowedBy"] }).notNull(),
   at: dateTimeUtc("at").notNull()
@@ -125,8 +126,8 @@ export const relationshipChanges = pgTable("relationship_changes", {
  */
 export const recommendations = pgTable("recommendations", {
   userId: userId(),
-  accountId: typeId("account")("account_id").notNull(),
-  captureId: typeId("capture")("capture_id").notNull(),
+  accountId: typeId<AccountId>("account")("account_id").notNull(),
+  captureId: typeId<CaptureId>("capture")("capture_id").notNull(),
   xUserId: text("x_user_id").notNull(),
   at: dateTimeUtc("at").notNull()
 }, (table) => [
@@ -145,7 +146,7 @@ export const recommendations = pgTable("recommendations", {
  */
 export const peopleStats = pgTable("people_stats", {
   userId: userId(),
-  accountId: typeId("account")("account_id").notNull(),
+  accountId: typeId<AccountId>("account")("account_id").notNull(),
   xUserId: text("x_user_id").notNull(),
   theirReplies30d: integer("their_replies_30d").notNull().default(0),
   yourReplies30d: integer("your_replies_30d").notNull().default(0),

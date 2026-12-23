@@ -70,7 +70,7 @@ const attachments = Effect.fnUntraced(function*(
       eq(storedMedia.suggestionId, source.suggestionId),
       eq(storedMedia.source, "draft"),
       isNotNull(storedMedia.confirmedAt),
-      inArray(storedMedia.id, selected.map((id) => id as `media_${string}`))
+      inArray(storedMedia.id, selected.map((id) => id))
     ))
   if (rows.length !== selected.length) return yield* new ReviewError({ status: 404 })
   return rows

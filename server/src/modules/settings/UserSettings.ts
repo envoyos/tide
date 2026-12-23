@@ -72,7 +72,7 @@ export class UserSettings extends Context.Service<UserSettings, {
     Effect.gen(function*() {
       const db = yield* Database
       const get = Effect.fn("UserSettings.get")(function*(userId: UserId) {
-        const [row] = yield* db.select().from(settings).where(eq(settings.userId, userId as `user_${string}`))
+        const [row] = yield* db.select().from(settings).where(eq(settings.userId, userId))
         return row === undefined ? DEFAULT_SETTINGS : toSettings(row)
       }, Effect.orDie)
 
@@ -97,7 +97,7 @@ export class UserSettings extends Context.Service<UserSettings, {
           agent: next.agent,
           models: next.models
         }
-        const [row] = yield* db.insert(settings).values({ userId: userId as `user_${string}`, ...values })
+        const [row] = yield* db.insert(settings).values({ userId: userId, ...values })
           .onConflictDoUpdate({ target: settings.userId, set: values }).returning().pipe(Effect.orDie)
         return toSettings(row!)
       })

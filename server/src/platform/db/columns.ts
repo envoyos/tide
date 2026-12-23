@@ -8,17 +8,22 @@ import { fromString, fromUUID, toUUID } from "typeid-js"
 
 /**
  * A TypeID (`account_01jd…`) stored as a native `uuid`: compact and indexable in Postgres, readable and type-tagged
- * everywhere else.
+ * everywhere else. Pass the domain's branded id (`typeId<AccountId>("account")`), so rows carry the same type as the
+ * domain and no query casts.
  *
  * @stability unstable
  * @category operations
  * @since 0.0.1
  */
-export const typeId = <const Prefix extends string>(prefix: Prefix) =>
-  customType<{ data: `${Prefix}_${string}`; driverData: string }>({
+export const typeId = <Id extends string = never>(prefix: string) =>
+  customType<{ data: Id; driverData: string }>({
     dataType: () => "uuid",
     toDriver: (value) => toUUID(fromString(value, prefix)),
-    fromDriver: (value) => fromUUID(value, prefix) as `${Prefix}_${string}`
+    // The prefix is checked on the way in, so a value read back is the id it was written as.
+    fromDriver: (value) => {
+      const id: string = fromUUID(value, prefix)
+      return id as Id
+    }
   })
 
 /**

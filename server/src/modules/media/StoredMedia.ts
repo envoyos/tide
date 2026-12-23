@@ -1,5 +1,5 @@
 import { NotFound } from "@envoyos/tide-domain/Errors"
-import type { MediaId, UserId } from "@envoyos/tide-domain/Ids"
+import { MediaId, type UserId } from "@envoyos/tide-domain/Ids"
 import { MediaLink, StorageUsage } from "@envoyos/tide-domain/media/StoredMedia"
 import type { XPost } from "@envoyos/tide-domain/x/XPost"
 import { and, count, eq, isNotNull, sum } from "drizzle-orm"
@@ -71,7 +71,7 @@ export class StoredMedia extends Context.Service<StoredMedia, {
       const db = yield* Database
       const storage = yield* ObjectStorage
       const http = (yield* HttpClient.HttpClient).pipe(HttpClient.filterStatusOk)
-      const owner = (userId: UserId) => userId as `user_${string}`
+      const owner = (userId: UserId) => userId
 
       const copyPost = Effect.fn("StoredMedia.copyPost")(function*(userId: UserId, post: XPost) {
         const stored = yield* db.select({ n: storedMedia.n }).from(storedMedia)
@@ -119,7 +119,7 @@ export class StoredMedia extends Context.Service<StoredMedia, {
 
           yield* db.insert(storedMedia).values({
             userId: owner(userId),
-            id: typeid("media").toString() as `media_${string}`,
+            id: MediaId.make(typeid("media").toString()),
             source: "post",
             xPostId: post.id,
             n,
@@ -141,7 +141,7 @@ export class StoredMedia extends Context.Service<StoredMedia, {
         const [row] = yield* db.select({ key: storedMedia.key }).from(storedMedia)
           .where(and(
             eq(storedMedia.userId, owner(userId)),
-            eq(storedMedia.id, id as `media_${string}`),
+            eq(storedMedia.id, id),
             // A draft image is shown once its upload is confirmed.
             isNotNull(storedMedia.confirmedAt)
           )).pipe(Effect.orDie)

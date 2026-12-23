@@ -101,8 +101,8 @@ export class PeopleLists extends Context.Service<PeopleLists, {
       // Posts of each author the account kept on screen since `since` (distinct posts, then their authors: hashed, not
       // sorted), for `authors` or everyone.
       const readsOf = (
-        owner: `user_${string}`,
-        account: `account_${string}`,
+        owner: UserId,
+        account: AccountId,
         since: DateTime.Utc,
         authors?: ReadonlyArray<string>
       ) => {
@@ -126,8 +126,8 @@ export class PeopleLists extends Context.Service<PeopleLists, {
         needs: { readonly read: boolean; readonly niche: boolean }
       ) {
         const accountId = account.id
-        const owner = userId as `user_${string}`
-        const id = accountId as `account_${string}`
+        const owner = userId
+        const id = accountId
         const now = yield* DateTime.now
         const ago = (days: number) => DateTime.subtractDuration(now, Duration.days(days))
         const recent = ago(RECENT_DAYS)
@@ -308,7 +308,7 @@ export class PeopleLists extends Context.Service<PeopleLists, {
         const rest = after === undefined ? members : members.filter((member) => listOrder(member, after) > 0)
         const shown = rest.slice(0, size).map((member) => member.xUserId)
 
-        const owner = userId as `user_${string}`
+        const owner = userId
         const profiles = shown.length === 0 ?
           [] :
           yield* db.select({ xUserId: people.xUserId, profile: people.profile })
@@ -321,7 +321,7 @@ export class PeopleLists extends Context.Service<PeopleLists, {
             ? [...all].map(([xUserId, signals]) => [xUserId, signals.read] as const)
             : (yield* readsOf(
               owner,
-              account.id as `account_${string}`,
+              account.id,
               DateTime.subtractDuration(
                 DateTime.makeUnsafe(now),
                 Duration.days(RECENT_DAYS)

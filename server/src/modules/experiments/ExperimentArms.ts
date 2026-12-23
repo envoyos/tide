@@ -80,7 +80,7 @@ export class ExperimentArms extends Context.Service<ExperimentArms, {
           suggestions
         )
           .where(and(
-            eq(suggestions.userId, userId as `user_${string}`),
+            eq(suggestions.userId, userId),
             eq(suggestions.experimentId, row.id),
             inArray(suggestions.status, [...OpenStatus.literals, "posted"])
           )).groupBy(suggestions.arm, suggestions.status).pipe(Effect.orDie)
@@ -95,8 +95,8 @@ export class ExperimentArms extends Context.Service<ExperimentArms, {
 
       const running = Effect.fn("ExperimentArms.running")(function*(userId: UserId, accountId: AccountId) {
         const [row] = yield* db.select().from(experiments).where(and(
-          eq(experiments.userId, userId as `user_${string}`),
-          eq(experiments.accountId, accountId as `account_${string}`),
+          eq(experiments.userId, userId),
+          eq(experiments.accountId, accountId),
           eq(experiments.status, "running")
         )).pipe(Effect.orDie)
         if (row === undefined) return null
@@ -111,8 +111,8 @@ export class ExperimentArms extends Context.Service<ExperimentArms, {
         experiment: { readonly id: ExperimentId; readonly arm: string }
       ) {
         const [row] = yield* db.select().from(experiments).where(and(
-          eq(experiments.userId, userId as `user_${string}`),
-          eq(experiments.id, experiment.id as `experiment_${string}`)
+          eq(experiments.userId, userId),
+          eq(experiments.id, experiment.id)
         )).pipe(Effect.orDie)
         if (row === undefined) return yield* new NotFound({ resource: "experiment", id: experiment.id })
         if (row.status !== "running" || row.accountId !== accountId) {

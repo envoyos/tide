@@ -1,3 +1,4 @@
+import type { AccountId, CaptureId } from "@envoyos/tide-domain/Ids"
 import { boolean, foreignKey, index, integer, pgTable, primaryKey, real, text } from "drizzle-orm/pg-core"
 import { dateTimeUtc, typeId } from "../../platform/db/columns.ts"
 import { accounts } from "../accounts/tables.ts"
@@ -5,7 +6,7 @@ import { userId } from "../users/tables.ts"
 
 // Every table here is about one of the user's accounts, read from one capture's records: keyed by the capture and
 // the record, so parsing a capture again writes nothing twice.
-const ofAccount = { userId: userId(), accountId: typeId("account")("account_id").notNull() }
+const ofAccount = { userId: userId(), accountId: typeId<AccountId>("account")("account_id").notNull() }
 const owned = <T extends { userId: any; accountId: any }>(table: T) =>
   foreignKey({ columns: [table.userId, table.accountId], foreignColumns: [accounts.userId, accounts.id] })
     .onDelete("cascade")
@@ -19,7 +20,7 @@ const owned = <T extends { userId: any; accountId: any }>(table: T) =>
  */
 export const actions = pgTable("actions", {
   ...ofAccount,
-  captureId: typeId("capture")("capture_id").notNull(),
+  captureId: typeId<CaptureId>("capture")("capture_id").notNull(),
   record: integer("record").notNull(),
   kind: text("kind").notNull(),
   xPostId: text("x_post_id"),
@@ -44,7 +45,7 @@ export const actions = pgTable("actions", {
  */
 export const clicks = pgTable("clicks", {
   ...ofAccount,
-  captureId: typeId("capture")("capture_id").notNull(),
+  captureId: typeId<CaptureId>("capture")("capture_id").notNull(),
   record: integer("record").notNull(),
   kind: text("kind").notNull(),
   xPostId: text("x_post_id"),
@@ -68,7 +69,7 @@ export const clicks = pgTable("clicks", {
  */
 export const views = pgTable("views", {
   ...ofAccount,
-  captureId: typeId("capture")("capture_id").notNull(),
+  captureId: typeId<CaptureId>("capture")("capture_id").notNull(),
   record: integer("record").notNull(),
   xPostId: text("x_post_id").notNull(),
   dwellMs: integer("dwell_ms").notNull(),
@@ -90,7 +91,7 @@ export const views = pgTable("views", {
  */
 export const videoWatches = pgTable("video_watches", {
   ...ofAccount,
-  captureId: typeId("capture")("capture_id").notNull(),
+  captureId: typeId<CaptureId>("capture")("capture_id").notNull(),
   xPostId: text("x_post_id").notNull(),
   plays: integer("plays").notNull(),
   furthestS: real("furthest_s").notNull(),
@@ -111,7 +112,7 @@ export const videoWatches = pgTable("video_watches", {
  */
 export const searches = pgTable("searches", {
   ...ofAccount,
-  captureId: typeId("capture")("capture_id").notNull(),
+  captureId: typeId<CaptureId>("capture")("capture_id").notNull(),
   record: integer("record").notNull(),
   query: text("query").notNull(),
   product: text("product"),
@@ -132,7 +133,7 @@ export const searches = pgTable("searches", {
  */
 export const browsingSessions = pgTable("browsing_sessions", {
   ...ofAccount,
-  captureId: typeId("capture")("capture_id").notNull(),
+  captureId: typeId<CaptureId>("capture")("capture_id").notNull(),
   startedAt: dateTimeUtc("started_at").notNull(),
   endedAt: dateTimeUtc("ended_at").notNull(),
   pages: integer("pages").notNull(),

@@ -115,7 +115,7 @@ layer(TestFeatures)("Results", (it) => {
         const account = yield* (yield* Accounts).create(user.id, accountInput(THREAD_AUTHOR.handle))
         yield* ingest(user.id, [responseRecord("TweetDetail", { viewer: THREAD_AUTHOR })])
         yield* db.update(posts).set({ deletedAt: DateTime.makeUnsafe(Date.UTC(2026, 0, 1)) })
-          .where(and(eq(posts.userId, user.id as `user_${string}`), eq(posts.xPostId, OWN[0]!)))
+          .where(and(eq(posts.userId, user.id), eq(posts.xPostId, OWN[0]!)))
 
         const page = yield* (yield* Results).posts(user.id, { account: account.id })
         const patterns = yield* (yield* Results).patterns(user.id, { account: account.id, days: 365_000 })

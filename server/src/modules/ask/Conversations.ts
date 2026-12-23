@@ -7,7 +7,7 @@ import {
   type Subject
 } from "@envoyos/tide-domain/ask/Conversation"
 import { type InvalidRequest, NotFound } from "@envoyos/tide-domain/Errors"
-import type { AccountId, ConversationId, MessageId, UserId, XPostId } from "@envoyos/tide-domain/Ids"
+import { type AccountId, ConversationId, MessageId, type UserId, type XPostId } from "@envoyos/tide-domain/Ids"
 import type { TokenUsage } from "@envoyos/tide-domain/models/Usage"
 import { and, asc, desc, eq, sql } from "drizzle-orm"
 import * as Context from "effect/Context"
@@ -106,9 +106,9 @@ export class Conversations extends Context.Service<Conversations, {
     Effect.gen(function*() {
       const db = yield* Database
       const accounts = yield* Accounts
-      const owner = (userId: UserId) => userId as `user_${string}`
+      const owner = (userId: UserId) => userId
       const ownedBy = (userId: UserId, id: ConversationId) =>
-        and(eq(conversations.userId, owner(userId)), eq(conversations.id, id as `conversation_${string}`))
+        and(eq(conversations.userId, owner(userId)), eq(conversations.id, id))
 
       const start = Effect.fn("Conversations.start")(function*(userId: UserId, input: {
         readonly surface: AskSurface
@@ -120,9 +120,9 @@ export class Conversations extends Context.Service<Conversations, {
         const now = yield* DateTime.now
         const [row] = yield* db.insert(conversations).values({
           userId: owner(userId),
-          id: typeid("conversation").toString() as `conversation_${string}`,
+          id: ConversationId.make(typeid("conversation").toString()),
           surface: input.surface,
-          accountId: (input.account ?? null) as `account_${string}` | null,
+          accountId: input.account ?? null,
           subject: input.subject ?? null,
           intent: input.intent ?? null,
           title: null,
@@ -146,7 +146,7 @@ export class Conversations extends Context.Service<Conversations, {
             query.source === "extension"
             ? eq(conversations.surface, "extension")
             : undefined,
-          query.account ? eq(conversations.accountId, query.account as `account_${string}`) : undefined,
+          query.account ? eq(conversations.accountId, query.account) : undefined,
           query.post
             ? sql`${conversations.subject}->>'_tag' = 'Post' and ${conversations.subject}->>'postId' = ${query.post}`
             : undefined,
@@ -170,7 +170,7 @@ export class Conversations extends Context.Service<Conversations, {
         const conversation = yield* get(userId, id)
         const rows = yield* db.select().from(conversationMessages).where(and(
           eq(conversationMessages.userId, owner(userId)),
-          eq(conversationMessages.conversationId, id as `conversation_${string}`)
+          eq(conversationMessages.conversationId, id)
         )).orderBy(asc(conversationMessages.createdAt), asc(conversationMessages.id)).pipe(Effect.orDie)
         return new ConversationThread({ conversation, messages: rows.map(toMessage) })
       })
@@ -182,8 +182,8 @@ export class Conversations extends Context.Service<Conversations, {
             yield* tx.update(conversations).set({ updatedAt: now }).where(ownedBy(userId, id))
             return yield* tx.insert(conversationMessages).values({
               userId: owner(userId),
-              conversationId: id as `conversation_${string}`,
-              id: (message.id ?? typeid("message").toString()) as `message_${string}`,
+              conversationId: id,
+              id: message.id ?? MessageId.make(typeid("message").toString()),
               role: message.role,
               parts: message.parts,
               model: message.model ?? null,
@@ -205,7 +205,7 @@ export class Conversations extends Context.Service<Conversations, {
 
       const setAccount = Effect.fn("Conversations.setAccount")(
         function*(userId: UserId, id: ConversationId, account: AccountId) {
-          yield* db.update(conversations).set({ accountId: account as `account_${string}` }).where(ownedBy(userId, id))
+          yield* db.update(conversations).set({ accountId: account }).where(ownedBy(userId, id))
             .pipe(Effect.orDie)
         }
       )
@@ -215,11 +215,11 @@ export class Conversations extends Context.Service<Conversations, {
         yield* db.transaction(Effect.fnUntraced(function*(tx) {
           yield* tx.update(suggestions).set({ conversationId: null }).where(and(
             eq(suggestions.userId, owner(userId)),
-            eq(suggestions.conversationId, id as `conversation_${string}`)
+            eq(suggestions.conversationId, id)
           ))
           yield* tx.update(telegramThreads).set({ conversationId: null }).where(and(
             eq(telegramThreads.userId, owner(userId)),
-            eq(telegramThreads.conversationId, id as `conversation_${string}`)
+            eq(telegramThreads.conversationId, id)
           ))
           yield* tx.delete(conversations).where(ownedBy(userId, id))
         })).pipe(Effect.orDie)

@@ -1,3 +1,4 @@
+import type { AccountId, SuggestionId } from "@envoyos/tide-domain/Ids"
 import { WindowDecision } from "@envoyos/tide-domain/windows/Window"
 import { foreignKey, index, pgTable, primaryKey, text } from "drizzle-orm/pg-core"
 import { dateTimeUtc, typeId } from "../../platform/db/columns.ts"
@@ -16,14 +17,14 @@ import { userId } from "../users/tables.ts"
  */
 export const replyWindows = pgTable("reply_windows", {
   userId: userId(),
-  accountId: typeId("account")("account_id").notNull(),
+  accountId: typeId<AccountId>("account")("account_id").notNull(),
   postId: text("post_id").notNull(),
   authorId: text("author_id").notNull(),
   seenAt: dateTimeUtc("seen_at").notNull(),
   /** `null` while the window is being judged. */
   decision: text("decision", { enum: WindowDecision.literals }),
   reason: text("reason"),
-  suggestionId: typeId("suggestion")("suggestion_id"),
+  suggestionId: typeId<SuggestionId>("suggestion")("suggestion_id"),
   pingedAt: dateTimeUtc("pinged_at")
 }, (table) => [
   primaryKey({ columns: [table.userId, table.accountId, table.postId] }),

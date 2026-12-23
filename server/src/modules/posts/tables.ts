@@ -1,3 +1,4 @@
+import type { AccountId, CaptureId } from "@envoyos/tide-domain/Ids"
 import { XPost } from "@envoyos/tide-domain/x/XPost"
 import { sql } from "drizzle-orm"
 import { boolean, foreignKey, index, integer, pgTable, primaryKey, text } from "drizzle-orm/pg-core"
@@ -76,8 +77,8 @@ export const postMetrics = pgTable("post_metrics", {
  */
 export const sightings = pgTable("sightings", {
   userId: userId(),
-  accountId: typeId("account")("account_id").notNull(),
-  captureId: typeId("capture")("capture_id").notNull(),
+  accountId: typeId<AccountId>("account")("account_id").notNull(),
+  captureId: typeId<CaptureId>("capture")("capture_id").notNull(),
   record: integer("record").notNull(),
   xPostId: text("x_post_id").notNull(),
   surface: text("surface").notNull(),
@@ -105,7 +106,7 @@ export const sightings = pgTable("sightings", {
  */
 export const postStates = pgTable("post_states", {
   userId: userId(),
-  accountId: typeId("account")("account_id").notNull(),
+  accountId: typeId<AccountId>("account")("account_id").notNull(),
   xPostId: text("x_post_id").notNull(),
   liked: boolean("liked").notNull(),
   bookmarked: boolean("bookmarked").notNull(),

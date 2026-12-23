@@ -74,8 +74,8 @@ export class ReplyWindows extends Context.Service<ReplyWindows, {
 
       const rowKey = (userId: UserId, accountId: AccountId, postId: string) =>
         and(
-          eq(replyWindows.userId, userId as `user_${string}`),
-          eq(replyWindows.accountId, accountId as `account_${string}`),
+          eq(replyWindows.userId, userId),
+          eq(replyWindows.accountId, accountId),
           eq(replyWindows.postId, postId)
         )
       const decide = (
@@ -89,13 +89,13 @@ export class ReplyWindows extends Context.Service<ReplyWindows, {
         db.update(replyWindows).set({
           decision,
           reason,
-          suggestionId: (extra.suggestionId ?? null) as `suggestion_${string}` | null,
+          suggestionId: extra.suggestionId ?? null,
           pingedAt: extra.pingedAt ?? null
         }).where(rowKey(userId, accountId, postId)).pipe(Effect.as(decision), Effect.orDie)
 
       // Whether the account already replied to the post: its reply captured, or its own reply request seen.
       const answered = Effect.fnUntraced(function*(userId: UserId, accountId: AccountId, me: string, postId: string) {
-        const owner = userId as `user_${string}`
+        const owner = userId
         const [reply] = yield* db.select({ n: count() }).from(posts).where(and(
           eq(posts.userId, owner),
           eq(posts.authorXUserId, me),
@@ -103,7 +103,7 @@ export class ReplyWindows extends Context.Service<ReplyWindows, {
         )).pipe(Effect.orDie)
         const [request] = yield* db.select({ n: count() }).from(actions).where(and(
           eq(actions.userId, owner),
-          eq(actions.accountId, accountId as `account_${string}`),
+          eq(actions.accountId, accountId),
           eq(actions.kind, "reply"),
           eq(actions.xPostId, postId)
         )).pipe(Effect.orDie)
@@ -144,7 +144,7 @@ export class ReplyWindows extends Context.Service<ReplyWindows, {
         // 3. The day's pings, on the user's clock.
         const { start } = boundsOf(dayOf(now.epochMilliseconds, user.timeZone), user.timeZone)
         const [today] = yield* db.select({ n: count() }).from(replyWindows).where(and(
-          eq(replyWindows.userId, userId as `user_${string}`),
+          eq(replyWindows.userId, userId),
           isNotNull(replyWindows.pingedAt),
           gte(replyWindows.pingedAt, DateTime.makeUnsafe(start))
         )).pipe(Effect.orDie)
@@ -263,8 +263,8 @@ export class ReplyWindows extends Context.Service<ReplyWindows, {
           suggestions,
           and(eq(suggestions.userId, replyWindows.userId), eq(suggestions.id, replyWindows.suggestionId))
         ).where(and(
-          eq(replyWindows.userId, userId as `user_${string}`),
-          query.account === undefined ? undefined : eq(replyWindows.accountId, query.account as `account_${string}`),
+          eq(replyWindows.userId, userId),
+          query.account === undefined ? undefined : eq(replyWindows.accountId, query.account),
           eq(replyWindows.decision, "ping"),
           inArray(suggestions.status, [...OpenStatus.literals])
         )).orderBy(asc(replyWindows.seenAt)).pipe(Effect.orDie)

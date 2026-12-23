@@ -76,7 +76,7 @@ export const snapshotOf = Effect.fnUntraced(function*(
   postIds: ReadonlyArray<string>,
   personIds: ReadonlyArray<string>
 ) {
-  const owner = userId as `user_${string}`
+  const owner = userId
   const counts: Record<string, number> = {}
   for (const [name, table] of TABLES) {
     const [row] = yield* executor.select({ n: count() }).from(table)

@@ -88,7 +88,7 @@ layer(TestFeatures)("Owner credentials", (it) => {
       yield* devices.pairing(user.id, { name: "New", scopes: ["ingest"] })
 
       const rows = yield* db.select({ name: devicePairings.name }).from(devicePairings)
-        .where(eq(devicePairings.userId, user.id as `user_${string}`))
+        .where(eq(devicePairings.userId, user.id))
       assert.deepStrictEqual(rows, [{ name: "New" }])
     }))
 

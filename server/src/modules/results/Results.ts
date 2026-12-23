@@ -104,8 +104,8 @@ export class Results extends Context.Service<Results, {
       const analyticsOf = Effect.fnUntraced(function*(userId: UserId, account: AccountId, ids: ReadonlyArray<string>) {
         if (ids.length === 0) return new Map<string, Array<AnalyticsPoint>>()
         const rows = yield* db.select().from(postAnalytics).where(and(
-          eq(postAnalytics.userId, userId as `user_${string}`),
-          eq(postAnalytics.accountId, account as `account_${string}`),
+          eq(postAnalytics.userId, userId),
+          eq(postAnalytics.accountId, account),
           inArray(postAnalytics.xPostId, [...ids])
         )).orderBy(asc(postAnalytics.capturedAt)).pipe(Effect.orDie)
         const byPost = new Map<string, Array<AnalyticsPoint>>()
@@ -119,7 +119,7 @@ export class Results extends Context.Service<Results, {
 
       const ownPostsSince = Effect.fnUntraced(function*(userId: UserId, xUserId: string, since: DateTime.Utc) {
         return yield* db.select({ post: posts.post }).from(posts).where(and(
-          eq(posts.userId, userId as `user_${string}`),
+          eq(posts.userId, userId),
           eq(posts.authorXUserId, xUserId),
           isNull(posts.deletedAt),
           gte(posts.createdAt, since)
@@ -142,7 +142,7 @@ export class Results extends Context.Service<Results, {
         if (me === null) return { items: [], nextPageToken: null }
 
         const rows = yield* db.select({ xPostId: posts.xPostId, at: posts.createdAt }).from(posts).where(and(
-          eq(posts.userId, userId as `user_${string}`),
+          eq(posts.userId, userId),
           eq(posts.authorXUserId, me),
           isNull(posts.deletedAt),
           query.since === undefined ? undefined : gte(posts.createdAt, query.since),
@@ -179,7 +179,7 @@ export class Results extends Context.Service<Results, {
       })
 
       const post = Effect.fn("Results.post")(function*(userId: UserId, xPostId: string) {
-        const owner = userId as `user_${string}`
+        const owner = userId
         const card = (yield* cards.cards(userId, [xPostId])).get(xPostId)
         const account = card === undefined
           ? undefined
@@ -191,7 +191,7 @@ export class Results extends Context.Service<Results, {
         ).orderBy(asc(postMetrics.capturedAt)).pipe(Effect.orDie)
         const engaged = yield* db.select().from(interactions).where(and(
           eq(interactions.userId, owner),
-          eq(interactions.accountId, account.id as `account_${string}`),
+          eq(interactions.accountId, account.id),
           eq(interactions.xPostId, xPostId)
         )).orderBy(desc(interactions.at)).pipe(Effect.orDie)
         const people = yield* cards.people(userId, engaged.map((row) => row.xUserId))
@@ -255,8 +255,8 @@ export class Results extends Context.Service<Results, {
         query: { readonly account: AccountId; readonly days?: number | undefined }
       ) {
         yield* accounts.get(userId, query.account)
-        const owner = userId as `user_${string}`
-        const account = query.account as `account_${string}`
+        const owner = userId
+        const account = query.account
         const since = yield* windowStart(query.days ?? DEFAULT_DAYS.audience)
         const { timeZone } = yield* settings.get(userId)
 
@@ -320,8 +320,8 @@ export class Results extends Context.Service<Results, {
         if (me === null) return new Growth({ followers: [], markers: [] })
         const since = yield* windowStart(query.days ?? DEFAULT_DAYS.growth)
 
-        const owner = userId as `user_${string}`
-        const id = query.account as `account_${string}`
+        const owner = userId
+        const id = query.account
         const activity = yield* db.select({
           day: accountDaily.day,
           metric: accountDaily.metric,
@@ -351,7 +351,7 @@ export class Results extends Context.Service<Results, {
           .from(
             peopleSnapshots
           ).where(and(
-            eq(peopleSnapshots.userId, userId as `user_${string}`),
+            eq(peopleSnapshots.userId, userId),
             eq(peopleSnapshots.xUserId, me),
             gte(peopleSnapshots.capturedAt, since)
           )).orderBy(asc(peopleSnapshots.capturedAt)).pipe(Effect.orDie)

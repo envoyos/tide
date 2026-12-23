@@ -95,7 +95,7 @@ export class WhatWorks extends Context.Service<WhatWorks, {
       const lastRepurposed = Effect.fnUntraced(function*(userId: UserId) {
         const rows = yield* db.select({ links: suggestions.links, at: suggestions.createdAt }).from(suggestions)
           .where(and(
-            eq(suggestions.userId, userId as `user_${string}`),
+            eq(suggestions.userId, userId),
             sql`${suggestions.links} @> '[{"type":"repurposes"}]'::jsonb`
           )).pipe(Effect.orDie)
         const last = new Map<string, number>()
@@ -115,7 +115,7 @@ export class WhatWorks extends Context.Service<WhatWorks, {
       ) {
         const account = yield* accounts.get(userId, query.account)
         if (account.verifiedAt === null || account.xUserId === null) return []
-        const owner = userId as `user_${string}`
+        const owner = userId
         const since = DateTime.subtractDuration(yield* DateTime.now, Duration.days(query.days))
 
         // Each post's latest analytics for the account, read once.
@@ -125,7 +125,7 @@ export class WhatWorks extends Context.Service<WhatWorks, {
           metrics: postAnalytics.metrics
         }).from(postAnalytics).where(and(
           eq(postAnalytics.userId, owner),
-          eq(postAnalytics.accountId, account.id as `account_${string}`)
+          eq(postAnalytics.accountId, account.id)
         )).orderBy(postAnalytics.xPostId, desc(postAnalytics.capturedAt)).as("latest")
 
         const repurposed = yield* lastRepurposed(userId)
@@ -183,8 +183,8 @@ export class WhatWorks extends Context.Service<WhatWorks, {
           status: suggestions.status,
           relative: sql<number | null>`(${suggestions.outcome}->'relative'->>'impressions')::float8`
         }).from(suggestions).where(and(
-          eq(suggestions.userId, userId as `user_${string}`),
-          query.account === undefined ? undefined : eq(suggestions.accountId, query.account as `account_${string}`),
+          eq(suggestions.userId, userId),
+          query.account === undefined ? undefined : eq(suggestions.accountId, query.account),
           gte(suggestions.createdAt, since)
         )).pipe(Effect.orDie)
         return sourceStatsOf(rows)
@@ -220,14 +220,14 @@ export class WhatWorks extends Context.Service<WhatWorks, {
           kind,
           median(recent.filter((post) => post.kind === kind).map((post) => post.impressions))
         ]))
-        const owner = userId as `user_${string}`
+        const owner = userId
         // What matched a suggestion has its relative outcome; and when each post was last repurposed.
         const matched = own.length === 0 ? [] : yield* db.select({
           postId: suggestions.postedPostId,
           relative: sql<number | null>`(${suggestions.outcome}->'relative'->>'impressions')::float8`
         }).from(suggestions).where(and(
           eq(suggestions.userId, owner),
-          eq(suggestions.accountId, query.account as `account_${string}`),
+          eq(suggestions.accountId, query.account),
           eq(suggestions.status, "posted")
         )).pipe(Effect.orDie)
         const lastRepurposedAt = yield* lastRepurposed(userId)

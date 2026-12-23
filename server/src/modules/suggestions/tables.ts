@@ -1,3 +1,11 @@
+import type {
+  AccountId,
+  ConversationId,
+  CycleId,
+  ExperimentId,
+  SuggestionEventId,
+  SuggestionId
+} from "@envoyos/tide-domain/Ids"
 import { Match } from "@envoyos/tide-domain/matching/Match"
 import { Origin } from "@envoyos/tide-domain/Origin"
 import { Draft } from "@envoyos/tide-domain/suggestions/Draft"
@@ -26,8 +34,8 @@ import { userId } from "../users/tables.ts"
  */
 export const suggestions = pgTable("suggestions", {
   userId: userId(),
-  id: typeId("suggestion")("id").notNull(),
-  accountId: typeId("account")("account_id").notNull(),
+  id: typeId<SuggestionId>("suggestion")("id").notNull(),
+  accountId: typeId<AccountId>("account")("account_id").notNull(),
   kind: text("kind", { enum: SuggestionKind.literals }).notNull(),
   status: text("status", { enum: SuggestionStatus.literals }).notNull(),
   // The author's draft; the owner's version sits beside it once they edit it.
@@ -48,15 +56,15 @@ export const suggestions = pgTable("suggestions", {
   // The latest `noted` event's text, so lists show it without reading the log.
   lastNote: text("last_note"),
   // The cycle that made it, for the cycle's counts and `tide_suggestions_list`'s filter.
-  cycleId: typeId("cycle")("cycle_id"),
+  cycleId: typeId<CycleId>("cycle")("cycle_id"),
   // The Ask conversation it came from; deleting the conversation clears it first (`Conversations.delete`).
-  conversationId: typeId("conversation")("conversation_id"),
+  conversationId: typeId<ConversationId>("conversation")("conversation_id"),
   // The nightly tagger's reading of its draft.
   tags: jsonbSchema(Schema.NullOr(Tags))("tags"),
   // What it repurposes or is part of; `null` for none, so rows from before the column read as none.
   links: jsonbSchema(Schema.NullOr(Schema.Array(SuggestionLink)))("links"),
   // The experiment it is written for, and the arm.
-  experimentId: typeId("experiment")("experiment_id"),
+  experimentId: typeId<ExperimentId>("experiment")("experiment_id"),
   arm: text("arm"),
   createdAt: dateTimeUtc("created_at").notNull(),
   updatedAt: dateTimeUtc("updated_at").notNull()
@@ -100,8 +108,8 @@ export const suggestions = pgTable("suggestions", {
  */
 export const suggestionEvents = pgTable("suggestion_events", {
   userId: userId(),
-  id: typeId("sevent")("id").notNull(),
-  suggestionId: typeId("suggestion")("suggestion_id").notNull(),
+  id: typeId<SuggestionEventId>("sevent")("id").notNull(),
+  suggestionId: typeId<SuggestionId>("suggestion")("suggestion_id").notNull(),
   at: dateTimeUtc("at").notNull(),
   by: jsonbSchema(Origin)("by").notNull(),
   kind: text("kind", { enum: SuggestionEventKind.literals }).notNull(),

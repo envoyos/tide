@@ -96,7 +96,7 @@ export class Posts extends Context.Service<Posts, {
     Posts.of({
       save: Effect.fn("Posts.save")(function*(executor: Executor, userId: UserId, seen: ReadonlyArray<SeenPost>) {
         if (seen.length === 0) return
-        const owner = userId as `user_${string}`
+        const owner = userId
         const byPost = groupBy(
           [...seen].sort((a, b) => a.seenAt.epochMilliseconds - b.seenAt.epochMilliseconds),
           (entry) => entry.post.id
@@ -234,9 +234,9 @@ export class Posts extends Context.Service<Posts, {
       serve: Effect.fn("Posts.serve")(function*(executor: Executor, userId: UserId, served: ReadonlyArray<ServedPost>) {
         for (const chunk of chunksOf(served, CHUNK)) {
           yield* executor.insert(sightings).values(chunk.map((sighting) => ({
-            userId: userId as `user_${string}`,
-            accountId: sighting.accountId as `account_${string}`,
-            captureId: sighting.captureId as `capture_${string}`,
+            userId,
+            accountId: sighting.accountId,
+            captureId: sighting.captureId,
             record: sighting.record,
             xPostId: sighting.entry.postId,
             surface: sighting.surface,
@@ -250,7 +250,7 @@ export class Posts extends Context.Service<Posts, {
 
       deleted: Effect.fn("Posts.deleted")(function*(executor: Executor, userId: UserId, ids: ReadonlyArray<string>) {
         if (ids.length === 0) return []
-        const owner = userId as `user_${string}`
+        const owner = userId
         const marked: Array<string> = []
         for (const chunk of chunksOf([...new Set(ids)], CHUNK)) {
           const gone = executor.select({ xPostId: actions.xPostId, at: min(actions.at).as("at") }).from(actions).where(
@@ -279,8 +279,8 @@ export class Posts extends Context.Service<Posts, {
           }
           for (const chunk of chunksOf([...latest.values()], CHUNK)) {
             yield* executor.insert(postStates).values(chunk.map((state) => ({
-              userId: userId as `user_${string}`,
-              accountId: state.accountId as `account_${string}`,
+              userId,
+              accountId: state.accountId,
               xPostId: state.xPostId,
               ...state.state,
               updatedAt: state.seenAt

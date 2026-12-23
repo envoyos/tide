@@ -64,7 +64,7 @@ export class TelegramActions extends Context.Service<TelegramActions, {
     TelegramActions,
     Effect.gen(function*() {
       const db = yield* Database
-      const owner = (userId: UserId) => userId as `user_${string}`
+      const owner = (userId: UserId) => userId
 
       const button = Effect.fn("TelegramActions.button")(function*(
         userId: UserId,

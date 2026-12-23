@@ -1,6 +1,6 @@
 import { MediaUpload } from "@envoyos/tide-domain/api/SuggestionsApi"
 import { Conflict, InvalidRequest, type ModelsOff, NotFound } from "@envoyos/tide-domain/Errors"
-import type { MediaId, UserId } from "@envoyos/tide-domain/Ids"
+import { MediaId, type UserId } from "@envoyos/tide-domain/Ids"
 import { and, eq } from "drizzle-orm"
 import type * as AiError from "effect/ai/AiError"
 import * as Context from "effect/Context"
@@ -76,12 +76,12 @@ export class Screenshots extends Context.Service<Screenshots, {
       const db = yield* Database
       const storage = yield* ObjectStorage
       const jobs = yield* ModelJobs
-      const owner = (userId: UserId) => userId as `user_${string}`
+      const owner = (userId: UserId) => userId
 
       const rowOf = Effect.fnUntraced(function*(userId: UserId, mediaId: MediaId) {
         const [row] = yield* db.select().from(storedMedia).where(and(
           eq(storedMedia.userId, owner(userId)),
-          eq(storedMedia.id, mediaId as `media_${string}`),
+          eq(storedMedia.id, mediaId),
           eq(storedMedia.source, "screenshot")
         )).pipe(Effect.orDie)
         if (row === undefined) return yield* new NotFound({ resource: "media", id: mediaId })
@@ -95,7 +95,7 @@ export class Screenshots extends Context.Service<Screenshots, {
         if (file.bytes <= 0 || file.bytes > MAX_BYTES) {
           return yield* new InvalidRequest({ field: "bytes", problem: "outOfRange" })
         }
-        const mediaId = typeid("media").toString() as `media_${string}`
+        const mediaId = MediaId.make(typeid("media").toString())
         const key = `users/${userId}/screenshots/${mediaId}.${EXTENSION[file.contentType]}`
         const now = yield* DateTime.now
         const url = yield* db.transaction((tx) => Effect.gen(function*() {
@@ -136,7 +136,7 @@ export class Screenshots extends Context.Service<Screenshots, {
         ) {
           yield* storage.delete(row.key).pipe(Effect.orDie)
           yield* db.delete(storedMedia).where(
-            and(eq(storedMedia.userId, owner(userId)), eq(storedMedia.id, mediaId as `media_${string}`))
+            and(eq(storedMedia.userId, owner(userId)), eq(storedMedia.id, mediaId))
           ).pipe(Effect.orDie)
           return yield* new InvalidRequest({ field: "media", problem: "invalid" })
         }
@@ -148,7 +148,7 @@ export class Screenshots extends Context.Service<Screenshots, {
           width: size.width,
           height: size.height,
           confirmedAt: yield* DateTime.now
-        }).where(and(eq(storedMedia.userId, owner(userId)), eq(storedMedia.id, mediaId as `media_${string}`))).pipe(
+        }).where(and(eq(storedMedia.userId, owner(userId)), eq(storedMedia.id, mediaId))).pipe(
           Effect.orDie
         )
       })
@@ -181,7 +181,7 @@ export class Screenshots extends Context.Service<Screenshots, {
           return yield* new InvalidRequest({ field: "media", problem: "invalid" })
         }
         const contentType = size.contentType as ScreenshotType
-        const mediaId = typeid("media").toString() as `media_${string}`
+        const mediaId = MediaId.make(typeid("media").toString())
         const key = `users/${userId}/screenshots/${mediaId}.${EXTENSION[contentType]}`
         yield* storage.put(key, { body, contentType }).pipe(
           Effect.catch((cause) =>

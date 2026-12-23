@@ -37,7 +37,7 @@ layer(TestFeatures)("TelegramLinks", (it) => {
       const db = yield* Database
       const link = crypto.randomUUID()
       const previous = crypto.randomUUID()
-      yield* db.insert(telegramThreads).values({ userId: user.id as `user_${string}`, link: previous })
+      yield* db.insert(telegramThreads).values({ userId: user.id, link: previous })
       const assignment = {
         id: RunId.make(crypto.randomUUID()),
         generation: 1,
@@ -105,7 +105,7 @@ layer(TestFeatures)("TelegramLinks", (it) => {
       const sent: Array<typeof Alert.Type> = []
       yield* (yield* UserSettings).update(user.id, { quietHours: null })
       yield* (yield* Database).insert(notificationLog).values({
-        userId: other.id as `user_${string}`,
+        userId: other.id,
         key: "brief:other",
         kind: "brief",
         accountId: null,

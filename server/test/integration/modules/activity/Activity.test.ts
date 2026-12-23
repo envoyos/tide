@@ -25,7 +25,7 @@ layer(TestFeatures)("Activity", (it) => {
         const db = yield* Database
         const { user } = yield* ownerFixture
         yield* (yield* Accounts).create(user.id, accountInput(VIEWER.handle))
-        const owner = user.id as `user_${string}`
+        const owner = user.id
         const total = (table: typeof actions | typeof clicks | typeof views | typeof videoWatches | typeof searches) =>
           db.select({ n: count() }).from(table).where(eq(table.userId, owner)).pipe(Effect.map((rows) => rows[0]!.n))
         const kept = Effect.all({
@@ -61,7 +61,7 @@ layer(TestFeatures)("Activity", (it) => {
           responseRecord("HomeTimeline", { viewer: VIEWER, capturedAt: start + 20 * 60_000 })
         ])
         const sessions = yield* db.select().from(browsingSessions)
-          .where(eq(browsingSessions.userId, user.id as `user_${string}`)).orderBy(browsingSessions.startedAt)
+          .where(eq(browsingSessions.userId, user.id)).orderBy(browsingSessions.startedAt)
 
         assert.deepStrictEqual(
           sessions.map((session) => [session.startedAt.epochMilliseconds, session.endedAt.epochMilliseconds]),

@@ -96,7 +96,7 @@ export class MemoryContext extends Context.Service<MemoryContext, {
 
       const lastCycle = Effect.fnUntraced(function*(userId: UserId) {
         const [row] = yield* db.select().from(cycles).where(and(
-          eq(cycles.userId, userId as `user_${string}`),
+          eq(cycles.userId, userId),
           eq(cycles.status, "finished")
         )).orderBy(desc(cycles.startedAt)).limit(1)
         return row
@@ -109,9 +109,9 @@ export class MemoryContext extends Context.Service<MemoryContext, {
           suggestions,
           and(eq(suggestions.userId, suggestionEvents.userId), eq(suggestions.id, suggestionEvents.suggestionId))
         ).where(and(
-          eq(suggestionEvents.userId, userId as `user_${string}`),
+          eq(suggestionEvents.userId, userId),
           eq(suggestionEvents.kind, "edited"),
-          eq(suggestions.accountId, account.id as `account_${string}`),
+          eq(suggestions.accountId, account.id),
           sql`${suggestions.origin}->>'kind' <> 'owner'`
         )).orderBy(desc(suggestionEvents.at)).limit(MAX_REWRITES).pipe(Effect.orDie)
         const counts = Object.fromEntries(Object.entries(grouped.counts).filter(([, n]) => n > 0))
@@ -151,7 +151,7 @@ export class MemoryContext extends Context.Service<MemoryContext, {
               : row.evidence.flatMap((item) => item.type === "post" && item.id !== undefined ? [item.id] : [])
           )
           const texts = ids.length === 0 ? [] : yield* db.select({ id: posts.xPostId, text: posts.text }).from(posts)
-            .where(and(eq(posts.userId, userId as `user_${string}`), inArray(posts.xPostId, ids)))
+            .where(and(eq(posts.userId, userId), inArray(posts.xPostId, ids)))
           const byId = new Map(texts.map((row) => [row.id, row.text]))
           const examples = chosen.flatMap((row) => {
             const id = row.postId ?? row.evidence.find((item) => item.type === "post")?.id
@@ -160,8 +160,8 @@ export class MemoryContext extends Context.Service<MemoryContext, {
           })
 
           const measured = yield* db.select().from(suggestions).where(and(
-            eq(suggestions.userId, userId as `user_${string}`),
-            eq(suggestions.accountId, account.id as `account_${string}`),
+            eq(suggestions.userId, userId),
+            eq(suggestions.accountId, account.id),
             eq(suggestions.status, "posted"),
             sql`(${suggestions.outcome}->>'final')::boolean`
           ))
@@ -197,14 +197,14 @@ export class MemoryContext extends Context.Service<MemoryContext, {
         rows: ReadonlyArray<Row>,
         asked: ReadonlyArray<XUserId> | undefined
       ) {
-        const user = userId as `user_${string}`
+        const user = userId
         const ids = asked ?? (account === null ? [] : (yield* db.selectDistinct({ id: posts.authorXUserId }).from(
           suggestions
         ).innerJoin(posts, and(eq(posts.userId, suggestions.userId), eq(posts.xPostId, suggestions.targetPostId)))
           .where(
             and(
               eq(suggestions.userId, user),
-              eq(suggestions.accountId, account.id as `account_${string}`),
+              eq(suggestions.accountId, account.id),
               inArray(suggestions.status, [...OpenStatus.literals]),
               inArray(suggestions.kind, ["reply", "mentionReply", "quote"])
             )
@@ -235,7 +235,7 @@ export class MemoryContext extends Context.Service<MemoryContext, {
         const now = zonedOf(yield* DateTime.now, timeZone)
 
         const open = yield* db.select().from(memory).where(and(
-          eq(memory.userId, userId as `user_${string}`),
+          eq(memory.userId, userId),
           ne(memory.status, "retired")
         )).pipe(Effect.orDie)
         const forAccount = (row: Row) => row.accountId === null || row.accountId === account?.id

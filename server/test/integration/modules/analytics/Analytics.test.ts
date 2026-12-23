@@ -24,7 +24,7 @@ layer(TestFeatures)("Analytics", (it) => {
         const db = yield* Database
         const { user } = yield* ownerFixture
         yield* (yield* Accounts).create(user.id, accountInput(VIEWER.handle))
-        const owner = user.id as `user_${string}`
+        const owner = user.id
         const total = (
           table:
             | typeof postAnalytics
@@ -60,7 +60,7 @@ layer(TestFeatures)("Analytics", (it) => {
         const db = yield* Database
         const { user } = yield* ownerFixture
         yield* (yield* Accounts).create(user.id, accountInput(VIEWER.handle))
-        const owner = user.id as `user_${string}`
+        const owner = user.id
         const daily = db.select({ n: count() }).from(accountDaily).where(eq(accountDaily.userId, owner)).pipe(
           Effect.map((rows) => rows[0]!.n)
         )
@@ -88,7 +88,7 @@ layer(TestFeatures)("Analytics", (it) => {
           capturedAt: Date.UTC(2026, 11, 9, 11)
         })])
         const [rows] = yield* db.select({ n: count() }).from(postAnalytics)
-          .where(eq(postAnalytics.userId, user.id as `user_${string}`))
+          .where(eq(postAnalytics.userId, user.id))
 
         assert.strictEqual(rows?.n, 18)
       }))
@@ -105,7 +105,7 @@ layer(TestFeatures)("Analytics", (it) => {
         ])
         yield* ingest(user.id, [responseRecord("accountOverviewDailyQuery", { capturedAt: Date.UTC(2026, 11, 9, 10) })])
         const rows = yield* db.select({ count: accountDaily.count }).from(accountDaily).where(and(
-          eq(accountDaily.userId, user.id as `user_${string}`),
+          eq(accountDaily.userId, user.id),
           eq(accountDaily.metric, "Displayed"),
           eq(accountDaily.verified, true),
           eq(accountDaily.day, DateTime.makeUnsafe(1796256000000))
@@ -121,7 +121,7 @@ layer(TestFeatures)("Analytics", (it) => {
 
         yield* ingest(user.id, [responseRecord("contentPageQuery", { viewer: null })])
         const [rows] = yield* db.select({ n: count() }).from(postAnalytics)
-          .where(eq(postAnalytics.userId, user.id as `user_${string}`))
+          .where(eq(postAnalytics.userId, user.id))
 
         assert.strictEqual(rows?.n, 0)
       }))

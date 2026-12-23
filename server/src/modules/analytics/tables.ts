@@ -1,3 +1,4 @@
+import type { AccountId } from "@envoyos/tide-domain/Ids"
 import { boolean, foreignKey, index, integer, pgTable, primaryKey, text } from "drizzle-orm/pg-core"
 import * as Schema from "effect/Schema"
 import { dateTimeUtc, jsonbSchema, parserVersion, reportedAt, typeId } from "../../platform/db/columns.ts"
@@ -5,7 +6,7 @@ import { accounts } from "../accounts/tables.ts"
 import { userId } from "../users/tables.ts"
 
 // X's analytics of one of the user's accounts, from captures signed in as it (so it's verified).
-const ofAccount = { userId: userId(), accountId: typeId("account")("account_id").notNull() }
+const ofAccount = { userId: userId(), accountId: typeId<AccountId>("account")("account_id").notNull() }
 
 // A series' count as X last reported it: a capture's report replaces another's only when it is as new or newer, so the
 // order captures are parsed in doesn't matter.

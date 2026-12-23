@@ -1,3 +1,4 @@
+import type { AccountId, ReminderId, SuggestionId } from "@envoyos/tide-domain/Ids"
 import { foreignKey, index, integer, pgTable, primaryKey, text } from "drizzle-orm/pg-core"
 import { dateTimeUtc, typeId } from "../../platform/db/columns.ts"
 import { accounts } from "../accounts/tables.ts"
@@ -13,9 +14,9 @@ import { userId } from "../users/tables.ts"
  */
 export const reminders = pgTable("reminders", {
   userId: userId(),
-  id: typeId("reminder")("id").notNull(),
-  suggestionId: typeId("suggestion")("suggestion_id").notNull(),
-  accountId: typeId("account")("account_id").notNull(),
+  id: typeId<ReminderId>("reminder")("id").notNull(),
+  suggestionId: typeId<SuggestionId>("suggestion")("suggestion_id").notNull(),
+  accountId: typeId<AccountId>("account")("account_id").notNull(),
   at: dateTimeUtc("at").notNull(),
   wakeAt: dateTimeUtc("wake_at"),
   waits: integer("waits").notNull().default(0),

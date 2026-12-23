@@ -58,8 +58,8 @@ export class Feeds extends Context.Service<Feeds, {
       const mix = Effect.fn("Feeds.mix")(function*(userId: UserId, query: Window) {
         const account = yield* accounts.get(userId, query.account)
         const { pillars } = yield* memory.brief(userId, account.id)
-        const owner = userId as `user_${string}`
-        const id = query.account as `account_${string}`
+        const owner = userId
+        const id = query.account
         const from = yield* since(query.days ?? DEFAULT_DAYS.mix)
 
         // For You's posts in the window (its latest sightings), each once with whether it was ever an ad; then, per author, how many, how many
@@ -144,8 +144,8 @@ export class Feeds extends Context.Service<Feeds, {
           bestPosition: min(trends.position),
           times: count()
         }).from(trends).where(and(
-          eq(trends.userId, userId as `user_${string}`),
-          eq(trends.accountId, query.account as `account_${string}`),
+          eq(trends.userId, userId),
+          eq(trends.accountId, query.account),
           gte(trends.at, yield* since(query.days ?? DEFAULT_DAYS.trends))
         )).groupBy(trends.name).orderBy(min(trends.position), desc(count()), trends.name).pipe(Effect.orDie)
 
@@ -164,8 +164,8 @@ export class Feeds extends Context.Service<Feeds, {
 
       const recommended = Effect.fn("Feeds.recommendations")(function*(userId: UserId, query: Window) {
         yield* accounts.get(userId, query.account)
-        const owner = userId as `user_${string}`
-        const id = query.account as `account_${string}`
+        const owner = userId
+        const id = query.account
         const rows = yield* db.select({
           xUserId: recommendations.xUserId,
           times: count(),
@@ -201,7 +201,7 @@ export class Feeds extends Context.Service<Feeds, {
 
         // The latest originals: not replies, not reposts.
         const latest = yield* db.select({ id: posts.xPostId }).from(posts).where(and(
-          eq(posts.userId, userId as `user_${string}`),
+          eq(posts.userId, userId),
           eq(posts.authorXUserId, account.xUserId),
           sql`${posts.post}->'replyTo' = 'null'::jsonb`,
           sql`${posts.post}->'repostOf' = 'null'::jsonb`

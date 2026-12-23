@@ -1,5 +1,5 @@
 import { assert, describe, layer } from "@effect/vitest"
-import type { XPostId, XUserId } from "@envoyos/tide-domain/Ids"
+import type { UserId, XPostId, XUserId } from "@envoyos/tide-domain/Ids"
 import { and, eq } from "drizzle-orm"
 import * as DateTime from "effect/DateTime"
 import * as Effect from "effect/Effect"
@@ -34,9 +34,9 @@ layer(TestFeatures)("Tagger", (it) => {
     yield* (yield* Accounts).identify(user.id, "sample123", ME)
     return { user, account }
   })
-  const tagsOf = Effect.fnUntraced(function*(userId: string) {
+  const tagsOf = Effect.fnUntraced(function*(userId: UserId) {
     const rows = yield* (yield* Database).select({ id: postTags.xPostId, format: postTags.format, by: postTags.by })
-      .from(postTags).where(eq(postTags.userId, userId as `user_${string}`)).orderBy(postTags.xPostId)
+      .from(postTags).where(eq(postTags.userId, userId)).orderBy(postTags.xPostId)
     return rows
   })
 
@@ -70,7 +70,7 @@ layer(TestFeatures)("Tagger", (it) => {
         yield* savePosts(user.id, [OWN[0]!, OWN[1]!])
         // The owner's tags on 721, as phase 08's correction writes them, from an older tagger.
         yield* db.insert(postTags).values({
-          userId: user.id as `user_${string}`,
+          userId: user.id,
           xPostId: "721",
           ...TAGS,
           format: "story",
@@ -86,7 +86,7 @@ layer(TestFeatures)("Tagger", (it) => {
 
         yield* (yield* Tagger).run(user.id)
         const [mine] = yield* db.select({ format: postTags.format, by: postTags.by }).from(postTags).where(and(
-          eq(postTags.userId, user.id as `user_${string}`),
+          eq(postTags.userId, user.id),
           eq(postTags.xPostId, "721")
         ))
 

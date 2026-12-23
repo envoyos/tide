@@ -108,7 +108,7 @@ export class Notifications extends Context.Service<Notifications, {
       const { publicOrigin } = yield* AppConfig
       const links = yield* TelegramLinks
       const settings = yield* UserSettings
-      const owner = (userId: UserId) => userId as `user_${string}`
+      const owner = (userId: UserId) => userId
 
       const installedOwner = Effect.gen(function*() {
         const session = yield* Effect.serviceOption(InstalledSession)
@@ -192,7 +192,7 @@ export class Notifications extends Context.Service<Notifications, {
           userId: owner(userId),
           key: message.key,
           kind: message.kind,
-          accountId: message.accountId as `account_${string}` | null,
+          accountId: message.accountId,
           day,
           chatId: link.chatId,
           messageId: null,

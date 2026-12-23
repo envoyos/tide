@@ -19,8 +19,8 @@ export const wakeReminder = Effect.fn("Tide.wakeReminder")(
     const db = yield* Database
     const id = ReminderId.make(fromUUID(reminder, "reminder"))
     const pending = and(
-      eq(reminders.userId, user as `user_${string}`),
-      eq(reminders.id, id as `reminder_${string}`),
+      eq(reminders.userId, user),
+      eq(reminders.id, id),
       eq(reminders.status, "pending"),
       eq(reminders.waits, wait)
     )

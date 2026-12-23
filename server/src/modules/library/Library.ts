@@ -99,13 +99,13 @@ export class Library extends Context.Service<Library, {
       const memory = yield* MemoryReads
 
       const search = Effect.fn("Library.search")(function*(userId: UserId, query: PostSearch) {
-        const owner = userId as `user_${string}`
+        const owner = userId
         const named = [...new Set([...(query.account === undefined ? [] : [query.account]), ...(query.accounts ?? [])])]
         yield* Effect.forEach(named, (id) => accounts.get(userId, id), { discard: true })
         const cursor = yield* cursorOf(query.pageToken)
         const size = query.pageSize ?? DEFAULT_PAGE_SIZE
-        const account = query.account as `account_${string}` | undefined
-        const anyOf = query.accounts as ReadonlyArray<`account_${string}`> | undefined
+        const account = query.account
+        const anyOf = query.accounts
         const words = query.q?.trim() === "" ? undefined : query.q?.trim()
         const onPost = <T extends { userId: unknown; xPostId: unknown }>(table: T) =>
           and(eq(table.userId as never, owner), eq(table.xPostId as never, posts.xPostId))
@@ -209,7 +209,7 @@ export class Library extends Context.Service<Library, {
       })
 
       const get = Effect.fn("Library.get")(function*(userId: UserId, xPostId: string) {
-        const owner = userId as `user_${string}`
+        const owner = userId
         const card = yield* cardOf(userId, xPostId)
         const onPost = <T extends typeof postMetrics | typeof sightings | typeof postStates>(table: T) =>
           and(eq(table.userId, owner), eq(table.xPostId, xPostId))
@@ -249,7 +249,7 @@ export class Library extends Context.Service<Library, {
       })
 
       const thread = Effect.fn("Library.thread")(function*(userId: UserId, xPostId: string) {
-        const owner = userId as `user_${string}`
+        const owner = userId
         const card = yield* cardOf(userId, xPostId)
         const conversation = card.post.conversationId ?? card.post.id
         const rows = yield* db.select({ id: posts.xPostId }).from(posts).where(and(
@@ -293,8 +293,8 @@ export class Library extends Context.Service<Library, {
           promoted: sightings.promoted,
           socialContext: sightings.socialContext
         }).from(sightings).where(and(
-          eq(sightings.userId, userId as `user_${string}`),
-          eq(sightings.accountId, query.account as `account_${string}`),
+          eq(sightings.userId, userId),
+          eq(sightings.accountId, query.account),
           query.surface === undefined ? undefined : eq(sightings.surface, query.surface),
           query.since === undefined ? undefined : gte(sightings.servedAt, query.since),
           before(sightings.servedAt, key, cursor)
@@ -326,12 +326,12 @@ export class Library extends Context.Service<Library, {
         userId: UserId,
         query: { readonly account: AccountId; readonly days?: number | undefined }
       ) {
-        const owner = userId as `user_${string}`
+        const owner = userId
         yield* accounts.get(userId, query.account)
         const since = DateTime.subtractDuration(yield* DateTime.now, Duration.days(query.days ?? TRENDING_DAYS))
         const served = db.selectDistinct({ id: sightings.xPostId }).from(sightings).where(and(
           eq(sightings.userId, owner),
-          eq(sightings.accountId, query.account as `account_${string}`),
+          eq(sightings.accountId, query.account),
           gte(sightings.servedAt, since)
         ))
         // Each post's first and last counts in the window, in one hashed pass: arrays compare element by element and
@@ -384,7 +384,7 @@ export class Library extends Context.Service<Library, {
         readonly pageSize?: number | undefined
         readonly pageToken?: string | undefined
       }) {
-        const owner = userId as `user_${string}`
+        const owner = userId
         const cursor = yield* cursorOf(query.pageToken)
         const size = query.pageSize ?? DEFAULT_PAGE_SIZE
 

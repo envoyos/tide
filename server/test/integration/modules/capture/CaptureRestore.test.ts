@@ -97,11 +97,11 @@ layer(TestFeatures)("CaptureRestore", (it) => {
         const { user } = yield* ownerFixture
         const receipt = yield* (yield* Captures).receive(user.id, uploader, upload([responseRecord("HomeTimeline")]))
         yield* drain(user.id, "capture.parse")
-        const [received] = yield* db.delete(captures).where(eq(captures.id, receipt.captureId as `capture_${string}`))
+        const [received] = yield* db.delete(captures).where(eq(captures.id, receipt.captureId))
           .returning()
 
         const report = yield* (yield* CaptureRestore).restore({ userId: user.id, dryRun: false })
-        const [restored] = yield* db.select().from(captures).where(eq(captures.userId, user.id as `user_${string}`))
+        const [restored] = yield* db.select().from(captures).where(eq(captures.userId, user.id))
 
         assert.deepStrictEqual(report, { objects: 1, present: 0, restored: 1, copied: 0, broken: [] })
         assert.deepStrictEqual(restored, {
@@ -144,7 +144,7 @@ layer(TestFeatures)("CaptureRestore", (it) => {
         }).pipe(
           Effect.provide(Layer.fresh(CaptureRestore.layer).pipe(Layer.provide(Layer.succeed(ObjectStorage, storage))))
         )
-        const [row] = yield* db.select().from(captures).where(eq(captures.userId, user.id as `user_${string}`))
+        const [row] = yield* db.select().from(captures).where(eq(captures.userId, user.id))
 
         assert.deepStrictEqual(report, { objects: 1, present: 0, restored: 1, copied: 0, broken: [] })
         assert.deepStrictEqual(
@@ -159,7 +159,7 @@ layer(TestFeatures)("CaptureRestore", (it) => {
         const { user } = yield* ownerFixture
         const receipt = yield* (yield* Captures).receive(user.id, uploader, upload([responseRecord("HomeTimeline")]))
         yield* drain(user.id, "capture.parse")
-        yield* db.delete(captures).where(eq(captures.id, receipt.captureId as `capture_${string}`))
+        yield* db.delete(captures).where(eq(captures.id, receipt.captureId))
         yield* (yield* CaptureRestore).restore({ userId: user.id, dryRun: false })
 
         const report = yield* (yield* CaptureRestore).restore({ userId: user.id, dryRun: false })
@@ -173,10 +173,10 @@ layer(TestFeatures)("CaptureRestore", (it) => {
         const { user } = yield* ownerFixture
         const receipt = yield* (yield* Captures).receive(user.id, uploader, upload([responseRecord("HomeTimeline")]))
         yield* drain(user.id, "capture.parse")
-        yield* db.delete(captures).where(eq(captures.id, receipt.captureId as `capture_${string}`))
+        yield* db.delete(captures).where(eq(captures.id, receipt.captureId))
 
         const report = yield* (yield* CaptureRestore).restore({ userId: user.id, dryRun: true })
-        const rows = yield* db.select().from(captures).where(eq(captures.userId, user.id as `user_${string}`))
+        const rows = yield* db.select().from(captures).where(eq(captures.userId, user.id))
 
         assert.deepStrictEqual([report, rows], [{ objects: 1, present: 0, restored: 1, copied: 0, broken: [] }, []])
       }))
@@ -192,7 +192,7 @@ layer(TestFeatures)("CaptureRestore", (it) => {
         })
 
         const error = yield* Effect.flip((yield* CaptureRestore).restore({ userId: user.id, dryRun: false }))
-        const rows = yield* db.select().from(captures).where(eq(captures.userId, user.id as `user_${string}`))
+        const rows = yield* db.select().from(captures).where(eq(captures.userId, user.id))
 
         assert.deepStrictEqual([error, rows], [new RestoreNeedsDevice({ batches: 1 }), []])
       }))
@@ -208,7 +208,7 @@ layer(TestFeatures)("CaptureRestore", (it) => {
         })
 
         yield* (yield* CaptureRestore).restore({ userId: user.id, deviceId: restorer, dryRun: false })
-        const [row] = yield* db.select().from(captures).where(eq(captures.userId, user.id as `user_${string}`))
+        const [row] = yield* db.select().from(captures).where(eq(captures.userId, user.id))
 
         assert.deepStrictEqual(
           [row?.id, row?.deviceId, row?.receivedAt.epochMilliseconds, row?.extension, row?.kept],
@@ -225,14 +225,14 @@ layer(TestFeatures)("CaptureRestore", (it) => {
         const receipt = yield* (yield* Captures).receive(before.id, uploader, upload([responseRecord("HomeTimeline")]))
         yield* drain(before.id, "capture.parse")
         const [original] = yield* db.select().from(captures)
-          .where(eq(captures.id, receipt.captureId as `capture_${string}`))
+          .where(eq(captures.id, receipt.captureId))
 
         const report = yield* (yield* CaptureRestore).restore({
           userId: after.id,
           fromUserId: before.id,
           dryRun: false
         })
-        const [row] = yield* db.select().from(captures).where(eq(captures.userId, after.id as `user_${string}`))
+        const [row] = yield* db.select().from(captures).where(eq(captures.userId, after.id))
 
         assert.deepStrictEqual(report, { objects: 1, present: 0, restored: 1, copied: 1, broken: [] })
         assert.strictEqual(row?.storageKey, original!.storageKey.replace(before.id, after.id))
@@ -249,7 +249,7 @@ layer(TestFeatures)("CaptureRestore", (it) => {
         const { user } = yield* ownerFixture
         const receipt = yield* (yield* Captures).receive(user.id, uploader, upload([responseRecord("HomeTimeline")]))
         yield* drain(user.id, "capture.parse")
-        yield* db.delete(captures).where(eq(captures.id, receipt.captureId as `capture_${string}`))
+        yield* db.delete(captures).where(eq(captures.id, receipt.captureId))
         const key = `users/${user.id}/captures/2026-12-10/${captureIdAt(DECEMBER_10)}.json.gz`
         yield* storage.put(key, { body: gzipSync("not json"), contentType: "application/gzip" })
 
@@ -277,7 +277,7 @@ layer(TestFeatures)("CaptureRestore", (it) => {
         )
         yield* parsing.parse(received.id, receipt.captureId)
         const postsOf = (userId: UserId) =>
-          db.select({ xPostId: posts.xPostId }).from(posts).where(eq(posts.userId, userId as `user_${string}`))
+          db.select({ xPostId: posts.xPostId }).from(posts).where(eq(posts.userId, userId))
             .orderBy(posts.xPostId)
 
         yield* (yield* CaptureRestore).restore({ userId: restored.id, fromUserId: received.id, dryRun: false })

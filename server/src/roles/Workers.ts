@@ -47,7 +47,7 @@ export const work = Effect.fn("Tide.work")(function*(owner: string, job: string,
           isNull(accounts.archivedAt),
           isNotNull(accounts.verifiedAt)
         )
-      ).where(and(eq(posts.userId, user as `user_${string}`), eq(posts.xPostId, post), isNull(posts.deletedAt))).limit(
+      ).where(and(eq(posts.userId, user), eq(posts.xPostId, post), isNull(posts.deletedAt))).limit(
         1
       )
       if (found) yield* (yield* StoredMedia).copyPost(user, found.post)

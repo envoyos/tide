@@ -99,8 +99,8 @@ export class MorningBrief extends Context.Service<MorningBrief, {
               own: results.posts(userId, { account, since, pageSize: ITEMS }).pipe(Effect.orDie),
               trends: feeds.trends(userId, { account, days: 1 }),
               waiting: db.select({ n: count() }).from(suggestions).where(and(
-                eq(suggestions.userId, userId as `user_${string}`),
-                eq(suggestions.accountId, account as `account_${string}`),
+                eq(suggestions.userId, userId),
+                eq(suggestions.accountId, account),
                 inArray(suggestions.status, ["proposed", "kept"])
               )).pipe(Effect.map(([row]) => row?.n ?? 0), Effect.orDie),
               planned: db.select({
@@ -109,8 +109,8 @@ export class MorningBrief extends Context.Service<MorningBrief, {
                 yourDraft: suggestions.yourDraft,
                 at: suggestions.scheduledAt
               }).from(suggestions).where(and(
-                eq(suggestions.userId, userId as `user_${string}`),
-                eq(suggestions.accountId, account as `account_${string}`),
+                eq(suggestions.userId, userId),
+                eq(suggestions.accountId, account),
                 eq(suggestions.status, "scheduled"),
                 gte(suggestions.scheduledAt, DateTime.makeUnsafe(bounds.start)),
                 lt(suggestions.scheduledAt, DateTime.makeUnsafe(bounds.end))
@@ -118,7 +118,7 @@ export class MorningBrief extends Context.Service<MorningBrief, {
               last: cycles.lastFinished(userId),
               recent: cycles.list(userId, 20),
               written: db.select({ text: morningBriefs.text }).from(morningBriefs).where(and(
-                eq(morningBriefs.userId, userId as `user_${string}`),
+                eq(morningBriefs.userId, userId),
                 eq(morningBriefs.day, date)
               )).pipe(Effect.map(([row]) => row?.text ?? null), Effect.orDie)
             },

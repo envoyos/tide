@@ -90,8 +90,8 @@ export class ActivityLog extends Context.Service<ActivityLog, {
       const start = Effect.fnUntraced(function*(userId: UserId, query: ActivityQuery) {
         yield* accounts.get(userId, query.account)
         return {
-          owner: userId as `user_${string}`,
-          account: query.account as `account_${string}`,
+          owner: userId,
+          account: query.account,
           cursor: yield* cursorOf(query.pageToken),
           size: query.pageSize ?? DEFAULT_PAGE_SIZE
         }

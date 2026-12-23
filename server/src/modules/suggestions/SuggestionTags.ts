@@ -47,7 +47,7 @@ export class SuggestionTags extends Context.Service<SuggestionTags, {
           draft: suggestions.draft,
           yourDraft: suggestions.yourDraft
         }).from(suggestions).where(and(
-          eq(suggestions.userId, userId as `user_${string}`),
+          eq(suggestions.userId, userId),
           inArray(suggestions.status, ["proposed", "kept", "scheduled"]),
           isNull(suggestions.tags)
         )).orderBy(asc(suggestions.createdAt)).limit(limit).pipe(Effect.orDie)
@@ -56,8 +56,8 @@ export class SuggestionTags extends Context.Service<SuggestionTags, {
 
       const tag = Effect.fn("SuggestionTags.tag")(function*(userId: UserId, id: SuggestionId, tags: Tags) {
         yield* db.update(suggestions).set({ tags }).where(and(
-          eq(suggestions.userId, userId as `user_${string}`),
-          eq(suggestions.id, id as `suggestion_${string}`)
+          eq(suggestions.userId, userId),
+          eq(suggestions.id, id)
         )).pipe(Effect.orDie)
       })
 

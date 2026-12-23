@@ -1,5 +1,5 @@
 import { changesOf } from "@envoyos/tide-domain/capture/ChangeHistory"
-import type { AccountId, UserId } from "@envoyos/tide-domain/Ids"
+import type { AccountId, CaptureId, UserId } from "@envoyos/tide-domain/Ids"
 import { type XAbout, type XRelationship, XUser } from "@envoyos/tide-domain/x/XUser"
 import { PARSER_VERSION } from "@envoyos/tide-x/ParserVersion"
 import { and, eq, gte, inArray, sql } from "drizzle-orm"
@@ -54,7 +54,7 @@ export interface RelationshipSeen {
  */
 export interface RecommendationSeen {
   readonly accountId: AccountId
-  readonly captureId: string
+  readonly captureId: CaptureId
   readonly xUserId: string
   readonly at: DateTime.Utc
 }
@@ -112,7 +112,7 @@ export class People extends Context.Service<People, {
     People.of({
       save: Effect.fn("People.save")(function*(executor: Executor, userId: UserId, seen: ReadonlyArray<SeenPerson>) {
         if (seen.length === 0) return
-        const owner = userId as `user_${string}`
+        const owner = userId
         const byPerson = groupBy(
           [...seen].sort((a, b) => a.seenAt.epochMilliseconds - b.seenAt.epochMilliseconds),
           (entry) => entry.user.id
@@ -216,7 +216,7 @@ export class People extends Context.Service<People, {
       relate: Effect.fn("People.relate")(
         function*(executor: Executor, userId: UserId, seen: ReadonlyArray<RelationshipSeen>) {
           if (seen.length === 0) return
-          const owner = userId as `user_${string}`
+          const owner = userId
           const keyOf = (accountId: string, xUserId: string) => `${accountId}:${xUserId}`
           const byPair = groupBy(seen, (entry) => keyOf(entry.accountId, entry.xUserId))
           const people = [...new Set(seen.map((entry) => entry.xUserId))]
@@ -257,7 +257,7 @@ export class People extends Context.Service<People, {
             )
             const pair = and(
               eq(relationshipHistory.userId, owner),
-              eq(relationshipHistory.accountId, accountId as `account_${string}`),
+              eq(relationshipHistory.accountId, accountId),
               eq(relationshipHistory.xUserId, xUserId)
             )
             if (changes.remove.length > 0) {
@@ -270,7 +270,7 @@ export class People extends Context.Service<People, {
             if (points.length > 0) {
               yield* executor.insert(relationshipHistory).values(points.map((point) => ({
                 userId: owner,
-                accountId: accountId as `account_${string}`,
+                accountId,
                 xUserId,
                 at: DateTime.makeUnsafe(point.at),
                 ...point.value
@@ -291,7 +291,7 @@ export class People extends Context.Service<People, {
               const change = (kind: typeof relationshipChanges.$inferInsert["change"]) =>
                 derived.push({
                   userId: owner,
-                  accountId: accountId as `account_${string}`,
+                  accountId,
                   xUserId,
                   change: kind,
                   at: DateTime.makeUnsafe(point.at)
@@ -305,7 +305,7 @@ export class People extends Context.Service<People, {
             })
             yield* executor.delete(relationshipChanges).where(and(
               eq(relationshipChanges.userId, owner),
-              eq(relationshipChanges.accountId, accountId as `account_${string}`),
+              eq(relationshipChanges.accountId, accountId),
               eq(relationshipChanges.xUserId, xUserId),
               gte(relationshipChanges.at, DateTime.makeUnsafe(first.at))
             ))
@@ -315,7 +315,7 @@ export class People extends Context.Service<People, {
             const last = timeline[timeline.length - 1]!
             yield* executor.insert(relationships).values({
               userId: owner,
-              accountId: accountId as `account_${string}`,
+              accountId,
               xUserId,
               following: last.value.following,
               followedBy: last.value.followedBy,
@@ -348,7 +348,7 @@ export class People extends Context.Service<People, {
       ) {
         for (const { about, xUserId } of abouts) {
           yield* executor.update(people).set({ about }).where(
-            and(eq(people.userId, userId as `user_${string}`), eq(people.xUserId, xUserId))
+            and(eq(people.userId, userId), eq(people.xUserId, xUserId))
           )
         }
       }, Effect.orDie),
@@ -357,9 +357,9 @@ export class People extends Context.Service<People, {
         function*(executor: Executor, userId: UserId, seen: ReadonlyArray<RecommendationSeen>) {
           for (const chunk of chunksOf(seen, CHUNK)) {
             yield* executor.insert(recommendations).values(chunk.map((entry) => ({
-              userId: userId as `user_${string}`,
-              accountId: entry.accountId as `account_${string}`,
-              captureId: entry.captureId as `capture_${string}`,
+              userId,
+              accountId: entry.accountId,
+              captureId: entry.captureId,
               xUserId: entry.xUserId,
               at: entry.at
             }))).onConflictDoNothing()

@@ -90,7 +90,7 @@ export class DriftTriage extends Context.Service<DriftTriage, {
           captures,
           and(eq(captures.userId, captureOperations.userId), eq(captures.id, captureOperations.captureId))
         ).where(and(
-          eq(captureOperations.userId, userId as `user_${string}`),
+          eq(captureOperations.userId, userId),
           eq(captureOperations.operation, operation),
           eq(captureOperations.failures, 0),
           gt(captureOperations.items, 0)
@@ -119,7 +119,7 @@ export class DriftTriage extends Context.Service<DriftTriage, {
         })
         if (!(yield* current)) return false
         const failing = yield* db.select({ samples: parseFailures.samples }).from(parseFailures).where(and(
-          eq(parseFailures.userId, userId as `user_${string}`),
+          eq(parseFailures.userId, userId),
           eq(parseFailures.operation, operation),
           eq(parseFailures.parserVersion, PARSER_VERSION)
         )).orderBy(desc(parseFailures.lastSeenAt)).limit(3).pipe(Effect.orDie)

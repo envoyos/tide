@@ -1,6 +1,6 @@
 import { MediaUpload } from "@envoyos/tide-domain/api/SuggestionsApi"
 import { Conflict, InvalidRequest, NotFound } from "@envoyos/tide-domain/Errors"
-import type { MediaId, SuggestionId, UserId } from "@envoyos/tide-domain/Ids"
+import { MediaId, type SuggestionId, type UserId } from "@envoyos/tide-domain/Ids"
 import type { Origin } from "@envoyos/tide-domain/Origin"
 import { type Draft, DRAFT_MEDIA, mediaCapacity, withMedia, withoutMedia } from "@envoyos/tide-domain/suggestions/Draft"
 import { isOpen } from "@envoyos/tide-domain/suggestions/Lifecycle"
@@ -77,7 +77,7 @@ export class SuggestionMedia extends Context.Service<SuggestionMedia, {
       const db = yield* Database
       const storage = yield* ObjectStorage
       const { move } = yield* SuggestionMoves
-      const owner = (userId: UserId) => userId as `user_${string}`
+      const owner = (userId: UserId) => userId
 
       const suggestionOf = Effect.fnUntraced(function*(userId: UserId, id: SuggestionId) {
         const [row] = yield* db.select().from(suggestions).where(owned(userId, id)).pipe(Effect.orDie)
@@ -88,8 +88,8 @@ export class SuggestionMedia extends Context.Service<SuggestionMedia, {
       const mediaOf = Effect.fnUntraced(function*(userId: UserId, id: SuggestionId, mediaId: MediaId) {
         const [row] = yield* db.select().from(storedMedia).where(and(
           eq(storedMedia.userId, owner(userId)),
-          eq(storedMedia.id, mediaId as `media_${string}`),
-          eq(storedMedia.suggestionId, id as `suggestion_${string}`)
+          eq(storedMedia.id, mediaId),
+          eq(storedMedia.suggestionId, id)
         )).pipe(Effect.orDie)
         if (row === undefined) return yield* new NotFound({ resource: "media", id: mediaId })
         return row
@@ -106,7 +106,7 @@ export class SuggestionMedia extends Context.Service<SuggestionMedia, {
           return yield* new InvalidRequest({ field: "bytes", problem: "outOfRange" })
         }
         const [held] = yield* db.select({ n: count() }).from(storedMedia).where(
-          and(eq(storedMedia.userId, owner(userId)), eq(storedMedia.suggestionId, id as `suggestion_${string}`))
+          and(eq(storedMedia.userId, owner(userId)), eq(storedMedia.suggestionId, id))
         ).pipe(Effect.orDie)
         // The part is named only at confirm, so an upload counts against the whole draft; confirm checks the part.
         const capacity = Math.max(
@@ -116,7 +116,7 @@ export class SuggestionMedia extends Context.Service<SuggestionMedia, {
         if ((held?.n ?? 0) >= capacity) return yield* new Conflict({ reason: "mediaLimit" })
 
         // Pending until confirmed; its declared size counts towards the limit meanwhile.
-        const mediaId = typeid("media").toString() as `media_${string}`
+        const mediaId = MediaId.make(typeid("media").toString())
         const key = `users/${userId}/suggestions/${id}/${mediaId}.${EXTENSION[file.contentType]}`
         const now = yield* DateTime.now
         const url = yield* db.transaction((tx) => Effect.gen(function*() {
@@ -126,7 +126,7 @@ export class SuggestionMedia extends Context.Service<SuggestionMedia, {
             source: "draft",
             xPostId: null,
             n: null,
-            suggestionId: id as `suggestion_${string}`,
+            suggestionId: id,
             key,
             contentType: file.contentType,
             bytes: file.bytes,
@@ -145,10 +145,10 @@ export class SuggestionMedia extends Context.Service<SuggestionMedia, {
         return new MediaUpload({ mediaId: mediaId as MediaId, url, expiresAt: DateTime.addDuration(now, UPLOAD_TTL) })
       })
 
-      const forget = Effect.fnUntraced(function*(userId: UserId, row: { readonly id: string; readonly key: string }) {
+      const forget = Effect.fnUntraced(function*(userId: UserId, row: { readonly id: MediaId; readonly key: string }) {
         yield* storage.delete(row.key)
         yield* db.delete(storedMedia).where(
-          and(eq(storedMedia.userId, owner(userId)), eq(storedMedia.id, row.id as `media_${string}`))
+          and(eq(storedMedia.userId, owner(userId)), eq(storedMedia.id, row.id))
         ).pipe(Effect.orDie)
       })
 
@@ -187,7 +187,7 @@ export class SuggestionMedia extends Context.Service<SuggestionMedia, {
               width: size.width,
               height: size.height,
               confirmedAt: yield* DateTime.now
-            }).where(and(eq(storedMedia.userId, owner(userId)), eq(storedMedia.id, mediaId as `media_${string}`))).pipe(
+            }).where(and(eq(storedMedia.userId, owner(userId)), eq(storedMedia.id, mediaId))).pipe(
               Effect.orDie
             )
           }

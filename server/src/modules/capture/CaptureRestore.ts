@@ -1,4 +1,4 @@
-import { DeviceId, type UserId } from "@envoyos/tide-domain/Ids"
+import { CaptureId, DeviceId, type UserId } from "@envoyos/tide-domain/Ids"
 import { eq } from "drizzle-orm"
 import * as Context from "effect/Context"
 import * as DateTime from "effect/DateTime"
@@ -102,11 +102,11 @@ export class CaptureRestore extends Context.Service<CaptureRestore, {
         const from = options.fromUserId ?? options.userId
         const listed = (yield* storage.published(from).pipe(Effect.orDie)).flatMap((file) => {
           const captureId = NAME.exec(file.name)?.[1]
-          return captureId === undefined ? [] : [{ file, captureId }]
+          return Schema.is(CaptureId)(captureId) ? [{ file, captureId }] : []
         })
         const present = new Set(
           (yield* db.select({ batchId: captures.batchId }).from(captures)
-            .where(eq(captures.userId, options.userId as `user_${string}`)).pipe(Effect.orDie))
+            .where(eq(captures.userId, options.userId)).pipe(Effect.orDie))
             .map(({ batchId }) => batchId)
         )
 
@@ -115,7 +115,7 @@ export class CaptureRestore extends Context.Service<CaptureRestore, {
         const missing: Array<{
           readonly file: PublishedFile
           readonly key: string
-          readonly captureId: string
+          readonly captureId: CaptureId
           readonly batch: typeof StoredBatch.Type
         }> = []
         let already = 0
@@ -174,9 +174,9 @@ export class CaptureRestore extends Context.Service<CaptureRestore, {
             copied += 1
           }
           yield* db.insert(captures).values({
-            userId: options.userId as `user_${string}`,
-            id: captureId as `capture_${string}`,
-            deviceId: (batch.deviceId ?? options.deviceId!) as `device_${string}`,
+            userId: options.userId,
+            id: captureId,
+            deviceId: batch.deviceId ?? options.deviceId!,
             batchId: batch.batchId,
             extension: batch.extension,
             receivedAt: DateTime.makeUnsafe(batch.receivedAt ?? createdAt(captureId)),

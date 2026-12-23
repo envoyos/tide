@@ -36,7 +36,7 @@ export class Tags extends Context.Service<Tags, {
       const accounts = yield* Accounts
 
       const correct = Effect.fn("Tags.correct")(function*(userId: UserId, postId: string, input: PostTagsInput) {
-        const owner = userId as `user_${string}`
+        const owner = userId
         const own = (yield* accounts.list(userId)).flatMap((account) =>
           account.verifiedAt === null || account.xUserId === null ? [] : [account.xUserId as string]
         )

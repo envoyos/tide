@@ -40,7 +40,7 @@ layer(TestFeatures)("People", (it) => {
           unknown: ["bio", "followers", "following", "posts"]
         }])
         const [row] = yield* db.select().from(people)
-          .where(and(eq(people.userId, user.id as `user_${string}`), eq(people.xUserId, "7")))
+          .where(and(eq(people.userId, user.id), eq(people.xUserId, "7")))
 
         assert.deepStrictEqual(
           [row?.profile.name, row?.profile.bio, row?.profile.followers, row?.profile.posts],
@@ -63,7 +63,7 @@ layer(TestFeatures)("People", (it) => {
         }])
         yield* (yield* People).save(db, user.id, [{ user: fullPerson(), seenAt: DateTime.makeUnsafe(eleven) }])
         const rows = yield* db.select().from(peopleSnapshots)
-          .where(and(eq(peopleSnapshots.userId, user.id as `user_${string}`), eq(peopleSnapshots.xUserId, "7")))
+          .where(and(eq(peopleSnapshots.userId, user.id), eq(peopleSnapshots.xUserId, "7")))
 
         assert.deepStrictEqual(
           rows.map((row) => [row.capturedAt.epochMilliseconds, row.followers, row.following, row.posts]),
@@ -78,7 +78,7 @@ layer(TestFeatures)("People", (it) => {
         const db = yield* Database
         const { user } = yield* ownerFixture
         yield* (yield* Accounts).create(user.id, accountInput(VIEWER.handle))
-        const owner = user.id as `user_${string}`
+        const owner = user.id
 
         yield* ingest(user.id, [responseRecord("/1.1/friendships/destroy.json", { capturedAt: eleven })])
         yield* ingest(user.id, [responseRecord("/1.1/friendships/create.json", { viewer: VIEWER, capturedAt: ten })])
@@ -100,7 +100,7 @@ layer(TestFeatures)("People", (it) => {
         const db = yield* Database
         const { user } = yield* ownerFixture
         yield* (yield* Accounts).create(user.id, accountInput(VIEWER.handle))
-        const owner = user.id as `user_${string}`
+        const owner = user.id
 
         yield* ingest(user.id, [responseRecord("/1.1/friendships/create.json", { viewer: VIEWER, capturedAt: ten })])
         yield* ingest(user.id, [responseRecord("/1.1/friendships/destroy.json", { capturedAt: eleven })])
@@ -132,7 +132,7 @@ layer(TestFeatures)("People", (it) => {
           capturedAt: noon
         })])
         const changes = yield* db.select().from(relationshipChanges)
-          .where(eq(relationshipChanges.userId, user.id as `user_${string}`)).orderBy(relationshipChanges.xUserId)
+          .where(eq(relationshipChanges.userId, user.id)).orderBy(relationshipChanges.xUserId)
 
         assert.deepStrictEqual(changes.map((row) => [row.xUserId, row.change, row.at.epochMilliseconds]), [
           ["1976799908463636645", "unfollowedBy", noon],
@@ -151,7 +151,7 @@ layer(TestFeatures)("People", (it) => {
         ])
         yield* ingest(user.id, [responseRecord("/1.1/friends/following/list.json", { capturedAt: noon })])
         const changes = yield* db.select().from(relationshipChanges)
-          .where(eq(relationshipChanges.userId, user.id as `user_${string}`))
+          .where(eq(relationshipChanges.userId, user.id))
 
         assert.deepStrictEqual(changes, [])
       }))
@@ -166,7 +166,7 @@ layer(TestFeatures)("People", (it) => {
 
         yield* ingest(user.id, [responseRecord("SidebarUserRecommendations", { viewer: VIEWER })])
         const recommended = yield* db.select().from(recommendations)
-          .where(eq(recommendations.userId, user.id as `user_${string}`))
+          .where(eq(recommendations.userId, user.id))
 
         assert.strictEqual(recommended.length, 3)
       }))
@@ -180,7 +180,7 @@ layer(TestFeatures)("People", (it) => {
 
         yield* ingest(user.id, [responseRecord("FollowersYouKnow"), responseRecord("AboutAccountQuery")])
         const [person] = yield* db.select().from(people).where(and(
-          eq(people.userId, user.id as `user_${string}`),
+          eq(people.userId, user.id),
           eq(people.xUserId, "2032970027631636645")
         ))
 

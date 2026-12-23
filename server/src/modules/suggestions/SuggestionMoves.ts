@@ -3,7 +3,7 @@
 // user's open tabs told after the commit. Reopening a reply whose post another open suggestion holds is a `Conflict`.
 import { Conflict, NotFound } from "@envoyos/tide-domain/Errors"
 import { LiveEvent } from "@envoyos/tide-domain/events/LiveEvent"
-import type { AccountId, SuggestionId, UserId } from "@envoyos/tide-domain/Ids"
+import { type AccountId, SuggestionEventId, type SuggestionId, type UserId } from "@envoyos/tide-domain/Ids"
 import type { Origin } from "@envoyos/tide-domain/Origin"
 import type { SuggestionEventData } from "@envoyos/tide-domain/suggestions/Events"
 import { canMove, OpenStatus, type SuggestionStatus } from "@envoyos/tide-domain/suggestions/Lifecycle"
@@ -27,8 +27,7 @@ import { suggestionEvents, suggestions } from "./tables.ts"
  * @category operations
  * @since 0.0.1
  */
-export const owned = (userId: UserId, id: string) =>
-  and(eq(suggestions.userId, userId as `user_${string}`), eq(suggestions.id, id as `suggestion_${string}`))
+export const owned = (userId: UserId, id: SuggestionId) => and(eq(suggestions.userId, userId), eq(suggestions.id, id))
 
 /**
  * Appends one event to a suggestion's log.
@@ -40,15 +39,15 @@ export const owned = (userId: UserId, id: string) =>
 export const record = (
   tx: Transaction,
   userId: UserId,
-  suggestionId: string,
+  suggestionId: SuggestionId,
   by: Origin,
   data: SuggestionEventData,
   at: DateTime.Utc
 ) =>
   tx.insert(suggestionEvents).values({
-    userId: userId as `user_${string}`,
-    id: typeid("sevent").toString() as `sevent_${string}`,
-    suggestionId: suggestionId as `suggestion_${string}`,
+    userId,
+    id: SuggestionEventId.make(typeid("sevent").toString()),
+    suggestionId,
     at,
     by,
     kind: data.kind,
@@ -62,10 +61,10 @@ export const record = (
  * @category operations
  * @since 0.0.1
  */
-export const cancelReminders = (tx: Transaction, userId: UserId, id: string) =>
+export const cancelReminders = (tx: Transaction, userId: UserId, id: SuggestionId) =>
   tx.update(reminders).set({ status: "cancelled" }).where(and(
-    eq(reminders.userId, userId as `user_${string}`),
-    eq(reminders.suggestionId, id as `suggestion_${string}`),
+    eq(reminders.userId, userId),
+    eq(reminders.suggestionId, id),
     eq(reminders.status, "pending")
   ))
 
@@ -133,8 +132,8 @@ export const SuggestionMoves = Effect.gen(function*() {
   /** The suggestion already open for an account and post, as the `Conflict` to return; none when there is none. */
   const openTarget = Effect.fnUntraced(function*(userId: UserId, accountId: AccountId, targetPostId: string) {
     const [open] = yield* db.select({ id: suggestions.id }).from(suggestions).where(and(
-      eq(suggestions.userId, userId as `user_${string}`),
-      eq(suggestions.accountId, accountId as `account_${string}`),
+      eq(suggestions.userId, userId),
+      eq(suggestions.accountId, accountId),
       eq(suggestions.targetPostId, targetPostId),
       inArray(suggestions.status, [...OpenStatus.literals]),
       inArray(suggestions.kind, ["reply", "mentionReply", "quote"])

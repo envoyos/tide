@@ -44,7 +44,7 @@ layer(TestFeatures)("AuditLog", (it) => {
         const { user } = yield* ownerFixture
         yield* audit.record(db, { userId: user.id, kind: "signedIn", summary: "s", client: testClient })
 
-        const rows = yield* db.select().from(auditEvents).where(eq(auditEvents.userId, user.id as `user_${string}`))
+        const rows = yield* db.select().from(auditEvents).where(eq(auditEvents.userId, user.id))
 
         assert.match(rows[0]!.ipHash, /^[0-9a-f]{32}$/)
         assert.notInclude(JSON.stringify(rows), testClient.address)

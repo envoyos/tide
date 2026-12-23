@@ -1,4 +1,5 @@
 import { CycleCounts, CycleStatus, CycleTrigger } from "@envoyos/tide-domain/cycles/Cycle"
+import type { CycleId, DeviceId } from "@envoyos/tide-domain/Ids"
 import { sql } from "drizzle-orm"
 import { index, pgTable, primaryKey, text, uniqueIndex } from "drizzle-orm/pg-core"
 import * as Schema from "effect/Schema"
@@ -14,11 +15,11 @@ import { userId } from "../users/tables.ts"
  */
 export const cycles = pgTable("cycles", {
   userId: userId(),
-  id: typeId("cycle")("id").notNull(),
+  id: typeId<CycleId>("cycle")("id").notNull(),
   trigger: text("trigger", { enum: CycleTrigger.literals }).notNull(),
   client: text("client").notNull(),
   // The device that started it: an MCP call from that device carries this cycle. Null for the server's fallback.
-  deviceId: typeId("device")("device_id"),
+  deviceId: typeId<DeviceId>("device")("device_id"),
   status: text("status", { enum: CycleStatus.literals }).notNull(),
   since: dateTimeUtc("since").notNull(),
   startedAt: dateTimeUtc("started_at").notNull(),

@@ -300,8 +300,8 @@ layer(TestFeatures)("Suggestions", (it) => {
           DateTime.addDuration(yield* DateTime.now, Duration.hours(3))
         )
         const reminderOf = db.select({ status: reminders.status }).from(reminders).where(and(
-          eq(reminders.userId, user.id as `user_${string}`),
-          eq(reminders.suggestionId, suggestion.id as `suggestion_${string}`)
+          eq(reminders.userId, user.id),
+          eq(reminders.suggestionId, suggestion.id)
         ))
         const before = yield* reminderOf
 
@@ -330,8 +330,8 @@ layer(TestFeatures)("Suggestions", (it) => {
 
         yield* lifecycle.schedule(user.id, ME, suggestion.id, DateTime.addDuration(now, Duration.hours(5)))
         const pending = yield* db.select({ at: reminders.at }).from(reminders).where(and(
-          eq(reminders.userId, user.id as `user_${string}`),
-          eq(reminders.suggestionId, suggestion.id as `suggestion_${string}`),
+          eq(reminders.userId, user.id),
+          eq(reminders.suggestionId, suggestion.id),
           eq(reminders.status, "pending")
         ))
 

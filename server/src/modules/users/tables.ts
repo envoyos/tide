@@ -1,4 +1,4 @@
-import type { AccountId, CaptureId } from "@envoyos/tide-domain/Ids"
+import type { AccountId, CaptureId, UserId } from "@envoyos/tide-domain/Ids"
 import { jsonb, pgTable, text } from "drizzle-orm/pg-core"
 import type { Schema } from "effect"
 import { dateTimeUtc, typeId } from "../../platform/db/columns.ts"
@@ -12,7 +12,7 @@ import { dateTimeUtc, typeId } from "../../platform/db/columns.ts"
  * @since 0.0.1
  */
 export const users = pgTable("users", {
-  id: typeId("user")("id").primaryKey(),
+  id: typeId<UserId>("user")("id").primaryKey(),
   name: text("name").notNull(),
   preferences: jsonb("preferences").$type<Record<string, Schema.Json>>().notNull().default({}),
   createdAt: dateTimeUtc("created_at").notNull()
@@ -26,7 +26,7 @@ export const users = pgTable("users", {
  * ```ts
  * export const accounts = pgTable("accounts", {
  *   userId: userId(),
- *   id: typeId("account")("id").notNull(),
+ *   id: typeId<AccountId>("account")("id").notNull(),
  *   ...
  * }, (table) => [primaryKey({ columns: [table.userId, table.id] })])
  * ```
@@ -35,7 +35,8 @@ export const users = pgTable("users", {
  * @category operations
  * @since 0.0.1
  */
-export const userId = () => typeId("user")("user_id").notNull().references(() => users.id, { onDelete: "cascade" })
+export const userId = () =>
+  typeId<UserId>("user")("user_id").notNull().references(() => users.id, { onDelete: "cascade" })
 
 /**
  * A row of a user-owned table as services pass it: without the owner (the service adds it), and with the domain's ids

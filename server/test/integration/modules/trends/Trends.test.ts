@@ -19,7 +19,7 @@ layer(TestFeatures)("Trends", (it) => {
         yield* (yield* Accounts).create(user.id, accountInput(VIEWER.handle))
 
         yield* ingest(user.id, [responseRecord("ExploreSidebar", { viewer: VIEWER })])
-        const kept = yield* db.select().from(trends).where(eq(trends.userId, user.id as `user_${string}`))
+        const kept = yield* db.select().from(trends).where(eq(trends.userId, user.id))
           .orderBy(trends.position)
 
         assert.deepStrictEqual(kept.map((trend) => [trend.position, trend.name, trend.promoted]), [

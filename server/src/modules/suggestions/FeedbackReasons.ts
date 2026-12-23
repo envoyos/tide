@@ -1,4 +1,4 @@
-import type { AccountId, MemoryId, UserId } from "@envoyos/tide-domain/Ids"
+import type { AccountId, MemoryId, SuggestionEventId, UserId } from "@envoyos/tide-domain/Ids"
 import { type Draft, textOf } from "@envoyos/tide-domain/suggestions/Draft"
 import { type Derived, EditChange, LESSON_TEXT } from "@envoyos/tide-domain/suggestions/EditChange"
 import type { SuggestionEventData } from "@envoyos/tide-domain/suggestions/Events"
@@ -34,9 +34,9 @@ const Changes = Schema.Struct({
 })
 
 type Pending = {
-  readonly userId: string
-  readonly id: string
-  readonly accountId: string
+  readonly userId: UserId
+  readonly id: SuggestionEventId
+  readonly accountId: AccountId
   readonly kind: string
   readonly data: SuggestionEventData
   readonly at: DateTime.Utc
@@ -82,8 +82,8 @@ export class FeedbackReasons extends Context.Service<FeedbackReasons, {
             and(eq(suggestions.userId, suggestionEvents.userId), eq(suggestions.id, suggestionEvents.suggestionId))
           )
           .where(and(
-            eq(suggestionEvents.userId, event.userId as `user_${string}`),
-            eq(suggestions.accountId, event.accountId as `account_${string}`),
+            eq(suggestionEvents.userId, event.userId),
+            eq(suggestions.accountId, event.accountId),
             inArray(suggestionEvents.kind, ["skipped", "edited"]),
             gte(suggestionEvents.at, since)
           )).pipe(Effect.orDie)
@@ -157,8 +157,8 @@ export class FeedbackReasons extends Context.Service<FeedbackReasons, {
         const kept: Derived = derived
         if (event.data.kind !== "skipped" && event.data.kind !== "edited") return false
         yield* db.update(suggestionEvents).set({ data: { ...event.data, derived: kept } }).where(and(
-          eq(suggestionEvents.userId, event.userId as `user_${string}`),
-          eq(suggestionEvents.id, event.id as `sevent_${string}`)
+          eq(suggestionEvents.userId, event.userId),
+          eq(suggestionEvents.id, event.id)
         )).pipe(Effect.orDie)
         for (const code of new Set([...kept.reasons ?? [], ...kept.changes ?? []])) {
           yield* learn({ ...event, data: { ...event.data, derived: kept } }, code, kept.by)
@@ -189,7 +189,7 @@ export class FeedbackReasons extends Context.Service<FeedbackReasons, {
             suggestions,
             and(eq(suggestions.userId, suggestionEvents.userId), eq(suggestions.id, suggestionEvents.suggestionId))
           )
-          .where(and(eq(suggestionEvents.userId, userId as `user_${string}`), waiting(yield* pendingSince)))
+          .where(and(eq(suggestionEvents.userId, userId), waiting(yield* pendingSince)))
           .orderBy(suggestionEvents.at).limit(PER_SWEEP).pipe(Effect.orDie)
 
         let explained = 0

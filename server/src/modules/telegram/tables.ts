@@ -1,3 +1,4 @@
+import type { ConversationId } from "@envoyos/tide-domain/Ids"
 import { TelegramAction } from "@envoyos/tide-domain/telegram/Actions"
 import { foreignKey, index, pgTable, primaryKey, text, uuid } from "drizzle-orm/pg-core"
 import { dateTimeUtc, jsonbSchema, typeId } from "../../platform/db/columns.ts"
@@ -8,7 +9,7 @@ import { userId } from "../users/tables.ts"
 export const telegramThreads = pgTable("telegram_threads", {
   userId: userId().primaryKey(),
   link: uuid().notNull().unique(),
-  conversationId: typeId("conversation")("conversation_id")
+  conversationId: typeId<ConversationId>("conversation")("conversation_id")
 }, (table) => [
   foreignKey({
     columns: [table.userId, table.conversationId],

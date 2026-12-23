@@ -52,12 +52,12 @@ export class MemoryReads extends Context.Service<MemoryReads, {
     MemoryReads,
     Effect.gen(function*() {
       const db = yield* Database
-      const mine = (userId: UserId) => eq(memory.userId, userId as `user_${string}`)
+      const mine = (userId: UserId) => eq(memory.userId, userId)
 
       const brief = Effect.fn("MemoryReads.brief")(function*(userId: UserId, account: AccountId) {
         const rows = yield* db.select().from(memory).where(and(
           mine(userId),
-          eq(memory.accountId, account as `account_${string}`),
+          eq(memory.accountId, account),
           eq(memory.kind, "brief"),
           eq(memory.status, "active")
         )).pipe(Effect.orDie)
@@ -78,7 +78,7 @@ export class MemoryReads extends Context.Service<MemoryReads, {
           inArray(memory.xUserId, [...xUserIds]),
           account === undefined
             ? isNull(memory.accountId)
-            : or(isNull(memory.accountId), eq(memory.accountId, account as `account_${string}`))
+            : or(isNull(memory.accountId), eq(memory.accountId, account))
         )).orderBy(desc(memory.updatedAt)).pipe(Effect.orDie)
 
         const found = new Map<string, PersonStanding>()
@@ -119,8 +119,8 @@ export class MemoryReads extends Context.Service<MemoryReads, {
         const rows = yield* db.select({ event: memoryEvents, entry: memory }).from(memoryEvents)
           .innerJoin(memory, and(eq(memory.userId, memoryEvents.userId), eq(memory.id, memoryEvents.memoryId)))
           .where(and(
-            eq(memoryEvents.userId, userId as `user_${string}`),
-            query.account === undefined ? undefined : eq(memory.accountId, query.account as `account_${string}`),
+            eq(memoryEvents.userId, userId),
+            query.account === undefined ? undefined : eq(memory.accountId, query.account),
             before(memoryEvents.at, key, cursor)
           )).orderBy(desc(memoryEvents.at), desc(key)).limit(size + 1).pipe(Effect.orDie)
 

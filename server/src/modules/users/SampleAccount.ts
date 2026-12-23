@@ -1,4 +1,4 @@
-import type { UserId } from "@envoyos/tide-domain/Ids"
+import { AccountId, SuggestionId, type UserId } from "@envoyos/tide-domain/Ids"
 import { expiryOf } from "@envoyos/tide-domain/suggestions/Kinds"
 import { type DateTime, Effect } from "effect"
 import { typeid } from "typeid-js"
@@ -23,8 +23,8 @@ const drafts = [
 
 /** @internal Local examples share the transaction that creates the owner. No reminders or outbound jobs. */
 export const sampleAccount = Effect.fnUntraced(function*(tx: Transaction, owner: UserId, now: DateTime.Utc) {
-  const userId = owner as `user_${string}`
-  const accountId = typeid("account").toString() as `account_${string}`
+  const userId = owner
+  const accountId = AccountId.make(typeid("account").toString())
   const origin = { kind: "server", reason: "Local sample" } as const
 
   yield* tx.insert(accounts).values({
@@ -36,7 +36,7 @@ export const sampleAccount = Effect.fnUntraced(function*(tx: Transaction, owner:
   })
 
   for (const draft of drafts) {
-    const id = typeid("suggestion").toString() as `suggestion_${string}`
+    const id = SuggestionId.make(typeid("suggestion").toString())
     yield* tx.insert(suggestions).values({
       userId,
       accountId,

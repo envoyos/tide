@@ -150,8 +150,8 @@ export class HealthExplain extends Context.Service<HealthExplain, {
       // Each flag of the day once per run of days it stands: with its explanation, or two hours after without.
       const send = Effect.fnUntraced(function*(userId: UserId, accountId: AccountId, handle: string, day: string) {
         const [row] = yield* db.select().from(accountHealthDaily).where(and(
-          eq(accountHealthDaily.userId, userId as `user_${string}`),
-          eq(accountHealthDaily.accountId, accountId as `account_${string}`),
+          eq(accountHealthDaily.userId, userId),
+          eq(accountHealthDaily.accountId, accountId),
           eq(accountHealthDaily.day, day)
         )).pipe(Effect.orDie)
         if (row === undefined) return
@@ -190,8 +190,8 @@ export class HealthExplain extends Context.Service<HealthExplain, {
             const yesterday = dayOf(now.epochMilliseconds - DAY, timeZone)
             for (const account of yield* accounts.list(userId)) {
               const [done] = yield* db.select({ day: accountHealthDaily.day }).from(accountHealthDaily).where(and(
-                eq(accountHealthDaily.userId, userId as `user_${string}`),
-                eq(accountHealthDaily.accountId, account.id as `account_${string}`),
+                eq(accountHealthDaily.userId, userId),
+                eq(accountHealthDaily.accountId, account.id),
                 eq(accountHealthDaily.day, yesterday)
               )).pipe(Effect.orDie)
               if (done === undefined) {

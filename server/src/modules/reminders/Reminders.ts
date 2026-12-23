@@ -5,7 +5,7 @@ import { effectiveDraft, type SkipReason } from "@envoyos/tide-domain/suggestion
 import type { Suggestion } from "@envoyos/tide-domain/suggestions/Suggestion"
 
 import { LiveEvent } from "@envoyos/tide-domain/events/LiveEvent"
-import type { ReminderId, SuggestionId, UserId } from "@envoyos/tide-domain/Ids"
+import type { MediaId, ReminderId, SuggestionId, UserId } from "@envoyos/tide-domain/Ids"
 import { openInX, reminderMessage } from "@envoyos/tide-domain/notifications/Messages"
 import { sendableAt } from "@envoyos/tide-domain/notifications/Notification"
 import { Reminder } from "@envoyos/tide-domain/plan/Plan"
@@ -86,11 +86,11 @@ export class Reminders extends Context.Service<Reminders, {
       const posting = yield* Posting
       const notifications = yield* Notifications
       const live = yield* LiveEvents
-      const owner = (userId: UserId) => userId as `user_${string}`
+      const owner = (userId: UserId) => userId
 
       const find = Effect.fnUntraced(function*(userId: UserId, id: ReminderId) {
         const [row] = yield* db.select().from(reminders).where(
-          and(eq(reminders.userId, owner(userId)), eq(reminders.id, id as `reminder_${string}`))
+          and(eq(reminders.userId, owner(userId)), eq(reminders.id, id))
         ).pipe(Effect.orDie)
         return row
       })
@@ -98,7 +98,7 @@ export class Reminders extends Context.Service<Reminders, {
       const ofSuggestion = Effect.fn("Reminders.ofSuggestion")(function*(userId: UserId, suggestionId: SuggestionId) {
         const rows = yield* db.select().from(reminders).where(and(
           eq(reminders.userId, owner(userId)),
-          eq(reminders.suggestionId, suggestionId as `suggestion_${string}`)
+          eq(reminders.suggestionId, suggestionId)
         )).orderBy(asc(reminders.createdAt), asc(reminders.id)).pipe(Effect.orDie)
         return rows.map((row) =>
           new Reminder({
@@ -138,15 +138,15 @@ export class Reminders extends Context.Service<Reminders, {
 
       const cancel = (userId: UserId, id: ReminderId) =>
         db.update(reminders).set({ status: "cancelled" }).where(
-          and(eq(reminders.userId, owner(userId)), eq(reminders.id, id as `reminder_${string}`))
+          and(eq(reminders.userId, owner(userId)), eq(reminders.id, id))
         ).pipe(Effect.orDie)
 
       // Keep download tickets out of notification history. The owner redeems each link on Tide.
-      const imagesOf = Effect.fnUntraced(function*(userId: UserId, mediaIds: ReadonlyArray<string>) {
+      const imagesOf = Effect.fnUntraced(function*(userId: UserId, mediaIds: ReadonlyArray<MediaId>) {
         if (mediaIds.length === 0) return []
         const rows = yield* db.select().from(storedMedia).where(and(
           eq(storedMedia.userId, owner(userId)),
-          inArray(storedMedia.id, mediaIds as Array<`media_${string}`>),
+          inArray(storedMedia.id, mediaIds),
           isNotNull(storedMedia.confirmedAt)
         )).pipe(Effect.orDie)
         return mediaIds.filter((id) => rows.some((row) => row.id === id))
@@ -214,7 +214,7 @@ export class Reminders extends Context.Service<Reminders, {
           return { _tag: "Gone" } as const
         }
         yield* db.update(reminders).set({ status: "sent" }).where(
-          and(eq(reminders.userId, owner(userId)), eq(reminders.id, id as `reminder_${string}`))
+          and(eq(reminders.userId, owner(userId)), eq(reminders.id, id))
         ).pipe(Effect.orDie)
         yield* live.publish(
           userId,

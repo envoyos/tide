@@ -105,11 +105,11 @@ layer(TestFeatures)("Captures, raw first", (it) => {
         )
         yield* drain(user.id, "capture.parse")
         const [row] = yield* db.select().from(capturesTable).where(
-          eq(capturesTable.id, receipt.captureId as `capture_${string}`)
+          eq(capturesTable.id, receipt.captureId)
         )
         const stored = JSON.parse(gunzipSync(Option.getOrThrow(yield* storage.get(row!.storageKey)).body).toString())
         const failures = yield* db.select().from(parseFailures).where(
-          eq(parseFailures.captureId, receipt.captureId as `capture_${string}`)
+          eq(parseFailures.captureId, receipt.captureId)
         )
 
         assert.deepStrictEqual([receipt.kept, receipt.quarantined, row?.status, row?.quarantined], [2, 1, "partial", 1])
@@ -130,7 +130,7 @@ layer(TestFeatures)("Captures, raw first", (it) => {
         )
         yield* drain(user.id, "capture.parse")
         const [row] = yield* db.select().from(capturesTable).where(
-          eq(capturesTable.id, receipt.captureId as `capture_${string}`)
+          eq(capturesTable.id, receipt.captureId)
         )
 
         assert.deepStrictEqual([receipt.kept, row?.status], [1, "quarantined"])
@@ -151,7 +151,7 @@ layer(TestFeatures)("Captures, raw first", (it) => {
           ])
         )
         const [row] = yield* db.select().from(capturesTable).where(
-          eq(capturesTable.id, receipt.captureId as `capture_${string}`)
+          eq(capturesTable.id, receipt.captureId)
         )
         const stored = gunzipSync(Option.getOrThrow(yield* storage.get(row!.storageKey)).body).toString()
 
@@ -241,7 +241,7 @@ layer(TestFeatures)("Captures, raw first", (it) => {
         )
         yield* drain(user.id, "capture.parse")
         const [row] = yield* db.select().from(capturesTable).where(
-          eq(capturesTable.id, receipt.captureId as `capture_${string}`)
+          eq(capturesTable.id, receipt.captureId)
         )
 
         assert.deepStrictEqual(
@@ -260,14 +260,14 @@ layer(TestFeatures)("Captures, raw first", (it) => {
         const { user } = yield* ownerFixture
         const captureId = yield* ingest(user.id, [responseRecord("HomeTimeline")])
         const [row] = yield* db.select().from(capturesTable).where(
-          eq(capturesTable.id, captureId as `capture_${string}`)
+          eq(capturesTable.id, captureId)
         )
         const object = Option.getOrThrow(yield* storage.get(row!.storageKey))
         yield* storage.delete(row!.storageKey)
 
         const gone = yield* parsing.parse(user.id, captureId)
         const [failed] = yield* db.select().from(capturesTable).where(
-          eq(capturesTable.id, captureId as `capture_${string}`)
+          eq(capturesTable.id, captureId)
         )
         yield* storage.put(row!.storageKey, { body: object.body, contentType: "application/gzip" })
         const again = yield* parsing.parse(user.id, captureId)
@@ -286,7 +286,7 @@ layer(TestFeatures)("Captures, raw first", (it) => {
         const receipt = yield* (yield* Captures).receive(user.id, device, upload([responseRecord("HomeTimeline")]))
         yield* drain(user.id, "capture.parse")
         const [row] = yield* db.select().from(capturesTable).where(
-          eq(capturesTable.id, receipt.captureId as `capture_${string}`)
+          eq(capturesTable.id, receipt.captureId)
         )
         yield* storage.put(row!.storageKey, { body: new TextEncoder().encode("garbage"), contentType: "text/plain" })
 
@@ -303,7 +303,7 @@ layer(TestFeatures)("Captures, raw first", (it) => {
 
         const captureId = yield* ingest(user.id, [responseRecord("HomeTimeline"), huge as never])
         const operations = yield* db.select().from(captureOperations).where(
-          eq(captureOperations.captureId, captureId as `capture_${string}`)
+          eq(captureOperations.captureId, captureId)
         ).orderBy(captureOperations.operation)
 
         assert.deepStrictEqual(operations.map((row) => [row.operation, row.failures, row.firstFailure]), [
@@ -320,7 +320,7 @@ layer(TestFeatures)("Captures, raw first", (it) => {
 
         const captureId = yield* ingest(user.id, [responseRecord("HomeTimeline", { body: renamed })])
         const [failure] = yield* db.select().from(parseFailures).where(
-          eq(parseFailures.captureId, captureId as `capture_${string}`)
+          eq(parseFailures.captureId, captureId)
         )
 
         assert.deepStrictEqual(failure?.samples, [{
@@ -348,7 +348,7 @@ layer(TestFeatures)("Captures, raw first", (it) => {
         const captureId = yield* ingest(user.id, [report as never])
         yield* (yield* CaptureParsing).parse(user.id, captureId)
         const rows = yield* db.select().from(unknownOperations).where(
-          eq(unknownOperations.userId, user.id as `user_${string}`)
+          eq(unknownOperations.userId, user.id)
         )
 
         assert.deepStrictEqual(rows.map((row) => [row.operation, row.pageKind, row.bytes, row.queryId]), [
@@ -365,7 +365,7 @@ layer(TestFeatures)("Captures, raw first", (it) => {
           responseRecord("HomeTimeline", { viewer: VIEWER }),
           responseRecord("HomeTimeline", { viewer: VIEWER })
         ])
-        const served = yield* db.select().from(sightings).where(eq(sightings.userId, user.id as `user_${string}`))
+        const served = yield* db.select().from(sightings).where(eq(sightings.userId, user.id))
 
         assert.strictEqual(served.length, 5)
       }))
@@ -384,7 +384,7 @@ layer(TestFeatures)("Captures, raw first", (it) => {
           firstSeenAt: posts.firstSeenAt,
           lastSeenAt: posts.lastSeenAt
         }).from(posts).where(and(
-          eq(posts.userId, user.id as `user_${string}`),
+          eq(posts.userId, user.id),
           eq(posts.xPostId, post)
         ))
 

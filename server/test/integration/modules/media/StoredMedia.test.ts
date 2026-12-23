@@ -50,7 +50,7 @@ layer(TestFeatures)("StoredMedia", (it) => {
         const { user } = yield* ownerFixture
 
         const result = yield* (yield* StoredMedia).copyPost(user.id, TWO_PHOTOS)
-        const rows = yield* db.select().from(storedMedia).where(eq(storedMedia.userId, user.id as `user_${string}`))
+        const rows = yield* db.select().from(storedMedia).where(eq(storedMedia.userId, user.id))
           .orderBy(storedMedia.n)
         const stored = yield* Effect.forEach(rows, (row) => storage.head(row.key))
 
@@ -129,7 +129,7 @@ layer(TestFeatures)("StoredMedia", (it) => {
         const media = yield* StoredMedia
         const { user } = yield* ownerFixture
         yield* media.copyPost(user.id, TWO_PHOTOS)
-        const [row] = yield* db.select().from(storedMedia).where(eq(storedMedia.userId, user.id as `user_${string}`))
+        const [row] = yield* db.select().from(storedMedia).where(eq(storedMedia.userId, user.id))
 
         const link = yield* media.link(user.id, row!.id as MediaId)
 
@@ -144,7 +144,7 @@ layer(TestFeatures)("StoredMedia", (it) => {
         const other = yield* ownerFixture
         yield* media.copyPost(owner.user.id, TWO_PHOTOS)
         const [row] = yield* db.select().from(storedMedia).where(
-          eq(storedMedia.userId, owner.user.id as `user_${string}`)
+          eq(storedMedia.userId, owner.user.id)
         )
 
         const error = yield* Effect.flip(media.link(other.user.id, row!.id as MediaId))
@@ -162,7 +162,7 @@ layer(TestFeatures)("StoredMedia", (it) => {
 
         yield* ingest(user.id, [responseRecord("TweetDetail", { viewer: AUTHOR })])
         yield* drain(user.id, "media.copy")
-        const rows = yield* db.select().from(storedMedia).where(eq(storedMedia.userId, user.id as `user_${string}`))
+        const rows = yield* db.select().from(storedMedia).where(eq(storedMedia.userId, user.id))
 
         assert.strictEqual(rows.length, 6)
       }))

@@ -40,7 +40,7 @@ export class Engagement extends Context.Service<Engagement, {
     Engagement,
     Engagement.of({
       save: Effect.fn("Engagement.save")(function*(executor: Executor, userId: UserId, rows: EngagementRows) {
-        const owner = userId as `user_${string}`
+        const owner = userId
         // The latest sighting of each notification: X rewords one as more people join it ("and 3 others").
         const latest = new Map<string, Row<typeof xNotifications>>()
         for (const row of rows.notifications) {

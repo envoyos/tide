@@ -27,7 +27,7 @@ layer(TestFeatures)("Engagement", (it) => {
         ])
         yield* ingest(user.id, [responseRecord("NotificationsTimeline", { capturedAt: Date.UTC(2026, 11, 9, 10) })])
         const rows = yield* db.select({ message: xNotifications.message }).from(xNotifications).where(and(
-          eq(xNotifications.userId, user.id as `user_${string}`),
+          eq(xNotifications.userId, user.id),
           like(xNotifications.message, "Sample One%")
         ))
 
@@ -42,7 +42,7 @@ layer(TestFeatures)("Engagement", (it) => {
         yield* (yield* Accounts).create(user.id, accountInput(VIEWER.handle))
 
         yield* ingest(user.id, [responseRecord("NotificationsTimeline", { viewer: VIEWER })])
-        const liked = yield* db.select().from(interactions).where(eq(interactions.userId, user.id as `user_${string}`))
+        const liked = yield* db.select().from(interactions).where(eq(interactions.userId, user.id))
           .orderBy(interactions.xUserId)
 
         assert.deepStrictEqual(
@@ -59,7 +59,7 @@ layer(TestFeatures)("Engagement", (it) => {
         const db = yield* Database
         const { user } = yield* ownerFixture
         yield* (yield* Accounts).create(user.id, accountInput(VIEWER.handle))
-        const owner = user.id as `user_${string}`
+        const owner = user.id
 
         yield* ingest(user.id, [responseRecord("NotificationsTimeline", { capturedAt: Date.UTC(2026, 11, 9, 10) })])
         yield* ingest(user.id, [responseRecord("NotificationsTimeline", { capturedAt: Date.UTC(2026, 11, 9, 11) })])

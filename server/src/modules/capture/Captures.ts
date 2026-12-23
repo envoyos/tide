@@ -2,7 +2,7 @@ import { IngestReceipt, MAX_BATCH_RECORDS } from "@envoyos/tide-domain/capture/C
 import { CAPTURE_HEALTH_DAYS, CaptureHealth, type OperationHealth } from "@envoyos/tide-domain/capture/CaptureHealth"
 import { driftOf } from "@envoyos/tide-domain/capture/Drift"
 import { type Conflict, InvalidRequest } from "@envoyos/tide-domain/Errors"
-import { type AccountId, type DeviceId, RequestId, type UserId } from "@envoyos/tide-domain/Ids"
+import { type AccountId, CaptureId, type DeviceId, RequestId, type UserId } from "@envoyos/tide-domain/Ids"
 import { captureRule, isBackground } from "@envoyos/tide-x/Operations"
 import { PARSER_VERSION } from "@envoyos/tide-x/ParserVersion"
 import { and, desc, eq, gte, inArray, isNotNull, isNull, lt, or, sql } from "drizzle-orm"
@@ -108,7 +108,7 @@ export class Captures extends Context.Service<Captures, {
 
       const existing = (userId: UserId, batchId: string) =>
         db.select().from(captures).where(
-          and(eq(captures.userId, userId as `user_${string}`), eq(captures.batchId, batchId))
+          and(eq(captures.userId, userId), eq(captures.batchId, batchId))
         )
           .pipe(Effect.map((rows) => rows[0]), Effect.orDie)
 
@@ -178,7 +178,7 @@ export class Captures extends Context.Service<Captures, {
         const count = (tag: string) => fates.filter((fate) => fate._tag === tag).length
 
         const now = yield* DateTime.now
-        const id = typeid("capture").toString() as `capture_${string}`
+        const id = CaptureId.make(typeid("capture").toString())
         const storageKey = `users/${userId}/captures/${DateTime.formatIso(now).slice(0, 10)}/${id}.json.gz`
         const sentAt = Predicate.hasProperty(envelope, "sentAt") && Predicate.isNumber(envelope.sentAt)
           ? envelope.sentAt
@@ -198,9 +198,9 @@ export class Captures extends Context.Service<Captures, {
         const skewed = sentAt !== undefined && Math.abs(sentAt - now.epochMilliseconds) >= CLOCK_SKEW_MS
         const row = yield* db.transaction(Effect.fnUntraced(function*(tx) {
           const [created] = yield* tx.insert(captures).values({
-            userId: userId as `user_${string}`,
+            userId,
             id,
-            deviceId: deviceId as `device_${string}`,
+            deviceId,
             batchId,
             extension,
             receivedAt: now,
@@ -230,7 +230,7 @@ export class Captures extends Context.Service<Captures, {
 
       const attributePending = Effect.fn("Captures.attributePending")(function*(userId: UserId) {
         const pending = yield* db.select({ id: captures.id }).from(captures).where(and(
-          eq(captures.userId, userId as `user_${string}`),
+          eq(captures.userId, userId),
           eq(captures.attributed, false),
           inArray(captures.status, ["parsed", "partial"])
         )).pipe(Effect.orDie)
@@ -258,7 +258,7 @@ export class Captures extends Context.Service<Captures, {
       }).pipe(Effect.withSpan("Captures.sweep"))
 
       const health = Effect.fn("Captures.health")(function*(userId: UserId) {
-        const owner = userId as `user_${string}`
+        const owner = userId
         const since = DateTime.subtract(yield* DateTime.now, { days: CAPTURE_HEALTH_DAYS })
         const active = yield* accounts.list(userId)
         // Keep the all-time last upload even when the account has been silent for the whole reporting week.

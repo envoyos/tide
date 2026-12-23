@@ -11,7 +11,7 @@ import {
   startDecision
 } from "@envoyos/tide-domain/cycles/Cycle"
 import { Conflict, CycleRunning, NotFound } from "@envoyos/tide-domain/Errors"
-import type { AccountId, CycleId, DeviceId, MemoryId, UserId } from "@envoyos/tide-domain/Ids"
+import { type AccountId, CycleId, type DeviceId, type MemoryId, type UserId } from "@envoyos/tide-domain/Ids"
 import { escapeMarkdown, missedCycleMessage } from "@envoyos/tide-domain/notifications/Messages"
 import { WAITING_DAYS } from "@envoyos/tide-domain/people/Waiting"
 import { learnedMessage } from "@envoyos/tide-domain/telegram/Messages"
@@ -110,7 +110,7 @@ export class Cycles extends Context.Service<Cycles, {
       const settings = yield* UserSettings
       const notifications = yield* Notifications
       const arms = yield* ExperimentArms
-      const mine = (userId: UserId) => eq(cycles.userId, userId as `user_${string}`)
+      const mine = (userId: UserId) => eq(cycles.userId, userId)
 
       const running = (userId: UserId) =>
         db.select().from(cycles).where(and(mine(userId), eq(cycles.status, "running"))).pipe(
@@ -135,8 +135,8 @@ export class Cycles extends Context.Service<Cycles, {
         )
 
       const newsOf = Effect.fnUntraced(function*(userId: UserId, account: Account, since: DateTime.Utc) {
-        const owner = userId as `user_${string}`
-        const id = account.id as `account_${string}`
+        const owner = userId
+        const id = account.id
         const total = (rows: Effect.Effect<Array<{ n: number }>, unknown>) =>
           rows.pipe(Effect.map(([row]) => row?.n ?? 0), Effect.orDie)
 
@@ -269,11 +269,11 @@ export class Cycles extends Context.Service<Cycles, {
             yield* tx.update(cycles).set({ status: "abandoned" }).where(and(mine(userId), eq(cycles.id, current!.id)))
           }
           const [row] = yield* tx.insert(cycles).values({
-            userId: userId as `user_${string}`,
-            id: typeid("cycle").toString() as `cycle_${string}`,
+            userId,
+            id: CycleId.make(typeid("cycle").toString()),
             trigger,
             client: by.client,
-            deviceId: by.deviceId as `device_${string}` | null,
+            deviceId: by.deviceId,
             status: "running",
             since: sinceOf(last?.startedAt ?? null, now),
             startedAt: now,
@@ -331,7 +331,7 @@ export class Cycles extends Context.Service<Cycles, {
 
       // What a cycle wrote, from the events labelled with its id, per account.
       const countsOf = Effect.fnUntraced(function*(userId: UserId, id: CycleId) {
-        const owner = userId as `user_${string}`
+        const owner = userId
         const suggestionRows = yield* db.select({
           accountId: suggestions.accountId,
           kind: suggestionEvents.kind,
@@ -384,7 +384,7 @@ export class Cycles extends Context.Service<Cycles, {
         id: CycleId,
         summary: string
       ) {
-        const [row] = yield* db.select().from(cycles).where(and(mine(userId), eq(cycles.id, id as `cycle_${string}`)))
+        const [row] = yield* db.select().from(cycles).where(and(mine(userId), eq(cycles.id, id)))
           .pipe(Effect.orDie)
         // A cycle another device started is not this caller's to finish.
         if (row === undefined || row.deviceId !== deviceId) return yield* new NotFound({ resource: "cycle", id })
@@ -408,7 +408,7 @@ export class Cycles extends Context.Service<Cycles, {
             memory,
             and(eq(memory.userId, memoryEvents.userId), eq(memory.id, memoryEvents.memoryId))
           ).where(and(
-            eq(memoryEvents.userId, userId as `user_${string}`),
+            eq(memoryEvents.userId, userId),
             sql`${memoryEvents.by}->>'cycleId' = ${id}`,
             inArray(memoryEvents.kind, ["created", "promoted"]),
             ne(memory.status, "retired")
@@ -453,7 +453,7 @@ export class Cycles extends Context.Service<Cycles, {
         const [row] = yield* db.select({ id: cycles.id }).from(cycles).where(and(
           mine(userId),
           eq(cycles.status, "running"),
-          eq(cycles.deviceId, deviceId as `device_${string}`)
+          eq(cycles.deviceId, deviceId)
         )).pipe(Effect.orDie)
         return row === undefined ? null : row.id as CycleId
       })

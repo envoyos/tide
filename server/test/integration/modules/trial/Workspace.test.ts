@@ -2,6 +2,7 @@ import { assert, it } from "@effect/vitest"
 import { Exchange } from "@envoyos/sdk/Installation"
 import { TideApi } from "@envoyos/tide-domain/Api"
 import { ContractVersion } from "@envoyos/tide-domain/Contract"
+import { UserId } from "@envoyos/tide-domain/Ids"
 import { TrialSession } from "@envoyos/tide-domain/trial/Workspace"
 import { eq, sql } from "drizzle-orm"
 import { ConfigProvider, Deferred, Effect, Fiber, Layer, Schema } from "effect"
@@ -225,7 +226,7 @@ it.live(
       yield* expireTrials
       assert.deepStrictEqual((yield* rows()).map((r) => r.grant), [second.id])
       assert.deepStrictEqual(
-        yield* db.select().from(users).where(eq(users.id, fromUUID(guest, "user") as `user_${string}`)),
+        yield* db.select().from(users).where(eq(users.id, UserId.make(fromUUID(guest, "user")))),
         []
       )
       assert.strictEqual(external, 0)

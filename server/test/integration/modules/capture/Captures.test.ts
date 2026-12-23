@@ -37,7 +37,7 @@ layer(TestFeatures)("Captures", (it) => {
 
         const receipt = yield* captures.receive(user.id, device, upload(records))
         const [row] = yield* db.select().from(capturesTable).where(
-          eq(capturesTable.id, receipt.captureId as `capture_${string}`)
+          eq(capturesTable.id, receipt.captureId)
         )
         const stored = yield* storage.get(row!.storageKey)
         const kept = JSON.parse(gunzipSync(Option.getOrThrow(stored).body).toString("utf8"))
@@ -65,7 +65,7 @@ layer(TestFeatures)("Captures", (it) => {
 
         const receipt = yield* (yield* Captures).receive(user.id, device, upload([responseRecord("HomeTimeline")]))
         const [row] = yield* db.select().from(capturesTable).where(
-          eq(capturesTable.id, receipt.captureId as `capture_${string}`)
+          eq(capturesTable.id, receipt.captureId)
         )
         const stored = yield* storage.get(row!.storageKey)
         const { records: _records, ...envelope } = JSON.parse(gunzipSync(Option.getOrThrow(stored).body).toString())
@@ -86,7 +86,7 @@ layer(TestFeatures)("Captures", (it) => {
 
         const receipt = yield* (yield* Captures).receive(user.id, device, upload([responseRecord("FavoriteTweet")]))
         const [row] = yield* db.select().from(capturesTable).where(
-          eq(capturesTable.id, receipt.captureId as `capture_${string}`)
+          eq(capturesTable.id, receipt.captureId)
         )
         const stored = yield* storage.get(row!.storageKey)
         const kept = JSON.parse(gunzipSync(Option.getOrThrow(stored).body).toString("utf8"))
@@ -103,7 +103,7 @@ layer(TestFeatures)("Captures", (it) => {
 
         const first = yield* captures.receive(user.id, device, batch)
         const second = yield* captures.receive(user.id, device, batch)
-        const rows = yield* db.select().from(capturesTable).where(eq(capturesTable.userId, user.id as `user_${string}`))
+        const rows = yield* db.select().from(capturesTable).where(eq(capturesTable.userId, user.id))
 
         assert.deepStrictEqual([second.captureId, second.duplicate, rows.length], [first.captureId, true, 1])
       }))
@@ -150,7 +150,7 @@ layer(TestFeatures)("Captures", (it) => {
         const { user } = yield* ownerFixture
         const owner = reference(user.id)
         const receipt = yield* (yield* Captures).receive(user.id, device, upload([responseRecord("HomeTimeline")]))
-        const id = receipt.captureId as `capture_${string}`
+        const id = receipt.captureId
         // Core took the intent, and its run ended without a parse; two hours on the capture is still stored. The
         // capture is moved back rather than the clock forward, so no other suite's capture is due; the minute keeps
         // the second ask from landing on the first one's millisecond.
@@ -178,13 +178,13 @@ layer(TestFeatures)("Captures", (it) => {
         yield* TestClock.adjust("20 days")
         const young = yield* captures.receive(user.id, device, upload([responseRecord("HomeTimeline")]))
         const [oldRow] = yield* db.select().from(capturesTable).where(
-          eq(capturesTable.id, old.captureId as `capture_${string}`)
+          eq(capturesTable.id, old.captureId)
         )
         yield* TestClock.adjust("11 days")
 
         yield* captures.sweep
         const left = yield* db.select({ id: capturesTable.id }).from(capturesTable).where(
-          and(eq(capturesTable.userId, user.id as `user_${string}`))
+          and(eq(capturesTable.userId, user.id))
         )
 
         assert.deepStrictEqual(left.map((row) => row.id as string), [young.captureId as string])
@@ -199,13 +199,13 @@ layer(TestFeatures)("Captures", (it) => {
         const { user } = yield* ownerFixture
         const old = yield* captures.receive(user.id, device, upload([responseRecord("HomeTimeline")]))
         const [row] = yield* db.select().from(capturesTable).where(
-          eq(capturesTable.id, old.captureId as `capture_${string}`)
+          eq(capturesTable.id, old.captureId)
         )
         yield* TestClock.adjust("45 days")
 
         yield* captures.sweep
         const left = yield* db.select({ id: capturesTable.id }).from(capturesTable).where(
-          eq(capturesTable.userId, user.id as `user_${string}`)
+          eq(capturesTable.userId, user.id)
         )
 
         assert.deepStrictEqual(left.map((each) => each.id as string), [old.captureId as string])
