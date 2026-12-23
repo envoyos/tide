@@ -2,7 +2,7 @@
   "type": "base",
   "version": "10",
   "dialect": "postgres",
-  "id": "8126315d-dc34-4b0c-94d5-677e703fd7d4",
+  "id": "12762f31-f3c3-4e80-ba15-35e28275e938",
   "prevIds": [
     "00000000-0000-0000-0000-000000000000"
   ],
@@ -974,25 +974,6 @@
         "n|type|public.telegram_threads",
         "n|rel|public.telegram_threads_pkey",
         "n|rel|public.telegram_threads_link_key"
-      ],
-      "reads": [
-        "n|sch|public"
-      ]
-    },
-    {
-      "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "transfers"
-      ],
-      "writes": [
-        "s|tbl|public.transfers",
-        "n|tbl|public.transfers",
-        "e|tbl|public.transfers",
-        "n|rel|public.transfers",
-        "n|type|public.transfers",
-        "n|rel|public.transfers_pkey"
       ],
       "reads": [
         "n|sch|public"
@@ -5739,12 +5720,6 @@
     {
       "schema": "public",
       "name": "telegram_threads",
-      "isRlsEnabled": false,
-      "entityType": "tables"
-    },
-    {
-      "schema": "public",
-      "name": "transfers",
       "isRlsEnabled": false,
       "entityType": "tables"
     },
@@ -11385,6 +11360,19 @@
     {
       "schema": "public",
       "table": "stored_media",
+      "name": "upload",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "stored_media",
       "name": "created_at",
       "type": "timestamp with time zone",
       "typeSchema": null,
@@ -11972,97 +11960,6 @@
       "table": "telegram_threads",
       "name": "conversation_id",
       "type": "uuid",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "entityType": "columns"
-    },
-    {
-      "schema": "public",
-      "table": "transfers",
-      "name": "digest",
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "entityType": "columns"
-    },
-    {
-      "schema": "public",
-      "table": "transfers",
-      "name": "key",
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "entityType": "columns"
-    },
-    {
-      "schema": "public",
-      "table": "transfers",
-      "name": "upload",
-      "type": "integer",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "entityType": "columns"
-    },
-    {
-      "schema": "public",
-      "table": "transfers",
-      "name": "expires",
-      "type": "bigint",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "entityType": "columns"
-    },
-    {
-      "schema": "public",
-      "table": "transfers",
-      "name": "bytes",
-      "type": "integer",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "entityType": "columns"
-    },
-    {
-      "schema": "public",
-      "table": "transfers",
-      "name": "contentType",
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "entityType": "columns"
-    },
-    {
-      "schema": "public",
-      "table": "transfers",
-      "name": "body",
-      "type": "text",
       "typeSchema": null,
       "notNull": false,
       "dimensions": 0,
@@ -17858,16 +17755,6 @@
       "name": "telegram_threads_pkey",
       "columns": [
         "user_id"
-      ],
-      "nameExplicit": false,
-      "entityType": "pks"
-    },
-    {
-      "schema": "public",
-      "table": "transfers",
-      "name": "transfers_pkey",
-      "columns": [
-        "digest"
       ],
       "nameExplicit": false,
       "entityType": "pks"

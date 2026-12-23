@@ -608,6 +608,7 @@ CREATE TABLE "stored_media" (
 	"width" integer,
 	"height" integer,
 	"source_url" text,
+	"upload" text,
 	"created_at" timestamp with time zone NOT NULL,
 	"confirmed_at" timestamp with time zone,
 	CONSTRAINT "stored_media_pkey" PRIMARY KEY("user_id","id")
@@ -670,16 +671,6 @@ CREATE TABLE "telegram_threads" (
 	"user_id" uuid PRIMARY KEY,
 	"link" uuid NOT NULL UNIQUE,
 	"conversation_id" uuid
-);
---> statement-breakpoint
-CREATE TABLE "transfers" (
-	"digest" text PRIMARY KEY,
-	"key" text NOT NULL,
-	"upload" integer NOT NULL,
-	"expires" bigint NOT NULL,
-	"bytes" integer NOT NULL,
-	"contentType" text NOT NULL,
-	"body" text
 );
 --> statement-breakpoint
 CREATE TABLE "trends" (
