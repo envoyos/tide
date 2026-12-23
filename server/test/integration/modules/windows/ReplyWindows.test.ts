@@ -1,5 +1,5 @@
 import { assert, describe, layer } from "@effect/vitest"
-import type { SuggestionId, UserId, XPostId, XUserId } from "@envoyos/tide-domain/Ids"
+import { type UserId, XPostId, XUserId } from "@envoyos/tide-domain/Ids"
 import { and, eq } from "drizzle-orm"
 import { Transport } from "effect/chat/ChatError"
 import * as ChatTest from "effect/chat/ChatTest"
@@ -25,8 +25,8 @@ import { savePosts } from "../../../utils/TestCaptures.ts"
 import { TestFeatures } from "../../../utils/TestFeatures.ts"
 import { drain } from "../../../utils/TestWork.ts"
 
-const ME = "100" as XUserId
-const CAP = fullPerson({ id: "301" as XUserId, handle: "cap" })
+const ME = XUserId.make("100")
+const CAP = fullPerson({ id: XUserId.make("301"), handle: "cap" })
 const ANGLES = {
   angles: [
     { angle: "Ask what broke first", text: "What broke first when you moved?", why: "He asks for stories." },
@@ -46,9 +46,9 @@ layer(TestFeatures)("ReplyWindows", (it) => {
     yield* (yield* People).save(yield* Database, user.id, [{ user: CAP, seenAt: now }])
     yield* (yield* Memory).write(user.id, { kind: "owner" }, circleEntry(CAP.id, "peers"))
     const post = plainPost({
-      id: postId as XPostId,
+      id: XPostId.make(postId),
       authorId: CAP.id,
-      conversationId: postId as XPostId,
+      conversationId: XPostId.make(postId),
       text: "Moved our retries to typed errors.",
       createdAt: DateTime.subtract(now, { minutes: 5 })
     })
@@ -75,7 +75,7 @@ layer(TestFeatures)("ReplyWindows", (it) => {
         yield* drain(user.id, "window.open")
         const again = yield* (yield* WindowClaims).consider(user.id, [post])
         const row = yield* rowOf(user.id, post.id)
-        const { suggestion } = yield* (yield* Suggestions).get(user.id, row!.suggestionId as SuggestionId)
+        const { suggestion } = yield* (yield* Suggestions).get(user.id, row!.suggestionId!)
         const chat = yield* ChatTest.ChatTest
         const messages = yield* chat.messages(thread)
         const buttons = yield* Effect.forEach(["wa", "wk", "ws"], (id) => chat.click(messages[0]!.id, id))

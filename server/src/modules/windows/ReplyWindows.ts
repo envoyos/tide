@@ -1,6 +1,6 @@
 import type { NotFound } from "@envoyos/tide-domain/Errors"
 import { LiveEvent } from "@envoyos/tide-domain/events/LiveEvent"
-import type { AccountId, SuggestionId, UserId, XPostId } from "@envoyos/tide-domain/Ids"
+import { type AccountId, SuggestionId, type UserId, type XPostId } from "@envoyos/tide-domain/Ids"
 import { reciprocityLine } from "@envoyos/tide-domain/people/PeopleStats"
 import { isQuiet } from "@envoyos/tide-domain/settings/Settings"
 import { OpenStatus } from "@envoyos/tide-domain/suggestions/Lifecycle"
@@ -20,6 +20,7 @@ import * as Duration from "effect/Duration"
 import * as Effect from "effect/Effect"
 import * as Layer from "effect/Layer"
 import * as Result from "effect/Result"
+import * as Schema from "effect/Schema"
 import { Database } from "../../platform/db/Database.ts"
 import { Accounts } from "../accounts/Accounts.ts"
 import { actions } from "../activity/tables.ts"
@@ -95,14 +96,13 @@ export class ReplyWindows extends Context.Service<ReplyWindows, {
 
       // Whether the account already replied to the post: its reply captured, or its own reply request seen.
       const answered = Effect.fnUntraced(function*(userId: UserId, accountId: AccountId, me: string, postId: string) {
-        const owner = userId
         const [reply] = yield* db.select({ n: count() }).from(posts).where(and(
-          eq(posts.userId, owner),
+          eq(posts.userId, userId),
           eq(posts.authorXUserId, me),
           sql`${posts.post}->'replyTo'->>'postId' = ${postId}`
         )).pipe(Effect.orDie)
         const [request] = yield* db.select({ n: count() }).from(actions).where(and(
-          eq(actions.userId, owner),
+          eq(actions.userId, userId),
           eq(actions.accountId, accountId),
           eq(actions.kind, "reply"),
           eq(actions.xPostId, postId)
@@ -134,7 +134,7 @@ export class ReplyWindows extends Context.Service<ReplyWindows, {
         })
         if (gate !== null) return yield* decide(userId, accountId, postId, "skip", gate)
 
-        // 2. Quiet hours or a pause: nothing could reach the owner while the post is fresh.
+        // 2. Quiet hours or a pause: nothing could reach the userId while the post is fresh.
         const paused = user.notifications.pausedUntil !== null &&
           DateTime.isGreaterThan(user.notifications.pausedUntil, now)
         if (isQuiet(user, now) || paused) {
@@ -211,9 +211,9 @@ export class ReplyWindows extends Context.Service<ReplyWindows, {
         ).pipe(Effect.result)
         if (Result.isFailure(created)) {
           const error = created.failure
-          return error._tag === "Conflict" && error.existingId !== undefined
+          return error._tag === "Conflict" && Schema.is(SuggestionId)(error.existingId)
             ? yield* decide(userId, accountId, postId, "skip", "openSuggestion", {
-              suggestionId: error.existingId as SuggestionId
+              suggestionId: error.existingId
             })
             : yield* decide(userId, accountId, postId, "skip", error._tag)
         }
@@ -275,9 +275,9 @@ export class ReplyWindows extends Context.Service<ReplyWindows, {
           if (card === undefined || row.pingedAt === null || row.suggestionId === null) return []
           return [
             new OpenWindow({
-              accountId: row.accountId as AccountId,
+              accountId: row.accountId,
               post: card,
-              suggestionId: row.suggestionId as SuggestionId,
+              suggestionId: row.suggestionId,
               seenAt: row.seenAt,
               pingedAt: row.pingedAt,
               closesAt: DateTime.addDuration(card.post.createdAt, WINDOW_TARGET_AGE),

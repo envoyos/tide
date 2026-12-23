@@ -54,7 +54,7 @@ export class WindowClaims extends Context.Service<WindowClaims, {
       const consider = Effect.fn("WindowClaims.consider")(function*(userId: UserId, posts: ReadonlyArray<XPost>) {
         const now = yield* DateTime.now
         const mine = (yield* accounts.list(userId)).filter((account) => account.xUserId !== null)
-        const own = new Set(mine.map((account) => account.xUserId as string))
+        const own = new Set(mine.flatMap((account) => account.xUserId === null ? [] : [account.xUserId]))
         const fresh = posts.filter((post) =>
           !own.has(post.authorId) && post.replyTo === null && post.repostOf === null &&
           now.epochMilliseconds - post.createdAt.epochMilliseconds < Duration.toMillis(WINDOW_MAX_AGE)
@@ -70,24 +70,22 @@ export class WindowClaims extends Context.Service<WindowClaims, {
           )
           const claimed = fresh.filter((post) => standings.get(post.authorId)?.circle != null)
           if (claimed.length === 0) continue
-          const owner = userId
-          const accountId = account.id
           started += yield* db.transaction(Effect.fnUntraced(function*(tx) {
             yield* tx.insert(replyWindows).values(claimed.map((post) => ({
-              userId: owner,
-              accountId,
+              userId,
+              accountId: account.id,
               postId: post.id,
               authorId: post.authorId,
               seenAt: now
             }))).onConflictDoNothing().pipe(Effect.orDie)
             const rows = yield* tx.select({ postId: replyWindows.postId }).from(replyWindows).where(and(
-              eq(replyWindows.userId, owner),
-              eq(replyWindows.accountId, accountId),
+              eq(replyWindows.userId, userId),
+              eq(replyWindows.accountId, account.id),
               inArray(replyWindows.postId, claimed.map((post) => post.id)),
               isNull(replyWindows.decision)
             )).pipe(Effect.orDie)
             for (const { postId } of rows) {
-              yield* queue(userId, "window.open", { account: reference(accountId), post: postId })
+              yield* queue(userId, "window.open", { account: reference(account.id), post: postId })
             }
             return rows.length
           })).pipe(Effect.orDie)
