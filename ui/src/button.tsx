@@ -98,8 +98,10 @@ export function Button({
   const trigger = useHaptics()
   const press = useCallback(
     (event: MouseEvent<HTMLElement>, details: ButtonActionDetails) => {
-      // A tracked `loading` state ignores presses the way a pending Promise does.
+      // A tracked `loading` state ignores presses the way a pending Promise does. Returning early alone
+      // still lets the browser submit the form.
       if (loading) {
+        event.preventDefault()
         return
       }
       if (haptic) {
@@ -113,7 +115,8 @@ export function Button({
     <ButtonPrimitive
       {...props}
       data-loading={loading || undefined}
-      aria-busy={loading || undefined}
+      aria-busy={loading || props["aria-busy"]}
+      aria-disabled={loading || props["aria-disabled"]}
       className={cn(buttonVariants({ variant, size, shape, block }), className)}
       onClick={press}
     >
