@@ -1,22 +1,22 @@
 import { useAtomMount, useAtomValue } from "@effect/atom-react/Hooks"
-import { Sheet, SheetBody, SheetContent, SheetHeader, SheetTitle } from "@envoyos/tide-ui/sheet"
-import { useHotkey } from "@tanstack/react-hotkeys"
 import { Outlet } from "@tanstack/react-router"
 import type * as Atom from "effect/reactivity/Atom"
 import { type ReactNode, useCallback, useState } from "react"
-import { deferred } from "../../../components/Deferred.tsx"
+import { deferred, idle } from "../../../components/Deferred.tsx"
 import { SignedIn } from "../../../components/SignedIn.tsx"
 import { useSendKeptDones } from "../../../hooks/useWaitingDone.ts"
 import { liveEventAtom } from "../../../lib/live.ts"
 import { MentionPeopleSource } from "../../../providers/MentionPeople.tsx"
 import { BottomTabs } from "../components/BottomTabs.tsx"
 import type { PaletteLink } from "../components/CommandPalette.tsx"
-import { ConnectionNote } from "../components/ConnectionNote.tsx"
-import { GoToShortcuts } from "../components/GoToShortcuts.tsx"
 import { Sidebar } from "../components/Sidebar.tsx"
-import { PALETTE_HOTKEY } from "../model/navigation.ts"
 
 const CommandPalette = deferred(async () => (await import("../components/CommandPalette.tsx")).CommandPalette)
+// None of these show on the first paint: each loads once the browser is idle, the menu sooner when it opens.
+const ConnectionNote = idle(async () => (await import("../components/ConnectionNote.tsx")).ConnectionNote)
+const MenuSheet = idle(async () => (await import("../components/MenuSheet.tsx")).MenuSheet)
+const ShellHotkeys = idle(async () => (await import("../components/ShellHotkeys.tsx")).ShellHotkeys)
+const GoToShortcuts = idle(async () => (await import("../components/GoToShortcuts.tsx")).GoToShortcuts)
 
 interface ShellProps {
   /** How many suggestions wait, from the route, which owns Home's data; read only once someone is signed in. */
@@ -42,12 +42,9 @@ function Frame({ waitingCountAtom, links, ask }: ShellProps) {
     setMenu(false)
     setSearching(true)
   }, [])
+  const toggleSearch = useCallback(() => setSearching((value) => !value), [])
   const [loaded, setLoaded] = useState(false)
   if (searching && !loaded) setLoaded(true)
-  useHotkey(PALETTE_HOTKEY, () => setSearching((value) => !value))
-  useHotkey("/", () => {
-    if (!document.querySelector("[data-table-search]")) search()
-  }, { enabled: !searching, conflictBehavior: "allow" })
   useAtomMount(liveEventAtom)
   useSendKeptDones()
 
@@ -65,17 +62,16 @@ function Frame({ waitingCountAtom, links, ask }: ShellProps) {
         </MentionPeopleSource>
       </main>
       <BottomTabs waitingCount={waitingCount} onMenu={showMenu} />
-      <Sheet side="left" open={menu} onOpenChange={setMenu}>
-        <SheetContent className="max-w-[320px]">
-          <SheetHeader>
-            <SheetTitle>Menu</SheetTitle>
-          </SheetHeader>
-          <SheetBody className="p-0">
-            <Sidebar waitingCount={waitingCount} onSearch={search} onNavigate={closeMenu} />
-          </SheetBody>
-        </SheetContent>
-      </Sheet>
+      <MenuSheet
+        now={menu}
+        open={menu}
+        onOpenChange={setMenu}
+        waitingCount={waitingCount}
+        onSearch={search}
+        onNavigate={closeMenu}
+      />
       {loaded && <CommandPalette open={searching} onOpenChange={setSearching} links={links} />}
+      <ShellHotkeys searching={searching} onToggle={toggleSearch} onSearch={search} />
       <GoToShortcuts />
       {ask}
     </div>

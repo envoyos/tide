@@ -1,4 +1,3 @@
-import { useAtomValue } from "@effect/atom-react/Hooks"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -14,12 +13,10 @@ import {
 } from "@envoyos/tide-ui/dropdown-menu"
 import { type ThemePreference, useTheme } from "@envoyos/tide-ui/theme"
 import { useNavigate } from "@tanstack/react-router"
-import * as AsyncResult from "effect/reactivity/AsyncResult"
-import { EllipsisIcon, LogOutIcon, MonitorIcon, MoonIcon, SettingsIcon, SunIcon, SunMoonIcon } from "lucide-react"
-import { useCallback } from "react"
-import { currentUserAtom } from "../../../atoms/session.ts"
-import { ProfileAvatar } from "../../../components/ProfileAvatar.tsx"
+import { LogOutIcon, MonitorIcon, MoonIcon, SettingsIcon, SunIcon, SunMoonIcon } from "lucide-react"
+import { type ReactNode, useCallback, useState } from "react"
 import { accountUrl } from "../../../lib/api/origins.ts"
+import { type MenuHandoff, standInFocused } from "./MenuStandIn.tsx"
 
 const NAMES: Readonly<Record<ThemePreference, string>> = { system: "System", light: "Light", dark: "Dark" }
 const SETTINGS = <SettingsIcon />
@@ -29,11 +26,16 @@ const SUN = <SunIcon />
 const MOON = <MoonIcon />
 const LOG_OUT = <LogOutIcon />
 
-export function PersonMenu({ onNavigate }: { readonly onNavigate: (() => void) | undefined }) {
+/** Settings, appearance and the account, behind the person's trigger at the foot of the sidebar. */
+export function PersonMenuContent({ onNavigate, label, triggerClassName, children, ...handoff }: MenuHandoff & {
+  readonly onNavigate: (() => void) | undefined
+  readonly label: string
+  readonly triggerClassName: string
+  readonly children: ReactNode
+}) {
   const { preference, setPreference } = useTheme()
-  const user = useAtomValue(currentUserAtom)
-  const name = AsyncResult.isSuccess(user) ? user.value.user.name : "You"
   const navigate = useNavigate()
+  const [focus] = useState(() => standInFocused(handoff))
 
   const settings = useCallback(() => {
     onNavigate?.()
@@ -44,19 +46,15 @@ export function PersonMenu({ onNavigate }: { readonly onNavigate: (() => void) |
   }, [setPreference])
 
   return (
-    <DropdownMenu>
+    <DropdownMenu defaultOpen={handoff.pressed}>
       <DropdownMenuTrigger
         variant="ghost"
         size="icon-sm"
-        aria-label={`${name}, owner workspace: settings, appearance and sign out`}
-        className="h-12 w-full justify-start gap-3 rounded-full px-3 md:max-lg:w-12 md:max-lg:justify-center md:max-lg:px-0"
+        aria-label={label}
+        autoFocus={focus}
+        className={triggerClassName}
       >
-        <ProfileAvatar name={name} size="sm" />
-        <span className="grid min-w-0 text-start md:max-lg:hidden">
-          <span className="truncate">{name}</span>
-          <span className="text-xs text-fg-muted">Owner workspace</span>
-        </span>
-        <EllipsisIcon aria-hidden="true" className="ms-auto md:max-lg:hidden" />
+        {children}
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-[240px]">
         <DropdownMenuGroup>

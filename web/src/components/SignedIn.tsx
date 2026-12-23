@@ -10,7 +10,10 @@ import { keepHeldDones } from "../lib/heldDones.ts"
 import { appName } from "../lib/identity.ts"
 import { rememberRoute } from "../lib/returnRoute.ts"
 import { sessionView } from "../lib/sessionView.ts"
-import { Standalone } from "./layout/Standalone.tsx"
+import { deferred } from "./Deferred.tsx"
+
+// Only a session that ended, or never began, shows these pages; Home never waits for their motion.
+const Standalone = deferred(async () => (await import("./layout/Standalone.tsx")).Standalone)
 
 /**
  * Renders its children for the signed-in user. A visitor never signed in here goes to sign in, coming back after; a
