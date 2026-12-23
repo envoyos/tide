@@ -1,11 +1,11 @@
 import { useMemo } from "react"
 
-import type { SpendAgainstCap } from "@envoyos/tide-domain/api/ModelsApi"
+import type { ModelsStatus } from "@envoyos/tide-domain/api/ModelsApi"
 import { GaugeIcon } from "lucide-react"
 
 import { cn } from "../../lib/cn.ts"
 
-type Spend = typeof SpendAgainstCap.Type
+type Spend = Pick<ModelsStatus["day"], "spentMicros" | "capMicros">
 
 /** Where the meter starts to show: 80% of the day's or the month's cap. */
 const SHOWN_FROM = 0.8

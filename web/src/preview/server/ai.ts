@@ -34,8 +34,8 @@ export const AiGroupLive = HttpApiBuilder.group(
             paused: false,
             draftModel: "claude-sonnet-5-5",
             smallModel: "claude-haiku-5-5",
-            day: { spentMicros: day, capMicros: dayCap },
-            month: { spentMicros: month, capMicros: monthCap },
+            day: { spentMicros: day, capMicros: dayCap, paused: false },
+            month: { spentMicros: month, capMicros: monthCap, paused: false },
             jobs: ModelJob.literals.map((job) => {
               const jobOn = on && !models.off.includes(job) && (!switches.draftingOff || JOBS[job].role === "small")
               return {

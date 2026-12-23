@@ -28,8 +28,8 @@ const SAMPLE_STATUS = new ModelsStatus({
   paused: false,
   draftModel: "claude-sonnet-5-5",
   smallModel: "claude-haiku-5-5",
-  day: { spentMicros: 0, capMicros: 8_000_000 },
-  month: { spentMicros: 0, capMicros: 150_000_000 },
+  day: { spentMicros: 0, capMicros: 8_000_000, paused: false },
+  month: { spentMicros: 0, capMicros: 150_000_000, paused: false },
   jobs: ModelJob.literals.map((job) => ({ job, on: true, check: { _tag: "Ok" } as const }))
 })
 

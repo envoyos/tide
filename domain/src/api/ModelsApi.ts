@@ -1,6 +1,7 @@
 /**
  * @since 0.0.1
  */
+import { Usage } from "@envoyos/sdk/Intelligence"
 import * as HttpApiEndpoint from "effect/http-api/HttpApiEndpoint"
 import * as HttpApiGroup from "effect/http-api/HttpApiGroup"
 import * as Schema from "effect/Schema"
@@ -8,15 +9,6 @@ import { Authentication } from "../Auth.ts"
 import { Forbidden } from "../Errors.ts"
 import { ModelJob, SpendCheck } from "../models/Jobs.ts"
 import { Day } from "../time/LocalClock.ts"
-
-/**
- * Spent and cap, in micro-dollars.
- *
- * @stability unstable
- * @category schemas
- * @since 0.0.1
- */
-export const SpendAgainstCap = Schema.Struct({ spentMicros: Schema.Int, capMicros: Schema.NullOr(Schema.Int) })
 
 /**
  * Role readiness, personal switches and the gateway’s UTC application budgets. A null cap means no app-wide limit.
@@ -32,24 +24,22 @@ export class ModelsStatus extends Schema.Class<ModelsStatus>("@envoyos/tide-doma
   paused: Schema.Boolean,
   draftModel: Schema.String,
   smallModel: Schema.String,
-  day: SpendAgainstCap,
-  month: SpendAgainstCap,
+  day: Usage.fields.day,
+  month: Usage.fields.month,
   jobs: Schema.Array(Schema.Struct({ job: ModelJob, on: Schema.Boolean, check: SpendCheck }))
 }) {}
 
 /**
- * One UTC day's spend on one role and model.
+ * One UTC day's spend on one role and model: the gateway's usage history, tagged with the role it was asked for.
  *
  * @stability unstable
  * @category models
  * @since 0.0.1
  */
 export const SpendRow = Schema.Struct({
+  ...Usage.fields.history.value.fields,
   day: Day,
-  role: Schema.String,
-  model: Schema.String,
-  calls: Schema.Int,
-  costMicros: Schema.Int
+  role: Schema.String
 }).annotate({ identifier: "@envoyos/tide-domain/api/ModelsApi/SpendRow" })
 
 /**

@@ -61,8 +61,8 @@ describe("Ask availability", () => {
     classification: true,
     paused: false,
     on: true,
-    day: { spentMicros: 0, capMicros: 8_000_000 },
-    month: { spentMicros: 0, capMicros: 100_000_000 },
+    day: { spentMicros: 0, capMicros: 8_000_000, paused: false },
+    month: { spentMicros: 0, capMicros: 100_000_000, paused: false },
     jobs: [{ job: "ask", on: true, check: { _tag: "Ok" } }]
   } as const
 
