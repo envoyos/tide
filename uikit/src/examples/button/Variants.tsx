@@ -12,11 +12,22 @@ import {
   AlertDialogTrigger
 } from "@envoyos/tide-ui/alert-dialog"
 import { Button } from "@envoyos/tide-ui/button"
+import { toast } from "@envoyos/tide-ui/toast"
 import { Trash2Icon } from "lucide-react"
 
 const TRASH = <Trash2Icon aria-hidden="true" />
 
-const share = () => navigator.clipboard.writeText("https://app.example.com/p/website")
+const LINK = "https://app.example.com/p/website"
+
+async function share() {
+  try {
+    await navigator.clipboard.writeText(LINK)
+  } catch {
+    toast.error("Couldn't copy", { description: "Select the link and copy it by hand." })
+    return
+  }
+  toast.success("Copied the project link")
+}
 
 function Labeled({ label, children }: { readonly label: string; readonly children: ReactNode }) {
   return (

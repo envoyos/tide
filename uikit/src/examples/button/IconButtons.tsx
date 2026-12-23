@@ -1,11 +1,20 @@
 import type { ReactNode } from "react"
 
 import { Button } from "@envoyos/tide-ui/button"
+import { toast } from "@envoyos/tide-ui/toast"
 import { CopyIcon, MoreHorizontalIcon, PlusIcon, SettingsIcon } from "lucide-react"
 
 const ICON_SIZES = ["icon-xs", "icon-sm", "icon", "icon-lg"] as const
 
-const copyId = () => navigator.clipboard.writeText("prj_1")
+async function copyId() {
+  try {
+    await navigator.clipboard.writeText("prj_1")
+  } catch {
+    toast.error("Couldn't copy", { description: "Select the id and copy it by hand." })
+    return
+  }
+  toast.success("Copied the project id")
+}
 
 function Labeled({ label, children }: { readonly label: string; readonly children: ReactNode }) {
   return (
