@@ -89,6 +89,12 @@ const sameTarget = (a: DropTarget, b: DropTarget) =>
 const inside = (rect: DOMRect | undefined, x: number, y: number, slack = 0) =>
   rect !== undefined && x >= rect.left && x <= rect.right && y >= rect.top - slack && y <= rect.bottom + slack
 
+interface Handlers {
+  readonly move: (event: PointerEvent) => void
+  readonly up: (event: PointerEvent) => void
+  readonly key: (event: KeyboardEvent) => void
+}
+
 /** A drop target, and how far (px, down) the quiet hours hold the copy back from the pointer. */
 interface Aim {
   readonly target: DropTarget
@@ -118,9 +124,9 @@ export function usePostDrag(options: Options): {
   const session = useRef<Session | null>(null)
   const edge = useRef<{ direction: number; timer: ReturnType<typeof setTimeout> } | null>(null)
   const scroll = useRef<{ speed: number; frame: number | null }>({ speed: 0, frame: null })
-  const handlers = useRef<
-    { move: (event: PointerEvent) => void; up: (event: PointerEvent) => void; key: (event: KeyboardEvent) => void }
-  >(null)
+  const handlers = useRef<Handlers>(null)
+  // Each render swaps `handlers`, so detach removes the exact set the gesture attached
+  const attached = useRef<Handlers>(null)
 
   const stopEdge = useCallback(() => {
     if (edge.current) clearTimeout(edge.current.timer)
@@ -133,7 +139,8 @@ export function usePostDrag(options: Options): {
   }, [])
 
   const detach = useCallback(() => {
-    const current = handlers.current
+    const current = attached.current
+    attached.current = null
     if (current) {
       window.removeEventListener("pointermove", current.move)
       window.removeEventListener("pointerup", current.up)
@@ -341,12 +348,14 @@ export function usePostDrag(options: Options): {
 
       const current = handlers.current
       if (!current) return
+      detach()
+      attached.current = current
       window.addEventListener("pointermove", current.move)
       window.addEventListener("pointerup", current.up)
       window.addEventListener("pointercancel", current.up)
       window.addEventListener("keydown", current.key, true)
     })
-  }, [startGesture, x, y])
+  }, [detach, startGesture, x, y])
 
   return { drag, x, y, startDrag }
 }

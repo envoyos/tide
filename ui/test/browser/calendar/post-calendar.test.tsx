@@ -84,6 +84,35 @@ describe("PostCalendar", () => {
     assert.deepStrictEqual(onMove.mock.calls, [["post", new Date(2026, 11, 10, 10, 30).getTime()]])
   })
 
+  it("a finished drag leaves no listeners on the window", async () => {
+    const host = document.body.appendChild(
+      Object.assign(document.createElement("div"), { style: "width:800px;height:900px" })
+    )
+    await act(async () => mount(host).render(<PostCalendar {...CALENDAR} onMove={settle} />))
+    const add = vi.spyOn(window, "addEventListener")
+    const remove = vi.spyOn(window, "removeEventListener")
+
+    const block = host.querySelector<HTMLElement>("[data-post-id=post]")!
+    const { left, top } = block.getBoundingClientRect()
+    const pointer = { bubbles: true, isPrimary: true, button: 0, pointerId: 1, pointerType: "mouse" }
+    // Separate acts let the calendar re-render mid-drag, the way a real gesture does
+    await act(async () =>
+      block.dispatchEvent(new PointerEvent("pointerdown", { ...pointer, clientX: left + 10, clientY: top + 5 }))
+    )
+    await act(async () =>
+      window.dispatchEvent(new PointerEvent("pointermove", { ...pointer, clientX: left + 10, clientY: top + 60 }))
+    )
+    await act(async () =>
+      window.dispatchEvent(new PointerEvent("pointerup", { ...pointer, clientX: left + 10, clientY: top + 60 }))
+    )
+    const removed = new Set(remove.mock.calls.map(([, listener]) => listener))
+    const leaked = add.mock.calls.filter(([, listener]) => !removed.has(listener))
+    add.mockRestore()
+    remove.mockRestore()
+
+    assert.deepStrictEqual(leaked.map(([type]) => type), [])
+  })
+
   it("a refused move shows the new time until the refusal, then rolls back", async () => {
     let refuse: (error: Error) => void = () => undefined
     const onMove = vi.fn(() => new Promise<void>((_, reject) => (refuse = reject)))
