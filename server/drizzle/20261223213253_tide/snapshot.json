@@ -2,15 +2,7 @@
   "type": "base",
   "version": "10",
   "dialect": "postgres",
-<<<<<<<< HEAD:server/drizzle/20261223212344_tide/snapshot.json
-<<<<<<<< HEAD:server/drizzle/20261223212748_tide/snapshot.json
-  "id": "12762f31-f3c3-4e80-ba15-35e28275e938",
-========
-  "id": "60944cdd-4169-4f1e-a322-9046e6712109",
->>>>>>>> e3a741c (feat(events): send live updates through Core live hints):server/drizzle/20261223212344_tide/snapshot.json
-========
-  "id": "2494a839-a95b-4304-ab4a-c1722a5d6612",
->>>>>>>> afcd911 (feat(capture): start rebuilds and restores from the API as jobs):server/drizzle/20261223211951_tide/snapshot.json
+  "id": "214cd4ea-88c0-4744-91bb-1078e2e18fb0",
   "prevIds": [
     "00000000-0000-0000-0000-000000000000"
   ],
