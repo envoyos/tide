@@ -25,7 +25,10 @@ export default function CustomSeparator() {
         </BreadcrumbItem>
         <BreadcrumbSeparator>/</BreadcrumbSeparator>
         <BreadcrumbItem>
-          <Avatar size="xs" name={LEE.name} src={avatar(LEE.username)} />
+          {/* The name follows as text, so the avatar stays out of the accessibility tree. */}
+          <span aria-hidden="true" className="inline-flex">
+            <Avatar size="xs" name={LEE.name} src={avatar(LEE.username)} />
+          </span>
           <BreadcrumbPage>{LEE.name}</BreadcrumbPage>
         </BreadcrumbItem>
       </BreadcrumbList>

@@ -7,6 +7,8 @@ import {
   BreadcrumbSeparator
 } from "@envoyos/tide-ui/breadcrumb"
 
+const LONG_NAME = "Quarterly planning and roadmap review for the whole company"
+
 export default function LongNames() {
   return (
     <Breadcrumb className="w-full max-w-[280px]">
@@ -16,8 +18,9 @@ export default function LongNames() {
         </BreadcrumbItem>
         <BreadcrumbSeparator />
         <BreadcrumbItem>
-          <BreadcrumbLink href="#long-names">
-            Quarterly planning and roadmap review for the whole company
+          {/* Crumbs truncate, so the title shows the whole name on hover. */}
+          <BreadcrumbLink href="#long-names" title={LONG_NAME}>
+            {LONG_NAME}
           </BreadcrumbLink>
         </BreadcrumbItem>
         <BreadcrumbSeparator />
