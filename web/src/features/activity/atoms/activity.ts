@@ -4,7 +4,7 @@ import type { AccountId } from "@envoyos/tide-domain/Ids"
 import * as DateTime from "effect/DateTime"
 import * as Atom from "effect/reactivity/Atom"
 import { liveReactivityKey, TideApiClient } from "../../../lib/api/client.ts"
-import { pageOfKey, pagesFamily } from "../../../lib/paging.ts"
+import { pageKey, pageOfKey, pagesFamily } from "../../../lib/paging.ts"
 
 /** A list's query, as its page keys hold it: the account, and the timeline's kinds or the reading list's dwell. */
 export interface ActivityQuery {
@@ -48,19 +48,17 @@ export const linksPages = { page: linksPageAtom, pages: pagesFamily(linksPageAto
 export const searchesPages = { page: searchesPageAtom, pages: pagesFamily(searchesPageAtom) }
 export const videosPages = { page: videosPageAtom, pages: pagesFamily(videosPageAtom) }
 
-/** The timeline's sessions query: the account, and the earliest session end it needs, as an ISO time. */
-export interface SessionsQuery {
-  readonly account: AccountId
-  readonly since: string
-}
+// Every session the server keeps, so the query stays the same while the timeline reaches further back: older
+// sessions are its next pages, and the pages already read stay.
+const SESSIONS_SINCE = DateTime.makeUnsafe(0)
 
 const sessionsPageAtom = Atom.family((key: string) => {
   const { query, token } = pageOfKey(key)
-  const { account, since } = JSON.parse(query) as SessionsQuery
+  const account = JSON.parse(query) as AccountId
   return TideApiClient.query("activity", "sessions", {
     query: {
       account,
-      since: DateTime.makeUnsafe(since),
+      since: SESSIONS_SINCE,
       pageSize: 100,
       ...(token === "" ? {} : { pageToken: token })
     },
@@ -68,10 +66,8 @@ const sessionsPageAtom = Atom.family((key: string) => {
   })
 })
 
-/** The sessions back to a time, page by page, for grouping the timeline as far as it has loaded. */
+/** An account's sessions, newest first, page by page (the query is the account as JSON): the timeline groups by them. */
 export const sessionPages = { page: sessionsPageAtom, pages: pagesFamily(sessionsPageAtom) }
 
-/** An account's latest sessions, newest first: the timeline groups its items under them. */
-export const sessionsAtom = Atom.family((account: AccountId) =>
-  TideApiClient.query("activity", "sessions", { query: { account, pageSize: 100 }, reactivityKeys: keys })
-)
+/** An account's latest sessions, newest first: the timeline's first page of them. */
+export const sessionsAtom = (account: AccountId) => sessionsPageAtom(pageKey(JSON.stringify(account), ""))

@@ -17,7 +17,7 @@ import {
   clickRuns,
   groupBySession,
   type SessionGroup,
-  sessionsSince,
+  sessionsReach,
   type TimelineLine,
   timelineLines
 } from "../model/sessions.ts"
@@ -96,35 +96,30 @@ function Line({ line }: { readonly line: TimelineLine }) {
 const renderLine = (line: TimelineLine) => <Line line={line} />
 
 /**
- * The account's sessions back past the oldest item loaded, every page of them. While a further window loads, the
- * sessions read before stay, so the groups already shown don't fall back to a skeleton.
+ * The account's sessions back past the oldest item loaded: its first page starts with the timeline's, and older pages
+ * load only once the timeline reaches past them. `undefined` until they first reach the items; after that, the items
+ * a newer page brings group as soon as their sessions load, and the sessions read before stay.
  */
-function useCoveringSessions(
-  account: AccountId,
-  items: ReadonlyArray<ActivityItem> | undefined,
-  now: number
-): {
+function useCoveringSessions(account: AccountId, items: ReadonlyArray<ActivityItem> | undefined): {
   readonly items: ReadonlyArray<BrowsingSession> | undefined
   readonly failed: boolean
   readonly retry: () => void
 } {
-  const oldest = items?.at(-1)?.at.epochMilliseconds ?? now
-  const query = JSON.stringify({ account, since: sessionsSince(oldest) })
-  const sessions = usePaged(sessionPages.pages, sessionPages.page, query)
+  const sessions = usePaged(sessionPages.pages, sessionPages.page, JSON.stringify(account))
   const { more, loadMore } = sessions
+  const oldest = items?.at(-1)?.at.epochMilliseconds
+  const reached = items !== undefined && sessions.items !== undefined &&
+    (oldest === undefined || more === "done" || sessionsReach(sessions.items, oldest))
 
   useEffect(() => {
-    if (more === "idle") loadMore()
-  }, [more, loadMore])
+    if (items !== undefined && !reached && more === "idle") loadMore()
+  }, [items, loadMore, more, reached])
 
-  const complete = more === "done" ? sessions.items : undefined
-  const [held, setHeld] = useState<
-    { readonly query: string; readonly account: AccountId; readonly items: ReadonlyArray<BrowsingSession> }
-  >()
-  if (complete !== undefined && held?.query !== query) setHeld({ query, account, items: complete })
+  const [shown, setShown] = useState<AccountId>()
+  if (reached && shown !== account) setShown(account)
 
   return {
-    items: complete ?? (held?.account === account ? held.items : undefined),
+    items: reached || shown === account ? sessions.items : undefined,
     failed: sessions.failed || more === "failed",
     retry: sessions.retry
   }
@@ -148,7 +143,7 @@ export function TimelineView({
   const now = useNow(60_000)
   const query = JSON.stringify(kinds === undefined ? { account } : { account, kinds })
   const list = usePaged(timelinePages.pages, timelinePages.page, query)
-  const sessions = useCoveringSessions(account, list.items, now)
+  const sessions = useCoveringSessions(account, list.items)
 
   const lines = useMemo(
     () =>
