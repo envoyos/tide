@@ -1,10 +1,11 @@
 // Idempotent writes: a mutating request carrying an `Idempotency-Key` header is answered once. Its reply is kept in
 // Postgres for 24 hours with a hash of the request, so a retry (a lost response, an upload sent again) gets the same
 // reply and the work isn't done twice. The same key with another body is refused (422), and one whose first request is
-// still running is refused (409) and retried by the client. A 429 or 503 is not kept, so a retry runs again. Keys are
+// still running is refused (409) and retried by the client. A first request that died without a reply (the process
+// stopped) holds its key for `IDEMPOTENCY_LEASE`, then a retry runs it again. A 429 or 503 is not kept, so a retry runs again. Keys are
 // the caller's own (their live device token or session). Streaming replies and credential exchanges are never stored.
 // The rate limit runs outside this middleware, so its 429 never claims a key.
-import { and, eq, lt } from "drizzle-orm"
+import { and, eq, isNull, lt, or } from "drizzle-orm"
 import * as ByteSize from "effect/ByteSize"
 import * as Context from "effect/Context"
 import * as DateTime from "effect/DateTime"
@@ -31,6 +32,15 @@ import { idempotencyKeys } from "./tables.ts"
  * @since 0.0.1
  */
 export const IDEMPOTENCY_TTL = Duration.hours(24)
+
+/**
+ * How long a first request without a reply holds its key: longer than any write runs, so a retry never runs beside it.
+ *
+ * @stability unstable
+ * @category operations
+ * @since 0.1.0
+ */
+export const IDEMPOTENCY_LEASE = Duration.minutes(10)
 
 /**
  * A reply kept for a key.
@@ -84,12 +94,18 @@ export class Idempotency extends Context.Service<Idempotency, {
 
       const claim = Effect.fn("Idempotency.claim")(function*(caller: string, key: string, hash: string) {
         const now = yield* DateTime.now
-        // A key past its day is claimed again, as if new.
+        // A key past its day, or one whose first request died before its reply, is claimed again, as if new.
         const claimed = yield* db.insert(idempotencyKeys).values({ caller, key, hash, createdAt: now })
           .onConflictDoUpdate({
             target: [idempotencyKeys.caller, idempotencyKeys.key],
             set: { hash, status: null, contentType: null, body: null, createdAt: now },
-            setWhere: lt(idempotencyKeys.createdAt, yield* cutoff)
+            setWhere: or(
+              lt(idempotencyKeys.createdAt, yield* cutoff),
+              and(
+                isNull(idempotencyKeys.status),
+                lt(idempotencyKeys.createdAt, DateTime.subtractDuration(now, IDEMPOTENCY_LEASE))
+              )
+            )!
           })
           .returning({ caller: idempotencyKeys.caller })
         if (claimed.length > 0) return { _tag: "Claimed" } as const
