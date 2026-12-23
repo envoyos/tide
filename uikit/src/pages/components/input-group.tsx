@@ -1,27 +1,11 @@
-import { type ChangeEvent, type FormEvent, useCallback, useMemo, useState } from "react"
-
-import { Avatar } from "@envoyos/tide-ui/avatar"
-import { Badge } from "@envoyos/tide-ui/badge"
-import { Button } from "@envoyos/tide-ui/button"
-import { Field, FieldDescription, FieldError, FieldLabel } from "@envoyos/tide-ui/field"
+import { Field, FieldError, FieldLabel } from "@envoyos/tide-ui/field"
 import { InputAddon, InputClear, InputGroup, InputGroupInput, InputIcon } from "@envoyos/tide-ui/input"
-import { Item, ItemGroup } from "@envoyos/tide-ui/item"
-import { toast } from "@envoyos/tide-ui/toast"
-import {
-  AtSignIcon,
-  CheckIcon,
-  CopyIcon,
-  FolderIcon,
-  GlobeIcon,
-  LinkIcon,
-  MailIcon,
-  SearchIcon,
-  XIcon
-} from "lucide-react"
-import { TextMorph } from "torph/react"
+import { AtSignIcon, GlobeIcon, SearchIcon } from "lucide-react"
 
 import { Preview, PropsTable, Section } from "../../docs/kit.tsx"
-import { avatar, PROJECTS, teamMember } from "../../docs/samples/team.ts"
+import iconAndClear from "../../examples/input-group/IconAndClear.tsx?example"
+import suffix from "../../examples/input-group/Suffix.tsx?example"
+import withButton from "../../examples/input-group/WithButton.tsx?example"
 import type { PageMeta } from "../../registry.ts"
 
 export const meta: PageMeta = {
@@ -57,272 +41,19 @@ const PROPS = [
   }
 ] as const
 
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
-const INVITE_LINK = "https://app.example.com/join/8f2c41d0"
-
-interface Invitee {
-  readonly email: string
-  readonly name: string
-  readonly username?: string
-  readonly role: string
-}
-
-const STARTING_TEAM: ReadonlyArray<Invitee> = [teamMember("rauchg"), teamMember("shadcn")].map((member) => ({
-  email: member.email,
-  name: member.name,
-  username: member.username,
-  role: member.username === "rauchg" ? "Owner" : "Member"
-}))
-
-function ProjectSearch() {
-  const [query, setQuery] = useState("design")
-  const change = useCallback((value: string) => setQuery(value), [])
-  const matches = useMemo(() => {
-    const needle = query.trim().toLowerCase()
-    return PROJECTS.filter((project) => `${project.name} ${project.description}`.toLowerCase().includes(needle))
-  }, [query])
-  return (
-    <div className="flex w-full max-w-96 flex-col gap-3">
-      <InputGroup>
-        <InputIcon>
-          <SearchIcon />
-        </InputIcon>
-        <InputGroupInput
-          value={query}
-          onValueChange={change}
-          placeholder="Search projects"
-          aria-label="Search projects"
-        />
-        <InputClear />
-      </InputGroup>
-      <p aria-live="polite" className="px-1 text-[13px] text-fg-subtle">
-        {matches.length === 1 ? "1 project" : `${matches.length} projects`}
-      </p>
-      {matches.length === 0 ?
-        <p className="rounded-xl bg-field px-4 py-6 text-center text-sm text-fg-muted">No projects match “{query}”</p> :
-        (
-          <ItemGroup>
-            {matches.map((project) => (
-              <ProjectRow
-                key={project.id}
-                name={project.name}
-                description={project.description}
-                members={project.members}
-              />
-            ))}
-          </ItemGroup>
-        )}
-    </div>
-  )
-}
-
-const FOLDER = <FolderIcon aria-hidden="true" className="size-5 text-icon" />
-
-function ProjectRow({
-  name,
-  description,
-  members
-}: {
-  readonly name: string
-  readonly description: string
-  readonly members: number
-}) {
-  const count = useMemo(
-    () => <span className="text-[13px] text-fg-subtle tabular-nums">{members} members</span>,
-    [members]
-  )
-  return <Item size="sm" media={FOLDER} title={name} description={description} actions={count} />
-}
-
-function InviteByEmail() {
-  const [email, setEmail] = useState("")
-  const [error, setError] = useState<string | null>(null)
-  const [people, setPeople] = useState<ReadonlyArray<Invitee>>(STARTING_TEAM)
-  const change = useCallback((value: string) => {
-    setEmail(value)
-    setError(null)
-  }, [])
-  const invite = useCallback(
-    (event: FormEvent<HTMLFormElement>) => {
-      event.preventDefault()
-      const clean = email.trim().toLowerCase()
-      if (!EMAIL.test(clean)) {
-        setError("Enter an email like name@example.com")
-        return
-      }
-      if (people.some((person) => person.email === clean)) {
-        setError(`${clean} is already on the team`)
-        return
-      }
-      setPeople((current) => [...current, { email: clean, name: clean.split("@")[0] ?? clean, role: "Invited" }])
-      setEmail("")
-      toast.success(`Invite sent to ${clean}`)
-    },
-    [email, people]
-  )
-  const remove = useCallback((target: string) => {
-    setPeople((current) => current.filter((person) => person.email !== target))
-  }, [])
-  return (
-    <form onSubmit={invite} noValidate className="flex w-full max-w-[440px] flex-col gap-4">
-      <Field invalid={error !== null}>
-        <FieldLabel>Invite teammates</FieldLabel>
-        <InputGroup className="pe-1">
-          <InputIcon>
-            <MailIcon />
-          </InputIcon>
-          <InputGroupInput
-            type="email"
-            value={email}
-            onValueChange={change}
-            placeholder="name@example.com"
-            autoComplete="off"
-          />
-          <Button type="submit" className="rounded-[10px]">
-            Invite
-          </Button>
-        </InputGroup>
-        {error === null ?
-          <FieldDescription>They get an email with a link to join.</FieldDescription> :
-          <FieldError>{error}</FieldError>}
-      </Field>
-      <ItemGroup>
-        {people.map((person) => <InviteeRow key={person.email} person={person} onRemove={remove} />)}
-      </ItemGroup>
-    </form>
-  )
-}
-
-function InviteeRow({ person, onRemove }: { readonly person: Invitee; readonly onRemove: (email: string) => void }) {
-  const remove = useCallback(() => onRemove(person.email), [onRemove, person.email])
-  const owner = person.role === "Owner"
-  const face = useMemo(
-    () => <Avatar name={person.name} {...(person.username ? { src: avatar(person.username) } : {})} />,
-    [person.name, person.username]
-  )
-  const actions = useMemo(
-    () => (
-      <>
-        <Badge tone={person.role === "Invited" ? "info" : "neutral"} size="sm">{person.role}</Badge>
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          aria-label={`Remove ${person.name}`}
-          disabled={owner}
-          onClick={remove}
-        >
-          <XIcon />
-        </Button>
-      </>
-    ),
-    [owner, person.name, person.role, remove]
-  )
-  return <Item size="sm" media={face} title={person.name} description={person.email} actions={actions} />
-}
-
-function ShareLink() {
-  const [copied, setCopied] = useState(false)
-  const copy = useCallback(
-    () =>
-      navigator.clipboard.writeText(INVITE_LINK).then(
-        () => {
-          setCopied(true)
-          setTimeout(() => setCopied(false), 1600)
-        },
-        () => toast.error("Couldn't copy the link. Select it and copy it by hand.")
-      ),
-    []
-  )
-  return (
-    <Field className="max-w-[440px]">
-      <FieldLabel>Invite link</FieldLabel>
-      <InputGroup className="pe-1">
-        <InputIcon>
-          <LinkIcon />
-        </InputIcon>
-        <InputGroupInput readOnly value={INVITE_LINK} className="text-fg-muted" />
-        <Button variant="outline" className="rounded-[10px]" onClick={copy}>
-          {copied ? <CheckIcon aria-hidden="true" /> : <CopyIcon aria-hidden="true" />}
-          <TextMorph>{copied ? "Copied" : "Copy"}</TextMorph>
-        </Button>
-      </InputGroup>
-      <FieldDescription>Anyone with the link can join as a member until Friday.</FieldDescription>
-    </Field>
-  )
-}
-
 export default function InputGroupPage() {
-  // Digits only: anything else typed or pasted is dropped as it arrives.
-  const [rateLimit, setRateLimit] = useState("")
-  const typeRateLimit = useCallback(
-    (event: ChangeEvent<HTMLInputElement>) => setRateLimit(event.target.value.replace(/\D/g, "")),
-    []
-  )
   return (
     <>
       <Section title="Suffix">
-        <Preview
-          code={`<InputGroup>
-  <InputGroupInput
-    inputMode="numeric"
-    value={value}
-    onChange={(event) => setValue(event.target.value.replace(/\\D/g, ""))}
-  />
-  <InputAddon>requests a minute</InputAddon>
-</InputGroup>`}
-        >
-          <Field className="max-w-96">
-            <FieldLabel>Rate limit</FieldLabel>
-            <InputGroup>
-              <InputGroupInput
-                placeholder="120"
-                inputMode="numeric"
-                aria-label="Rate limit"
-                value={rateLimit}
-                onChange={typeRateLimit}
-              />
-              <InputAddon>requests a minute</InputAddon>
-            </InputGroup>
-            <FieldDescription>Requests over the limit get a 429 and a retry time.</FieldDescription>
-          </Field>
-        </Preview>
+        <Preview example={suffix} />
       </Section>
 
       <Section title="Icon and clear">
-        <Preview
-          height="lg"
-          code={`<InputGroup>
-  <InputIcon><SearchIcon /></InputIcon>
-  <InputGroupInput value={query} onValueChange={setQuery} placeholder="Search projects" />
-  <InputClear />
-</InputGroup>`}
-        >
-          <ProjectSearch />
-        </Preview>
+        <Preview height="lg" example={iconAndClear} />
       </Section>
 
       <Section title="With a button">
-        <Preview
-          height="lg"
-          code={`<form onSubmit={invite}>
-  <InputGroup className="pe-1">
-    <InputIcon><MailIcon /></InputIcon>
-    <InputGroupInput type="email" placeholder="name@example.com" />
-    <Button type="submit" className="rounded-[10px]">Invite</Button>
-  </InputGroup>
-</form>
-
-<InputGroup className="pe-1">
-  <InputIcon><LinkIcon /></InputIcon>
-  <InputGroupInput readOnly value={link} />
-  <Button variant="outline" className="rounded-[10px]" onClick={copy}>Copy</Button>
-</InputGroup>`}
-        >
-          <div className="flex w-full max-w-[440px] flex-col gap-8">
-            <InviteByEmail />
-            <ShareLink />
-          </div>
-        </Preview>
+        <Preview height="lg" example={withButton} />
       </Section>
 
       <Section title="Prefix and sizes">

@@ -1,0 +1,29 @@
+import { useCallback, useState } from "react"
+
+import { Calendar } from "@envoyos/tide-ui/calendar"
+import { CalendarDaysIcon } from "lucide-react"
+import { TextMorph } from "torph/react"
+
+const DAY = new Intl.DateTimeFormat("en-US", { weekday: "long", month: "long", day: "numeric" })
+
+// ISO dates are calendar days; reading them at local midnight keeps the weekday right in every time zone.
+const dateOf = (iso: string) => new Date(`${iso}T00:00:00`)
+
+export default function Single() {
+  const [day, setDay] = useState<string | null>("2026-12-18")
+  const change = useCallback(
+    (next: string | Array<string> | null) => setDay(typeof next === "string" ? next : null),
+    []
+  )
+  return (
+    <div className="flex flex-col items-center gap-4">
+      <Calendar value={day} onValueChange={change} weekStartsOn={1} />
+      <p className="flex items-center gap-2 text-sm text-fg-muted">
+        <CalendarDaysIcon aria-hidden="true" className="size-4 text-icon" />
+        <TextMorph className="tabular-nums">
+          {day === null ? "No due date" : `Due ${DAY.format(dateOf(day))}`}
+        </TextMorph>
+      </p>
+    </div>
+  )
+}
