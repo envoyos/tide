@@ -1,4 +1,4 @@
-import { Fragment, type MouseEvent, useCallback, useState } from "react"
+import { Fragment, type MouseEvent, useCallback, useEffect, useRef, useState } from "react"
 
 import {
   Breadcrumb,
@@ -77,8 +77,23 @@ export default function Basic() {
     const website = ROOT.children?.[0]
     return website ? [ROOT, website] : [ROOT]
   })
-  const openDepth = useCallback((depth: number) => setTrail((current) => current.slice(0, depth + 1)), [])
-  const enter = useCallback((folder: Folder) => setTrail((current) => [...current, folder]), [])
+  // The pressed crumb or row unmounts when the trail changes, so focus would fall to the body. The new current crumb
+  // takes it instead, and screen readers hear where they are.
+  const page = useRef<HTMLSpanElement>(null)
+  const moved = useRef(false)
+  const openDepth = useCallback((depth: number) => {
+    moved.current = true
+    setTrail((current) => current.slice(0, depth + 1))
+  }, [])
+  const enter = useCallback((folder: Folder) => {
+    moved.current = true
+    setTrail((current) => [...current, folder])
+  }, [])
+  useEffect(() => {
+    if (!moved.current) return
+    moved.current = false
+    page.current?.focus()
+  }, [trail])
   const here = trail.at(-1) ?? ROOT
 
   return (
@@ -90,7 +105,11 @@ export default function Basic() {
               {depth > 0 ? <BreadcrumbSeparator /> : null}
               <BreadcrumbItem>
                 {depth === trail.length - 1 ?
-                  <BreadcrumbPage>{folder.name}</BreadcrumbPage> :
+                  (
+                    <BreadcrumbPage ref={page} tabIndex={-1} className="rounded-xs outline-none focus-ring">
+                      {folder.name}
+                    </BreadcrumbPage>
+                  ) :
                   <Crumb folder={folder} depth={depth} onOpen={openDepth} />}
               </BreadcrumbItem>
             </Fragment>
