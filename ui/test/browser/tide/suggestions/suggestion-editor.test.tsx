@@ -174,6 +174,23 @@ describe("SuggestionEditor", () => {
     )
   })
 
+  it("an image added to a moved post uploads to that post's saved part", async () => {
+    const sent = vi.fn((part: number) =>
+      Promise.resolve({ id: MediaId.make(`media_01m9d3xr80f8dr5gymwqvafe6${part}`), url: "" })
+    )
+    const images = { known: [], upload: (part: number) => () => sent(part), remove: vi.fn() }
+    const { host, button } = await render({ images })
+
+    await userEvent.click(button("Move post 3 up"))
+    await userEvent.click(button("Move post 2 up"))
+    await userEvent.upload(
+      host.querySelectorAll<HTMLInputElement>("input[type=file]")[0]!,
+      new File(["png"], "chart.png", { type: "image/png" })
+    )
+
+    assert.deepStrictEqual(sent.mock.calls, [[2]])
+  })
+
   it("keeps both images when two uploads finish together", async () => {
     const onSave = vi.fn()
     const first = MediaId.make("media_01m9d3xr80f8dr5gymwqvafe61")

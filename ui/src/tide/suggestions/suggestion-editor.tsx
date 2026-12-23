@@ -198,7 +198,10 @@ function ThreadPost(
     & WithImages
     & {
       readonly limit: number
-      /** How many posts the saved thread has: an upload lands on the same post there, else on its last. */
+      /**
+       * How many posts the saved thread has: an upload lands on the same post there, else on its last. Keys are the
+       * saved positions, so a moved post keeps its own.
+       */
       readonly saved: number
     }
 ) {
@@ -226,7 +229,7 @@ function ThreadPost(
         <ImagesField
           media={item.value.media}
           images={images}
-          part={Math.min(index, saved - 1)}
+          part={item.key < saved ? item.key : saved - 1}
           onChange={changeMedia}
         />
       )}
