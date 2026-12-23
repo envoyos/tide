@@ -3,7 +3,7 @@
  */
 import * as HttpApiEndpoint from "effect/http-api/HttpApiEndpoint"
 import * as HttpApiGroup from "effect/http-api/HttpApiGroup"
-import { Handle } from "../accounts/Account.ts"
+import { XHandle } from "../accounts/Account.ts"
 import { Authentication } from "../Auth.ts"
 import { Forbidden, InvalidRequest } from "../Errors.ts"
 import { XPostId } from "../Ids.ts"
@@ -22,7 +22,7 @@ import { QueryList } from "../Queries.ts"
  */
 export class OverlayApi extends HttpApiGroup.make("overlay").add(
   HttpApiEndpoint.get("read", "/overlay", {
-    query: { postIds: QueryList(XPostId, OVERLAY_MAX_IDS), handles: QueryList(Handle, OVERLAY_MAX_IDS) },
+    query: { postIds: QueryList(XPostId, OVERLAY_MAX_IDS), handles: QueryList(XHandle, OVERLAY_MAX_IDS) },
     success: OverlayAnswer,
     error: [Forbidden, InvalidRequest]
   })
