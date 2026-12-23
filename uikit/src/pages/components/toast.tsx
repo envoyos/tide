@@ -33,8 +33,8 @@ const PROPS = [
   {
     name: "duration",
     type: "number",
-    default: "4000",
-    description: "Infinity keeps it until dismissed."
+    default: "5000",
+    description: "Infinity keeps it until dismissed. A loading toast stays until it settles."
   },
   {
     name: "side / align",
@@ -47,6 +47,17 @@ const PROPS = [
     type: "number",
     default: "3",
     description: "On Toaster: the rest wait, timers paused."
+  },
+  {
+    name: "expanded",
+    type: "boolean",
+    default: "true",
+    description: "On Toaster: keep the stack spread out. False spreads it only while the pointer or focus is in it."
+  },
+  {
+    name: "createToaster(options)",
+    type: "→ Toaster",
+    description: "A second queue for a region of its own. Pass it to that Toaster as toaster."
   }
 ] as const
 
