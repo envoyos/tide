@@ -30,7 +30,8 @@ WHERE o.run_id IS NULL AND o.due IS NOT NULL AND CASE o.job
  WHEN 'media.copy' THEN EXISTS (SELECT FROM posts p JOIN accounts a ON a.user_id=p.user_id AND a.x_user_id=p.author_x_user_id
  WHERE p.user_id=o.owner_id AND p.x_post_id=v->>'post' AND a.archived_at IS NULL AND a.verified_at IS NOT NULL AND p.deleted_at IS NULL)
  WHEN 'window.open' THEN EXISTS (SELECT FROM reply_windows w WHERE w.user_id=o.owner_id AND w.account_id::text=v->>'account' AND w.post_id=v->>'post' AND w.decision IS NULL)
- WHEN 'match.judge' THEN EXISTS (SELECT FROM suggestions s WHERE s.user_id=o.owner_id AND s.id::text=v->>'suggestion' AND s.match IS NOT NULL)
+ WHEN 'match.judge' THEN EXISTS (SELECT FROM suggestions s WHERE s.user_id=o.owner_id AND s.match IS NOT NULL
+ AND s.id::text IN (SELECT jsonb_array_elements_text(v->'suggestions')))
  WHEN 'drift.triage' THEN EXISTS (SELECT FROM notification_log n WHERE n.user_id=o.owner_id AND n.key=v->>'key')
  WHEN 'reminder.arm' THEN EXISTS (SELECT FROM reminders r WHERE r.user_id=o.owner_id AND r.id::text=v->>'reminder' AND r.waits::text=v->>'wait' AND r.status='pending')
  ELSE false END`

@@ -53,14 +53,20 @@ layer(TestFeatures)("MatchJudge", (it) => {
     return (yield* (yield* Suggestions).get(userId, suggestionId)).suggestion
   })
 
+  // Every test judges the same post, so its calls are counted from before the test's own.
+  const calls = Effect.map(
+    RecordedModel.use((model) => model.jobPrompts("matchJudge", POSTED.id)),
+    (prompts) => prompts.length
+  )
+
   describe("judge", () => {
     it.effect("confirms a match it is sure of, as posted by the model", () =>
       Effect.gen(function*() {
         const { user, suggestion } = yield* unsure
         yield* (yield* RecordedModel).answer({
           job: "matchJudge",
-          subject: suggestion.id,
-          value: { postId: POSTED.id, confidence: 0.9, why: "The same point, two words changed." }
+          subject: POSTED.id,
+          value: { suggestionId: suggestion.id, confidence: 0.9, why: "The same point, two words changed." }
         })
 
         const after = yield* judged(user.id, suggestion.id)
@@ -72,13 +78,41 @@ layer(TestFeatures)("MatchJudge", (it) => {
         )
       }))
 
+    it.effect("two suggestions unsure of one post: one call, the one it is sure of confirmed", () =>
+      Effect.gen(function*() {
+        const { user, suggestion } = yield* unsure
+        const suggestions = yield* Suggestions
+        const { suggestion: other } = yield* suggestions.create(
+          user.id,
+          OWNER,
+          { account: suggestion.accountId, kind: "post", draft: { kind: "post", text: DRAFT } },
+          { dryRun: false }
+        )
+        yield* suggestions.keep(user.id, OWNER, other.id)
+        yield* (yield* RecordedModel).answer({
+          job: "matchJudge",
+          subject: POSTED.id,
+          value: { suggestionId: other.id, confidence: 0.9, why: "The same point, two words changed." }
+        })
+
+        const before = yield* calls
+
+        const first = yield* judged(user.id, suggestion.id)
+        const second = (yield* suggestions.get(user.id, other.id)).suggestion
+
+        assert.deepStrictEqual(
+          [first.status, second.status, second.postedPostId, (yield* calls) - before],
+          ["kept", "posted", POSTED.id, 1]
+        )
+      }))
+
     it.effect("leaves a match it isn't sure of for the owner", () =>
       Effect.gen(function*() {
         const { thread, user, suggestion } = yield* unsure
         yield* (yield* RecordedModel).answer({
           job: "matchJudge",
-          subject: suggestion.id,
-          value: { postId: POSTED.id, confidence: 0.6, why: "Close, but the ending differs." }
+          subject: POSTED.id,
+          value: { suggestionId: suggestion.id, confidence: 0.6, why: "Close, but the ending differs." }
         })
 
         const after = yield* judged(user.id, suggestion.id)
@@ -99,12 +133,11 @@ layer(TestFeatures)("MatchJudge", (it) => {
         const { user, suggestion } = yield* unsure
         yield* useBudget(user.id)
 
+        const before = yield* calls
+
         const after = yield* judged(user.id, suggestion.id)
 
-        assert.deepStrictEqual(
-          [after.match?.confidence, yield* (yield* RecordedModel).jobPrompts("matchJudge", suggestion.id)],
-          ["unsure", []]
-        )
+        assert.deepStrictEqual([after.match?.confidence, (yield* calls) - before], ["unsure", 0])
       }))
   })
 })

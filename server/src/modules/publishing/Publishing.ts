@@ -27,6 +27,7 @@ import { LiveEvents } from "../events/LiveEvents.ts"
 import { posts } from "../posts/tables.ts"
 import { Posting } from "../suggestions/Posting.ts"
 import { suggestionEvents, suggestions } from "../suggestions/tables.ts"
+import { MAX_JUDGED } from "./MatchJudge.ts"
 
 const MATCHED = { kind: "server", reason: "match" } as const
 const STAGES = ["none", "h24", "h72"] as const
@@ -153,13 +154,17 @@ export class Publishing extends Context.Service<Publishing, {
             new Set(rejected.flatMap(({ data, id }) => data.kind === "unposted" ? [`${id} ${data.postId}`] : []))
           )
 
+          // One judge of the post, against its strongest candidates: one model call however many are unsure.
           if (verdict._tag === "Unsure") {
-            for (const candidate of verdict.candidates) {
-              yield* db.transaction(Effect.fnUntraced(function*() {
+            yield* db.transaction(Effect.fnUntraced(function*() {
+              for (const candidate of verdict.candidates) {
                 yield* posting.markUnsure(userId, candidate.id, [{ postId: post.id, similarity: candidate.similarity }])
-                yield* queue(userId, "match.judge", { suggestion: reference(candidate.id), post: post.id })
-              })).pipe(Effect.orDie)
-            }
+              }
+              yield* queue(userId, "match.judge", {
+                post: post.id,
+                suggestions: verdict.candidates.slice(0, MAX_JUDGED).map((candidate) => reference(candidate.id))
+              })
+            })).pipe(Effect.orDie)
           }
           if (verdict._tag !== "Sure") continue
           yield* posting.post(userId, MATCHED, verdict.id, {

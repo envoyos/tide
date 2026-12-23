@@ -22,7 +22,7 @@ export const references = {
   "capture.arm": hour,
   "capture.resume": hour,
   "media.copy": Schema.Struct({ post: text }),
-  "match.judge": Schema.Struct({ suggestion: uuid, post: text }),
+  "match.judge": Schema.Struct({ post: text, suggestions: Schema.Array(uuid).check(Schema.isMaxLength(10)) }),
   "drift.triage": Schema.Struct({ key: text, operation: text }),
   "window.open": Schema.Struct({ account: uuid, post: text }),
   "reminder.arm": wake,

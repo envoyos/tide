@@ -67,10 +67,10 @@ export const work = Effect.fn("Tide.work")(function*(owner: string, job: string,
       break
     }
     case "match.judge": {
-      const { suggestion, post } = yield* read(references[job], input)
-      const id = SuggestionId.make(fromUUID(suggestion, "suggestion"))
-      const result = yield* (yield* MatchJudge).judge(user, id, yield* read(XPostId, post))
-      if (result !== "confirmed" && result !== "stale") yield* (yield* MatchAsk).send(user, id)
+      const { post, suggestions } = yield* read(references[job], input)
+      const ids = suggestions.map((id) => SuggestionId.make(fromUUID(id, "suggestion")))
+      const left = yield* (yield* MatchJudge).judge(user, yield* read(XPostId, post), ids)
+      for (const id of left) yield* (yield* MatchAsk).send(user, id)
       break
     }
     case "drift.triage": {
