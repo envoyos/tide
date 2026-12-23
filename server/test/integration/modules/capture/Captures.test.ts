@@ -1,7 +1,7 @@
 import { assert, describe, layer } from "@effect/vitest"
 import { InvalidRequest } from "@envoyos/tide-domain/Errors"
 import { DeviceId, XPostId } from "@envoyos/tide-domain/Ids"
-import { and, eq } from "drizzle-orm"
+import { and, eq, inArray } from "drizzle-orm"
 import * as Clock from "effect/Clock"
 import * as DateTime from "effect/DateTime"
 import * as Effect from "effect/Effect"
@@ -17,7 +17,9 @@ import { captures as capturesTable } from "../../../../src/modules/capture/table
 import { UserSettings } from "../../../../src/modules/settings/UserSettings.ts"
 import { trends } from "../../../../src/modules/trends/tables.ts"
 import { Database } from "../../../../src/platform/db/Database.ts"
+import { Idempotency } from "../../../../src/platform/http/Idempotency.ts"
 import { ObjectStorage } from "../../../../src/platform/storage/ObjectStorage.ts"
+import { scheduled } from "../../../../src/roles/Control.ts"
 import { reference } from "../../../../src/roles/Intents.ts"
 import { accountInput } from "../../../fixtures/Accounts.ts"
 import { captureIdAt, responseRecord, upload } from "../../../fixtures/Captures.ts"
@@ -228,7 +230,7 @@ layer(TestFeatures)("Captures", (it) => {
         )
         yield* TestClock.adjust("11 days")
 
-        yield* captures.sweep
+        yield* captures.sweep(user.id)
         const left = yield* db.select({ id: capturesTable.id }).from(capturesTable).where(
           and(eq(capturesTable.userId, user.id))
         )
@@ -249,13 +251,35 @@ layer(TestFeatures)("Captures", (it) => {
         )
         yield* TestClock.adjust("45 days")
 
-        yield* captures.sweep
+        yield* captures.sweep(user.id)
         const left = yield* db.select({ id: capturesTable.id }).from(capturesTable).where(
           eq(capturesTable.userId, user.id)
         )
 
         assert.deepStrictEqual(left.map((each) => each.id as string), [old.captureId as string])
         assert.isTrue(Option.isSome(yield* storage.head(row!.storageKey)))
+      }))
+    it.effect("the retention cron runs for the installed owner only: another user's captures are left alone", () =>
+      Effect.gen(function*() {
+        const captures = yield* Captures
+        const db = yield* Database
+        const owner = (yield* ownerFixture).user
+        const other = (yield* ownerFixture).user
+        for (const user of [owner, other]) {
+          yield* (yield* UserSettings).update(user.id, { captureRetentionDays: 30 })
+          yield* captures.receive(user.id, device, upload([responseRecord("HomeTimeline")]))
+        }
+        yield* TestClock.adjust("31 days")
+
+        yield* scheduled(owner.id, {
+          job: "capture.retention",
+          schedule: { id: "retention", revision: 1, scheduledAt: yield* Clock.currentTimeMillis }
+        }).pipe(Effect.provide(Idempotency.layer))
+        const left = yield* db.select({ userId: capturesTable.userId }).from(capturesTable).where(
+          inArray(capturesTable.userId, [owner.id, other.id])
+        )
+
+        assert.deepStrictEqual(left.map((row) => row.userId), [other.id])
       }))
   })
 

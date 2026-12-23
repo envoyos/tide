@@ -77,8 +77,8 @@ export class Captures extends Context.Service<Captures, {
    * asked for, and of restored ones never asked for, at most 100 a run: run by the `capture.resume` timer each ask arms.
    */
   readonly resume: (userId: UserId) => Effect.Effect<void>
-  /** Deletes the captures of users who set a retention, past it, with their stored batches; returns how many. */
-  readonly sweep: Effect.Effect<number>
+  /** Deletes the user's captures past the retention they set, with their stored batches; returns how many. */
+  readonly sweep: (userId: UserId) => Effect.Effect<number>
 }>()("@envoyos/tide-server/Captures") {
   static readonly layer = Layer.effect(
     Captures,
@@ -241,25 +241,21 @@ export class Captures extends Context.Service<Captures, {
         })).pipe(Effect.orDie)
       })
 
-      const sweep = Effect.gen(function*() {
-        const now = yield* DateTime.now
-        // Only users who chose a retention: everyone else's captures are kept forever.
-        const keeping = yield* db.select({ userId: settings.userId, days: settings.captureRetentionDays })
-          .from(settings).where(isNotNull(settings.captureRetentionDays)).pipe(Effect.orDie)
-        let deleted = 0
-        for (const { days, userId } of keeping) {
-          const cutoff = DateTime.subtract(now, { days: days! })
-          const old = yield* db.select({ id: captures.id, storageKey: captures.storageKey }).from(captures)
-            .where(and(eq(captures.userId, userId), lt(captures.receivedAt, cutoff))).pipe(Effect.orDie)
-          for (const capture of old) {
-            yield* storage.delete(capture.storageKey).pipe(Effect.orDie)
-            yield* db.delete(captures).where(and(eq(captures.userId, userId), eq(captures.id, capture.id)))
-              .pipe(Effect.orDie)
-          }
-          deleted += old.length
+      const sweep = Effect.fn("Captures.sweep")(function*(userId: UserId) {
+        // Only a user who chose a retention: otherwise their captures are kept forever.
+        const [keeping] = yield* db.select({ days: settings.captureRetentionDays }).from(settings)
+          .where(and(eq(settings.userId, userId), isNotNull(settings.captureRetentionDays))).pipe(Effect.orDie)
+        if (keeping?.days == null) return 0
+        const cutoff = DateTime.subtract(yield* DateTime.now, { days: keeping.days })
+        const old = yield* db.select({ id: captures.id, storageKey: captures.storageKey }).from(captures)
+          .where(and(eq(captures.userId, userId), lt(captures.receivedAt, cutoff))).pipe(Effect.orDie)
+        for (const capture of old) {
+          yield* storage.delete(capture.storageKey).pipe(Effect.orDie)
+          yield* db.delete(captures).where(and(eq(captures.userId, userId), eq(captures.id, capture.id)))
+            .pipe(Effect.orDie)
         }
-        return deleted
-      }).pipe(Effect.withSpan("Captures.sweep"))
+        return old.length
+      })
 
       const health = Effect.fn("Captures.health")(function*(userId: UserId) {
         const since = DateTime.subtract(yield* DateTime.now, { days: CAPTURE_HEALTH_DAYS })

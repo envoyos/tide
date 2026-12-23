@@ -8,7 +8,6 @@ import { Database } from "../../platform/db/Database.ts"
 import { measuredCron } from "../../platform/engine/Measured.ts"
 import { browsingSessions, clicks, searches, videoWatches, views } from "../activity/tables.ts"
 import { trends } from "../trends/tables.ts"
-import { users } from "../users/tables.ts"
 import { unknownOperations } from "./tables.ts"
 
 /**
@@ -67,7 +66,7 @@ export const sweepDerived = Effect.fn("DerivedRetention.sweep")(function*(userId
 })
 
 /**
- * {@link sweepDerived} for every user, daily at 03:35 UTC.
+ * {@link sweepDerived} for the installed owner, daily at 03:35 UTC.
  *
  * @stability unstable
  * @category operations
@@ -76,9 +75,6 @@ export const sweepDerived = Effect.fn("DerivedRetention.sweep")(function*(userId
 export const DerivedRetentionCron = measuredCron({
   name: "derived.retention",
   cron: "35 3 * * *",
-  execute: Effect.gen(function*() {
-    const everyone = yield* (yield* Database).select({ id: users.id }).from(users).pipe(Effect.orDie)
-    yield* Effect.forEach(everyone, ({ id }) => sweepDerived(id), { discard: true })
-  }),
+  execute: sweepDerived,
   skipIfOlderThan: Duration.hours(1)
 })

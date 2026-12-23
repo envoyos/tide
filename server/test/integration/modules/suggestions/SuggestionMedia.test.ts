@@ -292,7 +292,7 @@ layer(TestFeatures)("SuggestionMedia", (it) => {
         const upload = yield* media.upload(user.id, made.id, { contentType: "image/png", bytes: 100 })
 
         yield* TestClock.adjust(Duration.minutes(61))
-        yield* media.sweep
+        yield* media.sweep(user.id)
         const error = yield* media.confirm(user.id, USER, made.id, upload.mediaId, 0).pipe(Effect.flip)
 
         assert.strictEqual(error._tag, "NotFound")
@@ -317,7 +317,7 @@ layer(TestFeatures)("SuggestionMedia", (it) => {
         yield* lifecycle.skip(user.id, USER, made.id, ["other"], undefined)
 
         yield* TestClock.adjust(Duration.days(8))
-        yield* media.sweep
+        yield* media.sweep(user.id)
 
         assert.deepStrictEqual(yield* storage.head(keyOfSignedUrl(upload.url).replace(/\.pending$/, "")), Option.none())
       }))
@@ -341,7 +341,7 @@ layer(TestFeatures)("SuggestionMedia", (it) => {
         yield* lifecycle.skip(user.id, USER, made.id, ["other"], undefined)
 
         yield* TestClock.adjust(Duration.days(6))
-        yield* media.sweep
+        yield* media.sweep(user.id)
 
         assert.isTrue(Option.isSome(yield* storage.head(keyOfSignedUrl(upload.url).replace(/\.pending$/, ""))))
       }))

@@ -496,7 +496,7 @@ layer(TestFeatures)("Suggestions", (it) => {
         yield* lifecycle.skip(user.id, ME, skipped.suggestion.id, ["notNow"], undefined)
 
         yield* TestClock.adjust(Duration.hours(2))
-        yield* lifecycle.expire
+        yield* lifecycle.expire(user.id)
         const expired = yield* lifecycle.get(user.id, kept.suggestion.id)
         const left = yield* lifecycle.get(user.id, skipped.suggestion.id)
 

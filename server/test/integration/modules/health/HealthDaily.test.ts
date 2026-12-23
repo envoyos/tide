@@ -103,7 +103,7 @@ layer(TestFeatures)("HealthDaily", (it) => {
   describe("sweep", () => {
     it.effect("explains a new flag once with Sonnet and sends it once", () =>
       Effect.gen(function*() {
-        const { account, thread, yesterday } = yield* month
+        const { account, thread, user, yesterday } = yield* month
         yield* (yield* RecordedModel).answer({
           job: "healthExplain",
           subject: `${account.id}:${yesterday}`,
@@ -111,8 +111,8 @@ layer(TestFeatures)("HealthDaily", (it) => {
         })
         const health = yield* HealthExplain
 
-        yield* health.sweep
-        yield* health.sweep
+        yield* health.sweep(user.id)
+        yield* health.sweep(user.id)
         const messages = yield* (yield* ChatTest.ChatTest).messages(thread)
 
         assert.deepStrictEqual(messages.map((message) => message.text), [

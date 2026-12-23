@@ -21,7 +21,6 @@ import { UserSettings } from "../settings/UserSettings.ts"
 import { Messenger } from "../telegram/Messenger.ts"
 import { TelegramActions } from "../telegram/TelegramActions.ts"
 import { TelegramLinks } from "../telegram/TelegramLinks.ts"
-import { users } from "../users/tables.ts"
 import { notificationLog } from "./tables.ts"
 
 /**
@@ -89,7 +88,6 @@ export type Outcome =
  * @since 0.0.1
  */
 export class Notifications extends Context.Service<Notifications, {
-  readonly recipients: Effect.Effect<ReadonlyArray<UserId>>
   readonly send: (userId: UserId, message: Message) => Effect.Effect<Outcome, Unavailable>
   /** The user's messages so far on their day, in all and by kind. */
   readonly sentToday: (userId: UserId) => Effect.Effect<{
@@ -114,14 +112,6 @@ export class Notifications extends Context.Service<Notifications, {
         if (Option.isSome(session) && session.value.actor.kind === "owner") {
           return UserId.make(fromUUID(session.value.actor.id, "user"))
         }
-      })
-      const recipients = Effect.gen(function*() {
-        const userId = yield* installedOwner
-        if (!userId) return []
-        const [user] = yield* db.select({ id: users.id }).from(users).where(eq(users.id, userId)).pipe(
-          Effect.orDie
-        )
-        return user ? [userId] : []
       })
       // A hard stop cannot run the finalizer. Let the next sender reclaim an abandoned delivery after five minutes.
       const liveClaim = (now: DateTime.Utc) =>
@@ -257,7 +247,7 @@ export class Notifications extends Context.Service<Notifications, {
         return { _tag: "Sent", chatId: link.chatId, messageId: posted.id } as const
       })
 
-      return Notifications.of({ recipients, send, sentToday, wasSent })
+      return Notifications.of({ send, sentToday, wasSent })
     })
   )
 }

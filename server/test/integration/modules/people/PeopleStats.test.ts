@@ -208,7 +208,7 @@ layer(TestFeatures)("PeopleStats", (it) => {
         yield* TestClock.adjust(Duration.hours(25))
         yield* stats.afterParse(user.id, [{ accountId: account.id, xUserId: ANA.id }])
         yield* TestClock.adjust(Duration.hours(3))
-        yield* stats.sweep
+        yield* stats.sweep(user.id)
 
         assert.deepStrictEqual(
           [(yield* stats.of(user.id, ANA.id)).length, (yield* stats.of(user.id, BO.id)).length],

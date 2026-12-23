@@ -1,25 +1,10 @@
-import type { UserId } from "@envoyos/tide-domain/Ids"
 import * as Duration from "effect/Duration"
-import * as Effect from "effect/Effect"
 import { measuredCron } from "../../platform/engine/Measured.ts"
-import { Notifications } from "../notifications/Notifications.ts"
 import { Alerts } from "./Alerts.ts"
 import { DriftAlerts } from "./DriftAlerts.ts"
 
-// Each recipient in turn, a few at once; one user's failure is logged and never stops the rest.
-const forEachRecipient = Effect.fnUntraced(
-  function*(alert: string, run: (alerts: Alerts["Service"], userId: UserId) => Effect.Effect<number>) {
-    const alerts = yield* Alerts
-    const users = yield* (yield* Notifications).recipients
-    yield* Effect.forEach(users, (userId) =>
-      run(alerts, userId).pipe(
-        Effect.catchCause((cause) => Effect.logError("An alert failed for a user", { alert, userId }, cause))
-      ), { concurrency: 4, discard: true })
-  }
-)
-
 /**
- * The morning brief, looked for every 15 minutes (it goes once each user's clock passes their time).
+ * The morning brief, looked for every 15 minutes (it goes once the owner's clock passes their time).
  *
  * @stability unstable
  * @category operations
@@ -28,7 +13,7 @@ const forEachRecipient = Effect.fnUntraced(
 export const BriefCron = measuredCron({
   name: "alerts.brief",
   cron: "*/15 * * * *",
-  execute: forEachRecipient("brief", (alerts, userId) => alerts.brief(userId)),
+  execute: (owner) => Alerts.use((alerts) => alerts.brief(owner)),
   skipIfOlderThan: Duration.minutes(10)
 })
 
@@ -42,7 +27,7 @@ export const BriefCron = measuredCron({
 export const ProposalsCron = measuredCron({
   name: "telegram.proposals",
   cron: "*/15 * * * *",
-  execute: forEachRecipient("proposals", (alerts, userId) => alerts.proposals(userId)),
+  execute: (owner) => Alerts.use((alerts) => alerts.proposals(owner)),
   skipIfOlderThan: Duration.minutes(10)
 })
 
@@ -56,12 +41,12 @@ export const ProposalsCron = measuredCron({
 export const ResultsAlertsCron = measuredCron({
   name: "alerts.results",
   cron: "20 * * * *",
-  execute: forEachRecipient("results", (alerts, userId) => alerts.milestones(userId)),
+  execute: (owner) => Alerts.use((alerts) => alerts.milestones(owner)),
   skipIfOlderThan: Duration.minutes(30)
 })
 
 /**
- * The capture nudge, looked for every 30 minutes in the evening of each user's day.
+ * The capture nudge, looked for every 30 minutes in the evening of the owner's day.
  *
  * @stability unstable
  * @category operations
@@ -70,7 +55,7 @@ export const ResultsAlertsCron = measuredCron({
 export const CaptureNudgeCron = measuredCron({
   name: "alerts.captureNudge",
   cron: "10,40 * * * *",
-  execute: forEachRecipient("captureNudge", (alerts, userId) => alerts.captureNudge(userId)),
+  execute: (owner) => Alerts.use((alerts) => alerts.captureNudge(owner)),
   skipIfOlderThan: Duration.minutes(15)
 })
 
@@ -84,15 +69,6 @@ export const CaptureNudgeCron = measuredCron({
 export const XChangedCron = measuredCron({
   name: "alerts.xChanged",
   cron: "7,22,37,52 * * * *",
-  execute: Effect.gen(function*() {
-    const drift = yield* DriftAlerts
-    const users = yield* (yield* Notifications).recipients
-    yield* Effect.forEach(users, (userId) =>
-      drift.xChanged(userId).pipe(
-        Effect.catchCause((cause) =>
-          Effect.logError("An alert failed for a user", { alert: "xChanged", userId }, cause)
-        )
-      ), { concurrency: 4, discard: true })
-  }),
+  execute: (owner) => DriftAlerts.use((drift) => drift.xChanged(owner)),
   skipIfOlderThan: Duration.minutes(10)
 })

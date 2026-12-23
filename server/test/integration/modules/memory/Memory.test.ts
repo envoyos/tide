@@ -250,10 +250,10 @@ layer(TestFeatures)("Memory", (it) => {
       })
 
       yield* TestClock.adjust(Duration.days(2))
-      yield* memory.expire
+      yield* memory.expire(user.id)
       const afterTwoDays = (yield* memory.get(user.id, proposal.id)).entry.status
       yield* TestClock.adjust(Duration.days(29))
-      yield* memory.expire
+      yield* memory.expire(user.id)
 
       const factDetail = yield* memory.get(user.id, fact.id)
       const proposalDetail = yield* memory.get(user.id, proposal.id)
@@ -269,7 +269,7 @@ layer(TestFeatures)("Memory", (it) => {
 
       // Brought back, the fact no longer carries the time already past: the next sweep keeps it.
       const restored = yield* memory.restore(user.id, OWNER, fact.id)
-      yield* memory.expire
+      yield* memory.expire(user.id)
       assert.deepStrictEqual(
         [restored.expiresAt, (yield* memory.get(user.id, fact.id)).entry.status],
         [null, "active"]

@@ -68,8 +68,8 @@ export class SuggestionMedia extends Context.Service<SuggestionMedia, {
   ) => Effect.Effect<Suggestion, NotFound | InvalidRequest>
   /** Deletes an image, and takes it out of both drafts. */
   readonly remove: (userId: UserId, id: SuggestionId, mediaId: MediaId) => Effect.Effect<void, NotFound>
-  /** Deletes what is no longer kept, for every user: the cleanup cron. Returns how many images. */
-  readonly sweep: Effect.Effect<number>
+  /** Deletes the user's images no longer kept: the cleanup cron. Returns how many. */
+  readonly sweep: (userId: UserId) => Effect.Effect<number>
 }>()("@envoyos/tide-server/SuggestionMedia") {
   static readonly layer = Layer.effect(
     SuggestionMedia,
@@ -212,17 +212,16 @@ export class SuggestionMedia extends Context.Service<SuggestionMedia, {
         }).where(owned(userId, id)).pipe(Effect.orDie)
       })
 
-      const sweep = Effect.gen(function*() {
+      const sweep = Effect.fn("SuggestionMedia.sweep")(function*(userId: UserId) {
         const now = yield* DateTime.now
         const ago = (duration: Duration.Duration) => DateTime.subtractDuration(now, duration)
-        const rows = yield* db.select({ userId: storedMedia.userId, id: storedMedia.id, key: storedMedia.key }).from(
-          storedMedia
-        )
+        const rows = yield* db.select({ id: storedMedia.id, key: storedMedia.key }).from(storedMedia)
           .leftJoin(
             suggestions,
             and(eq(suggestions.userId, storedMedia.userId), eq(suggestions.id, storedMedia.suggestionId))
           )
           .where(and(
+            eq(storedMedia.userId, userId),
             inArray(storedMedia.source, ["draft", "screenshot"]),
             or(
               and(isNull(storedMedia.confirmedAt), lt(storedMedia.createdAt, ago(PENDING_TTL))),
@@ -237,14 +236,14 @@ export class SuggestionMedia extends Context.Service<SuggestionMedia, {
           )).pipe(Effect.orDie)
         let removed = 0
         for (const row of rows) {
-          const result = yield* Effect.result(forget(row.userId, row))
+          const result = yield* Effect.result(forget(userId, row))
           if (result._tag === "Success") removed++
           else {
             yield* Effect.logWarning("Draft cleanup deferred", { mediaId: row.id, operation: result.failure.operation })
           }
         }
         return removed
-      }).pipe(Effect.withSpan("SuggestionMedia.sweep"))
+      })
 
       return SuggestionMedia.of({ upload, confirm, remove, sweep })
     })

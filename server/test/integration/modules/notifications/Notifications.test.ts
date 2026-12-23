@@ -54,7 +54,6 @@ layer(TestFeatures)("Notifications", (it) => {
       const message = { kind: "brief" as const, key: "brief:today", accountId: null, markdown: "Today" }
       yield* Effect.gen(function*() {
         const notifications = yield* Notifications
-        assert.deepStrictEqual(yield* notifications.recipients, [user.id])
         assert.deepStrictEqual(yield* notifications.send(other.id, message), { _tag: "NotLinked" })
         assert.deepStrictEqual(yield* notifications.send(user.id, message), {
           _tag: "Sent",

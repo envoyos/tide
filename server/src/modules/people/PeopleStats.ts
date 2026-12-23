@@ -17,7 +17,6 @@ import * as Layer from "effect/Layer"
 import { Database } from "../../platform/db/Database.ts"
 import { cursorOf, DEFAULT_PAGE_SIZE, type Page, pageOf } from "../../platform/db/Keyset.ts"
 import { Accounts } from "../accounts/Accounts.ts"
-import { accounts as accountsTable } from "../accounts/tables.ts"
 import { actions } from "../activity/tables.ts"
 import { interactions } from "../engagement/tables.ts"
 import { LiveEvents } from "../events/LiveEvents.ts"
@@ -115,11 +114,10 @@ export class PeopleStats extends Context.Service<PeopleStats, {
   /** The userId's "Done": the person waits no more, until a newer post of theirs. */
   readonly done: (userId: UserId, accountId: AccountId, xUserId: XUserId) => Effect.Effect<void, NotFound>
   /**
-   * The nightly run, for every user whose clock passed `NIGHTLY_AT`: each account not yet refreshed whole on their day
-   * (some row computed before it) refreshed whole. One user's failure is logged and never stops the rest. Returns the
-   * users refreshed.
+   * The nightly run, once the user's clock passed `NIGHTLY_AT`: each account not yet refreshed whole on their day (some
+   * row computed before it) refreshed whole. Returns how many accounts it refreshed.
    */
-  readonly sweep: Effect.Effect<number>
+  readonly sweep: (userId: UserId) => Effect.Effect<number>
 }>()("@envoyos/tide-server/PeopleStats") {
   static readonly layer = Layer.effect(
     PeopleStats,
@@ -491,35 +489,23 @@ export class PeopleStats extends Context.Service<PeopleStats, {
         yield* live.publish(userId, LiveEvent.cases.WaitingChanged.make({ accountId }))
       })
 
-      const sweep = Effect.gen(function*() {
+      const sweep = Effect.fn("PeopleStats.sweep")(function*(userId: UserId) {
         const now = yield* DateTime.now
-        const users = yield* db.selectDistinct({ userId: accountsTable.userId }).from(accountsTable)
-          .where(isNull(accountsTable.archivedAt)).pipe(Effect.orDie)
-        let refreshed = 0
-        for (const { userId } of users) {
-          const run = Effect.gen(function*() {
-            const { timeZone } = yield* settings.get(userId)
-            if (!hasPassed(now, timeZone, NIGHTLY_AT)) return
-            // A whole refresh rewrites every row it keeps, so an account whose oldest row is from today needs none.
-            // A parse's refresh leaves the rows it did not touch older, so it stands in only when it touched them all.
-            const oldest = yield* db.select({ accountId: peopleStats.accountId, at: min(peopleStats.computedAt) })
-              .from(peopleStats).where(eq(peopleStats.userId, userId)).groupBy(peopleStats.accountId)
-              .pipe(Effect.orDie)
-            const today = dayOf(now.epochMilliseconds, timeZone)
-            const due = (yield* accounts.list(userId)).filter((account) => {
-              const at = oldest.find((row) => row.accountId === account.id)?.at
-              return at === undefined || at === null || dayOf(at.epochMilliseconds, timeZone) !== today
-            })
-            if (due.length === 0) return
-            for (const account of due) yield* refresh(userId, account.id)
-            refreshed++
-          })
-          yield* run.pipe(
-            Effect.catchCause((cause) => Effect.logError("People stats failed for a user", { userId }, cause))
-          )
-        }
-        return refreshed
-      }).pipe(Effect.withSpan("PeopleStats.sweep"))
+        const { timeZone } = yield* settings.get(userId)
+        if (!hasPassed(now, timeZone, NIGHTLY_AT)) return 0
+        // A whole refresh rewrites every row it keeps, so an account whose oldest row is from today needs none.
+        // A parse's refresh leaves the rows it did not touch older, so it stands in only when it touched them all.
+        const oldest = yield* db.select({ accountId: peopleStats.accountId, at: min(peopleStats.computedAt) })
+          .from(peopleStats).where(eq(peopleStats.userId, userId)).groupBy(peopleStats.accountId)
+          .pipe(Effect.orDie)
+        const today = dayOf(now.epochMilliseconds, timeZone)
+        const due = (yield* accounts.list(userId)).filter((account) => {
+          const at = oldest.find((row) => row.accountId === account.id)?.at
+          return at === undefined || at === null || dayOf(at.epochMilliseconds, timeZone) !== today
+        })
+        for (const account of due) yield* refresh(userId, account.id)
+        return due.length
+      })
 
       return PeopleStats.of({ refresh, afterParse, waiting, longestWaiting, waitingCount, of, done, sweep })
     })

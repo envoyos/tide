@@ -1,4 +1,5 @@
 import { type Assignment, make } from "@envoyos/sdk/Jobs"
+import type { UserId } from "@envoyos/tide-domain/Ids"
 import { Clock, Effect, Schema } from "effect"
 import { BriefCron, CaptureNudgeCron, ProposalsCron, ResultsAlertsCron, XChangedCron } from "../modules/alerts/Crons.ts"
 import { BriefTextCron } from "../modules/brief/MorningBriefText.ts"
@@ -65,12 +66,14 @@ export const schedules = crons.map(({ name, cron, expiry }) => make({
     : optional
 }))
 
-/** @internal */
-export const scheduled = Effect.fnUntraced(function*(assignment: typeof Assignment.Type) {
-  const task = crons.find((entry) => entry.name === assignment.job)
-  if (!task) return false
-  const instant = assignment.schedule?.scheduledAt
-  const now = yield* Clock.currentTimeMillis
-  if (instant != null && instant <= now && now - instant <= task.expiry) yield* task.execute
-  return true
-})
+/** @internal Runs the due schedule for `owner`, the installed owner whose lease the assignment holds. */
+export const scheduled = Effect.fnUntraced(
+  function*(owner: UserId, assignment: Pick<typeof Assignment.Type, "job" | "schedule">) {
+    const task = crons.find((entry) => entry.name === assignment.job)
+    if (!task) return false
+    const instant = assignment.schedule?.scheduledAt
+    const now = yield* Clock.currentTimeMillis
+    if (instant != null && instant <= now && now - instant <= task.expiry) yield* task.execute(owner)
+    return true
+  }
+)

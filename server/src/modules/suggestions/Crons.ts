@@ -1,5 +1,4 @@
 import * as Duration from "effect/Duration"
-import * as Effect from "effect/Effect"
 import { measuredCron } from "../../platform/engine/Measured.ts"
 import { FeedbackReasons } from "./FeedbackReasons.ts"
 import { SuggestionMedia } from "./SuggestionMedia.ts"
@@ -15,7 +14,7 @@ import { Suggestions } from "./Suggestions.ts"
 export const SuggestionsExpiryCron = measuredCron({
   name: "suggestions.expire",
   cron: "*/15 * * * *",
-  execute: Suggestions.use((lifecycle) => Effect.asVoid(lifecycle.expire)),
+  execute: (owner) => Suggestions.use((lifecycle) => lifecycle.expire(owner)),
   skipIfOlderThan: Duration.minutes(10)
 })
 
@@ -29,7 +28,7 @@ export const SuggestionsExpiryCron = measuredCron({
 export const SuggestionMediaCleanupCron = measuredCron({
   name: "suggestions.media.cleanup",
   cron: "40 * * * *",
-  execute: SuggestionMedia.use((media) => Effect.asVoid(media.sweep)),
+  execute: (owner) => SuggestionMedia.use((media) => media.sweep(owner)),
   skipIfOlderThan: Duration.minutes(30)
 })
 
@@ -43,6 +42,6 @@ export const SuggestionMediaCleanupCron = measuredCron({
 export const FeedbackReasonsCron = measuredCron({
   name: "suggestions.feedback",
   cron: "*/10 * * * *",
-  execute: FeedbackReasons.use((feedback) => Effect.asVoid(feedback.sweep)),
+  execute: (owner) => FeedbackReasons.use((feedback) => feedback.explain(owner)),
   skipIfOlderThan: Duration.minutes(10)
 })

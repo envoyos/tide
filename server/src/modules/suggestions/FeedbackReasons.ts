@@ -54,8 +54,6 @@ type Pending = {
 export class FeedbackReasons extends Context.Service<FeedbackReasons, {
   /** Explains the user's recent skips and edits not explained yet; how many it explained. */
   readonly explain: (userId: UserId) => Effect.Effect<number>
-  /** `explain` for every user with any waiting. */
-  readonly sweep: Effect.Effect<number>
 }>()("@envoyos/tide-server/FeedbackReasons") {
   static readonly layer = Layer.effect(
     FeedbackReasons,
@@ -202,15 +200,7 @@ export class FeedbackReasons extends Context.Service<FeedbackReasons, {
         return explained
       })
 
-      const sweep = Effect.gen(function*() {
-        const users = yield* db.selectDistinct({ userId: suggestionEvents.userId }).from(suggestionEvents)
-          .where(waiting(yield* pendingSince)).pipe(Effect.orDie)
-        let explained = 0
-        for (const { userId } of users) explained += yield* explainAll(userId)
-        return explained
-      }).pipe(Effect.withSpan("FeedbackReasons.sweep"))
-
-      return FeedbackReasons.of({ explain: explainAll, sweep })
+      return FeedbackReasons.of({ explain: explainAll })
     })
   )
 }

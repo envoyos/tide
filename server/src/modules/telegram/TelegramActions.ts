@@ -57,8 +57,8 @@ export class TelegramActions extends Context.Service<TelegramActions, {
   readonly take: (userId: UserId, id: string) => Effect.Effect<Taken>
   /** Lets the user's button `id` be pressed again, after the move it took failed. */
   readonly release: (userId: UserId, id: string) => Effect.Effect<void>
-  /** Deletes rows expired more than 30 days ago; how many. */
-  readonly sweep: Effect.Effect<number>
+  /** Deletes the user's rows expired more than 30 days ago; how many. */
+  readonly sweep: (userId: UserId) => Effect.Effect<number>
 }>()("@envoyos/tide-server/TelegramActions") {
   static readonly layer = Layer.effect(
     TelegramActions,
@@ -107,12 +107,13 @@ export class TelegramActions extends Context.Service<TelegramActions, {
         ).pipe(Effect.orDie)
       })
 
-      const sweep = Effect.gen(function*() {
+      const sweep = Effect.fn("TelegramActions.sweep")(function*(userId: UserId) {
         const before = DateTime.subtractDuration(yield* DateTime.now, KEPT_AFTER_EXPIRY)
-        const deleted = yield* db.delete(telegramActions).where(lt(telegramActions.expiresAt, before))
+        const deleted = yield* db.delete(telegramActions)
+          .where(and(eq(telegramActions.userId, userId), lt(telegramActions.expiresAt, before)))
           .returning({ id: telegramActions.id }).pipe(Effect.orDie)
         return deleted.length
-      }).pipe(Effect.withSpan("TelegramActions.sweep"))
+      })
 
       return TelegramActions.of({ button, take, release, sweep })
     })
@@ -129,6 +130,6 @@ export class TelegramActions extends Context.Service<TelegramActions, {
 export const ActionsSweepCron = measuredCron({
   name: "telegram.actionsSweep",
   cron: "45 4 * * *",
-  execute: TelegramActions.use((actions) => Effect.asVoid(actions.sweep)),
+  execute: (owner) => TelegramActions.use((actions) => actions.sweep(owner)),
   skipIfOlderThan: Duration.hours(6)
 })

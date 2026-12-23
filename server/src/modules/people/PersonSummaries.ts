@@ -1,7 +1,6 @@
 import type { UserId, XUserId } from "@envoyos/tide-domain/Ids"
 import type { MemoryEntry } from "@envoyos/tide-domain/memory/Memory"
 import type { XUser } from "@envoyos/tide-domain/x/XUser"
-import { isNull } from "drizzle-orm"
 import type * as Prompt from "effect/ai/Prompt"
 import * as Array from "effect/Array"
 import * as Context from "effect/Context"
@@ -11,10 +10,8 @@ import * as Effect from "effect/Effect"
 import * as Layer from "effect/Layer"
 import * as Schema from "effect/Schema"
 import { createHash } from "node:crypto"
-import { Database } from "../../platform/db/Database.ts"
 import { measuredCron } from "../../platform/engine/Measured.ts"
 import { Accounts } from "../accounts/Accounts.ts"
-import { accounts } from "../accounts/tables.ts"
 import { ModelJobs } from "../ai/ModelJobs.ts"
 import { Memory } from "../memory/Memory.ts"
 import { Mentions } from "../mentions/Mentions.ts"
@@ -102,13 +99,10 @@ export const summaryPrompt = (people: ReadonlyArray<XUser>): Prompt.RawInput => 
 export class PersonSummaries extends Context.Service<PersonSummaries, {
   /** Proposes the user's people's summaries; how many it proposed. */
   readonly run: (userId: UserId) => Effect.Effect<number>
-  /** `run` for every user with an account. */
-  readonly sweep: Effect.Effect<number>
 }>()("@envoyos/tide-server/PersonSummaries") {
   static readonly layer = Layer.effect(
     PersonSummaries,
     Effect.gen(function*() {
-      const db = yield* Database
       const jobs = yield* ModelJobs
       const memory = yield* Memory
       const mentions = yield* Mentions
@@ -218,21 +212,7 @@ export class PersonSummaries extends Context.Service<PersonSummaries, {
         return proposed
       }, Effect.catchTag("ModelsOff", () => Effect.succeed(0)))
 
-      const sweep = Effect.gen(function*() {
-        const users = yield* db.selectDistinct({ userId: accounts.userId }).from(accounts)
-          .where(isNull(accounts.archivedAt)).pipe(Effect.orDie)
-        let proposed = 0
-        for (const { userId } of users) {
-          proposed += yield* run(userId).pipe(
-            Effect.catchCause((cause) =>
-              Effect.as(Effect.logError("Summarising people failed for a user", { userId }, cause), 0)
-            )
-          )
-        }
-        return proposed
-      }).pipe(Effect.withSpan("PersonSummaries.sweep"))
-
-      return PersonSummaries.of({ run, sweep })
+      return PersonSummaries.of({ run })
     })
   )
 }
@@ -247,6 +227,6 @@ export class PersonSummaries extends Context.Service<PersonSummaries, {
 export const PersonSummariesCron = measuredCron({
   name: "people.summaries",
   cron: "0 3 * * 0",
-  execute: PersonSummaries.use((summaries) => Effect.asVoid(summaries.sweep)),
+  execute: (owner) => PersonSummaries.use((summaries) => summaries.run(owner)),
   skipIfOlderThan: Duration.hours(6)
 })

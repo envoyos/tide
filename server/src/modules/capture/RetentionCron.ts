@@ -1,5 +1,4 @@
 import * as Duration from "effect/Duration"
-import * as Effect from "effect/Effect"
 import { measuredCron } from "../../platform/engine/Measured.ts"
 import { Captures } from "./Captures.ts"
 
@@ -13,6 +12,6 @@ import { Captures } from "./Captures.ts"
 export const CapturesRetentionCron = measuredCron({
   name: "capture.retention",
   cron: "20 3 * * *",
-  execute: Captures.use((captures) => Effect.asVoid(captures.sweep)),
+  execute: (owner) => Captures.use((captures) => captures.sweep(owner)),
   skipIfOlderThan: Duration.hours(1)
 })

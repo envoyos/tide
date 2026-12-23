@@ -41,7 +41,7 @@ layer(TestFeatures)("MissedCyclesCron", (it) => {
         let sent = 0
 
         // The production messenger delivers to the installed owner's inbox through the session.
-        yield* MissedCyclesCron.execute.pipe(
+        yield* MissedCyclesCron.execute(user.id).pipe(
           Effect.provideService(LightRefresh, { run: () => Effect.sync(() => ++refreshed) }),
           Effect.provide(Layer.fresh(Cycles.layer)),
           Effect.provide(Layer.fresh(Notifications.layer)),

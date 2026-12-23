@@ -160,7 +160,8 @@ export class Idempotency extends Context.Service<Idempotency, {
 export const IdempotencySweep = measuredCron({
   name: "http.idempotency",
   cron: "15 * * * *",
-  execute: Idempotency.use((idempotency) => idempotency.sweep),
+  // Keys belong to callers (a session's or device token's hash, or an address), not to a user: every expired one goes.
+  execute: () => Idempotency.use((idempotency) => idempotency.sweep),
   skipIfOlderThan: Duration.hours(1)
 })
 

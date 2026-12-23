@@ -141,8 +141,8 @@ export class Suggestions extends Context.Service<Suggestions, {
     id: SuggestionId,
     why: string
   ) => Effect.Effect<Suggestion, NotFound | Conflict>
-  /** Expires every open suggestion past its time, for every user: the expiry cron. Returns how many. */
-  readonly expire: Effect.Effect<number>
+  /** Expires the user's open suggestions past their time: the expiry cron. Returns how many. */
+  readonly expire: (userId: UserId) => Effect.Effect<number>
 }>()("@envoyos/tide-server/Suggestions") {
   static readonly layer = Layer.effect(
     Suggestions,
@@ -460,14 +460,15 @@ export class Suggestions extends Context.Service<Suggestions, {
         }
       )
 
-      const expire = Effect.gen(function*() {
+      const expire = Effect.fn("Suggestions.expire")(function*(userId: UserId) {
         const now = yield* DateTime.now
-        const due = yield* db.select({ userId: suggestions.userId, id: suggestions.id }).from(suggestions).where(and(
+        const due = yield* db.select({ id: suggestions.id }).from(suggestions).where(and(
+          eq(suggestions.userId, userId),
           inArray(suggestions.status, [...OpenStatus.literals]),
           lt(suggestions.expiresAt, now)
         )).pipe(Effect.orDie)
         for (const row of due) {
-          yield* move(row.userId, EXPIRY, row.id, {
+          yield* move(userId, EXPIRY, row.id, {
             to: () => "expired",
             event: () => ({ kind: "expired" })
           }).pipe(
@@ -476,7 +477,7 @@ export class Suggestions extends Context.Service<Suggestions, {
           )
         }
         return due.length
-      }).pipe(Effect.withSpan("Suggestions.expire"))
+      })
 
       return Suggestions.of({
         create,

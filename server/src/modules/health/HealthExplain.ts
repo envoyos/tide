@@ -2,7 +2,7 @@ import { flagLine, type HealthDay } from "@envoyos/tide-domain/health/Health"
 import type { AccountId, UserId } from "@envoyos/tide-domain/Ids"
 import { escapeMarkdown } from "@envoyos/tide-domain/notifications/Messages"
 import { type Day, dayOf, hasPassed } from "@envoyos/tide-domain/time/LocalClock"
-import { and, eq, isNull } from "drizzle-orm"
+import { and, eq } from "drizzle-orm"
 import type * as Prompt from "effect/ai/Prompt"
 import * as Context from "effect/Context"
 import * as DateTime from "effect/DateTime"
@@ -13,7 +13,6 @@ import * as Schema from "effect/Schema"
 import { Database } from "../../platform/db/Database.ts"
 import { measuredCron } from "../../platform/engine/Measured.ts"
 import { Accounts } from "../accounts/Accounts.ts"
-import { accounts as accountsTable } from "../accounts/tables.ts"
 import { ModelJobs } from "../ai/ModelJobs.ts"
 import { MemoryReads } from "../memory/MemoryReads.ts"
 import { Notifications } from "../notifications/Notifications.ts"
@@ -91,8 +90,8 @@ export const healthPrompt = (input: {
 export class HealthExplain extends Context.Service<HealthExplain, {
   /** Explains a day's flags; whether it wrote an explanation. */
   readonly explain: (userId: UserId, accountId: AccountId, day: Day) => Effect.Effect<boolean>
-  /** Yesterday's health for each user whose clock passed 04:00, explained and sent. Returns the days computed. */
-  readonly sweep: Effect.Effect<number>
+  /** Yesterday's health, once the user's clock passed 04:00, explained and sent. Returns the days computed. */
+  readonly sweep: (userId: UserId) => Effect.Effect<number>
 }>()("@envoyos/tide-server/HealthExplain") {
   static readonly layer = Layer.effect(
     HealthExplain,
@@ -177,33 +176,27 @@ export class HealthExplain extends Context.Service<HealthExplain, {
         }
       })
 
-      const sweep = Effect.gen(function*() {
+      const sweep = Effect.fn("HealthExplain.sweep")(function*(userId: UserId) {
         const now = yield* DateTime.now
-        const users = yield* db.selectDistinct({ userId: accountsTable.userId }).from(accountsTable)
-          .where(isNull(accountsTable.archivedAt)).pipe(Effect.orDie)
+        const { timeZone } = yield* settings.get(userId)
+        if (!hasPassed(now, timeZone, DAILY_AT)) return 0
+        const yesterday = dayOf(now.epochMilliseconds - DAY, timeZone)
         let computed = 0
-        for (const { userId } of users) {
-          yield* Effect.gen(function*() {
-            const { timeZone } = yield* settings.get(userId)
-            if (!hasPassed(now, timeZone, DAILY_AT)) return
-            const yesterday = dayOf(now.epochMilliseconds - DAY, timeZone)
-            for (const account of yield* accounts.list(userId)) {
-              const [done] = yield* db.select({ day: accountHealthDaily.day }).from(accountHealthDaily).where(and(
-                eq(accountHealthDaily.userId, userId),
-                eq(accountHealthDaily.accountId, account.id),
-                eq(accountHealthDaily.day, yesterday)
-              )).pipe(Effect.orDie)
-              if (done === undefined) {
-                yield* health.compute(userId, account.id, yesterday)
-                computed++
-              }
-              yield* explain(userId, account.id, yesterday)
-              yield* send(userId, account.id, account.handle, yesterday)
-            }
-          }).pipe(Effect.catchCause((cause) => Effect.logError("Account health failed for a user", { userId }, cause)))
+        for (const account of yield* accounts.list(userId)) {
+          const [done] = yield* db.select({ day: accountHealthDaily.day }).from(accountHealthDaily).where(and(
+            eq(accountHealthDaily.userId, userId),
+            eq(accountHealthDaily.accountId, account.id),
+            eq(accountHealthDaily.day, yesterday)
+          )).pipe(Effect.orDie)
+          if (done === undefined) {
+            yield* health.compute(userId, account.id, yesterday)
+            computed++
+          }
+          yield* explain(userId, account.id, yesterday)
+          yield* send(userId, account.id, account.handle, yesterday)
         }
         return computed
-      }).pipe(Effect.withSpan("HealthExplain.sweep"))
+      })
 
       return HealthExplain.of({ explain, sweep })
     })
@@ -211,7 +204,7 @@ export class HealthExplain extends Context.Service<HealthExplain, {
 }
 
 /**
- * Account health, looked for hourly: yesterday's once each user's clock passes 04:00.
+ * Account health, looked for hourly: yesterday's once the owner's clock passes 04:00.
  *
  * @stability unstable
  * @category operations
@@ -220,6 +213,6 @@ export class HealthExplain extends Context.Service<HealthExplain, {
 export const HealthDailyCron = measuredCron({
   name: "health.daily",
   cron: "25 * * * *",
-  execute: HealthExplain.use((health) => Effect.asVoid(health.sweep)),
+  execute: (owner) => HealthExplain.use((health) => health.sweep(owner)),
   skipIfOlderThan: Duration.minutes(30)
 })

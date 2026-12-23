@@ -1,7 +1,7 @@
 import type { BriefFacts } from "@envoyos/tide-domain/brief/Brief"
 import type { UserId } from "@envoyos/tide-domain/Ids"
 import { dayOf, hasPassed } from "@envoyos/tide-domain/time/LocalClock"
-import { and, eq, isNull } from "drizzle-orm"
+import { and, eq } from "drizzle-orm"
 import type * as Prompt from "effect/ai/Prompt"
 import * as Context from "effect/Context"
 import * as DateTime from "effect/DateTime"
@@ -12,7 +12,6 @@ import * as Schema from "effect/Schema"
 import { Database } from "../../platform/db/Database.ts"
 import { measuredCron } from "../../platform/engine/Measured.ts"
 import { Accounts } from "../accounts/Accounts.ts"
-import { accounts } from "../accounts/tables.ts"
 import { ModelJobs } from "../ai/ModelJobs.ts"
 import { UserSettings } from "../settings/UserSettings.ts"
 import { MorningBrief } from "./MorningBrief.ts"
@@ -78,8 +77,6 @@ export const briefPrompt = (
 export class MorningBriefText extends Context.Service<MorningBriefText, {
   /** Writes the user's text for the day when it is due and not written yet; whether it wrote it. */
   readonly write: (userId: UserId) => Effect.Effect<boolean>
-  /** `write` for every user with an account. */
-  readonly sweep: Effect.Effect<number>
 }>()("@envoyos/tide-server/MorningBriefText") {
   static readonly layer = Layer.effect(
     MorningBriefText,
@@ -125,22 +122,7 @@ export class MorningBriefText extends Context.Service<MorningBriefText, {
           AiError: (error) => Effect.as(Effect.logWarning("Writing the morning brief failed", error), false)
         })))
 
-      const sweep = Effect.gen(function*() {
-        const users = yield* db.selectDistinct({ userId: accounts.userId }).from(accounts)
-          .where(isNull(accounts.archivedAt)).pipe(Effect.orDie)
-        let wrote = 0
-        for (const { userId } of users) {
-          const done = yield* write(userId).pipe(
-            Effect.catchCause((cause) =>
-              Effect.as(Effect.logError("Writing the morning brief failed for a user", { userId }, cause), false)
-            )
-          )
-          if (done) wrote++
-        }
-        return wrote
-      }).pipe(Effect.withSpan("MorningBriefText.sweep"))
-
-      return MorningBriefText.of({ write, sweep })
+      return MorningBriefText.of({ write })
     })
   )
 }
@@ -155,6 +137,6 @@ export class MorningBriefText extends Context.Service<MorningBriefText, {
 export const BriefTextCron = measuredCron({
   name: "brief.text",
   cron: "*/15 * * * *",
-  execute: MorningBriefText.use((text) => Effect.asVoid(text.sweep)),
+  execute: (owner) => MorningBriefText.use((text) => text.write(owner)),
   skipIfOlderThan: Duration.minutes(10)
 })

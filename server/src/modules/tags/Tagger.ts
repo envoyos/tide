@@ -69,8 +69,6 @@ export const taggerPrompt = (
 export class Tagger extends Context.Service<Tagger, {
   /** Tags what the user's accounts wrote and may write; how many items it tagged. */
   readonly run: (userId: UserId) => Effect.Effect<number>
-  /** `run` for every user with an account. */
-  readonly sweep: Effect.Effect<number>
 }>()("@envoyos/tide-server/Tagger") {
   static readonly layer = Layer.effect(
     Tagger,
@@ -138,19 +136,7 @@ export class Tagger extends Context.Service<Tagger, {
         return tagged
       }, Effect.catchTag("ModelsOff", () => Effect.succeed(0)))
 
-      const sweep = Effect.gen(function*() {
-        const users = yield* db.selectDistinct({ userId: accounts.userId }).from(accounts)
-          .where(isNull(accounts.archivedAt)).pipe(Effect.orDie)
-        let tagged = 0
-        for (const { userId } of users) {
-          tagged += yield* run(userId).pipe(
-            Effect.catchCause((cause) => Effect.as(Effect.logError("Tagging failed for a user", { userId }, cause), 0))
-          )
-        }
-        return tagged
-      }).pipe(Effect.withSpan("Tagger.sweep"))
-
-      return Tagger.of({ run, sweep })
+      return Tagger.of({ run })
     })
   )
 }
@@ -165,6 +151,6 @@ export class Tagger extends Context.Service<Tagger, {
 export const TaggerCron = measuredCron({
   name: "tags.nightly",
   cron: "30 2 * * *",
-  execute: Tagger.use((tagger) => Effect.asVoid(tagger.sweep)),
+  execute: (owner) => Tagger.use((tagger) => tagger.run(owner)),
   skipIfOlderThan: Duration.hours(2)
 })

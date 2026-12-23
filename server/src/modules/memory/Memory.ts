@@ -133,8 +133,8 @@ export class Memory extends Context.Service<Memory, {
     by: Origin,
     id: MemoryId
   ) => Effect.Effect<MemoryEntry, NotFound | Conflict | Forbidden>
-  /** Retires temporary facts past `expires_at` and proposals untouched for 30 days, for every user. Returns how many. */
-  readonly expire: Effect.Effect<number>
+  /** Retires the user's temporary facts past `expires_at` and proposals untouched for 30 days. Returns how many. */
+  readonly expire: (userId: UserId) => Effect.Effect<number>
 }>()("@envoyos/tide-server/Memory") {
   static readonly layer = Layer.effect(
     Memory,
@@ -563,19 +563,20 @@ export class Memory extends Context.Service<Memory, {
         return entry
       })
 
-      const expire = Effect.gen(function*() {
+      const expire = Effect.fn("Memory.expire")(function*(userId: UserId) {
         const now = yield* DateTime.now
         const untouchedSince = DateTime.subtractDuration(now, PROPOSED_TTL)
-        const due = yield* db.select({ userId: memory.userId, id: memory.id }).from(memory).where(
+        const due = yield* db.select({ id: memory.id }).from(memory).where(and(
+          eq(memory.userId, userId),
           sql`(${and(eq(memory.status, "active"), lt(memory.expiresAt, now))}) or (${
             and(eq(memory.status, "proposed"), lt(memory.updatedAt, untouchedSince))
           }) or (${
             and(eq(memory.status, "active"), isNotNull(memory.retireProposal), lt(memory.updatedAt, untouchedSince))
           })`
-        ).pipe(Effect.orDie)
+        )).pipe(Effect.orDie)
 
         let expired = 0
-        for (const { id, userId } of due) {
+        for (const { id } of due) {
           const { moved } = yield* change(
             userId,
             EXPIRY,
@@ -607,7 +608,7 @@ export class Memory extends Context.Service<Memory, {
           if (moved) expired += 1
         }
         return expired
-      }).pipe(Effect.withSpan("Memory.expire"))
+      })
 
       return Memory.of({
         write,

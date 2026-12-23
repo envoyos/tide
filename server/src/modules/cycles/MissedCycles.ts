@@ -1,7 +1,6 @@
 import * as Duration from "effect/Duration"
 import * as Effect from "effect/Effect"
 import { measuredCron } from "../../platform/engine/Measured.ts"
-import { Notifications } from "../notifications/Notifications.ts"
 import { Cycles } from "./Cycles.ts"
 import { LightRefresh } from "./LightRefresh.ts"
 
@@ -16,18 +15,8 @@ import { LightRefresh } from "./LightRefresh.ts"
 export const MissedCyclesCron = measuredCron({
   name: "cycles.missed",
   cron: "15,45 * * * *",
-  execute: Effect.gen(function*() {
-    const cycles = yield* Cycles
-    const refresh = yield* LightRefresh
-    const users = yield* (yield* Notifications).recipients
-    // One user's failure is logged and never stops the rest.
-    yield* Effect.forEach(users, (userId) =>
-      cycles.missed(userId).pipe(
-        Effect.flatMap((due) => due ? refresh.run(userId) : Effect.void),
-        Effect.catchCause((cause) =>
-          Effect.logError("An alert failed for a user", { alert: "missedCycle", userId }, cause)
-        )
-      ), { concurrency: 4, discard: true })
+  execute: Effect.fnUntraced(function*(owner) {
+    if (yield* (yield* Cycles).missed(owner)) yield* (yield* LightRefresh).run(owner)
   }),
   skipIfOlderThan: Duration.minutes(15)
 })

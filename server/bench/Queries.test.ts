@@ -140,7 +140,7 @@ layer(TestFeatures, { excludeTestServices: true })("query plans", (it) => {
         ["Library.saved", library.saved(userId, {})],
         ["Suggestions.list open", suggestions.list(userId, { account: id, statuses: ["proposed", "kept"] })],
         ["Suggestions.list posted", suggestions.list(userId, { account: id, statuses: ["posted"] })],
-        ["Suggestions.expire", suggestions.expire],
+        ["Suggestions.expire", suggestions.expire(userId)],
         ["ReplyWindows.list", windows.list(userId, { account: id })],
         ["Cycles.list", cycles.list(userId, 20)],
         ["MorningBrief.facts", brief.facts(userId, id)],

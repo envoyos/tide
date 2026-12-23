@@ -59,13 +59,15 @@ export const dispatch = Effect.fn("Tide.dispatch")(
     if (session.grant || session.actor.kind !== "owner" || session.actor.id !== assignment.owner) {
       return yield* new AccessDenied()
     }
+    // The lease is the installed owner's: every job, schedules included, works for that owner alone.
+    const owner = UserId.make(fromUUID(assignment.owner, "user"))
     const run = Effect.gen(function*() {
-      if (yield* scheduled(assignment)) return true
+      if (yield* scheduled(owner, assignment)) return true
       if (yield* work(assignment.owner, assignment.job, assignment.input)) return true
       if (assignment.job === telegramJob.name) return yield* runCommand(assignment)
       return yield* runTool(assignment)
     })
-    return yield* Models.pin(yield* Models, UserId.make(fromUUID(assignment.owner, "user")), run)
+    return yield* Models.pin(yield* Models, owner, run)
   },
   (work, assignment) => containDefects(assignment.job)(work)
 )
