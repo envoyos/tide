@@ -148,6 +148,7 @@ export function Preview({ example, children, stage = "plain", height = "md", cla
   )
 }
 
+/** Highlighted reference code with a copy button, for code a page shows but does not render. */
 export function CodeBlock({
   code,
   flush = false
@@ -188,6 +189,7 @@ export function CodeBlock({
   )
 }
 
+/** One row of a props table: write the default as code, like `"md"` or `false`. */
 export interface PropRow {
   readonly name: string
   readonly type: string
@@ -197,6 +199,7 @@ export interface PropRow {
 
 const PROP_COLUMNS = ["Prop", "Type", "Default", "Description"] as const
 
+/** A component's props, one row each. */
 export function PropsTable({
   rows,
   columns = PROP_COLUMNS
@@ -259,6 +262,7 @@ export function Specimen({
   )
 }
 
+/** A short aside under a demo; `do` and `dont` mark guidance. */
 export function Note({
   children,
   tone = "neutral"
