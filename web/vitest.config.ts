@@ -11,7 +11,7 @@ export default defineConfig({
         optimizeDeps: {
           entries: ["test/browser/**/*.test.{ts,tsx}"],
           // The scan misses these. Found mid-run, they reload the page and break the test that loaded them.
-          include: ["@ui-sdk/react/alert-dialog", "effect/reactivity/AsyncResult", "torph/react"]
+          include: ["@envoyos/tide-ui > @ui-sdk/react/alert-dialog", "effect/reactivity/AsyncResult", "torph/react"]
         },
         test: {
           name: "browser",
