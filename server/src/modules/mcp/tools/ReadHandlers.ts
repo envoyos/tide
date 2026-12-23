@@ -137,8 +137,10 @@ export const ReadHandlers = ReadToolkit.toLayer(Effect.gen(function*() {
       ...(about.scope === "person" ? { person: about.person } : { post: about.post }),
       statuses: ["active", "proposed"]
     }).pipe(Effect.orDie)
-    const handles = new Map((yield* accounts.list(userId)).map((each) => [each.id as string, each.handle]))
-    return found.items.map((entry) => shortMemory(entry, handles.get(entry.accountId ?? "") ?? null))
+    const handles = new Map((yield* accounts.list(userId)).map((each) => [each.id, each.handle]))
+    return found.items.map((entry) =>
+      shortMemory(entry, entry.accountId === null ? null : handles.get(entry.accountId) ?? null)
+    )
   })
 
   return ReadToolkit.of({
@@ -315,8 +317,8 @@ export const ReadHandlers = ReadToolkit.toLayer(Effect.gen(function*() {
     }),
     tide_results: Effect.fnUntraced(function*({ account, days, repurposable, today, view, ...paging }) {
       const { userId } = yield* ToolCaller
-      const handles = new Map((yield* accounts.list(userId)).map((each) => [each.id as string, each.handle]))
-      const short = (result: PostResult, accountId: string) => ({
+      const handles = new Map((yield* accounts.list(userId)).map((each) => [each.id, each.handle]))
+      const short = (result: PostResult, accountId: AccountId) => ({
         post: shortPost(result.card),
         account: handles.get(accountId) ?? "",
         latest: result.latest,
@@ -333,7 +335,7 @@ export const ReadHandlers = ReadToolkit.toLayer(Effect.gen(function*() {
         const all = yield* Effect.forEach(
           [...handles.keys()],
           (id) =>
-            results.posts(userId, { account: id as AccountId, since: start, pageSize: 50 }).pipe(
+            results.posts(userId, { account: id, since: start, pageSize: 50 }).pipe(
               Effect.map((own) => own.items.map((result) => short(result, id)))
             )
         )

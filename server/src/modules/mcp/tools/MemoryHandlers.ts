@@ -60,9 +60,11 @@ export const MemoryHandlers = MemoryTools.toLayer(Effect.gen(function*() {
         statuses: status
       })
       if (detail === "full") return page
-      const handles = new Map((yield* accounts.list(userId)).map((each) => [each.id as string, each.handle]))
+      const handles = new Map((yield* accounts.list(userId)).map((each) => [each.id, each.handle]))
       return {
-        items: page.items.map((entry) => shortMemory(entry, handles.get(entry.accountId ?? "") ?? null)),
+        items: page.items.map((entry) =>
+          shortMemory(entry, entry.accountId === null ? null : handles.get(entry.accountId) ?? null)
+        ),
         nextPageToken: page.nextPageToken
       }
     }),

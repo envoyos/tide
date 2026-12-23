@@ -1,6 +1,6 @@
 import type { Account } from "@envoyos/tide-domain/accounts/Account"
 import { NotFound } from "@envoyos/tide-domain/Errors"
-import { AccountId, type UserId, type XUserId } from "@envoyos/tide-domain/Ids"
+import { AccountId, type UserId, XUserId } from "@envoyos/tide-domain/Ids"
 import type { XUser } from "@envoyos/tide-domain/x/XUser"
 import { and, desc, eq, inArray, sql } from "drizzle-orm"
 import * as Context from "effect/Context"
@@ -12,6 +12,7 @@ import { Accounts } from "../accounts/Accounts.ts"
 import { people } from "../people/tables.ts"
 
 const isAccountId = Schema.is(AccountId)
+const isXUserId = Schema.is(XUserId)
 
 /**
  * What the agent names by id or handle, found: one of the owner's accounts (`account_…`, a handle, with or without
@@ -43,22 +44,23 @@ export class References extends Context.Service<References, {
       })
 
       const person = Effect.fn("References.person")(function*(userId: UserId, ref: string) {
-        const byId = /^[0-9]{1,20}$/.test(ref)
         const [row] = yield* db.select({ profile: people.profile }).from(people).where(and(
           eq(people.userId, userId),
-          byId ? eq(people.xUserId, ref) : sql`lower(${people.handle}) = lower(${ref.replace(/^@/, "")})`
+          isXUserId(ref) ? eq(people.xUserId, ref) : sql`lower(${people.handle}) = lower(${ref.replace(/^@/, "")})`
         )).orderBy(desc(people.updatedAt)).limit(1).pipe(Effect.orDie)
         if (row === undefined) return yield* new NotFound({ resource: "person", id: ref })
         return row.profile
       })
 
       const profiles = Effect.fn("References.profiles")(function*(userId: UserId, ids: ReadonlyArray<string>) {
-        if (ids.length === 0) return new Map<string, XUser>()
+        // Only a valid X id can name someone seen.
+        const known = ids.filter(isXUserId)
+        if (known.length === 0) return new Map<string, XUser>()
         const rows = yield* db.select({ xUserId: people.xUserId, profile: people.profile }).from(people).where(and(
           eq(people.userId, userId),
-          inArray(people.xUserId, [...ids] as Array<XUserId>)
+          inArray(people.xUserId, known)
         )).pipe(Effect.orDie)
-        return new Map(rows.map((row) => [row.xUserId as string, row.profile]))
+        return new Map(rows.map((row) => [row.xUserId, row.profile]))
       })
 
       return References.of({ account, person, profiles })
