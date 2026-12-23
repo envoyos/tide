@@ -1,6 +1,5 @@
 import { assert, describe, layer } from "@effect/vitest"
 import { Conflict, InvalidRequest, NotFound } from "@envoyos/tide-domain/Errors"
-import type { ExperimentId } from "@envoyos/tide-domain/Ids"
 import * as Effect from "effect/Effect"
 import { Accounts } from "../../../../src/modules/accounts/Accounts.ts"
 import { Experiments } from "../../../../src/modules/experiments/Experiments.ts"
@@ -34,7 +33,7 @@ layer(TestFeatures)("Experiments", (it) => {
               account: account.id,
               kind: "post",
               draft: { kind: "post", text: `A ${arm} post` },
-              experiment: { id: experiment.id as ExperimentId, arm }
+              experiment: { id: experiment.id, arm }
             },
             { dryRun: false }
           ).pipe(Effect.map(() => "created"), Effect.catchTag("InvalidRequest", Effect.succeed))
@@ -84,6 +83,24 @@ layer(TestFeatures)("Experiments", (it) => {
 
         assert.sameDeepMembers(outcomes, [true, new Conflict({ reason: "statusNotAllowed" })])
         assert.deepStrictEqual(lessons.items.map((entry) => entry.text), ["Ask a question."])
+      }))
+
+    it.effect("a second start on the account is Conflict naming the running one", () =>
+      Effect.gen(function*() {
+        const { user } = yield* ownerFixture
+        const experiments = yield* Experiments
+        const account = yield* (yield* Accounts).create(user.id, accountInput("me"))
+        const input = {
+          account: account.id,
+          question: "Do question hooks beat statements?",
+          variable: "hook" as const,
+          arms: ARMS
+        }
+        const running = yield* experiments.start(user.id, input, OWNER)
+
+        const again = yield* experiments.start(user.id, input, OWNER).pipe(Effect.flip)
+
+        assert.deepStrictEqual(again, new Conflict({ reason: "experimentRunning", existingId: running.id }))
       }))
 
     it.effect("an archived account starts none", () =>

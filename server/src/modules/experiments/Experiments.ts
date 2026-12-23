@@ -12,16 +12,14 @@ import type { Origin } from "@envoyos/tide-domain/Origin"
 import { median } from "@envoyos/tide-domain/results/Median"
 import { OpenStatus } from "@envoyos/tide-domain/suggestions/Lifecycle"
 import { and, desc, eq, inArray } from "drizzle-orm"
-import { EffectDrizzleQueryError } from "drizzle-orm/effect-core"
-import * as Cause from "effect/Cause"
 import * as Context from "effect/Context"
 import * as DateTime from "effect/DateTime"
 import * as Duration from "effect/Duration"
 import * as Effect from "effect/Effect"
 import * as Layer from "effect/Layer"
-import * as SqlError from "effect/sql/SqlError"
 import { typeid } from "typeid-js"
 import { Database } from "../../platform/db/Database.ts"
+import { isUniqueViolation } from "../../platform/db/DatabaseError.ts"
 import { Accounts } from "../accounts/Accounts.ts"
 import { Memory } from "../memory/Memory.ts"
 import { suggestions } from "../suggestions/tables.ts"
@@ -30,13 +28,6 @@ import { experiments } from "./tables.ts"
 
 const DEFAULT_MIN_PER_ARM = 5
 const DEFAULT_DAYS = 21
-
-const isRunningTaken = (error: unknown) => {
-  if (!(error instanceof EffectDrizzleQueryError) || !Cause.isCause(error.cause)) return false
-  const failure = Cause.squash(error.cause)
-  return SqlError.isSqlError(failure) && failure.reason._tag === "UniqueViolation" &&
-    failure.reason.constraint === "experiments_user_account_running_idx"
-}
 
 // The same experiment always draws the same bootstrap: its id is the seed.
 const seedOf = (id: string) => [...id].reduce((seed, character) => (seed * 31 + character.charCodeAt(0)) >>> 0, 7)
@@ -143,17 +134,18 @@ export class Experiments extends Context.Service<Experiments, {
           verdict: null,
           lessonId: null
         }).returning().pipe(
-          Effect.catch((error) =>
-            isRunningTaken(error)
-              ? Effect.flatMap(
+          Effect.catchIf(
+            isUniqueViolation("experiments_user_account_running_idx"),
+            () =>
+              Effect.flatMap(
                 db.select({ id: experiments.id }).from(experiments).where(and(
                   eq(experiments.userId, userId),
                   eq(experiments.accountId, input.account),
                   eq(experiments.status, "running")
                 )).pipe(Effect.orDie),
                 ([running]) => Effect.fail(new Conflict({ reason: "experimentRunning", existingId: running?.id }))
-              )
-              : Effect.die(error)
+              ),
+            Effect.die
           )
         )
         return toExperiment(row!)

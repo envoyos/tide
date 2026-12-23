@@ -1,7 +1,7 @@
 import { InvalidRequest, NotFound } from "@envoyos/tide-domain/Errors"
 import { armAllowed, nextArm } from "@envoyos/tide-domain/experiments/Arms"
 import { Experiment, isDue } from "@envoyos/tide-domain/experiments/Experiment"
-import type { AccountId, ExperimentId, MemoryId, UserId } from "@envoyos/tide-domain/Ids"
+import type { AccountId, ExperimentId, UserId } from "@envoyos/tide-domain/Ids"
 import { OpenStatus } from "@envoyos/tide-domain/suggestions/Lifecycle"
 import { and, count, eq, inArray } from "drizzle-orm"
 import * as Context from "effect/Context"
@@ -23,8 +23,8 @@ type Row = typeof experiments.$inferSelect
  */
 export const toExperiment = (row: Row) =>
   new Experiment({
-    id: row.id as ExperimentId,
-    accountId: row.accountId as AccountId,
+    id: row.id,
+    accountId: row.accountId,
     question: row.question,
     variable: row.variable,
     arms: row.arms,
@@ -34,7 +34,7 @@ export const toExperiment = (row: Row) =>
     endsAt: row.endsAt,
     finishedAt: row.finishedAt,
     verdict: row.verdict,
-    lessonId: row.lessonId as MemoryId | null
+    lessonId: row.lessonId
   })
 
 /**
