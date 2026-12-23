@@ -27,6 +27,7 @@ import {
   retireMemory
 } from "./world/memoryActions.ts"
 import { createSuggestion, moveSuggestion, setSuggestionImage } from "./world/moves.ts"
+import { approveReview, commentOnReview, withdrawReview } from "./world/reviews.ts"
 import { makeUnsure, missCycles, startCycle } from "./world/session.ts"
 import {
   archiveAccount,
@@ -85,5 +86,8 @@ export const ACTIONS: ReadonlyArray<ActionDef> = [
   sendAsk,
   proposeFromAsk,
   finishAsk,
-  keepScreenshot
+  keepScreenshot,
+  approveReview,
+  commentOnReview,
+  withdrawReview
 ].map((action) => action.def)

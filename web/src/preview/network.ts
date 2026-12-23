@@ -35,6 +35,7 @@ export const NETWORK_AREAS: ReadonlyArray<NetworkArea> = [
     matches: under("/tide/library", "/tide/people", "/tide/lists", "/tide/mentions", "/tide/activity", "/tide/feeds")
   },
   { id: "media", label: "Image links", matches: under("/tide/media") },
+  { id: "reviews", label: "Draft reviews", matches: under("/reviews") },
   {
     id: "security",
     label: "Capture health",

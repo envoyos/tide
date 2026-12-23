@@ -2,7 +2,13 @@
 // as the server checks it (refused on purpose when the panel says so, after a moment, so the screens' rollback shows),
 // draft images uploaded to a made-up storage (`uploads.ts`), and the draft, timing, conflict and duplicate checks the server runs.
 import { TideApi } from "@envoyos/tide-domain/Api"
-import { Created, Scheduled, SuggestionDetail, SuggestionSummary, UPCOMING } from "@envoyos/tide-domain/api/SuggestionsApi"
+import {
+  Created,
+  Scheduled,
+  SuggestionDetail,
+  SuggestionSummary,
+  UPCOMING
+} from "@envoyos/tide-domain/api/SuggestionsApi"
 import { Conflict, InvalidRequest, NotFound } from "@envoyos/tide-domain/Errors"
 import type { SuggestionId, XPostId } from "@envoyos/tide-domain/Ids"
 import { scheduleWarnings } from "@envoyos/tide-domain/plan/Timing"

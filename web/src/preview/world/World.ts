@@ -19,6 +19,7 @@ import { type Cast, type CastAccount, NEW_PERSON } from "./cast.ts"
 import { type Growth, noGrowth } from "./growth.ts"
 import { accountXId } from "./people.ts"
 import type { PostRecord } from "./posts.ts"
+import type { ReviewRecord } from "./reviews.ts"
 import type { SuggestionRecord } from "./suggestions.ts"
 
 const HOUR = 3_600_000
@@ -62,6 +63,8 @@ export interface World {
   suggestions: Array<SuggestionRecord>
   /** The media ids of draft images and screenshots kept: their bytes are in the tab's blob store (`blobs.ts`). */
   readonly media: Set<string>
+  /** Drafts approved for review, each behind its share link (`reviews.ts`). */
+  reviews: Array<ReviewRecord>
   devices: Array<Device>
   /** The agent's cycles, newest first. */
   cycles: Array<Cycle>
@@ -124,6 +127,7 @@ export const newPersonWorld = (now: number, timeZone: string): World => ({
   notifications: new Map(),
   suggestions: [],
   media: new Set(),
+  reviews: [],
   devices: [],
   cycles: [],
   telegram: null,

@@ -78,6 +78,8 @@ export function WorldSection() {
     store.set("modelsOff", on)
     store.bounce()
   }, [store])
+  const reviewsOff = useCallback((on: boolean) => store.set("reviewsOff", on), [store])
+  const shared = world.reviews.filter((review) => review.expiresAt > Date.now()).length
 
   return (
     <>
@@ -128,6 +130,12 @@ export function WorldSection() {
       <Group title="Moves" hint="Refused moves fail after a moment with a conflict, so the screens roll back.">
         <Toggle checked={store.settings.storageFull} onChange={fillStorage}>Fill image storage</Toggle>
         <Toggle checked={store.settings.refuseMoves} onChange={refuse}>Refuse every move</Toggle>
+      </Group>
+      <Group
+        title="Draft reviews"
+        hint={`Share for review is in a suggestion's More actions. ${shared} link${shared === 1 ? "" : "s"} active.`}
+      >
+        <Toggle checked={store.settings.reviewsOff} onChange={reviewsOff}>Draft reviews off on the server</Toggle>
       </Group>
       <Group title="Suggestions, plan and accounts">
         <div className="flex flex-wrap gap-2">

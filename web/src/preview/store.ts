@@ -82,6 +82,8 @@ export interface Settings {
   /** Simulate missing provider access or an unassigned drafting role. */
   draftingOff: boolean
   modelsOff: boolean
+  /** Draft reviews are off on the server: the Review dialog says so and refuses approvals. */
+  reviewsOff: boolean
 }
 
 const DEFAULT_SETTINGS: Omit<Settings, "network"> = {
@@ -92,7 +94,8 @@ const DEFAULT_SETTINGS: Omit<Settings, "network"> = {
   outOfBudget: false,
   askFails: false,
   draftingOff: false,
-  modelsOff: false
+  modelsOff: false,
+  reviewsOff: false
 }
 
 const readJson = <A>(key: string, fallback: A): A => {
@@ -189,6 +192,12 @@ export class PreviewStore {
     // A change no live event names (an account added, settings) restarts the stream instead: every live query reads.
     if (events.length === 0 && !definition.quiet) this.bounce()
     for (const event of events) this.emit(event)
+    this.#changed()
+  }
+
+  /** Changes the world for this tab only, without saving the change: what a reload need not bring back. */
+  update(change: (world: World) => void) {
+    change(this.world)
     this.#changed()
   }
 

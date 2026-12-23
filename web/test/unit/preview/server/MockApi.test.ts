@@ -2,12 +2,14 @@ import { assert, describe, layer } from "@effect/vitest"
 import { draftOfAngle } from "@envoyos/tide-domain/ask/Angles"
 import type { XPostId } from "@envoyos/tide-domain/Ids"
 import { SMART_LISTS } from "@envoyos/tide-domain/people/SmartLists"
+import { reviewText } from "@envoyos/tide-domain/review/Review"
 import { mediaOf } from "@envoyos/tide-domain/suggestions/Draft"
 import { effectiveDraft } from "@envoyos/tide-domain/suggestions/Lifecycle"
 import * as AgUiSchema from "effect/ai/AgUiSchema"
 import * as DateTime from "effect/DateTime"
 import * as Effect from "effect/Effect"
 import * as Schema from "effect/Schema"
+import { reviewsHandler } from "../../../../src/preview/server/reviews.ts"
 import { CANNED_WORDS, cannedTurn, failedTurn, newConversation, wordsTurn } from "../../../../src/preview/world/asks.ts"
 import { openWindow, raiseHealthFlag, someoneWaits } from "../../../../src/preview/world/growthActions.ts"
 import { arriveSuggestion } from "../../../../src/preview/world/toggles.ts"
@@ -357,6 +359,33 @@ layer(PreviewApi.layer("heavy"))("the heavy world", (it) => {
             }
           }
         }))
+    }))
+
+  it.effect("answers draft reviews with the server's statuses", () =>
+    Effect.gen(function*() {
+      const { store } = yield* PreviewApi
+      const reviews = reviewsHandler(store)
+      const draft =
+        store.world.suggestions.find(({ suggestion }) =>
+          suggestion.status === "proposed" && reviewText(effectiveDraft(suggestion)).length > 20
+        )!.suggestion
+      const text = reviewText(effectiveDraft(draft))
+      const send = (path: string, body?: unknown, method = body === undefined ? "GET" : "POST") =>
+        Effect.promise(() =>
+          reviews(new Request(`http://preview.test/reviews/${path}`, { method, body: JSON.stringify(body) }))
+        )
+      const approve = (content: string) => send(draft.id, { approved: true, content, images: [], comments: false })
+
+      const statuses = []
+      for (let copy = 0; copy < 6; copy++) statuses.push((yield* approve(text.slice(0, 20))).status)
+      statuses.push((yield* approve("Not in the draft")).status)
+      statuses.push((yield* send("suggestion_unknown")).status)
+      store.set("reviewsOff", true)
+      statuses.push((yield* approve(text)).status)
+      const listed = yield* send(draft.id)
+      const inventory = yield* Effect.promise(() => listed.json())
+      assert.deepStrictEqual(statuses, [201, 201, 201, 201, 201, 409, 409, 404, 403])
+      assert.deepStrictEqual([inventory.enabled, inventory.remaining, inventory.reviews.length], [false, 0, 5])
     }))
 
   it.effect("makes a reply to a mention arrive", () =>

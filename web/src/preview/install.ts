@@ -3,6 +3,8 @@ import { ACTIONS } from "./actions.ts"
 import { areaOf } from "./network.ts"
 import { mountPanel } from "./panel/mount.tsx"
 import { mockApi } from "./server/MockApi.ts"
+import { reviewsHandler } from "./server/reviews.ts"
+import { fakeSharing } from "./sharing.tsx"
 import { createPreviewStore } from "./store.ts"
 import { fakeUploads } from "./uploads.ts"
 import type { ScenarioId } from "./world/cast.ts"
@@ -16,22 +18,26 @@ const DRIP_KINDS: ReadonlyArray<SuggestionKind> = ["reply", "post", "quote", "th
 export const install = (scenario: ScenarioId) => {
   const store = createPreviewStore(scenario, ACTIONS)
   const api = mockApi(store)
+  const reviews = reviewsHandler(store)
   const realFetch = window.fetch.bind(window)
 
   window.fetch = async (input, init) => {
     const request = new Request(input, init)
     const path = new URL(request.url).pathname
-    if (!path.startsWith("/tide/")) return realFetch(input, init)
+    // Draft reviews sit outside the API, as on the server.
+    const handler = path.startsWith("/tide/") ? api.handler : path.startsWith("/reviews/") ? reviews : undefined
+    if (handler === undefined) return realFetch(input, init)
 
     const area = areaOf(request.method, path)
     const mode = area === undefined ? "normal" : store.settings.network[area] ?? "normal"
     if (mode === "loading") return new Promise<Response>(() => {})
     if (mode === "error") throw new TypeError("Failed to fetch (preview: this area is set to fail)")
     await new Promise((resolve) => setTimeout(resolve, mode === "slow" ? SLOW_MS : NORMAL_MS))
-    return api.handler(request)
+    return handler(request)
   }
 
   fakeUploads()
+  fakeSharing()
 
   let dripped = 0
   setInterval(() => {
