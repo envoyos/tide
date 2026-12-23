@@ -74,7 +74,8 @@ jobs:
           ENVOYOS_PUBLIC_KEY: ${{ vars.ENVOYOS_PUBLIC_KEY }}
           VERSION: ${{ steps.platform.outputs.version }}
         run: bash scripts/fetch-cli.sh "$VERSION"
-      - run: envoyos app release --dry-run
+      # The schema range publish.sh signs. Tide reads its migrations at runtime, so the CLI cannot count them.
+      - run: envoyos app release --dry-run --minimum 1 --maximum 1
       - run: node scripts/check-extension.mjs "$(jq -er .version package.json)" < extension/dist/manifest.json
       - name: Verify native image and cold recovery
         env:
