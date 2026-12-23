@@ -20,6 +20,7 @@ const STORAGE = { used: 3.4, files: 1204 } as const
 
 const gigabytes = (value: number) => `${value} of 5 GB`
 
+// The AlertDialog stays mounted while Reset replaces its trigger, so "Erased" shows before it closes.
 export default function HoldToConfirm() {
   const [erased, setErased] = useState(false)
   const erase = useCallback(() => {
@@ -34,38 +35,38 @@ export default function HoldToConfirm() {
         <span className="text-sm text-fg-muted">
           {erased ? "No files" : `${STORAGE.files.toLocaleString("en")} files`}
         </span>
-        {erased ?
-          (
-            <Button variant="ghost" onClick={refill}>
-              <RotateCcwIcon aria-hidden="true" />
-              Reset
-            </Button>
-          ) :
-          (
-            <AlertDialog>
+        <AlertDialog>
+          {erased ?
+            (
+              <Button variant="ghost" onClick={refill}>
+                <RotateCcwIcon aria-hidden="true" />
+                Reset
+              </Button>
+            ) :
+            (
               <AlertDialogTrigger>
                 <EraserIcon aria-hidden="true" />
                 Erase data
               </AlertDialogTrigger>
-              <AlertDialogContent>
-                <AlertDialogHeader icon={<EraserIcon aria-hidden="true" />}>
-                  <AlertDialogTitle>Erase all data in Website?</AlertDialogTitle>
-                  <AlertDialogDescription>
-                    Every file, comment and activity entry goes. Your account stays untouched.
-                  </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                  <AlertDialogHoldAction
-                    label="Hold to erase"
-                    holdingLabel="Keep holding"
-                    doneLabel="Erased"
-                    onConfirm={erase}
-                  />
-                  <AlertDialogCancel variant="ghost">Cancel</AlertDialogCancel>
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
-          )}
+            )}
+          <AlertDialogContent>
+            <AlertDialogHeader icon={<EraserIcon aria-hidden="true" />}>
+              <AlertDialogTitle>Erase all data in Website?</AlertDialogTitle>
+              <AlertDialogDescription>
+                Every file, comment and activity entry goes. Your account stays untouched.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogHoldAction
+                label="Hold to erase"
+                holdingLabel="Keep holding"
+                doneLabel="Erased"
+                onConfirm={erase}
+              />
+              <AlertDialogCancel variant="ghost">Cancel</AlertDialogCancel>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </div>
     </div>
   )
