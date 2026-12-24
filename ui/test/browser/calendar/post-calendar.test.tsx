@@ -379,4 +379,35 @@ describe("PostCalendar", () => {
     assert.deepStrictEqual(checked, ["List"])
     assert.include(host.textContent, "Launch thread")
   })
+
+  it("a post in the repeated hour after a clock change is spaced by its real time", async () => {
+    const host = document.body.appendChild(
+      Object.assign(document.createElement("div"), { style: "width:800px;height:900px" })
+    )
+    // 01:30 New York time, the second time round (EST): 06:30Z. The first 01:30 (EDT) is 05:30Z
+    const repeated: CalendarPost = { ...NINE, id: "repeated", at: Date.UTC(2027, 10, 7, 6, 30) }
+    await act(async () =>
+      mount(host).render(
+        <PostCalendar
+          {...CALENDAR}
+          posts={[repeated]}
+          drafts={DRAFTS}
+          date={new Date(2027, 10, 7)}
+          timeZone="America/New_York"
+          dayStartHour={0}
+          dayEndHour={4}
+          onMove={settle}
+        />
+      )
+    )
+
+    await act(async () => host.querySelector<HTMLElement>("[aria-controls]")!.click())
+    host.querySelector<HTMLElement>("[data-draft-id=draft]")!.focus()
+    // The placement starts at 03:45; twelve steps up is 00:45 EDT, 04:45Z: 105 minutes before the post
+    await act(async () => userEvent.keyboard("{Enter}{ArrowUp>12/}"))
+
+    const said = host.querySelector("[aria-live=polite].sr-only")!.textContent
+    assert.include(said, "00:45")
+    assert.notInclude(said, "Too close")
+  })
 })

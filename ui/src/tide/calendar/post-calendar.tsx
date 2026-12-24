@@ -167,14 +167,8 @@ export function PostCalendar(props: PostCalendarProps) {
     () => shown.posts.map(({ at, ...post }) => ({ ...post, start: toWallClock(new Date(at), timeZone) })),
     [shown.posts, timeZone]
   )
-  const rulePosts = useMemo<ReadonlyArray<RulePost>>(
-    () =>
-      blocks.map((block) => ({
-        ...block,
-        at: fromWallClock(block.start, timeZone).getTime()
-      })),
-    [blocks, timeZone]
-  )
+  // The rules read each post's own instant: a wall-clock time read back loses which of a repeated hour it was
+  const rulePosts: ReadonlyArray<RulePost> = shown.posts
   const { quietHours, shading } = props
   const shade = useMemo(
     () =>
