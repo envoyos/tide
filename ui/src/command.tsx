@@ -160,7 +160,7 @@ export function CommandItem({ className, icon, children, shortcut, ...props }: C
       {...(shortcut === undefined ? {} : { shortcut })}
       className={cn(
         "group/item flex min-h-11 not-first:mt-0.5 cursor-default items-center gap-3 rounded-md px-3 py-1.5 text-[15px] font-medium text-fg outline-none select-none transition-[background-color] duration-75",
-        "data-highlighted:bg-hover in-data-[modality=keyboard]:data-highlighted:shadow-[inset_0_0_0_2px_var(--color-accent-600)] active:bg-pressed data-disabled:opacity-40 data-pending:opacity-60",
+        "data-highlighted:bg-hover in-data-[modality=keyboard]:data-highlighted:shadow-[inset_0_0_0_2px_var(--color-focus)] active:bg-pressed data-disabled:opacity-40 data-pending:opacity-60",
         "[&_mark]:bg-transparent [&_mark]:text-accent-700 dark:[&_mark]:text-accent [&_svg]:size-[18px] [&_svg]:shrink-0",
         className
       )}

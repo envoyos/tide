@@ -54,7 +54,7 @@ function FolderRow({ folder, onEnter }: { readonly folder: Folder; readonly onEn
       type="button"
       onClick={enter}
       disabled={count === 0}
-      className="flex h-11 w-full items-center gap-3 px-4 text-start text-sm font-medium outline-none hover:bg-hover focus-visible:shadow-[inset_0_0_0_2px_var(--color-accent)] disabled:hover:bg-transparent"
+      className="flex h-11 w-full items-center gap-3 px-4 text-start text-sm font-medium outline-none hover:bg-hover focus-visible:shadow-[inset_0_0_0_2px_var(--color-focus)] disabled:hover:bg-transparent"
     >
       {count === 0 ?
         <FileTextIcon aria-hidden="true" className="size-4 text-icon" /> :

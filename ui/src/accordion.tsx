@@ -75,7 +75,7 @@ export function AccordionTrigger({ className, children, icon, ...props }: Accord
           "group-data-[variant=cards]/accordion:rounded-xl group-data-[variant=cards]/accordion:px-6 group-data-[variant=cards]/accordion:py-5 group-data-[variant=cards]/accordion:text-[17px]",
           "group-data-[variant=grouped]/accordion:rounded-none",
           // Rows inside the clipped card draw their focus ring inside.
-          "transition-colors duration-100 group-data-[variant=grouped]/accordion:min-h-14 group-data-[variant=grouped]/accordion:px-4 group-data-[variant=grouped]/accordion:py-3 group-data-[variant=grouped]/accordion:font-medium group-data-[variant=grouped]/accordion:hover:bg-hover group-data-[variant=grouped]/accordion:focus-visible:shadow-[inset_0_0_0_2px_var(--color-accent)]",
+          "transition-colors duration-100 group-data-[variant=grouped]/accordion:min-h-14 group-data-[variant=grouped]/accordion:px-4 group-data-[variant=grouped]/accordion:py-3 group-data-[variant=grouped]/accordion:font-medium group-data-[variant=grouped]/accordion:hover:bg-hover group-data-[variant=grouped]/accordion:focus-visible:shadow-[inset_0_0_0_2px_var(--color-focus)]",
           "group-data-[variant=plain]/accordion:py-4 group-data-[variant=plain]/accordion:hover:text-ink",
           className
         )}

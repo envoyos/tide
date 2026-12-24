@@ -68,7 +68,7 @@ export function TabsTab({ className, ...props }: Classed<ComponentProps<typeof T
         "hover:text-fg focus-ring data-selected:text-ink data-disabled:pointer-events-none data-disabled:opacity-40 [&_svg]:size-4 [&_svg]:shrink-0",
         // The list scrolls sideways when it runs out of room, which would clip an outer ring.
         variant === "underline" &&
-          "h-11 rounded-sm px-2.5 text-[15px] focus-visible:shadow-[inset_0_0_0_2px_var(--color-accent)]",
+          "h-11 rounded-sm px-2.5 text-[15px] focus-visible:shadow-[inset_0_0_0_2px_var(--color-focus)]",
         variant === "pill" && "h-9 rounded-sm px-3.5 text-sm",
         className
       )}

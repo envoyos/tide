@@ -70,7 +70,7 @@ export function AskComposer({
             ))}
           </div>
         )}
-      <div className="flex items-end gap-2 rounded-3xl bg-field p-2 ps-4 focus-within:ring-1 focus-within:ring-accent">
+      <div className="flex items-end gap-2 rounded-3xl bg-field p-2 ps-4 focus-within:ring-1 focus-within:ring-focus">
         <Textarea
           aria-label="Message to Ask tide"
           aria-describedby={text.length >= COUNT_FROM ? counter : undefined}

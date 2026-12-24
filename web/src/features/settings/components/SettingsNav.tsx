@@ -78,7 +78,7 @@ export function SettingsList(
     : [ACCOUNT, ...tools]
   return (
     <nav aria-label="Settings" className="flex min-h-0 flex-col gap-4 p-3 md:border-e md:border-border md:pt-4">
-      <label className="mx-1 flex h-10 shrink-0 items-center gap-2 rounded-full bg-field px-3 text-icon focus-within:ring-2 focus-within:ring-accent dark:bg-bg-3-hover">
+      <label className="mx-1 flex h-10 shrink-0 items-center gap-2 rounded-full bg-field px-3 text-icon focus-within:ring-2 focus-within:ring-focus dark:bg-bg-3-hover">
         <SearchIcon aria-hidden="true" className="size-4 shrink-0" />
         <input
           type="search"

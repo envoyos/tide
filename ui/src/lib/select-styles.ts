@@ -25,7 +25,7 @@ export const listPopup = [
  */
 export const listItem = [
   "relative flex not-first:mt-0.5 min-h-10 cursor-pointer items-center gap-2.5 rounded-[10px] px-3 py-2 text-[15px] outline-none select-none pointer-coarse:min-h-11",
-  "data-selected:bg-pressed data-highlighted:bg-[linear-gradient(var(--color-hover),var(--color-hover))] in-data-[modality=keyboard]:data-highlighted:shadow-[inset_0_0_0_2px_var(--color-accent-600)]",
+  "data-selected:bg-pressed data-highlighted:bg-[linear-gradient(var(--color-hover),var(--color-hover))] in-data-[modality=keyboard]:data-highlighted:shadow-[inset_0_0_0_2px_var(--color-focus)]",
   "data-disabled:opacity-40 [&_svg]:shrink-0"
 ].join(" ")
 

@@ -12,7 +12,7 @@ import { cn } from "./lib/cn.ts"
 const surface = "bg-bg shadow-card [--surface:var(--color-bg)] dark:bg-bg-2 dark:[--surface:var(--color-bg-2)]"
 
 /** An outer focus ring would be clipped by the rounded card, so rows draw theirs inside. */
-const insetFocus = "focus-visible:shadow-[inset_0_0_0_2px_var(--color-accent)]"
+const insetFocus = "focus-visible:shadow-[inset_0_0_0_2px_var(--color-focus)]"
 
 /** Family's inset grouped list: a heading, then one card of 56px rows. */
 export function GroupedList({

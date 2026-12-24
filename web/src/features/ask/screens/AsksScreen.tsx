@@ -207,7 +207,7 @@ export function AsksScreen() {
         <SegmentedControlItem value="extension">From X</SegmentedControlItem>
         <SegmentedControlItem value="all">All</SegmentedControlItem>
       </SegmentedControl>
-      <label className="flex h-11 items-center gap-2.5 rounded-full bg-field px-4 text-fg-muted focus-within:ring-1 focus-within:ring-accent">
+      <label className="flex h-11 items-center gap-2.5 rounded-full bg-field px-4 text-fg-muted focus-within:ring-1 focus-within:ring-focus">
         <SearchIcon aria-hidden="true" className="size-[18px] shrink-0" />
         <input
           type="search"

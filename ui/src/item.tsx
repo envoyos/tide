@@ -84,7 +84,7 @@ export function ItemGroup({ className, ...props }: ComponentProps<"div">) {
       className={cn(
         "flex flex-col overflow-hidden rounded-xl bg-bg shadow-card [--surface:var(--color-bg)] dark:bg-bg-2 dark:[--surface:var(--color-bg-2)]",
         // Rows lose their own corners and draw focus inside, where the clipped card can't hide it.
-        "*:rounded-none [&>*+*]:shadow-[inset_0_1px_0_var(--color-hairline)] [&>[data-slot=item]:focus-visible]:shadow-[inset_0_0_0_2px_var(--color-accent)] [&>[data-slot=item]:has([data-slot=item-link]:focus-visible)]:shadow-[inset_0_0_0_2px_var(--color-accent)]",
+        "*:rounded-none [&>*+*]:shadow-[inset_0_1px_0_var(--color-hairline)] [&>[data-slot=item]:focus-visible]:shadow-[inset_0_0_0_2px_var(--color-focus)] [&>[data-slot=item]:has([data-slot=item-link]:focus-visible)]:shadow-[inset_0_0_0_2px_var(--color-focus)]",
         className
       )}
     />

@@ -55,7 +55,7 @@ export function PostVideo({ video }: { readonly video: Video }) {
       type="button"
       onClick={start}
       aria-label={`Play video${video.durationMs === null ? "" : `, ${mediaTime(video.durationMs / 1000)}`}`}
-      className="group/poster relative size-full outline-none focus-visible:shadow-[inset_0_0_0_3px_var(--color-accent)]"
+      className="group/poster relative size-full outline-none focus-visible:shadow-[inset_0_0_0_3px_var(--color-focus)]"
     >
       <img
         src={video.posterUrl}
