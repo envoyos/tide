@@ -355,35 +355,37 @@ describe("PostCalendar", () => {
     assert.notInclude(host.textContent, "Nothing planned")
   })
 
-  it("the list keeps a linked post whose earlier partner is before the first day shown", async () => {
+  // From the first day, the chain is listed under its first post; from the next, the quote leads it.
+  it.each([
+    ["the chain's first day, under its first post", DAY, ["The post", "The quote", "The reply"]],
+    ["the next day, whose earlier partner is not shown, under the quote", new Date(2026, 11, 11), [
+      "The quote",
+      "The reply"
+    ]]
+  ])("the list keeps linked posts from %s", async (_name, date, expected) => {
     const host = document.body.appendChild(document.createElement("div"))
-    const root = mount(host)
     const post: CalendarPost = { ...NINE, id: "a", text: "The post" }
     const quote: CalendarPost = { ...NINE, id: "b", at: new Date(2026, 11, 11, 10).getTime(), text: "The quote" }
     const reply: CalendarPost = { ...NINE, id: "c", at: new Date(2026, 11, 12, 10).getTime(), text: "The reply" }
     const links = [{ from: "a", to: "b" }, { from: "b", to: "c" }]
-    const render = (date: Date) =>
-      act(async () =>
-        root.render(
-          <PostCalendar
-            {...CALENDAR}
-            posts={[post, quote, reply]}
-            links={links}
-            date={date}
-            view="agenda"
-            phone
-            onMove={settle}
-          />
-        )
-      )
 
-    // From the first day, the chain is listed under its first post; from the next, the quote leads it
-    for (const date of [DAY, new Date(2026, 11, 11)]) {
-      await render(date)
-      const rows = Array.from(host.querySelectorAll("button"), (button) => button.textContent ?? "")
-      const texts = ["The post", "The quote", "The reply"].filter((text) => rows.some((row) => row.includes(text)))
-      assert.deepStrictEqual(texts, date === DAY ? ["The post", "The quote", "The reply"] : ["The quote", "The reply"])
-    }
+    await act(async () =>
+      mount(host).render(
+        <PostCalendar
+          {...CALENDAR}
+          posts={[post, quote, reply]}
+          links={links}
+          date={date}
+          view="agenda"
+          phone
+          onMove={settle}
+        />
+      )
+    )
+
+    const rows = Array.from(host.querySelectorAll("button"), (button) => button.textContent ?? "")
+    const texts = ["The post", "The quote", "The reply"].filter((text) => rows.some((row) => row.includes(text)))
+    assert.deepStrictEqual(texts, expected)
   })
 
   it("a desktop calendar opened on the list shows it and checks List in the view switch", async () => {

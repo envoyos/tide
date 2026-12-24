@@ -1,4 +1,4 @@
-import { afterEach, assert, describe, expect, it, vi } from "@effect/vitest"
+import { afterEach, assert, beforeEach, describe, expect, it, vi } from "@effect/vitest"
 import { act } from "react"
 import { userEvent } from "vitest/browser"
 
@@ -8,13 +8,20 @@ import { mount, unmountAll } from "../../mount.ts"
 // React flushes renders inside `act` only when told it runs under a test
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 
-afterEach(unmountAll)
-
 const HOUR = 3_600_000
-// Whole hours a day and two days ahead, so the dialog, which reads the clock as it opens, finds them still to come.
-const start = Math.ceil(Date.now() / HOUR) * HOUR
-const SOONER: ScheduleSlot = { at: new Date(start + 24 * HOUR), activity: 3 }
-const LATER: ScheduleSlot = { at: new Date(start + 48 * HOUR), activity: 1 }
+const NOW = Date.UTC(2026, 11, 10, 9)
+// A day and two days ahead, so the dialog, which reads the clock as it opens, finds them still to come.
+const SOONER: ScheduleSlot = { at: new Date(NOW + 24 * HOUR), activity: 3 }
+const LATER: ScheduleSlot = { at: new Date(NOW + 48 * HOUR), activity: 1 }
+
+beforeEach(() => {
+  vi.setSystemTime(NOW)
+})
+
+afterEach(async () => {
+  await unmountAll()
+  vi.useRealTimers()
+})
 
 const SLOTS = [SOONER, LATER]
 
