@@ -1,6 +1,6 @@
 import type { XPostId } from "@envoyos/tide-domain/Ids"
 import { browsingOf } from "./browsing.ts"
-import { type Cast, freshAccount, NEW_PERSON } from "./cast.ts"
+import { type Cast, type CastAccount, freshAccount, NEW_PERSON } from "./cast.ts"
 import { fillFeeds } from "./feed.ts"
 import { ownPostsOf, shapeHeavy } from "./heavy.ts"
 import { xId } from "./ids.ts"
@@ -40,14 +40,34 @@ const cast: Cast = {
   ]
 }
 
-const notes = [
-  "The quickest part of shipping was writing the code. Finding the right default took three days.",
-  "I switched from a blank canvas to one editable example. The first project now takes two minutes.",
-  "How do you keep your design files in sync with the shipped product?",
-  "My favourite release this month was a keyboard shortcut.",
-  "Three weeks of support requests fit on one page. That page is our roadmap.",
-  "I tried moving setup to the first time you need it. Nobody missed the onboarding tour."
-]
+// The last few hours of each account's own topic, every other one its own post. Each account writes its own words,
+// so "All accounts" never lists one text twice.
+const NOTES: Readonly<Record<CastAccount["topic"], ReadonlyArray<string>>> = {
+  indie: [
+    "The quickest part of shipping was writing the code. Finding the right default took three days.",
+    "I switched from a blank canvas to one editable example. The first project now takes two minutes.",
+    "How do you decide which support request becomes a feature?",
+    "My favourite release this month was a keyboard shortcut.",
+    "Three weeks of support requests fit on one page. That page is our roadmap.",
+    "I tried moving setup to the first time you need it. Nobody missed the onboarding tour."
+  ],
+  launch: [
+    "Launch day checklist: the email, the changelog, the pinned post. In that order.",
+    "We launched on a Tuesday morning and the first hour was all friends. The second hour was the real test.",
+    "What's the one thing you wish you'd prepared before your last launch?",
+    "Wrote the launch post a week early. Rewrote it the night before. The early draft was better.",
+    "A launch is a week, not a day. Day three brought more sign-ups than day one.",
+    "The waitlist email that converted best was two sentences long."
+  ],
+  design: [
+    "Spent the morning on empty states. They're the first screen most people see.",
+    "We replaced four icon buttons with two labelled ones. Misclicks dropped by half.",
+    "How do you keep your design files in sync with the shipped product?",
+    "A type scale with five sizes covers everything we've shipped this year.",
+    "Redrew the settings page as a list of plain sentences. Nobody asked where anything went.",
+    "Contrast checks caught three greys in our palette that only looked fine on my monitor."
+  ]
+}
 
 export function workspace(
   now: number,
@@ -64,7 +84,7 @@ export function workspace(
 
   for (const account of cast.accounts) {
     const feed: Array<XPostId> = []
-    for (const [index, text] of notes.entries()) {
+    for (const [index, text] of NOTES[account.topic].entries()) {
       const own = index % 2 === 1
       const at = now - (index + 1) * 3_600_000
       const card = makePost({

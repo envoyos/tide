@@ -7,6 +7,7 @@ import { briefOf } from "@envoyos/tide-domain/memory/Memory"
 import type { ActivitySlot } from "@envoyos/tide-domain/results/BestTimes"
 import { isOriginal } from "@envoyos/tide-domain/suggestions/Kinds"
 import * as Effect from "effect/Effect"
+import { activityAt } from "../world/audience.ts"
 import type { PostRecord } from "../world/posts.ts"
 import type { AccountRecord, World } from "../world/World.ts"
 
@@ -29,20 +30,13 @@ export const pageOf = <A>(
   }
 }
 
-/**
- * An account's audience by hour of the week, from its number: busy mornings, lunch and evenings, quieter weekends,
- * each account a little different. Empty until anything was captured.
- */
+/** An account's audience by hour of the week (`activityAt`). Empty until anything was captured. */
 export const heatmapOf = (record: AccountRecord): ReadonlyArray<ActivitySlot> => {
   if (record.analyticsAt === null) return []
-  const shift = record.cast.n % 3
   return Array.from({ length: 7 * 24 }, (_, index) => {
     const weekday = Math.floor(index / 24)
     const hour = index % 24
-    const peak = (at: number, width: number) => Math.exp(-((hour - at - shift) ** 2) / (2 * width ** 2))
-    const weekend = weekday === 0 || weekday === 6 ? 0.6 : 1
-    const activity = (0.08 + peak(8, 1.4) * 0.7 + peak(12.5, 1.2) * 0.55 + peak(20, 1.8)) * weekend
-    return { weekday, hour, activity: Math.round(activity * 100) / 100 }
+    return { weekday, hour, activity: activityAt(record.cast.n, weekday, hour) }
   })
 }
 

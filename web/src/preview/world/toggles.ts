@@ -8,6 +8,7 @@ import { effectiveDraft } from "@envoyos/tide-domain/suggestions/Lifecycle"
 import { Suggestion } from "@envoyos/tide-domain/suggestions/Suggestion"
 import * as DateTime from "effect/DateTime"
 import { defineAction } from "../store.ts"
+import { nextPeak } from "./audience.ts"
 import { freshAccount } from "./cast.ts"
 import { exampleFor } from "./editorial.ts"
 import { xId } from "./ids.ts"
@@ -49,10 +50,14 @@ export const arriveSuggestion = defineAction("arriveSuggestion", (world, account
     ...exampleFor(
       chosen,
       target === undefined ? "" : world.posts.get(target)?.card.post.text ?? "",
-      world.suggestions.length
+      world.suggestions.length,
+      record.cast.topic
     ),
     by: { kind: "cycle", deviceId: AGENT_DEVICE },
-    ...(answers ? { targetPostId: target!, expiresAt: made + 2 * HOUR } : { suggestedAt: made + 5 * HOUR })
+    // An original names one of the account's next few audience peaks, as the real best times would.
+    ...(answers ?
+      { targetPostId: target!, expiresAt: made + 2 * HOUR } :
+      { suggestedAt: nextPeak(record.cast.n, made, world.settings.timeZone, world.suggestions.length % 3) })
   }
   return createSuggestion.def.apply(world, JSON.stringify(input), made)
 })

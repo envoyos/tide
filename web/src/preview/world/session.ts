@@ -21,8 +21,9 @@ const CYCLE_DRAFTS = ["post", "thread", "visual"] as const
 
 /** A cycle runs at `at` and finishes: three suggestions, a memory proposal, and the cycle with its summary. */
 export const startCycle = defineAction("startCycle", (world, at) => {
-  const account = world.accounts[0]?.account.id
-  if (account === undefined) return []
+  const record = world.accounts[0]
+  if (record === undefined) return []
+  const account = record.account.id
   const now = Number(at)
   const id = previewId("cycle", nextNumber(world)) as CycleId
   const by = { kind: "cycle", deviceId: AGENT_DEVICE as DeviceId, cycleId: id } as const
@@ -31,7 +32,7 @@ export const startCycle = defineAction("startCycle", (world, at) => {
   const events = CYCLE_DRAFTS.flatMap((kind, index) =>
     createSuggestion.def.apply(
       world,
-      JSON.stringify({ kind, ...exampleFor(kind, "", index), account, by }),
+      JSON.stringify({ kind, ...exampleFor(kind, "", index, record.cast.topic), account, by }),
       now
     ) ?? []
   )

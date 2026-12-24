@@ -26,7 +26,17 @@ const REPLIES = [
   "Strong agree. The example beats the blank page every time.",
   "We tried this last year and went back. Would love to hear what made it stick for you.",
   "Love this. Writing it on the whiteboard.",
-  "The second sentence is the whole lesson."
+  "The second sentence is the whole lesson.",
+  "Bookmarking this for our next planning week.",
+  "How did your team take the change?",
+  "This is the post I needed on a Monday.",
+  "Wish I'd read this before our last release.",
+  "Fair point. We learned the same thing the slow way.",
+  "Would you do it the same way again?",
+  "Sharing this with the rest of the team.",
+  "The detail about the first screen is spot on.",
+  "Same lesson here, two years later than you.",
+  "Short, specific and useful. More of this please."
 ]
 
 const MENTIONS = [
@@ -35,7 +45,13 @@ const MENTIONS = [
   "@{handle} what did you end up using for the onboarding emails?",
   "Following @{handle}'s launch notes has saved me a month of mistakes.",
   "@{handle} is this the thread you mentioned on Tuesday?",
-  "Shoutout to @{handle} for the honest write-up on what didn't work."
+  "Shoutout to @{handle} for the honest write-up on what didn't work.",
+  "Borrowed the changelog format from @{handle}. Readers actually scroll it now.",
+  "@{handle} do you still run your launches on Tuesdays?",
+  "The best thread on pricing I read this month came from @{handle}.",
+  "Took @{handle}'s advice and cut the signup form to two fields.",
+  "@{handle} any chance you'd share the template?",
+  "Sitting in on @{handle}'s office hours next week. Bringing questions."
 ]
 
 const QUOTES = [
@@ -107,7 +123,9 @@ export const hearFrom = (world: World, record: AccountRecord, own: ReadonlyArray
     const people = [roles.inner, ...(index < 2 ? [roles.unanswered] : []), voices[(index * 3 + 2) % voices.length]!]
     people.forEach((person, order) => {
       const at = posted + (12 + order * 23 + between(random, 0, 15)) * MINUTE
-      if (at < world.now - 5 * MINUTE) say(person, "replied", at, REPLIES[(index * 3 + order) % REPLIES.length]!, post)
+      // Up to nine replies an account, each account its own nine.
+      const reply = REPLIES[((record.cast.n - 1) * 9 + index * 3 + order) % REPLIES.length]!
+      if (at < world.now - 5 * MINUTE) say(person, "replied", at, reply, post)
     })
   })
   const quoted = own[0]
@@ -115,7 +133,7 @@ export const hearFrom = (world: World, record: AccountRecord, own: ReadonlyArray
     const at = quoted.post.createdAt.epochMilliseconds + 50 * MINUTE
     if (at < world.now) say(voices[1 % voices.length]!, "quoted", at, QUOTES[record.cast.n % QUOTES.length]!, quoted)
   }
-  // Mentions spread over six weeks; the cold one's are all over a month old.
+  // Mentions spread over six weeks; the cold one's are all over a month old. Each says something different.
   for (let index = 0; index < 9; index++) {
     const person = index % 3 === 0 ? roles.inner : voices[(index * 5 + record.cast.n) % voices.length]!
     const at = world.now - (index * 4.5 + 0.4) * DAY - between(random, 0, 300) * MINUTE
@@ -123,7 +141,7 @@ export const hearFrom = (world: World, record: AccountRecord, own: ReadonlyArray
   }
   for (let index = 0; index < 3; index++) {
     const at = world.now - (30 + index * 5) * DAY - between(random, 0, 600) * MINUTE
-    say(roles.cold, "mentioned", at, MENTIONS[(index + 2) % MENTIONS.length]!.replace("{handle}", self.handle))
+    say(roles.cold, "mentioned", at, MENTIONS[(9 + index) % MENTIONS.length]!.replace("{handle}", self.handle))
   }
   mentions.sort((a, b) => b.at.epochMilliseconds - a.at.epochMilliseconds)
 

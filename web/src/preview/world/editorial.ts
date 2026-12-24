@@ -2,6 +2,8 @@
 import type { Draft } from "@envoyos/tide-domain/suggestions/Draft"
 import type { SuggestionKind } from "@envoyos/tide-domain/suggestions/Kinds"
 
+import type { CastAccount } from "./cast.ts"
+
 const PERSONAL = [
   "the hardest part of building for three x accounts is remembering which conversations i left halfway through. my inbox now starts with those.",
   "i moved one .every() after a .map() today. turns out i was waiting on the first post before asking for the second. painfully obvious once i added 300ms of latency.",
@@ -31,6 +33,34 @@ export const VOICE = {
     "People keep asking how you track conversations across accounts. Start with the one you nearly lost, then share the small change that fixed it."
 }
 
+/** The voice of the design account's examples: a studio writing about interface craft. */
+const DESIGN = {
+  posts: [
+    "we tested the settings page with labels under every switch. people stopped asking what half of them did.",
+    "the empty state is the first screen most people see. ours now shows one example to copy.",
+    "we cut our palette from 14 greys to 6. nobody noticed, except the build got faster.",
+    "a focus ring that only shows on one monitor isn't a focus ring. we checked ours on four."
+  ],
+  reasons: [
+    "A before-and-after on labels is easy for other designers to try.",
+    "Empty states are a common blind spot, so a concrete fix travels.",
+    "A small number makes the palette story stick.",
+    "Accessibility details from real testing earn saves."
+  ],
+  why: "A specific change from the studio's own work gives designers something to borrow.",
+  title: "What fourteen greys taught us about a design system",
+  parts: [
+    "we counted the greys in our product and found fourteen, most of them one step apart.",
+    "we kept six: two for text, two for borders, two for surfaces. every other grey became one of those.",
+    "the pages look the same at a glance. the difference shows in the review: half the questions about colour went away."
+  ],
+  visual: "Show the fourteen greys as swatches above the six kept, with arrows from each old grey to its replacement.",
+  brief: VOICE.brief
+}
+
+/** The voice an account's examples speak in, by the topic it writes about. */
+const voiceOf = (topic: CastAccount["topic"]) => topic === "design" ? DESIGN : VOICE
+
 /** A reply to a post with `text`: a reaction to a media-only post, else a question about its own words. */
 export const replyFor = (text: string) => {
   if (!text.replace(/@\w+/g, "").trim()) return { angle: "🫡", why: "A reaction is enough for a media-only post." }
@@ -43,13 +73,17 @@ export const replyFor = (text: string) => {
     { angle: "which part would you try first?", why: "Ask for a concrete starting point." }
 }
 
-/** An example suggestion of `kind`, answering `target` (a post's text) when it is a reply or a quote. */
+/**
+ * An example suggestion of `kind` for an account writing about `topic`, answering `target` (a post's text) when it is
+ * a reply or a quote.
+ */
 export function exampleFor(
   kind: SuggestionKind,
   target: string,
-  index: number
+  index: number,
+  topic: CastAccount["topic"]
 ): { draft: Draft; why: string } {
-  const { posts, reasons, title, parts, visual, why } = VOICE
+  const { posts, reasons, title, parts, visual, why } = voiceOf(topic)
   const reply = replyFor(target)
   switch (kind) {
     case "reply":
