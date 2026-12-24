@@ -86,7 +86,11 @@ export function HomeScreen() {
   return (
     <Page
       title="Home"
-      sub={date ? format.date(now, { weekday: true, width: "long" }) : AsyncResult.isFailure(settings) ? undefined : loadingDate}
+      sub={date
+        ? format.date(now, { weekday: true, width: "long" })
+        : AsyncResult.isFailure(settings)
+        ? undefined
+        : loadingDate}
     >
       {AsyncResult.isFailure(accounts) || AsyncResult.isFailure(settings) ?
         (
