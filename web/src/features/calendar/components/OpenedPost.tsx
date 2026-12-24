@@ -1,3 +1,8 @@
+/**
+ * The sheet a calendar block opens into, with the suggestion behind it.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { useAtomRefresh, useAtomValue } from "@effect/atom-react/Hooks"
 import type { Account } from "@envoyos/tide-domain/accounts/Account"
 import type { Suggestion } from "@envoyos/tide-domain/suggestions/Suggestion"
@@ -6,12 +11,16 @@ import { Spinner } from "@envoyos/tide-ui/spinner"
 import { LoadProblem } from "@envoyos/tide-ui/tide/load-problem"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { useCallback } from "react"
+
 import { SuggestionRowWithMoves } from "../../../components/SuggestionRowWithMoves.tsx"
 import { suggestionAtom } from "../atoms/calendar.ts"
 
 /**
  * A block opened from the calendar, in a sheet: the same row and moves as on Home (schedule or move it, unschedule it
  * back to the tray, keep, post, edit, note or skip it).
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
  */
 export function OpenedPost({
   id,
@@ -28,6 +37,7 @@ export function OpenedPost({
   const openChange = useCallback((open: boolean) => {
     if (!open) onClose()
   }, [onClose])
+
   return (
     <Sheet open={id !== null && account !== undefined} onOpenChange={openChange}>
       <SheetContent size="lg">
@@ -57,5 +67,6 @@ function OpenedSuggestion({ id, account, timeZone }: {
   if (!AsyncResult.isSuccess(result)) {
     return <Spinner label="Loading the post" className="m-5" />
   }
+
   return <SuggestionRowWithMoves suggestion={result.value.suggestion} account={account} timeZone={timeZone} />
 }

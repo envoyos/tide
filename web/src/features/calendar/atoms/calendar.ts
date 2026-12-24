@@ -1,4 +1,9 @@
-// The calendar's data: the weeks on screen for the accounts shown, the drafts waiting for a time, and the moves the calendar makes (a time for a suggestion, or back to the tray).
+/**
+ * The calendar's data: the weeks on screen for the accounts shown, the drafts waiting for a time, and the moves the
+ * calendar makes (a time for a suggestion, or back to the tray).
+ * @stability unstable
+ * @since 0.0.1
+ */
 import type { AccountId, SuggestionId } from "@envoyos/tide-domain/Ids"
 import type { WeekPlan } from "@envoyos/tide-domain/plan/Plan"
 import type { Suggestion } from "@envoyos/tide-domain/suggestions/Suggestion"
@@ -13,13 +18,19 @@ import * as DateTime from "effect/DateTime"
 import * as Effect from "effect/Effect"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import * as Atom from "effect/reactivity/Atom"
+
 import { accountProfilesAtom, scopedAccountsAtom } from "../../../atoms/accounts.ts"
 import { openSuggestionsAtom } from "../../../atoms/suggestions.ts"
 import { TideApiClient } from "../../../lib/api/client.ts"
 import { liveReactivityKey, planReactivityKey, suggestionsReactivityKey } from "../../../lib/api/reactivity.ts"
 import { draftsOf, linksOf, postsOf, proposedOf } from "../model/calendar.ts"
 
-/** An account's week from its Monday (`2026-12-07`): scheduled and posted posts day by day. */
+/**
+ * An account's week from its Monday (`2026-12-07`): scheduled and posted posts day by day.
+ * @stability unstable
+ * @category queries
+ * @since 0.0.1
+ */
 export const weekAtom = Atom.family((account: AccountId) =>
   Atom.family((start: Day) =>
     TideApiClient.query("plan", "week", {
@@ -29,7 +40,12 @@ export const weekAtom = Atom.family((account: AccountId) =>
   )
 )
 
-/** What the calendar draws for the weeks on screen, across the accounts shown. */
+/**
+ * What the calendar draws for the weeks on screen, across the accounts shown.
+ * @stability unstable
+ * @category models
+ * @since 0.0.1
+ */
 export interface CalendarData {
   readonly accounts: ReadonlyArray<CalendarAccount>
   readonly posts: ReadonlyArray<CalendarPost>
@@ -41,6 +57,9 @@ export interface CalendarData {
 /**
  * The calendar for some weeks (their Mondays, joined by commas): what has loaded so far, whether anything is still
  * loading, and the reads that failed (to try again).
+ * @stability unstable
+ * @category models
+ * @since 0.0.1
  */
 export interface CalendarState {
   readonly data: CalendarData
@@ -48,6 +67,14 @@ export interface CalendarState {
   readonly failed: ReadonlyArray<Atom.Atom<unknown>>
 }
 
+/**
+ * Combines the week plans and open suggestions of every account in scope for `weeks` (their Mondays as `YYYY-MM-DD`,
+ * joined by commas). It keeps what has loaded while other reads are in flight, and lists the failed reads so the
+ * screen can refresh only those.
+ * @stability unstable
+ * @category queries
+ * @since 0.0.1
+ */
 export const calendarAtom = Atom.family((weeks: string) =>
   Atom.make((get): CalendarState => {
     const accounts = get(scopedAccountsAtom)
@@ -103,7 +130,12 @@ export const calendarAtom = Atom.family((weeks: string) =>
   })
 )
 
-/** A suggestion with its history: what the calendar opens. */
+/**
+ * A suggestion with its history: what the calendar opens.
+ * @stability unstable
+ * @category queries
+ * @since 0.0.1
+ */
 export const suggestionAtom = Atom.family((id: SuggestionId) =>
   TideApiClient.query("suggestions", "get", {
     params: { id },
@@ -116,11 +148,17 @@ const CHANGED = [suggestionsReactivityKey, planReactivityKey]
 // The moves below are fresh atoms, one per write (`useIsolatedWrite`): two drags in a row to one shared atom would
 // interrupt the first, and its block would jump back.
 
-/** Schedules a suggestion at `at` (epoch milliseconds): a draft from the tray, or a post moved to a new time. */
+/**
+ * Schedules a suggestion at `at` (epoch milliseconds): a draft from the tray, or a post moved to a new time.
+ * @stability unstable
+ * @category mutations
+ * @since 0.0.1
+ */
 export const scheduleAtom = () =>
   TideApiClient.runtime.fn(
     Effect.fnUntraced(function*(input: { readonly id: SuggestionId; readonly at: number }) {
       const client = yield* TideApiClient
+
       return yield* client.suggestions.schedule({
         params: { id: input.id },
         payload: { at: DateTime.makeUnsafe(input.at) }
@@ -129,11 +167,17 @@ export const scheduleAtom = () =>
     { reactivityKeys: CHANGED }
   )
 
-/** Takes a scheduled suggestion off the calendar and back to the tray, cancelling its reminder. */
+/**
+ * Takes a scheduled suggestion off the calendar and back to the tray, cancelling its reminder.
+ * @stability unstable
+ * @category mutations
+ * @since 0.0.1
+ */
 export const unscheduleAtom = () =>
   TideApiClient.runtime.fn(
     Effect.fnUntraced(function*(id: SuggestionId) {
       const client = yield* TideApiClient
+
       return yield* client.suggestions.unschedule({ params: { id } })
     }),
     { reactivityKeys: CHANGED }

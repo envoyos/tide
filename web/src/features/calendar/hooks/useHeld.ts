@@ -1,3 +1,8 @@
+/**
+ * Holds a calendar change on screen until the week read again shows it.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { useCallback, useEffect, useRef } from "react"
 
 // A read that never comes (the refetch failed, the post went off screen) stops waiting after this; what is on screen
@@ -13,6 +18,9 @@ interface Waiter<A> {
  * Waits for `value` to show a change: `held(holds)` resolves once `holds(value)` is true for a value given since (or
  * at once if it is already). The calendar keeps a move on screen until this, so the block never jumps back to its old
  * time between the server's answer and the week read again.
+ * @stability unstable
+ * @category hooks
+ * @since 0.0.1
  */
 export function useHeld<A>(value: A): (holds: (value: A) => boolean) => Promise<void> {
   const latest = useRef(value)
@@ -30,6 +38,7 @@ export function useHeld<A>(value: A): (holds: (value: A) => boolean) => Promise<
   return useCallback((holds: (value: A) => boolean) =>
     new Promise<void>((resolve) => {
       if (holds(latest.current)) return resolve()
+
       const waiter = { holds, done: resolve }
       waiters.current.add(waiter)
       setTimeout(() => {

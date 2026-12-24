@@ -1,3 +1,9 @@
+/**
+ * The Calendar screen: the accounts' scheduled and posted posts on a week grid, and the tray of drafts waiting for a
+ * time.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { TZDate } from "@date-fns/tz"
 import { useAtomRefresh, useAtomValue } from "@effect/atom-react/Hooks"
 import { RegistryContext } from "@effect/atom-react/RegistryContext"
@@ -22,6 +28,7 @@ import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { CalendarIcon } from "lucide-react"
 import { type ReactNode, useCallback, useContext, useMemo, useState } from "react"
 import { useMediaQuery } from "usehooks-ts"
+
 import { scopedAccountsAtom } from "../../../atoms/accounts.ts"
 import { scopedBestTimesAtom } from "../../../atoms/bestTimes.ts"
 import { settingsAtom } from "../../../atoms/settings.ts"
@@ -63,6 +70,7 @@ const refusal = (exit: Exit.Exit<unknown, unknown>): string =>
 /** The day it is now on the user's clock, as the calendar reads days. */
 const todayIn = (timeZone: string): Date => {
   const now = new TZDate(Date.now(), timeZone)
+
   return new Date(now.getFullYear(), now.getMonth(), now.getDate())
 }
 
@@ -70,6 +78,9 @@ const todayIn = (timeZone: string): Date => {
  * The calendar: the week (or 3 days, a day, a list) of the accounts shown, each in its colour, with the drafts waiting
  * for a time. Moves, drops from the tray and drops back on it show at once and roll back if refused. The period and
  * view live in the URL.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
  */
 export function CalendarScreen({
   search,
@@ -124,6 +135,7 @@ export function CalendarScreen({
       </Frame>
     )
   }
+
   return <Calendar accounts={accounts.value} settings={settings.value} search={search} onSearch={onSearch} />
 }
 
@@ -153,6 +165,7 @@ function Calendar({
   const grids = useAtomValue(scopedBestTimesAtom)
   const shading = useCallback((accountId: string, at: number) => {
     const grid = grids.get(accountId)
+
     return grid === undefined ? 0 : activityAt(grid, at)
   }, [grids])
   const schedule = useIsolatedWrite(scheduleAtom)
@@ -248,6 +261,7 @@ function usePeriod(
   const onViewChange = useCallback((next: CalendarView) => {
     onSearch({ ...search, view: next })
   }, [onSearch, search])
+
   return { phone, view, date, onDateChange, onViewChange }
 }
 
@@ -265,6 +279,7 @@ function CalendarProblem({
   readonly onRetry: () => void
 }) {
   const { phone, view, date, onDateChange, onViewChange } = usePeriod(search, onSearch, undefined)
+
   return (
     <Frame>
       <LoadProblem className="mx-4 mt-2" onRetry={onRetry}>Couldn't load your calendar.</LoadProblem>
