@@ -102,13 +102,16 @@ export function ListField({ label, name, itemKey, index, total, least, length, l
   )
 }
 
-/** A text field that keeps its own handler: a multi-line `Textarea`, or one line. */
+/**
+ * A text field that keeps its own handler: a multi-line `Textarea`, or one line. Without `maxLength` it takes any
+ * length, for a field whose count shows how far over its limit it is.
+ */
 export function TextField(
   { label, value, onChange, maxLength, lines = "many", optional = false, focusOnMount = false }: {
     readonly label: string
     readonly value: string
     readonly onChange: (value: string) => void
-    readonly maxLength: number
+    readonly maxLength?: number
     readonly focusOnMount?: boolean
     readonly lines?: "one" | "few" | "many" | "inline"
     readonly optional?: boolean

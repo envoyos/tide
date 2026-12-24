@@ -129,10 +129,11 @@ function ReplyForm({ draft, limit, ...frame }: FormProps<Of<"reply"> | Of<"menti
     const kept = required(angle)
     return kept === null ? null : { kind: draft.kind, angle: kept, ...optional("text", text) }
   }, [angle, draft.kind, text])
-  const counter = useMemo(() => <Count length={postLength(angle)} limit={DRAFT_LIMITS.angle} />, [angle])
+  // Counted as the schema counts it: an idea past its limit stays as typed, says how far over, and can't save.
+  const counter = useMemo(() => <Count length={angle.length} limit={DRAFT_LIMITS.angle} />, [angle])
   return (
     <Frame next={next} draft={draft} counter={counter} {...frame}>
-      <TextField label="Reply idea" value={angle} onChange={setAngle} maxLength={DRAFT_LIMITS.angle} lines="inline" />
+      <TextField label="Reply idea" value={angle} onChange={setAngle} lines="inline" />
       {showReply ?
         (
           <Field label="Ready reply" length={postLength(text)} limit={limit}>
@@ -322,8 +323,8 @@ function ArticleForm({ draft, ...frame }: FormProps<Of<"article">>) {
   const addSection = useCallback(() => add(EMPTY_SECTION), [add])
   return (
     <Frame next={next} draft={draft} {...frame}>
-      <Field label="Title" length={[...title].length} limit={DRAFT_LIMITS.title}>
-        <TextField label="Title" value={title} onChange={setTitle} maxLength={DRAFT_LIMITS.title} lines="one" />
+      <Field label="Title" length={title.length} limit={DRAFT_LIMITS.title}>
+        <TextField label="Title" value={title} onChange={setTitle} lines="one" />
       </Field>
       <ol className="flex flex-col gap-5">
         {list.items.map((item, index) => (
@@ -378,8 +379,8 @@ function VideoForm({ draft, ...frame }: FormProps<Of<"videoIdea">>) {
   const addBeat = useCallback(() => add(""), [add])
   return (
     <Frame next={next} draft={draft} {...frame}>
-      <Field label="Hook" length={postLength(hook)} limit={DRAFT_LIMITS.hook}>
-        <TextField label="Hook" value={hook} onChange={setHook} maxLength={DRAFT_LIMITS.hook} lines="few" />
+      <Field label="Hook" length={hook.length} limit={DRAFT_LIMITS.hook}>
+        <TextField label="Hook" value={hook} onChange={setHook} lines="few" />
       </Field>
       <ol className="flex flex-col gap-3">
         {list.items.map((item, index) => (

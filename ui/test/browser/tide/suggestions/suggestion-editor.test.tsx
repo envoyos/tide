@@ -277,6 +277,18 @@ describe("SuggestionEditor", () => {
     assert.isTrue(host.textContent?.includes("10 over"))
   })
 
+  it("a reply idea past its limit keeps every character, says how far over, and can't be saved", async () => {
+    const { host, button, field } = await render({ kind: "reply", draft: { kind: "reply", angle: "Ask." } })
+
+    await userEvent.fill(field("Reply idea"), "x".repeat(300))
+
+    const count = [...host.querySelectorAll("span")].find((span) => span.textContent === "20 over")
+    assert.deepStrictEqual(
+      [field("Reply idea").value.length, count?.className.includes("text-danger"), button("Save").disabled],
+      [300, true, true]
+    )
+  })
+
   it("Escape cancels", async () => {
     const onCancel = vi.fn()
     await render({ onCancel })
