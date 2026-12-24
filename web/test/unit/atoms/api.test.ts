@@ -28,7 +28,8 @@ import { pageKey } from "../../../src/lib/paging.ts"
 import { someoneWaits } from "../../../src/preview/world/growthActions.ts"
 import { createAccount } from "../../../src/preview/world/setup.ts"
 import { arriveSuggestion, setCapture } from "../../../src/preview/world/toggles.ts"
-import { NOW, PreviewApi } from "../../utils/PreviewApi.ts"
+import { NOW } from "../../utils/FixedTime.ts"
+import { PreviewApi } from "../../utils/PreviewApi.ts"
 import { PreviewAtoms } from "../../utils/PreviewAtoms.ts"
 
 const DAY = 86_400_000

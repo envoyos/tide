@@ -1,19 +1,24 @@
-import { afterEach, assert, describe, expect, it, vi } from "@effect/vitest"
+import { afterEach, assert, beforeEach, describe, expect, it, vi } from "@effect/vitest"
 import { act } from "react"
 import { page } from "vitest/browser"
 
 import { TrialBoundary } from "../../../src/features/trial/screens/TrialBoundary.tsx"
+import { holdDate, NOW } from "../../utils/FixedTime.ts"
 import { mount, unmountAll } from "../mount.ts"
 import { answered, serve } from "../server.ts"
 
 // React flushes renders inside `act` only when told it runs under a test
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
-afterEach(unmountAll)
+beforeEach(() => holdDate())
+afterEach(async () => {
+  await unmountAll()
+  vi.useRealTimers()
+})
 
 const initial = {
   workspace: {
     id: "7d1f5c3e-8a4b-4c2d-9e6f-1a2b3c4d5e6f",
-    expires: Date.now() + 3_600_000,
+    expires: NOW + 3_600_000,
     writable: true,
     revision: 0,
     drafts: []

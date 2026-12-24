@@ -6,7 +6,8 @@ import * as Effect from "effect/Effect"
 import { makeUnsure } from "../../../../src/preview/world/session.ts"
 import { createAccount } from "../../../../src/preview/world/setup.ts"
 import { arriveSuggestion, publishNext } from "../../../../src/preview/world/toggles.ts"
-import { NOW, PreviewApi } from "../../../utils/PreviewApi.ts"
+import { NOW } from "../../../utils/FixedTime.ts"
+import { PreviewApi } from "../../../utils/PreviewApi.ts"
 
 // What the app's moves do to the world, read back through the typed client: the lifecycle the server keeps, the
 // refusals the panel turns on, and a suggestion arriving. Each test adds an account to its own New person world.

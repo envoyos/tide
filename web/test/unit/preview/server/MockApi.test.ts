@@ -14,7 +14,8 @@ import { reviewsHandler } from "../../../../src/preview/server/reviews.ts"
 import { CANNED_WORDS, cannedTurn, failedTurn, newConversation, wordsTurn } from "../../../../src/preview/world/asks.ts"
 import { openWindow, raiseHealthFlag, someoneWaits } from "../../../../src/preview/world/growthActions.ts"
 import { arriveSuggestion } from "../../../../src/preview/world/toggles.ts"
-import { NOW, PreviewApi } from "../../../utils/PreviewApi.ts"
+import { NOW } from "../../../utils/FixedTime.ts"
+import { PreviewApi } from "../../../utils/PreviewApi.ts"
 
 // Every answer below is decoded with `TideApi`'s schemas: the sweeps guard that preview answers as the server does.
 // Each test gets its own world, so a move in one never shows in another.

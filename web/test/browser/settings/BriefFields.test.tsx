@@ -8,6 +8,7 @@ import { BriefFields } from "../../../src/features/settings/components/BriefEdit
 import { apiConnectionAtom } from "../../../src/lib/api/client.ts"
 import { freshAccount, NEW_PERSON } from "../../../src/preview/world/cast.ts"
 import { accountRecordOf } from "../../../src/preview/world/World.ts"
+import { NOW } from "../../utils/FixedTime.ts"
 import { mount, unmountAll } from "../mount.ts"
 
 afterEach(unmountAll)
@@ -15,7 +16,7 @@ afterEach(unmountAll)
 const render = async () => {
   const registry = AtomRegistry.make()
   registry.set(apiConnectionAtom, { origin: location.origin, csrf: "csrf" })
-  const { account } = accountRecordOf(NEW_PERSON, freshAccount(1), Date.now())
+  const { account } = accountRecordOf(NEW_PERSON, freshAccount(1), NOW)
   await act(async () =>
     mount(document.createElement("div")).render(
       <RegistryContext.Provider value={registry}>

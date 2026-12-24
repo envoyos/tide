@@ -1,5 +1,5 @@
 import { RegistryContext } from "@effect/atom-react/RegistryContext"
-import { afterEach, describe, expect, it, vi } from "@effect/vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "@effect/vitest"
 import type { AccountId } from "@envoyos/tide-domain/Ids"
 import { FormatProvider } from "@envoyos/tide-ui/format-provider"
 import * as AtomRegistry from "effect/reactivity/AtomRegistry"
@@ -8,12 +8,17 @@ import { page } from "vitest/browser"
 
 import { TimelineView } from "../../../src/features/activity/components/TimelineView.tsx"
 import { apiConnectionAtom } from "../../../src/lib/api/client.ts"
+import { holdDate, NOW } from "../../utils/FixedTime.ts"
 import { mount, unmountAll } from "../mount.ts"
 import { answered, serve } from "../server.ts"
 
 // React flushes renders inside `act` only when told it runs under a test
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
-afterEach(unmountAll)
+beforeEach(() => holdDate())
+afterEach(async () => {
+  await unmountAll()
+  vi.useRealTimers()
+})
 
 const TIMELINE = "/tide/activity/timeline*"
 const OLDER_TIMELINE = "/tide/activity/timeline*pageToken=t2*"
@@ -23,7 +28,6 @@ const OLDER_SESSIONS = "/tide/activity/sessions*pageToken=s2*"
 const account = "account_01jf8zq3m27ab8c4d5e6f7g8ha" as AccountId
 const MINUTE = 60_000
 const DAY = 24 * 60 * MINUTE
-const now = Date.now()
 
 const search = (at: number, query: string) => ({ kind: "search", at: new Date(at).toISOString(), query, product: null })
 const session = (start: number, end: number) => ({
@@ -37,12 +41,12 @@ const session = (start: number, end: number) => ({
 })
 
 // Today's session and the searches in it, then one from two months back (another 30-day window) in an older session.
-const today = session(now - 30 * MINUTE, now - 10 * MINUTE)
-const recent = { items: [search(now - 15 * MINUTE, "effect atoms")], nextPageToken: null }
+const today = session(NOW - 30 * MINUTE, NOW - 10 * MINUTE)
+const recent = { items: [search(NOW - 15 * MINUTE, "effect atoms")], nextPageToken: null }
 const recentWithOlder = { ...recent, nextPageToken: "t2" }
-const older = { items: [search(now - 60 * DAY, "old search")], nextPageToken: null }
+const older = { items: [search(NOW - 60 * DAY, "old search")], nextPageToken: null }
 const newestSessions = { items: [today], nextPageToken: "s2" }
-const olderSessions = { items: [session(now - 60 * DAY - 30 * MINUTE, now - 60 * DAY)], nextPageToken: null }
+const olderSessions = { items: [session(NOW - 60 * DAY - 30 * MINUTE, NOW - 60 * DAY)], nextPageToken: null }
 
 // Like the app's registry: an atom no screen reads stays 30 s.
 const appRegistry = () => {
@@ -115,6 +119,7 @@ describe("TimelineView", () => {
       vi.advanceTimersByTime(2 * MINUTE)
     } finally {
       vi.useRealTimers()
+      holdDate(NOW + 2 * MINUTE)
     }
     await render(registry)
 

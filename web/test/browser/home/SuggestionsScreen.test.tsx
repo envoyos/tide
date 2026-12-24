@@ -1,6 +1,6 @@
 // Suggestions over the preview's mock API: its heading, and what the Kept tab says it holds.
 import { RegistryContext } from "@effect/atom-react/RegistryContext"
-import { afterEach, assert, describe, expect, it, vi } from "@effect/vitest"
+import { afterEach, assert, beforeEach, describe, expect, it, vi } from "@effect/vitest"
 import { PreferenceContext } from "@envoyos/react/Preferences"
 import { createMemoryHistory, createRootRoute, createRouter, RouterProvider } from "@tanstack/react-router"
 import * as AtomRegistry from "effect/reactivity/AtomRegistry"
@@ -16,14 +16,17 @@ import { PreviewStore } from "../../../src/preview/store.ts"
 import { moveSuggestion } from "../../../src/preview/world/moves.ts"
 import { createAccount } from "../../../src/preview/world/setup.ts"
 import { arriveSuggestion } from "../../../src/preview/world/toggles.ts"
+import { holdDate, NOW } from "../../utils/FixedTime.ts"
 import { mount, unmountAll } from "../mount.ts"
 
 // React flushes renders inside `act` only when told it runs under a test
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 
 const disposals: Array<() => Promise<void>> = []
+beforeEach(() => holdDate())
 afterEach(async () => {
   await unmountAll()
+  vi.useRealTimers()
   vi.unstubAllGlobals()
   await Promise.all(disposals.splice(0).map((dispose) => dispose()))
 })
@@ -31,11 +34,10 @@ afterEach(async () => {
 /** A new account with one kept post. */
 const keptStore = () => {
   sessionStorage.clear()
-  const now = Date.now()
-  const store = new PreviewStore("newPerson", ACTIONS, now, "Europe/London")
+  const store = new PreviewStore("newPerson", ACTIONS, NOW, "Europe/London")
   store.act(createAccount(JSON.stringify({ handle: "keeper", colour: "#6461e8" })))
-  store.act(arriveSuggestion(store.world.accounts.at(-1)!.account.id, "post", now - 1_000))
-  store.act(moveSuggestion(store.world.suggestions[0]!.suggestion.id, JSON.stringify({ _tag: "keep" }), now))
+  store.act(arriveSuggestion(store.world.accounts.at(-1)!.account.id, "post", NOW - 1_000))
+  store.act(moveSuggestion(store.world.suggestions[0]!.suggestion.id, JSON.stringify({ _tag: "keep" }), NOW))
   return store
 }
 

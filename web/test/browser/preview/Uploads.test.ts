@@ -6,7 +6,8 @@ import { ACTIONS } from "../../../src/preview/actions.ts"
 import { mockApi } from "../../../src/preview/server/MockApi.ts"
 import { PreviewStore } from "../../../src/preview/store.ts"
 import { fakeUploads } from "../../../src/preview/uploads.ts"
-import { NOW, PreviewApi } from "../../utils/PreviewApi.ts"
+import { NOW } from "../../utils/FixedTime.ts"
+import { PreviewApi } from "../../utils/PreviewApi.ts"
 
 const MB = 1024 * 1024
 

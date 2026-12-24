@@ -11,11 +11,9 @@ import { ACTIONS } from "../../src/preview/actions.ts"
 import { mockApi } from "../../src/preview/server/MockApi.ts"
 import { PreviewStore } from "../../src/preview/store.ts"
 import type { ScenarioId } from "../../src/preview/world/cast.ts"
+import { holdDate, NOW } from "./FixedTime.ts"
 
 const clientOf = HttpApiClient.make(TideApi, { baseUrl: "http://preview.test" })
-
-/** When every preview test's world is made, and where its clock stays: a Tuesday noon in London, far from DST. */
-export const NOW = Date.UTC(2026, 11, 8, 12)
 
 /** A scenario's preview store, a typed client of its mock API, and its raw `fetch` for requests the client won't send. */
 export class PreviewApi extends Context.Service<PreviewApi, {
@@ -31,10 +29,7 @@ export class PreviewApi extends Context.Service<PreviewApi, {
       PreviewApi,
       Effect.gen(function*() {
         yield* Effect.acquireRelease(
-          Effect.sync(() => {
-            vi.useFakeTimers({ toFake: ["Date"] })
-            vi.setSystemTime(NOW)
-          }),
+          Effect.sync(() => holdDate()),
           () => Effect.sync(() => vi.useRealTimers())
         )
         sessionStorage.clear()

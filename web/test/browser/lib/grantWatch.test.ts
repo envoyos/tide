@@ -3,6 +3,7 @@ import { AccountId, XUserId } from "@envoyos/tide-domain/Ids"
 import { Effect } from "effect"
 import { type GrantEnd, watchGrant } from "../../../src/lib/grantWatch.ts"
 import { holdDone, releaseDone, scopeDones, takeKeptDones } from "../../../src/lib/heldDones.ts"
+import { holdDate, NOW } from "../../utils/FixedTime.ts"
 
 type Session = Parameters<typeof watchGrant>[1]
 type Identity = Session | GrantEnd | "unavailable"
@@ -35,11 +36,13 @@ const watch = (effect: Effect.Effect<Identity>) => {
 }
 
 beforeEach(() => {
+  holdDate()
   scopeDones("installation:owner")
   sessionStorage.clear()
 })
 
 afterEach(() => {
+  vi.useRealTimers()
   stop()
   releaseDone("a")
   document.body.hidden = false
@@ -72,7 +75,7 @@ describe("watchGrant", () => {
     assert.strictEqual(send.mock.calls.length, 0)
 
     scopeDones("installation:owner")
-    assert.deepStrictEqual(takeKeptDones(Date.now()), [{ key: "a", done }])
+    assert.deepStrictEqual(takeKeptDones(NOW), [{ key: "a", done }])
   })
 
   it("another owner: Dones still in their Undo time are dropped", async () => {
@@ -85,6 +88,6 @@ describe("watchGrant", () => {
     await expect.poll(() => reload.mock.calls.length).toBe(1)
     window.dispatchEvent(new Event("pagehide"))
     assert.strictEqual(send.mock.calls.length, 0)
-    assert.deepStrictEqual(takeKeptDones(Date.now()), [])
+    assert.deepStrictEqual(takeKeptDones(NOW), [])
   })
 })

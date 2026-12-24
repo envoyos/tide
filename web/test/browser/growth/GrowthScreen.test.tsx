@@ -1,6 +1,6 @@
 // Growth's Overview over the preview's mock API, with the heavy scenario's flagged account.
 import { RegistryContext } from "@effect/atom-react/RegistryContext"
-import { afterEach, describe, expect, it, vi } from "@effect/vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "@effect/vitest"
 import { PreferenceContext } from "@envoyos/react/Preferences"
 import { createMemoryHistory, createRootRoute, createRouter, RouterProvider } from "@tanstack/react-router"
 import * as AtomRegistry from "effect/reactivity/AtomRegistry"
@@ -12,14 +12,17 @@ import { apiConnectionAtom } from "../../../src/lib/api/client.ts"
 import { ACTIONS } from "../../../src/preview/actions.ts"
 import { mockApi } from "../../../src/preview/server/MockApi.ts"
 import { PreviewStore } from "../../../src/preview/store.ts"
+import { holdDate, NOW } from "../../utils/FixedTime.ts"
 import { mount, unmountAll } from "../mount.ts"
 
 // React flushes renders inside `act` only when told it runs under a test
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 
 const disposals: Array<() => Promise<void>> = []
+beforeEach(() => holdDate())
 afterEach(async () => {
   await unmountAll()
+  vi.useRealTimers()
   vi.unstubAllGlobals()
   await Promise.all(disposals.splice(0).map((dispose) => dispose()))
 })
@@ -29,7 +32,7 @@ const PREFERENCES = { values: {}, set: () => undefined }
 
 const render = async () => {
   sessionStorage.clear()
-  const api = mockApi(new PreviewStore("heavy", ACTIONS, Date.now(), "Europe/London"))
+  const api = mockApi(new PreviewStore("heavy", ACTIONS, NOW, "Europe/London"))
   disposals.push(() => api.dispose())
   vi.stubGlobal("fetch", (input: RequestInfo | URL, init?: RequestInit) => api.handler(new Request(input, init)))
   const registry = AtomRegistry.make()

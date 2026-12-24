@@ -6,7 +6,8 @@ import { ACTIONS } from "../../../src/preview/actions.ts"
 import { PreviewStore } from "../../../src/preview/store.ts"
 import { moveSuggestion } from "../../../src/preview/world/moves.ts"
 import { arriveSuggestion } from "../../../src/preview/world/toggles.ts"
-import { NOW, PreviewApi } from "../../utils/PreviewApi.ts"
+import { NOW } from "../../utils/FixedTime.ts"
+import { PreviewApi } from "../../utils/PreviewApi.ts"
 
 const MADE = NOW - 3 * 3_600_000
 const KEPT = NOW - 2 * 3_600_000
