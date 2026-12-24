@@ -1,6 +1,10 @@
-// Heavy shaped into a day's session: its made-up cycles and memory, and a session's worth of states on its
-// suggestions (priorities, kept, closed today, unsure matches). Built as data, like the rest of the world, so it never
-// depends on the store's actions.
+/**
+ * Heavy shaped into a day's session: its made-up cycles and memory, and a session's worth of states on its suggestions
+ * (priorities, kept, closed today, unsure matches). Built as data, like the rest of the world, so it never depends on
+ * the store's actions.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import type { AccountId, SuggestionEventId, XPostId, XUserId } from "@envoyos/tide-domain/Ids"
 import type { Origin } from "@envoyos/tide-domain/Origin"
 import { textOf } from "@envoyos/tide-domain/suggestions/Draft"
@@ -24,12 +28,24 @@ const HOUR = 3_600_000
 const PRIORITIES: ReadonlyArray<Priority> = ["now", "today", "week"]
 const OWNER: Origin = { kind: "owner" }
 
+/**
+ * Lists the world's proposed suggestions, newest first.
+ * @stability unstable
+ * @category getters
+ * @since 0.0.1
+ */
 export const proposedOf = (world: World) =>
   world.suggestions
     .map((record) => record.suggestion)
     .filter((suggestion) => suggestion.status === "proposed")
     .toSorted((a, b) => b.createdAt.epochMilliseconds - a.createdAt.epochMilliseconds)
 
+/**
+ * Lists the ids of `account`'s own posts, most recently seen first, leaving out reposts.
+ * @stability unstable
+ * @category getters
+ * @since 0.0.1
+ */
 export const ownPostsOf = (world: World, account: AccountId): ReadonlyArray<XPostId> =>
   [...world.posts.values()]
     // A repost is never what a suggestion became.
@@ -37,12 +53,25 @@ export const ownPostsOf = (world: World, account: AccountId): ReadonlyArray<XPos
     .toSorted((a, b) => b.seenAt - a.seenAt)
     .map((record) => record.card.post.id)
 
+/**
+ * Puts `suggestion` in place of the world's suggestion with its id, keeping its history. Does nothing when the world
+ * has no such suggestion.
+ * @stability unstable
+ * @category fixtures
+ * @since 0.0.1
+ */
 export const replace = (world: World, suggestion: Suggestion) => {
   const index = world.suggestions.findIndex((record) => record.suggestion.id === suggestion.id)
   if (index !== -1) world.suggestions[index] = { ...world.suggestions[index]!, suggestion }
 }
 
-/** A post of the account's own, captured now: what an unsure match points at when the world has none. */
+/**
+ * Captures a post of the account's own at `at`: what an unsure match points at when the world has none. The account
+ * must be in the world.
+ * @stability unstable
+ * @category fixtures
+ * @since 0.0.1
+ */
 export const capturedPost = (world: World, account: AccountId, text: string, at: number): XPostId => {
   const record = world.accounts.find((each) => each.account.id === account)!
 
@@ -67,7 +96,12 @@ export const capturedPost = (world: World, account: AccountId, text: string, at:
   return card.post.id
 }
 
-/** `suggestion` as an unsure match against `candidates`, most similar first. */
+/**
+ * Turns `suggestion` into an unsure text match against `candidates`, most similar first.
+ * @stability unstable
+ * @category constructors
+ * @since 0.0.1
+ */
 export const unsure = (suggestion: Suggestion, candidates: ReadonlyArray<XPostId>) =>
   new Suggestion({
     ...suggestion,
@@ -80,9 +114,12 @@ export const unsure = (suggestion: Suggestion, candidates: ReadonlyArray<XPostId
   })
 
 /**
- * Heavy shaped into a day's session: cycles and memory made up, its suggestions spread over the three
- * priorities, two originals and a reply kept, one posted, one skipped and one expired today, and two unsure matches
- * (one with two candidates).
+ * Shapes Heavy into a day's session: cycles and memory made up, its suggestions spread over the three priorities, two
+ * originals and a reply kept, one posted, one skipped and one expired today, and two unsure matches (one with two
+ * candidates). Changes `world` in place and returns it.
+ * @stability unstable
+ * @category fixtures
+ * @since 0.0.1
  */
 export const shapeHeavy = (world: World): World => {
   const accounts = world.accounts.map((record) => record.account.id)

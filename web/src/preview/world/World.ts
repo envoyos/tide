@@ -1,5 +1,9 @@
-// The world one preview tab runs on: the person, their accounts and settings, everything captured for each account,
-// and the suggestions built on it. The mock API reads and changes it in place.
+/**
+ * The world one preview tab runs on: the person, their accounts and settings, everything captured for each account, and
+ * the suggestions built on it. The mock API reads and changes it in place.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { Account, Handle } from "@envoyos/tide-domain/accounts/Account"
 import type { SpendRow } from "@envoyos/tide-domain/api/ModelsApi"
 import type { TelegramLink } from "@envoyos/tide-domain/api/TelegramApi"
@@ -26,16 +30,31 @@ import type { SuggestionRecord } from "./suggestions.ts"
 const HOUR = 3_600_000
 const DAY = 24 * HOUR
 
-/** The person's photo's id in the tab's blob store. */
+/**
+ * The person's photo's id in the tab's blob store.
+ * @stability unstable
+ * @category constants
+ * @since 0.0.1
+ */
 export const PHOTO_BLOB = "photo"
 
-/** A conversation with Ask tide and its messages, oldest first. */
+/**
+ * A conversation with Ask tide and its messages, oldest first.
+ * @stability unstable
+ * @category models
+ * @since 0.0.1
+ */
 export interface AskRecord {
   conversation: Conversation
   messages: Array<Message>
 }
 
-/** An account with the numbers its overview shows. */
+/**
+ * An account with the numbers its overview shows.
+ * @stability unstable
+ * @category models
+ * @since 0.0.1
+ */
 export interface AccountRecord {
   account: Account
   readonly cast: CastAccount
@@ -45,6 +64,13 @@ export interface AccountRecord {
   analyticsAt: number | null
 }
 
+/**
+ * Everything one preview tab's mock API reads and changes in place: the person, their accounts and settings, everything
+ * captured for each account, and the suggestions, memory and growth built on it.
+ * @stability unstable
+ * @category models
+ * @since 0.0.1
+ */
 export interface World {
   readonly cast: Cast
   /** When the tab opened: every made-up time counts from it. */
@@ -98,7 +124,13 @@ const accountOf = (cast: Cast, account: CastAccount, now: number): Account =>
     archivedAt: null
   })
 
-/** An account's record: its overview's numbers, as old as its capture. */
+/**
+ * Builds an account's record from its cast: its overview's numbers, as old as its capture, and none when it was never
+ * captured.
+ * @stability unstable
+ * @category constructors
+ * @since 0.0.1
+ */
 export const accountRecordOf = (cast: Cast, account: CastAccount, now: number): AccountRecord => {
   const captured = account.capture === "fresh" ? now - 12 * 60_000 : account.capture === "stale" ? now - 3 * DAY : null
 
@@ -112,7 +144,12 @@ export const accountRecordOf = (cast: Cast, account: CastAccount, now: number): 
   }
 }
 
-/** New person's world as of `now`, in `timeZone` (the browser's): just joined, nothing yet. */
+/**
+ * Builds New person's world as of `now`, in `timeZone` (the browser's): just joined, nothing yet.
+ * @stability unstable
+ * @category fixtures
+ * @since 0.0.1
+ */
 export const newPersonWorld = (now: number, timeZone: string): World => ({
   cast: NEW_PERSON,
   now,

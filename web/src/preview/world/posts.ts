@@ -1,6 +1,10 @@
-// How the made-up world keeps a captured post: the card X showed, which accounts saw it and where, and, for an
-// account's own post, its analytics. `makePost` writes a post as X's parser would read it: entities found in its text,
-// a reply's leading mention left out of what shows.
+/**
+ * How the made-up world keeps a captured post: the card X showed, which accounts saw it and where, and, for an
+ * account's own post, its analytics. `makePost` writes a post as X's parser would read it: entities found in its text,
+ * a reply's leading mention left out of what shows.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import type { AccountId, XPostId, XUserId } from "@envoyos/tide-domain/Ids"
 import { MetricSnapshot, PostCard } from "@envoyos/tide-domain/library/PostCard"
 import { AnalyticsPoint } from "@envoyos/tide-domain/results/Results"
@@ -9,6 +13,13 @@ import { type XCard, type XCounts, type XEntities, type XMedia, type XPoll, XPos
 import type { XUser } from "@envoyos/tide-domain/x/XUser"
 import * as DateTime from "effect/DateTime"
 
+/**
+ * A captured post as the world keeps it: the card X showed, which accounts saw it and where, and an own post's counts
+ * and analytics.
+ * @stability unstable
+ * @category models
+ * @since 0.0.1
+ */
 export interface PostRecord {
   readonly card: PostCard
   /** The accounts that saw it, and where they last did. */
@@ -25,6 +36,13 @@ export interface PostRecord {
   readonly onTopic: boolean
 }
 
+/**
+ * What {@link makePost} writes a post from: its id, author, text, time (epoch milliseconds) and counts, and optionally
+ * its media, card, poll, quoted post and the post it replies to.
+ * @stability unstable
+ * @category models
+ * @since 0.0.1
+ */
 export interface PostSpec {
   readonly id: XPostId
   readonly author: XUser
@@ -63,7 +81,13 @@ const entitiesOf = (text: string): XEntities => ({
   cashtags: []
 })
 
-/** A post as X's parser reads it, with its author and the post it quotes. */
+/**
+ * Writes a post as X's parser reads it, with its author and the post it quotes. A reply's text starts with the mention
+ * it answers, kept out of its display range.
+ * @stability unstable
+ * @category constructors
+ * @since 0.0.1
+ */
 export const makePost = (spec: PostSpec): PostCard => {
   const text = spec.replyTo === undefined ? spec.text : `@${spec.replyTo.handle} ${spec.text}`
   const hidden = spec.replyTo === undefined ? 0 : spec.replyTo.handle.length + 2
@@ -96,7 +120,12 @@ export const makePost = (spec: PostSpec): PostCard => {
   })
 }
 
-/** Counts that grow with `reach`, in the proportions X posts usually have. */
+/**
+ * Makes counts that grow with `reach`, in the proportions X posts usually have.
+ * @stability unstable
+ * @category constructors
+ * @since 0.0.1
+ */
 export const countsOf = (reach: number): XCounts => ({
   views: reach,
   likes: Math.round(reach * 0.021),
@@ -108,7 +137,12 @@ export const countsOf = (reach: number): XCounts => ({
 
 const HOUR = 3_600_000
 
-/** A post's counts captured several times since it was posted, growing to its counts now. */
+/**
+ * Makes a post's counts captured seven times since it was posted, oldest first, growing to its counts now.
+ * @stability unstable
+ * @category fixtures
+ * @since 0.0.1
+ */
 export const metricsOf = (post: XPost, now: number): ReadonlyArray<MetricSnapshot> => {
   const posted = post.createdAt.epochMilliseconds
   const span = Math.max(HOUR, now - posted)
@@ -129,9 +163,12 @@ export const metricsOf = (post: XPost, now: number): ReadonlyArray<MetricSnapsho
 }
 
 /**
- * X's analytics for an own post, under X's own names (`Engagements`, `ProfileVisits`, …): captured an hour in, then at
- * 3, 6, 12, 24, 36, 48 and 72 hours, at five days, and now, whichever have passed. Most of a post's reach comes in its
- * first day, so impressions climb fast and then flatten.
+ * Makes X's analytics for an own post, under X's own names (`Engagements`, `ProfileVisits`, and so on): captured an
+ * hour in, then at 3, 6, 12, 24, 36, 48 and 72 hours, at five days, and now, whichever have passed. Most of a post's
+ * reach comes in its first day, so impressions climb fast and then flatten.
+ * @stability unstable
+ * @category fixtures
+ * @since 0.0.1
  */
 export const analyticsOf = (post: XPost, now: number): ReadonlyArray<AnalyticsPoint> => {
   const posted = post.createdAt.epochMilliseconds
@@ -163,7 +200,12 @@ export const analyticsOf = (post: XPost, now: number): ReadonlyArray<AnalyticsPo
     })
 }
 
-/** The analytics point nearest after `hours` from posting, if X had measured it by then. */
+/**
+ * Finds the first analytics point at least `hours` after posting, or `null` when X had not measured one by then.
+ * @stability unstable
+ * @category getters
+ * @since 0.0.1
+ */
 export const pointAfter = (
   analytics: ReadonlyArray<AnalyticsPoint>,
   posted: number,

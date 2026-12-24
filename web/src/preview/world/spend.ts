@@ -1,11 +1,20 @@
-// Thirty days of deterministic sample spending grouped by model role.
+/**
+ * Thirty days of deterministic sample spending grouped by model role.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import type { SpendRow } from "@envoyos/tide-domain/api/ModelsApi"
 import { JOBS, type ModelJob } from "@envoyos/tide-domain/models/Jobs"
 import { dayOf } from "@envoyos/tide-domain/time/LocalClock"
 
 const DAY = 86_400_000
 
-/** The preview application budget in dollars. */
+/**
+ * The preview application's monthly model budget, in dollars.
+ * @stability unstable
+ * @category constants
+ * @since 0.0.1
+ */
 export const SERVER_MONTH_USD = 150
 
 const SONNET = "claude-sonnet-5-5"
@@ -35,7 +44,12 @@ const DAYS_OF: ReadonlyArray<{
 // A wobble from 0.5 to 1.5 that is the same for a day and job on every load.
 const wobble = (day: number, job: number): number => 0.5 + ((day * 7919 + job * 104_729) % 1000) / 1000
 
-/** Spend for the 30 UTC days up to `now`'s, newest first, as `GET /models/spend` answers it. */
+/**
+ * Makes up spend for the 30 UTC days up to `now`'s, newest first, as `GET /models/spend` answers it.
+ * @stability unstable
+ * @category fixtures
+ * @since 0.0.1
+ */
 export const heavySpend = (now: number): Array<SpendRow> =>
   Array.from({ length: 30 }, (_, ago) => ago).flatMap((ago) =>
     DAYS_OF.flatMap((usual, index) => {
@@ -53,7 +67,12 @@ export const heavySpend = (now: number): Array<SpendRow> =>
     })
   )
 
-/** What was spent on the UTC day of `now`, and in its month, in micro-dollars. */
+/**
+ * Adds up what was spent on the UTC day of `now`, and in its month, in micro-dollars.
+ * @stability unstable
+ * @category getters
+ * @since 0.0.1
+ */
 export const spentOf = (
   rows: ReadonlyArray<SpendRow>,
   now: number

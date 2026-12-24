@@ -1,4 +1,8 @@
-// The people on X the made-up accounts read, answer and get answered by, and each account's own X profile.
+/**
+ * The people on X the made-up accounts read, answer and get answered by, and each account's own X profile.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import type { XUserId } from "@envoyos/tide-domain/Ids"
 import { XUser } from "@envoyos/tide-domain/x/XUser"
 import * as DateTime from "effect/DateTime"
@@ -7,7 +11,12 @@ import { avatarOf, bannerOf } from "./art.ts"
 import type { CastAccount } from "./cast.ts"
 import { xId } from "./ids.ts"
 
-/** Someone on X in the world, with the topic they post about and how each account relates to them. */
+/**
+ * Someone on X in the world, with the topic they post about and how each account relates to them.
+ * @stability unstable
+ * @category models
+ * @since 0.0.1
+ */
 export interface PersonSeed {
   readonly handle: string
   readonly name: string
@@ -20,6 +29,12 @@ export interface PersonSeed {
   readonly location?: string
 }
 
+/**
+ * The world's people on X. Other modules name a person by their index here, so the order is part of the world.
+ * @stability unstable
+ * @category fixtures
+ * @since 0.0.1
+ */
 export const PEOPLE: ReadonlyArray<PersonSeed> = [
   {
     handle: "anabuilds",
@@ -191,13 +206,28 @@ export const PEOPLE: ReadonlyArray<PersonSeed> = [
 
 const DAY = 86_400_000
 
-/** The X id of the world's `index`th person. */
+/**
+ * Builds the X id of the world's `index`th person.
+ * @stability unstable
+ * @category constructors
+ * @since 0.0.1
+ */
 export const personId = (index: number) => xId(1_000 + index) as XUserId
 
-/** The X id of an account's own profile. */
+/**
+ * Builds the X id of an account's own profile.
+ * @stability unstable
+ * @category constructors
+ * @since 0.0.1
+ */
 export const accountXId = (account: Pick<CastAccount, "n">) => xId(100 + account.n) as XUserId
 
-/** The world's `index`th person as X shows them. */
+/**
+ * Builds the world's `index`th person as X shows them.
+ * @stability unstable
+ * @category constructors
+ * @since 0.0.1
+ */
 export const personProfile = (index: number, now: number): XUser => {
   const seed = PEOPLE[index]!
 
@@ -222,7 +252,12 @@ export const personProfile = (index: number, now: number): XUser => {
   })
 }
 
-/** An account's own X profile. */
+/**
+ * Builds an account's own X profile.
+ * @stability unstable
+ * @category constructors
+ * @since 0.0.1
+ */
 export const accountProfile = (account: CastAccount, now: number): XUser =>
   new XUser({
     id: accountXId(account),
@@ -244,6 +279,11 @@ export const accountProfile = (account: CastAccount, now: number): XUser =>
     pinnedPostIds: []
   })
 
-/** The people who post about `topic`, by their index. */
+/**
+ * Lists the people who post about `topic`, by their index, in the order of {@link PEOPLE}.
+ * @stability unstable
+ * @category getters
+ * @since 0.0.1
+ */
 export const peopleOn = (topic: CastAccount["topic"]): ReadonlyArray<number> =>
   PEOPLE.flatMap((person, index) => person.topic === topic ? [index] : [])

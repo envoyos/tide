@@ -1,9 +1,18 @@
-// Questions asked of an account's activity log: what was done to each post, and what was done to each person.
+/**
+ * Questions asked of an account's activity log: what was done to each post, and what was done to each person.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import type { ActivityItem, BrowsingSession } from "@envoyos/tide-domain/activity/Activity"
 import type { PostCard } from "@envoyos/tide-domain/library/PostCard"
 import type * as DateTime from "effect/DateTime"
 
-/** An account's log: its sessions and everything done in them, newest first. */
+/**
+ * An account's log: its sessions and everything done in them, newest first.
+ * @stability unstable
+ * @category models
+ * @since 0.0.1
+ */
 export interface Browsing {
   readonly sessions: ReadonlyArray<BrowsingSession>
   readonly items: ReadonlyArray<ActivityItem>
@@ -11,7 +20,12 @@ export interface Browsing {
   readonly earlierBookmarks: ReadonlySet<string>
 }
 
-/** What an account did to one post: where its log shows it, and the state it left the post in. */
+/**
+ * What an account did to one post: where its log shows it, and the state it left the post in.
+ * @stability unstable
+ * @category models
+ * @since 0.0.1
+ */
 export interface PostActivity {
   read: boolean
   opened: boolean
@@ -24,7 +38,13 @@ export interface PostActivity {
 
 const byPost = new WeakMap<Browsing, ReadonlyMap<string, PostActivity>>()
 
-/** What the log shows of each post it touched, by post id; likes and bookmarks as the last action left them. */
+/**
+ * Reads what the log shows of each post it touched, by post id; likes and bookmarks as the last action left them. The
+ * result is cached per log object, so a log must not change after it is first read.
+ * @stability unstable
+ * @category getters
+ * @since 0.0.1
+ */
 export const activityByPost = (browsing: Browsing): ReadonlyMap<string, PostActivity> => {
   const cached = byPost.get(browsing)
   if (cached !== undefined) return cached
@@ -92,7 +112,12 @@ export const activityByPost = (browsing: Browsing): ReadonlyMap<string, PostActi
   return found
 }
 
-/** What the account did to a person, as the interaction list shows it. */
+/**
+ * What the account did to a person, as the interaction list shows it.
+ * @stability unstable
+ * @category models
+ * @since 0.0.1
+ */
 export interface InteractionFromAccount {
   readonly handle: string
   readonly kind: "like" | "reply" | "repost" | "quote" | "follow"
@@ -103,7 +128,13 @@ export interface InteractionFromAccount {
 
 const INTERACTIONS: ReadonlyArray<string> = ["like", "reply", "repost", "quote", "follow"]
 
-/** Everything the account did to people, newest first. */
+/**
+ * Lists everything the account did to people, newest first: likes, replies, reposts, quotes and follows whose person or
+ * post author is known.
+ * @stability unstable
+ * @category getters
+ * @since 0.0.1
+ */
 export const interactionsFromAccount = (browsing: Browsing): ReadonlyArray<InteractionFromAccount> =>
   browsing.items.flatMap((item): ReadonlyArray<InteractionFromAccount> => {
     if (item.kind !== "action" || !INTERACTIONS.includes(item.action)) return []
@@ -121,7 +152,13 @@ export const interactionsFromAccount = (browsing: Browsing): ReadonlyArray<Inter
       }]
   })
 
-/** How many of each person's posts the log shows read for at least `minDwellMs` since `since`, by handle. */
+/**
+ * Counts how many of each person's posts the log shows read for at least `minDwellMs` since `since` (epoch
+ * milliseconds), by handle.
+ * @stability unstable
+ * @category getters
+ * @since 0.0.1
+ */
 export const readsByPerson = (browsing: Browsing, minDwellMs: number, since: number): ReadonlyMap<string, number> => {
   const counts = new Map<string, number>()
   for (const item of browsing.items) {

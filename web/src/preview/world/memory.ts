@@ -1,4 +1,8 @@
-// Heavy's memory: entries of every scope and kind, a few proposals waiting, and each one's history.
+/**
+ * Heavy's memory: entries of every scope and kind, a few proposals waiting, and each one's history.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import type { Cycle } from "@envoyos/tide-domain/cycles/Cycle"
 import type { AccountId, CycleId, DeviceId, MemoryEventId, MemoryId, XPostId, XUserId } from "@envoyos/tide-domain/Ids"
 import { MemoryEvent, type MemoryEventData } from "@envoyos/tide-domain/memory/Events"
@@ -36,7 +40,13 @@ interface Made {
   readonly retireWhy?: string
 }
 
-/** Heavy's memory as of `now`, about its first account, a person it met and a post of its own. */
+/**
+ * Builds Heavy's memory as of `now`, about its first account, a person it met and a post of its own. Entries about a
+ * missing account, person or post are left out.
+ * @stability unstable
+ * @category fixtures
+ * @since 0.0.1
+ */
 export const heavyMemory = (input: {
   readonly now: number
   readonly account: AccountId | undefined

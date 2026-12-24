@@ -1,6 +1,9 @@
-// How each account stands with the world's people: who follows whom, and what passed between them, from the account's
-// log (what it did to them) and from their side (replies, mentions, likes and follows captured from X's
-// notifications).
+/**
+ * How each account stands with the world's people: who follows whom, and what passed between them, from the account's
+ * log (what it did to them) and from their side (replies, mentions, likes and follows captured from X's notifications).
+ * @stability unstable
+ * @since 0.0.1
+ */
 import type { PostCard } from "@envoyos/tide-domain/library/PostCard"
 import { Interaction } from "@envoyos/tide-domain/people/Person"
 import type { PersonSignals } from "@envoyos/tide-domain/people/SmartLists"
@@ -21,7 +24,12 @@ const RECENT_DAYS = 21
 const shown = (card: PostCard) =>
   Array.from(card.post.text).slice(card.post.displayRange[0], card.post.displayRange[1]).join("")
 
-/** Everything between `handle` and `account` both ways, newest first. */
+/**
+ * Lists everything between `handle` and `account` both ways, newest first.
+ * @stability unstable
+ * @category getters
+ * @since 0.0.1
+ */
 export const interactionsOf = (world: World, account: AccountRecord, handle: string): ReadonlyArray<Interaction> => {
   const log = world.browsing.get(account.account.id)
   const mine = log === undefined ? [] : interactionsFromAccount(log)
@@ -71,7 +79,13 @@ export const interactionsOf = (world: World, account: AccountRecord, handle: str
   return [...mine, ...theirs].sort((a, b) => b.at.epochMilliseconds - a.at.epochMilliseconds)
 }
 
-/** Who follows whom between the world's `index`th person and an account, and when they last followed or unfollowed it. */
+/**
+ * Works out who follows whom between the world's `index`th person and an account, and when they last followed or
+ * unfollowed it (epoch milliseconds, or `null`).
+ * @stability unstable
+ * @category getters
+ * @since 0.0.1
+ */
 export const followsOf = (now: number, index: number, account: CastAccount) => {
   const onTopic = PEOPLE[index]!.topic === account.topic
   const inner = index === rolesOf(account).inner
@@ -86,9 +100,12 @@ export const followsOf = (now: number, index: number, account: CastAccount) => {
 }
 
 /**
- * How the world's `index`th person stands with an account: on its topic they follow each other more. What passed
- * between them is exactly what the account's log and its mentions and notifications hold, the last three weeks counted
- * as recent, so a person's counts in the lists add up to their history.
+ * Works out how the world's `index`th person stands with an account: on its topic they follow each other more. What
+ * passed between them is exactly what the account's log and its mentions and notifications hold, the last three weeks
+ * counted as recent, so a person's counts in the lists add up to their history.
+ * @stability unstable
+ * @category getters
+ * @since 0.0.1
  */
 export const signalsOf = (world: World, index: number, account: AccountRecord): PersonSignals => {
   const person = PEOPLE[index]!
@@ -115,6 +132,11 @@ export const signalsOf = (world: World, index: number, account: AccountRecord): 
   }
 }
 
-/** The last time anything passed between the account and a person, or `null` when nothing did. */
+/**
+ * Finds the last time anything passed between the account and a person, or `null` when nothing did.
+ * @stability unstable
+ * @category getters
+ * @since 0.0.1
+ */
 export const lastInteractionOf = (world: World, account: AccountRecord, handle: string): DateTime.Utc | null =>
   interactionsOf(world, account, handle)[0]?.at ?? null

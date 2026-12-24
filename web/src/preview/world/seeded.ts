@@ -1,7 +1,16 @@
-// A seeded source of made-up numbers: the same seed gives the same world on every load, so a review sees the same
-// log, and an action saved before a reload finds what it changed.
+/**
+ * A seeded source of made-up numbers: the same seed gives the same world on every load, so a review sees the same log,
+ * and an action saved before a reload finds what it changed.
+ * @stability unstable
+ * @since 0.0.1
+ */
 
-/** Numbers in [0, 1) from `seed`, the same sequence every time (mulberry32). */
+/**
+ * Makes a source of numbers in [0, 1) from `seed`, the same sequence every time (mulberry32).
+ * @stability unstable
+ * @category constructors
+ * @since 0.0.1
+ */
 export const seeded = (seed: number): () => number => {
   let state = seed >>> 0
 
@@ -14,6 +23,11 @@ export const seeded = (seed: number): () => number => {
   }
 }
 
-/** A whole number from `from` up to and including `to`. */
+/**
+ * Draws a whole number from `from` up to and including `to` from `random`.
+ * @stability unstable
+ * @category getters
+ * @since 0.0.1
+ */
 export const between = (random: () => number, from: number, to: number): number =>
   from + Math.floor(random() * (to - from + 1))

@@ -1,7 +1,11 @@
-// What the world's people said to each Heavy account and what X notified it of: replies and quotes of its own posts,
-// mentions over the last six weeks, and the likes, reposts and follows in its notifications. Made from the same people
-// and posts as the rest of the world, seeded per account, so the People lists, a person's history and the waiting list
-// agree on every load.
+/**
+ * What the world's people said to each Heavy account and what X notified it of: replies and quotes of its own posts,
+ * mentions over the last six weeks, and the likes, reposts and follows in its notifications. Made from the same people
+ * and posts as the rest of the world, seeded per account, so the People lists, a person's history and the waiting list
+ * agree on every load.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import type { XPostId } from "@envoyos/tide-domain/Ids"
 import type { PostCard } from "@envoyos/tide-domain/library/PostCard"
 import { Mention, Notification } from "@envoyos/tide-domain/mentions/Mention"
@@ -60,7 +64,12 @@ const QUOTES = [
   "Exactly the point I tried to make in my talk, said in one line."
 ]
 
-/** What the account was told by its people: mentions newest first, its notifications newest first. */
+/**
+ * What the account was told by its people: mentions newest first, its notifications newest first.
+ * @stability unstable
+ * @category models
+ * @since 0.0.1
+ */
 export interface Heard {
   readonly mentions: Array<Mention>
   readonly notifications: ReadonlyArray<Notification>
@@ -79,9 +88,12 @@ const voicesOf = (record: AccountRecord): ReadonlyArray<number> => {
 }
 
 /**
- * The account's mentions and notifications, each mention's post kept in the world as captured from its notifications.
- * The person it is close to and the one it never answers both speak up lately; the cold one only five weeks ago.
- * Answered mentions are those the account's log replies to (`browsing.ts`).
+ * Makes up the account's mentions and notifications, and keeps each mention's post in the world as captured from its
+ * notifications. The person it is close to and the one it never answers both speak up lately; the cold one only five
+ * weeks ago. Answered mentions are those the account's log replies to (`browsing.ts`).
+ * @stability unstable
+ * @category fixtures
+ * @since 0.0.1
  */
 export const hearFrom = (world: World, record: AccountRecord, own: ReadonlyArray<PostCard>): Heard => {
   const random = seeded(7_000 + record.cast.n)

@@ -1,4 +1,8 @@
-// What the panel does to the daily session: a cycle runs and finishes, a match turns unsure, the cycles stop.
+/**
+ * What the panel does to the daily session: a cycle runs and finishes, a match turns unsure, the cycles stop.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { Cycle } from "@envoyos/tide-domain/cycles/Cycle"
 import { LiveEvent } from "@envoyos/tide-domain/events/LiveEvent"
 import type { CycleId, DeviceId, MemoryEventId, MemoryId } from "@envoyos/tide-domain/Ids"
@@ -20,7 +24,12 @@ const HOUR = 3_600_000
 
 const CYCLE_DRAFTS = ["post", "thread", "visual"] as const
 
-/** A cycle runs at `at` and finishes: three suggestions, a memory proposal, and the cycle with its summary. */
+/**
+ * A cycle runs at `at` and finishes: three suggestions, a memory proposal, and the cycle with its summary.
+ * @stability unstable
+ * @category actions
+ * @since 0.0.1
+ */
 export const startCycle = defineAction("startCycle", (world, at) => {
   const record = world.accounts[0]
   if (record === undefined) return []
@@ -101,7 +110,12 @@ export const startCycle = defineAction("startCycle", (world, at) => {
   return [...events, LiveEvent.cases.Changed.make({ change: "memory.changed" })]
 })
 
-/** The newest proposed post turns into an unsure match against one of its account's own posts (made if none). */
+/**
+ * The newest proposed post turns into an unsure match against one of its account's own posts (made if none).
+ * @stability unstable
+ * @category actions
+ * @since 0.0.1
+ */
 export const makeUnsure = defineAction("makeUnsure", (world, at) => {
   const suggestion = proposedOf(world).find((each) => each.kind === "post" && each.match === null)
   if (suggestion === undefined) return []
@@ -116,7 +130,12 @@ export const makeUnsure = defineAction("makeUnsure", (world, at) => {
   ]
 })
 
-/** The cycles stop: none running, and the last one finished 15 hours before `at`. */
+/**
+ * The cycles stop: none running, and the last one finished 15 hours before `at`.
+ * @stability unstable
+ * @category actions
+ * @since 0.0.1
+ */
 export const missCycles = defineAction("missCycles", (world, at) => {
   const ended = Number(at) - 15 * HOUR
 

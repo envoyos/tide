@@ -1,5 +1,9 @@
-// What the app does to suggestions, as the server does it: a move is checked against the lifecycle (`planMove`, which
-// the mock API reads to refuse one), then applied as a saved action that keeps the history and tells the app.
+/**
+ * What the app does to suggestions, as the server does it: a move is checked against the lifecycle (`planMove`, which
+ * the mock API reads to refuse one), then applied as a saved action that keeps the history and tells the app.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { LiveEvent } from "@envoyos/tide-domain/events/LiveEvent"
 import type { AccountId, MediaId, SuggestionEventId, SuggestionId, XPostId } from "@envoyos/tide-domain/Ids"
 import type { Match } from "@envoyos/tide-domain/matching/Match"
@@ -27,7 +31,12 @@ import { nextNumber } from "./sequence.ts"
 import type { SuggestionRecord } from "./suggestions.ts"
 import type { World } from "./World.ts"
 
-/** A move the person makes (or the capture, for `post`), in a form a saved action carries (times as epoch ms). */
+/**
+ * A move the person makes (or the capture, for `post`), in a form a saved action carries (times as epoch ms).
+ * @stability unstable
+ * @category models
+ * @since 0.0.1
+ */
 export type Move =
   | { readonly _tag: "keep" }
   | { readonly _tag: "edit"; readonly draft: Draft }
@@ -39,13 +48,24 @@ export type Move =
   | { readonly _tag: "post"; readonly postId: XPostId | null; readonly postedAt?: number; readonly match: Match }
   | { readonly _tag: "rejectPost"; readonly postId: XPostId | null }
 
-/** Why the server refuses a move: its status doesn't allow it, or a skip is past its restore window. */
+/**
+ * Why the server refuses a move: its status doesn't allow it, or a skip is past its restore window.
+ * @stability unstable
+ * @category models
+ * @since 0.0.1
+ */
 export type Refusal = "statusNotAllowed" | "restoreWindowPassed"
 
 const lastSkippedAt = (events: ReadonlyArray<SuggestionEvent>) =>
   events.findLast((event) => event.data.kind === "skipped")?.at
 
-/** Where `move` takes the suggestion of `record` at `now`, or why the server refuses it. */
+/**
+ * Works out where `move` takes the suggestion of `record` at `now`, or why the server refuses it, without changing
+ * anything.
+ * @stability unstable
+ * @category getters
+ * @since 0.0.1
+ */
 export const planMove = (record: SuggestionRecord, move: Move, now: number): SuggestionStatus | Refusal => {
   const { status, postedPostId, match } = record.suggestion
   const allowedTo = (allowed: boolean, to: SuggestionStatus) => allowed ? to : "statusNotAllowed"
@@ -149,7 +169,12 @@ const eventOf = (record: SuggestionRecord, after: Suggestion, move: Move): Sugge
   }
 }
 
-/** The suggestion with `id`, and where it sits in the world's list. */
+/**
+ * Finds the suggestion with `id`, and where it sits in the world's list, or undefined when the world has none.
+ * @stability unstable
+ * @category getters
+ * @since 0.0.1
+ */
 export const findSuggestion = (world: World, id: string) => {
   const index = world.suggestions.findIndex((record) => record.suggestion.id === id)
   return index === -1 ? undefined : { index, record: world.suggestions[index]! }
@@ -164,7 +189,13 @@ const eventFor = (world: World, suggestionId: SuggestionId, at: number, by: Orig
     data
   })
 
-/** Moves a suggestion (`move` as JSON) at `at`, keeping the move in its history and telling the app. */
+/**
+ * Moving a suggestion (`move` as JSON) at `at`: the move is kept in its history and the app is told. A move the
+ * lifecycle refuses changes nothing.
+ * @stability unstable
+ * @category actions
+ * @since 0.0.1
+ */
 export const moveSuggestion = defineAction("moveSuggestion", (world, id, json, at) => {
   const found = findSuggestion(world, String(id))
   if (found === undefined) return []
@@ -201,7 +232,12 @@ export const moveSuggestion = defineAction("moveSuggestion", (world, id, json, a
   ]
 })
 
-/** What a new suggestion holds, as the API's input or the panel's arrival gives it. */
+/**
+ * What a new suggestion holds, as the API's input or the panel's arrival gives it.
+ * @stability unstable
+ * @category models
+ * @since 0.0.1
+ */
 export interface NewSuggestion {
   readonly account: AccountId
   readonly kind: SuggestionKind
@@ -216,7 +252,12 @@ export interface NewSuggestion {
   readonly by: Origin
 }
 
-/** The suggestion `input` makes at `now`, proposed, not yet in the world (`dryRun` answers it as it is). */
+/**
+ * Builds the suggestion `input` makes at `now`, proposed, not yet in the world (`dryRun` answers it as it is).
+ * @stability unstable
+ * @category constructors
+ * @since 0.0.1
+ */
 export const suggestionOf = (world: World, input: NewSuggestion, id: SuggestionId, now: number): Suggestion => {
   const target = input.targetPostId === undefined ? undefined : world.posts.get(input.targetPostId)?.card.post
   const at = DateTime.makeUnsafe(now)
@@ -248,7 +289,12 @@ export const suggestionOf = (world: World, input: NewSuggestion, id: SuggestionI
   })
 }
 
-/** Adds a suggestion (`input` as JSON) as proposed at `at`, and tells the app it arrived. */
+/**
+ * Adding a suggestion (`input` as JSON) as proposed at `at`, first in the world's list, and telling the app it arrived.
+ * @stability unstable
+ * @category actions
+ * @since 0.0.1
+ */
 export const createSuggestion = defineAction("createSuggestion", (world, json, at) => {
   const input = JSON.parse(String(json)) as NewSuggestion
   const now = actionTime(at)
@@ -263,8 +309,11 @@ export const createSuggestion = defineAction("createSuggestion", (world, json, a
 })
 
 /**
- * Adds a draft image of a suggestion to thread part `part` (its bytes in the blob store), or removes it (`part` null),
- * at `at`.
+ * Adding a draft image of a suggestion to thread part `part` (its bytes in the blob store), or removing it (`part`
+ * null), at `at`.
+ * @stability unstable
+ * @category actions
+ * @since 0.0.1
  */
 export const setSuggestionImage = defineAction("setSuggestionImage", (world, id, mediaId, part, at) => {
   const found = findSuggestion(world, String(id))

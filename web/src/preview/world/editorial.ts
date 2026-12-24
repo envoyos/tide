@@ -1,4 +1,8 @@
-// Local examples for the preview: what the made-up accounts' suggestions and Ask's answers say.
+/**
+ * Local examples for the preview: what the made-up accounts' suggestions and Ask's answers say.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import type { Draft } from "@envoyos/tide-domain/suggestions/Draft"
 import type { SuggestionKind } from "@envoyos/tide-domain/suggestions/Kinds"
 
@@ -11,7 +15,12 @@ const PERSONAL = [
   "one underrated use for a browser extension: save the post i spent 40 seconds reading and forgot to bookmark."
 ]
 
-/** The voice of every example: a developer building tide in public. */
+/**
+ * The voice of every example: a developer building tide in public.
+ * @stability unstable
+ * @category fixtures
+ * @since 0.0.1
+ */
 export const VOICE = {
   posts: PERSONAL,
   reasons: [
@@ -61,7 +70,12 @@ const DESIGN = {
 /** The voice an account's examples speak in, by the topic it writes about. */
 const voiceOf = (topic: CastAccount["topic"]) => topic === "design" ? DESIGN : VOICE
 
-/** A reply to a post with `text`: a reaction to a media-only post, else a question about its own words. */
+/**
+ * Picks a reply to a post with `text`: a reaction to a media-only post, else a question about its own words.
+ * @stability unstable
+ * @category getters
+ * @since 0.0.1
+ */
 export const replyFor = (text: string) => {
   if (!text.replace(/@\w+/g, "").trim()) return { angle: "🫡", why: "A reaction is enough for a media-only post." }
 
@@ -76,8 +90,11 @@ export const replyFor = (text: string) => {
 }
 
 /**
- * An example suggestion of `kind` for an account writing about `topic`, answering `target` (a post's text) when it is
- * a reply or a quote.
+ * Picks an example suggestion of `kind` for an account writing about `topic`, answering `target` (a post's text) when
+ * it is a reply or a quote. `index` picks among the voice's example posts.
+ * @stability unstable
+ * @category getters
+ * @since 0.0.1
  */
 export function exampleFor(
   kind: SuggestionKind,

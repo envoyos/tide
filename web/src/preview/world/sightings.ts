@@ -1,6 +1,10 @@
-// Where each account's feeds served a post: the first time it was captured, and later times on other surfaces, at
-// different places, now and then as an ad or with a line of social context. Made from the post's id, so a reload serves
-// the same ones.
+/**
+ * Where each account's feeds served a post: the first time it was captured, and later times on other surfaces, at
+ * different places, now and then as an ad or with a line of social context. Made from the post's id, so a reload serves
+ * the same ones.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { Sighting } from "@envoyos/tide-domain/library/PostCard"
 import type { Surface } from "@envoyos/tide-domain/x/Surface"
 import * as DateTime from "effect/DateTime"
@@ -11,7 +15,12 @@ import type { PostRecord } from "./posts.ts"
 const HOUR = 3_600_000
 const LATER: ReadonlyArray<Surface> = ["following", "search", "explore", "forYou", "list", "profile"]
 
-/** Every sighting of `record` by the accounts that saw it, oldest first, none after `now`. */
+/**
+ * Lists every sighting of `record` by the accounts that saw it, oldest first, none after `now`.
+ * @stability unstable
+ * @category getters
+ * @since 0.0.1
+ */
 export const sightingsOf = (record: PostRecord, now: number): ReadonlyArray<Sighting> => {
   const seed = Number(BigInt(record.card.post.id) % BigInt("997"))
   const person = PEOPLE[seed % PEOPLE.length]!

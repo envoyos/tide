@@ -1,6 +1,10 @@
-// Ask tide in the preview: the canned turn every message gets (tools read, angles, a few words, and every other
-// turn a "Save this?"), as AG-UI events and as the messages stored for it, from the same data so a reload reads the
-// same; and Heavy's past conversations.
+/**
+ * Ask tide in the preview: the canned turn every message gets (tools read, angles, a few words, and every other turn a
+ * "Save this?"), as AG-UI events and as the messages stored for it, from the same data so a reload reads the same; and
+ * Heavy's past conversations.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import {
   type Angle,
   AngleId,
@@ -32,12 +36,22 @@ import { previewId } from "./ids.ts"
 import { nextNumber } from "./sequence.ts"
 import type { AskRecord, World } from "./World.ts"
 
-/** The model Ask's made-up turns are written by. */
+/**
+ * The model Ask's made-up turns are written by.
+ * @stability unstable
+ * @category constants
+ * @since 0.0.1
+ */
 export const ASK_MODEL = "claude-sonnet-5-5"
 
 const HOUR = 3_600_000
 
-/** What Ask answers in words alone, with no model call: the budget spent, the models off, or a failure. */
+/**
+ * What Ask answers in words alone, with no model call: the budget spent, the models off, or a failure.
+ * @stability unstable
+ * @category constants
+ * @since 0.0.1
+ */
 export const CANNED_WORDS = {
   overBudget: "Today’s AI budget is spent. It resets at midnight UTC.",
   off: "To use Ask, open Settings → AI usage and set up Drafting.",
@@ -47,7 +61,12 @@ export const CANNED_WORDS = {
 const encodeAngles = Schema.encodeSync(Schema.toCodecJson(AnglesEvent))
 const encodeProposal = Schema.encodeSync(Schema.toCodecJson(MemoryProposalEvent))
 
-/** A turn as the server would stream it and as it would store it afterwards. */
+/**
+ * A turn as the server would stream it and as it would store it afterwards.
+ * @stability unstable
+ * @category models
+ * @since 0.0.1
+ */
 export interface CannedTurn {
   readonly events: ReadonlyArray<AgUiSchema.Event>
   /** The assistant's messages, one per model round. */
@@ -120,8 +139,12 @@ const proposalOf = (world: World, conversation: Conversation, at: number): Memor
 }
 
 /**
- * The answer to one message in `record`: read the post (when it's about one), read what tide knows, show angles,
- * say a line, and on every second turn propose a memory. `runId` names its events and messages.
+ * Answers one message in `record`: reads the post (when it's about one), reads what tide knows, shows angles, says a
+ * line, and on every second turn proposes a memory. `runId` names its events and messages; the messages and memory take
+ * new ids from the world's counter.
+ * @stability unstable
+ * @category fixtures
+ * @since 0.0.1
  */
 export const cannedTurn = (world: World, record: AskRecord, runId: string, at: number): CannedTurn => {
   const { conversation } = record
@@ -242,7 +265,12 @@ export const cannedTurn = (world: World, record: AskRecord, runId: string, at: n
   return { events, messages, proposal }
 }
 
-/** A turn that answers in words alone: the budget spent, the models off. */
+/**
+ * Builds a turn that answers in words alone: the budget spent, the models off.
+ * @stability unstable
+ * @category fixtures
+ * @since 0.0.1
+ */
 export const wordsTurn = (
   world: World,
   conversationId: string,
@@ -259,7 +287,12 @@ export const wordsTurn = (
   proposal: null
 })
 
-/** A turn that fails part way: a few words, then the run's error. */
+/**
+ * Builds a turn that fails part way: a few words, then the run's error.
+ * @stability unstable
+ * @category fixtures
+ * @since 0.0.1
+ */
 export const failedTurn = (world: World, conversationId: string, runId: string, at: number): CannedTurn => ({
   events: [
     { type: "RUN_STARTED", threadId: conversationId, runId },
@@ -280,7 +313,12 @@ export const failedTurn = (world: World, conversationId: string, runId: string, 
   proposal: null
 })
 
-/** The owner's message, as stored. */
+/**
+ * Builds the owner's message, as stored, with a new id from the world's counter.
+ * @stability unstable
+ * @category constructors
+ * @since 0.0.1
+ */
 export const yourMessage = (world: World, text: string, at: number): Message =>
   new Message({
     id: previewId("message", nextNumber(world)) as MessageId,
@@ -292,7 +330,12 @@ export const yourMessage = (world: World, text: string, at: number): Message =>
     createdAt: DateTime.makeUnsafe(at)
   })
 
-/** A new conversation on the web, as `POST /ask/conversations` makes it. */
+/**
+ * Builds a new conversation on the web, as `POST /ask/conversations` makes it: untitled, with no messages yet.
+ * @stability unstable
+ * @category constructors
+ * @since 0.0.1
+ */
 export const newConversation = (
   world: World,
   input: {
@@ -321,7 +364,13 @@ const TITLES = [
   "How would you quote this post?"
 ]
 
-/** Heavy's past conversations, newest first: three about posts in the first account's feed, a day apart. */
+/**
+ * Builds Heavy's past conversations, newest first: three about posts in the first account's feed, a day apart. None
+ * when Heavy has no account.
+ * @stability unstable
+ * @category fixtures
+ * @since 0.0.1
+ */
 export const heavyAsks = (world: World): Array<AskRecord> => {
   const account = world.accounts[0]?.account.id
   if (account === undefined) return []
@@ -342,7 +391,12 @@ export const heavyAsks = (world: World): Array<AskRecord> => {
   })
 }
 
-/** A memory Ask proposed joins the world's memory, so accepting it works. */
+/**
+ * Adds a memory Ask proposed to the world's memory, with its creation in its history, so accepting it works.
+ * @stability unstable
+ * @category fixtures
+ * @since 0.0.1
+ */
 export const addProposal = (world: World, entry: MemoryEntry) => {
   world.memory.unshift({
     entry,

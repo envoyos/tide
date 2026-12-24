@@ -1,7 +1,11 @@
-// Growth as the preview makes it up: who waits for an answer, the reply windows open, each own post's tags and each
-// account's cadence. New person has none of it. Heavy's is shaped from its mentions and feed (`shapeGrowth`): people who
-// replied to or mentioned an account and were never answered wait, two fresh posts in the feed open windows. The
-// panel opens more (`growthActions.ts`).
+/**
+ * Growth as the preview makes it up: who waits for an answer, the reply windows open, each own post's tags and each
+ * account's cadence. New person has none of it. Heavy's is shaped from its mentions and feed (`shapeGrowth`): people
+ * who replied to or mentioned an account and were never answered wait, two fresh posts in the feed open windows. The
+ * panel opens more (`growthActions.ts`).
+ * @stability unstable
+ * @since 0.0.1
+ */
 import type { Cadence } from "@envoyos/tide-domain/cadence/Cadence"
 import type { HealthDay } from "@envoyos/tide-domain/health/Health"
 import type { AccountId, SuggestionEventId, SuggestionId, XPostId, XUserId } from "@envoyos/tide-domain/Ids"
@@ -26,7 +30,12 @@ const MINUTE = 60_000
 const HOUR = 60 * MINUTE
 const DAY = 24 * HOUR
 
-/** Someone waiting for an account's answer, to the post of theirs it would answer. */
+/**
+ * Someone waiting for an account's answer, to the post of theirs it would answer.
+ * @stability unstable
+ * @category models
+ * @since 0.0.1
+ */
 export interface WaitingRecord {
   readonly accountId: AccountId
   readonly person: XUser
@@ -36,7 +45,12 @@ export interface WaitingRecord {
   readonly stats: PersonStats
 }
 
-/** A reply window open for an account: a fresh post by someone in a circle, and the reply drafted for it. */
+/**
+ * A reply window open for an account: a fresh post by someone in a circle, and the reply drafted for it.
+ * @stability unstable
+ * @category models
+ * @since 0.0.1
+ */
 export interface WindowRecord {
   readonly accountId: AccountId
   readonly post: PostCard
@@ -46,6 +60,12 @@ export interface WindowRecord {
   readonly expiresAt: number
 }
 
+/**
+ * The world's growth: who waits for an answer, experiments, health, reply windows, own posts' tags and cadences.
+ * @stability unstable
+ * @category models
+ * @since 0.0.1
+ */
 export interface Growth {
   waiting: Array<WaitingRecord>
   /** Experiments, newest first (`experiments.ts`). */
@@ -59,7 +79,12 @@ export interface Growth {
   readonly cadence: Map<AccountId, Cadence>
 }
 
-/** No growth yet: New person, and Heavy before it is shaped. */
+/**
+ * Builds empty growth: New person's, and Heavy's before it is shaped.
+ * @stability unstable
+ * @category constructors
+ * @since 0.0.1
+ */
 export const noGrowth = (): Growth => ({
   waiting: [],
   experiments: [],
@@ -90,7 +115,13 @@ const statsOf = (accountId: AccountId, person: XUser, post: PostCard, since: num
     computedAt: DateTime.makeUnsafe(now)
   })
 
-/** `person` waiting for `accountId`'s answer to `post` since `since`, the `n`th made up. */
+/**
+ * Builds the record of `person` waiting for `accountId`'s answer to `post` since `since`. `n` is their place in the
+ * waiting list and picks their circle and made-up stats.
+ * @stability unstable
+ * @category constructors
+ * @since 0.0.1
+ */
 export const waitingOf = (
   accountId: AccountId,
   person: XUser,
@@ -108,8 +139,12 @@ export const waitingOf = (
 })
 
 /**
- * A reply drafted for a window on `post`, kept in the world as a proposed reply with priority Now, made by the
- * window's model job; and the window, seen at `seenAt`.
+ * Drafts a reply for a window on `post`, keeps it in the world as a proposed reply with priority Now, made by the
+ * window's model job, and opens the window, seen at `seenAt`. The window closes two hours after the post went up and
+ * its reply expires a day after.
+ * @stability unstable
+ * @category fixtures
+ * @since 0.0.1
  */
 export const openWindowOn = (world: World, accountId: AccountId, post: PostCard, seenAt: number): WindowRecord => {
   const id = previewId("suggestion", nextNumber(world)) as SuggestionId
@@ -190,10 +225,13 @@ const authorOf = (world: World, card: PostCard): XUser | null =>
     card.author
 
 /**
- * Heavy's growth from its mentions and feed: a cadence for each account, tags for its own posts, up to three people waiting
- * per account (those who replied to, quoted or mentioned it and were never answered), 28 days of health, two
- * experiments and a linked pair on the first account, and two windows open on its feed, one fresh and one about to
+ * Shapes Heavy's growth from its mentions and feed: a cadence for each account, tags for its own posts, up to three
+ * people waiting per account (those who replied to, quoted or mentioned it and were never answered), 28 days of health,
+ * two experiments and a linked pair on the first account, and two windows open on its feed, one fresh and one about to
  * close.
+ * @stability unstable
+ * @category fixtures
+ * @since 0.0.1
  */
 export const shapeGrowth = (world: World) => {
   const { now } = world
@@ -274,11 +312,21 @@ const linkPair = (world: World) => {
   }
 }
 
-/** Whether a suggestion is one a window can still show: open, not posted or closed. */
+/**
+ * Checks whether a suggestion is one a window can still show: proposed, kept or scheduled, not posted or closed.
+ * @stability unstable
+ * @category predicates
+ * @since 0.0.1
+ */
 export const isOpen = (suggestion: Suggestion) =>
   suggestion.status === "proposed" || suggestion.status === "kept" || suggestion.status === "scheduled"
 
-/** The open mention reply drafted for `post`, if any. */
+/**
+ * Finds the open mention reply `accountId` has drafted for `post`, or `null` when there is none.
+ * @stability unstable
+ * @category getters
+ * @since 0.0.1
+ */
 export const draftedReplyTo = (world: World, accountId: AccountId, post: XPostId): SuggestionId | null =>
   world.suggestions.find(({ suggestion }) =>
     suggestion.accountId === accountId && suggestion.kind === "mentionReply" && suggestion.targetPostId === post &&

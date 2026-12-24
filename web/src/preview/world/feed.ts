@@ -1,6 +1,10 @@
-// What the world's people posted over the last weeks, on each topic: the posts Heavy's accounts scrolled past, read,
-// opened and answered. Some carry a link card or a video, so the activity log has links to open and videos to watch.
-// Each post is made once and seen by every account whose feed has its topic.
+/**
+ * What the world's people posted over the last weeks, on each topic: the posts Heavy's accounts scrolled past, read,
+ * opened and answered. Some carry a link card or a video, so the activity log has links to open and videos to watch.
+ * Each post is made once and seen by every account whose feed has its topic.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import type { XPostId } from "@envoyos/tide-domain/Ids"
 import type { PostCard } from "@envoyos/tide-domain/library/PostCard"
 import type { XCard, XMedia } from "@envoyos/tide-domain/x/XPost"
@@ -133,7 +137,12 @@ const WRITTEN: Readonly<Record<Topic, ReadonlyArray<Written>>> = {
   ]
 }
 
-/** The topics an account's feed carries: its own, and launch talk (or indie talk, when launch is its own). */
+/**
+ * Lists the topics an account's feed carries: its own, and launch talk (or indie talk, when launch is its own).
+ * @stability unstable
+ * @category getters
+ * @since 0.0.1
+ */
 export const feedTopics = (topic: Topic): ReadonlyArray<Topic> => [topic, topic === "launch" ? "indie" : "launch"]
 
 const ID_BASE = 20_000
@@ -170,8 +179,12 @@ const videoOf = (seconds: number, key: string, hue: number): XMedia => ({
 })
 
 /**
- * Every topic's posts by the world's people, in the world's posts and at the end of each account's feed (newest first),
- * seen by the accounts whose feeds carry the topic.
+ * Adds every topic's posts by the world's people to the world's posts and to the end of each account's feed (newest
+ * first), seen by the accounts whose feeds carry the topic. A post no account's feed carries is left out of the world's
+ * posts.
+ * @stability unstable
+ * @category fixtures
+ * @since 0.0.1
  */
 export const fillFeeds = (world: World) => {
   const byTopic = new Map<Topic, Array<PostCard>>()

@@ -1,4 +1,8 @@
-// Heavy's agent cycles: six over three days, morning and evening, the newest still running. Every summary is made up.
+/**
+ * Heavy's agent cycles: six over three days, morning and evening, the newest still running. Every summary is made up.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { Cycle } from "@envoyos/tide-domain/cycles/Cycle"
 import type { AccountId, CycleId } from "@envoyos/tide-domain/Ids"
 import * as DateTime from "effect/DateTime"
@@ -16,7 +20,13 @@ const SUMMARIES = [
   "Caught up after a missed evening: four replies, one visual idea."
 ]
 
-/** The cycles, newest first: one running since a few minutes ago, then five finished, about twelve hours apart. */
+/**
+ * Builds Heavy's cycles as of `now`, newest first: one running since a few minutes ago, then five finished, about
+ * twelve hours apart. The first of `accounts` gets most of the counts.
+ * @stability unstable
+ * @category fixtures
+ * @since 0.0.1
+ */
 export const heavyCycles = (now: number, accounts: ReadonlyArray<AccountId>): Array<Cycle> => {
   const counts = (created: number, written: number) => ({
     accounts: accounts.map((accountId, index) => ({

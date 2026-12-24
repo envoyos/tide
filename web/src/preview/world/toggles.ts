@@ -1,5 +1,10 @@
-// What the panel does to the world: a suggestion arrives, captures go stale, the waiting suggestions are skipped, a scheduled post goes
-// out, an account with nothing captured is added. Each takes the time it was made at, so a reload plays it the same.
+/**
+ * What the panel does to the world: a suggestion arrives, captures go stale, the waiting suggestions are skipped, a
+ * scheduled post goes out, an account with nothing captured is added. Each takes the time it was made at, so a reload
+ * plays it the same.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { LiveEvent } from "@envoyos/tide-domain/events/LiveEvent"
 import type { XPostId } from "@envoyos/tide-domain/Ids"
 import { textOf } from "@envoyos/tide-domain/suggestions/Draft"
@@ -22,7 +27,12 @@ import { AGENT_DEVICE } from "./suggestions.ts"
 
 const HOUR = 3_600_000
 
-/** What tide suggests of each kind when the panel makes one arrive. */
+/**
+ * What tide suggests of each kind when the panel makes one arrive.
+ * @stability unstable
+ * @category constants
+ * @since 0.0.1
+ */
 export const ARRIVALS: Readonly<Record<SuggestionKind, string>> = {
   reply: "Reply",
   mentionReply: "Reply to a mention",
@@ -34,7 +44,13 @@ export const ARRIVALS: Readonly<Record<SuggestionKind, string>> = {
   article: "Article"
 }
 
-/** A suggestion of `kind` arrives for an account (the first when `account` is null), made at `at`. */
+/**
+ * A suggestion of `kind` arrives for an account (the first when `account` is null), made at `at`. A reply, quote or
+ * mention reply arrives only when the account has a post to answer.
+ * @stability unstable
+ * @category actions
+ * @since 0.0.1
+ */
 export const arriveSuggestion = defineAction("arriveSuggestion", (world, account, kind, at) => {
   const record = world.accounts.find((each) => account === null || each.account.id === account) ?? world.accounts[0]
   if (record === undefined) return []
@@ -66,7 +82,12 @@ export const arriveSuggestion = defineAction("arriveSuggestion", (world, account
   return createSuggestion.def.apply(world, JSON.stringify(input), made)
 })
 
-/** Every account's last capture set: fresh (minutes ago), stale (three days ago) or never. */
+/**
+ * Every account's last capture set at `at`: fresh (minutes ago), stale (three days ago) or never.
+ * @stability unstable
+ * @category actions
+ * @since 0.0.1
+ */
 export const setCapture = defineAction("setCapture", (world, state, at) => {
   const now = Number(at)
   for (const record of world.accounts) {
@@ -77,7 +98,12 @@ export const setCapture = defineAction("setCapture", (world, state, at) => {
   return [LiveEvent.cases.Changed.make({ change: "capture.parsed" })]
 })
 
-/** Every suggestion waiting for a decision is skipped at `at`, so Home shows its empty state. */
+/**
+ * Every suggestion waiting for a decision is skipped at `at`, so Home shows its empty state.
+ * @stability unstable
+ * @category actions
+ * @since 0.0.1
+ */
 export const clearInbox = defineAction("clearInbox", (world, at) => {
   const waiting = world.suggestions.filter((record) => record.suggestion.status === "proposed")
   const skip: Move = { _tag: "skip", reasons: ["other"] }
@@ -87,7 +113,12 @@ export const clearInbox = defineAction("clearInbox", (world, at) => {
   )
 })
 
-/** The soonest scheduled post goes out at `at`: the capture shows it on X and tide matches it to its suggestion. */
+/**
+ * The soonest scheduled post goes out at `at`: the capture shows it on X and tide matches it to its suggestion.
+ * @stability unstable
+ * @category actions
+ * @since 0.0.1
+ */
 export const publishNext = defineAction("publishNext", (world, at) => {
   const next = world.suggestions
     .map((record) => record.suggestion)
@@ -133,7 +164,12 @@ export const publishNext = defineAction("publishNext", (world, at) => {
   return moveSuggestion.def.apply(world, next.id, JSON.stringify(post), posted) ?? []
 })
 
-/** An account added that the extension hasn't captured yet: its empty states. */
+/**
+ * An account added that the extension hasn't captured yet: its empty states.
+ * @stability unstable
+ * @category actions
+ * @since 0.0.1
+ */
 export const addEmptyAccount = defineAction("addEmptyAccount", (world) => {
   const n = Math.max(0, ...world.accounts.map((record) => record.cast.n)) + 1
   const { colour, handle } = freshAccount(n)

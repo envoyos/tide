@@ -1,5 +1,9 @@
-// Account health as the preview makes it up: Heavy gets 28 days for each account, steady but for the first account,
-// whose reach dropped today, with an explanation. New person has none.
+/**
+ * Account health as the preview makes it up: Heavy gets 28 days for each account, steady but for the first account,
+ * whose reach dropped today, with an explanation. New person has none.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import type { HealthFlag } from "@envoyos/tide-domain/health/Health"
 import { HealthDay } from "@envoyos/tide-domain/health/Health"
 import type { AccountId } from "@envoyos/tide-domain/Ids"
@@ -41,7 +45,12 @@ const daysOf = (world: World, account: AccountId, n: number, dropToday: boolean)
   })
 }
 
-/** Heavy's health: 28 days for every account, the first with today's reach drop. */
+/**
+ * Builds Heavy's health: 28 days for every account, newest first, the first account with today's reach drop.
+ * @stability unstable
+ * @category fixtures
+ * @since 0.0.1
+ */
 export const heavyHealth = (world: World): Map<AccountId, Array<HealthDay>> =>
   new Map(
     world.accounts.map((record, index) => [record.account.id, daysOf(world, record.account.id, index, index === 0)])

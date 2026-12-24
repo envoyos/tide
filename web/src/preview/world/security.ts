@@ -1,3 +1,8 @@
+/**
+ * The made-up security side of the world: paired devices, the security log, storage use and capture health.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { AuditEvent } from "@envoyos/tide-domain/audit/AuditEvent"
 import { CaptureHealth, type OperationHealth } from "@envoyos/tide-domain/capture/CaptureHealth"
 import { Device } from "@envoyos/tide-domain/devices/Device"
@@ -16,7 +21,13 @@ const MB = 1024 * 1024
 
 const at = (now: number, ago: number) => DateTime.makeUnsafe(now - ago)
 
-/** The devices of those who've been around: the extension paired in this browser, and an API client. */
+/**
+ * Builds the devices of those who've been around: the extension paired in this browser, and an API client. New person
+ * has none.
+ * @stability unstable
+ * @category fixtures
+ * @since 0.0.1
+ */
 export const devicesOf = (cast: Cast, userId: UserId, now: number): Array<Device> => {
   if (cast.scenario === "newPerson") return []
 
@@ -38,7 +49,12 @@ export const devicesOf = (cast: Cast, userId: UserId, now: number): Array<Device
   ]
 }
 
-/** The security log, newest first: devices and X accounts over the person's time on tide. */
+/**
+ * Builds the security log, newest first: devices and X accounts over the person's time on tide. New person's is empty.
+ * @stability unstable
+ * @category fixtures
+ * @since 0.0.1
+ */
 export const securityLogOf = (cast: Cast, now: number): ReadonlyArray<AuditEvent> => {
   const entries: ReadonlyArray<readonly [AuditEvent["kind"], string, string, number]> = cast.scenario === "newPerson" ?
     [] :
@@ -53,7 +69,13 @@ export const securityLogOf = (cast: Cast, now: number): ReadonlyArray<AuditEvent
   )
 }
 
-/** What the person keeps in storage: their draft images and copies of their own posts' images. */
+/**
+ * Works out what the person keeps in storage: their draft images and copies of their own posts' images. `full` reports
+ * the whole 1,024 MB quota used.
+ * @stability unstable
+ * @category getters
+ * @since 0.0.1
+ */
 export const storageOf = (world: World, full = false): StorageUsage => {
   const drafts = { count: world.media.size, bytes: world.media.size * Math.round(0.42 * MB) }
   const ownImages = [...world.posts.values()]
@@ -77,9 +99,12 @@ const failing = (operation: string, responses: number, failures: number, firstFa
 })
 
 /**
- * How capture is going at `now` for each active account: fresh ones (captured within a day, as the panel's "Last
- * capture" sets them) busy and mostly clean, a stale one with a failing read; with that read as X changed it, and a
- * request tide doesn't know on the profile pages, when any account is stale.
+ * Works out how capture is going at `now` for each active account: fresh ones (captured within a day, as the panel's
+ * "Last capture" sets them) busy and mostly clean, a stale one with a failing read; with that read as X changed it, and
+ * a request tide doesn't know on the profile pages, when any account is stale.
+ * @stability unstable
+ * @category getters
+ * @since 0.0.1
  */
 export const captureHealthOf = (world: World, now: number): CaptureHealth => {
   const isFresh = (record: World["accounts"][number]) =>

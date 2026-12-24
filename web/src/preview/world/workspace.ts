@@ -1,3 +1,9 @@
+/**
+ * Heavy's world, built from its cast: two accounts with a few hours of their own notes, their feeds, suggestions,
+ * mentions and browsing, shaped into a day's session.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import type { XPostId } from "@envoyos/tide-domain/Ids"
 
 import { browsingOf } from "./browsing.ts"
@@ -70,6 +76,14 @@ const NOTES: Readonly<Record<CastAccount["topic"], ReadonlyArray<string>>> = {
   ]
 }
 
+/**
+ * Builds Heavy's world as of `now`, in `timeZone`: two accounts with their recent notes, eight suggestions each made
+ * through `suggest`, the feeds, mentions, notifications and browsing logs, then shaped into a day's session. Every call
+ * builds a new world from the same data.
+ * @stability unstable
+ * @category fixtures
+ * @since 0.0.1
+ */
 export function workspace(
   now: number,
   timeZone: string,

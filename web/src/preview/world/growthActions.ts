@@ -1,6 +1,10 @@
-// What changes growth: from the panel, a reply window opens, someone starts waiting for an answer, the running
-// experiment finishes or a health flag is raised; from the app, the owner is done with someone, sets a post's tags or
-// abandons an experiment. Actions, so a reload keeps them.
+/**
+ * What changes growth: from the panel, a reply window opens, someone starts waiting for an answer, the running
+ * experiment finishes or a health flag is raised; from the app, the owner is done with someone, sets a post's tags or
+ * abandons an experiment. Actions, so a reload keeps them.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { LiveEvent } from "@envoyos/tide-domain/events/LiveEvent"
 import { Experiment } from "@envoyos/tide-domain/experiments/Experiment"
 import { HealthDay, type HealthFlag } from "@envoyos/tide-domain/health/Health"
@@ -51,7 +55,12 @@ const someone = (world: World, at: number): XUser => {
   return personProfile(index === -1 ? nextNumber(world) % PEOPLE.length : index, at)
 }
 
-/** Someone in a circle posts on the first account's feed at `at`: a window opens with its reply, and the app hears. */
+/**
+ * Someone in a circle posts on the first account's feed at `at`: a window opens with its reply, and the app hears.
+ * @stability unstable
+ * @category actions
+ * @since 0.0.1
+ */
 export const openWindow = defineAction("openWindow", (world, at) => {
   const account = world.accounts[0]?.account.id
   if (account === undefined) return []
@@ -67,7 +76,12 @@ export const openWindow = defineAction("openWindow", (world, at) => {
   ]
 })
 
-/** Someone replies to the first account at `at` and waits for an answer, and the app hears. */
+/**
+ * Someone replies to the first account at `at` and waits for an answer, and the app hears.
+ * @stability unstable
+ * @category actions
+ * @since 0.0.1
+ */
 export const someoneWaits = defineAction("someoneWaits", (world, at) => {
   const account = world.accounts[0]?.account.id
   if (account === undefined) return []
@@ -81,7 +95,12 @@ export const someoneWaits = defineAction("someoneWaits", (world, at) => {
   return [LiveEvent.cases.Changed.make({ change: "waiting.changed" })]
 })
 
-/** The owner is done with `xUserId` for `accountId`: they leave the waiting list until they write again. */
+/**
+ * The owner is done with `xUserId` for `accountId`: they leave the waiting list until they write again.
+ * @stability unstable
+ * @category actions
+ * @since 0.0.1
+ */
 export const markDone = defineAction("markDone", (world, accountId, xUserId) => {
   world.growth.waiting = world.growth.waiting.filter((record) =>
     record.accountId !== accountId || record.person.id !== xUserId
@@ -90,7 +109,12 @@ export const markDone = defineAction("markDone", (world, accountId, xUserId) => 
   return [LiveEvent.cases.Changed.make({ change: "waiting.changed" })]
 })
 
-/** The owner sets an own post's tags (`json`: hook, format, topics, length, taggedAt). */
+/**
+ * The owner sets an own post's tags (`json`: hook, format, topics, length, taggedAt).
+ * @stability unstable
+ * @category actions
+ * @since 0.0.1
+ */
 export const setTags = defineAction("setTags", (world, postId, json) => {
   const tags = JSON.parse(String(json)) as Omit<PostTags, "taggedAt" | "byOwner"> & { readonly taggedAt: number }
 
@@ -106,7 +130,12 @@ export const setTags = defineAction("setTags", (world, postId, json) => {
 const experimentAt = (world: World, id: string) =>
   world.growth.experiments.findIndex((each) => each.experiment.id === id)
 
-/** The owner abandons a running experiment at `at`: it stops, with no verdict. */
+/**
+ * The owner abandons a running experiment at `at`: it stops, with no verdict.
+ * @stability unstable
+ * @category actions
+ * @since 0.0.1
+ */
 export const abandonExperiment = defineAction("abandonExperiment", (world, id, at) => {
   const index = experimentAt(world, String(id))
   const record = world.growth.experiments[index]
@@ -124,7 +153,12 @@ export const abandonExperiment = defineAction("abandonExperiment", (world, id, a
   return []
 })
 
-/** The agent finishes the first running experiment at `at`, with a verdict. */
+/**
+ * The agent finishes the first running experiment at `at`, with a verdict.
+ * @stability unstable
+ * @category actions
+ * @since 0.0.1
+ */
 export const finishExperiment = defineAction("finishExperiment", (world, at) => {
   const index = world.growth.experiments.findIndex((each) => each.experiment.status === "running")
   const record = world.growth.experiments[index]
@@ -143,7 +177,12 @@ export const finishExperiment = defineAction("finishExperiment", (world, at) => 
   return []
 })
 
-/** Followers drop on the last account today: a new health flag, with no explanation yet. */
+/**
+ * Followers drop on the last account today: a new health flag, with no explanation yet.
+ * @stability unstable
+ * @category actions
+ * @since 0.0.1
+ */
 export const raiseHealthFlag = defineAction("raiseHealthFlag", (world, at) => {
   const account = world.accounts.at(-1)?.account.id
   if (account === undefined) return []

@@ -1,8 +1,12 @@
-// What each Heavy account did on X over six weeks, as the extension would have logged it: a few sessions a day this
-// week and one every other day before it, each a run of posts read or glanced at, posts and profiles opened, links
-// followed, videos played, searches and the likes, bookmarks, replies and reposts in between. Seeded per account and
-// read from the world's own feed and mentions, so Activity, the library's "did" filters, Saved and the People lists
-// all read the same log.
+/**
+ * What each Heavy account did on X over six weeks, as the extension would have logged it: a few sessions a day this
+ * week and one every other day before it, each a run of posts read or glanced at, posts and profiles opened, links
+ * followed, videos played, searches and the likes, bookmarks, replies and reposts in between. Seeded per account and
+ * read from the world's own feed and mentions, so Activity, the library's "did" filters, Saved and the People lists all
+ * read the same log.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import type { ActivityItem } from "@envoyos/tide-domain/activity/Activity"
 import { BrowsingSession } from "@envoyos/tide-domain/activity/Activity"
 import { engagedShare, sessionStyle } from "@envoyos/tide-domain/activity/BrowsingSessions"
@@ -54,9 +58,13 @@ const SEARCHES: Readonly<Record<AccountRecord["cast"]["topic"], ReadonlyArray<st
 const authorOf = (card: PostCard) => card.author?.handle
 
 /**
- * The account's log from its feed (newest first) and its mentions: reads and actions only on posts already up, never
- * engaging with the people it only reads or never answers, nothing with the cold one in the last three weeks, a reply
- * to every mention marked answered, and the posts it reads but never answers read at least once a day.
+ * Builds the account's log from its feed (newest first) and its mentions: reads and actions only on posts already up,
+ * never engaging with the people it only reads or never answers, nothing with the cold one in the last three weeks, a
+ * reply to every mention marked answered, and the posts it reads but never answers read at least once a day. Seeded per
+ * account, so the same inputs give the same log.
+ * @stability unstable
+ * @category fixtures
+ * @since 0.0.1
  */
 export const browsingOf = (
   now: number,

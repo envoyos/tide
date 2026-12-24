@@ -1,5 +1,9 @@
-// The made-up world's pictures, drawn as SVG data URIs so they load offline and never touch X's servers: avatars from
-// initials, banners and draft photos.
+/**
+ * The made-up world's pictures, drawn as SVG data URIs so they load offline and never touch X's servers: avatars from
+ * initials, banners and draft photos.
+ * @stability unstable
+ * @since 0.0.1
+ */
 
 const svg = (width: number, height: number, body: string): string =>
   `data:image/svg+xml;utf8,${
@@ -13,7 +17,12 @@ const gradient = (id: string, hue: number) =>
     (hue + 40) % 360
   } 65% 42%)"/></linearGradient></defs>`
 
-/** A round-cropped avatar: initials on a colour of `hue`. */
+/**
+ * Draws a round-cropped avatar as an SVG data URI: up to two initials of `name` on a colour of `hue`.
+ * @stability unstable
+ * @category constructors
+ * @since 0.0.1
+ */
 export const avatarOf = (name: string, hue: number): string => {
   const initials = name.split(/\s+/).slice(0, 2).map((word) => word[0]?.toUpperCase() ?? "").join("")
 
@@ -26,7 +35,12 @@ export const avatarOf = (name: string, hue: number): string => {
   )
 }
 
-/** A profile banner of `hue`. */
+/**
+ * Draws a profile banner of `hue` as an SVG data URI, 1500 by 500.
+ * @stability unstable
+ * @category constructors
+ * @since 0.0.1
+ */
 export const bannerOf = (hue: number): string =>
   svg(
     1500,
@@ -36,7 +50,12 @@ export const bannerOf = (hue: number): string =>
     }<rect width="1500" height="500" fill="url(#b)"/><circle cx="1200" cy="120" r="260" fill="white" fill-opacity=".12"/>`
   )
 
-/** A post's photo: a scene of `hue` with a caption, at its size. */
+/**
+ * Draws a post's photo as an SVG data URI: a scene of `hue` with `caption`, at its size (1200 by 675 unless given).
+ * @stability unstable
+ * @category constructors
+ * @since 0.0.1
+ */
 export const photoOf = (caption: string, hue: number, width = 1200, height = 675): string =>
   svg(
     width,

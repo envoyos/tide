@@ -1,6 +1,10 @@
-// What the owner does to memory in the app, as the server does it: an entry written, edited, accepted, rejected,
-// retired or restored, by the domain's own rules (who may make what active, one active entry per single-valued field).
-// Actions, so a reload keeps them; each tells the app memory changed.
+/**
+ * What the owner does to memory in the app, as the server does it: an entry written, edited, accepted, rejected,
+ * retired or restored, by the domain's own rules (who may make what active, one active entry per single-valued field).
+ * Actions, so a reload keeps them; each tells the app memory changed.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { LiveEvent } from "@envoyos/tide-domain/events/LiveEvent"
 import type { MemoryEventId, MemoryId } from "@envoyos/tide-domain/Ids"
 import { MemoryEvent, type MemoryEventData } from "@envoyos/tide-domain/memory/Events"
@@ -26,11 +30,21 @@ const CHANGED = [LiveEvent.cases.Changed.make({ change: "memory.changed" })]
 
 type Remembered = World["memory"][number]
 
-/** A memory entry's input, as a saved action carries it. */
+/**
+ * Encodes a memory entry's input as JSON, as a saved action carries it.
+ * @stability unstable
+ * @category schemas
+ * @since 0.0.1
+ */
 export const encodeMemoryInput = Schema.encodeSync(Schema.fromJsonString(MemoryInput))
 const decodeMemoryInput = Schema.decodeSync(Schema.fromJsonString(MemoryInput))
 
-/** A memory entry's changes, as a saved action carries them. */
+/**
+ * Encodes a memory entry's changes as JSON, as a saved action carries them.
+ * @stability unstable
+ * @category schemas
+ * @since 0.0.1
+ */
 export const encodeMemoryChanges = Schema.encodeSync(Schema.fromJsonString(MemoryChanges))
 const decodeMemoryChanges = Schema.decodeSync(Schema.fromJsonString(MemoryChanges))
 
@@ -70,7 +84,12 @@ const withEntry = (world: World, id: unknown, apply: (record: Remembered) => voi
   return CHANGED
 }
 
-/** The owner wrote an entry (`input` encoded), at `at`. */
+/**
+ * The owner wrote an entry (`input` encoded), at `at`.
+ * @stability unstable
+ * @category actions
+ * @since 0.0.1
+ */
 export const createMemory = defineAction("createMemory", (world, encoded, at) => {
   const input = decodeMemoryInput(String(encoded))
   const madeAt = DateTime.makeUnsafe(actionTime(at))
@@ -109,7 +128,12 @@ export const createMemory = defineAction("createMemory", (world, encoded, at) =>
   return CHANGED
 })
 
-/** The owner edited an entry (`changes` encoded), at `at`. */
+/**
+ * The owner edited an entry (`changes` encoded), at `at`.
+ * @stability unstable
+ * @category actions
+ * @since 0.0.1
+ */
 export const editMemory = defineAction("editMemory", (world, id, encoded, at) =>
   withEntry(world, id, (record) => {
     const changes = decodeMemoryChanges(String(encoded))
@@ -125,7 +149,12 @@ export const editMemory = defineAction("editMemory", (world, id, encoded, at) =>
     )
   }))
 
-/** The owner accepted a proposed entry, or a proposal to retire an active one, at `at`. */
+/**
+ * The owner accepted a proposed entry, or a proposal to retire an active one, at `at`.
+ * @stability unstable
+ * @category actions
+ * @since 0.0.1
+ */
 export const acceptMemory = defineAction("acceptMemory", (world, id, at) =>
   withEntry(world, id, (record) => {
     const now = actionTime(at)
@@ -147,7 +176,12 @@ export const acceptMemory = defineAction("acceptMemory", (world, id, at) =>
     )
   }))
 
-/** The owner rejected a proposed entry, or a proposal to retire an active one, at `at`. */
+/**
+ * The owner rejected a proposed entry, or a proposal to retire an active one, at `at`.
+ * @stability unstable
+ * @category actions
+ * @since 0.0.1
+ */
 export const rejectMemory = defineAction("rejectMemory", (world, id, why, at) =>
   withEntry(world, id, (record) => {
     const event = { kind: "rejected", why: why === null ? null : String(why) } as const
@@ -156,7 +190,12 @@ export const rejectMemory = defineAction("rejectMemory", (world, id, why, at) =>
     change(world, record, fields, event, actionTime(at))
   }))
 
-/** The owner retired an entry, at `at`. */
+/**
+ * The owner retired an entry, at `at`.
+ * @stability unstable
+ * @category actions
+ * @since 0.0.1
+ */
 export const retireMemory = defineAction(
   "retireMemory",
   (world, id, why, at) =>
@@ -170,7 +209,12 @@ export const retireMemory = defineAction(
       ))
 )
 
-/** The owner made a retired entry active again, at `at`. */
+/**
+ * The owner made a retired entry active again, at `at`.
+ * @stability unstable
+ * @category actions
+ * @since 0.0.1
+ */
 export const restoreMemory = defineAction("restoreMemory", (world, id, at) =>
   withEntry(world, id, (record) => {
     const now = actionTime(at)

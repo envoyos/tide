@@ -1,6 +1,10 @@
-// Experiments as the preview makes them up: Heavy's first account has one running (questions against claims as an
-// opening) and one finished (mornings against evenings), with the lesson it wrote when memory holds one. New person
-// has none.
+/**
+ * Experiments as the preview makes them up: Heavy's first account has one running (questions against claims as an
+ * opening) and one finished (mornings against evenings), with the lesson it wrote when memory holds one. New person has
+ * none.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { Experiment, ExperimentState } from "@envoyos/tide-domain/experiments/Experiment"
 import type { AccountId, ExperimentId, MemoryId } from "@envoyos/tide-domain/Ids"
 import * as DateTime from "effect/DateTime"
@@ -11,7 +15,12 @@ import type { World } from "./World.ts"
 
 const DAY = 86_400_000
 
-/** An experiment and where it stands. */
+/**
+ * An experiment and where it stands.
+ * @stability unstable
+ * @category models
+ * @since 0.0.1
+ */
 export interface ExperimentRecord {
   experiment: Experiment
   state: ExperimentState
@@ -39,7 +48,13 @@ const RUNNING_STATE = new ExperimentState({
   due: false
 })
 
-/** Heavy's two experiments on `account`: a running one and a finished one with its lesson. */
+/**
+ * Builds Heavy's two experiments on `account`: a running one and a finished one with its lesson. The lesson is the
+ * first active lesson in memory, or none; each experiment takes a new id from the world's counter.
+ * @stability unstable
+ * @category fixtures
+ * @since 0.0.1
+ */
 export const heavyExperiments = (world: World, account: AccountId): Array<ExperimentRecord> => {
   const { now } = world
   const lesson = world.memory.find(({ entry }) => entry.kind === "lesson" && entry.status === "active")?.entry.id ??
