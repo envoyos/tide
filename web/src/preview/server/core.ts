@@ -21,10 +21,14 @@ export const MiddlewareLive = Layer.mergeAll(
     ContractCheck,
     Effect.gen(function*() {
       const preview = yield* Preview
+      // Read the mode on each request: the router wraps each handler once, when it is built.
       return ContractCheck.of((httpEffect) =>
-        preview.settings.live === "outdated" ?
-          Effect.fail(new ClientOutdated({ serverVersion: ContractVersion + 1 })) :
-          httpEffect
+        Effect.gen(function*() {
+          if (preview.settings.live === "outdated") {
+            return yield* new ClientOutdated({ serverVersion: ContractVersion + 1 })
+          }
+          return yield* httpEffect
+        })
       )
     })
   ),
