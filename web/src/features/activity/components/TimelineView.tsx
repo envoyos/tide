@@ -55,7 +55,7 @@ function Events({ group }: { readonly group: SessionGroup }) {
       {repeats.length > 0 && (
         <li className="pb-2">
           <details>
-            <summary className="cursor-pointer py-1 ps-11 text-[13px] text-accent">
+            <summary className="cursor-pointer py-1 ps-11 text-[13px] text-accent-700 dark:text-accent">
               {repeats.length} more {repeats.length === 1 ? "click" : "clicks"} here
             </summary>
             <ul>

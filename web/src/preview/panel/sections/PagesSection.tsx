@@ -82,7 +82,7 @@ function PageRow(
       onClick={go}
       className={cn(
         "group flex cursor-pointer items-center justify-between gap-2 rounded-sm px-2.5 py-1.5 text-left text-[13px] font-medium transition-colors focus-ring",
-        current ? "bg-accent-50 text-accent" : "hover:bg-hover"
+        current ? "bg-accent-50 text-accent-700 dark:text-accent" : "hover:bg-hover"
       )}
     >
       <span className="truncate">{page.label}</span>

@@ -46,7 +46,7 @@ export function LatestPost({ handle, account }: Props) {
         type="button"
         aria-expanded={expanded}
         onClick={toggle}
-        className="relative flex min-h-8 w-fit items-center gap-1 rounded-md text-[13px] font-medium text-accent outline-none focus-ring hover:underline"
+        className="relative flex min-h-8 w-fit items-center gap-1 rounded-md text-[13px] font-medium text-accent-700 dark:text-accent outline-none focus-ring hover:underline"
       >
         Latest post <ChevronDownIcon aria-hidden="true" className={expanded ? "size-4 rotate-180" : "size-4"} />
       </button>

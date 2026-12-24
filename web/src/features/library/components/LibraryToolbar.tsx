@@ -132,7 +132,9 @@ export function LibraryToolbar({
           <Toggle pressed={search.media === "video"} onPressedChange={videos} className={QUICK}>Videos</Toggle>
           <Toggle pressed={search.since === "week"} onPressedChange={week} className={QUICK}>Last 7 days</Toggle>
           {count > 0 && (
-            <Button variant="ghost" size="xs" onClick={clearAll} className="ms-auto text-accent">Reset filters</Button>
+            <Button variant="ghost" size="xs" onClick={clearAll} className="ms-auto text-accent-700 dark:text-accent">
+              Reset filters
+            </Button>
           )}
         </div>
       )}

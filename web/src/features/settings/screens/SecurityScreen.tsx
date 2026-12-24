@@ -4,7 +4,9 @@ import { SecurityLogCard } from "../components/SecurityLogCard.tsx"
 export function SecurityScreen() {
   return (
     <div className="grid gap-5">
-      <a className="text-accent hover:underline" href={accountUrl}>Manage passkeys and sessions in workspace</a>
+      <a className="text-accent-700 dark:text-accent hover:underline" href={accountUrl}>
+        Manage passkeys and sessions in workspace
+      </a>
       <SecurityLogCard />
     </div>
   )

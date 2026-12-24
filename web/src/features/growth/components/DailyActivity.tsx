@@ -27,7 +27,7 @@ export function DailyActivity({ rows }: { readonly rows: ReturnType<typeof activ
       <p className="text-sm text-fg-muted">
         Open{" "}
         <a
-          className="text-accent hover:underline"
+          className="text-accent-700 dark:text-accent hover:underline"
           target="_blank"
           rel="noreferrer"
           href="https://x.com/i/account_analytics"

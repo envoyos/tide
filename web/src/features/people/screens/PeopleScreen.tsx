@@ -89,7 +89,7 @@ function Reconnect({ account, search }: { readonly account: Account; readonly se
       <header className="flex items-center justify-between gap-3 px-4 pt-5">
         <h2 className="text-[17px] font-bold">Reconnect</h2>
         <Link
-          className="flex items-center gap-1 text-sm text-accent focus-ring hover:underline"
+          className="flex items-center gap-1 text-sm text-accent-700 dark:text-accent focus-ring hover:underline"
           to="/people"
           search={target}
         >

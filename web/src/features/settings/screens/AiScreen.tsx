@@ -88,7 +88,7 @@ function AiSettings({ status, saved }: { readonly status: ModelsStatus; readonly
               has Intelligence access. Connect a provider, create a profile, then assign it to a role below. Both roles
               need structured output and permission to use confidential inputs.
             </p>
-            <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 font-medium text-accent">
+            <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 font-medium text-accent-700 dark:text-accent">
               <a className="rounded-sm focus-ring hover:underline" href={providersUrl} target="_blank" rel="noreferrer">
                 Providers ↗
               </a>

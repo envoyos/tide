@@ -228,7 +228,7 @@ export function AskConversation({ opening, accounts, defaultAccount, page = fals
               : "/settings/ai"}
             target="_blank"
             rel="noreferrer"
-            className="mt-1 inline-block rounded-sm font-medium text-accent focus-ring hover:underline"
+            className="mt-1 inline-block rounded-sm font-medium text-accent-700 dark:text-accent focus-ring hover:underline"
           >
             {restriction.action} ↗
           </a>

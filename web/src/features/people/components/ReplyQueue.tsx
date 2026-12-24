@@ -56,7 +56,7 @@ function Conversation(
         <PersonLink
           handle={waiting.person.handle}
           search={search}
-          className="ms-auto rounded-sm text-accent outline-none focus-ring hover:underline"
+          className="ms-auto rounded-sm text-accent-700 dark:text-accent outline-none focus-ring hover:underline"
         >
           View history
         </PersonLink>
