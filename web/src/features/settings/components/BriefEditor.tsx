@@ -13,7 +13,7 @@ import { SaveError } from "./SaveError.tsx"
 
 import { format } from "date-fns"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
-import { useCallback, useEffect, useMemo, useRef } from "react"
+import { useCallback, useEffect, useId, useMemo, useRef } from "react"
 import { memoryListAtom, memoryMoveAtom } from "../../../atoms/memory.ts"
 import { useIsolatedWrite } from "../../../hooks/useIsolatedWrite.ts"
 import { useMemoryMove } from "../../../hooks/useMemoryMove.ts"
@@ -48,9 +48,11 @@ function Proposal({ entry }: { readonly entry: MemoryEntry }) {
   return <ProposalRow entry={entry} onAccept={accept} onEdit={edit} onReject={reject} />
 }
 
-/** The inputs for one field, bound to the form's values. */
-function Inputs({ field, values, onValues }: {
+/** The inputs for one field, bound to the form's values and named by the field's visible label. */
+function Inputs({ field, id, hint, values, onValues }: {
   readonly field: BriefField
+  readonly id: string
+  readonly hint: string | undefined
   readonly values: BriefValues
   readonly onValues: (values: BriefValues) => void
 }) {
@@ -77,7 +79,8 @@ function Inputs({ field, values, onValues }: {
     case "avoid":
       return (
         <Textarea
-          aria-label={field}
+          id={id}
+          aria-describedby={hint === undefined ? undefined : id + "-hint"}
           value={values[field]}
           onChange={text(field)}
           maxLength={500}
@@ -86,8 +89,13 @@ function Inputs({ field, values, onValues }: {
       )
     case "goal":
       return (
-        <div className="flex flex-wrap items-center gap-2 text-[14px] text-fg-muted">
+        <div
+          role="group"
+          aria-labelledby={id + "-label"}
+          className="flex flex-wrap items-center gap-2 text-[14px] text-fg-muted"
+        >
           <Input
+            id={id}
             aria-label="Followers"
             inputMode="numeric"
             value={values.goal.followers}
@@ -95,13 +103,18 @@ function Inputs({ field, values, onValues }: {
             className="w-28"
           />
           followers by
-          <Input aria-label="By" type="date" value={values.goal.by} onChange={goal("by")} className="w-44" />
+          <Input aria-label="By date" type="date" value={values.goal.by} onChange={goal("by")} className="w-44" />
         </div>
       )
     case "cadence":
       return (
-        <div className="flex flex-wrap items-center gap-2 text-[14px] text-fg-muted">
+        <div
+          role="group"
+          aria-labelledby={id + "-label"}
+          className="flex flex-wrap items-center gap-2 text-[14px] text-fg-muted"
+        >
           <Input
+            id={id}
             aria-label="Posts"
             inputMode="numeric"
             value={values.cadence.posts}
@@ -170,15 +183,16 @@ function FieldRow({ account, field, label, hint, brief, entries, today }: {
   }, [account.id, field, label, move, today])
   const { value, change, flush, ...state } = useAutosave(defaults, save)
   const proposals = entries.filter((entry) => entry.field === field && entry.status === "proposed")
+  const id = useId()
   return (
     <div className="grid min-w-0 gap-2 py-3" onBlur={flush}>
       {proposals.map((entry) => <Proposal key={entry.id} entry={entry} />)}
       <div className="flex flex-wrap items-center justify-between gap-x-3">
-        <span className="text-[15px] font-semibold">{label}</span>
+        <label id={id + "-label"} htmlFor={id} className="text-[15px] font-semibold">{label}</label>
         <SaveError {...state} />
       </div>
-      {hint && <div className="text-[13px] text-fg-muted">{hint}</div>}
-      <Inputs field={field} values={value} onValues={change} />
+      {hint && <div id={id + "-hint"} className="text-[13px] text-fg-muted">{hint}</div>}
+      <Inputs field={field} id={id} hint={hint} values={value} onValues={change} />
     </div>
   )
 }
