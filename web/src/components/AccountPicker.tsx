@@ -27,12 +27,14 @@ function AccountChip({
     <Toggle
       pressed={picked}
       onPressedChange={press}
-      aria-label={`@${account.handle}`}
       title={`@${account.handle}`}
       className={cn(CHIP, !picked && "max-sm:size-10 max-sm:px-0")}
     >
-      <AccountAvatar account={ref} size="xs" className="size-6" />
-      <span className={picked ? undefined : "max-sm:hidden"}>@{account.handle}</span>
+      {/* The handle names the chip, kept for screen readers where the phone shows only the avatar. */}
+      <span aria-hidden="true" className="contents">
+        <AccountAvatar account={ref} size="xs" className="size-6" />
+      </span>
+      <span className={picked ? undefined : "max-sm:sr-only"}>@{account.handle}</span>
     </Toggle>
   )
 }

@@ -27,7 +27,8 @@ export function DailyActivity({ rows }: { readonly rows: ReturnType<typeof activ
       <p className="text-sm text-fg-muted">
         Open{" "}
         <a
-          className="text-accent-700 dark:text-accent hover:underline"
+          // Underlined: colour alone doesn't set a link apart from the sentence around it.
+          className="rounded-[3px] text-accent-700 underline decoration-accent/35 underline-offset-[3px] hover:decoration-accent focus-ring dark:text-accent"
           target="_blank"
           rel="noreferrer"
           href="https://x.com/i/account_analytics"
