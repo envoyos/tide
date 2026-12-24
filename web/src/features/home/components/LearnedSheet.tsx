@@ -15,11 +15,13 @@ const EVERY_STATUS = { status: ["active", "proposed", "retired"] } as const
 function Proposal({ entry }: { readonly entry: MemoryEntry }) {
   const run = useMemoryMove()
   const accept = useCallback(() => run({ _tag: "Accept", id: entry.id }, "Couldn't accept it"), [entry.id, run])
-  const edit = useCallback(async (text: string) => {
-    if (await run({ _tag: "Update", id: entry.id, changes: { text } }, "Couldn't save your words")) {
-      await run({ _tag: "Accept", id: entry.id }, "Couldn't accept it")
-    }
-  }, [entry.id, run])
+  const edit = useCallback(
+    (text: string) =>
+      run({ _tag: "Update", id: entry.id, changes: { text } }, "Couldn't save your words").then((updated) =>
+        updated ? run({ _tag: "Accept", id: entry.id }, "Couldn't accept it") : undefined
+      ),
+    [entry.id, run]
+  )
   const reject = useCallback(
     (why?: string) =>
       run({ _tag: "Reject", id: entry.id, ...(why === undefined ? {} : { why }) }, "Couldn't turn it down"),

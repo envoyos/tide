@@ -27,7 +27,7 @@ import { scopedSummariesAtom } from "../atoms/home.ts"
 import { Conversation } from "../components/Conversation.tsx"
 import { inOrder } from "../model/home.ts"
 
-const Sparkline = deferred(async () => (await import("@envoyos/tide-ui/chart")).Sparkline)
+const Sparkline = deferred(() => import("@envoyos/tide-ui/chart").then((module) => module.Sparkline))
 const users = <UsersIcon />
 const loadingDate = (
   <Skeleton loading>
