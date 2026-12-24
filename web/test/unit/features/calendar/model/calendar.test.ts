@@ -1,9 +1,10 @@
 import { assert, describe, it } from "@effect/vitest"
 import { AccountId, SuggestionId } from "@envoyos/tide-domain/Ids"
 import { WeekPlan } from "@envoyos/tide-domain/plan/Plan"
-import { Suggestion } from "@envoyos/tide-domain/suggestions/Suggestion"
+import type { Suggestion } from "@envoyos/tide-domain/suggestions/Suggestion"
 import { Day } from "@envoyos/tide-domain/time/LocalClock"
 import * as DateTime from "effect/DateTime"
+
 import {
   calendarSearch,
   draftsOf,
@@ -13,32 +14,16 @@ import {
   proposedOf,
   weeksShown
 } from "../../../../../src/features/calendar/model/calendar.ts"
+import { SUGGESTION_ID, suggestionOf } from "../../../../fixtures/Suggestions.ts"
 
 const ACCOUNT = AccountId.make("account_01jf8zq3m27ab8c4d5e6f7g8h1")
-const ID = SuggestionId.make("suggestion_01jf8zq3m27ab8c4d5e6f7g8h1")
+const ID = SUGGESTION_ID
 const NINE = Date.UTC(2026, 11, 10, 9)
 
-const suggestion = (fields: Partial<ConstructorParameters<typeof Suggestion>[0]>) =>
-  new Suggestion({
-    id: ID,
-    accountId: ACCOUNT,
-    kind: "post",
+const suggestion = (fields: Partial<Suggestion>) =>
+  suggestionOf({
     status: "kept",
-    draft: { kind: "post", text: "Typed errors are documentation." },
-    yourDraft: null,
-    why: null,
-    priority: "today",
-    targetPostId: null,
-    targetAuthorId: null,
-    suggestedAt: null,
-    scheduledAt: null,
     expiresAt: DateTime.makeUnsafe(0),
-    postedPostId: null,
-    postedAt: null,
-    match: null,
-    outcome: null,
-    origin: { kind: "server", reason: "test" },
-    lastNote: null,
     createdAt: DateTime.makeUnsafe(0),
     updatedAt: DateTime.makeUnsafe(0),
     ...fields

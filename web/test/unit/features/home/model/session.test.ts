@@ -1,23 +1,23 @@
 import { assert, describe, it } from "@effect/vitest"
-import type { MemoryEventId, MemoryId } from "@envoyos/tide-domain/Ids"
+import { CycleId, DeviceId, MemoryEventId, MemoryId } from "@envoyos/tide-domain/Ids"
 import { MemoryEvent } from "@envoyos/tide-domain/memory/Events"
 import * as DateTime from "effect/DateTime"
+
 import { learnedOf } from "../../../../../src/features/home/model/session.ts"
 
-const at = (iso: string) => DateTime.makeUnsafe(iso)
-const CYCLE_ID = "cycle_01jf8zq3m27ab8c4d5e6f7g8h1"
-const CYCLE = {
+const CYCLE_ID = CycleId.make("cycle_01jf8zq3m27ab8c4d5e6f7g8h1")
+const CYCLE: MemoryEvent["by"] = {
   kind: "cycle",
-  deviceId: "device_01jf8zq3m27ab8c4d5e6f7g8h1",
+  deviceId: DeviceId.make("device_01jf8zq3m27ab8c4d5e6f7g8h1"),
   cycleId: CYCLE_ID
-} as unknown as MemoryEvent["by"]
-const memory = (n: number) => `memory_01jf8zq3m27ab8c4d5e6f7g8h${n}` as MemoryId
+}
+const memory = (n: number) => MemoryId.make(`memory_01jf8zq3m27ab8c4d5e6f7g8h${n}`)
 const change = (memoryId: MemoryId, data: MemoryEvent["data"], by: MemoryEvent["by"] = CYCLE) => ({
   event: new MemoryEvent({
-    id: "mevent_01jf8zq3m27ab8c4d5e6f7g8h1" as MemoryEventId,
+    id: MemoryEventId.make("mevent_01jf8zq3m27ab8c4d5e6f7g8h1"),
     memoryId,
-    at: at("2026-12-11T08:00:00Z"),
-    by: by as MemoryEvent["by"],
+    at: DateTime.makeUnsafe("2026-12-11T08:00:00Z"),
+    by,
     data
   })
 })
