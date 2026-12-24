@@ -1,4 +1,6 @@
+import { usePreference } from "@envoyos/react/Preferences"
 import type { Settings } from "@envoyos/tide-domain/settings/Settings"
+import { type Clock, DEFAULT_CLOCK } from "@envoyos/tide-domain/time/Clock"
 import { Button } from "@envoyos/tide-ui/button"
 import {
   Combobox,
@@ -10,26 +12,31 @@ import {
   ComboboxList,
   ComboboxTrigger
 } from "@envoyos/tide-ui/combobox"
+import { zoneName } from "@envoyos/tide-ui/format"
 import { SettingsRow, SettingsSection } from "@envoyos/tide-ui/tide/settings/settings-section"
 import { toast } from "@envoyos/tide-ui/toast"
-import { GlobeIcon } from "lucide-react"
+import { ClockIcon, GlobeIcon } from "lucide-react"
 import { useCallback, useMemo } from "react"
 import { settingsAtom } from "../../../atoms/settings.ts"
+import { ChoiceSelect } from "../../../components/ChoiceSelect.tsx"
 import { Appearance } from "../components/Appearance.tsx"
 import { Loaded } from "../components/Loaded.tsx"
 import { useSettingsChange } from "../hooks/useSettingsChange.ts"
 import { SAMPLE_SETTINGS } from "../model/sampleSettings.ts"
-import { browserZone, zoneLabel, zoneOptions } from "../model/timeZones.ts"
+import { browserZone, zoneOptions } from "../model/timeZones.ts"
 
 const ZONE = <GlobeIcon />
+const CLOCK = <ClockIcon />
+const CLOCKS: ReadonlyArray<readonly [Clock, string]> = [["h23", "24-hour (21:30)"], ["h12", "12-hour (9:30 PM)"]]
 
-/** How tide reads time and looks: the time zone your days count in, and the theme. */
+/** How tide reads time and looks: the time zone your days count in, the clock times are written on, and the theme. */
 export function GeneralScreen() {
   return (
     <>
       <Appearance />
       <SettingsSection title="Regional settings">
         <Loaded atom={settingsAtom} sample={SAMPLE_SETTINGS} what="your time zone">{renderZone}</Loaded>
+        <ClockRow />
       </SettingsSection>
     </>
   )
@@ -39,14 +46,25 @@ function renderZone(saved: Settings) {
   return <ZoneRow saved={saved} />
 }
 
+function ClockRow() {
+  const [stored, setClock] = usePreference("clock", DEFAULT_CLOCK)
+  const clock: Clock = stored === "h12" ? "h12" : "h23"
+
+  return (
+    <SettingsRow icon={CLOCK} title="Clock" description="Every screen, Ask and Telegram write times this way.">
+      <ChoiceSelect label="Clock" value={clock} choices={CLOCKS} onChange={setClock} />
+    </SettingsRow>
+  )
+}
+
 function ZoneRow({ saved }: { readonly saved: Settings }) {
   const { settings, change } = useSettingsChange(saved)
   const zones = useMemo(() => zoneOptions(), [])
   const browser = useMemo(() => browserZone(), [])
-  const labelOf = useCallback((zone: unknown) => typeof zone === "string" ? zoneLabel(zone) : "", [])
+  const labelOf = useCallback((zone: unknown) => typeof zone === "string" ? zoneName(zone) : "", [])
   const pick = useCallback(async (zone: unknown) => {
     if (typeof zone !== "string" || zone === settings.timeZone) return
-    if (await change({ timeZone: zone })) toast.success({ title: `Your days now count in ${zoneLabel(zone)}` })
+    if (await change({ timeZone: zone })) toast.success({ title: `Your days now count in ${zoneName(zone)}` })
   }, [change, settings.timeZone])
   const useBrowser = useCallback(() => void pick(browser), [browser, pick])
 
@@ -57,7 +75,7 @@ function ZoneRow({ saved }: { readonly saved: Settings }) {
       stack
       description={browser === settings.timeZone ?
         undefined :
-        `Browser time zone: ${zoneLabel(browser)}`}
+        `Browser time zone: ${zoneName(browser)}`}
     >
       {browser === settings.timeZone ?
         null :

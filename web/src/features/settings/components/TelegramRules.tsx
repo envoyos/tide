@@ -8,16 +8,17 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger
 } from "@envoyos/tide-ui/dropdown-menu"
-import { Input } from "@envoyos/tide-ui/input"
+import { clockValue, parseClockValue } from "@envoyos/tide-ui/format"
+import { useFormat } from "@envoyos/tide-ui/format-provider"
 import { NumberInput } from "@envoyos/tide-ui/number-input"
 import { Switch } from "@envoyos/tide-ui/switch"
 import { AccountAvatar } from "@envoyos/tide-ui/tide/account-avatar"
 import { SettingsRow, SettingsSection } from "@envoyos/tide-ui/tide/settings/settings-section"
-import { format } from "date-fns"
+import { TimePicker } from "@envoyos/tide-ui/time-picker"
 import * as DateTime from "effect/DateTime"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { ChevronDownIcon, GaugeIcon, MoonIcon, PauseIcon } from "lucide-react"
-import { type ChangeEvent, useCallback, useMemo } from "react"
+import { useCallback, useMemo } from "react"
 import { accountsAtom } from "../../../atoms/accounts.ts"
 import { useAccountRef } from "../../../hooks/useAccountRef.ts"
 import { useNow } from "../../../hooks/useNow.ts"
@@ -34,6 +35,7 @@ type Change = (change: SettingsChange) => Promise<boolean>
 /** When Telegram may message: a pause, quiet hours and a daily cap. */
 export function TelegramTiming({ settings, onChange }: { readonly settings: Settings; readonly onChange: Change }) {
   const notifications = settings.notifications
+  const format = useFormat()
   const now = useNow(60_000)
   const pausedUntil = notifications.pausedUntil === null ? null : DateTime.toDateUtc(notifications.pausedUntil)
   const paused = pausedUntil !== null && pausedUntil.getTime() > now
@@ -60,7 +62,7 @@ export function TelegramTiming({ settings, onChange }: { readonly settings: Sett
         icon={PAUSE}
         title="Pause alerts"
         description={paused
-          ? `Paused until ${format(pausedUntil, "EEE d MMM, HH:mm")}.`
+          ? `Paused until ${format.dateTime(pausedUntil, { weekday: true })}.`
           : undefined}
       >
         {paused ?
@@ -136,30 +138,28 @@ function PauseItem({ hours, label, notifications, onChange, now }: {
 
 function QuietHoursFields({ settings, onChange }: { readonly settings: Settings; readonly onChange: Change }) {
   const hours = settings.quietHours ?? QUIET_DEFAULT
-  const setFrom = useCallback((event: ChangeEvent<HTMLInputElement>) => {
-    const from = event.target.value
-    if (from !== "" && from !== hours.to) void onChange({ quietHours: { from, to: hours.to } })
+  const setFrom = useCallback((minutes: number) => {
+    const from = clockValue(minutes)
+    if (from !== hours.to) void onChange({ quietHours: { from, to: hours.to } })
   }, [hours.to, onChange])
-  const setTo = useCallback((event: ChangeEvent<HTMLInputElement>) => {
-    const to = event.target.value
-    if (to !== "" && to !== hours.from) void onChange({ quietHours: { from: hours.from, to } })
+  const setTo = useCallback((minutes: number) => {
+    const to = clockValue(minutes)
+    if (to !== hours.from) void onChange({ quietHours: { from: hours.from, to } })
   }, [hours.from, onChange])
   return (
     <span className="flex min-w-0 flex-1 items-center gap-1.5 text-[13px] text-fg-muted">
-      <Input
-        type="time"
+      <TimePicker
         aria-label="Quiet from"
-        value={hours.from}
-        onChange={setFrom}
+        value={parseClockValue(hours.from) ?? null}
+        onValueChange={setFrom}
         size="sm"
         className="min-w-0 flex-1 sm:w-[128px]"
       />
       to
-      <Input
-        type="time"
+      <TimePicker
         aria-label="Quiet until"
-        value={hours.to}
-        onChange={setTo}
+        value={parseClockValue(hours.to) ?? null}
+        onValueChange={setTo}
         size="sm"
         className="min-w-0 flex-1 sm:w-[128px]"
       />
@@ -171,8 +171,8 @@ function QuietHoursFields({ settings, onChange }: { readonly settings: Settings;
 export function TelegramAlerts({ settings, onChange }: { readonly settings: Settings; readonly onChange: Change }) {
   const accounts = useAtomValue(accountsAtom)
   const notifications = settings.notifications
-  const setBriefAt = useCallback((event: ChangeEvent<HTMLInputElement>) => {
-    if (event.target.value !== "") void onChange({ notifications: { ...notifications, briefAt: event.target.value } })
+  const setBriefAt = useCallback((minutes: number) => {
+    void onChange({ notifications: { ...notifications, briefAt: clockValue(minutes) } })
   }, [notifications, onChange])
 
   return (
@@ -202,11 +202,10 @@ export function TelegramAlerts({ settings, onChange }: { readonly settings: Sett
       {notifications.alerts.brief ?
         (
           <SettingsRow title="Brief time">
-            <Input
-              type="time"
+            <TimePicker
               aria-label="Brief time"
-              value={notifications.briefAt}
-              onChange={setBriefAt}
+              value={parseClockValue(notifications.briefAt) ?? null}
+              onValueChange={setBriefAt}
               size="sm"
               className="w-[128px]"
             />

@@ -97,6 +97,7 @@ describe("numbers", () => {
 
 describe("zoneName", () => {
   it.each([
+    ["Europe/London", "London, Europe"],
     ["Asia/Calcutta", "Kolkata, Asia"],
     ["America/Argentina/Buenos_Aires", "Buenos Aires, America, Argentina"],
     ["UTC", "UTC"]

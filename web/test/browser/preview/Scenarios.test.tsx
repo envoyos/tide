@@ -101,6 +101,25 @@ describe("preview, heavy's log", () => {
   })
 })
 
+describe("preview, the owner's clock", () => {
+  let router: Awaited<ReturnType<typeof open>>
+  beforeAll(async () => {
+    router = await open("heavy")
+  })
+
+  it("is 24-hour until the owner picks 12-hour in Settings, and every screen follows it", async () => {
+    await router.navigate({ to: "/settings/agent" })
+    await expect.element(page.getByText("Sunday 18:00")).toBeVisible()
+
+    await router.navigate({ to: "/settings/general" })
+    await userEvent.click(page.getByRole("combobox", { name: "Clock" }))
+    await userEvent.click(page.getByRole("option", { name: "12-hour (9:30 PM)" }))
+    await router.navigate({ to: "/settings/agent" })
+
+    await expect.element(page.getByText("Sunday 6:00 PM")).toBeVisible()
+  })
+})
+
 describe("preview, sharing a draft for review", () => {
   const dialog = page.getByRole("dialog")
   const review = page.getByRole("region", { name: "Draft for review" })
