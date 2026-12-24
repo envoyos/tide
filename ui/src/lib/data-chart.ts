@@ -118,13 +118,11 @@ export function axisTicks(low: number, high: number, count: number, integers = f
   const unit = 1000 ** Math.min(4, Math.max(0, Math.floor(Math.log10(biggest) / 3)))
   const compactDigits = decimalsOf(step / unit)
   const compact = biggest >= 10_000 && compactDigits <= (biggest >= 1_000_000 ? 2 : 1)
-  const formatter = new Intl.NumberFormat(
-    "en",
-    compact ?
-      { notation: "compact", maximumFractionDigits: compactDigits } :
-      { maximumFractionDigits: decimalsOf(step) }
-  )
-  return { values, format: (value) => formatter.format(value) }
+  const fractionDigits = compact ? compactDigits : digits
+  return {
+    values,
+    format: (value) => compact ? numbers.compact(value, { fractionDigits }) : numbers.number(value, { fractionDigits })
+  }
 }
 
 export function compactNumber(value: number): string {
