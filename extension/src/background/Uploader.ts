@@ -4,6 +4,7 @@
 import { EXTENSION_SCOPES } from "@envoyos/tide-domain/Auth"
 import type { PairingCode } from "@envoyos/tide-domain/devices/Pairing"
 import { numbers } from "@envoyos/tide-ui/format"
+import * as Clock from "effect/Clock"
 import * as Context from "effect/Context"
 import * as Effect from "effect/Effect"
 import type * as HttpClientError from "effect/http/HttpClientError"
@@ -169,10 +170,10 @@ export class Uploader extends Context.Service<Uploader, {
           if (rejected) return false
 
           const client = yield* tide.client(connection)
+          const now = yield* Clock.currentTimeMillis
           const body = yield* gzip(
-            JSON.stringify({ batchId: batch.batchId, extension: version, sentAt: Date.now(), records: batch.records })
+            JSON.stringify({ batchId: batch.batchId, extension: version, sentAt: now, records: batch.records })
           )
-          const now = Date.now()
           return yield* client.ingest.upload({ payload: body }).pipe(
             Effect.flatMap((receipt) =>
               Effect.gen(function*() {
@@ -285,7 +286,7 @@ export class Uploader extends Context.Service<Uploader, {
             connection: "unreachable" | "storageFull" | "rateLimited" | "failing" = "unreachable",
             retryAfterSeconds?: number
           ) {
-            const now = Date.now()
+            const now = yield* Clock.currentTimeMillis
             const delay = Math.max(retryDelay(failures, Math.random()), (retryAfterSeconds ?? 0) * 1000)
             yield* writeState({
               ...(yield* readState),
@@ -299,11 +300,12 @@ export class Uploader extends Context.Service<Uploader, {
 
         const refuse = Effect.fnUntraced(function*(connection: string, message: string) {
           const state = yield* readState
+          const now = yield* Clock.currentTimeMillis
           yield* writeState({
             ...state,
             rejected: [...new Set([...state.rejected, connection])],
             ...(connection === state.current ? { connection: "rejected" as const, identity: null } : {}),
-            lastError: { at: Date.now(), message }
+            lastError: { at: now, message }
           })
           return connection !== state.current
         })
@@ -317,7 +319,7 @@ export class Uploader extends Context.Service<Uploader, {
             const before = (yield* readState).lastUpload?.at
             for (let sent = 0; sent < BATCHES_PER_SYNC; sent++) {
               const state = yield* readState
-              if (!force && state.retryAt !== null && state.retryAt > Date.now()) break
+              if (!force && state.retryAt !== null && state.retryAt > (yield* Clock.currentTimeMillis)) break
               const batch = yield* queue.next({ ...BATCH_LIMITS, records: state.batchRecords ?? BATCH_LIMITS.records })
               if (batch === undefined) break
               if (!(yield* upload(batch, state))) break
