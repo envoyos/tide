@@ -43,9 +43,8 @@ function MenuAccount(
 const ALL_ICON = <LayersIcon />
 
 /** The accounts menu behind the scope picker's trigger. */
-export function ScopeMenu({ accounts, label, triggerClassName, children, ...handoff }: MenuHandoff & {
+export function ScopeMenu({ accounts, triggerClassName, children, ...handoff }: MenuHandoff & {
   readonly accounts: ReadonlyArray<Account>
-  readonly label: string
   readonly triggerClassName: string
   readonly children: ReactNode
 }) {
@@ -68,7 +67,6 @@ export function ScopeMenu({ accounts, label, triggerClassName, children, ...hand
       <DropdownMenuTrigger
         variant="ghost"
         size="sm"
-        aria-label={label}
         autoFocus={focus}
         className={triggerClassName}
       >

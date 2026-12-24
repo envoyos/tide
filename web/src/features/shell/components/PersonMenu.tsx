@@ -13,8 +13,8 @@ const TRIGGER =
 // The trigger draws on the first paint; its menu loads once the browser is idle, or when the trigger is pressed.
 const PersonMenuContent = idle(
   async () => (await import("./PersonMenuContent.tsx")).PersonMenuContent,
-  ({ standIn, label, onPress, children }) => (
-    <MenuStandIn standIn={standIn} size="icon-sm" label={label} className={TRIGGER} onPress={onPress}>
+  ({ standIn, onPress, children }) => (
+    <MenuStandIn standIn={standIn} size="icon-sm" className={TRIGGER} onPress={onPress}>
       {children}
     </MenuStandIn>
   )
@@ -32,14 +32,17 @@ export function PersonMenu({ onNavigate }: { readonly onNavigate: (() => void) |
       standIn={standIn}
       onPress={() => setPressed(true)}
       onNavigate={onNavigate}
-      label={`${name}, owner workspace: settings, appearance and sign out`}
       triggerClassName={TRIGGER}
     >
-      <ProfileAvatar name={name} size="sm" />
-      <span className="grid min-w-0 text-start md:max-lg:hidden">
+      <span aria-hidden="true" className="flex shrink-0">
+        <ProfileAvatar name={name} size="sm" />
+      </span>
+      {/* The name is the visible text, so it always holds what the trigger shows (WCAG 2.5.3). */}
+      <span className="grid min-w-0 text-start md:max-lg:sr-only">
         <span className="truncate">{name}</span>
         <span className="text-xs text-fg-muted">Owner workspace</span>
       </span>
+      <span className="sr-only">, settings, appearance and sign out</span>
       <EllipsisIcon aria-hidden="true" className="ms-auto md:max-lg:hidden" />
     </PersonMenuContent>
   )

@@ -23,6 +23,7 @@ import {
 import { Avatar } from "../../avatar.tsx"
 import type { HourCycle } from "../../format.ts"
 import { cn } from "../../lib/cn.ts"
+import { initialsOf } from "../../lib/display-types.ts"
 import { ease } from "../../lib/motion.ts"
 import { avatarSource } from "../post/media-sources.ts"
 import { minutesOfDay } from "./layout.ts"
@@ -43,15 +44,14 @@ export const blockColors = (color: string): Record<`--${string}`, string> => ({
   "--block-line": `color-mix(in oklab, ${color} 55%, var(--color-bg))`
 })
 
+// The label reads the visible text in its order (time, outcome, text) so the name holds what the block shows
+// (WCAG 2.5.3), then the day and state the face shows only through colour and position.
 const label = (post: BlockPost, handle: string, hourCycle: HourCycle) => {
-  const state = post.state === "posted" ?
-    `posted${post.outcome ? `, ${post.outcome}` : ""}` :
-    post.state === "proposed" ?
-    "suggested time" :
-    "scheduled"
-  return `@${handle}, ${clockText(minutesOfDay(post.start), hourCycle)}, ${
+  const state = post.state === "posted" ? "posted" : post.state === "proposed" ? "suggested time" : "scheduled"
+  const outcome = post.outcome ? `, ${post.outcome}` : ""
+  return `@${handle}, ${clockText(minutesOfDay(post.start), hourCycle)}${outcome}, ${post.text}. ${
     format(post.start, "EEEE")
-  }, ${state}: ${post.text}`
+  }, ${state}`
 }
 
 /** An account's image on a block or a draft: 16px, its colour behind the initial until the image loads. */
@@ -63,7 +63,14 @@ export function BlockAvatar({ account }: { readonly account: CalendarAccount }) 
       size="xs"
       className="size-4 shrink-0 self-center text-[8px] shadow-[0_0_0_1px_var(--color-bg)]"
       {...(account.avatarUrl ? { src: avatarSource(account.avatarUrl, 16) } : {})}
-    />
+    >
+      {/* Drawn, not written: the block's label leads with the handle, and a stray letter would break it. */}
+      <span
+        aria-hidden="true"
+        data-initial={initialsOf(account.handle)}
+        className="before:content-[attr(data-initial)]"
+      />
+    </Avatar>
   )
 }
 
@@ -129,11 +136,12 @@ export function BlockFace({
           {account === undefined ? null : (
             <span className="hidden @[76px]:flex">
               <BlockAvatar account={account} />
+              {" "}
             </span>
           )}
-          <span className={cn("truncate", warn ? "text-warning-fg" : "text-fg-muted")}>{time}</span>
+          <span className={cn("truncate", warn ? "text-warning-fg" : "text-fg-muted")}>{time}</span>{" "}
           {aside ? <span className={cn("truncate", warn ? "text-warning-fg" : "text-fg-muted")}>{aside}</span> : null}
-        </span>
+        </span>{" "}
         <span
           className={cn(
             "line-clamp-2 min-w-0 text-[13px] leading-4 font-medium break-words",

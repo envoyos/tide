@@ -39,8 +39,8 @@ const TRIGGER =
 // The trigger draws on the first paint; its menu loads once the browser is idle, or when the trigger is pressed.
 const ScopeMenu = idle(
   async () => (await import("./ScopeMenu.tsx")).ScopeMenu,
-  ({ standIn, label, onPress, children }) => (
-    <MenuStandIn standIn={standIn} size="sm" label={label} className={TRIGGER} onPress={onPress}>
+  ({ standIn, onPress, children }) => (
+    <MenuStandIn standIn={standIn} size="sm" className={TRIGGER} onPress={onPress}>
       {children}
     </MenuStandIn>
   )
@@ -70,11 +70,12 @@ export function ScopePicker() {
       standIn={standIn}
       onPress={() => setPressed(true)}
       accounts={accounts}
-      label={`Accounts shown: ${shownLabel}`}
       triggerClassName={TRIGGER}
     >
       <Shown accounts={shown.slice(0, 2)} />
-      <span className="min-w-0 flex-1 truncate text-start md:max-lg:hidden">{shownLabel}</span>
+      {/* The name is the visible text, so it always holds what the trigger shows (WCAG 2.5.3). */}
+      <span className="sr-only">Accounts shown:</span>
+      <span className="min-w-0 flex-1 truncate text-start md:max-lg:sr-only">{shownLabel}</span>
       <ChevronDownIcon aria-hidden="true" className="size-4 text-icon md:max-lg:hidden" />
     </ScopeMenu>
   )

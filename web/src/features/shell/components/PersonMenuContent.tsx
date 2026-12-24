@@ -27,9 +27,8 @@ const MOON = <MoonIcon />
 const MANAGE_ACCOUNT = <UserCogIcon />
 
 /** Settings, appearance and the account, behind the person's trigger at the foot of the sidebar. */
-export function PersonMenuContent({ onNavigate, label, triggerClassName, children, ...handoff }: MenuHandoff & {
+export function PersonMenuContent({ onNavigate, triggerClassName, children, ...handoff }: MenuHandoff & {
   readonly onNavigate: (() => void) | undefined
-  readonly label: string
   readonly triggerClassName: string
   readonly children: ReactNode
 }) {
@@ -50,7 +49,6 @@ export function PersonMenuContent({ onNavigate, label, triggerClassName, childre
       <DropdownMenuTrigger
         variant="ghost"
         size="icon-sm"
-        aria-label={label}
         autoFocus={focus}
         className={triggerClassName}
       >

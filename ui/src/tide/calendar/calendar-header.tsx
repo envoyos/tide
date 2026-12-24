@@ -159,8 +159,7 @@ function TrayButton({ tray, compact }: { readonly tray: TrayToggle; readonly com
         onClick={tray.onToggle}
       >
         <CalendarClockIcon aria-hidden="true" className="text-icon-strong" />
-        {compact ? null : <span>To schedule</span>}
-        {count}
+        {compact ? null : <span>To schedule</span>} {count}
       </TooltipTrigger>
       <TooltipContent>
         {tray.open ? "Hide the drafts" : "Drafts waiting for a time"} <Kbd size="sm">D</Kbd>

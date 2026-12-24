@@ -14,12 +14,9 @@ export interface SharePart {
 }
 
 const FILL: Readonly<Record<SeriesSlot, string>> = { 1: "bg-chart-1", 2: "bg-chart-2", 3: "bg-chart-3" }
-// A share printed inside its block: white or near-black by the fill's lightness, so it keeps 4.5:1 in either theme.
-const LABEL: Readonly<Record<SeriesSlot, string>> = {
-  1: "text-white dark:text-[#0b0b0b]",
-  2: "text-[#0b0b0b]",
-  3: "text-[#0b0b0b]"
-}
+// A share printed inside its block: near-black keeps 4.5:1 on every fill in either theme, where white on the first
+// series' light fill reads 3.6:1.
+const LABEL = "text-[#0b0b0b]"
 
 /** A part's share of the whole, rounded to a whole percent. */
 export const shareOf = (value: number, total: number): number => (total === 0 ? 0 : Math.round((value / total) * 100))
@@ -38,7 +35,7 @@ function Block({ part, total }: { readonly part: SharePart; readonly total: numb
       {/* Only a block wide enough for its label prints it; the legend has every number. */}
       {share < 9
         ? null
-        : <span className={cn("text-[12px] leading-none font-semibold tabular", LABEL[part.slot])}>{share}%</span>}
+        : <span className={cn("text-[12px] leading-none font-semibold tabular", LABEL)}>{share}%</span>}
     </span>
   )
 }

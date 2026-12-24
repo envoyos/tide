@@ -17,10 +17,9 @@ export const standInFocused = (handoff: MenuHandoff) =>
   handoff.standIn.current !== null && document.activeElement === handoff.standIn.current
 
 /** A ghost menu trigger drawn exactly as the menu's own, until the menu loads; pressing it asks for the menu. */
-export function MenuStandIn({ standIn, size, label, className, onPress, children }: {
+export function MenuStandIn({ standIn, size, className, onPress, children }: {
   readonly standIn: RefObject<HTMLButtonElement | null>
   readonly size: "sm" | "icon-sm"
-  readonly label: string
   readonly className: string
   readonly onPress: () => void
   readonly children: ReactNode
@@ -31,7 +30,6 @@ export function MenuStandIn({ standIn, size, label, className, onPress, children
       type="button"
       aria-haspopup="menu"
       aria-expanded="false"
-      aria-label={label}
       onClick={onPress}
       className={cn(buttonVariants({ variant: "ghost", size }), className)}
     >
