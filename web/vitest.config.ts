@@ -6,7 +6,11 @@ import { answered, serve } from "./test/browser/commands/serve.ts"
 export default defineConfig({
   test: {
     projects: [
-      { test: { name: "unit", include: ["test/unit/**/*.test.ts"] } },
+      {
+        // The root run resolves workspace packages to their sources. Match it, or this project tests stale builds.
+        ssr: { resolve: { conditions: ["tide-source", "node", "development"] } },
+        test: { name: "unit", include: ["test/unit/**/*.test.ts"] }
+      },
       {
         // A test that imports `src/styles.css` renders with the app's real Tailwind build.
         plugins: [tailwindcss()],
