@@ -7,5 +7,6 @@ export function ScheduleSuggestion(
   { account, ...props }: Omit<ScheduleDialogProps, "slots" | "shading"> & { readonly account: AccountId }
 ) {
   const { slots, shading } = useScheduleSlots(account)
+
   return <ScheduleDialog {...props} slots={slots} {...(shading ? { shading } : {})} />
 }

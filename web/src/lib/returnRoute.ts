@@ -16,12 +16,16 @@ export const rememberRoute = () => {
 
 export function restoreRoute(scope?: string) {
   owner = scope
+
   return Effect.option(Effect.try(() => {
     const saved = sessionStorage.getItem(key)
     sessionStorage.removeItem(key)
+
     if (!scope || !saved || location.pathname !== "/" || location.search || location.hash) return
+
     const value = JSON.parse(saved)
     if (value.owner !== scope || typeof value.href !== "string") return
+
     const route = new URL(value.href)
     if (route.origin === location.origin) history.replaceState(null, "", route.href)
   }))

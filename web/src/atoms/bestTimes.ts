@@ -20,6 +20,7 @@ const NO_GRIDS: ReadonlyMap<string, BestTimesGrid> = new Map()
 export const scopedBestTimesAtom = Atom.make((get): ReadonlyMap<string, BestTimesGrid> => {
   const accounts = get(scopedAccountsAtom)
   if (!AsyncResult.isSuccess(accounts)) return NO_GRIDS
+
   return new Map(accounts.value.flatMap((account) => {
     const grid = get(bestTimesAtom(account.id))
     return AsyncResult.isSuccess(grid) ? [[account.id as string, grid.value] as const] : []

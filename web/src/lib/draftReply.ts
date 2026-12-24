@@ -24,6 +24,7 @@ export type DraftReply = typeof DraftReply.Type
 export const replyInput = (draft: DraftReply, target: XPostId): SuggestionInput => {
   const text = draft.text.trim()
   const angle = text.slice(0, POST_LIMIT).replace(/[\uD800-\uDBFF]$/, "").trim()
+
   return {
     account: draft.account,
     kind: "reply",

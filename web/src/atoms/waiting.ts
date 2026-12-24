@@ -37,6 +37,7 @@ const pageAtom = Atom.family((account: AccountId) =>
 export const waitingAtom = Atom.family((account: AccountId) =>
   Atom.make((get) => {
     const leaving = get(leavingWaitingAtom)
+
     return AsyncResult.map(
       get(pageAtom(account)),
       (page): ReadonlyArray<WaitingPerson> => page.items.filter((waiting) => leaving[waitingKey(waiting)] === undefined)
@@ -62,6 +63,7 @@ export const markDoneAtom = Atom.family((_key: string) =>
   TideApiClient.runtime.fn(
     Effect.fnUntraced(function*(input: { readonly accountId: AccountId; readonly xUserId: XUserId }) {
       const client = yield* TideApiClient
+
       // A Done can be sent as the page goes away (see `heldDones`): `keepalive` lets the request outlive it.
       yield* client.people.done({ params: { xUserId: input.xUserId }, payload: { account: input.accountId } }).pipe(
         Effect.provideService(

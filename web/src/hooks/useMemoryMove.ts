@@ -13,6 +13,7 @@ import { useIsolatedWrite } from "./useIsolatedWrite.ts"
 export function useMemoryMove(): (move: MemoryMove, failed: string) => Promise<boolean> {
   const move = useIsolatedWrite(memoryMoveAtom)
   const haptic = useHaptics()
+
   return useCallback((next: MemoryMove, failed: string) =>
     move(next).then((exit) => {
       if (Exit.isSuccess(exit)) {

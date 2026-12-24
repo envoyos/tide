@@ -36,7 +36,9 @@ const reconnectSchedule = Schedule.min([Schedule.exponential("1 second"), Schedu
 export const liveEventAtom = TideApiClient.runtime.atom((get) => {
   // Every stream opens with a Refresh. The page has just read everything on the first one, so only later ones count.
   let opened = false
+
   const setConnection = (connection: Connection) => Effect.sync(() => get.set(connectionAtom, connection))
+
   const keysFor = (event: LiveEvent): ReadonlyArray<ReactivityKey> => {
     switch (event._tag) {
       case "Heartbeat":

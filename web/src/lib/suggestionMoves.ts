@@ -38,6 +38,7 @@ export const afterMove = (
 ): ReadonlyArray<Suggestion> =>
   suggestions.flatMap((suggestion) => {
     if (suggestion.id !== move.id) return [suggestion]
+
     switch (move._tag) {
       case "Keep":
         return [new Suggestion({ ...suggestion, status: "kept" })]

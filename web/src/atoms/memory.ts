@@ -41,6 +41,7 @@ export const memoryListAtom = (filters: MemoryFilters) => listFamily(memoryQuery
 
 const listPageAtom = Atom.family((key: string) => {
   const { query, token } = pageOfKey(key)
+
   return TideApiClient.query("memory", "list", {
     query: { ...(JSON.parse(query) as MemoryFilters), pageSize: 50, ...(token === "" ? {} : { pageToken: token }) },
     reactivityKeys: KEYS
@@ -66,6 +67,7 @@ export const memoryHistoryAtom = (account: AccountId | undefined) => historyFami
 const historyPageAtom = Atom.family((key: string) => {
   const { query, token } = pageOfKey(key)
   const { account } = JSON.parse(query) as { readonly account?: AccountId }
+
   return TideApiClient.query("memory", "history", {
     query: {
       ...(account === undefined ? {} : { account }),
@@ -97,6 +99,7 @@ export const memoryMoveAtom = () =>
   TideApiClient.runtime.fn(
     Effect.fnUntraced(function*(move: MemoryMove) {
       const client = yield* TideApiClient
+
       switch (move._tag) {
         case "Write":
           return yield* client.memory.create({ payload: move.input })

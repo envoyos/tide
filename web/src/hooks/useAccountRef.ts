@@ -15,6 +15,7 @@ export function useAccountRef(account: Account): AccountRef {
 /** Every account's ref by its id, for lists that show several accounts. */
 export function useAccountRefs(accounts: ReadonlyArray<Account>): ReadonlyMap<string, AccountRef> {
   const profiles = useAtomValue(accountProfilesAtom)
+
   return useMemo(
     () =>
       new Map(

@@ -22,6 +22,7 @@ const putPart = (url: string, part: Blob, onSent: (bytes: number) => void) =>
   Effect.callback<void, UploadFailed>((resume) => {
     const request = new XMLHttpRequest()
     request.open("PUT", url)
+
     request.upload.onprogress = (event) => onSent(event.loaded)
     request.onload = () =>
       resume(
@@ -30,7 +31,9 @@ const putPart = (url: string, part: Blob, onSent: (bytes: number) => void) =>
           : Effect.fail(new UploadFailed({ status: request.status }))
       )
     request.onerror = () => resume(Effect.fail(new UploadFailed({ status: 0 })))
+
     request.send(part)
+
     return Effect.sync(() => request.abort())
   })
 
@@ -38,6 +41,7 @@ const putPart = (url: string, part: Blob, onSent: (bytes: number) => void) =>
 export function uploadImage(upload: MediaUpload, file: File, onProgress?: (fraction: number) => void) {
   return Effect.forEach(upload.parts, (url, index) => {
     const start = index * upload.partSize
+
     return putPart(url, file.slice(start, start + upload.partSize), (sent) => {
       if (file.size > 0) onProgress?.((start + sent) / file.size)
     })

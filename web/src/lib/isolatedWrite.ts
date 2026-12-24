@@ -18,5 +18,6 @@ export const writeIsolated = <A, E, W>(
   const atom = make()
   const unmount = registry.mount(atom)
   registry.set(atom, value)
+
   return Effect.runPromiseExit(AtomRegistry.getResult(registry, atom, { suspendOnWaiting: true })).finally(unmount)
 }

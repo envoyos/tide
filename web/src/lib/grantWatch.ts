@@ -38,16 +38,20 @@ export function watchGrant(
   const check = Effect.gen(function*() {
     const next = yield* read.pipe(Effect.catch(() => Effect.succeed("unavailable" as const)))
     if (controller.signal.aborted) return
+
     if (next === "unavailable") {
       // A visible app has nothing to hide. A hidden one waits, blank, for an answer.
       if (!document.body.hidden) return
+
       clearTimeout(retry)
       retry = setTimeout(revalidate, backoff)
       backoff = Math.min(backoff * 2, LAST_RETRY_MS)
       return
     }
+
     backoff = FIRST_RETRY_MS
     clearTimeout(retry)
+
     if (typeof next === "string") {
       stop()
       // The same owner can come back by signing in or reloading, and send the Dones still held. A guest can't.
@@ -55,22 +59,26 @@ export function watchGrant(
       else keepHeldDones(Date.now())
       return end(next)
     }
+
     if (next.actor.id !== session.actor.id || next.installation !== session.installation) {
       stop()
       scopeDones()
       return reload()
     }
+
     if (next.revision !== session.revision || next.csrf !== session.csrf) {
       stop()
       // The same owner, with a new release or session: the page that loads next sends them with its own token.
       keepHeldDones(Date.now())
       return reload()
     }
+
     document.body.hidden = document.hidden
   })
 
   function revalidate() {
     if (checking || document.hidden || controller.signal.aborted) return
+
     checking = true
     Effect.runFork(check.pipe(Effect.ensuring(Effect.sync(() => {
       checking = false
@@ -89,5 +97,6 @@ export function watchGrant(
   window.addEventListener("pageshow", (event) => {
     if (event.persisted) revalidate()
   }, options)
+
   return stop
 }

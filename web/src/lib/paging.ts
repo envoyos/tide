@@ -31,6 +31,7 @@ export const pagesFamily = <A, E>(page: (key: string) => Atom.Atom<AsyncResult.A
   Atom.family((key: string) => {
     const { query, token } = pageOfKey(key)
     const tokens = token.split(TOKEN_END)
+
     return Atom.make((get) => tokens.map((each) => get(page(pageKey(query, each)))))
   })
 
@@ -53,11 +54,13 @@ export const loadedOf = <A>(
   tokens: ReadonlyArray<string>
 ): Loaded<A> => {
   const items: Array<A> = []
+
   for (const [index, page] of pages.entries()) {
     if (AsyncResult.isSuccess(page)) {
       items.push(...page.value.items)
       continue
     }
+
     const failed = AsyncResult.isFailure(page)
     return {
       items: index === 0 ? undefined : items,
@@ -67,7 +70,9 @@ export const loadedOf = <A>(
       failedToken: failed ? tokens[index] ?? "" : null
     }
   }
+
   const last = pages.at(-1)
   const next = last !== undefined && AsyncResult.isSuccess(last) ? last.value.nextPageToken : null
+
   return { items, failed: false, more: next === null ? "done" : "idle", next, failedToken: null }
 }

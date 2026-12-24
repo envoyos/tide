@@ -40,6 +40,7 @@ export const uploadImageAtom = Atom.family((_key: string) =>
     Effect.fnUntraced(function*(input: ImageUpload) {
       const client = yield* TideApiClient
       const { sha256Of, uploadImage } = yield* transfer
+
       const contentType = input.file.type as "image/png" | "image/jpeg" | "image/webp" | "image/gif"
       const upload = yield* client.suggestions.upload({
         params: { id: input.id },
@@ -49,8 +50,10 @@ export const uploadImageAtom = Atom.family((_key: string) =>
       yield* uploadImage(upload, input.file, input.onProgress)
 
       const params = { id: input.id, mediaId: upload.mediaId }
+
       return yield* Effect.gen(function*() {
         yield* client.suggestions.confirmMedia({ params, payload: { part: input.part } })
+
         const link = yield* client.media.link({ params: { id: upload.mediaId } })
         return { id: upload.mediaId, url: link.url }
       }).pipe(

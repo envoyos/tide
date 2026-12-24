@@ -47,6 +47,7 @@ export function scopeDones(next?: string) {
   if (scope !== next) {
     for (const key of held.keys()) releaseDone(key)
   }
+
   scope = next
   if (!next) forgetKept()
 }
@@ -57,6 +58,7 @@ const KEPT_MS = 15 * 60_000
 const sendHeld = (key: string) => {
   const entry = held.get(key)
   if (entry === undefined) return
+
   clearTimeout(entry.timer)
   held.delete(key)
   entry.send()
@@ -77,6 +79,7 @@ export const holdDone = (key: string, done: HeldDone, ms: number, send: () => vo
     listening = true
     window.addEventListener("pagehide", sendAllHeld)
   }
+
   clearTimeout(held.get(key)?.timer)
   held.set(key, { done, send, timer: setTimeout(() => sendHeld(key), ms) })
 }
@@ -85,8 +88,10 @@ export const holdDone = (key: string, done: HeldDone, ms: number, send: () => vo
 export const releaseDone = (key: string): boolean => {
   const entry = held.get(key)
   if (entry === undefined) return false
+
   clearTimeout(entry.timer)
   held.delete(key)
+
   return true
 }
 
@@ -94,7 +99,9 @@ export const releaseDone = (key: string): boolean => {
 export const keepHeldDones = (now: number): void => {
   const kept = [...held].map(([key, { done }]) => ({ ...done, key, at: now }))
   for (const key of held.keys()) releaseDone(key)
+
   if (!scope || kept.length === 0) return
+
   const value = Schema.encodeSync(KeptDones)({ scope, entries: kept })
   try {
     sessionStorage.setItem(storageKey, value)
@@ -116,6 +123,7 @@ const readKept = (): Option.Option<string> => {
 /** The Dones a previous session in this tab kept, recent enough to send, by key; each is returned once. */
 export const takeKeptDones = (now: number): ReadonlyArray<{ readonly key: string; readonly done: HeldDone }> => {
   const kept = Option.flatMap(readKept(), (value) => Schema.decodeUnknownOption(KeptDones)(value))
+
   return Option.match(kept, {
     onNone: () => [],
     onSome: (dones) =>

@@ -6,11 +6,14 @@ import { type ReactNode, useLayoutEffect, useMemo, useRef, useState } from "reac
 function usePageTop<E extends HTMLElement>() {
   const ref = useRef<E>(null)
   const [top, setTop] = useState(0)
+
   useLayoutEffect(() => {
     const measure = () => {
       if (ref.current !== null) setTop(ref.current.getBoundingClientRect().top + window.scrollY)
     }
+
     measure()
+
     // On the next frame, so the move it makes isn't reported back to the same observation.
     let frame = 0
     const observer = new ResizeObserver(() => {
@@ -18,11 +21,13 @@ function usePageTop<E extends HTMLElement>() {
       frame = requestAnimationFrame(measure)
     })
     observer.observe(document.body)
+
     return () => {
       observer.disconnect()
       cancelAnimationFrame(frame)
     }
   }, [])
+
   return [ref, top] as const
 }
 
@@ -38,6 +43,7 @@ function Row({
   readonly children: ReactNode
 }) {
   const place = useMemo(() => ({ transform: `translateY(${offset}px)` }), [offset])
+
   return (
     <li data-index={index} ref={measure} className="absolute inset-x-0 top-0" style={place}>
       {children}
@@ -70,6 +76,7 @@ export function WindowList<A>({
   readonly className?: string
 }) {
   const [ref, top] = usePageTop<HTMLUListElement>()
+
   // TanStack Virtual returns fresh functions each render by design; the list reads them per render.
   // oxlint-disable-next-line react/incompatible-library
   const virtualizer = useWindowVirtualizer({
@@ -80,6 +87,7 @@ export function WindowList<A>({
     scrollMargin: top,
     getItemKey: (index) => keyOf(items[index]!)
   })
+
   const total = virtualizer.getTotalSize()
   const size = useMemo(() => ({ height: total }), [total])
 

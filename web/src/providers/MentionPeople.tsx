@@ -18,12 +18,14 @@ function Lookup(
   { handle, children }: { readonly handle: string; readonly children: (person: MentionPerson) => ReactNode }
 ) {
   const result = useAtomValue(personAtom(handle))
+
   // Anyone tide hasn't captured (NotFound), and a read that failed, both show the card that only knows the handle.
   const person: MentionPerson = AsyncResult.isSuccess(result) ?
     { _tag: "Known", user: result.value.profile } :
     AsyncResult.isFailure(result) ?
     UNKNOWN :
     LOADING
+
   return children(person)
 }
 

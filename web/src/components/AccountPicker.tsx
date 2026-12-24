@@ -24,6 +24,7 @@ function AccountChip({
 }) {
   const ref = useAccountRef(account)
   const press = useCallback(() => onPick(account.id), [account.id, onPick])
+
   return (
     <Toggle
       pressed={picked}
@@ -56,6 +57,7 @@ export function AccountPicker({
   readonly className?: string
 }) {
   if (accounts.length < 2) return null
+
   return (
     <fieldset className={cn("flex min-w-0 flex-wrap items-center gap-2", className)}>
       <legend className="sr-only">Account</legend>

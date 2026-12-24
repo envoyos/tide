@@ -12,21 +12,27 @@ export type InitialReads = Partial<Pick<typeof Launch.Type, "current" | "account
 
 // Each query can consume its own seed once. Later invalidations always read from Tide.
 const reads = new WeakMap<AtomRegistry.AtomRegistry, InitialReads>()
+
 export const seed = (registry: AtomRegistry.AtomRegistry, initial: InitialReads) => reads.set(registry, initial)
+
 export function take<K extends keyof InitialReads>(registry: AtomRegistry.AtomRegistry, key: K) {
   const initial = reads.get(registry)
   if (!initial) return undefined
+
   const value = initial[key]
   delete initial[key]
+
   return value
 }
 
 /** A transport outage may retain the last read inside this grant. A refusal cannot. */
 export function duringRefresh<A, E>(result: AsyncResult.AsyncResult<A, E>): AsyncResult.AsyncResult<A, E> {
   if (!AsyncResult.isFailure(result) || Option.isNone(result.previousSuccess)) return result
+
   const error = Option.getOrUndefined(Cause.findErrorOption(result.cause))
   if (isRetryable(error) || (isHttpClientError(error) && error.reason._tag === "TransportError")) {
     return result.previousSuccess.value
   }
+
   return result
 }

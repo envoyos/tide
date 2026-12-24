@@ -22,6 +22,7 @@ export function usePaged<A, E>(
   query: string
 ): Paged<A> {
   const registry = useContext(RegistryContext)
+
   const [state, setState] = useState<{ readonly query: string; readonly tokens: ReadonlyArray<string> }>(() => ({
     query,
     tokens: [""]
@@ -34,6 +35,7 @@ export function usePaged<A, E>(
     if (next === null || tokens.includes(next)) return
     setState({ query, tokens: [...tokens, next] })
   }, [next, query, tokens])
+
   const retry = useCallback(() => {
     if (failedToken !== null) registry.refresh(page(pageKey(query, failedToken)))
   }, [failedToken, page, query, registry])

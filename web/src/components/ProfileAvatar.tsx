@@ -14,5 +14,6 @@ export function ProfileAvatar({ name, size }: { readonly name: string; readonly 
       image === null ? undefined : `data:image/jpeg;base64,${Schema.encodeSync(Schema.Uint8ArrayFromBase64)(image)}`,
     [image]
   )
+
   return <Avatar name={name} size={size} {...(src ? { src } : {})} />
 }

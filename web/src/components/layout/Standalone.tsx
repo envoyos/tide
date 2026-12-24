@@ -26,6 +26,7 @@ export function Standalone({
   readonly footer?: ReactNode
 }) {
   const reduced = useReducedMotion()
+
   return (
     <div className="flex min-h-dvh flex-col bg-bg">
       <header className="flex h-16 items-center px-5 pt-[env(safe-area-inset-top)] sm:px-8">

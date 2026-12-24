@@ -12,6 +12,7 @@ import { retryable } from "../lib/retryable.ts"
 /** The user's active X accounts, oldest first. */
 export const accountsAtom = TideApiClient.runtime.atom((get) => {
   const initial = take(get.registry, "accounts")
+
   return initial === undefined
     ? TideApiClient.use((client) => client.accounts.list({ query: {} }))
     : Effect.succeed(initial)
@@ -31,6 +32,7 @@ export const accountScopeAtom = Atom.make<AccountScope>(ALL_ACCOUNTS).pipe(Atom.
 /** The accounts the screens show now: every account, or the ones picked. */
 export const scopedAccountsAtom = retryable((get) => {
   const scope = get(accountScopeAtom)
+
   return AsyncResult.map(get(accountsAtom), (accounts) => accountsInScope(accounts, scope))
 })
 
@@ -39,6 +41,7 @@ const NO_PROFILES: ReadonlyMap<string, AccountXProfile | null> = new Map()
 /** Each account's captured X profile by its id; empty until the overviews load, so avatars fall back to initials. */
 export const accountProfilesAtom = Atom.make((get): ReadonlyMap<string, AccountXProfile | null> => {
   const overviews = get(accountOverviewsAtom)
+
   return AsyncResult.isSuccess(overviews) ?
     new Map(overviews.value.map((overview) => [overview.account.id as string, overview.profile])) :
     NO_PROFILES

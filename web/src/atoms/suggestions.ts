@@ -38,6 +38,7 @@ export const moveSuggestionAtom = (account: AccountId) =>
       Effect.fnUntraced(function*(move: SuggestionMove) {
         const client = yield* TideApiClient
         const params = { id: move.id }
+
         switch (move._tag) {
           case "Keep":
             yield* client.suggestions.keep({ params })

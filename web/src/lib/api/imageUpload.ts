@@ -11,5 +11,6 @@ export function uploadProblem(error: unknown) {
   if (error instanceof Conflict && error.reason === "storageFull") {
     return "Storage is full. Open Settings, then Storage, to check available space."
   }
+
   return "Check the connection and try again."
 }

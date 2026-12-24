@@ -38,6 +38,7 @@ function AccountOption({
 }) {
   const ref = useAccountRef(account)
   const press = useCallback(() => onPick(account.id), [account.id, onPick])
+
   return (
     <Toggle
       pressed={picked}
@@ -93,12 +94,15 @@ function Composer({
       })
     }
   })
+
   const picked = useStore(form.store, (state) => state.values.account)
   const account = replyingAs(accounts, picked, preferred)
+
   // An account that leaves the list while the form is open hands the reply to the one shown in its place.
   useEffect(() => {
     if (account !== picked) form.setFieldValue("account", account)
   }, [account, form, picked])
+
   // Checked again as it changes, so "Write the reply first" clears once it is written.
   const textField = useField({ form, name: "text", validators: TEXT_CHECKS })
   const text = textField.state.value
@@ -198,6 +202,7 @@ export function DraftReplyDialog({
   const change = useCallback((open: boolean) => {
     if (!open) onClose()
   }, [onClose])
+
   return (
     <Dialog open={target !== null && accounts.length > 0} onOpenChange={change}>
       <DialogContent className="sm:max-w-[560px]">

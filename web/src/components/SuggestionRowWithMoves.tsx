@@ -85,6 +85,7 @@ export function SuggestionRowWithMoves(
   const registry = use(RegistryContext)
   const removeImage = useIsolatedWrite(removeImageAtom)
   const { id } = suggestion
+
   const editorImages = useMemo((): EditorImages | undefined =>
     !WITH_IMAGES.has(suggestion.kind) ? undefined : {
       known: images,
@@ -94,6 +95,7 @@ export function SuggestionRowWithMoves(
             const atom = uploadImageAtom(crypto.randomUUID())
             const release = registry.mount(atom)
             registry.set(atom, { id, part, file, onProgress })
+
             return { atom, release }
           }),
           ({ atom }) =>
@@ -110,6 +112,7 @@ export function SuggestionRowWithMoves(
                 if (AsyncResult.isSuccess(result)) void removeImage({ id, mediaId: result.value.id })
                 else registry.set(atom, Atom.Interrupt)
               }
+
               release()
             })
         ),
@@ -156,15 +159,18 @@ export function SuggestionRowWithMoves(
     away("done")
     return schedule(at)
   }, [away, schedule])
+
   const skipWith = useCallback((feedback: SkipFeedback) => {
     away("skipped")
     return skip(feedback)
   }, [away, skip])
+
   const save = useCallback((draft: Draft) =>
     edit(draft).then((saved) => {
       if (saved) setOpen((current) => current === "edit" ? null : current)
       return saved
     }), [edit])
+
   const toggle = useCallback((next: boolean) => setOpen((current) => next ? current : null), [])
 
   const editing = open === "edit"
@@ -180,6 +186,7 @@ export function SuggestionRowWithMoves(
       images={editorImages}
     />
   )
+
   const until = useMemo(() => DateTime.toDate(suggestion.expiresAt), [suggestion.expiresAt])
   const scheduledAt = useMemo(
     () => suggestion.scheduledAt === null ? null : DateTime.toDate(suggestion.scheduledAt),

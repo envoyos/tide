@@ -21,11 +21,14 @@ export function useScheduleSlots(account: AccountId): {
   const grid = useAtomValue(bestTimesAtom(account))
   const settings = useAtomValue(settingsAtom)
   const quietHours = AsyncResult.isSuccess(settings) ? settings.value.quietHours : null
+
   // A slot passes on the hour, so the list is read again every few minutes rather than every second.
   const now = useNow(5 * 60_000)
+
   return useMemo(() => {
     if (AsyncResult.isFailure(grid)) return { slots: [], shading: undefined }
     if (!AsyncResult.isSuccess(grid)) return { slots: undefined, shading: undefined }
+
     const known = grid.value
     return {
       slots: nextBestSlots(known, now, quietHours).map((slot) => ({

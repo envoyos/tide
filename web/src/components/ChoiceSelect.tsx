@@ -12,6 +12,7 @@ export function ChoiceSelect<A extends string>({ label, value, choices, onChange
     const choice = choices.find(([key]) => key === next)
     if (choice) onChange(choice[0])
   }, [choices, onChange])
+
   return (
     <Select value={value ?? null} onValueChange={select}>
       <SelectTrigger

@@ -8,6 +8,7 @@ import { duringRefresh, take } from "../lib/launch.ts"
 /** Who is signed in; fails with `Unauthenticated` when nobody is (signed out, expired, or signed out elsewhere). */
 export const currentUserAtom = TideApiClient.runtime.atom((get) => {
   const initial = take(get.registry, "current")
+
   return initial === undefined ? TideApiClient.use((client) => client.session.current()) : Effect.succeed(initial)
 }).pipe(
   TideApiClient.runtime.factory.withReactivity([sessionReactivityKey, liveReactivityKey]),
@@ -16,6 +17,7 @@ export const currentUserAtom = TideApiClient.runtime.atom((get) => {
 
 export const preferencesAtom = TideApiClient.runtime.atom((get) => {
   const initial = take(get.registry, "preferences")
+
   return initial === undefined ? TideApiClient.use((client) => client.me.preferences()) : Effect.succeed(initial)
 }).pipe(
   TideApiClient.runtime.factory.withReactivity([preferencesReactivityKey, liveReactivityKey]),

@@ -18,6 +18,7 @@ type Registry = AtomRegistry.AtomRegistry
 const hide = (registry: Registry, key: string, hidden: boolean) =>
   registry.update(leavingWaitingAtom, (keys): Readonly<Record<string, true>> => {
     const { [key]: _, ...others } = keys
+
     return hidden ? { ...others, [key]: true as const } : others
   })
 
@@ -43,6 +44,7 @@ const tell = (registry: Registry, key: string, done: HeldDone, failed: () => voi
 export function useWaitingDone(): (waiting: WaitingPerson) => void {
   const registry = use(RegistryContext)
   const haptic = useHaptics()
+
   return useCallback((waiting: WaitingPerson) => {
     const key = waitingKey(waiting)
     const done: HeldDone = { accountId: waiting.accountId, xUserId: waiting.person.id, handle: waiting.person.handle }
@@ -65,6 +67,7 @@ export function useWaitingDone(): (waiting: WaitingPerson) => void {
 /** Sends the Dones the last session in this tab kept when it ended before they were sent. Mount once, signed in. */
 export function useSendKeptDones(): void {
   const registry = use(RegistryContext)
+
   useEffect(() => {
     for (const { key, done } of takeKeptDones(Date.now())) {
       hide(registry, key, true)

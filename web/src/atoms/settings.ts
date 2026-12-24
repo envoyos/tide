@@ -9,6 +9,7 @@ import { duringRefresh, take } from "../lib/launch.ts"
 /** The user's time zone, quiet hours and notification settings. */
 export const settingsAtom = TideApiClient.runtime.atom((get) => {
   const initial = take(get.registry, "settings")
+
   return initial === undefined ? TideApiClient.use((client) => client.settings.get()) : Effect.succeed(initial)
 }).pipe(
   TideApiClient.runtime.factory.withReactivity([settingsReactivityKey, liveReactivityKey]),

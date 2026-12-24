@@ -35,6 +35,7 @@ export function Preferences({ children }: { children: ReactNode }) {
   const settings = useAtomValue(settingsAtom)
   const save = useAtomSet(savePreferenceAtom, { mode: "promiseExit" })
   const pending = useRef(Promise.resolve())
+
   const set = useCallback((key: string, value: Schema.Json) => {
     // The shared controls hand any key and JSON: a value that isn't the key's type is never sent.
     const preference = decodePreference({ key, value })
@@ -42,6 +43,7 @@ export function Preferences({ children }: { children: ReactNode }) {
       toast.error({ title: "Couldn't save display settings" })
       return
     }
+
     // Serialize rapid changes so the last account selection survives out-of-order replies.
     pending.current = pending.current
       .then(() => save({ payload: preference.value, reactivityKeys: [preferencesReactivityKey] }))
@@ -51,6 +53,7 @@ export function Preferences({ children }: { children: ReactNode }) {
   }, [save])
 
   useEffect(() => browserRegistry.subscribe(accountScopeAtom, (ids) => set("accounts.selected", [...ids])), [set])
+
   const store = useMemo(() => ({ values: AsyncResult.isSuccess(result) ? result.value : {}, set }), [result, set])
 
   useEffect(() => {

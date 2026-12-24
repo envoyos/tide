@@ -18,10 +18,12 @@ import { Preferences } from "./providers/Preferences.tsx"
 const decodePreferences = Schema.decodeUnknownOption(PreferencesSchema)
 
 initializeTheme("account")
+
 const container = document.getElementById("root")!
 const root = createRoot(container)
 
 const routerCode = Effect.tryPromise(() => import("./router.tsx"))
+
 const mount = Effect.fn("Tide.mount")(
   function*(
     principal: string,
@@ -31,6 +33,7 @@ const mount = Effect.fn("Tide.mount")(
     session?: Exclude<Effect.Success<ReturnType<typeof readIdentity>>, string>
   ) {
     const Boundary = bind(principal, csrf, revision)
+
     if (session) {
       seed(browserRegistry, {
         current: session.summary.current,
@@ -44,6 +47,7 @@ const mount = Effect.fn("Tide.mount")(
       })
       browserRegistry.set(accountScopeAtom, session.summary.selected)
     }
+
     const router = getRouter()
 
     // TanStack Router owns the title after the authenticated app mounts.
@@ -78,26 +82,32 @@ const start = Effect.fn("Tide.start")(function*(url: string, pending?: Promise<R
   }
 
   const [session, code] = yield* Effect.all([readIdentity(url, pending), routerCode], { concurrency: 2 })
+
   if (typeof session === "string") {
     if (session !== "guest" && session !== "signedOut") return root.render(<Access reason={session} />)
+
     const response = yield* Effect.tryPromise((signal) => fetch("/trial/workspace", {
       signal: AbortSignal.any([signal, AbortSignal.timeout(10000)]),
       cache: "no-store",
       credentials: "same-origin",
       redirect: "error"
     }))
+
     if (!response.ok) {
       const reason = response.status === 401 ? "signedOut" : response.status === 403 ? "guest" : "unavailable"
       return root.render(<Access reason={reason} />)
     }
+
     const { openTrial, TrialBoundary } = yield* Effect.tryPromise(() =>
       import("./features/trial/screens/TrialBoundary.tsx")
     )
     const trial = yield* openTrial(response)
+
     scopeDones()
     yield* restoreRoute()
     history.replaceState(null, "", "/")
     document.title = "Tide trial"
+
     return root.render(<TrialBoundary initial={trial} close={(reason) => root.render(<Access reason={reason} />)} />)
   }
 
@@ -105,6 +115,7 @@ const start = Effect.fn("Tide.start")(function*(url: string, pending?: Promise<R
   scopeDones([session.installation, session.actor.id].join(":"))
   yield* restoreRoute([session.installation, session.actor.id, session.revision].join(":"))
   yield* mount(session.actor.id, session.csrf, session.installation + ":" + session.revision, code, session)
+
   watchGrant(readIdentity(url), session, {
     end: (reason) => {
       discardGrant()
@@ -121,6 +132,7 @@ const start = Effect.fn("Tide.start")(function*(url: string, pending?: Promise<R
 
 // The static title names the Home page; until the router owns it, the tab names the app, as Access does.
 document.title = appName
+
 export function openWorkspace(url: string, pending?: Promise<Response | null>) {
   Effect.runFork(
     start(url, pending).pipe(Effect.catch(() => Effect.sync(() => root.render(<Access reason="unavailable" />))))

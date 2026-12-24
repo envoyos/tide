@@ -7,6 +7,7 @@ import * as Atom from "effect/reactivity/Atom"
 /** An atom derived from others, whose refresh reads again each source that failed in its latest run. */
 export const retryable = <A>(read: (get: <B>(atom: Atom.Atom<B>) => B) => A): Atom.Atom<A> => {
   let failed: ReadonlyArray<Atom.Atom<unknown>> = []
+
   return Atom.readable((get) => {
     const failures: Array<Atom.Atom<unknown>> = []
     const value = read((atom) => {
@@ -14,6 +15,7 @@ export const retryable = <A>(read: (get: <B>(atom: Atom.Atom<B>) => B) => A): At
       if (AsyncResult.isAsyncResult(result) && AsyncResult.isFailure(result)) failures.push(atom)
       return result
     })
+
     failed = failures
     return value
   }, (refresh) => {
