@@ -1,0 +1,43 @@
+version: 2
+
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 1
+    groups:
+      actions:
+        patterns: ["*"]
+
+  # Watches the Dockerfile's base image. The BuildKit and PostgreSQL digests in the workflows and in
+  # scripts/test-image.sh are not files Dependabot reads, so they move by hand.
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 1
+    groups:
+      images:
+        patterns: ["*"]
+
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    # Matches minimumReleaseAge and its exclusions in pnpm-workspace.yaml.
+    cooldown:
+      default-days: 1
+      exclude:
+        - effect
+        - "@effect/atom-react"
+        - "@effect/platform-node"
+        - "@effect/platform-node-shared"
+        - "@effect/sql-pg"
+        - "@effect/vitest"
+        - "@envoyos/*"
+    groups:
+      npm:
+        patterns: ["*"]

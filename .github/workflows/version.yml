@@ -6,8 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 
 concurrency:
   group: version-tide
@@ -16,14 +15,22 @@ concurrency:
 jobs:
   version:
     if: github.repository == 'envoyos/tide' && github.ref == 'refs/heads/main' && vars.RELEASE_ENABLED == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write # push the version branch
+      pull-requests: write # open the version pull request
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
+      # The setup installs with --ignore-scripts, so no dependency code runs while this job holds write access.
       - uses: ./.github/actions/setup
       - uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
+        # Pushes through the GitHub API with this token, so checkout keeps no credential on disk.
         with:
+          github-token: ${{ github.token }}
           version-script: pnpm release:version
           pr-title: "chore(release): version Tide"
           commit-message: "chore(release): version Tide"
