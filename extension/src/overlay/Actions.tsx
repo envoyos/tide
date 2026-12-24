@@ -28,11 +28,12 @@ export function Actions({ postId, view, settings, onOpen }: {
         />
       )}
       {settings.ask && (
+        // X's darker blue: its brighter one reads 3.0:1 on X's white theme, at the very edge of 3:1.
         <button
           type="button"
           aria-label="Ask tide"
           title="Ask tide"
-          className="inline-flex size-8 items-center justify-center rounded-full text-[#1d9bf0] hover:bg-hover hover:text-accent focus-ring"
+          className="inline-flex size-8 items-center justify-center rounded-full text-[#1a8cd8] hover:bg-hover hover:text-accent focus-ring"
           onClick={open}
         >
           <DropMark size={19} />
