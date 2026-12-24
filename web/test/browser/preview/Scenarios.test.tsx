@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it } from "@effect/vitest"
+import { afterAll, beforeAll, describe, expect, it, type MockInstance, vi } from "@effect/vitest"
 import { createMemoryHistory, createRouter, RouterProvider } from "@tanstack/react-router"
 import { StrictMode } from "react"
 import { page, userEvent } from "vitest/browser"
@@ -11,6 +11,22 @@ import { routeTree } from "../../../src/routeTree.gen.ts"
 import { mount, unmountAll } from "../mount.ts"
 
 afterAll(unmountAll)
+
+// Preview must never reach a live server. The first install sends what the mock doesn't answer to the page's
+// `fetch`, watched here. Vitest clears a spy's calls before each test, so each test checks its own.
+const passedThrough = vi.spyOn(window, "fetch")
+
+// The mock's answers, watched from above the latest install: a read is in flight until its promise settles. The live
+// stream stays open, so it never counts.
+let served: MockInstance<typeof fetch> | undefined
+const answered = new WeakSet<Promise<Response>>()
+const reading = () =>
+  served?.mock.results.some(({ value }, index) => {
+    if (String(served!.mock.calls[index]![0]).endsWith("/tide/events")) return false
+    const response = value as Promise<Response>
+    void response.finally(() => answered.add(response)).catch(() => {})
+    return !answered.has(response)
+  }) ?? false
 
 const ROUTES = [
   "/home",
@@ -45,6 +61,7 @@ const open = async (scenario: ScenarioId) => {
   await unmountAll()
   sessionStorage.clear()
   install(scenario)
+  served = vi.spyOn(window, "fetch")
   const Boundary = bind("preview", "preview", scenario)
   const router = createRouter({ routeTree, history: createMemoryHistory({ initialEntries: ["/home"] }) })
   mount(document.createElement("div")).render(
@@ -59,12 +76,14 @@ const open = async (scenario: ScenarioId) => {
   return router
 }
 
-// Every skeleton gone and staying gone; then what the screen says.
+const frame = () => new Promise((resolve) => requestAnimationFrame(resolve))
+const busy = () =>
+  reading() || document.querySelector("main") === null || document.querySelector("[aria-label^='Loading']") !== null
+
+// No read in flight and no skeleton, through two frames in which a finished read could start the next; then what the
+// screen says.
 const settled = async () => {
-  const loading = () => document.querySelector("main") === null || document.querySelector("[aria-label^='Loading']")
-  await expect.poll(loading, { timeout: 4_000 }).toBeFalsy()
-  await new Promise((resolve) => setTimeout(resolve, 350))
-  await expect.poll(loading, { timeout: 2_000 }).toBeFalsy()
+  await expect.poll(async () => busy() || (await frame(), await frame(), busy()), { timeout: 6_000 }).toBe(false)
   return document.querySelector("main")!.textContent ?? ""
 }
 
@@ -76,9 +95,11 @@ for (const scenario of ["newPerson", "heavy"] as const) {
     })
 
     for (const to of ROUTES) {
-      it(`${to} loads without a problem`, async () => {
+      it(`${to} loads without a problem or a request past the mock`, async () => {
         await router.navigate({ to })
+
         expect(await settled()).not.toMatch(PROBLEM)
+        expect(passedThrough.mock.calls).toStrictEqual([])
       })
     }
   })
