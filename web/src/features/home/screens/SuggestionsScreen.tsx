@@ -1,3 +1,8 @@
+/**
+ * The Suggestions page: what waits on the owner, by tab and order, with what closed today.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { useAtomRefresh, useAtomValue } from "@effect/atom-react/Hooks"
 import { usePreference } from "@envoyos/react/Preferences"
 import type { Account } from "@envoyos/tide-domain/accounts/Account"
@@ -13,6 +18,7 @@ import * as DateTime from "effect/DateTime"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { WavesIcon } from "lucide-react"
 import { useCallback, useMemo, useState } from "react"
+
 import { scopedAccountsAtom } from "../../../atoms/accounts.ts"
 import { targetsReadAtom } from "../../../atoms/posts.ts"
 import { settingsAtom } from "../../../atoms/settings.ts"
@@ -79,11 +85,25 @@ const renderSample = (shapes: typeof SAMPLE) => (
   </div>
 )
 
+/**
+ * The Suggestions page's URL search params and the callback that replaces them.
+ * @stability unstable
+ * @category models
+ * @since 0.0.1
+ */
 export interface SuggestionsScreenProps {
   readonly search: HomeSearch
   readonly onSearch: (search: HomeSearch) => void
 }
 
+/**
+ * Suggestions waiting for review in the tab and order of `search`. Without an order in the URL it uses the
+ * owner's saved order. Expired suggestions drop out within 30 seconds, and ones that arrive while the page is
+ * open wait behind a pill. Changing the tab or order calls `onSearch` and remembers the order.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function SuggestionsScreen({ search, onSearch }: SuggestionsScreenProps) {
   const accounts = useAtomValue(scopedAccountsAtom)
   const settings = useAtomValue(settingsAtom)
@@ -108,7 +128,10 @@ export function SuggestionsScreen({ search, onSearch }: SuggestionsScreenProps) 
   const [loadedScope, setLoadedScope] = useState<string | null>(null)
   if (shown !== undefined && targetsRead && loadedScope !== scope) setLoadedScope(scope)
   const byId = useMemo(
-    () => new Map<string, Account>(AsyncResult.isSuccess(accounts) ? accounts.value.map((a) => [a.id, a]) : []),
+    () =>
+      new Map<string, Account>(
+        AsyncResult.isSuccess(accounts) ? accounts.value.map((account) => [account.id, account]) : []
+      ),
     [accounts]
   )
 
@@ -184,6 +207,7 @@ export function SuggestionsScreen({ search, onSearch }: SuggestionsScreenProps) 
     )
   }
   const { timeZone } = settings.value
+
   return (
     <Page title="Suggestions" width="column">
       <section aria-label="Suggestions" className="flex flex-col">

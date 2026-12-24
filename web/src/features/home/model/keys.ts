@@ -1,7 +1,16 @@
+/**
+ * Home's single-key shortcuts: the list binds them and the hint lists them.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { appName } from "../../../lib/identity.ts"
-// Home's single-key shortcuts: the list binds them and the hint lists them.
 
-/** J and K move between suggestions; the other keys act on the one in focus. */
+/**
+ * J and K move between suggestions; the other keys act on the one in focus.
+ * @stability unstable
+ * @category constants
+ * @since 0.0.1
+ */
 export const HOME_KEYS = [
   { key: "J", action: "next", label: "Next suggestion" },
   { key: "K", action: "previous", label: "Previous suggestion" },

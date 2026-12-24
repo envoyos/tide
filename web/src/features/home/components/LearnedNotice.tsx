@@ -1,8 +1,14 @@
+/**
+ * The notice that says what the last agent cycle taught memory, and opens "What tide learned".
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { useAtomValue } from "@effect/atom-react/Hooks"
 import { Button } from "@envoyos/tide-ui/button"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { SparklesIcon } from "lucide-react"
 import { useCallback, useMemo, useState } from "react"
+
 import { cyclesAtom } from "../../../atoms/cycles.ts"
 import { memoryHistoryAtom, memoryListAtom } from "../../../atoms/memory.ts"
 import { learnedOf } from "../model/session.ts"
@@ -13,6 +19,9 @@ const WAITING = { status: ["active", "proposed"] } as const
 /**
  * One line when the last cycle wrote, promoted or retired memory, or proposals wait; it opens "What tide learned".
  * Nothing otherwise.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
  */
 export function LearnedNotice() {
   const cycles = useAtomValue(cyclesAtom)

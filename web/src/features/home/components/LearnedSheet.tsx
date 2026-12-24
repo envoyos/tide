@@ -1,3 +1,8 @@
+/**
+ * The "What tide learned" sheet: proposals to decide and what the last cycle changed in memory.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { useAtomValue } from "@effect/atom-react/Hooks"
 import type { MemoryId } from "@envoyos/tide-domain/Ids"
 import type { MemoryEntry } from "@envoyos/tide-domain/memory/Memory"
@@ -6,6 +11,7 @@ import { MemoryRow } from "@envoyos/tide-ui/tide/memory/memory-row"
 import { ProposalRow } from "@envoyos/tide-ui/tide/memory/proposal-row"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { useCallback } from "react"
+
 import { memoryListAtom } from "../../../atoms/memory.ts"
 import { useMemoryMove } from "../../../hooks/useMemoryMove.ts"
 import { appName } from "../../../lib/identity.ts"
@@ -27,6 +33,7 @@ function Proposal({ entry }: { readonly entry: MemoryEntry }) {
       run({ _tag: "Reject", id: entry.id, ...(why === undefined ? {} : { why }) }, "Couldn't turn it down"),
     [entry.id, run]
   )
+
   return <ProposalRow entry={entry} onAccept={accept} onEdit={edit} onReject={reject} />
 }
 
@@ -35,6 +42,7 @@ function Learned({ entry }: { readonly entry: MemoryEntry }) {
   // Undo on what the cycle made active retires it; on what it retired, brings it back.
   const retire = useCallback(() => run({ _tag: "Retire", id: entry.id }, "Couldn't undo it"), [entry.id, run])
   const restore = useCallback(() => run({ _tag: "Restore", id: entry.id }, "Couldn't bring it back"), [entry.id, run])
+
   return entry.status === "retired" ?
     <MemoryRow entry={entry} onRestore={restore} /> :
     <MemoryRow entry={entry} onRetire={retire} />
@@ -43,6 +51,9 @@ function Learned({ entry }: { readonly entry: MemoryEntry }) {
 /**
  * "What tide learned": the proposals waiting on the owner (Accept, Edit, Reject), then what the last cycle wrote,
  * promoted or retired, each with Undo.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
  */
 export function LearnedSheet({ open, onOpenChange, learned }: {
   readonly open: boolean

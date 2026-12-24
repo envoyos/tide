@@ -1,3 +1,8 @@
+/**
+ * One conversation waiting on the owner, as Home lists it.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { postUrl } from "@envoyos/tide-domain/notifications/Messages"
 import type { WaitingPerson } from "@envoyos/tide-domain/people/Person"
 import { unescapeText } from "@envoyos/tide-domain/x/XPost"
@@ -7,10 +12,18 @@ import { AccountAvatar, type AccountRef } from "@envoyos/tide-ui/tide/account-av
 import { PersonChip } from "@envoyos/tide-ui/tide/people/person-chip"
 import { ArrowUpRightIcon, CheckIcon, SparklesIcon } from "lucide-react"
 import { useCallback } from "react"
+
 import { usePersonLink } from "../../../components/RouteLinks.tsx"
 import { useAskAbout } from "../../../hooks/useAskAbout.ts"
 import { useWaitingDone } from "../../../hooks/useWaitingDone.ts"
 
+/**
+ * A person waiting on a reply: who, how long since `date`, their post (which opens on X) and the account
+ * it is for, with Ask, Open in X and Done. Done marks the conversation handled.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function Conversation(
   { entry, account, date }: { readonly entry: WaitingPerson; readonly account: AccountRef; readonly date: Date }
 ) {
@@ -19,6 +32,7 @@ export function Conversation(
   const done = useCallback(() => markDone(entry), [entry, markDone])
   const link = usePersonLink(entry.person.handle)
   const format = useFormat()
+
   return (
     <article className="grid min-w-0 gap-1 py-3">
       <div className="flex items-center justify-between gap-2">

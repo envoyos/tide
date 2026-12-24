@@ -1,12 +1,21 @@
+/**
+ * The tab bar over the Suggestions list.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { Tabs, TabsList, TabsTab } from "@envoyos/tide-ui/tabs"
 import { compactCount } from "@envoyos/tide-ui/tide/figure"
 import { type ReactNode, useCallback, useRef } from "react"
+
 import { useSelectedTabInView } from "../../../hooks/useSelectedTabInView.ts"
 import { HOME_TABS, type HomeTab } from "../model/home.ts"
 
 /**
  * Home's filters as X's timeline tabs across the column, each with how many it holds; on a phone they scroll sideways
  * from edge to edge, keeping the selected one in view.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
  */
 export function HomeTabs({
   actions,
@@ -25,6 +34,7 @@ export function HomeTabs({
   }, [onTab])
   const list = useRef<HTMLDivElement>(null)
   useSelectedTabInView(list, tab)
+
   return (
     <div className="sticky top-[env(safe-area-inset-top)] z-10 -mx-4 flex items-center bg-bg/95 px-2 shadow-[inset_0_-1px_0_var(--color-divider)] backdrop-blur-md">
       <Tabs className="min-w-0 flex-1" value={tab} onValueChange={change}>

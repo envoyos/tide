@@ -1,3 +1,8 @@
+/**
+ * The "Is this the post?" questions for suggestions tide matched to a post without being sure.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { useAtomValue } from "@effect/atom-react/Hooks"
 import type { Account } from "@envoyos/tide-domain/accounts/Account"
 import type { XPostId } from "@envoyos/tide-domain/Ids"
@@ -6,6 +11,7 @@ import { type MatchCandidate, MatchQuestion } from "@envoyos/tide-ui/tide/sugges
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import * as Atom from "effect/reactivity/Atom"
 import { useMemo } from "react"
+
 import { targetPostAtom } from "../../../atoms/posts.ts"
 import { useAccountRef } from "../../../hooks/useAccountRef.ts"
 import { useSuggestionMoves } from "../../../hooks/useSuggestionMoves.ts"
@@ -16,6 +22,7 @@ const NONE = Atom.make(AsyncResult.success<ReadonlyArray<MatchCandidate>>([]))
 const candidatesAtom = Atom.family((key: string) =>
   Atom.make((get) => {
     const pairs = key.split(",").map((pair) => pair.split("=") as [string, string])
+
     return AsyncResult.map(
       AsyncResult.all(pairs.map(([id]) => get(targetPostAtom(id as XPostId)))),
       (cards): ReadonlyArray<MatchCandidate> =>
@@ -52,7 +59,12 @@ function MatchItem({ suggestion, account, timeZone }: {
   )
 }
 
-/** "Is this the post?": one question per suggestion tide matched without being sure. Nothing when there are none. */
+/**
+ * "Is this the post?": one question per suggestion tide matched without being sure. Nothing when there are none.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function HomeMatches({ unsure, accounts, timeZone }: {
   readonly unsure: ReadonlyArray<Suggestion>
   readonly accounts: ReadonlyMap<string, Account>
@@ -63,6 +75,7 @@ export function HomeMatches({ unsure, accounts, timeZone }: {
     <section aria-label="Is this the post?" className="flex flex-col gap-3">
       {unsure.map((suggestion) => {
         const account = accounts.get(suggestion.accountId)
+
         return account === undefined ?
           null :
           <MatchItem key={suggestion.id} suggestion={suggestion} account={account} timeZone={timeZone} />

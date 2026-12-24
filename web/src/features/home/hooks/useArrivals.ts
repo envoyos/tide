@@ -1,3 +1,8 @@
+/**
+ * Holds back suggestions that arrive while Home is open, so rows never move under the reader.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import type { Suggestion } from "@envoyos/tide-domain/suggestions/Suggestion"
 import { useCallback, useMemo, useState } from "react"
 
@@ -7,6 +12,12 @@ interface Seen {
   readonly ids: ReadonlySet<string>
 }
 
+/**
+ * What `useArrivals` answers: the rows to show, the rows held back, and `reveal` to show them.
+ * @stability unstable
+ * @category models
+ * @since 0.0.1
+ */
 export interface Arrivals {
   /** What the list shows: everything waiting when Home opened, and what was revealed since. */
   readonly shown: ReadonlyArray<Suggestion> | undefined
@@ -21,6 +32,9 @@ const NONE: ReadonlyArray<Suggestion> = []
  * Holds back the suggestions that arrive while Home is open, as X holds back new posts, so no row moves under the
  * reader. Everything waiting when Home opens (or when the accounts shown change, or once the list was cleared) counts
  * as seen; a suggestion that leaves and comes back (a refused move rolled back) stays seen.
+ * @stability unstable
+ * @category hooks
+ * @since 0.0.1
  */
 export function useArrivals(waiting: ReadonlyArray<Suggestion> | undefined, scope: string): Arrivals {
   const [seen, setSeen] = useState<Seen | null>(null)
@@ -35,9 +49,11 @@ export function useArrivals(waiting: ReadonlyArray<Suggestion> | undefined, scop
 
   const split = useMemo(() => {
     if (waiting === undefined || seen === null) return { shown: undefined, arrivals: NONE }
+
     const arrivals = waiting
       .filter((entry) => !seen.ids.has(entry.id))
       .toSorted((a, b) => b.createdAt.epochMilliseconds - a.createdAt.epochMilliseconds)
+
     return arrivals.length === 0 ?
       { shown: waiting, arrivals: NONE } :
       { shown: waiting.filter((entry) => seen.ids.has(entry.id)), arrivals }

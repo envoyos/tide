@@ -1,3 +1,8 @@
+/**
+ * The Home page: today's date, each account at a glance, conversations waiting and what is scheduled next.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { TZDate } from "@date-fns/tz"
 import { useAtomRefresh, useAtomValue } from "@effect/atom-react/Hooks"
 import type { Account } from "@envoyos/tide-domain/accounts/Account"
@@ -14,6 +19,7 @@ import { isSameDay } from "date-fns"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { CalendarDaysIcon, ChevronRightIcon, InboxIcon, MessageCircleIcon, UsersIcon } from "lucide-react"
 import { useMemo } from "react"
+
 import { accountOverviewsAtom, accountsAtom, scopedAccountsAtom } from "../../../atoms/accounts.ts"
 import { settingsAtom } from "../../../atoms/settings.ts"
 import { scopedWaitingAtom, waitingKey } from "../../../atoms/waiting.ts"
@@ -75,6 +81,14 @@ const loadingSchedule = (
 const link =
   "inline-flex min-h-10 items-center gap-1 rounded-sm text-sm font-medium text-accent-700 hover:underline focus-ring"
 
+/**
+ * Home. Dates follow the owner's time zone and refresh every 30 seconds. Shows a skeleton with sample accounts
+ * while accounts or settings load, a retryable problem when either fails, and the capture setup until the
+ * extension adds a first account.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function HomeScreen() {
   const accounts = useAtomValue(scopedAccountsAtom)
   const settings = useAtomValue(settingsAtom)
@@ -83,6 +97,7 @@ export function HomeScreen() {
   const now = useNow(30_000)
   const format = useFormat()
   const date = AsyncResult.isSuccess(settings) ? new TZDate(now, settings.value.timeZone) : undefined
+
   return (
     <Page
       title="Home"
@@ -178,7 +193,9 @@ function Overview(
   const upcoming = summary ?
     summary.flatMap((each) => each.upcoming).flatMap((item) => {
       if (!item.scheduledAt || item.scheduledAt.epochMilliseconds < now) return []
+
       const at = new TZDate(item.scheduledAt.epochMilliseconds, zone)
+
       return [{ item, at, search: { week: format.dayKey(at), view: "day" as const } }]
     }).toSorted((a, b) => a.at.getTime() - b.at.getTime()).slice(0, UPCOMING) :
     undefined
@@ -299,6 +316,7 @@ function Overview(
             upcoming.map(({ item, at, search }, index) => {
               const account = refs.get(item.accountId)!
               const first = index === 0 || !isSameDay(at, upcoming[index - 1]!.at)
+
               return (
                 <div key={item.id}>
                   {first && (

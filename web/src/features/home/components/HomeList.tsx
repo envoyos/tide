@@ -1,3 +1,8 @@
+/**
+ * The list of suggestions under one Suggestions tab, with its empty states and keyboard shortcuts.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import type { Account } from "@envoyos/tide-domain/accounts/Account"
 import type { Suggestion } from "@envoyos/tide-domain/suggestions/Suggestion"
 import { Button } from "@envoyos/tide-ui/button"
@@ -5,6 +10,7 @@ import { Empty } from "@envoyos/tide-ui/empty"
 import { BookmarkIcon, FileTextIcon, ListOrderedIcon, PenLineIcon, ReplyIcon, WavesIcon } from "lucide-react"
 import { AnimatePresence } from "motion/react"
 import { type ReactNode, useCallback, useMemo, useRef } from "react"
+
 import { SuggestionRowWithMoves } from "../../../components/SuggestionRowWithMoves.tsx"
 import { useCardKeys } from "../hooks/useCardKeys.ts"
 import { type HomeOrder, type HomeTab, inOrder } from "../model/home.ts"
@@ -28,6 +34,9 @@ const EMPTY: Readonly<Record<HomeTab, { readonly icon: ReactNode; readonly title
 /**
  * The suggestions of one tab in one calm column, like X's timeline, in the order picked. J and K move between them;
  * O, P, L, D, E, N and S act on the one in focus.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
  */
 export function HomeList({ accounts, suggestions, tab, othersWaiting, order, timeZone, onShowAll }: {
   readonly accounts: ReadonlyMap<string, Account>
@@ -58,6 +67,7 @@ export function HomeList({ accounts, suggestions, tab, othersWaiting, order, tim
       <AnimatePresence initial={false}>
         {shown.map((suggestion) => {
           const account = accounts.get(suggestion.accountId)
+
           return account === undefined ? null : (
             <SuggestionRowWithMoves
               key={suggestion.id}

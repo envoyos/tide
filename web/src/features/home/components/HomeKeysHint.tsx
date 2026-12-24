@@ -1,9 +1,20 @@
+/**
+ * The keyboard shortcut hint for Suggestions.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { Kbd } from "@envoyos/tide-ui/kbd"
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@envoyos/tide-ui/popover"
 import { KeyboardIcon } from "lucide-react"
+
 import { HOME_KEYS } from "../model/keys.ts"
 
-/** Suggestions' single-key shortcuts, listed in a popover behind a keyboard icon. Hidden on touch screens. */
+/**
+ * Suggestions' single-key shortcuts, listed in a popover behind a keyboard icon. Hidden on touch screens.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function HomeKeysHint() {
   return (
     <Popover>

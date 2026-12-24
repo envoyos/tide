@@ -1,3 +1,8 @@
+/**
+ * Suggestions closed today, folded under Suggestions, with Undo where it is allowed.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { TZDate } from "@date-fns/tz"
 import { useAtomValue } from "@effect/atom-react/Hooks"
 import type { Account } from "@envoyos/tide-domain/accounts/Account"
@@ -9,6 +14,7 @@ import { ClosedRow } from "@envoyos/tide-ui/tide/suggestions/closed-row"
 import { startOfDay } from "date-fns"
 import * as DateTime from "effect/DateTime"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
+
 import { useAccountRef } from "../../../hooks/useAccountRef.ts"
 import { useSuggestionMoves } from "../../../hooks/useSuggestionMoves.ts"
 import { scopedClosedAtom } from "../atoms/home.ts"
@@ -45,7 +51,13 @@ function ClosedItem({ suggestion, account, timeZone, now }: {
   )
 }
 
-/** "Recently closed": what was posted, skipped or expired today, folded until opened, with Undo where allowed. */
+/**
+ * "Recently closed": what was posted, skipped or expired today, folded until opened, with Undo where allowed. Today
+ * starts at midnight in `timeZone`; nothing renders until the list loads or when it is empty.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function RecentlyClosed({ accounts, timeZone, now }: {
   readonly accounts: ReadonlyMap<string, Account>
   readonly timeZone: string
@@ -54,6 +66,7 @@ export function RecentlyClosed({ accounts, timeZone, now }: {
   const since = startOfDay(new TZDate(now, timeZone)).toISOString()
   const closed = useAtomValue(scopedClosedAtom(since))
   if (!AsyncResult.isSuccess(closed) || closed.value.items.length === 0) return null
+
   const count = `${closed.value.items.length}${closed.value.more ? "+" : ""}`
   return (
     <Collapsible className="flex flex-col">
@@ -65,6 +78,7 @@ export function RecentlyClosed({ accounts, timeZone, now }: {
         <ul className="flex flex-col divide-y divide-divider">
           {closed.value.items.map((suggestion) => {
             const account = accounts.get(suggestion.accountId)
+
             return account === undefined ?
               null :
               <ClosedItem key={suggestion.id} suggestion={suggestion} account={account} timeZone={timeZone} now={now} />
