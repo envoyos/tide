@@ -1,3 +1,8 @@
+/**
+ * Activity's Timeline view: everything the account did, by day and by session.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import type { ActivityItem, ActivityKind, BrowsingSession } from "@envoyos/tide-domain/activity/Activity"
 import type { AccountId } from "@envoyos/tide-domain/Ids"
 import { Button } from "@envoyos/tide-ui/button"
@@ -8,6 +13,7 @@ import { SessionBlock } from "@envoyos/tide-ui/tide/activity/session-block"
 import { LoadProblem } from "@envoyos/tide-ui/tide/load-problem"
 import { FunnelIcon, MousePointerIcon } from "lucide-react"
 import { Fragment, useCallback, useEffect, useMemo, useState } from "react"
+
 import { ListFooter } from "../../../components/ListFooter.tsx"
 import { WindowList } from "../../../components/WindowList.tsx"
 import { useNow } from "../../../hooks/useNow.ts"
@@ -27,8 +33,8 @@ import { LinkedActivityRow } from "./ActivityLinks.tsx"
 const CURSOR = <MousePointerIcon />
 const FUNNEL = <FunnelIcon />
 
-const SAMPLE_ROWS = [0, 1, 2, 3].map((n) => (
-  <li key={n} className="grid grid-cols-[32px_minmax(0,1fr)_auto] items-start gap-3 py-3">
+const SAMPLE_ROWS = [0, 1, 2, 3].map((index) => (
+  <li key={index} className="grid grid-cols-[32px_minmax(0,1fr)_auto] items-start gap-3 py-3">
     <span className="size-8 rounded-[10px]" />
     <span className="flex flex-col gap-1">
       <span className="h-5 w-3/5">Liked a post by someone</span>
@@ -51,10 +57,12 @@ const keyOf = (line: TimelineLine) => line.key
 // Items carry no id, and two can share a time and kind (a double click), so a repeat of one takes a count.
 const itemKeys = (items: ReadonlyArray<ActivityItem>): ReadonlyArray<string> => {
   const seen = new Map<string, number>()
+
   return items.map((item) => {
     const base = `${item.at.epochMilliseconds}-${item.kind}`
     const count = seen.get(base) ?? 0
     seen.set(base, count + 1)
+
     return count === 0 ? base : `${base}-${count}`
   })
 }
@@ -62,6 +70,7 @@ const itemKeys = (items: ReadonlyArray<ActivityItem>): ReadonlyArray<string> => 
 function Events({ group }: { readonly group: SessionGroup }) {
   const runs = clickRuns(group.items)
   const keys = itemKeys(runs.map((run) => run.first))
+
   return runs.map(({ first, repeats }, index) => (
     <Fragment key={keys[index]}>
       <LinkedActivityRow item={first} />
@@ -83,6 +92,7 @@ function Events({ group }: { readonly group: SessionGroup }) {
 
 function Repeats({ items }: { readonly items: ReadonlyArray<ActivityItem> }) {
   const keys = itemKeys(items)
+
   return items.map((item, index) => <LinkedActivityRow key={keys[index]} item={item} />)
 }
 
@@ -104,6 +114,7 @@ function Line({ line }: { readonly line: TimelineLine }) {
     return <h2 className="px-0.5 pt-3 text-[15px] leading-5 font-semibold text-fg">{line.label}</h2>
   }
   const { group } = line
+
   return group.session === null ?
     <Loose group={group} /> :
     (
@@ -146,6 +157,9 @@ function useCoveringSessions(account: AccountId, items: ReadonlyArray<ActivityIt
 /**
  * Everything one account did on X, newest first, by day and then by session: each session's summary over its rows.
  * Older pages load as the reader nears the end.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
  */
 export function TimelineView({
   account,
@@ -192,6 +206,7 @@ export function TimelineView({
       ) :
       <Empty icon={FUNNEL} title="No activity matches these filters" actions={showAll} />
   }
+
   return (
     <div className="flex flex-col gap-3">
       <WindowList items={lines} keyOf={keyOf} estimate={360} render={renderLine} label="Sessions" />

@@ -1,3 +1,8 @@
+/**
+ * Activity's Reading view.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import type { ReadPost } from "@envoyos/tide-domain/activity/Activity"
 import type { AccountId } from "@envoyos/tide-domain/Ids"
 import { Badge } from "@envoyos/tide-ui/badge"
@@ -7,6 +12,7 @@ import { LoadProblem } from "@envoyos/tide-ui/tide/load-problem"
 import { PostCard } from "@envoyos/tide-ui/tide/post/post-card"
 import { EyeIcon, NewspaperIcon } from "lucide-react"
 import { useMemo } from "react"
+
 import { ListFooter } from "../../../components/ListFooter.tsx"
 import { usePostLink } from "../../../components/RouteLinks.tsx"
 import { WindowList } from "../../../components/WindowList.tsx"
@@ -36,6 +42,7 @@ function ReadCard({ read }: { readonly read: ReadPost }) {
       {read.engaged ? null : <Badge size="sm" className="ms-1">Didn't engage</Badge>}
     </>
   ), [read])
+
   return <PostCard card={read.card} context={context} {...(link === undefined ? {} : { link })} />
 }
 
@@ -45,6 +52,9 @@ const renderRead = (read: ReadPost) => <ReadCard read={read} />
 /**
  * The posts that held the user, newest read first: each as X showed it, with how long and how often it was read, and
  * whether they did anything with it. `unengaged` keeps only the ones read and left alone.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
  */
 export function ReadingView({
   account,
@@ -77,6 +87,7 @@ export function ReadingView({
         />
       )
   }
+
   return (
     <div className="flex flex-col gap-3">
       <WindowList items={shown} keyOf={keyOf} gap={0} estimate={220} render={renderRead} label="Posts read" />

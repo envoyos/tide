@@ -1,3 +1,8 @@
+/**
+ * Activity's Links view.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import type { AccountId } from "@envoyos/tide-domain/Ids"
 import { Empty } from "@envoyos/tide-ui/empty"
 import { Skeleton } from "@envoyos/tide-ui/skeleton"
@@ -5,6 +10,7 @@ import { LinkGroup } from "@envoyos/tide-ui/tide/activity/link-group"
 import { LoadProblem } from "@envoyos/tide-ui/tide/load-problem"
 import { LinkIcon } from "lucide-react"
 import { useMemo } from "react"
+
 import { ListFooter } from "../../../components/ListFooter.tsx"
 import { useNow } from "../../../hooks/useNow.ts"
 import { usePaged } from "../../../hooks/usePaged.ts"
@@ -29,7 +35,12 @@ const SAMPLE = (
 )
 const MORE = <Skeleton loading label="Loading more links">{SAMPLE}</Skeleton>
 
-/** The links the user opened from X, as an automatic reading list: by site, each as its card. */
+/**
+ * The links the user opened from X, as an automatic reading list: by site, each as its card.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function LinksView({ account }: { readonly account: AccountId }) {
   const now = new Date(useNow(60_000))
   const list = usePaged(linksPages.pages, linksPages.page, JSON.stringify({ account }))
@@ -46,6 +57,7 @@ export function LinksView({ account }: { readonly account: AccountId }) {
       />
     )
   }
+
   return (
     <div className="flex flex-col gap-8">
       {groups.map((group) => <LinkGroup key={group.domain} domain={group.domain} links={group.links} now={now} />)}

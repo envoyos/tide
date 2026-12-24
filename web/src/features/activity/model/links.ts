@@ -1,9 +1,18 @@
-// Links opened from X, grouped by the site they went to.
+/**
+ * Links opened from X, grouped by the site they went to.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import type { OpenedLink } from "@envoyos/tide-domain/activity/Activity"
 
 const hostOf = (href: string): string => URL.parse(href)?.hostname.replace(/^www\./, "") ?? href
 
-/** One site and the links opened on it, newest first. */
+/**
+ * One site and the links opened on it, newest first.
+ * @stability unstable
+ * @category models
+ * @since 0.0.1
+ */
 export interface DomainLinks {
   readonly domain: string
   readonly links: ReadonlyArray<OpenedLink>
@@ -12,6 +21,9 @@ export interface DomainLinks {
 /**
  * The links (newest first) by site: the site opened most often first, ties by the most recent. A link card's domain
  * names the site when X gave one; the link's host otherwise.
+ * @stability unstable
+ * @category combinators
+ * @since 0.0.1
  */
 export const byDomain = (links: ReadonlyArray<OpenedLink>): ReadonlyArray<DomainLinks> => {
   const groups = new Map<string, Array<OpenedLink>>()
@@ -21,6 +33,7 @@ export const byDomain = (links: ReadonlyArray<OpenedLink>): ReadonlyArray<Domain
     if (group === undefined) groups.set(domain, [link])
     else group.push(link)
   }
+
   return [...groups.entries()]
     .map(([domain, entries]) => ({ domain, links: entries }))
     .sort((a, b) =>

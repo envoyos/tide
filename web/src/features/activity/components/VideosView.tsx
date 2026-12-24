@@ -1,3 +1,8 @@
+/**
+ * Activity's Videos view.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import type { VideoWatched } from "@envoyos/tide-domain/activity/Activity"
 import type { AccountId } from "@envoyos/tide-domain/Ids"
 import { Empty } from "@envoyos/tide-ui/empty"
@@ -5,6 +10,7 @@ import { Skeleton } from "@envoyos/tide-ui/skeleton"
 import { VideoWatchRow } from "@envoyos/tide-ui/tide/activity/video-watch-row"
 import { LoadProblem } from "@envoyos/tide-ui/tide/load-problem"
 import { CirclePlayIcon } from "lucide-react"
+
 import { ListFooter } from "../../../components/ListFooter.tsx"
 import { usePostLink } from "../../../components/RouteLinks.tsx"
 import { usePaged } from "../../../hooks/usePaged.ts"
@@ -32,10 +38,16 @@ const MORE = <Skeleton loading label="Loading more videos">{SAMPLE_ROW}</Skeleto
 
 function Row({ video }: { readonly video: VideoWatched }) {
   const link = usePostLink(video.post?.post.id)
+
   return <VideoWatchRow video={video} {...(link === undefined ? {} : { link })} />
 }
 
-/** The videos the user played on X, newest first, each with how far it was watched. */
+/**
+ * The videos the user played on X, newest first, each with how far it was watched.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function VideosView({ account }: { readonly account: AccountId }) {
   const list = usePaged(videosPages.pages, videosPages.page, JSON.stringify({ account }))
 
@@ -50,6 +62,7 @@ export function VideosView({ account }: { readonly account: AccountId }) {
       />
     )
   }
+
   return (
     <div className="flex flex-col gap-3">
       <ul className="rounded-[14px] bg-bg px-4 shadow-card sm:px-5 dark:bg-bg-2 [&>li+li]:shadow-[inset_0_1px_0_var(--color-hairline)]">

@@ -1,3 +1,8 @@
+/**
+ * The Activity screen: what one account did on X, as the extension saw it, in five views.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { useAtomRefresh, useAtomValue } from "@effect/atom-react/Hooks"
 import type { Account } from "@envoyos/tide-domain/accounts/Account"
 import type { ActivityKind } from "@envoyos/tide-domain/activity/Activity"
@@ -10,6 +15,7 @@ import { LoadProblem } from "@envoyos/tide-ui/tide/load-problem"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { MousePointerIcon } from "lucide-react"
 import { useCallback, useMemo } from "react"
+
 import { scopedAccountsAtom } from "../../../atoms/accounts.ts"
 import { settingsAtom } from "../../../atoms/settings.ts"
 import { AccountPicker } from "../../../components/AccountPicker.tsx"
@@ -50,6 +56,7 @@ function LastSeen({ account }: { readonly account: AccountId }) {
   const now = useNow(60_000)
   const format = useFormat()
   const latest = AsyncResult.isSuccess(sessions) ? sessions.value.items[0] : undefined
+
   return latest === undefined ?
     " " :
     `Last on X ${format.ago(latest.endedAt.epochMilliseconds, now)}`
@@ -93,6 +100,7 @@ function ActivityBody({
     ),
     [accounts, account, pickAccount]
   )
+
   return (
     <Page title="Activity" sub={lastSeen} actions={picker}>
       <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[minmax(0,1fr)_280px] lg:gap-6">
@@ -195,6 +203,13 @@ function ActivityContent({
   return <ActivityBody accounts={accounts.value} search={search} onSearch={onSearch} />
 }
 
+/**
+ * Shows the Activity screen for the URL's search params. With no accounts yet it says how to add one; otherwise it
+ * waits for the owner's settings, so every day and time reads in their zone.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function ActivityScreen(props: Parameters<typeof ActivityContent>[0]) {
   return <ActivityContent {...props} />
 }

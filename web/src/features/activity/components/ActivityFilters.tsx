@@ -1,8 +1,14 @@
+/**
+ * The filter chips above the timeline and the reading list.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import type { ActivityKind } from "@envoyos/tide-domain/activity/Activity"
 import { cn } from "@envoyos/tide-ui/lib/cn"
 import { SegmentedControl, SegmentedControlItem } from "@envoyos/tide-ui/segmented-control"
 import { Toggle } from "@envoyos/tide-ui/toggle"
 import { useCallback } from "react"
+
 import { type Dwell, DWELLS, KINDS } from "../model/search.ts"
 
 // The inbox's chips: small cards on the canvas, the one picked in the accent.
@@ -26,10 +32,16 @@ function KindChip({
   readonly onKind: (kind: ActivityKind) => void
 }) {
   const press = useCallback(() => onKind(kind), [kind, onKind])
+
   return <Toggle pressed={pressed} onPressedChange={press} className={CHIP}>{label}</Toggle>
 }
 
-/** The timeline's kinds as chips: none pressed shows everything; each press adds or takes away a kind. */
+/**
+ * The timeline's kinds as chips: none pressed shows everything; each press adds or takes away a kind.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function KindFilters({
   kinds,
   onClear,
@@ -53,7 +65,12 @@ export function KindFilters({
   )
 }
 
-/** The reading list's filters: how long a post held the user, and only those read and left alone. */
+/**
+ * The reading list's filters: how long a post held the user, and only those read and left alone.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function ReadingFilters({
   dwell,
   unengaged,
@@ -69,6 +86,7 @@ export function ReadingFilters({
     const picked = DWELLS.find(([each]) => String(each) === value)
     if (picked !== undefined) onDwell(picked[0])
   }, [onDwell])
+
   return (
     <div role="toolbar" aria-label="Reading filters" className={ROW}>
       <SegmentedControl size="md" value={String(dwell)} onValueChange={change} aria-label="Read for at least">

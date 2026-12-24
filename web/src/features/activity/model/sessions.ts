@@ -1,15 +1,29 @@
-// The timeline grouped the way people remember browsing: by day, then by session.
+/**
+ * The timeline grouped the way people remember browsing: by day, then by session.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import type { ActivityItem, BrowsingSession } from "@envoyos/tide-domain/activity/Activity"
 import type { Format } from "@envoyos/tide-ui/format"
 
-/** A session and what was done in it; `session` is `null` for things done outside any session tide saw. */
+/**
+ * A session and what was done in it; `session` is `null` for things done outside any session tide saw.
+ * @stability unstable
+ * @category models
+ * @since 0.0.1
+ */
 export interface SessionGroup {
   readonly key: string
   readonly session: BrowsingSession | null
   readonly items: ReadonlyArray<ActivityItem>
 }
 
-/** A line of the timeline: a day's heading, or a session under it. */
+/**
+ * A line of the timeline: a day's heading, or a session under it.
+ * @stability unstable
+ * @category models
+ * @since 0.0.1
+ */
 export type TimelineLine =
   | { readonly _tag: "Day"; readonly key: string; readonly label: string }
   | { readonly _tag: "Session"; readonly key: string; readonly group: SessionGroup }
@@ -25,15 +39,22 @@ const sessionOf = (at: number, sessions: ReadonlyArray<BrowsingSession>): Browsi
 /**
  * Whether `sessions` (newest first, a prefix of all of them) hold every session an item at `oldest` or later can be
  * in. Sessions never overlap, so each one not read yet ended before the last one read started.
+ * @stability unstable
+ * @category predicates
+ * @since 0.0.1
  */
 export const sessionsReach = (sessions: ReadonlyArray<BrowsingSession>, oldest: number): boolean => {
   const last = sessions.at(-1)
+
   return last !== undefined && oldest >= last.startedAt.epochMilliseconds + SLACK_MS
 }
 
 /**
  * The items (newest first) in their sessions, newest first: each run of items in one session is one group, and a
  * run outside every session is a group of its own.
+ * @stability unstable
+ * @category combinators
+ * @since 0.0.1
  */
 export const groupBySession = (
   items: ReadonlyArray<ActivityItem>,
@@ -51,18 +72,30 @@ export const groupBySession = (
     const key = session === null ? `loose-${at}` : `session-${session.startedAt.epochMilliseconds}`
     groups.push({ key, session, items: [item] })
   }
+
   return groups
 }
 
-/** A day as the timeline heads it, in the format's zone: "Today", "Yesterday", then "Monday, December 7". */
+/**
+ * A day as the timeline heads it, in the format's zone: "Today", "Yesterday", then "Monday, December 7".
+ * @stability unstable
+ * @category formatting
+ * @since 0.0.1
+ */
 export const dayLabel = (at: number, now: number, format: Format): string => {
   const day = format.dayKey(at)
   if (day === format.dayKey(now)) return "Today"
   if (day === format.dayKey(now - 86_400_000)) return "Yesterday"
+
   return format.date(at, { weekday: true, width: "long" })
 }
 
-/** The groups as lines, each day's heading before its first group. */
+/**
+ * The groups as lines, each day's heading before its first group.
+ * @stability unstable
+ * @category converting
+ * @since 0.0.1
+ */
 export const timelineLines = (
   groups: ReadonlyArray<SessionGroup>,
   now: number,
@@ -79,10 +112,16 @@ export const timelineLines = (
     }
     lines.push({ _tag: "Session", key: group.key, group })
   }
+
   return lines
 }
 
-/** Fold consecutive clicks on the same target while keeping each event available. */
+/**
+ * Fold consecutive clicks on the same target while keeping each event available.
+ * @stability unstable
+ * @category combinators
+ * @since 0.0.1
+ */
 export function clickRuns(items: ReadonlyArray<ActivityItem>) {
   const runs: Array<{ first: ActivityItem; repeats: Array<ActivityItem> }> = []
   for (const item of items) {
@@ -96,5 +135,6 @@ export function clickRuns(items: ReadonlyArray<ActivityItem>) {
       run.repeats.push(item)
     } else runs.push({ first: item, repeats: [] })
   }
+
   return runs
 }
