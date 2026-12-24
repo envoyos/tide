@@ -15,11 +15,14 @@ it("counts posts on screen, never the ones in the messages drawer", async () => 
   page.innerHTML = home
   document.body.append(page)
   vi.useFakeTimers({ toFake: ["Date"] })
+  let now = Date.UTC(2026, 11, 9, 12)
+  vi.setSystemTime(now)
   const seen = watchSeen(document)
 
   // Each try stays on screen long enough, once the observer has reported what is on screen.
   const posts = await vi.waitFor(() => {
-    vi.setSystemTime(Date.now() + MIN_DWELL_MS)
+    now += MIN_DWELL_MS
+    vi.setSystemTime(now)
     seen.leave()
     const taken = seen.take()
     assert.isNotEmpty(taken)
