@@ -36,8 +36,8 @@ const itemsOf = async (status: SuggestionStatus, withdrawn?: { readonly why: str
 }
 
 describe("RowActions", () => {
-  it("a proposed suggestion offers every move", async () => {
-    assert.deepStrictEqual(await itemsOf("proposed"), [
+  it.each<[string, SuggestionStatus, { readonly why: string } | undefined, ReadonlyArray<string>]>([
+    ["a proposed suggestion offers every move", "proposed", undefined, [
       "Open in X",
       "Schedule…",
       "Keep for later",
@@ -47,11 +47,8 @@ describe("RowActions", () => {
       "Share for review…",
       "Copy text",
       "Skip…"
-    ])
-  })
-
-  it("a kept suggestion offers no Keep", async () => {
-    assert.deepStrictEqual(await itemsOf("kept"), [
+    ]],
+    ["a kept suggestion offers no Keep", "kept", undefined, [
       "Open in X",
       "Schedule…",
       "I posted it",
@@ -60,11 +57,8 @@ describe("RowActions", () => {
       "Share for review…",
       "Copy text",
       "Skip…"
-    ])
-  })
-
-  it("a scheduled suggestion offers Unschedule, not Schedule", async () => {
-    assert.deepStrictEqual(await itemsOf("scheduled"), [
+    ]],
+    ["a scheduled suggestion offers Unschedule, not Schedule", "scheduled", undefined, [
       "Open in X",
       "Unschedule",
       "I posted it",
@@ -73,14 +67,13 @@ describe("RowActions", () => {
       "Share for review…",
       "Copy text",
       "Skip…"
-    ])
-  })
-
-  it("a withdrawn suggestion shows why and no moves", async () => {
-    assert.deepStrictEqual(await itemsOf("withdrawn", { why: "the post was deleted" }), [
+    ]],
+    ["a withdrawn suggestion shows why and no moves", "withdrawn", { why: "the post was deleted" }, [
       "Withdrawn: the post was deleted",
       "Open in X",
       "Copy text"
-    ])
+    ]]
+  ])("%s", async (_name, status, withdrawn, items) => {
+    assert.deepStrictEqual(await itemsOf(status, withdrawn), items)
   })
 })

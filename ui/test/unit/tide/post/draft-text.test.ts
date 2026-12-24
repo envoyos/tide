@@ -3,76 +3,54 @@ import { assert, describe, it } from "@effect/vitest"
 import { draftTextParts } from "../../../../src/tide/post/draft-text.ts"
 
 describe("draftTextParts", () => {
-  it("plain text is one run, line breaks kept", () => {
-    assert.deepStrictEqual(draftTextParts("One line.\n\nAnother."), [{ kind: "text", text: "One line.\n\nAnother." }])
-  })
-
-  it("an empty draft has no runs", () => {
-    assert.deepStrictEqual(draftTextParts(""), [])
-  })
-
-  it("a mention, a hashtag and a cashtag are their own runs", () => {
-    assert.deepStrictEqual(draftTextParts("Thanks @mira_dev for #effect on $NVDA"), [
+  it.each<[string, string, ReturnType<typeof draftTextParts>]>([
+    ["plain text is one run, line breaks kept", "One line.\n\nAnother.", [{
+      kind: "text",
+      text: "One line.\n\nAnother."
+    }]],
+    ["an empty draft has no runs", "", []],
+    ["a mention, a hashtag and a cashtag are their own runs", "Thanks @mira_dev for #effect on $NVDA", [
       { kind: "text", text: "Thanks " },
       { kind: "mention", text: "@mira_dev" },
       { kind: "text", text: " for " },
       { kind: "hashtag", text: "#effect" },
       { kind: "text", text: " on " },
       { kind: "cashtag", text: "$NVDA" }
-    ])
-  })
-
-  it("an email address is not a mention", () => {
-    assert.deepStrictEqual(draftTextParts("mail me@example"), [{ kind: "text", text: "mail me@example" }])
-  })
-
-  it("a link drops its scheme and its closing full stop", () => {
-    assert.deepStrictEqual(draftTextParts("Read https://www.effect.website/docs."), [
+    ]],
+    ["an email address is not a mention", "mail me@example", [{ kind: "text", text: "mail me@example" }]],
+    ["a link drops its scheme and its closing full stop", "Read https://www.effect.website/docs.", [
       { kind: "text", text: "Read " },
       { kind: "url", text: "effect.website/docs" },
       { kind: "text", text: "." }
-    ])
-  })
-
-  it("a long link is cut at 25 characters", () => {
-    assert.deepStrictEqual(draftTextParts("https://github.com/vmnog/calendarcn/blob/main/README.md"), [
+    ]],
+    ["a long link is cut at 25 characters", "https://github.com/vmnog/calendarcn/blob/main/README.md", [
       { kind: "url", text: "github.com/vmnog/calendar…" }
-    ])
-  })
-
-  it("a bare domain is a link", () => {
-    assert.deepStrictEqual(draftTextParts("see tide.dev now"), [
+    ]],
+    ["a bare domain is a link", "see tide.dev now", [
       { kind: "text", text: "see " },
       { kind: "url", text: "tide.dev" },
       { kind: "text", text: " now" }
-    ])
-  })
-
-  it("an email address with a domain is neither a mention nor a link", () => {
-    assert.deepStrictEqual(draftTextParts("mail me@example.com"), [{ kind: "text", text: "mail me@example.com" }])
-  })
-
-  it("a hashtag takes letters outside ASCII", () => {
-    assert.deepStrictEqual(draftTextParts("#café time"), [
+    ]],
+    ["an email address with a domain is neither a mention nor a link", "mail me@example.com", [{
+      kind: "text",
+      text: "mail me@example.com"
+    }]],
+    ["a hashtag takes letters outside ASCII", "#café time", [
       { kind: "hashtag", text: "#café" },
       { kind: "text", text: " time" }
-    ])
-  })
-
-  it("a link keeps a closing bracket it opened", () => {
-    assert.deepStrictEqual(draftTextParts("see https://en.wikipedia.org/wiki/Foo_(bar)."), [
+    ]],
+    ["a link keeps a closing bracket it opened", "see https://en.wikipedia.org/wiki/Foo_(bar).", [
       { kind: "text", text: "see " },
       { kind: "url", text: "en.wikipedia.org/wiki/Foo…" },
       { kind: "text", text: "." }
-    ])
-    assert.deepStrictEqual(draftTextParts("(see https://x.com/a)"), [
+    ]],
+    ["a link inside brackets leaves the closing one out", "(see https://x.com/a)", [
       { kind: "text", text: "(see " },
       { kind: "url", text: "x.com/a" },
       { kind: "text", text: ")" }
-    ])
-  })
-
-  it("a number with a dollar sign is not a cashtag", () => {
-    assert.deepStrictEqual(draftTextParts("costs $5"), [{ kind: "text", text: "costs $5" }])
+    ]],
+    ["a number with a dollar sign is not a cashtag", "costs $5", [{ kind: "text", text: "costs $5" }]]
+  ])("%s", (_rule, text, runs) => {
+    assert.deepStrictEqual(draftTextParts(text), runs)
   })
 })

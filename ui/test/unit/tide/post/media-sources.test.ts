@@ -6,22 +6,20 @@ const PHOTO = "https://pbs.twimg.com/media/GdX1abc.jpg"
 const at = (name: string) => `https://pbs.twimg.com/media/GdX1abc?format=jpg&name=${name}`
 
 describe("photoSources", () => {
-  it("a large photo lists every size X serves", () => {
-    assert.deepStrictEqual(photoSources(PHOTO, 4096), {
-      src: at("small"),
-      srcSet: `${at("small")} 680w, ${at("medium")} 1200w, ${at("large")} 2048w`
-    })
-  })
-
-  it("a photo between two sizes lists the next one at its own width", () => {
-    assert.deepStrictEqual(photoSources(PHOTO, 1000), {
-      src: at("small"),
-      srcSet: `${at("small")} 680w, ${at("medium")} 1000w`
-    })
-  })
-
-  it("a photo smaller than every size is one candidate", () => {
-    assert.deepStrictEqual(photoSources(PHOTO, 400), { src: at("small"), srcSet: `${at("small")} 400w` })
+  it.each([
+    [
+      "a large photo lists every size X serves",
+      4096,
+      `${at("small")} 680w, ${at("medium")} 1200w, ${at("large")} 2048w`
+    ],
+    [
+      "a photo between two sizes lists the next one at its own width",
+      1000,
+      `${at("small")} 680w, ${at("medium")} 1000w`
+    ],
+    ["a photo smaller than every size is one candidate", 400, `${at("small")} 400w`]
+  ])("%s", (_name, width, srcSet) => {
+    assert.deepStrictEqual(photoSources(PHOTO, width), { src: at("small"), srcSet })
   })
 
   it("a URL that already names a format keeps it", () => {

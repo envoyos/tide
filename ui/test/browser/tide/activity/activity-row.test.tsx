@@ -17,12 +17,11 @@ afterEach(unmountAll)
 
 const AT = new Date("2026-12-11T23:30:00Z")
 
-// An owner's zone whose clock differs from the browser's at AT, so a row that read the browser's clock would show.
-const browserOffset = -AT.getTimezoneOffset()
-const OWNER_ZONE = browserOffset === 14 * 60 ? "Etc/GMT+12" : "Pacific/Kiritimati"
-const ownerClock = (at: Date) =>
-  new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: OWNER_ZONE })
-    .format(at)
+// An owner's zone whose clock differs from the browser's at AT, so a row that read the browser's clock would show,
+// with the owner's clock at AT and 75 minutes later.
+const [OWNER_ZONE, STARTS, ENDS] = -AT.getTimezoneOffset() === 14 * 60
+  ? ["Etc/GMT+12", "11:30", "12:45"]
+  : ["Pacific/Kiritimati", "13:30", "14:45"]
 
 const LIKE: ActivityItem = {
   kind: "action",
@@ -51,7 +50,7 @@ describe("ActivityRow", () => {
       </ul>
     )
 
-    assert.strictEqual(host.querySelector("time")?.textContent, ownerClock(AT))
+    assert.strictEqual(host.querySelector("time")?.textContent, STARTS)
   })
 
   it("opens what it is about through one link over the whole row", async () => {
@@ -84,7 +83,7 @@ describe("SessionBlock", () => {
   it("heads the session with its start and end on the owner's clock", async () => {
     const host = await render(<SessionBlock session={SESSION}>{null}</SessionBlock>)
 
-    assert.strictEqual(host.querySelector("h3")?.textContent, `${ownerClock(AT)} to ${ownerClock(END)}, 1 h 15 min`)
+    assert.strictEqual(host.querySelector("h3")?.textContent, `${STARTS} to ${ENDS}, 1 h 15 min`)
   })
 })
 
@@ -92,6 +91,6 @@ describe("SessionSummary", () => {
   it("says how long the session lasted as its block does", async () => {
     const host = await render(<SessionSummary session={SESSION} />)
 
-    assert.strictEqual(host.querySelector("p")?.textContent, `${ownerClock(AT)} to ${ownerClock(END)}, 1 h 15 min`)
+    assert.strictEqual(host.querySelector("p")?.textContent, `${STARTS} to ${ENDS}, 1 h 15 min`)
   })
 })

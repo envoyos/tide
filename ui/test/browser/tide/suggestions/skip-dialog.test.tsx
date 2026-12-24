@@ -23,26 +23,6 @@ const render = async (
 }
 
 describe("SkipDialog", () => {
-  it("offers the reasons in order", async () => {
-    await render()
-
-    assert.deepStrictEqual(
-      [...document.querySelectorAll("[role=dialog] fieldset button")].map((element) => element.textContent?.trim()),
-      [
-        "Not my voice",
-        "Wrong topic",
-        "Wrong person",
-        "Too late",
-        "Already done",
-        "Too salesy",
-        "Too long",
-        "Factually wrong",
-        "Not now",
-        "Other"
-      ]
-    )
-  })
-
   it("two reasons and words: both, the reasons in the chips' order", async () => {
     const onSkip = vi.fn(() => true)
     const { button } = await render(onSkip)

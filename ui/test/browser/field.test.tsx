@@ -12,8 +12,9 @@ afterEach(unmountAll)
 describe("Field", () => {
   it("hands its element to a caller's ref", async () => {
     const ref = createRef<HTMLDivElement>()
+    const host = document.createElement("div")
     await act(async () =>
-      mount(document.createElement("div")).render(
+      mount(host).render(
         <Field ref={ref}>
           <FieldLabel>Email</FieldLabel>
           <Input />
@@ -21,6 +22,6 @@ describe("Field", () => {
       )
     )
 
-    assert.isNotNull(ref.current?.querySelector("input") ?? null)
+    assert.strictEqual(ref.current, host.firstElementChild)
   })
 })

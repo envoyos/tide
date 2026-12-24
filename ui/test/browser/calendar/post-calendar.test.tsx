@@ -1,4 +1,4 @@
-import { afterEach, assert, describe, it, vi } from "@effect/vitest"
+import { afterEach, assert, beforeEach, describe, it, vi } from "@effect/vitest"
 import { act } from "react"
 import { userEvent } from "vitest/browser"
 import { mount, unmountAll } from "../mount.ts"
@@ -34,13 +34,22 @@ const CALENDAR = {
   onUnschedule: () => Promise.resolve()
 } as const
 
-// A week far from today, so a placement starts at 09:00 whatever the clock says
+// The calendar reads the clock for the first free slot; this week is after the fixed today, so a placement starts at
+// 09:00.
+const TODAY = new Date(2026, 11, 25, 12)
 const LATER = new Date(2030, 0, 8)
 const DRAFTS = [{ id: "draft", accountId: "account", text: "Typed errors are documentation", original: true }]
 const NO_POSTS: ReadonlyArray<never> = []
 const settle = () => Promise.resolve()
 
-afterEach(unmountAll)
+beforeEach(() => {
+  vi.setSystemTime(TODAY)
+})
+
+afterEach(async () => {
+  await unmountAll()
+  vi.useRealTimers()
+})
 
 describe("PostCalendar", () => {
   it.each([false, true])("opens on three days starting with the selected date (phone %s)", async (phone) => {
