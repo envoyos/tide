@@ -38,7 +38,7 @@ const TRIGGER =
 
 // The trigger draws on the first paint; its menu loads once the browser is idle, or when the trigger is pressed.
 const ScopeMenu = idle(
-  async () => (await import("./ScopeMenu.tsx")).ScopeMenu,
+  () => import("./ScopeMenu.tsx").then((module) => module.ScopeMenu),
   ({ standIn, onPress, children }) => (
     <MenuStandIn standIn={standIn} size="sm" className={TRIGGER} onPress={onPress}>
       {children}

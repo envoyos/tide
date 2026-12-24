@@ -11,12 +11,14 @@ import type { PaletteLink } from "../components/CommandPalette.tsx"
 import { Sidebar } from "../components/Sidebar.tsx"
 import { SignedIn } from "../components/SignedIn.tsx"
 
-const CommandPalette = deferred(async () => (await import("../components/CommandPalette.tsx")).CommandPalette)
+const CommandPalette = deferred(() =>
+  import("../components/CommandPalette.tsx").then((module) => module.CommandPalette)
+)
 // None of these show on the first paint: each loads once the browser is idle, the menu sooner when it opens.
-const ConnectionNote = idle(async () => (await import("../components/ConnectionNote.tsx")).ConnectionNote)
-const MenuSheet = idle(async () => (await import("../components/MenuSheet.tsx")).MenuSheet)
-const ShellHotkeys = idle(async () => (await import("../components/ShellHotkeys.tsx")).ShellHotkeys)
-const GoToShortcuts = idle(async () => (await import("../components/GoToShortcuts.tsx")).GoToShortcuts)
+const ConnectionNote = idle(() => import("../components/ConnectionNote.tsx").then((module) => module.ConnectionNote))
+const MenuSheet = idle(() => import("../components/MenuSheet.tsx").then((module) => module.MenuSheet))
+const ShellHotkeys = idle(() => import("../components/ShellHotkeys.tsx").then((module) => module.ShellHotkeys))
+const GoToShortcuts = idle(() => import("../components/GoToShortcuts.tsx").then((module) => module.GoToShortcuts))
 
 interface ShellProps {
   /** How many suggestions wait, from the route, which owns Home's data; read only once someone is signed in. */

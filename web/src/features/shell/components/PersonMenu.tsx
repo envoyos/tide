@@ -12,7 +12,7 @@ const TRIGGER =
 
 // The trigger draws on the first paint; its menu loads once the browser is idle, or when the trigger is pressed.
 const PersonMenuContent = idle(
-  async () => (await import("./PersonMenuContent.tsx")).PersonMenuContent,
+  () => import("./PersonMenuContent.tsx").then((module) => module.PersonMenuContent),
   ({ standIn, onPress, children }) => (
     <MenuStandIn standIn={standIn} size="icon-sm" className={TRIGGER} onPress={onPress}>
       {children}

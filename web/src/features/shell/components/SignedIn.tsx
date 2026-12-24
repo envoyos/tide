@@ -13,7 +13,9 @@ import { rememberRoute } from "../../../lib/returnRoute.ts"
 import { sessionView } from "../model/sessionView.ts"
 
 // Only a session that ended, or never began, shows these pages; Home never waits for their motion.
-const Standalone = deferred(async () => (await import("../../../components/layout/Standalone.tsx")).Standalone)
+const Standalone = deferred(() =>
+  import("../../../components/layout/Standalone.tsx").then((module) => module.Standalone)
+)
 
 /**
  * Renders its children for the signed-in user. A visitor never signed in here goes to sign in, coming back after; a
