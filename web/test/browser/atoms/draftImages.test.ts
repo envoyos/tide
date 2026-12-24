@@ -13,33 +13,36 @@ const MEDIA = MediaId.make("media_01m9d3xr80f8dr5gymwqvafe61")
 const DRAFT_MEDIA = `/tide/suggestions/${ID}/media`
 
 describe("uploadImageAtom", () => {
-  it("a confirmation whose answer is lost takes the image back out, so another try can't attach it twice", async () => {
-    await serve(DRAFT_MEDIA, {
-      status: 200,
-      body: {
-        mediaId: MEDIA,
-        parts: [`${location.origin}/storage/part-1`],
-        partSize: 1024,
-        expiresAt: "2026-12-24T10:00:00.000Z"
-      }
-    })
-    await serve("/storage/part-1", { status: 200 })
-    await serve(`${DRAFT_MEDIA}/${MEDIA}/confirm`, null)
-    await serve(`${DRAFT_MEDIA}/${MEDIA}`, { status: 204 })
-    const registry = AtomRegistry.make()
-    registry.set(apiConnectionAtom, { origin: location.origin, csrf: "csrf" })
-    const atom = uploadImageAtom("lost")
-    const release = registry.mount(atom)
+  it.effect("a confirmation whose answer is lost takes the image back out, so another try can't attach it twice", () =>
+    Effect.gen(function*() {
+      yield* Effect.promise(() =>
+        serve(DRAFT_MEDIA, {
+          status: 200,
+          body: {
+            mediaId: MEDIA,
+            parts: [`${location.origin}/storage/part-1`],
+            partSize: 1024,
+            expiresAt: "2026-12-24T10:00:00.000Z"
+          }
+        })
+      )
+      yield* Effect.promise(() => serve("/storage/part-1", { status: 200 }))
+      yield* Effect.promise(() => serve(`${DRAFT_MEDIA}/${MEDIA}/confirm`, null))
+      yield* Effect.promise(() => serve(`${DRAFT_MEDIA}/${MEDIA}`, { status: 204 }))
+      const registry = AtomRegistry.make()
+      registry.set(apiConnectionAtom, { origin: location.origin, csrf: "csrf" })
+      const atom = uploadImageAtom("lost")
+      yield* AtomRegistry.mount(registry, atom)
 
-    registry.set(atom, {
-      id: ID,
-      part: 0,
-      file: new File(["png"], "a.png", { type: "image/png" }),
-      onProgress: () => {}
-    })
-    const exit = await Effect.runPromiseExit(AtomRegistry.getResult(registry, atom, { suspendOnWaiting: true }))
-    release()
+      registry.set(atom, {
+        id: ID,
+        part: 0,
+        file: new File(["png"], "a.png", { type: "image/png" }),
+        onProgress: () => {}
+      })
+      const exit = yield* Effect.exit(AtomRegistry.getResult(registry, atom, { suspendOnWaiting: true }))
 
-    expect([Exit.isFailure(exit), await answered(`${DRAFT_MEDIA}/${MEDIA}`)]).toStrictEqual([true, 1])
-  })
+      const removals = yield* Effect.promise(() => answered(`${DRAFT_MEDIA}/${MEDIA}`))
+      expect([Exit.isFailure(exit), removals]).toStrictEqual([true, 1])
+    }))
 })
