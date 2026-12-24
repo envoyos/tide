@@ -1,17 +1,19 @@
-import { Stream } from "effect"
-import { Chat, ChatHandler } from "effect/chat"
-import { askMessage, NOT_LINKED } from "../../src/modules/telegram/Chat.ts"
-import { TelegramLinks } from "../../src/modules/telegram/TelegramLinks.ts"
 // A user with a Telegram chat linked, for tests of what tide sends and how the bot answers.
+import { InstalledSession } from "@envoyos/runtime/Installed"
+import { InstallationId, PrincipalId, RunId } from "@envoyos/sdk/Identifiers"
 import type { UserId } from "@envoyos/tide-domain/Ids"
 import * as ChatInteraction from "effect/chat/ChatInteraction"
 import * as ChatTest from "effect/chat/ChatTest"
+import type * as ChatThread from "effect/chat/ChatThread"
 import type * as DateTime from "effect/DateTime"
 import * as Effect from "effect/Effect"
+import { fromString, toUUID } from "typeid-js"
+
 import { Accounts } from "../../src/modules/accounts/Accounts.ts"
 import { Reminders } from "../../src/modules/reminders/Reminders.ts"
 import { UserSettings } from "../../src/modules/settings/UserSettings.ts"
 import { Suggestions } from "../../src/modules/suggestions/Suggestions.ts"
+import { runCommand } from "../../src/modules/telegram/Bot.ts"
 import { accountInput } from "./Accounts.ts"
 import { BotDirectory } from "./TelegramLinks.ts"
 import { ownerFixture } from "./Users.ts"
@@ -60,26 +62,42 @@ export const scheduledPost = Effect.fnUntraced(function*(userId: UserId, text: s
 /** What the bot answers a command with: a public reply in the chat. */
 export const botSays = (markdown: string) => ChatInteraction.respond({ markdown, visibility: "public" })
 
-export const ChatHandlerLive = ChatHandler.layer(Effect.fnUntraced(function*(event) {
-  if (event._tag !== "MessageCreated" || event.message.author.isBot) return
-  const { message, thread } = event
-  const chat = yield* Chat.Chat
-  const links = yield* TelegramLinks
-  const link = yield* links.ofChat(thread.id)
-  const say = (markdown: string) =>
-    chat.post(thread, { markdown }).pipe(
-      Effect.catch((error) => Effect.logWarning("A Telegram reply couldn't be sent", error))
-    )
-  if (link === undefined || link.telegramUserId !== message.author.id) {
-    yield* say(NOT_LINKED)
-    return
-  }
-  const [file] = message.attachments
-  const photo = file
-    ? chat.download(thread, file, { maxBytes: 5_000_000 }).pipe(
-      Stream.runCollect,
-      Effect.map((chunks) => Buffer.concat(chunks))
-    )
-    : undefined
-  yield* askMessage(thread, link.userId, message.text, photo).pipe(Effect.orDie)
-}))
+/**
+ * The job Core runs when the linked user writes in `thread`: `/<command> <text>`, or a plain message as `ask` with its
+ * text and maybe a photo, which the job fetches from Core.
+ */
+export const sendInChat = Effect.fnUntraced(function*(
+  userId: UserId,
+  thread: ChatThread.ChatThread,
+  input: { readonly command: string; readonly text: string },
+  photo?: Uint8Array
+) {
+  const link = (yield* BotDirectory).get(thread.id)!.id
+  const owner = PrincipalId.make(toUUID(fromString(userId, "user")))
+  const job = runCommand({
+    id: RunId.make(crypto.randomUUID()),
+    generation: 1,
+    installation: InstallationId.make(crypto.randomUUID()),
+    owner,
+    job: "telegram.command",
+    version: 1,
+    input,
+    telegram: photo === undefined ? { link } : { link, photo: true },
+    traceId: null,
+    parentSpanId: null,
+    deadline: 60000
+  })
+  if (photo === undefined) return yield* job
+  return yield* job.pipe(Effect.provideService(InstalledSession, {
+    actor: { id: owner, kind: "owner", fresh: false },
+    installation: InstallationId.make(crypto.randomUUID()),
+    revision: 1,
+    name: "Tide",
+    csrf: "test",
+    invoke: (operation, resource) =>
+      operation === "telegram.commands" && resource === "photo"
+        ? Effect.succeed(Buffer.from(photo).toString("base64"))
+        : Effect.die(new Error(`sendInChat: unexpected ${operation} ${resource}`)),
+    check: () => Effect.die(new Error("sendInChat: unexpected check"))
+  }))
+})

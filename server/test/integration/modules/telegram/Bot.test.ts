@@ -1,7 +1,7 @@
 import { assert, describe, layer } from "@effect/vitest"
 import { DeviceId } from "@envoyos/tide-domain/Ids"
 import { PAUSE_HOW } from "@envoyos/tide-domain/notifications/Messages"
-import { SEND_A_PHOTO } from "@envoyos/tide-domain/telegram/Messages"
+import { ASK_WHAT, SEND_A_PHOTO } from "@envoyos/tide-domain/telegram/Messages"
 import * as Chat from "effect/chat/Chat"
 import * as ChatTest from "effect/chat/ChatTest"
 import * as DateTime from "effect/DateTime"
@@ -17,14 +17,7 @@ import { NOT_LINKED } from "../../../../src/modules/telegram/Chat.ts"
 import { TelegramActions } from "../../../../src/modules/telegram/TelegramActions.ts"
 import { TelegramLinks } from "../../../../src/modules/telegram/TelegramLinks.ts"
 import { Users } from "../../../../src/modules/users/Users.ts"
-import {
-  botSays,
-  ChatHandlerLive,
-  directThread,
-  linkedUser,
-  LINKER,
-  scheduledPost
-} from "../../../fixtures/Telegram.ts"
+import { botSays, directThread, linkedUser, LINKER, scheduledPost, sendInChat } from "../../../fixtures/Telegram.ts"
 import { RecordedModel } from "../../../utils/RecordedModel.ts"
 import { TestFeatures } from "../../../utils/TestFeatures.ts"
 import { IMAGE } from "../../../utils/TestHttp.ts"
@@ -32,7 +25,7 @@ import { IMAGE } from "../../../utils/TestHttp.ts"
 const MINUTE = 60_000
 const HOUR = 60 * MINUTE
 
-layer(Layer.mergeAll(BotInteractionsLive, ChatHandlerLive).pipe(Layer.provideMerge(TestFeatures)))("Bot", (it) => {
+layer(BotInteractionsLive.pipe(Layer.provideMerge(TestFeatures)))("Bot", (it) => {
   describe("/tide", () => {
     it.effect("a chat that is not linked: how to link one", () =>
       Effect.gen(function*() {
@@ -126,17 +119,6 @@ layer(Layer.mergeAll(BotInteractionsLive, ChatHandlerLive).pipe(Layer.provideMer
   })
 
   describe("plain messages", () => {
-    it.effect("typed in a chat that is not linked: how to link one", () =>
-      Effect.gen(function*() {
-        const chat = yield* ChatTest.ChatTest
-        const thread = yield* directThread
-
-        yield* chat.deliver(yield* chat.userPosts(thread, { text: "hello", authorId: LINKER }))
-        const said = (yield* chat.messages(thread)).filter((message) => message.author.isSelf)
-
-        assert.deepStrictEqual(said.map((message) => message.text), [NOT_LINKED])
-      }))
-
     it.effect("a follow-up continues the conversation until /ask clears it", () =>
       Effect.gen(function*() {
         const chat = yield* ChatTest.ChatTest
@@ -147,29 +129,27 @@ layer(Layer.mergeAll(BotInteractionsLive, ChatHandlerLive).pipe(Layer.provideMer
           { to: "more", rounds: [[{ text: "Again." }]] }
         )
 
-        yield* chat.deliver(yield* chat.userPosts(thread, { text: "hello", authorId: LINKER }))
+        yield* sendInChat(user.id, thread, { command: "ask", text: "hello" })
         const first = (yield* links.ofUser(user.id))?.conversationId
-        yield* chat.deliver(yield* chat.userPosts(thread, { text: "more", authorId: LINKER }))
+        yield* sendInChat(user.id, thread, { command: "ask", text: "more" })
         const second = (yield* links.ofUser(user.id))?.conversationId
-        yield* chat.interact(yield* chat.command(thread, "ask", { userId: LINKER }))
+        yield* sendInChat(user.id, thread, { command: "ask", text: "" })
 
         assert.isString(first)
         assert.strictEqual(second, first)
         assert.strictEqual((yield* links.ofUser(user.id))?.conversationId, null)
         assert.deepStrictEqual(
           (yield* chat.messages(thread)).filter((message) => message.author.isSelf).map((message) => message.text),
-          ["Hi.", "Again."]
+          ["Hi.", "Again.", ASK_WHAT]
         )
       }))
 
     it.effect("a shared link to an unseen post asks for a screenshot", () =>
       Effect.gen(function*() {
         const chat = yield* ChatTest.ChatTest
-        const { thread } = yield* linkedUser
+        const { thread, user } = yield* linkedUser
 
-        yield* chat.deliver(
-          yield* chat.userPosts(thread, { text: "Reply to https://x.com/ivy/status/1823?s=20", authorId: LINKER })
-        )
+        yield* sendInChat(user.id, thread, { command: "ask", text: "Reply to https://x.com/ivy/status/1823?s=20" })
 
         assert.strictEqual(
           (yield* chat.messages(thread)).at(-1)?.text,
@@ -179,18 +159,11 @@ layer(Layer.mergeAll(BotInteractionsLive, ChatHandlerLive).pipe(Layer.provideMer
 
     it.effect("a photo starts a conversation about a private screenshot even with the models off", () =>
       Effect.gen(function*() {
-        const chat = yield* ChatTest.ChatTest
         const { thread, user } = yield* linkedUser
         const settings = yield* UserSettings
         yield* settings.update(user.id, { models: { ...(yield* settings.get(user.id)).models, on: false } })
 
-        yield* chat.deliver(
-          yield* chat.userPosts(thread, {
-            text: "",
-            authorId: LINKER,
-            files: [{ name: "shot.png", contentType: "image/png", content: IMAGE }]
-          })
-        )
+        yield* sendInChat(user.id, thread, { command: "ask", text: "" }, IMAGE)
 
         const { items } = yield* (yield* Conversations).list(user.id, {})
         assert.deepStrictEqual(items.map((item) => [item.surface, item.subject?._tag]), [["telegram", "Screenshot"]])
@@ -201,13 +174,7 @@ layer(Layer.mergeAll(BotInteractionsLive, ChatHandlerLive).pipe(Layer.provideMer
         const chat = yield* ChatTest.ChatTest
         const { thread, user } = yield* linkedUser
 
-        yield* chat.deliver(
-          yield* chat.userPosts(thread, {
-            text: "",
-            authorId: LINKER,
-            files: [{ name: "shot.png", contentType: "image/png", content: new Uint8Array([1, 2]) }]
-          })
-        )
+        yield* sendInChat(user.id, thread, { command: "ask", text: "" }, new Uint8Array([1, 2]))
 
         assert.strictEqual((yield* chat.messages(thread)).at(-1)?.text, SEND_A_PHOTO)
         assert.deepStrictEqual((yield* (yield* Conversations).list(user.id, {})).items, [])
@@ -229,7 +196,7 @@ layer(Layer.mergeAll(BotInteractionsLive, ChatHandlerLive).pipe(Layer.provideMer
           ]
         })
 
-        yield* chat.deliver(yield* chat.userPosts(thread, { text: "Ideas?", authorId: LINKER }))
+        yield* sendInChat(user.id, thread, { command: "ask", text: "Ideas?" })
         const card = (yield* chat.messages(thread)).at(-1)!
         yield* chat.interact(yield* chat.click(card.id, "au", { userId: LINKER }))
 

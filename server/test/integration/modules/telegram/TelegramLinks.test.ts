@@ -11,7 +11,6 @@ import * as Effect from "effect/Effect"
 import * as Layer from "effect/Layer"
 import { fromString, toUUID } from "typeid-js"
 import { Accounts } from "../../../../src/modules/accounts/Accounts.ts"
-import { Conversations } from "../../../../src/modules/ask/Conversations.ts"
 import { Notifications } from "../../../../src/modules/notifications/Notifications.ts"
 import { notificationLog } from "../../../../src/modules/notifications/tables.ts"
 import { UserSettings } from "../../../../src/modules/settings/UserSettings.ts"
@@ -26,7 +25,6 @@ import { linkedUser } from "../../../fixtures/Telegram.ts"
 import { ownerFixture, testClient } from "../../../fixtures/Users.ts"
 import { RecordedModel } from "../../../utils/RecordedModel.ts"
 import { TestFeatures } from "../../../utils/TestFeatures.ts"
-import { IMAGE } from "../../../utils/TestHttp.ts"
 
 const SUGGESTION = SuggestionId.make("suggestion_01h455vb4pex5vsknk084sn02q")
 
@@ -67,11 +65,6 @@ layer(TestFeatures)("TelegramLinks", (it) => {
         assert.lengthOf(messages, 1)
         assert.include(JSON.stringify(messages), "Open Suggestions")
         assert.lengthOf(yield* db.select().from(telegramThreads).where(eq(telegramThreads.link, previous)), 0)
-        const settings = yield* UserSettings
-        yield* settings.update(user.id, { models: { ...(yield* settings.get(user.id)).models, on: false } })
-        yield* runCommand({ ...assignment, telegram: { link, photo: true }, input: { command: "ask", text: "" } })
-        const { items } = yield* (yield* Conversations).list(user.id, {})
-        assert.deepStrictEqual(items.map((item) => item.subject?._tag), ["Screenshot"])
       }).pipe(
         Effect.provide(TelegramLinks.layer),
         Effect.provide(Messenger.layer),
@@ -82,10 +75,6 @@ layer(TestFeatures)("TelegramLinks", (it) => {
           name: "Tide",
           csrf: "test",
           invoke: (op, resource, payload) => Effect.sync(() => {
-            if (op === "telegram.commands" && resource === "photo") {
-              assert.isNull(payload)
-              return Buffer.from(IMAGE).toString("base64")
-            }
             if (op === "telegram.commands" && resource === "link") return { link, linkedAt: 0 }
             assert.strictEqual(op, "notifications.send")
             assert.strictEqual(resource, "conversation")
