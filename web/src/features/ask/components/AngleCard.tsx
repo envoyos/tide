@@ -60,66 +60,68 @@ export function AngleCard({ angle, conversation, account, subject }: {
   const [editing, setEditing] = useState<Draft | null>(null)
   const [busy, setBusy] = useState(false)
 
-  const keep = useCallback(async (open: boolean, own: Draft | null) => {
+  const keep = useCallback((open: boolean, own: Draft | null) => {
     // Opened before the request, or the browser blocks a tab opened after it.
     const tab = open ? window.open("about:blank", "_blank") : null
     setBusy(true)
-    const exit = await keepAngle({
+
+    return keepAngle({
       conversation,
       angle: angle.id,
       open,
       account: account.id,
       ...(own === null ? {} : { edited: own })
-    })
-    setBusy(false)
-    if (Exit.isSuccess(exit)) {
-      haptic("success")
-      setKept(exit.value.suggestion)
-      if (own !== null) setEdited(own)
-      if (tab !== null && exit.value.intentUrl !== null) {
-        tab.opener = null
-        tab.location.href = exit.value.intentUrl
-      } else tab?.close()
-      if (!open) {
-        toast.success(
-          isOriginal(exit.value.suggestion.kind) ?
-            {
-              title: "Kept",
-              description: "It's in the Calendar's tray.",
-              action: { label: "Open Calendar", onAction: openCalendar }
-            } :
-            {
-              title: "Kept",
-              description: "Your reply is in Suggestions.",
-              action: { label: "Open Suggestions", onAction: openSuggestions }
-            }
-        )
+    }).then((exit) => {
+      setBusy(false)
+      if (Exit.isSuccess(exit)) {
+        haptic("success")
+        setKept(exit.value.suggestion)
+        if (own !== null) setEdited(own)
+        if (tab !== null && exit.value.intentUrl !== null) {
+          tab.opener = null
+          tab.location.href = exit.value.intentUrl
+        } else tab?.close()
+        if (!open) {
+          toast.success(
+            isOriginal(exit.value.suggestion.kind) ?
+              {
+                title: "Kept",
+                description: "It's in the Calendar's tray.",
+                action: { label: "Open Calendar", onAction: openCalendar }
+              } :
+              {
+                title: "Kept",
+                description: "Your reply is in Suggestions.",
+                action: { label: "Open Suggestions", onAction: openSuggestions }
+              }
+          )
+        }
+        return
       }
-      return
-    }
-    tab?.close()
-    haptic("error")
-    if (own !== null) setEditing(own)
-    const error = Cause.findErrorOption(exit.cause)
-    const taken = Option.isSome(error) && error.value._tag === "Conflict" && error.value.reason === "openTarget"
-    if (taken) {
-      toast.error({
-        title: "You already have a reply to this post",
-        description: "It's waiting in Suggestions. Post or skip that one first.",
-        action: { label: "Open Suggestions", onAction: openSuggestions }
-      })
-    } else toast.error({ title: "That angle wasn't kept", description: "Try again in a moment." })
+
+      tab?.close()
+      haptic("error")
+      if (own !== null) setEditing(own)
+      const error = Cause.findErrorOption(exit.cause)
+      const taken = Option.isSome(error) && error.value._tag === "Conflict" && error.value.reason === "openTarget"
+      if (taken) {
+        toast.error({
+          title: "You already have a reply to this post",
+          description: "It's waiting in Suggestions. Post or skip that one first.",
+          action: { label: "Open Suggestions", onAction: openSuggestions }
+        })
+      } else toast.error({ title: "That angle wasn't kept", description: "Try again in a moment." })
+    })
   }, [account.id, angle.id, conversation, haptic, keepAngle, openCalendar, openSuggestions])
 
   // Not keepable: Use copies the words to paste under the post on X, and an edit stays here.
-  const copy = useCallback(async () => {
+  const copy = useCallback(() => {
     const text = textOf(edited ?? draftOfAngle(angle))
-    try {
-      await navigator.clipboard.writeText(text)
-      toast.success({ title: "Copied", description: "Paste it under their post on X." })
-    } catch {
-      toast.error({ title: "Couldn't copy it", description: "Select the text and copy it yourself." })
-    }
+    // `navigator.clipboard` is missing outside secure contexts; starting the chain first catches that throw too.
+    return Promise.resolve().then(() => navigator.clipboard.writeText(text)).then(
+      () => toast.success({ title: "Copied", description: "Paste it under their post on X." }),
+      () => toast.error({ title: "Couldn't copy it", description: "Select the text and copy it yourself." })
+    )
   }, [angle, edited])
 
   // Once kept, the suggestion is the record: Use opens it, and an edit changes it.
@@ -132,24 +134,30 @@ export function AngleCard({ angle, conversation, account, subject }: {
   const keepIt = useCallback(() => keep(false, edited), [edited, keep])
   const edit = useCallback(() => setEditing(edited ?? draftOfAngle(angle)), [angle, edited])
   const cancel = useCallback(() => setEditing(null), [])
-  const save = useCallback(async (draft: Draft) => {
+  const save = useCallback((draft: Draft) => {
     if (!keepable || kept === null) {
       setEditing(null)
-      if (!keepable) setEdited(draft)
+      if (!keepable) {
+        setEdited(draft)
+        return true
+      }
+
       // A keep that fails opens the editor again on the draft.
-      else await keep(false, draft)
-      return true
+      return keep(false, draft).then(() => true)
     }
+
     // The editor stays open on the edits until the server has them.
-    const exit = await move({ _tag: "Edit", id: kept.id, draft })
-    if (Exit.isFailure(exit)) {
-      toast.error({ title: "That edit wasn't saved", description: "Try again in a moment." })
-      return false
-    }
-    setEditing(null)
-    setEdited(draft)
-    toast.success({ title: "Edit saved" })
-    return true
+    return move({ _tag: "Edit", id: kept.id, draft }).then((exit) => {
+      if (Exit.isFailure(exit)) {
+        toast.error({ title: "That edit wasn't saved", description: "Try again in a moment." })
+        return false
+      }
+
+      setEditing(null)
+      setEdited(draft)
+      toast.success({ title: "Edit saved" })
+      return true
+    })
   }, [keep, keepable, kept, move])
 
   return (

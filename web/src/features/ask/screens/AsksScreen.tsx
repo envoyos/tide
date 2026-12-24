@@ -83,11 +83,11 @@ function Row(
   const remove = useIsolatedWrite(deleteAtom)
   const [confirming, setConfirming] = useState(false)
   const ask = useCallback(() => setConfirming(true), [])
-  const confirm = useCallback(async () => {
-    const exit = await remove(conversation.id)
-    if (Exit.isSuccess(exit)) toast.success({ title: "Conversation deleted" })
-    else toast.error({ title: "That conversation wasn't deleted", description: "Try again in a moment." })
-  }, [conversation.id, remove])
+  const confirm = useCallback(() =>
+    remove(conversation.id).then((exit) => {
+      if (Exit.isSuccess(exit)) toast.success({ title: "Conversation deleted" })
+      else toast.error({ title: "That conversation wasn't deleted", description: "Try again in a moment." })
+    }), [conversation.id, remove])
   const title = conversation.title || "Untitled conversation"
   const updated = DateTime.toDate(conversation.updatedAt)
   const format = useFormat()

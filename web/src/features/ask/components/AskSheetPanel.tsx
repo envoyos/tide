@@ -10,7 +10,7 @@ import { AppMark } from "../../../components/Brand.tsx"
 import { deferred } from "../../../components/Deferred.tsx"
 import { appName } from "../../../lib/identity.ts"
 
-const AskConversation = deferred(async () => (await import("./AskConversation.tsx")).AskConversation)
+const AskConversation = deferred(() => import("./AskConversation.tsx").then((module) => module.AskConversation))
 
 const NO_ACCOUNTS: ReadonlyArray<Account> = []
 

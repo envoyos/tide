@@ -11,16 +11,23 @@ import { useMemoryMove } from "../../../hooks/useMemoryMove.ts"
 export function SaveThis({ entry }: { readonly entry: MemoryEntry }) {
   const run = useMemoryMove()
   const [decided, setDecided] = useState<"saved" | "dropped" | null>(null)
-  const accept = useCallback(async () => {
-    if (await run({ _tag: "Accept", id: entry.id }, "Couldn't save it")) setDecided("saved")
-  }, [entry.id, run])
-  const reject = useCallback(async (why?: string) => {
+  const accept = useCallback(() =>
+    run({ _tag: "Accept", id: entry.id }, "Couldn't save it").then((saved) => {
+      if (saved) setDecided("saved")
+    }), [entry.id, run])
+  const reject = useCallback((why?: string) => {
     const move = { _tag: "Reject", id: entry.id, ...(why === undefined ? {} : { why }) } as const
-    if (await run(move, "Couldn't turn it down")) setDecided("dropped")
+    return run(move, "Couldn't turn it down").then((dropped) => {
+      if (dropped) setDecided("dropped")
+    })
   }, [entry.id, run])
-  const edit = useCallback(async (text: string) => {
-    if (await run({ _tag: "Update", id: entry.id, changes: { text } }, "Couldn't save it")) await accept()
-  }, [accept, entry.id, run])
+  const edit = useCallback(
+    (text: string) =>
+      run({ _tag: "Update", id: entry.id, changes: { text } }, "Couldn't save it").then((updated) =>
+        updated ? accept() : undefined
+      ),
+    [accept, entry.id, run]
+  )
 
   if (decided !== null || entry.status !== "proposed") {
     const saved = decided === "saved" || (decided === null && entry.status === "active")

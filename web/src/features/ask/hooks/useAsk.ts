@@ -92,8 +92,9 @@ export function useAsk(opening: AskOpening, defaultAccount: AccountId | null) {
     }
   }, [state.load, state.conversationId, loadThread])
 
-  const send = useCallback(async (text: string) => {
+  const send = useCallback((text: string) => {
     if (state.runId !== null) return
+
     lastText.current = text
     const runId = crypto.randomUUID()
     setState((now) => ({
@@ -104,59 +105,67 @@ export function useAsk(opening: AskOpening, defaultAccount: AccountId | null) {
     const fail = (message: string) =>
       setState((now) => ({ ...updateLast(now, (turn) => interrupt(turn, message)), runId: null }))
 
-    let threadId = state.conversationId
-    if (threadId === null) {
-      const started = await start({
-        ...(state.account === null ? {} : { account: state.account }),
-        ...(state.subject === null ? {} : { subject: state.subject }),
-        ...(opening._tag === "New" && opening.intent !== undefined ? { intent: opening.intent } : {})
+    const stream = (threadId: ConversationId) => {
+      let opened = false
+      let ended = false
+      const input: AgUiSchema.RunAgentInput = {
+        threadId,
+        runId,
+        messages: [{ id: `you-${runId}`, role: "user", content: text }],
+        tools: [],
+        context: []
+      }
+
+      return run({
+        input,
+        onEvent: (event) => {
+          opened = true
+          if (event.type === "RUN_FINISHED" || event.type === "RUN_ERROR") ended = true
+          setState((now) => updateLast(now, (turn) => applyEvent(turn, event)))
+        }
+      }).then((exit) => {
+        if (ended) return setState((now) => ({ ...now, runId: null }))
+        if (exit._tag === "Success" || opened) return fail(CONNECTION_LOST)
+
+        const error = Cause.findErrorOption(exit.cause)
+        fail(
+          Option.isSome(error) && error.value._tag === "InvalidRequest" && error.value.field === "runId"
+            ? STILL_RUNNING
+            : COULD_NOT_START
+        )
       })
-      if (started._tag === "Failure") return fail(COULD_NOT_START)
-      threadId = started.value.id
-      const id = threadId
-      setState((now) => ({ ...now, conversationId: id }))
     }
 
-    let opened = false
-    let ended = false
-    const input: AgUiSchema.RunAgentInput = {
-      threadId,
-      runId,
-      messages: [{ id: `you-${runId}`, role: "user", content: text }],
-      tools: [],
-      context: []
-    }
-    const exit = await run({
-      input,
-      onEvent: (event) => {
-        opened = true
-        if (event.type === "RUN_FINISHED" || event.type === "RUN_ERROR") ended = true
-        setState((now) => updateLast(now, (turn) => applyEvent(turn, event)))
-      }
+    if (state.conversationId !== null) return void stream(state.conversationId)
+
+    void start({
+      ...(state.account === null ? {} : { account: state.account }),
+      ...(state.subject === null ? {} : { subject: state.subject }),
+      ...(opening._tag === "New" && opening.intent !== undefined ? { intent: opening.intent } : {})
+    }).then((started) => {
+      if (started._tag === "Failure") return fail(COULD_NOT_START)
+
+      const id = started.value.id
+      setState((now) => ({ ...now, conversationId: id }))
+      return stream(id)
     })
-    if (ended) return setState((now) => ({ ...now, runId: null }))
-    if (exit._tag === "Success" || opened) return fail(CONNECTION_LOST)
-    const error = Cause.findErrorOption(exit.cause)
-    fail(
-      Option.isSome(error) && error.value._tag === "InvalidRequest" && error.value.field === "runId"
-        ? STILL_RUNNING
-        : COULD_NOT_START
-    )
   }, [opening, run, start, state.account, state.conversationId, state.runId, state.subject])
 
-  const stop = useCallback(async () => {
+  const stop = useCallback(() => {
     if (state.runId === null) return
-    const exit = await cancelRun({ params: { id: state.runId } })
-    if (exit._tag === "Failure") {
+
+    void cancelRun({ params: { id: state.runId } }).then((exit) => {
+      if (exit._tag === "Success") return
+
       const error = Cause.findErrorOption(exit.cause)
       if (Option.isSome(error) && error.value._tag === "NotFound") return
 
       toast.error({ title: "Couldn't stop the response", description: "Try again in a moment." })
-    }
+    })
   }, [cancelRun, state.runId])
 
   const retry = useCallback(() => {
-    if (lastText.current !== null) void send(lastText.current)
+    if (lastText.current !== null) send(lastText.current)
   }, [send])
 
   const reload = useCallback(() => setState((now) => ({ ...now, load: "loading" })), [])

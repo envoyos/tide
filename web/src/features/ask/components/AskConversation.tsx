@@ -131,7 +131,7 @@ export function AskConversation({ opening, accounts, defaultAccount, page = fals
   // A new message always brings the reader to the bottom.
   const send = useCallback((text: string) => {
     following.current = true
-    void sendText(text)
+    sendText(text)
   }, [sendText])
   const followUp = useCallback((label: string) => send(FOLLOW_UPS[label] ?? label), [send])
   const starters = opening._tag === "New" && opening.starters !== undefined ? opening.starters : STARTERS
