@@ -33,10 +33,16 @@ import { useSuggestionMoves } from "../hooks/useSuggestionMoves.ts"
 import { apiConnectionAtom } from "../lib/api/client.ts"
 import { uploadProblem } from "../lib/api/imageUpload.ts"
 
-const ReviewDialog = deferred(async () => (await import("../features/review/components/ReviewDialog.tsx")).ReviewDialog)
-const ScheduleDialog = deferred(async () => (await import("./ScheduleSuggestion.tsx")).ScheduleSuggestion)
-const SkipDialog = deferred(async () => (await import("@envoyos/tide-ui/tide/suggestions/skip-dialog")).SkipDialog)
-const NoteDialog = deferred(async () => (await import("@envoyos/tide-ui/tide/suggestions/note-dialog")).NoteDialog)
+const ReviewDialog = deferred(() =>
+  import("../features/review/components/ReviewDialog.tsx").then((module) => module.ReviewDialog)
+)
+const ScheduleDialog = deferred(() => import("./ScheduleSuggestion.tsx").then((module) => module.ScheduleSuggestion))
+const SkipDialog = deferred(() =>
+  import("@envoyos/tide-ui/tide/suggestions/skip-dialog").then((module) => module.SkipDialog)
+)
+const NoteDialog = deferred(() =>
+  import("@envoyos/tide-ui/tide/suggestions/note-dialog").then((module) => module.NoteDialog)
+)
 
 const NO_IMAGES = Atom.make(AsyncResult.success<Array<DraftImage>>([]))
 
@@ -155,11 +161,11 @@ export function SuggestionRowWithMoves(
     away("skipped")
     return skip(feedback)
   }, [away, skip])
-  const save = useCallback(async (draft: Draft) => {
-    const saved = await edit(draft)
-    if (saved) setOpen((current) => current === "edit" ? null : current)
-    return saved
-  }, [edit])
+  const save = useCallback((draft: Draft) =>
+    edit(draft).then((saved) => {
+      if (saved) setOpen((current) => current === "edit" ? null : current)
+      return saved
+    }), [edit])
   const toggle = useCallback((next: boolean) => setOpen((current) => next ? current : null), [])
 
   const editing = open === "edit"

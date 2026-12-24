@@ -21,11 +21,13 @@ function LoadFailure({ onRetry }: { readonly onRetry: () => void }) {
 export function deferred<P extends object>(load: () => Promise<ComponentType<P>>) {
   return function Deferred(props: P) {
     const [attempt, retry] = useState(0)
-    const Feature = useMemo(() => lazy(async () => {
-      const component = await load().catch(() => undefined)
-      if (component) return { default: component }
-      return { default: () => <LoadFailure onRetry={() => retry(attempt + 1)} /> }
-    }), [attempt])
+    const Feature = useMemo(() =>
+      lazy(() =>
+        load().then(
+          (component) => ({ default: component }),
+          () => ({ default: () => <LoadFailure onRetry={() => retry(attempt + 1)} /> })
+        )
+      ), [attempt])
     return (
       <Suspense fallback={<span className="sr-only" role="status">Loading…</span>}>
         <Feature {...props} />

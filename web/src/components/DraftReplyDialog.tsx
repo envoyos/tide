@@ -71,21 +71,24 @@ function Composer({
 
   const form = useForm({
     defaultValues: start,
-    onSubmit: async ({ value }) => {
+    onSubmit: ({ value }) => {
       setFailed(false)
-      const exit = await create({
+
+      return create({
         payload: replyInput(value, target.post.id),
         reactivityKeys: [suggestionsReactivityKey]
-      })
-      if (Exit.isFailure(exit)) {
-        haptic("error")
-        setFailed(true)
-        return
-      }
-      onDone()
-      toast.success({
-        title: "Reply saved to Suggestions",
-        action: { label: "Open replies", onAction: () => void navigate({ to: "/suggestions", search: REPLIES }) }
+      }).then((exit) => {
+        if (Exit.isFailure(exit)) {
+          haptic("error")
+          setFailed(true)
+          return
+        }
+
+        onDone()
+        toast.success({
+          title: "Reply saved to Suggestions",
+          action: { label: "Open replies", onAction: () => void navigate({ to: "/suggestions", search: REPLIES }) }
+        })
       })
     }
   })

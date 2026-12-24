@@ -43,10 +43,11 @@ export function Preferences({ children }: { children: ReactNode }) {
       return
     }
     // Serialize rapid changes so the last account selection survives out-of-order replies.
-    pending.current = pending.current.then(async () => {
-      const exit = await save({ payload: preference.value, reactivityKeys: [preferencesReactivityKey] })
-      if (Exit.isFailure(exit)) toast.error({ title: "Couldn't save display settings" })
-    })
+    pending.current = pending.current
+      .then(() => save({ payload: preference.value, reactivityKeys: [preferencesReactivityKey] }))
+      .then((exit) => {
+        if (Exit.isFailure(exit)) toast.error({ title: "Couldn't save display settings" })
+      })
   }, [save])
 
   useEffect(() => browserRegistry.subscribe(accountScopeAtom, (ids) => set("accounts.selected", [...ids])), [set])

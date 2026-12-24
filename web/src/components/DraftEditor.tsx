@@ -1,5 +1,5 @@
 import { deferred } from "./Deferred.tsx"
 
-export const SuggestionEditor = deferred(async () =>
-  (await import("@envoyos/tide-ui/tide/suggestions/suggestion-editor")).SuggestionEditor
+export const SuggestionEditor = deferred(() =>
+  import("@envoyos/tide-ui/tide/suggestions/suggestion-editor").then((module) => module.SuggestionEditor)
 )
