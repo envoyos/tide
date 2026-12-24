@@ -113,26 +113,6 @@ layer(TestFeatures)("Alerts", (it) => {
 
         assert.strictEqual(yield* alerts.brief(user.id), 1)
       }))
-
-    it.effect("a user without a linked chat: nothing sent", () =>
-      Effect.gen(function*() {
-        yield* TestClock.setTime(0)
-        const { user } = yield* ownerFixture
-        yield* (yield* UserSettings).update(user.id, { quietHours: null })
-        yield* (yield* Accounts).create(user.id, accountInput("sample123"))
-        yield* TestClock.adjust("8 hours")
-
-        assert.strictEqual(yield* (yield* Alerts).brief(user.id), 0)
-      }))
-
-    it.effect("a user with no accounts: nothing sent", () =>
-      Effect.gen(function*() {
-        yield* TestClock.setTime(0)
-        const { user } = yield* linkedUser
-        yield* TestClock.adjust("8 hours")
-
-        assert.strictEqual(yield* (yield* Alerts).brief(user.id), 0)
-      }))
   })
 
   describe("proposals", () => {
@@ -201,25 +181,32 @@ layer(TestFeatures)("Alerts", (it) => {
 
         assert.deepStrictEqual(sent, [1, 0])
       }))
+  })
 
-    it.effect("a user with no accounts: nothing to nudge about", () =>
-      Effect.gen(function*() {
-        yield* TestClock.setTime(0)
-        const { user } = yield* linkedUser
-        yield* TestClock.adjust("19 hours")
-
-        assert.strictEqual(yield* (yield* Alerts).captureNudge(user.id), 0)
-      }))
-
+  describe.each(
+    [
+      { job: "brief", after: "8 hours" },
+      { job: "captureNudge", after: "19 hours" }
+    ] as const
+  )("$job, past its time", ({ after, job }) => {
     it.effect("a user without a linked chat: nothing sent", () =>
       Effect.gen(function*() {
         yield* TestClock.setTime(0)
         const { user } = yield* ownerFixture
         yield* (yield* UserSettings).update(user.id, { quietHours: null })
         yield* (yield* Accounts).create(user.id, accountInput("sample123"))
-        yield* TestClock.adjust("19 hours")
+        yield* TestClock.adjust(after)
 
-        assert.strictEqual(yield* (yield* Alerts).captureNudge(user.id), 0)
+        assert.strictEqual(yield* (yield* Alerts)[job](user.id), 0)
+      }))
+
+    it.effect("a user with no accounts: nothing sent", () =>
+      Effect.gen(function*() {
+        yield* TestClock.setTime(0)
+        const { user } = yield* linkedUser
+        yield* TestClock.adjust(after)
+
+        assert.strictEqual(yield* (yield* Alerts)[job](user.id), 0)
       }))
   })
 })
