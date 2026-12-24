@@ -17,5 +17,32 @@
     "web/src/features/library/model/metrics.ts": 2,
     "web/src/features/settings/model/timeZones.ts": 1
   },
-  "middle-dot": {}
+  "middle-dot": {},
+  "effect-run-in-test": {
+    "web/test/browser/atoms/draftImages.test.ts": 1,
+    "web/test/unit/lib/heldDones.test.ts": 1
+  },
+  "date-now-in-test": {
+    "server/test/integration/modules/accounts/AccountOverviews.test.ts": 1,
+    "server/test/integration/modules/capture/CaptureRestore.test.ts": 1,
+    "server/test/integration/modules/review/Reviews.test.ts": 1,
+    "server/test/integration/modules/trial/Workspace.test.ts": 1,
+    "server/test/integration/platform/storage/ObjectStorage.test.ts": 2,
+    "server/test/unit/roles/Dispatch.test.ts": 1,
+    "server/test/utils/TestIssuer.ts": 1,
+    "web/test/browser/activity/TimelineView.test.tsx": 1,
+    "web/test/browser/growth/GrowthScreen.test.tsx": 1,
+    "web/test/browser/home/HomeScreen.test.tsx": 1,
+    "web/test/browser/home/SuggestionsScreen.test.tsx": 1,
+    "web/test/browser/lib/grantWatch.test.ts": 2,
+    "web/test/browser/preview/Reset.test.tsx": 2,
+    "web/test/browser/preview/Uploads.test.ts": 1,
+    "web/test/browser/settings/BriefFields.test.tsx": 1,
+    "web/test/browser/trial/TrialBoundary.test.tsx": 1,
+    "web/test/unit/atoms/api.test.ts": 8,
+    "web/test/unit/preview/server/MockApi.test.ts": 6,
+    "web/test/unit/preview/server/Moves.test.ts": 8,
+    "web/test/unit/preview/store.test.ts": 1,
+    "web/test/utils/PreviewApi.ts": 1
+  }
 }

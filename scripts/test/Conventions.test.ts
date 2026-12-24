@@ -27,4 +27,19 @@ describe("conventions", () => {
 
     assert.deepStrictEqual(growth(counts({ "ui/src/chart.tsx": "a.toLocaleString()" }), baseline), [])
   })
+
+  it("counts tests that run effects by hand or read the wall clock, but not a globalSetup or a benchmark", () => {
+    const now = counts({
+      "web/test/unit/Store.test.ts": "Effect.runSync(load)\nconst at = Date.now()",
+      "web/test/utils/PreviewApi.ts": "new PreviewStore(Date.now())",
+      "server/test/utils/Postgres.ts": "await Effect.runPromise(setup)",
+      "extension/test/bench/Queue.bench.ts": "Effect.runPromise(fill) Date.now()",
+      "web/src/Clock.ts": "Date.now()"
+    })
+
+    assert.deepStrictEqual(
+      [now["effect-run-in-test"], now["date-now-in-test"]],
+      [{ "web/test/unit/Store.test.ts": 1 }, { "web/test/unit/Store.test.ts": 1, "web/test/utils/PreviewApi.ts": 1 }]
+    )
+  })
 })
