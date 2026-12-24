@@ -11,7 +11,7 @@ import {
   Volume2Icon,
   VolumeXIcon
 } from "lucide-react"
-import { AnimatePresence, motion } from "motion/react"
+import { AnimatePresence, motion, useReducedMotion } from "motion/react"
 
 import { mediaTime } from "../../format.ts"
 import { cn } from "../../lib/cn.ts"
@@ -43,6 +43,14 @@ const SWAP = {
   animate: { opacity: 1, scale: 1, filter: "blur(0px)" },
   exit: { opacity: 0, scale: 0.25, filter: "blur(4px)" },
   transition: { type: "spring", duration: 0.3, bounce: 0 }
+} as const
+
+// `MotionConfig reducedMotion="user"` skips only position and size keys, so it would keep the scale and blur.
+const FADE = {
+  initial: { opacity: 0 },
+  animate: { opacity: 1 },
+  exit: { opacity: 0 },
+  transition: { duration: 0.15 }
 } as const
 
 const SECONDS = { style: "unit", unit: "second", maximumFractionDigits: 0 } as const
@@ -78,9 +86,10 @@ function ControlButton({
 }
 
 function SwapIcon({ id, children }: { readonly id: string; readonly children: ReactNode }) {
+  const swap = useReducedMotion() ? FADE : SWAP
   return (
     <AnimatePresence mode="popLayout" initial={false}>
-      <motion.span key={id} {...SWAP} className="grid place-items-center">
+      <motion.span key={id} {...swap} className="grid place-items-center">
         {children}
       </motion.span>
     </AnimatePresence>
