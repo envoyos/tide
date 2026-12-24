@@ -1,4 +1,8 @@
-// What the owner does to a suggestion, and how the open list looks right after, before the server answers.
+/**
+ * What the owner does to a suggestion, and how the open list looks right after, before the server answers.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import type { SuggestionId, XPostId } from "@envoyos/tide-domain/Ids"
 import { type Draft, sameDraft } from "@envoyos/tide-domain/suggestions/Draft"
 import { expiryWhenScheduled, type SkipReason } from "@envoyos/tide-domain/suggestions/Lifecycle"
@@ -6,8 +10,11 @@ import { Suggestion } from "@envoyos/tide-domain/suggestions/Suggestion"
 import type * as DateTime from "effect/DateTime"
 
 /**
- * A move on a suggestion: keep it for later, schedule or unschedule it, say it was posted (or confirm or reject a
- * post tide matched), skip it with why or undo the skip, save the owner's version, or leave the agent a note.
+ * A move on a suggestion: keep it for later, schedule or unschedule it, say it was posted (or confirm or reject a post
+ * tide matched), skip it with why or undo the skip, save the owner's version, or leave the agent a note.
+ * @stability unstable
+ * @category models
+ * @since 0.0.1
  */
 export type SuggestionMove =
   | { readonly _tag: "Keep"; readonly id: SuggestionId }
@@ -27,10 +34,13 @@ export type SuggestionMove =
   | { readonly _tag: "Note"; readonly id: SuggestionId; readonly text: string }
 
 /**
- * The open suggestions after `move`. Kept is `kept`; scheduled is `scheduled` at its time; unscheduled is `kept` with
- * no time; posted, a confirmed post and a skip leave the list; a rejected candidate leaves the match (the match goes
- * with the last one); an edit keeps the owner's version beside the author's; a note becomes the newest. A restore
+ * Applies `move` to the open suggestions. Kept is `kept`; scheduled is `scheduled` at its time; unscheduled is `kept`
+ * with no time; posted, a confirmed post and a skip leave the list; a rejected candidate leaves the match (the match
+ * goes with the last one); an edit keeps the owner's version beside the author's; a note becomes the newest. A restore
  * changes nothing here: only the server knows the status it returns to, so the list is read again.
+ * @stability unstable
+ * @category getters
+ * @since 0.0.1
  */
 export const afterMove = (
   suggestions: ReadonlyArray<Suggestion>,

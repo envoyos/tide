@@ -1,3 +1,8 @@
+/**
+ * A suggestion row wired to its moves, its images and the dialogs its menu opens.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { useAtomSet, useAtomValue } from "@effect/atom-react/Hooks"
 import { RegistryContext } from "@effect/atom-react/RegistryContext"
 import type { Account } from "@envoyos/tide-domain/accounts/Account"
@@ -51,9 +56,12 @@ const WITH_IMAGES = new Set(["post", "quote", "thread", "visual"])
 type Open = "review" | "schedule" | "skip" | "note" | "edit" | null
 
 /**
- * A suggestion with every move it allows, wherever it shows (Home, the Calendar's sheet): the row, its moves through
- * `useSuggestionMoves`, and the dialogs its menu opens (schedule, skip, note, and the editor, in place for short kinds
- * and in a dialog for long ones). A move that takes it out of a list sets which way it leaves first.
+ * Shows a suggestion with every move it allows, wherever it shows (Home, the Calendar's sheet): the row, its moves
+ * through `useSuggestionMoves`, and the dialogs its menu opens (schedule, skip, note, and the editor, in place for
+ * short kinds and in a dialog for long ones). A move that takes it out of a list sets which way it leaves first.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
  */
 export function SuggestionRowWithMoves(
   { suggestion, account, timeZone, shortcuts = false, density = "full", timer }: {

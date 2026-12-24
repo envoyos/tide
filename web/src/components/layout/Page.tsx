@@ -1,10 +1,18 @@
+/**
+ * The frame and the two widths every screen sits in.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { cn } from "@envoyos/tide-ui/lib/cn"
 import type { ReactNode } from "react"
 
 /**
  * The two widths a screen takes, centred beside the sidebar between hairlines, so moving from screen to screen keeps
- * the content's edges in one of two places: `column` for one stream, like X's timeline, and `wide` for a screen with
- * an aside or a table.
+ * the content's edges in one of two places: `column` for one stream, like X's timeline, and `wide` for a screen with an
+ * aside or a table.
+ * @stability unstable
+ * @category constants
+ * @since 0.0.1
  */
 export const PAGE_WIDTH = {
   column: "mx-auto w-full min-w-0 max-w-[720px] border-divider md:border-x",
@@ -30,6 +38,13 @@ function PageHeader({ title, sub, actions, className }: {
   )
 }
 
+/**
+ * Frames a screen: its title, the line under it and its action, then the content, at one of the `PAGE_WIDTH`s or
+ * filling its parent.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function Page({
   title,
   sub,

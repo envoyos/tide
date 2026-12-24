@@ -1,3 +1,8 @@
+/**
+ * Chips that pick the one account a screen shows.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import type { Account } from "@envoyos/tide-domain/accounts/Account"
 import type { AccountId } from "@envoyos/tide-domain/Ids"
 import { cn } from "@envoyos/tide-ui/lib/cn"
@@ -42,8 +47,11 @@ function AccountChip({
 }
 
 /**
- * Which one account a screen shows, as chips: for screens that read one account at a time (activity, people's lists).
- * Draws nothing with one account.
+ * Shows which one account a screen shows, as chips: for screens that read one account at a time (activity, people's
+ * lists). Draws nothing with one account.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
  */
 export function AccountPicker({
   accounts,

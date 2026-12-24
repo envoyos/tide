@@ -1,3 +1,8 @@
+/**
+ * The dialog that drafts a reply to a post by hand.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { useAtomSet } from "@effect/atom-react/Hooks"
 import type { Account } from "@envoyos/tide-domain/accounts/Account"
 import type { AccountId } from "@envoyos/tide-domain/Ids"
@@ -183,8 +188,11 @@ function Composer({
 }
 
 /**
- * Drafting a reply to a post by hand: pick the account that replies, write it under the post as it will look on X, and
- * save it as the user's own suggestion. tide never posts it; a toast offers Home's replies.
+ * Shows the dialog for drafting a reply to a post by hand: pick the account that replies, write it under the post as it
+ * will look on X, and save it as the user's own suggestion. tide never posts it; a toast offers Home's replies.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
  */
 export function DraftReplyDialog({
   target,

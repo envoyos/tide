@@ -1,5 +1,17 @@
+/**
+ * Tab titles, and the description social previews read for each route.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { appName, brand } from "./identity.ts"
 
+/**
+ * Builds a tab title from the page's name, with `count` in brackets when it is above zero. Home takes the brand's SEO
+ * title when there is one.
+ * @stability unstable
+ * @category formatting
+ * @since 0.0.1
+ */
 export const pageTitle = (page: string, count?: number): string =>
   `${page === "Home" ? brand?.seoTitle ?? page : page}${count === undefined || count === 0 ? "" : ` (${count})`}`
 

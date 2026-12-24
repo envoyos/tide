@@ -1,6 +1,18 @@
+/**
+ * A select for a short, fixed list of choices.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { Select, SelectContent, SelectItem, SelectTrigger } from "@envoyos/tide-ui/select"
 import { useCallback } from "react"
 
+/**
+ * Shows a compact select over `choices`, each a value and its label, named by `label` for screen readers. `placeholder`
+ * shows while `value` is undefined, and a pick outside the choices is ignored.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function ChoiceSelect<A extends string>({ label, value, choices, onChange, placeholder }: {
   readonly label: string
   readonly value: A | undefined

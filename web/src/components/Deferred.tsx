@@ -1,3 +1,9 @@
+/**
+ * Code splitting for the shell: features that download on demand or once the browser is first idle, with a way to try
+ * again when a download fails.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import {
   type ComponentType,
   lazy,
@@ -17,7 +23,13 @@ function LoadFailure({ onRetry }: { readonly onRetry: () => void }) {
   )
 }
 
-/** Keep the shell and its editors mounted while a feature downloads or retries. */
+/**
+ * Wraps a feature that downloads on first render, keeping the shell and its editors mounted while it downloads or
+ * retries. A failed download shows an alert with Try again.
+ * @stability unstable
+ * @category constructors
+ * @since 0.0.1
+ */
 export function deferred<P extends object>(load: () => Promise<ComponentType<P>>) {
   return function Deferred(props: P) {
     const [attempt, retry] = useState(0)
@@ -66,10 +78,13 @@ const subscribeIdle = (notify: () => void) => {
 const isIdle = () => idleReached
 
 /**
- * Mount a piece the first screen never needs (a closed sheet, the toasts, shortcuts, a menu) once the browser is first
+ * Mounts a piece the first screen never needs (a closed sheet, the toasts, shortcuts, a menu) once the browser is first
  * idle, so it downloads after the first paint and is ready before anyone reaches for it. `now` loads it at once, and
  * keeps it, for a piece someone opened before then. Until it loads, `standIn` draws what the first paint shows of it,
  * or nothing; the stand-in stays in place while the download runs, so a pressed or focused stand-in is not redrawn.
+ * @stability unstable
+ * @category constructors
+ * @since 0.0.1
  */
 export function idle<P extends object>(
   load: () => Promise<ComponentType<P>>,

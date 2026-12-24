@@ -1,3 +1,8 @@
+/**
+ * Open suggestions: each account's list, the moves on it, and one list for every account shown.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import type { AccountId } from "@envoyos/tide-domain/Ids"
 import type { Suggestion } from "@envoyos/tide-domain/suggestions/Suggestion"
 import * as Effect from "effect/Effect"
@@ -11,8 +16,11 @@ import { afterMove, type SuggestionMove } from "../lib/suggestionMoves.ts"
 import { scopedAccountsAtom } from "./accounts.ts"
 
 /**
- * An account's open suggestions (proposed, kept or scheduled), newest first, the first 100. A move shows in
- * it at once and is rolled back if the server refuses it.
+ * An account's open suggestions (proposed, kept or scheduled), newest first, the first 100. A move shows in it at once
+ * and is rolled back if the server refuses it.
+ * @stability unstable
+ * @category queries
+ * @since 0.0.1
  */
 export const openSuggestionsAtom = Atom.family((account: AccountId) =>
   Atom.optimistic(
@@ -26,9 +34,12 @@ export const openSuggestionsAtom = Atom.family((account: AccountId) =>
 /**
  * Moves one of an account's suggestions: the open list shows it at once, the server is told, and a refusal puts the
  * list back. Every move then reads suggestions and the plan again, so a restore or a rejected post (whose status only
- * the server knows) lands too. Succeeds with the posting limits a scheduled time breaks (advice only), and none for
- * the other moves. A fresh atom for each move (`useIsolatedWrite`): moves to one shared atom interrupt each other, and
- * the open list applies every move still running.
+ * the server knows) lands too. Succeeds with the posting limits a scheduled time breaks (advice only), and none for the
+ * other moves. A fresh atom for each move (`useIsolatedWrite`): moves to one shared atom interrupt each other, and the
+ * open list applies every move still running.
+ * @stability unstable
+ * @category mutations
+ * @since 0.0.1
  */
 export const moveSuggestionAtom = (account: AccountId) =>
   Atom.optimisticFn(openSuggestionsAtom(account), {
@@ -83,7 +94,12 @@ export const moveSuggestionAtom = (account: AccountId) =>
     )
   })
 
-/** Every open suggestion of the accounts shown, in one list; a failure of any account's list fails it. */
+/**
+ * Every open suggestion of the accounts shown, in one list; a failure of any account's list fails it.
+ * @stability unstable
+ * @category atoms
+ * @since 0.0.1
+ */
 export const scopedOpenSuggestionsAtom = retryable((get) =>
   AsyncResult.flatMap(get(scopedAccountsAtom), (accounts) =>
     AsyncResult.map(
@@ -92,5 +108,10 @@ export const scopedOpenSuggestionsAtom = retryable((get) =>
     ))
 )
 
-/** Writes a suggestion of the user's own, such as a reply drafted from a post they read; it waits in the inbox. */
+/**
+ * Writes a suggestion of the user's own, such as a reply drafted from a post they read; it waits in the inbox.
+ * @stability unstable
+ * @category mutations
+ * @since 0.0.1
+ */
 export const createSuggestionAtom = TideApiClient.mutation("suggestions", "create")

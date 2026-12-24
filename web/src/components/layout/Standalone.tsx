@@ -1,3 +1,8 @@
+/**
+ * The frame for pages outside the app, such as signing in or joining.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { duration, ease } from "@envoyos/tide-ui/lib/motion"
 import { motion, useReducedMotion } from "motion/react"
 import type { ReactNode } from "react"
@@ -9,8 +14,11 @@ const REST = { opacity: 1, y: 0 } as const
 const SETTLE = { duration: duration.slow, ease: ease.snappy } as const
 
 /**
- * A page of its own, outside the app's frame, for signing in, joining, and what to do when the session ended or the
- * app must reload: the wordmark at the top, then one centred column that rises in, its title the page's `h1`.
+ * Shows a page of its own, outside the app's frame, for signing in, joining, and what to do when the session ended or
+ * the app must reload: the wordmark at the top, then one centred column that rises in, its title the page's `h1`.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
  */
 export function Standalone({
   title,

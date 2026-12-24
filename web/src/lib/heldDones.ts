@@ -1,10 +1,19 @@
-// Dones held through their Undo time. The server can't take a Done back, so it hears of one only when Undo is gone.
-// Until then the Done lives here, module-wide, so leaving a screen still sends it. Leaving the page sends what is held
-// at once. Signing in again keeps it for the next session to send, since a lapsed session can't send it.
+/**
+ * Dones held through their Undo time. The server can't take a Done back, so it hears of one only when Undo is gone.
+ * Until then the Done lives here, module-wide, so leaving a screen still sends it. Leaving the page sends what is held
+ * at once. Signing in again keeps it for the next session to send, since a lapsed session can't send it.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { AccountId, XUserId } from "@envoyos/tide-domain/Ids"
 import { Option, Schema } from "effect"
 
-/** What a held Done tells the server, and whom it names when it fails. */
+/**
+ * What a held Done tells the server, and whom it names when it fails.
+ * @stability unstable
+ * @category models
+ * @since 0.0.1
+ */
 export interface HeldDone {
   readonly accountId: AccountId
   readonly xUserId: XUserId
@@ -42,7 +51,13 @@ const forgetKept = () => {
 
 let scope: string | undefined
 
-/** Cancel unsent work when the owner or installation changes. */
+/**
+ * Scopes held Dones to one owner and installation. A new scope cancels the unsent ones, and no scope also forgets the
+ * kept ones.
+ * @stability unstable
+ * @category mutations
+ * @since 0.0.1
+ */
 export function scopeDones(next?: string) {
   if (scope !== next) {
     for (const key of held.keys()) releaseDone(key)
@@ -73,6 +88,9 @@ let listening = false
 /**
  * Holds `done` under `key` for `ms`, then calls `send`. Leaving the page calls `send` at once, so the request must
  * survive the page (a `keepalive` fetch).
+ * @stability unstable
+ * @category mutations
+ * @since 0.0.1
  */
 export const holdDone = (key: string, done: HeldDone, ms: number, send: () => void): void => {
   if (!listening && typeof window !== "undefined") {
@@ -84,7 +102,12 @@ export const holdDone = (key: string, done: HeldDone, ms: number, send: () => vo
   held.set(key, { done, send, timer: setTimeout(() => sendHeld(key), ms) })
 }
 
-/** Drops the Done held under `key`: false when it was already sent, so Undo is too late. */
+/**
+ * Drops the Done held under `key`: false when it was already sent, so Undo is too late.
+ * @stability unstable
+ * @category mutations
+ * @since 0.0.1
+ */
 export const releaseDone = (key: string): boolean => {
   const entry = held.get(key)
   if (entry === undefined) return false
@@ -95,7 +118,12 @@ export const releaseDone = (key: string): boolean => {
   return true
 }
 
-/** Keeps every held Done for the next session in this tab, instead of sending it: for signing in again. */
+/**
+ * Keeps every held Done for the next session in this tab, instead of sending it: for signing in again.
+ * @stability unstable
+ * @category mutations
+ * @since 0.0.1
+ */
 export const keepHeldDones = (now: number): void => {
   const kept = [...held].map(([key, { done }]) => ({ ...done, key, at: now }))
   for (const key of held.keys()) releaseDone(key)
@@ -120,7 +148,12 @@ const readKept = (): Option.Option<string> => {
   }
 }
 
-/** The Dones a previous session in this tab kept, recent enough to send, by key; each is returned once. */
+/**
+ * Takes the Dones a previous session in this tab kept, recent enough to send, by key; each is returned once.
+ * @stability unstable
+ * @category getters
+ * @since 0.0.1
+ */
 export const takeKeptDones = (now: number): ReadonlyArray<{ readonly key: string; readonly done: HeldDone }> => {
   const kept = Option.flatMap(readKept(), (value) => Schema.decodeUnknownOption(KeptDones)(value))
 

@@ -1,6 +1,10 @@
-// While the app is open, its grant is checked again whenever the tab comes back. A hidden tab stays blank until the
-// check passes, so a changed owner never sees the last owner's screen. A check that can't reach the server keeps the
-// app, still blank, and tries again: only the server's answer ends the session.
+/**
+ * While the app is open, its grant is checked again whenever the tab comes back. A hidden tab stays blank until the
+ * check passes, so a changed owner never sees the last owner's screen. A check that can't reach the server keeps the
+ * app, still blank, and tries again: only the server's answer ends the session.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { Effect } from "effect"
 
 import { keepHeldDones, scopeDones } from "./heldDones.ts"
@@ -9,7 +13,12 @@ import type { readIdentity } from "./identity.ts"
 type Identity = Effect.Success<ReturnType<typeof readIdentity>>
 type Session = Exclude<Identity, string>
 
-/** Why the server ended the session: the app gives way to the screen that says so. */
+/**
+ * Why the server ended the session: the app gives way to the screen that says so.
+ * @stability unstable
+ * @category models
+ * @since 0.0.1
+ */
 export type GrantEnd = Exclude<Identity, Session | "unavailable">
 
 const FIRST_RETRY_MS = 1_000
@@ -18,6 +27,9 @@ const LAST_RETRY_MS = 30_000
 /**
  * Checks `session` again with `read` on each return to the tab. `end` replaces the app when the server ends the
  * session; `reload` loads it afresh when the same owner's session changed. Returns a function that stops watching.
+ * @stability unstable
+ * @category services
+ * @since 0.0.1
  */
 export function watchGrant(
   read: Effect.Effect<Identity, unknown>,

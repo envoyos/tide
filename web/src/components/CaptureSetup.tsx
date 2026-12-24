@@ -1,8 +1,19 @@
+/**
+ * Links that set up the browser extension for capture.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { buttonVariants } from "@envoyos/tide-ui/button"
 import { Link } from "@tanstack/react-router"
 import { PuzzleIcon } from "lucide-react"
 
-/** A new browser needs the install steps. A returning one can go straight to pairing. */
+/**
+ * Shows the two ways into capture: a new browser needs the install steps, and a returning one can go straight to
+ * pairing.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function CaptureSetup() {
   return (
     <>

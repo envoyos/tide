@@ -1,3 +1,9 @@
+/**
+ * The typed Tide API client. Every request goes to the bound connection's origin with its CSRF token and the contract
+ * version, and a 401 outside the session check has the session read again.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { credentials } from "@envoyos/sdk/Client"
 import { TideApi } from "@envoyos/tide-domain/Api"
 import { ContractVersion, contractVersionHeader } from "@envoyos/tide-domain/ContractVersion"
@@ -14,6 +20,13 @@ import * as Reactivity from "effect/reactivity/Reactivity"
 
 import { sessionReactivityKey } from "./reactivity.ts"
 
+/**
+ * Where the API is and the CSRF token it takes, set when a grant binds; `null` before then, and any request dies
+ * without it.
+ * @stability unstable
+ * @category atoms
+ * @since 0.0.1
+ */
 export const apiConnectionAtom = Atom.make<{ readonly origin: string; readonly csrf: string } | null>(null).pipe(
   Atom.keepAlive
 )
@@ -59,6 +72,13 @@ const queryStaleTime = "30 seconds"
 // TypeScript can't follow the endpoint generics through a forwarding call; the signature stays `Client.query`'s.
 const untypedQuery = Client.query as (group: string, endpoint: string, request: object) => never
 
+/**
+ * The atom client for Tide's API. Its queries keep their results for five minutes after the last screen leaves them and
+ * read again in the background on mount once they are 30 seconds old.
+ * @stability unstable
+ * @category services
+ * @since 0.0.1
+ */
 export class TideApiClient extends Client {
   static override readonly query: typeof Client.query = (group, endpoint, request) =>
     untypedQuery(group, endpoint, { timeToLive: queryTimeToLive, staleTime: queryStaleTime, ...request })

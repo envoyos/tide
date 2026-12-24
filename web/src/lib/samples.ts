@@ -1,5 +1,9 @@
-// The shapes the captured-data screens' skeletons are measured from while they load: a post, a person, a session.
-// Never shown as content.
+/**
+ * The shapes the captured-data screens' skeletons are measured from while they load: a post, a person, a session. Never
+ * shown as content.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { Account, Handle } from "@envoyos/tide-domain/accounts/Account"
 import { BrowsingSession } from "@envoyos/tide-domain/activity/Activity"
 import { AccountId, UserId, XPostId, XUserId } from "@envoyos/tide-domain/Ids"
@@ -10,6 +14,12 @@ import * as DateTime from "effect/DateTime"
 
 const EPOCH = DateTime.makeUnsafe(0)
 
+/**
+ * A person on X, sized like a typical profile.
+ * @stability unstable
+ * @category constants
+ * @since 0.0.1
+ */
 export const SAMPLE_PERSON = new XUser({
   id: XUserId.make("1000"),
   handle: "someone",
@@ -30,6 +40,12 @@ export const SAMPLE_PERSON = new XUser({
   pinnedPostIds: []
 })
 
+/**
+ * A captured post by `SAMPLE_PERSON`, long enough to wrap onto three lines of a card.
+ * @stability unstable
+ * @category constants
+ * @since 0.0.1
+ */
 export const SAMPLE_POST = new PostCard({
   post: new XPost({
     id: XPostId.make("2000"),
@@ -57,6 +73,12 @@ export const SAMPLE_POST = new PostCard({
   quoted: null
 })
 
+/**
+ * An 18-minute browsing session.
+ * @stability unstable
+ * @category constants
+ * @since 0.0.1
+ */
 export const SAMPLE_SESSION = new BrowsingSession({
   startedAt: EPOCH,
   endedAt: DateTime.makeUnsafe(18 * 60_000),
@@ -67,6 +89,12 @@ export const SAMPLE_SESSION = new BrowsingSession({
   engagedShare: 0.21
 })
 
+/**
+ * Three accounts with distinct ids and the same handle.
+ * @stability unstable
+ * @category constants
+ * @since 0.0.1
+ */
 export const SAMPLE_ACCOUNTS: ReadonlyArray<Account> = [1, 2, 3].map((n) =>
   new Account({
     id: AccountId.make(`account_01jf8zq3m27ab8c4d5e6f7g8h${n}`),

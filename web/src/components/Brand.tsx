@@ -1,8 +1,19 @@
+/**
+ * The app's mark and lockup, following the installation's branding.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { DropMark, Lockup as TideLockup } from "@envoyos/tide-ui/tide/logo"
 import type { ComponentProps } from "react"
 
 import { appName, brand } from "../lib/identity.ts"
 
+/**
+ * Shows the installation's own mark, with its dark variant when it has one, or tide's drop when it has none.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function AppMark({ size = 20, className }: { size?: number; className?: string }) {
   const src = brand?.logo ?? brand?.icon ?? brand?.logoDark
   if (!src || src === "/tide.svg") return <DropMark size={size} className={className ?? ""} />
@@ -29,6 +40,12 @@ export function AppMark({ size = 20, className }: { size?: number; className?: s
   )
 }
 
+/**
+ * Shows tide's lockup, or the installation's mark beside its name when the installation brands the app.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function Lockup(props: ComponentProps<typeof TideLockup>) {
   if (appName === "tide" && !brand?.logo && (!brand?.icon || brand.icon === "/tide.svg") && !brand?.logoDark) {
     return <TideLockup {...props} />

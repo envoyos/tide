@@ -1,8 +1,19 @@
+/**
+ * The app's router: the generated route tree, with in-place screens for failures and missing pages.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { createRouter, type RouterHistory } from "@tanstack/react-router"
 
 import { ErrorScreen, NotFoundScreen } from "./features/shell/screens/RouteProblem.tsx"
 import { routeTree } from "./routeTree.gen.ts"
 
+/**
+ * Builds the router, on `history` when given, else on the browser's history.
+ * @stability unstable
+ * @category routing
+ * @since 0.0.1
+ */
 export function getRouter(history?: RouterHistory) {
   return createRouter({
     routeTree,

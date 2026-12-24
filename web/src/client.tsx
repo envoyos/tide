@@ -1,3 +1,9 @@
+/**
+ * The entry point of the signed-in app. It reads who opened it, seeds and binds the grant's registry, and mounts the
+ * router, the trial or the access screen. It holds the startup path's one `Effect.runFork`.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { Preferences as PreferencesSchema } from "@envoyos/tide-domain/users/Preferences"
 import { initializeTheme } from "@envoyos/tide-ui/theme"
 import { RouterProvider } from "@tanstack/react-router"
@@ -133,6 +139,13 @@ const start = Effect.fn("Tide.start")(function*(url: string, pending?: Promise<R
 // The static title names the Home page; until the router owns it, the tab names the app, as Access does.
 document.title = appName
 
+/**
+ * Starts the app for the bootstrap `url`, reusing the early `pending` response when there is one. Any failure on the
+ * way shows the access screen as unavailable. Call it once per document.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function openWorkspace(url: string, pending?: Promise<Response | null>) {
   Effect.runFork(
     start(url, pending).pipe(Effect.catch(() => Effect.sync(() => root.render(<Access reason="unavailable" />))))

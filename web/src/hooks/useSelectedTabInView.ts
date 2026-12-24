@@ -1,9 +1,17 @@
+/**
+ * Keeping a tab row's selected tab in view.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { useReducedMotion } from "motion/react"
 import { type RefObject, useEffect, useRef } from "react"
 
 /**
  * Keeps a tab row's selected tab in view: a row that scrolls sideways on a phone centres it on load, and again,
  * smoothly unless motion is reduced, each time `selected` changes.
+ * @stability unstable
+ * @category hooks
+ * @since 0.0.1
  */
 export function useSelectedTabInView(list: RefObject<HTMLElement | null>, selected: unknown) {
   const reduced = useReducedMotion() ?? false

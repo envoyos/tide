@@ -1,3 +1,8 @@
+/**
+ * An account's best times, as the schedule dialog shows them.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { useAtomValue } from "@effect/atom-react/Hooks"
 import type { AccountId } from "@envoyos/tide-domain/Ids"
 import type { ScheduleSlot } from "@envoyos/tide-ui/tide/suggestions/schedule-dialog"
@@ -10,9 +15,12 @@ import { activityAt, nextBestSlots } from "../lib/bestTimes.ts"
 import { useNow } from "./useNow.ts"
 
 /**
- * The best times for an account to post as the schedule dialog shows them: the best hours left today and tomorrow
+ * Reads the best times for an account to post as the schedule dialog shows them: the best hours left today and tomorrow
  * (`undefined` while they load, none when they failed or nothing is known yet: any time can still be picked), and how
- * good any time is, for the time list's bars.
+ * good any time is, for the time list's bars. The slots are read again every five minutes.
+ * @stability unstable
+ * @category hooks
+ * @since 0.0.1
  */
 export function useScheduleSlots(account: AccountId): {
   readonly slots: ReadonlyArray<ScheduleSlot> | undefined

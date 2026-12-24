@@ -1,9 +1,20 @@
+/**
+ * Moving an image's bytes to storage: the digest the server checks, then the signed part uploads.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import type { MediaUpload } from "@envoyos/tide-domain/api/SuggestionsApi"
 import { Effect } from "effect"
 
 import { UploadFailed } from "./imageUpload.ts"
 
-/** The file's SHA-256 in lowercase hex: storage publishes only bytes matching the digest declared up front. */
+/**
+ * Hashes the file to SHA-256 in lowercase hex: storage publishes only bytes matching the digest declared up front.
+ * Fails with `UploadFailed` (status 0) when the file can't be read.
+ * @stability unstable
+ * @category getters
+ * @since 0.0.1
+ */
 export const sha256Of = (file: Blob) =>
   Effect.tryPromise({
     try: () => file.arrayBuffer().then((bytes) => crypto.subtle.digest("SHA-256", bytes)),
@@ -37,7 +48,13 @@ const putPart = (url: string, part: Blob, onSent: (bytes: number) => void) =>
     return Effect.sync(() => request.abort())
   })
 
-/** PUT the file's parts to their signed URLs in order, and interrupt the transfer if its caller stops waiting. */
+/**
+ * Puts the file's parts to their signed URLs in order, reporting the share sent from 0 to 1. A refused part fails with
+ * `UploadFailed`, and interrupting it aborts the part in flight.
+ * @stability unstable
+ * @category mutations
+ * @since 0.0.1
+ */
 export function uploadImage(upload: MediaUpload, file: File, onProgress?: (fraction: number) => void) {
   return Effect.forEach(upload.parts, (url, index) => {
     const start = index * upload.partSize

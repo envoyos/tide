@@ -1,3 +1,8 @@
+/**
+ * The signed-in user's avatar.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { useAtomValue } from "@effect/atom-react/Hooks"
 import { Avatar } from "@envoyos/tide-ui/avatar"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
@@ -6,6 +11,12 @@ import { useMemo } from "react"
 
 import { profilePhotoAtom } from "../atoms/session.ts"
 
+/**
+ * Shows the signed-in user's profile photo, or initials from `name` while it loads or when they have none.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function ProfileAvatar({ name, size }: { readonly name: string; readonly size: "sm" | "xl" }) {
   const result = useAtomValue(profilePhotoAtom)
   const image = AsyncResult.isSuccess(result) ? result.value.image : null

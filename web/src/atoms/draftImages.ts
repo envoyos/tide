@@ -1,3 +1,8 @@
+/**
+ * A draft's images: short-lived links to show them, and the atoms that upload and remove them.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import type { MediaId, SuggestionId } from "@envoyos/tide-domain/Ids"
 import * as Effect from "effect/Effect"
 import * as Exit from "effect/Exit"
@@ -7,7 +12,12 @@ import { TideApiClient } from "../lib/api/client.ts"
 import { transfer } from "../lib/api/imageUpload.ts"
 import { storageReactivityKey, suggestionsReactivityKey } from "../lib/api/reactivity.ts"
 
-/** Short-lived links to a draft's images, in order, keyed by their ids joined with commas. */
+/**
+ * Short-lived links to a draft's images, in order, keyed by their ids joined with commas.
+ * @stability unstable
+ * @category queries
+ * @since 0.0.1
+ */
 export const draftImagesAtom = Atom.family((ids: string) =>
   TideApiClient.runtime.atom(
     TideApiClient.use((client) =>
@@ -20,7 +30,12 @@ export const draftImagesAtom = Atom.family((ids: string) =>
   )
 )
 
-/** One image to add to a draft (at a thread's part `part`), and where to report how much has been sent (0 to 1). */
+/**
+ * One image to add to a draft (at a thread's part `part`), and where to report how much has been sent (0 to 1).
+ * @stability unstable
+ * @category models
+ * @since 0.0.1
+ */
 export interface ImageUpload {
   readonly id: SuggestionId
   readonly part: number
@@ -34,6 +49,9 @@ export interface ImageUpload {
  * (`key`), so several run side by side. Interrupting it aborts the transfer. Once confirmation starts, an image that
  * doesn't come back (the link fails, or it is interrupted) is taken out of the draft again, so another try can't attach
  * it twice.
+ * @stability unstable
+ * @category mutations
+ * @since 0.0.1
  */
 export const uploadImageAtom = Atom.family((_key: string) =>
   TideApiClient.runtime.fn(
@@ -66,7 +84,13 @@ export const uploadImageAtom = Atom.family((_key: string) =>
   )
 )
 
-/** Takes an image out of a draft and deletes it; a fresh atom for each removal (`useIsolatedWrite`). */
+/**
+ * Builds an atom that takes an image out of a draft and deletes it. Make a fresh one for each removal
+ * (`useIsolatedWrite`).
+ * @stability unstable
+ * @category mutations
+ * @since 0.0.1
+ */
 export const removeImageAtom = () =>
   TideApiClient.runtime.fn(
     Effect.fnUntraced(function*(input: { readonly id: SuggestionId; readonly mediaId: MediaId }) {

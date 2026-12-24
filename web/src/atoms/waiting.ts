@@ -1,5 +1,9 @@
-// Who waits for an account's answer: People's Waiting list and Home's slot read the same atoms, so a person marked
-// done leaves both at once.
+/**
+ * Who waits for an account's answer: People's Waiting list and Home's slot read the same atoms, so a person marked done
+ * leaves both at once.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import type { AccountId, XUserId } from "@envoyos/tide-domain/Ids"
 import { circleRank } from "@envoyos/tide-domain/people/Circles"
 import type { WaitingPerson } from "@envoyos/tide-domain/people/Person"
@@ -17,13 +21,21 @@ import { scopedAccountsAtom } from "./accounts.ts"
 const PAGE_SIZE = 100
 
 /**
- * The key a person marked done is held under: one wait for one account. A newer post of theirs starts a new wait, with
- * its own key, so they show again.
+ * Builds the key a person marked done is held under: one wait for one account. A newer post of theirs starts a new
+ * wait, with its own key, so they show again.
+ * @stability unstable
+ * @category constructors
+ * @since 0.0.1
  */
 export const waitingKey = (waiting: WaitingPerson): string =>
   `${waiting.accountId}:${waiting.person.id}:${waiting.waitingSince.epochMilliseconds}`
 
-/** The waits marked done this session: hidden from every list, whether or not the server has been told yet. */
+/**
+ * The waits marked done this session: hidden from every list, whether or not the server has been told yet.
+ * @stability unstable
+ * @category atoms
+ * @since 0.0.1
+ */
 export const leavingWaitingAtom = Atom.make<Readonly<Record<string, true>>>({}).pipe(Atom.keepAlive)
 
 const pageAtom = Atom.family((account: AccountId) =>
@@ -33,7 +45,12 @@ const pageAtom = Atom.family((account: AccountId) =>
   })
 )
 
-/** Who waits for `account`'s answer: inner circle first, then the longest waiting, without anyone just marked done. */
+/**
+ * Who waits for `account`'s answer: inner circle first, then the longest waiting, without anyone just marked done.
+ * @stability unstable
+ * @category atoms
+ * @since 0.0.1
+ */
 export const waitingAtom = Atom.family((account: AccountId) =>
   Atom.make((get) => {
     const leaving = get(leavingWaitingAtom)
@@ -45,7 +62,12 @@ export const waitingAtom = Atom.family((account: AccountId) =>
   })
 )
 
-/** Who waits for any account shown, in one list: by circle, then the longest waiting first. */
+/**
+ * Who waits for any account shown, in one list: by circle, then the longest waiting first.
+ * @stability unstable
+ * @category atoms
+ * @since 0.0.1
+ */
 export const scopedWaitingAtom = retryable((get) =>
   AsyncResult.flatMap(get(scopedAccountsAtom), (accounts) =>
     AsyncResult.map(
@@ -58,7 +80,13 @@ export const scopedWaitingAtom = retryable((get) =>
     ))
 )
 
-/** Tells the server a person needs no answer from an account; the waiting lists read again. */
+/**
+ * Tells the server a person needs no answer from an account; the waiting lists read again. The request outlives the
+ * page (`keepalive`), so a Done sent as the page goes away still lands.
+ * @stability unstable
+ * @category mutations
+ * @since 0.0.1
+ */
 export const markDoneAtom = Atom.family((_key: string) =>
   TideApiClient.runtime.fn(
     Effect.fnUntraced(function*(input: { readonly accountId: AccountId; readonly xUserId: XUserId }) {

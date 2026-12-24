@@ -1,11 +1,18 @@
-// The Ask sheet is mounted once, by the shell's route; any feature opens it through this atom, so none imports `ask`.
+/**
+ * The Ask sheet is mounted once, by the shell's route; any feature opens it through this atom, so none imports `ask`.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import type { Subject } from "@envoyos/tide-domain/ask/Conversation"
 import type { AccountId, ConversationId } from "@envoyos/tide-domain/Ids"
 import * as Atom from "effect/reactivity/Atom"
 
 /**
- * What the sheet opens on: a new conversation (about a subject, for an account, with its own first prompts by label
- * and what it is for), or a past one.
+ * What the sheet opens on: a new conversation (about a subject, for an account, with its own first prompts by label and
+ * what it is for), or a past one.
+ * @stability unstable
+ * @category models
+ * @since 0.0.1
  */
 export type AskOpening =
   | {
@@ -19,5 +26,10 @@ export type AskOpening =
   }
   | { readonly _tag: "Past"; readonly id: ConversationId }
 
-/** The sheet's opening; `null` while it is closed. A fresh object each time opens it afresh. */
+/**
+ * The sheet's opening; `null` while it is closed. A fresh object each time opens it afresh.
+ * @stability unstable
+ * @category atoms
+ * @since 0.0.1
+ */
 export const askSheetAtom = Atom.make<AskOpening | null>(null).pipe(Atom.keepAlive)

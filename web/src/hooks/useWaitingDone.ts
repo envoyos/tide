@@ -1,3 +1,8 @@
+/**
+ * Marking people done in the waiting lists, with Undo before the server hears of it.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { RegistryContext } from "@effect/atom-react/RegistryContext"
 import type { WaitingPerson } from "@envoyos/tide-domain/people/Person"
 import { useHaptics } from "@envoyos/tide-ui/haptics"
@@ -38,8 +43,11 @@ const tell = (registry: Registry, key: string, done: HeldDone, failed: () => voi
   )
 
 /**
- * Marks a person done for an account: they leave every waiting list at once, with Undo in the toast. The server is
- * told after Undo's time, or at once when the page goes away; if it refuses, they come back with a line saying so.
+ * Marks a person done for an account: they leave every waiting list at once, with Undo in the toast. The server is told
+ * after Undo's time, or at once when the page goes away; if it refuses, they come back with a line saying so.
+ * @stability unstable
+ * @category hooks
+ * @since 0.0.1
  */
 export function useWaitingDone(): (waiting: WaitingPerson) => void {
   const registry = use(RegistryContext)
@@ -64,7 +72,12 @@ export function useWaitingDone(): (waiting: WaitingPerson) => void {
   }, [haptic, registry])
 }
 
-/** Sends the Dones the last session in this tab kept when it ended before they were sent. Mount once, signed in. */
+/**
+ * Sends the Dones the last session in this tab kept when it ended before they were sent. Mount once, signed in.
+ * @stability unstable
+ * @category hooks
+ * @since 0.0.1
+ */
 export function useSendKeptDones(): void {
   const registry = use(RegistryContext)
 

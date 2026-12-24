@@ -1,3 +1,8 @@
+/**
+ * A virtualized list that scrolls with the page.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { cn } from "@envoyos/tide-ui/lib/cn"
 import { useWindowVirtualizer } from "@tanstack/react-virtual"
 import { type ReactNode, useLayoutEffect, useMemo, useRef, useState } from "react"
@@ -52,9 +57,12 @@ function Row({
 }
 
 /**
- * A long list in the page's own scroll: only the items near the screen are mounted, each measured once it renders,
- * so items of any height (posts with media, sessions with many rows) keep their place. Screen readers meet it as a
- * list of its items.
+ * Shows a long list in the page's own scroll: only the items near the screen are mounted, each measured once it
+ * renders, so items of any height (posts with media, sessions with many rows) keep their place. Screen readers meet it
+ * as a list of its items.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
  */
 export function WindowList<A>({
   items,

@@ -1,3 +1,8 @@
+/**
+ * Who a post's mentions name, read from the people tide captured.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { useAtomValue } from "@effect/atom-react/Hooks"
 import {
   type MentionPeople,
@@ -31,7 +36,12 @@ function Lookup(
 
 const PEOPLE: MentionPeople = { Lookup, PersonLink }
 
-/** Lets every post's mentions show who they name: the person tide captured, with their page in tide. */
+/**
+ * Lets every post's mentions show who they name: the person tide captured, with their page in tide.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function MentionPeopleSource({ children }: { readonly children: ReactNode }) {
   return <MentionPeopleProvider people={PEOPLE}>{children}</MentionPeopleProvider>
 }

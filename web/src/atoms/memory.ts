@@ -1,4 +1,8 @@
-// Memory, as Home, People, Library and Settings read and change it. Every change reads memory again everywhere.
+/**
+ * Memory, as Home, People, Library and Settings read and change it. Every change reads memory again everywhere.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import type { AccountId, MemoryId, XPostId, XUserId } from "@envoyos/tide-domain/Ids"
 import type {
   MemoryChanges,
@@ -15,7 +19,12 @@ import { TideApiClient } from "../lib/api/client.ts"
 import { liveReactivityKey, memoryReactivityKey } from "../lib/api/reactivity.ts"
 import { pageOfKey, pagesFamily } from "../lib/paging.ts"
 
-/** What a memory list filters by; active and proposed entries without `status`. */
+/**
+ * What a memory list filters by; active and proposed entries without `status`.
+ * @stability unstable
+ * @category models
+ * @since 0.0.1
+ */
 export interface MemoryFilters {
   readonly scope?: MemoryScope
   readonly account?: AccountId
@@ -36,7 +45,13 @@ const listFamily = Atom.family((filters: string) =>
   })
 )
 
-/** Memory entries matching `filters`, newest change first, the first 100. */
+/**
+ * Selects the atom of memory entries matching `filters`, newest change first, the first 100. Equal filters share one
+ * atom.
+ * @stability unstable
+ * @category queries
+ * @since 0.0.1
+ */
 export const memoryListAtom = (filters: MemoryFilters) => listFamily(memoryQuery(filters))
 
 const listPageAtom = Atom.family((key: string) => {
@@ -48,10 +63,21 @@ const listPageAtom = Atom.family((key: string) => {
   })
 })
 
-/** Memory entries page by page, newest change first, for `usePaged`; the query is `memoryQuery(filters)`. */
+/**
+ * Memory entries page by page, newest change first, for `usePaged`; the query is `memoryQuery(filters)`.
+ * @stability unstable
+ * @category queries
+ * @since 0.0.1
+ */
 export const memoryListPages = { page: listPageAtom, pages: pagesFamily(listPageAtom) }
 
-/** The `usePaged` query for memory entries matching `filters`: the same filters give the same text. */
+/**
+ * Builds the `usePaged` query for memory entries matching `filters`: the same filters give the same text, whatever
+ * their key order.
+ * @stability unstable
+ * @category constructors
+ * @since 0.0.1
+ */
 export const memoryQuery = (filters: MemoryFilters): string => JSON.stringify(filters, Object.keys(filters).toSorted())
 
 const historyFamily = Atom.family((account: AccountId | "all") =>
@@ -61,7 +87,12 @@ const historyFamily = Atom.family((account: AccountId | "all") =>
   })
 )
 
-/** Every change to memory, newest first, the first 50; with an account, only its entries'. */
+/**
+ * Selects the atom of every change to memory, newest first, the first 50; with an account, only its entries'.
+ * @stability unstable
+ * @category queries
+ * @since 0.0.1
+ */
 export const memoryHistoryAtom = (account: AccountId | undefined) => historyFamily(account ?? "all")
 
 const historyPageAtom = Atom.family((key: string) => {
@@ -78,10 +109,20 @@ const historyPageAtom = Atom.family((key: string) => {
   })
 })
 
-/** Memory's history page by page, for `usePaged`; the query is `{ account? }` as JSON. */
+/**
+ * Memory's history page by page, for `usePaged`; the query is `{ account? }` as JSON.
+ * @stability unstable
+ * @category queries
+ * @since 0.0.1
+ */
 export const memoryHistoryPages = { page: historyPageAtom, pages: pagesFamily(historyPageAtom) }
 
-/** A change to memory, as the owner makes it. */
+/**
+ * A change to memory, as the owner makes it.
+ * @stability unstable
+ * @category models
+ * @since 0.0.1
+ */
 export type MemoryMove =
   | { readonly _tag: "Write"; readonly input: MemoryInput }
   | { readonly _tag: "Update"; readonly id: MemoryId; readonly changes: MemoryChanges }
@@ -92,8 +133,11 @@ export type MemoryMove =
   | { readonly _tag: "Restore"; readonly id: MemoryId }
 
 /**
- * A fresh atom that makes a memory move and reads memory again everywhere; succeeds with the entry as it now stands.
- * Run each move in its own atom (`useIsolatedWrite`): moves to one shared atom interrupt each other.
+ * Builds a fresh atom that makes a memory move and reads memory again everywhere; it succeeds with the entry as it now
+ * stands. Run each move in its own atom (`useIsolatedWrite`): moves to one shared atom interrupt each other.
+ * @stability unstable
+ * @category mutations
+ * @since 0.0.1
  */
 export const memoryMoveAtom = () =>
   TideApiClient.runtime.fn(

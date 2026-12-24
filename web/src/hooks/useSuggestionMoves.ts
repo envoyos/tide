@@ -1,3 +1,8 @@
+/**
+ * Suggestion moves that show at once, with a buzz, a toast and Undo where a move has one.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import type { Account } from "@envoyos/tide-domain/accounts/Account"
 import type { XPostId } from "@envoyos/tide-domain/Ids"
 import type { Draft } from "@envoyos/tide-domain/suggestions/Draft"
@@ -36,7 +41,12 @@ const KEPT_AS_IT_WAS: Readonly<Partial<Record<SuggestionMove["_tag"], string>>> 
   Note: "Your note is still here."
 }
 
-/** Every move on a suggestion, as a row, the calendar, a person's page or Ask offers them. */
+/**
+ * Every move on a suggestion, as a row, the calendar, a person's page or Ask offers them.
+ * @stability unstable
+ * @category models
+ * @since 0.0.1
+ */
 export interface SuggestionMoves {
   readonly keep: () => Promise<void>
   /** Resolves whether it was scheduled. */
@@ -57,8 +67,12 @@ export interface SuggestionMoves {
 }
 
 /**
- * The one place a suggestion moves: each move shows at once, is rolled back if the server refuses, and answers with a
- * light buzz and a toast, with Undo where a move has one. A failure buzzes and says what is back where it was.
+ * Moves a suggestion, the one place that does: each move shows at once, is rolled back if the server refuses, and
+ * answers with a light buzz and a toast, with Undo where a move has one. A failure buzzes and says what is back where
+ * it was.
+ * @stability unstable
+ * @category hooks
+ * @since 0.0.1
  */
 export function useSuggestionMoves(suggestion: Suggestion, account: Account, timeZone: string): SuggestionMoves {
   const { id } = suggestion

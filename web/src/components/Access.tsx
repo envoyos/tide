@@ -1,9 +1,22 @@
+/**
+ * The screen for a visitor the app can't open yet.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { DropMark } from "@envoyos/tide-ui/tide/logo"
 
 import { accountUrl, loginUrl } from "../lib/api/origins.ts"
 import { appName } from "../lib/identity.ts"
 import { rememberRoute } from "../lib/returnRoute.ts"
 
+/**
+ * Shows why the app can't open and the one action that helps: sign in when signed out, switch account for a guest with
+ * no invitation, reload an outdated build, or try an unreachable workspace again. The action remembers the route to
+ * return to.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function Access({ reason = "signedOut" }: { reason?: "outdated" | "guest" | "unavailable" | "signedOut" }) {
   const action = reason === "outdated" ?
     { href: location.href, message: "Tide was updated.", label: "Reload" } :

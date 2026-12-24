@@ -1,6 +1,10 @@
-// The live stream (`GET /tide/events`): while signed-in pages are open, the server says what changed and the atoms that
-// show it read again. Events are a wake-up, not the record: on each Refresh, sent when a stream reopens or may have
-// missed a change, every query tagged `live` reads again.
+/**
+ * The live stream (`GET /tide/events`): while signed-in pages are open, the server says what changed and the atoms that
+ * show it read again. Events are a wake-up, not the record: on each Refresh, sent when a stream reopens or may have
+ * missed a change, every query tagged `live` reads again.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { ClientOutdated, Unauthenticated } from "@envoyos/tide-domain/Errors"
 import { heartbeatInterval, type LiveEvent } from "@envoyos/tide-domain/events/LiveEvent"
 import * as Data from "effect/Data"
@@ -17,9 +21,18 @@ import { keysOfChange, liveReactivityKey, type ReactivityKey, sessionReactivityK
 /**
  * The stream's state, for whatever shows it: `outdated` means this build must reload, `signedOut` that the session
  * ended (the stream needs one).
+ * @stability unstable
+ * @category models
+ * @since 0.0.1
  */
 export type Connection = "connecting" | "live" | "reconnecting" | "outdated" | "signedOut"
 
+/**
+ * The live stream's state, as `liveEventAtom` sets it; `connecting` until the stream opens.
+ * @stability unstable
+ * @category atoms
+ * @since 0.0.1
+ */
 export const connectionAtom = Atom.make<Connection>("connecting")
 
 /** The stream ended or went silent (a deploy, a restart, a dead proxy): treated as a dropped connection. */
@@ -32,6 +45,9 @@ const reconnectSchedule = Schedule.min([Schedule.exponential("1 second"), Schedu
  * The latest live event. Mount it while signed-in pages show: it connects, reads again what each event changed, and
  * reconnects with backoff (then reads every `live` query again). A session that ended or a build the server no longer
  * speaks to stops it, and `connectionAtom` says which.
+ * @stability unstable
+ * @category queries
+ * @since 0.0.1
  */
 export const liveEventAtom = TideApiClient.runtime.atom((get) => {
   // Every stream opens with a Refresh. The page has just read everything on the first one, so only later ones count.
