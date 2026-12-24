@@ -64,7 +64,7 @@ export function AskComposer({
       {followUps.length === 0 || onFollowUp === undefined ?
         null :
         (
-          <div className="flex gap-1.5 overflow-x-auto [scrollbar-width:none]">
+          <div className="-m-1 flex gap-1.5 overflow-x-auto p-1 scroll-fade-x [scrollbar-width:none]">
             {followUps.map((label) => (
               <FollowUp key={label} label={label} disabled={disabled || running} onPick={onFollowUp} />
             ))}
