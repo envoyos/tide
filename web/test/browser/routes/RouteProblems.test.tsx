@@ -57,6 +57,23 @@ describe("a path the app can't show", () => {
     await expect.element(page.getByText("Couldn't load this conversation.")).not.toBeInTheDocument()
   })
 
+  it("an X account that doesn't exist: says so, with the way back to X accounts", async () => {
+    await open(`/settings/accounts/${previewId("account", 999_999)}`)
+
+    await expect.element(page.getByRole("heading", { name: "This account doesn't exist" })).toBeVisible()
+    // The frame's arrow says the same: the empty state's own button is the one in words.
+    const back = page.getByRole("link", { name: "Back to X accounts" }).filter({ hasText: "Back to X accounts" })
+    await expect.element(back).toHaveAttribute("href", "/settings/accounts")
+  })
+
+  it("a person tide hasn't met: says so, with the way back to People", async () => {
+    await open("/people/nosuchperson1")
+
+    await expect.element(page.getByRole("heading", { name: /hasn't met @nosuchperson1/ })).toBeVisible()
+    await expect.element(page.getByRole("link", { name: "Back to people" })).toHaveAttribute("href", "/people")
+    await expect.element(page.getByRole("button", { name: "Try again" })).not.toBeInTheDocument()
+  })
+
   it("a screen that throws: shows the error screen inside the frame, without the error's text; Try again recovers", async () => {
     const { component } = HomeRoute.options
     assert.isDefined(component)
