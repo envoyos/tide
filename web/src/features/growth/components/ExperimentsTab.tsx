@@ -68,17 +68,20 @@ function Card({ experiment, now }: { readonly experiment: Experiment; readonly n
   const abandon = useAtomSet(abandonExperimentAtom, { mode: "promiseExit" })
   const [confirming, setConfirming] = useState(false)
   const ask = useCallback(() => setConfirming(true), [])
-  const confirm = useCallback(async () => {
-    const exit = await abandon({ params: { id: experiment.id }, reactivityKeys: [experimentsReactivityKey] })
-    if (Exit.isSuccess(exit)) {
-      toast.success({ title: "Experiment abandoned", description: "Its posts stay as they are." })
-    } else {
-      toast.error({
-        title: "Couldn't abandon it",
-        description: "It may have just finished. Try again in a moment."
-      })
-    }
-  }, [abandon, experiment.id])
+  const confirm = useCallback(
+    () =>
+      abandon({ params: { id: experiment.id }, reactivityKeys: [experimentsReactivityKey] }).then((exit) => {
+        if (Exit.isSuccess(exit)) {
+          toast.success({ title: "Experiment abandoned", description: "Its posts stay as they are." })
+        } else {
+          toast.error({
+            title: "Couldn't abandon it",
+            description: "It may have just finished. Try again in a moment."
+          })
+        }
+      }),
+    [abandon, experiment.id]
+  )
   const lesson = useMemo(
     () => experiment.lessonId === null ? undefined : <LessonLink experiment={experiment} />,
     [experiment]

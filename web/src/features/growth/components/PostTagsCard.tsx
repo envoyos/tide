@@ -99,9 +99,10 @@ function TagsDialog({ open, onOpenChange, tags, onSave }: {
       topics: tags?.topics.join(", ") ?? ""
     },
     validators: { onChange: Schema.toStandardSchemaV1(TagsForm) },
-    onSubmit: async ({ value }) => {
-      if (await onSave(value)) onOpenChange(false)
-    }
+    onSubmit: ({ value }) =>
+      onSave(value).then((saved) => {
+        if (saved) onOpenChange(false)
+      })
   })
   const submit = useCallback((event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -190,18 +191,19 @@ export function PostTagsCard({ postId, tags }: {
   const save = useIsolatedWrite(setPostTagsAtom)
   const edit = useCallback(() => setOpen(true), [])
 
-  const onSave = useCallback(async (value: typeof TagsForm.Type) => {
-    const exit = await save({
+  const onSave = useCallback((value: typeof TagsForm.Type) =>
+    save({
       id: postId,
       tags: { format: value.format, length: value.length, hook: value.hook, topics: topicsOf(value.topics) }
-    })
-    if (Exit.isSuccess(exit)) {
-      toast.success({ title: "Tags saved", description: "What works counts this post by them from now on." })
-      return true
-    }
-    toast.error({ title: "The tags weren't saved", description: "Try again in a moment." })
-    return false
-  }, [postId, save])
+    }).then((exit) => {
+      if (Exit.isSuccess(exit)) {
+        toast.success({ title: "Tags saved", description: "What works counts this post by them from now on." })
+        return true
+      }
+
+      toast.error({ title: "The tags weren't saved", description: "Try again in a moment." })
+      return false
+    }), [postId, save])
 
   const action = useMemo(() => (
     <Button variant="ghost" size="sm" onClick={edit}>
