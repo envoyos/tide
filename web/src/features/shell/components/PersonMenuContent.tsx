@@ -1,3 +1,8 @@
+/**
+ * The person's menu: Settings, appearance and the account.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -27,7 +32,13 @@ const SUN = <SunIcon />
 const MOON = <MoonIcon />
 const MANAGE_ACCOUNT = <UserCogIcon />
 
-/** Settings, appearance and the account, behind the person's trigger at the foot of the sidebar. */
+/**
+ * Shows Settings, appearance and the account behind the person's trigger at the foot of the sidebar. It opens at once
+ * when the stand-in it replaces was pressed, and takes focus when the stand-in held it.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function PersonMenuContent({ onNavigate, triggerClassName, children, ...handoff }: MenuHandoff & {
   readonly onNavigate: (() => void) | undefined
   readonly triggerClassName: string

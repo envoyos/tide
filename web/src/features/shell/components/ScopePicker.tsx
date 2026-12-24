@@ -1,3 +1,8 @@
+/**
+ * The sidebar's account scope picker.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { useAtomValue } from "@effect/atom-react/Hooks"
 import type { Account } from "@envoyos/tide-domain/accounts/Account"
 import { AccountAvatar } from "@envoyos/tide-ui/tide/account-avatar"
@@ -49,6 +54,13 @@ const ScopeMenu = idle(
   )
 )
 
+/**
+ * Shows which accounts the app is scoped to and opens the menu that changes it. Draws a placeholder while accounts load
+ * and nothing when there are none. An empty scope shows every account.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function ScopePicker() {
   const result = useAtomValue(accountsAtom)
   const accounts = AsyncResult.isSuccess(result) ? result.value : NO_ACCOUNTS

@@ -1,9 +1,18 @@
-// The app's screens, as the sidebar, the phone's tab bar and the command palette list them.
+/**
+ * The app's screens, as the sidebar, the phone's tab bar and the command palette list them.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import type { HotkeySequence } from "@tanstack/react-hotkeys"
 
 import { appName } from "../../../lib/identity.ts"
 
-/** A screen's path. */
+/**
+ * Path of a top-level screen.
+ * @stability unstable
+ * @category models
+ * @since 0.0.1
+ */
 export type ScreenPath =
   | "/home"
   | "/suggestions"
@@ -15,9 +24,20 @@ export type ScreenPath =
   | "/activity"
   | "/settings"
 
-/** The views in the sidebar, the screens the palette keeps under More, and settings. */
+/**
+ * Where a screen is listed: the views in the sidebar, the screens the palette keeps under More, or settings.
+ * @stability unstable
+ * @category models
+ * @since 0.0.1
+ */
 export type Section = "views" | "more" | "setup"
 
+/**
+ * Screen as the navigation lists it: its path, label, section, palette keywords and an optional go-to hotkey.
+ * @stability unstable
+ * @category models
+ * @since 0.0.1
+ */
 export interface Screen {
   readonly to: ScreenPath
   readonly label: string
@@ -28,6 +48,12 @@ export interface Screen {
   readonly hotkey?: HotkeySequence
 }
 
+/**
+ * Every screen, in the order the sidebar lists them.
+ * @stability unstable
+ * @category constants
+ * @since 0.0.1
+ */
 export const SCREENS: ReadonlyArray<Screen> = [
   {
     to: "/home",
@@ -81,14 +107,34 @@ export const SCREENS: ReadonlyArray<Screen> = [
   }
 ]
 
-/** The sidebar's views, and the phone's tab bar. */
+/**
+ * The sidebar's views, which are also the phone's tab bar.
+ * @stability unstable
+ * @category constants
+ * @since 0.0.1
+ */
 export const VIEWS: ReadonlyArray<Screen> = SCREENS.filter((screen) => screen.section === "views")
 
-/** Sidebar destinations outside the phone tab bar, listed under More in the palette. */
+/**
+ * Sidebar destinations outside the phone tab bar, listed under More in the palette.
+ * @stability unstable
+ * @category constants
+ * @since 0.0.1
+ */
 export const MORE: ReadonlyArray<Screen> = SCREENS.filter((screen) => screen.section === "more")
 
-/** Whether `pathname` is the screen at `to` or one of its pages. */
+/**
+ * Checks whether `pathname` is the screen at `to` or one of its pages.
+ * @stability unstable
+ * @category predicates
+ * @since 0.0.1
+ */
 export const isAt = (pathname: string, to: ScreenPath): boolean => pathname === to || pathname.startsWith(`${to}/`)
 
-/** Opens and closes the command palette, even while typing. */
+/**
+ * Hotkey that opens and closes the command palette, even while typing.
+ * @stability unstable
+ * @category constants
+ * @since 0.0.1
+ */
 export const PALETTE_HOTKEY = "Mod+K"

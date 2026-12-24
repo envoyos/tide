@@ -1,3 +1,8 @@
+/**
+ * What passed between a person and one account.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import type { Account } from "@envoyos/tide-domain/accounts/Account"
 import type { Interaction, PersonDetail } from "@envoyos/tide-domain/people/Person"
 import { Empty } from "@envoyos/tide-ui/empty"
@@ -82,7 +87,13 @@ function History({ handle, account }: {
   )
 }
 
-/** Everything that passed between a person and one of the user's accounts, both ways, newest first. */
+/**
+ * Shows everything that passed between a person and one of the user's accounts, both ways, newest first, page by page.
+ * The 30-day counts come first when `detail` has them for this account.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function InteractionHistory(
   { handle, account, detail }: {
     readonly handle: string

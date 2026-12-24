@@ -1,3 +1,8 @@
+/**
+ * The person's trigger at the foot of the sidebar, with its menu loaded once the browser is idle.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { useAtomValue } from "@effect/atom-react/Hooks"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { EllipsisIcon } from "lucide-react"
@@ -21,6 +26,13 @@ const PersonMenuContent = idle(
   )
 )
 
+/**
+ * Shows the signed-in person's name and avatar at the foot of the sidebar. Its menu loads once the browser is idle, or
+ * at once when the trigger is pressed. `onNavigate` runs when the menu goes to Settings.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function PersonMenu({ onNavigate }: { readonly onNavigate: (() => void) | undefined }) {
   const user = useAtomValue(currentUserAtom)
   const name = AsyncResult.isSuccess(user) ? user.value.user.name : "You"

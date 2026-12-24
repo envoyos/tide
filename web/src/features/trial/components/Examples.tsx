@@ -1,3 +1,8 @@
+/**
+ * Fixed example screens for the trial, built from fictional accounts.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import type { trialAccounts } from "@envoyos/tide-domain/trial/Fixtures"
 import { numbers } from "@envoyos/tide-ui/format"
 import { Input } from "@envoyos/tide-ui/input"
@@ -6,7 +11,13 @@ import { useState } from "react"
 
 type Account = typeof trialAccounts[number]
 
-/** Searches only the selected fictional account, without the owner's search client. */
+/**
+ * Shows People or Library for the selected fictional account, searched in the browser without the owner's search
+ * client. A blank search lists everything.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function Directory({ section, account }: {
   readonly section: "Library" | "People"
   readonly account: Account
@@ -59,7 +70,13 @@ export function Directory({ section, account }: {
 
 const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] as const
 
-/** The example week is fixed, so dates and figures never depend on a real account. */
+/**
+ * Shows the fictional account's followers and its new followers by day. The example week is fixed, so dates and figures
+ * never depend on a real account.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function Growth({ account }: { readonly account: Account }) {
   const peak = Math.max(...account.gains)
 

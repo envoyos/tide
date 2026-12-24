@@ -1,3 +1,8 @@
+/**
+ * The people waiting for a reply from one account.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { useAtomRefresh, useAtomValue } from "@effect/atom-react/Hooks"
 import type { Account } from "@envoyos/tide-domain/accounts/Account"
 import { postUrl } from "@envoyos/tide-domain/notifications/Messages"
@@ -107,6 +112,14 @@ function Conversation(
   )
 }
 
+/**
+ * Shows the conversations waiting for an answer from `account`, sorted or filtered by `search.order` (oldest first by
+ * default). Each shows its draft when there is one, with Draft a reply, Ask, Open on X and Done. `onOrder` gets the
+ * order picked in the select.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function ReplyQueue(
   { account, search, onOrder }: {
     readonly onOrder: (order: typeof QUEUE[number]) => void

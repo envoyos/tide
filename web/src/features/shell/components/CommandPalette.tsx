@@ -1,3 +1,8 @@
+/**
+ * The command palette and its commands.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { useAtomSet, useAtomValue } from "@effect/atom-react/Hooks"
 import type { Account } from "@envoyos/tide-domain/accounts/Account"
 import {
@@ -40,7 +45,12 @@ import { MORE, type Screen, SCREENS, VIEWS } from "../model/navigation.ts"
 import { RunCycleDialog } from "./RunCycleDialog.tsx"
 import { SCREEN_ICONS } from "./screenIcons.tsx"
 
-/** A page the palette opens that the shell doesn't own, such as a section of Settings. */
+/**
+ * Page the palette opens that the shell doesn't own, such as a section of Settings.
+ * @stability unstable
+ * @category models
+ * @since 0.0.1
+ */
 export interface PaletteLink {
   readonly to: NonNullable<LinkProps["to"]>
   readonly label: string
@@ -76,9 +86,12 @@ const THEMES: ReadonlyArray<{ readonly value: ThemePreference; readonly label: s
 const THEME_KEYWORDS = ["appearance", "theme", "mode"]
 
 /**
- * The command palette lists the main views, Library and Activity under
- * More, which accounts they show, each section of Settings, Ask tide, past asks and running a cycle, the appearance
- * and signing out. The sidebar's Go to button, `/` outside a text field, and ⌘K anywhere open it; ⌘K closes it again.
+ * Shows the command palette: the main views, Library and Activity under More, which accounts they show (with two or
+ * more), each section of Settings, a new ask, running a cycle, the appearance and managing the account. The sidebar's
+ * Go to button, `/` outside a text field, and ⌘K anywhere open it; ⌘K closes it again. Choosing a command closes it.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
  */
 export function CommandPalette({
   open,

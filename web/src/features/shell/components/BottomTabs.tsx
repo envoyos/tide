@@ -1,3 +1,8 @@
+/**
+ * The phone's tab bar.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { useHaptics } from "@envoyos/tide-ui/haptics"
 import { cn } from "@envoyos/tide-ui/lib/cn"
 import { Menu01Icon } from "@hugeicons/core-free-icons"
@@ -12,6 +17,13 @@ const tab =
   "relative flex h-[52px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-md outline-none select-none focus-ring active:bg-hover"
 const tabLabel = "max-w-full truncate text-[10px] leading-3 font-medium"
 
+/**
+ * Shows the phone's tab bar: the main views, with `waitingCount` on Suggestions, and a Menu button that calls `onMenu`.
+ * Hidden from medium widths up.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function BottomTabs(
   { waitingCount, onMenu }: { readonly waitingCount: number | undefined; readonly onMenu: () => void }
 ) {

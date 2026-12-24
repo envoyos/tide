@@ -1,3 +1,8 @@
+/**
+ * Each screen's icon, shared by the sidebar, the tab bar and the command palette.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import {
   Activity01Icon,
   AiMagicIcon,
@@ -12,7 +17,12 @@ import {
 
 import type { ScreenPath } from "../model/navigation.ts"
 
-/** Each screen's icon, wherever the screen is listed. */
+/**
+ * Icon for each screen path, wherever the screen is listed.
+ * @stability unstable
+ * @category constants
+ * @since 0.0.1
+ */
 export const SCREEN_ICONS: Readonly<Record<ScreenPath, typeof Home01Icon>> = {
   "/asks": AiMagicIcon,
   "/home": Home01Icon,

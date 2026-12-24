@@ -1,3 +1,8 @@
+/**
+ * A person's posts as compact cards, and the toggle that shows their latest one.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { useAtomRefresh, useAtomValue } from "@effect/atom-react/Hooks"
 import type { AccountId } from "@envoyos/tide-domain/Ids"
 import type { PostCard as Card } from "@envoyos/tide-domain/library/PostCard"
@@ -12,6 +17,12 @@ import { PostLink } from "../../../components/RouteLinks.tsx"
 import { useAskAbout } from "../../../hooks/useAskAbout.ts"
 import { personPostsAtom } from "../atoms/people.ts"
 
+/**
+ * Shows one of a person's posts as a compact card, with a link to the post and Ask about it for `account`.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function PersonPost({ card, account }: { readonly card: Card; readonly account: AccountId | undefined }) {
   const link = useMemo(() => <PostLink postId={card.post.id} />, [card.post.id])
   const ask = useAskAbout(card.post.id, account)
@@ -43,6 +54,12 @@ function Preview({ handle, account }: Props) {
     : <p className="text-sm text-fg-muted">No posts captured yet.</p>
 }
 
+/**
+ * Shows a Latest post toggle. Opening it loads the person's newest captured post, with a retry when that fails.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function LatestPost({ handle, account }: Props) {
   const [expanded, setExpanded] = useState(false)
   const toggle = useCallback(() => setExpanded((value) => !value), [])

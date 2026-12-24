@@ -1,3 +1,8 @@
+/**
+ * The shell's note about the live connection.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { useAtomValue } from "@effect/atom-react/Hooks"
 import { Button } from "@envoyos/tide-ui/button"
 import { duration, ease } from "@envoyos/tide-ui/lib/motion"
@@ -14,8 +19,11 @@ const FADE = { duration: duration.fast } as const
 const GONE = { opacity: 0 } as const
 
 /**
- * A note floating at the top, over the page so nothing moves, while the live stream is down: reconnecting on
- * its own, or this build is older than the server and must reload.
+ * Shows a note floating at the top, over the page so nothing moves, while the live stream is down: reconnecting on its
+ * own, or this build is older than the server and must reload. With reduced motion it only fades.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
  */
 export function ConnectionNote() {
   const connection = useAtomValue(connectionAtom)

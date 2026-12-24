@@ -1,3 +1,8 @@
+/**
+ * The dialog that says how to run an agent cycle.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { useAtomValue } from "@effect/atom-react/Hooks"
 import {
   Dialog,
@@ -19,8 +24,11 @@ import { nextCycleTime } from "../model/cycles.ts"
 const COMMAND = "/tide-cycle"
 
 /**
- * How to run a cycle: the server can't start the owner's T3 Code, so this says where to type the command and when
- * the next automation runs.
+ * Shows how to run a cycle: the server can't start the owner's T3 Code, so this says where to type the command and when
+ * the next automation runs. The next time is left out while settings load or when no cycle times are set.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
  */
 export function RunCycleDialog(
   { open, onOpenChange }: { readonly open: boolean; readonly onOpenChange: (open: boolean) => void }

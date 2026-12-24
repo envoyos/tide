@@ -1,6 +1,16 @@
-// Active memory grouped the way Settings, Memory lists it.
+/**
+ * Active memory grouped the way Settings, Memory lists it.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import type { MemoryEntry } from "@envoyos/tide-domain/memory/Memory"
 
+/**
+ * Memory entries under one heading, with a stable key for the list.
+ * @stability unstable
+ * @category models
+ * @since 0.0.1
+ */
 export interface MemoryGroup {
   readonly key: string
   readonly label: string
@@ -8,8 +18,11 @@ export interface MemoryGroup {
 }
 
 /**
- * `entries` grouped by scope: You first, then each account by its handle (in `accounts`' order), then People, then
+ * Groups `entries` by scope: You first, then each account by its handle (in `accounts`' order), then People, then
  * Posts. Empty groups are left out; an account tide no longer has reads as "An old account".
+ * @stability unstable
+ * @category getters
+ * @since 0.0.1
  */
 export const groupByScope = (
   entries: ReadonlyArray<MemoryEntry>,

@@ -1,3 +1,8 @@
+/**
+ * The side column of a person's page.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import type { PersonDetail } from "@envoyos/tide-domain/people/Person"
 import { Badge } from "@envoyos/tide-ui/badge"
 import { useFormat } from "@envoyos/tide-ui/format-provider"
@@ -82,8 +87,11 @@ function Relation({
 }
 
 /**
- * A person page's side: how they stand with each account and how they answer each other, their memory, and what X
- * says about the account.
+ * Shows a person page's side: how they stand with each account and how they answer each other, and what X says about
+ * the account. An account missing from `refs` is left out.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
  */
 export function PersonAside({
   detail,

@@ -1,10 +1,19 @@
-// The people screen's lists and search as they live in the URL, and how each list is named.
+/**
+ * The people screen's lists and search as they live in the URL, and how each list is named.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { AccountId } from "@envoyos/tide-domain/Ids"
 import { SmartListName } from "@envoyos/tide-domain/people/Person"
 import type { SmartList } from "@envoyos/tide-domain/people/SmartLists"
 import * as Schema from "effect/Schema"
 
-/** Each smart list’s tab label. */
+/**
+ * Each smart list's tab label, in display order.
+ * @stability unstable
+ * @category constants
+ * @since 0.0.1
+ */
 export const LISTS: ReadonlyArray<readonly [SmartList, string]> = [
   ["innerCircle", "Inner circle"],
   ["mutuals", "Mutuals"],
@@ -17,18 +26,39 @@ export const LISTS: ReadonlyArray<readonly [SmartList, string]> = [
   ["unfollowed", "Unfollowed"]
 ]
 
-/** People's tabs: who waits for an answer, then the smart lists. */
+/**
+ * People's tabs: who waits for an answer, then the smart lists.
+ * @stability unstable
+ * @category models
+ * @since 0.0.1
+ */
 export type PeopleTab = "waiting" | SmartList
 
-/** People waiting for an answer come first. */
+/**
+ * Every tab with its label. People waiting for an answer come first.
+ * @stability unstable
+ * @category constants
+ * @since 0.0.1
+ */
 export const TABS: ReadonlyArray<readonly [PeopleTab, string]> = [
   ["waiting", "Needs a reply"],
   ...LISTS
 ]
 
+/**
+ * Orders and filters for the reply queue. The first is the default.
+ * @stability unstable
+ * @category constants
+ * @since 0.0.1
+ */
 export const QUEUE = ["Oldest first", "Newest first", "With drafts", "Without drafts"] as const
 
-/** The screen's search params, each left out when it is the default (Waiting, no words). */
+/**
+ * Schema for the screen's search params, each left out when it is the default (Waiting, no words).
+ * @stability unstable
+ * @category schemas
+ * @since 0.0.1
+ */
 export const PeopleSearch = Schema.Struct({
   account: Schema.optionalKey(AccountId),
   list: Schema.optionalKey(Schema.Union([Schema.Literal("waiting"), SmartListName])),
@@ -36,9 +66,21 @@ export const PeopleSearch = Schema.Struct({
   q: Schema.optionalKey(Schema.String)
 })
 
+/**
+ * The screen's search params, decoded.
+ * @stability unstable
+ * @category models
+ * @since 0.0.1
+ */
 export type PeopleSearch = typeof PeopleSearch.Type
 
-/** `search` with `change` applied, leaving out what is unset, blank or the default. */
+/**
+ * Applies `change` to `search`, leaving out what is unset, blank or the default. The words are trimmed and cut to 100
+ * characters.
+ * @stability unstable
+ * @category constructors
+ * @since 0.0.1
+ */
 export const withSearch = (
   search: PeopleSearch,
   change: { readonly [K in keyof PeopleSearch]?: PeopleSearch[K] | undefined }
@@ -53,12 +95,24 @@ export const withSearch = (
   }
 }
 
+/**
+ * Tabs grouped under the navigation's headings: Follow up, Relationships and Audience.
+ * @stability unstable
+ * @category constants
+ * @since 0.0.1
+ */
 export const GROUPS = [
   ["Follow up", ["waiting", "engagesUnanswered", "goingCold"]],
   ["Relationships", ["innerCircle", "mutuals", "readNotEngaged"]],
   ["Audience", ["newFollowers", "notableFollowers", "rising", "unfollowed"]]
 ] as const
 
+/**
+ * Line under each tab's heading that says who is on it.
+ * @stability unstable
+ * @category constants
+ * @since 0.0.1
+ */
 export const REASONS: Record<PeopleTab, string> = {
   waiting: "Replies, quotes and mentions from the last seven days that you haven’t answered.",
   engagesUnanswered: "They interacted with you at least twice in 21 days. You haven’t interacted back.",
@@ -74,6 +128,13 @@ export const REASONS: Record<PeopleTab, string> = {
 
 type Waiting = { readonly waitingSince: { readonly epochMilliseconds: number }; readonly suggestionId: string | null }
 
+/**
+ * Filters waiting people by `order` (with or without drafts) and sorts them by how long they have waited, oldest first
+ * unless `order` is Newest first. Gives a new array.
+ * @stability unstable
+ * @category getters
+ * @since 0.0.1
+ */
 export function replyQueue<A extends Waiting>(people: ReadonlyArray<A>, order: typeof QUEUE[number]) {
   return people.filter((person) =>
     order === "With drafts"

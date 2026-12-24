@@ -1,3 +1,8 @@
+/**
+ * The trial workspace screen.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { trialAccounts } from "@envoyos/tide-domain/trial/Fixtures"
 import type { Change, Draft } from "@envoyos/tide-domain/trial/Workspace"
 import { Button } from "@envoyos/tide-ui/button"
@@ -33,10 +38,10 @@ const views = [
 ] as const
 
 /**
- * The trial has no owner router, saved route or browser cache. Drop all local state on an access change.
- *
+ * Shows the trial workspace for fictional accounts. It has no owner router, saved route or browser cache, and drops all
+ * local state when the workspace or its write access changes.
  * @stability unstable
- * @category Components
+ * @category screens
  * @since 0.0.1
  */
 export function TrialScreen(props: TrialProps) {

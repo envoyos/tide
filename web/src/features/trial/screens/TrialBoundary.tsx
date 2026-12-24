@@ -1,3 +1,8 @@
+/**
+ * Keeps a guest's trial open only while its grant holds.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { BrowserSession } from "@envoyos/sdk/Installation"
 import { type Change, TrialSession } from "@envoyos/tide-domain/trial/Workspace"
 import { Effect, Schema } from "effect"
@@ -15,6 +20,12 @@ const send = (url: string, init?: RequestInit) => Effect.tryPromise((signal) => 
   signal: AbortSignal.any([signal, AbortSignal.timeout(10000)])
 }))
 
+/**
+ * Decodes a trial session from a server response. Fails when the body isn't JSON or doesn't match `TrialSession`.
+ * @stability unstable
+ * @category constructors
+ * @since 0.0.1
+ */
 export const openTrial = (response: Response) =>
   Effect.tryPromise(() => response.json()).pipe(Effect.flatMap(Schema.decodeUnknownEffect(TrialSession)))
 
@@ -27,7 +38,14 @@ const LAST_RETRY_MS = 30_000
 
 type Session = typeof TrialSession.Type
 
-/** Recheck the grant without reading or caching any owner data. */
+/**
+ * Rechecks the grant without reading or caching any owner data: on focus, on return to the tab, when back online and
+ * every minute. Ends the trial through `close` when the session signs out, the grant changes or the trial expires. A
+ * check that fails on the way is tried again with backoff, up to 30 seconds.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function TrialBoundary({ initial, close }: { initial: Session; close: (reason: Reason) => void }) {
   const [workspace, setWorkspace] = useState(initial.workspace)
   const [busy, setBusy] = useState(false)

@@ -1,3 +1,8 @@
+/**
+ * The people screen's list navigation.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { useAtomValue } from "@effect/atom-react/Hooks"
 import type { AccountId } from "@envoyos/tide-domain/Ids"
 import type { SmartList } from "@envoyos/tide-domain/people/SmartLists"
@@ -72,6 +77,13 @@ function Item({ account, selected, onSelect, list, searching }: Props & { readon
     </button>
   )
 }
+/**
+ * Shows the people lists with their counts, grouped under headings, or as a select on narrow screens. No list is marked
+ * while `searching`.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function PeopleNavigation(props: Props) {
   return (
     <nav

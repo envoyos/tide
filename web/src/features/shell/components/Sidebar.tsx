@@ -1,3 +1,8 @@
+/**
+ * The sidebar: the brand, the account scope, the Go to button, the views and the person's menu.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { cn } from "@envoyos/tide-ui/lib/cn"
 import { Search01Icon } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
@@ -10,6 +15,14 @@ import { PersonMenu } from "./PersonMenu.tsx"
 import { ScopePicker } from "./ScopePicker.tsx"
 import { SCREEN_ICONS } from "./screenIcons.tsx"
 
+/**
+ * Shows the brand, the account scope picker, the Go to button, every screen with the current one marked, and the
+ * person's menu. Suggestions carries `waitingCount` when it is above zero. `onNavigate` runs on each link, so the
+ * phone's sheet can close.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function Sidebar({ waitingCount, onSearch, onNavigate }: {
   readonly waitingCount: number | undefined
   readonly onSearch: () => void

@@ -1,8 +1,19 @@
+/**
+ * The shell's keyboard shortcuts for the command palette.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { useHotkey } from "@tanstack/react-hotkeys"
 
 import { PALETTE_HOTKEY } from "../model/navigation.ts"
 
-/** Mod+K toggles the command palette, even while typing; `/` opens it unless a table has its own search. */
+/**
+ * Binds Mod+K to toggle the command palette, even while typing, and `/` to open it unless a table on the page has its
+ * own search. `/` is off while the palette is open. Renders nothing.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function ShellHotkeys({ searching, onToggle, onSearch }: {
   readonly searching: boolean
   readonly onToggle: () => void

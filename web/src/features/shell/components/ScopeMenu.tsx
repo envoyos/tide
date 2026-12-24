@@ -1,3 +1,8 @@
+/**
+ * The accounts menu behind the scope picker.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { useAtom } from "@effect/atom-react/Hooks"
 import type { Account } from "@envoyos/tide-domain/accounts/Account"
 import {
@@ -44,7 +49,13 @@ function MenuAccount(
 
 const ALL_ICON = <LayersIcon />
 
-/** The accounts menu behind the scope picker's trigger. */
+/**
+ * Shows the accounts menu behind the scope picker's trigger. Each account toggles in or out of the scope and All
+ * accounts clears it. The menu stays open while picking.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function ScopeMenu({ accounts, triggerClassName, children, ...handoff }: MenuHandoff & {
   readonly accounts: ReadonlyArray<Account>
   readonly triggerClassName: string

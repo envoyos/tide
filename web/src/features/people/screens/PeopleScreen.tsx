@@ -1,3 +1,8 @@
+/**
+ * The People screen: the reply queue, the smart lists and search.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { useAtomRefresh, useAtomValue } from "@effect/atom-react/Hooks"
 import type { Account } from "@envoyos/tide-domain/accounts/Account"
 import type { AccountId } from "@envoyos/tide-domain/Ids"
@@ -238,6 +243,13 @@ function PeopleBody({
   )
 }
 
+/**
+ * Shows People for the scoped accounts: who waits for a reply, the smart lists, and search across everyone. `search`
+ * lives in the URL and `onSearch` writes it back. Search still works when accounts fail to load.
+ * @stability unstable
+ * @category screens
+ * @since 0.0.1
+ */
 export function PeopleScreen({
   search,
   onSearch

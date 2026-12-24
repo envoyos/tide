@@ -1,3 +1,8 @@
+/**
+ * A person's page.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { useAtomRefresh, useAtomValue } from "@effect/atom-react/Hooks"
 import type { Account } from "@envoyos/tide-domain/accounts/Account"
 import type { PostCard as PostCardData } from "@envoyos/tide-domain/library/PostCard"
@@ -210,9 +215,13 @@ const SAMPLE_POSTS = (
 )
 
 /**
- * A person: their profile, followers over time, everything that passed between them and the user's accounts, their
- * recent posts, and beside it how they stand with each account, their memory, and what X says about the account.
- * "Draft a reply" drafts a reply for Home.
+ * Shows a person: their profile, followers over time, everything that passed between them and the user's accounts,
+ * their recent posts and their memory, and beside it how they stand with each account and what X says about the
+ * account. "Draft a reply" drafts a reply to their latest captured post. A handle tide never met offers a way back to
+ * People.
+ * @stability unstable
+ * @category screens
+ * @since 0.0.1
  */
 export function PersonScreen(
   { handle, memory, search }: {

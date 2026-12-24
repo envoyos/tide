@@ -1,10 +1,19 @@
-// Settings, Memory's filters as the URL holds them: each read on its own, so an old link never shows an error page.
+/**
+ * Settings, Memory's filters as the URL holds them: each read on its own, so an old link never shows an error page.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { AccountId } from "@envoyos/tide-domain/Ids"
 import { MemoryKind, MemoryScope, MemoryStatus } from "@envoyos/tide-domain/memory/Memory"
 import * as Option from "effect/Option"
 import * as Schema from "effect/Schema"
 
-/** The filters: whose memory (scope, account), what kind, and which status (active and proposed without one). */
+/**
+ * Schema for the filters: whose memory (scope, account), what kind, and which status (active and proposed without one).
+ * @stability unstable
+ * @category schemas
+ * @since 0.0.1
+ */
 export const MemorySearch = Schema.Struct({
   scope: Schema.optionalKey(MemoryScope),
   account: Schema.optionalKey(AccountId),
@@ -12,13 +21,25 @@ export const MemorySearch = Schema.Struct({
   status: Schema.optionalKey(MemoryStatus)
 })
 
+/**
+ * Memory filters, decoded.
+ * @stability unstable
+ * @category models
+ * @since 0.0.1
+ */
 export type MemorySearch = typeof MemorySearch.Type
 
 type Filter = keyof MemorySearch
 
 const FILTERS: ReadonlyArray<Filter> = ["scope", "account", "kind", "status"]
 
-/** The filters in `search`, each decoded on its own; one that no longer reads is dropped. */
+/**
+ * Reads the filters in `search`, each decoded on its own. One that no longer decodes is dropped, so the rest still
+ * apply.
+ * @stability unstable
+ * @category getters
+ * @since 0.0.1
+ */
 export const memorySearchOf = (search: Record<string, unknown>): MemorySearch =>
   Object.assign(
     {},
@@ -27,7 +48,13 @@ export const memorySearchOf = (search: Record<string, unknown>): MemorySearch =>
     )
   )
 
-/** `search` with `filter` set to `value`; "all" (the default) leaves the filter out. */
+/**
+ * Sets `filter` to `value` in `search`. "all" (the default) leaves the filter out, and so does a value that doesn't
+ * decode.
+ * @stability unstable
+ * @category constructors
+ * @since 0.0.1
+ */
 export const withFilter = (search: MemorySearch, filter: Filter, value: string): MemorySearch => {
   const { [filter]: _, ...rest } = search
 

@@ -1,3 +1,8 @@
+/**
+ * The trial's draft editor dialog.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import type { Change, Draft, Workspace } from "@envoyos/tide-domain/trial/Workspace"
 import { Button } from "@envoyos/tide-ui/button"
 import {
@@ -16,6 +21,12 @@ import { useEffect, useState } from "react"
 
 import { confirmed } from "../model/confirmation.ts"
 
+/**
+ * Trial workspace and how to change it, shared by the trial screen and its editor.
+ * @stability unstable
+ * @category models
+ * @since 0.0.1
+ */
 export interface TrialProps {
   readonly workspace: typeof Workspace.Type
   readonly save: (change: typeof Change.Type) => void
@@ -26,6 +37,13 @@ export interface TrialProps {
 
 const localTime = (at: number) => format(at, "yyyy-MM-dd'T'HH:mm")
 
+/**
+ * Shows a dialog to write, schedule or delete a trial draft. It closes only once the workspace holds its own change,
+ * and stays open on an error. Times are local to the browser.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function DraftEditor({ draft, account, workspace, save, busy, error, close }: TrialProps & {
   readonly draft: typeof Draft.Type
   readonly account: string

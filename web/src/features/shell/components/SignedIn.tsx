@@ -1,3 +1,8 @@
+/**
+ * The gate that renders the app only for a signed-in user.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { useAtomRefresh, useAtomValue } from "@effect/atom-react/Hooks"
 import type { SignedIn as SignedInUser } from "@envoyos/tide-domain/api/AuthApi"
 import { Button } from "@envoyos/tide-ui/button"
@@ -19,10 +24,13 @@ const Standalone = deferred(() =>
 )
 
 /**
- * Renders its children for the signed-in user. A visitor never signed in here goes to sign in, coming back after; a
- * session that ends while the app is open says so and offers to sign in again, which loads the app afresh with
- * nothing of this session in memory but the Dones still waiting out their Undo, sent once signed in. An app older
- * than the server asks for a reload.
+ * Renders its children for the signed-in user. A visitor never signed in here gets a sign-in page and comes back to the
+ * same route after. A session that ends while the app is open says so and offers to sign in again, which loads the app
+ * afresh with nothing of this session in memory but the Dones still waiting out their Undo, sent once signed in. An app
+ * older than the server asks for a reload.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
  */
 export function SignedIn({ children }: { readonly children: (signedIn: SignedInUser) => ReactNode }) {
   const view = sessionView(useAtomValue(currentUserAtom))

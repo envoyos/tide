@@ -1,8 +1,19 @@
+/**
+ * The phone's menu sheet.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { Sheet, SheetBody, SheetContent, SheetHeader, SheetTitle } from "@envoyos/tide-ui/sheet"
 
 import { Sidebar } from "./Sidebar.tsx"
 
-/** The phone's menu: the sidebar in a sheet from the left. */
+/**
+ * Shows the phone's menu: the sidebar in a sheet from the left. `onNavigate` runs when a link inside is followed, so
+ * the caller can close the sheet.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function MenuSheet({ open, onOpenChange, waitingCount, onSearch, onNavigate }: {
   readonly open: boolean
   readonly onOpenChange: (open: boolean) => void

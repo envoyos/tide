@@ -1,3 +1,8 @@
+/**
+ * One person's or post's memory, editable where they are shown.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { useAtomValue } from "@effect/atom-react/Hooks"
 import type { XPostId, XUserId } from "@envoyos/tide-domain/Ids"
 import type { MemoryData, MemoryEntry } from "@envoyos/tide-domain/memory/Memory"
@@ -16,7 +21,12 @@ const NO_ENTRIES: ReadonlyArray<MemoryEntry> = []
 const CIRCLES = ["inner", "peers", "targets"] as const
 const RULES = [["always", "Reply as usual"], ["careful", "Reply carefully"], ["never", "Never reply"]] as const
 
-/** Whose memory: a person (with their circle and reply rule) or a post. */
+/**
+ * Whose memory: a person (with their circle and reply rule) or a post.
+ * @stability unstable
+ * @category models
+ * @since 0.0.1
+ */
 export type MemoryTarget =
   | { readonly scope: "person"; readonly xUserId: XUserId }
   | { readonly scope: "post"; readonly postId: XPostId }
@@ -168,8 +178,12 @@ function AddNote({ target }: { readonly target: MemoryTarget }) {
 }
 
 /**
- * One person's or post's memory, editable in place: each entry (proposals with Accept, Edit and Reject), a person's
- * circle and reply rule, and a note to add. People, Library and Growth's post page show it, passed in by their routes.
+ * Shows one person's or post's memory, editable in place: each entry (proposals with Accept, Edit and Reject), a
+ * person's circle and reply rule, and a note to add. People, Library and Growth's post page show it, passed in by their
+ * routes.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
  */
 export function MemorySection(props: MemoryTarget) {
   const id = props.scope === "person" ? props.xUserId : props.postId

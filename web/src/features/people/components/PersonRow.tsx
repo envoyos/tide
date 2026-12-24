@@ -1,3 +1,8 @@
+/**
+ * Rows for a person on the people screens.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import type { ListedPerson } from "@envoyos/tide-domain/people/Person"
 import type { XUser } from "@envoyos/tide-domain/x/XUser"
 import { useFormat } from "@envoyos/tide-ui/format-provider"
@@ -11,7 +16,13 @@ import type { PeopleSearch } from "../model/lists.ts"
 import { exchangesLine } from "../model/person.ts"
 import { LatestPost } from "./PersonPost.tsx"
 
-/** Someone on a smart list: who they are, how they stand with the account, and what passed between them. */
+/**
+ * Shows someone on a smart list: who they are, how they stand with the account, what passed between them, and a toggle
+ * for their latest post. Their link keeps `search`, so going back returns to the same list.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function ListedPersonRow({
   listed,
   search,
@@ -53,7 +64,12 @@ export function ListedPersonRow({
   )
 }
 
-/** Someone found by search: who they are, opening their page. */
+/**
+ * Shows someone found by search: who they are, linking to their page with `search` kept.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function FoundPersonRow({ person, search }: { readonly search: PeopleSearch; readonly person: XUser }) {
   const link = useMemo(() => <PersonLink handle={person.handle} search={search} />, [person.handle, search])
 

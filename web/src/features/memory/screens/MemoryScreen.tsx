@@ -1,3 +1,8 @@
+/**
+ * Settings, Memory: what tide knows about the owner and what it proposes.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { useAtomValue } from "@effect/atom-react/Hooks"
 import type { AccountId } from "@envoyos/tide-domain/Ids"
 import { type MemoryEntry, MemoryKind, MemoryScope } from "@envoyos/tide-domain/memory/Memory"
@@ -152,8 +157,12 @@ function History({ account }: { readonly account: AccountId | undefined }) {
 }
 
 /**
- * Settings, Memory: what tide knows and what it proposes. Filters by status, whose, account and kind; then the
- * proposals, the entries grouped by scope (You, each account, People, Posts), and every change, newest first.
+ * Shows Settings, Memory: what tide knows and what it proposes. Filters by status, whose, account and kind; then the
+ * proposals, the entries grouped by scope (You, each account, People, Posts), and every change, newest first. The
+ * filters live in `search`, and `onSearch` writes them back.
+ * @stability unstable
+ * @category screens
+ * @since 0.0.1
  */
 export function MemoryScreen({ search, onSearch }: {
   readonly search: MemorySearch

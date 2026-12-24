@@ -1,3 +1,8 @@
+/**
+ * The signed-in app's frame around every screen.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { useAtomMount, useAtomValue } from "@effect/atom-react/Hooks"
 import { Outlet } from "@tanstack/react-router"
 import type * as Atom from "effect/reactivity/Atom"
@@ -31,6 +36,14 @@ interface ShellProps {
   readonly ask: ReactNode
 }
 
+/**
+ * Shows the signed-in frame around the current route: the sidebar, the phone's tab bar and menu, the command palette
+ * and the live connection note. Renders only for a signed-in user, through `SignedIn`. The palette loads on first open
+ * and the other extras once the browser is idle.
+ * @stability unstable
+ * @category screens
+ * @since 0.0.1
+ */
 export function AppShell(props: ShellProps) {
   const frame = useCallback(() => <Frame {...props} />, [props])
 
