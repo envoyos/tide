@@ -1,3 +1,9 @@
+/**
+ * The AI budget section: today's and this month's spend against the application caps, and the way to manage them in
+ * Console.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import type { ModelsStatus } from "@envoyos/tide-domain/api/ModelsApi"
 import { SettingsRow, SettingsSection } from "@envoyos/tide-ui/tide/settings/settings-section"
 import { UsageBar } from "@envoyos/tide-ui/tide/settings/usage-bar"
@@ -21,6 +27,13 @@ function Spent({ label, spent, cap, colour }: {
   return <UsageBar parts={parts} limit={cap} format={dollars} label={label} className="py-3.5" />
 }
 
+/**
+ * Shows the day's and the month's spend against their caps, with a bar only for a period that has a cap. Links to
+ * Console's budgets in a new tab.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function AiBudget({ status }: { readonly status: ModelsStatus }) {
   return (
     <SettingsSection title="Budget" description={spendWords(status)}>

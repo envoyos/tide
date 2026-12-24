@@ -1,3 +1,8 @@
+/**
+ * Telegram's alert rules: when it may message and which alerts it sends.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { useAtomValue } from "@effect/atom-react/Hooks"
 import type { AccountId } from "@envoyos/tide-domain/Ids"
 import type { NotificationSettings, Settings } from "@envoyos/tide-domain/settings/Settings"
@@ -33,7 +38,12 @@ const QUIET_DEFAULT = { from: "23:00", to: "07:00" } as const
 
 type Change = (change: SettingsChange) => Promise<boolean>
 
-/** When Telegram may message: a pause, quiet hours and a daily cap. */
+/**
+ * When Telegram may message: a pause, quiet hours and a daily cap.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function TelegramTiming({ settings, onChange }: { readonly settings: Settings; readonly onChange: Change }) {
   const notifications = settings.notifications
   const format = useFormat()
@@ -175,7 +185,12 @@ function QuietHoursFields({ settings, onChange }: { readonly settings: Settings;
   )
 }
 
-/** Which alerts come, each on or off, the brief's time, and the accounts that send nothing. */
+/**
+ * Which alerts come, each on or off, the brief's time, and the accounts that send nothing.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function TelegramAlerts({ settings, onChange }: { readonly settings: Settings; readonly onChange: Change }) {
   const accounts = useAtomValue(accountsAtom)
   const notifications = settings.notifications

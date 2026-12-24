@@ -1,3 +1,8 @@
+/**
+ * The X accounts list, with archived accounts below.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { useAtomValue } from "@effect/atom-react/Hooks"
 import type { Account } from "@envoyos/tide-domain/accounts/Account"
 import { Empty } from "@envoyos/tide-ui/empty"
@@ -11,6 +16,13 @@ import { archivedAccountsAtom } from "../atoms/settings.ts"
 import { AccountRow, ArchivedRow } from "../components/AccountRow.tsx"
 import { Loaded } from "../components/Loaded.tsx"
 
+/**
+ * Shows the user's X accounts, each linking to its page, then the archived ones to restore. With no accounts it
+ * explains how the first capture adds one.
+ * @stability unstable
+ * @category screens
+ * @since 0.0.1
+ */
 export function AccountsScreen() {
   const archived = useAtomValue(archivedAccountsAtom)
 

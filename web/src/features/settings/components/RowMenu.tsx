@@ -1,3 +1,8 @@
+/**
+ * The menu on a settings row: rename, and remove when the row allows it.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -9,7 +14,12 @@ import { EllipsisIcon, PencilIcon, Trash2Icon } from "lucide-react"
 const PENCIL = <PencilIcon />
 const TRASH = <Trash2Icon />
 
-/** A row's "⋯": rename it, or take it away (`remove`, said as the row means it: "Revoke", "Remove"). */
+/**
+ * A row's "⋯": rename it, or take it away (`remove`, said as the row means it: "Revoke", "Remove").
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function RowMenu({
   name,
   remove,

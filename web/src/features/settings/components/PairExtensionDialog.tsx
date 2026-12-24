@@ -1,3 +1,8 @@
+/**
+ * The dialog that pairs the extension with a one-time code.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { useAtomSet } from "@effect/atom-react/Hooks"
 import { EXTENSION_SCOPES } from "@envoyos/tide-domain/Auth"
 import type { Pairing } from "@envoyos/tide-domain/devices/Pairing"
@@ -33,6 +38,9 @@ const isSubmitting = (state: { readonly isSubmitting: boolean }) => state.isSubm
 /**
  * Pairs the extension: a name (the browser's, to start with) and the extension's three scopes, then a one-time code to
  * type into its popup, with how long it still works and a new one once it runs out. Closing forgets the code.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
  */
 export function PairExtensionDialog({ open, onOpenChange }: {
   readonly open: boolean

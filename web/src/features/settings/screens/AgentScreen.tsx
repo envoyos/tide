@@ -1,3 +1,8 @@
+/**
+ * Settings, Agent: recent cycles, the cycle schedule and how to connect T3 Code.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { useAtomValue } from "@effect/atom-react/Hooks"
 import { McpConfig } from "@envoyos/tide-domain/api/McpApi"
 import { Cycle } from "@envoyos/tide-domain/cycles/Cycle"
@@ -58,6 +63,9 @@ const timesWords = (times: ReadonlyArray<string>, format: Format): string => {
 /**
  * The agent: its recent cycles with what each did, when cycles run and what happens when one is missed, and how to
  * connect it from T3 Code (the MCP config, the skills, the two automations and OAuth).
+ * @stability unstable
+ * @category screens
+ * @since 0.0.1
  */
 export function AgentScreen() {
   const settings = useAtomValue(settingsAtom)

@@ -1,3 +1,8 @@
+/**
+ * One row in the device list, with its rename and revoke dialogs.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import type { Device } from "@envoyos/tide-domain/devices/Device"
 import { Badge } from "@envoyos/tide-ui/badge"
 import { useFormat } from "@envoyos/tide-ui/format-provider"
@@ -21,7 +26,12 @@ const EXTENSION = <PuzzleIcon />
 const AGENT = <BotIcon />
 const TOKEN = <KeyRoundIcon />
 
-/** One device token: what it may do and when it was last used, renamed or revoked from its menu. */
+/**
+ * One device token: what it may do and when it was last used, renamed or revoked from its menu.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function DeviceRow({ device, now }: { readonly device: Device; readonly now: number }) {
   const format = useFormat()
   const rename = useIsolatedWrite(renameDeviceAtom)

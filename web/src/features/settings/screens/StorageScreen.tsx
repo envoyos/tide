@@ -1,3 +1,8 @@
+/**
+ * Settings, Storage: image storage against the user's limit.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { StorageUsage } from "@envoyos/tide-domain/media/StoredMedia"
 import { numbers } from "@envoyos/tide-ui/format"
 import { SettingsRow, SettingsSection } from "@envoyos/tide-ui/tide/settings/settings-section"
@@ -22,7 +27,12 @@ const SAMPLE = new StorageUsage({
 
 const images = (count: number) => `${count} ${count === 1 ? "image" : "images"}`
 
-/** What tide keeps for the user in its storage, against their limit: draft images and copies of their own posts'. */
+/**
+ * What tide keeps for the user in its storage, against their limit: draft images and copies of their own posts'.
+ * @stability unstable
+ * @category screens
+ * @since 0.0.1
+ */
 export function StorageScreen() {
   return (
     <SettingsSection

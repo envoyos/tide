@@ -1,3 +1,8 @@
+/**
+ * The controls that start a rebuild, its dry run or a restore of kept captures.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { useAtomRefresh, useAtomSet, useAtomValue } from "@effect/atom-react/Hooks"
 import type { Rebuild, RebuildSelection } from "@envoyos/tide-domain/capture/Rebuild"
 import type { Device } from "@envoyos/tide-domain/devices/Device"
@@ -27,7 +32,12 @@ const ALL: RebuildSelection = { from: null, to: null, belowVersion: null, status
 /** How often the list is read again while a run goes. */
 const POLL_MS = 3_000
 
-/** Where the drift alert links to. */
+/**
+ * Where the drift alert links to.
+ * @stability unstable
+ * @category constants
+ * @since 0.0.1
+ */
 export const REBUILD_ANCHOR = "rebuild"
 
 const isRunning = (cause: Cause.Cause<unknown>) => {
@@ -46,6 +56,9 @@ const extensionOf = (devices: ReadonlyArray<Device>) =>
  * Starting a run over the kept captures: a rebuild, a dry run on a sample first whose findings show here before the
  * real one is confirmed, and a restore after a database reset. One runs at a time, so both wait while one goes, and
  * the list is read again until it ends.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
  */
 export function RebuildControls({ rebuilds }: { readonly rebuilds: ReadonlyArray<Rebuild> }) {
   const refresh = useAtomRefresh(rebuildsAtom)

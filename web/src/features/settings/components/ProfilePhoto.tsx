@@ -1,3 +1,8 @@
+/**
+ * The profile photo control: upload, replace or remove, re-encoded in the browser before it is sent.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { useAtomRefresh, useAtomSet, useAtomValue } from "@effect/atom-react/Hooks"
 import { Conflict } from "@envoyos/tide-domain/Errors"
 import { Button } from "@envoyos/tide-ui/button"
@@ -68,6 +73,13 @@ const savePhotoAtom = TideApiClient.runtime.fn(
   { reactivityKeys: [sessionReactivityKey] }
 )
 
+/**
+ * Shows the profile photo with upload and remove buttons. Takes a JPG, PNG or WebP up to 10 MB, crops it square to 256
+ * pixels as a JPEG before sending, and reports each failure in a toast.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function ProfilePhoto({ name }: { readonly name: string }) {
   const input = useRef<HTMLInputElement>(null)
   const [busy, setBusy] = useState(false)

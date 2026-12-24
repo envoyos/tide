@@ -1,9 +1,19 @@
+/**
+ * The list of bot commands Tide answers.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { SettingsSection } from "@envoyos/tide-ui/tide/settings/settings-section"
 
 import { appName } from "../../../lib/identity.ts"
 import { TELEGRAM_COMMANDS } from "../model/words.ts"
 
-/** Commands routed to Tide by the shared bot. */
+/**
+ * Commands routed to Tide by the shared bot.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function TelegramCommands() {
   return (
     <SettingsSection

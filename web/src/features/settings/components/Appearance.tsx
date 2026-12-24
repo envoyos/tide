@@ -1,3 +1,8 @@
+/**
+ * The appearance controls: accent colour and theme, kept as display preferences across devices.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { useAtomValue } from "@effect/atom-react/Hooks"
 import { usePreference } from "@envoyos/react/Preferences"
 import { Accent } from "@envoyos/tide-domain/users/Preferences"
@@ -12,6 +17,13 @@ import { appName } from "../../../lib/identity.ts"
 const colors = Accent.literals
 const themes = [["light", "Light"], ["dark", "Dark"], ["system", "Match system"]] as const
 
+/**
+ * Shows the accent colour and theme pickers. Each choice saves at once as a display preference and applies to all the
+ * owner's accounts and devices.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function Appearance() {
   const { preference, setPreference } = useTheme()
   const [accent, setAccent] = usePreference("accent", "blue")

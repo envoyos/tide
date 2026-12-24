@@ -1,3 +1,8 @@
+/**
+ * A notice that says why an AI action can't run, shown before the person tries it.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { useAtomValue } from "@effect/atom-react/Hooks"
 import type { ModelsStatus } from "@envoyos/tide-domain/api/ModelsApi"
 import { cn } from "@envoyos/tide-ui/lib/cn"
@@ -9,6 +14,9 @@ import { modelsStatusAtom } from "../../../atoms/models.ts"
 /**
  * Why an AI action can't run now, in one line above it, with the way to Settings, AI: shown before anything is asked
  * rather than after a request fails. Nothing while the models' status loads, fails or allows the action.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
  */
 export function AiNotice({ reason, className }: {
   readonly reason: (status: ModelsStatus) => string | null

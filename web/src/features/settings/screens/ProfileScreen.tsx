@@ -1,3 +1,8 @@
+/**
+ * Settings, Profile: the user's name and photo, and a link to their EnvoyOS account.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { useAtomSet } from "@effect/atom-react/Hooks"
 import { SignedIn } from "@envoyos/tide-domain/api/AuthApi"
 import { UserId } from "@envoyos/tide-domain/Ids"
@@ -35,7 +40,13 @@ const SAMPLE = new SignedIn({
   via: "session"
 })
 
-/** Who the user is in tide: their name. */
+/**
+ * Shows who the user is in Tide: their photo and name, each saved as it changes, and a link to manage their EnvoyOS
+ * account.
+ * @stability unstable
+ * @category screens
+ * @since 0.0.1
+ */
 export function ProfileScreen() {
   return <Loaded atom={currentUserAtom} sample={SAMPLE} what="your profile">{renderProfile}</Loaded>
 }

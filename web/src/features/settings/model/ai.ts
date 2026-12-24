@@ -1,4 +1,8 @@
-// Settings → AI in words: the budget, each job grouped by when it stops, and spend by day and by role.
+/**
+ * The AI settings in words: the budget, each job grouped by when it stops, and spend by day and by role.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import type { ModelsStatus, SpendRow } from "@envoyos/tide-domain/api/ModelsApi"
 import { JOBS, type JobTier, type ModelJob, type SpendCheck } from "@envoyos/tide-domain/models/Jobs"
 import { numbers } from "@envoyos/tide-ui/format"
@@ -12,6 +16,9 @@ const usd = (dollars: number) => "$" + numbers.number(dollars, { fractionDigits:
 /**
  * Micro-dollars as people read money: whole cents under a dollar ("42¢"), "under 1¢" for a sliver, dollars and cents
  * above ("$1.23"); nothing spent is "$0".
+ * @stability unstable
+ * @category formatting
+ * @since 0.0.1
  */
 export const dollars = (micros: number): string => {
   if (micros <= 0) return "$0"
@@ -20,18 +27,34 @@ export const dollars = (micros: number): string => {
   return usd(micros / MICROS)
 }
 
-/** A cap as typed in dollars: "$8", "$150", "$0.50". */
+/**
+ * A cap as typed in dollars: "$8", "$150", "$0.50".
+ * @stability unstable
+ * @category formatting
+ * @since 0.0.1
+ */
 export const capDollars = (micros: number): string =>
   micros % MICROS === 0 ? `$${micros / MICROS}` : usd(micros / MICROS)
 
 const spendPeriod = ({ spentMicros, capMicros }: ModelsStatus["day"]) =>
   dollars(spentMicros) + (capMicros === null ? "" : " of " + capDollars(capMicros))
 
-/** Application-wide caps only. The gateway also checks more specific policies. */
+/**
+ * Today's and this month's spend in one sentence, each against its cap when there is one: "42¢ of $8 today, $3.10 of
+ * $150 this month." Only application-wide caps show; the gateway also checks more specific policies.
+ * @stability unstable
+ * @category formatting
+ * @since 0.0.1
+ */
 export const spendWords = (status: Pick<ModelsStatus, "day" | "month">): string =>
   `${spendPeriod(status.day)} today, ${spendPeriod(status.month)} this month.`
 
-/** A job's state in words: on, off, or paused until a cap resets. */
+/**
+ * A job's state in words: on, off, or paused until a cap resets.
+ * @stability unstable
+ * @category formatting
+ * @since 0.0.1
+ */
 export const checkWords = (check: SpendCheck): string => {
   switch (check._tag) {
     case "Ok":
@@ -44,7 +67,12 @@ export const checkWords = (check: SpendCheck): string => {
   }
 }
 
-/** One job as Settings lists it. */
+/**
+ * One job as Settings lists it.
+ * @stability unstable
+ * @category models
+ * @since 0.0.1
+ */
 export interface JobRow {
   readonly job: ModelJob
   readonly label: string
@@ -54,20 +82,37 @@ export interface JobRow {
   readonly words: string
 }
 
+/**
+ * A tier of jobs as Settings shows it: its title and its jobs, in the status's order.
+ * @stability unstable
+ * @category models
+ * @since 0.0.1
+ */
 export interface JobGroup {
   readonly tier: JobTier
   readonly title: string
   readonly jobs: ReadonlyArray<JobRow>
 }
 
-/** The tiers in the order Settings shows them, owner-facing first. */
+/**
+ * The tiers in the order Settings shows them, owner-facing first.
+ * @stability unstable
+ * @category constants
+ * @since 0.0.1
+ */
 export const TIERS: ReadonlyArray<{ readonly tier: JobTier; readonly title: string }> = [
   { tier: 3, title: "For you" },
   { tier: 2, title: "Between cycles" },
   { tier: 1, title: "In the background" }
 ]
 
-/** Every job the status lists, grouped by tier ("For you", "Between cycles", "In the background"), in that order. */
+/**
+ * Every job the status lists, grouped by tier ("For you", "Between cycles", "In the background"), in that order. A tier
+ * with no jobs is left out.
+ * @stability unstable
+ * @category getters
+ * @since 0.0.1
+ */
 export const jobGroups = (status: Pick<ModelsStatus, "jobs">): ReadonlyArray<JobGroup> =>
   TIERS.map(({ tier, title }) => ({
     tier,
@@ -79,7 +124,14 @@ export const jobGroups = (status: Pick<ModelsStatus, "jobs">): ReadonlyArray<Job
     })
   })).filter((group) => group.jobs.length > 0)
 
-/** Settled cost by role, including calls from other gateway clients. */
+/**
+ * Spend for each of the last `days` UTC days up to `now`, oldest first, split into drafting (part 1), classification
+ * (part 2) and every other role (part 3). Counts settled cost, including calls from other gateway clients; a day with
+ * no spend is zero.
+ * @stability unstable
+ * @category getters
+ * @since 0.0.1
+ */
 export const spendByDay = (rows: ReadonlyArray<SpendRow>, days: number, now: number) =>
   Array.from({ length: days }, (_, index) => {
     const day = new Date(now - (days - 1 - index) * DAY_MS).toISOString().slice(0, 10)
@@ -93,7 +145,12 @@ export const spendByDay = (rows: ReadonlyArray<SpendRow>, days: number, now: num
     return { day, parts }
   })
 
-/** Most expensive roles first. */
+/**
+ * Calls and cost summed per role, most expensive first.
+ * @stability unstable
+ * @category getters
+ * @since 0.0.1
+ */
 export const spendByRole = (rows: ReadonlyArray<SpendRow>) => {
   const totals = new Map<string, { calls: number; costMicros: number }>()
 
@@ -105,7 +162,13 @@ export const spendByRole = (rows: ReadonlyArray<SpendRow>) => {
   return [...totals].map(([role, total]) => ({ role, ...total })).toSorted((a, b) => b.costMicros - a.costMicros)
 }
 
-/** Describe the server's decision without duplicating its budget or role checks. */
+/**
+ * Says why Ask can't run now, with the action that fixes it and where it goes (`budgets`, `roles` or `settings`), or
+ * null when it can. Reads the server's decision without repeating its budget or role checks.
+ * @stability unstable
+ * @category getters
+ * @since 0.0.1
+ */
 export function askRestriction(
   status: Pick<ModelsStatus, "drafting" | "classification" | "on" | "paused" | "day" | "month" | "jobs">
 ) {
@@ -149,6 +212,9 @@ export function askRestriction(
 /**
  * Why reply windows get no drafts now, said before any is due: AI paused or not set up, no drafting model, or the
  * budget spent. Null while they can, and when the owner switched AI or the job off themselves.
+ * @stability unstable
+ * @category getters
+ * @since 0.0.1
  */
 export function draftingRestriction(
   status: Pick<ModelsStatus, "drafting" | "classification" | "paused" | "jobs">

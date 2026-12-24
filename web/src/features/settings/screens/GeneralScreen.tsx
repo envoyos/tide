@@ -1,3 +1,8 @@
+/**
+ * Settings, Appearance: theme, accent colour, time zone and clock.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { usePreference } from "@envoyos/react/Preferences"
 import type { Settings } from "@envoyos/tide-domain/settings/Settings"
 import { type Clock, DEFAULT_CLOCK } from "@envoyos/tide-domain/time/Clock"
@@ -30,7 +35,12 @@ const ZONE = <GlobeIcon />
 const CLOCK = <ClockIcon />
 const CLOCKS: ReadonlyArray<readonly [Clock, string]> = [["h23", "24-hour (21:30)"], ["h12", "12-hour (9:30 PM)"]]
 
-/** How tide reads time and looks: the time zone your days count in, the clock times are written on, and the theme. */
+/**
+ * How tide reads time and looks: the time zone your days count in, the clock times are written on, and the theme.
+ * @stability unstable
+ * @category screens
+ * @since 0.0.1
+ */
 export function GeneralScreen() {
   return (
     <>

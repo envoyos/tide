@@ -1,3 +1,8 @@
+/**
+ * The dialog that makes a device token for an agent.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { useAtomSet } from "@effect/atom-react/Hooks"
 import type { Scope } from "@envoyos/tide-domain/Auth"
 import { Conflict } from "@envoyos/tide-domain/Errors"
@@ -55,6 +60,9 @@ const isSubmitting = (state: { readonly isSubmitting: boolean }) => state.isSubm
 /**
  * Makes a device token for the API: a name and what it may do, then the token, shown this once with its copy button. Closing
  * forgets it.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
  */
 export function NewDeviceDialog({ open, onOpenChange }: {
   readonly open: boolean

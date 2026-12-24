@@ -1,3 +1,8 @@
+/**
+ * Settings, Devices: paired extensions and agent tokens.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { Device } from "@envoyos/tide-domain/devices/Device"
 import { DeviceId, UserId } from "@envoyos/tide-domain/Ids"
 import { Button } from "@envoyos/tide-ui/button"
@@ -29,6 +34,9 @@ const SAMPLE: ReadonlyArray<Device> = [1, 2].map((n) =>
 /**
  * Device tokens: the extension in each browser, paired with a one-time code, and each agent, made here with its token
  * shown once.
+ * @stability unstable
+ * @category screens
+ * @since 0.0.1
  */
 export function DevicesScreen() {
   const [pairing, setPairing] = useState(false)

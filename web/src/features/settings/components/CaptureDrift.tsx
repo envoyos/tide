@@ -1,3 +1,8 @@
+/**
+ * What X changed, as capture health shows it: operations Tide can't fully read and requests it doesn't know.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import type { UnknownOperation } from "@envoyos/tide-domain/capture/CaptureHealth"
 import type { OperationDrift } from "@envoyos/tide-domain/capture/Drift"
 import { Badge } from "@envoyos/tide-ui/badge"
@@ -16,6 +21,9 @@ const LIST = "mb-3.5 grid grid-cols-[minmax(0,1fr)] gap-3 border-s border-divide
  * What X changed, as capture health shows it: each operation tide can't fully read any more (since when, how many of
  * its latest capture's items failed, the first error, and the next step), then the requests on pages tide reads whose
  * operation it doesn't know (where, how often, and X's query id).
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
  */
 export function CaptureDrift({ drift, unknown, now }: {
   readonly drift: ReadonlyArray<OperationDrift>

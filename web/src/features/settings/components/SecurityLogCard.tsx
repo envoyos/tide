@@ -1,3 +1,8 @@
+/**
+ * The security log card, loaded a page at a time.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { useAtomValue } from "@effect/atom-react/Hooks"
 import { AuditEvent, type AuditEventKind } from "@envoyos/tide-domain/audit/AuditEvent"
 import { AuditEventId } from "@envoyos/tide-domain/Ids"
@@ -37,7 +42,12 @@ const SAMPLE = {
   nextPageToken: null
 }
 
-/** The security log, newest first: devices and X accounts, 20 at a time. */
+/**
+ * The security log, newest first: devices and X accounts, 20 at a time.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function SecurityLogCard() {
   const [pages, setPages] = useState<ReadonlyArray<string>>([""])
   const more = useCallback(

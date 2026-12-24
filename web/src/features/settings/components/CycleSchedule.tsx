@@ -1,3 +1,8 @@
+/**
+ * The agent's schedule: cycle times, the missed-cycle alert and the fallback cycle.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import type { AgentSettings, Settings } from "@envoyos/tide-domain/settings/Settings"
 import { Button } from "@envoyos/tide-ui/button"
 import { clockValue, parseClockValue } from "@envoyos/tide-ui/format"
@@ -49,6 +54,9 @@ function CycleTime({ index, time, count, onTime, onRemove }: {
 /**
  * When the agent's cycles run (T3 Code's automations are set to the same times, on the owner's clock), when to say a
  * cycle was missed, and whether the server's models fill in for a missed one. Each change saves at once.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
  */
 export function CycleSchedule({ saved }: { readonly saved: Settings }) {
   const { settings, change } = useSettingsChange(saved)

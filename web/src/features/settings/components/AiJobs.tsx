@@ -1,3 +1,8 @@
+/**
+ * The per-job AI switches, grouped by when each job stops as spend nears the caps.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import type { ModelsStatus } from "@envoyos/tide-domain/api/ModelsApi"
 import { JOBS, type JobTier, type ModelJob } from "@envoyos/tide-domain/models/Jobs"
 import type { Settings } from "@envoyos/tide-domain/settings/Settings"
@@ -41,6 +46,9 @@ function Job({ row, models, onSwitch }: {
 /**
  * A switch per job, grouped by when each stops as spend nears the caps: what you ask for, what runs between cycles,
  * and what can wait. Each says its state in words.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
  */
 export function AiJobs({ status, settings, onChange }: {
   readonly status: ModelsStatus

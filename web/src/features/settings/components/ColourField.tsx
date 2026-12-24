@@ -1,3 +1,8 @@
+/**
+ * The account colour picker.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { accountColours } from "@envoyos/tide-domain/accounts/Account"
 import { cn } from "@envoyos/tide-ui/lib/cn"
 import { CheckIcon } from "lucide-react"
@@ -38,7 +43,12 @@ function Swatch({ colour, name, checked, group, onPick }: {
   )
 }
 
-/** An account's colour, picked from tide's swatches. */
+/**
+ * An account's colour, picked from tide's swatches.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function ColourField({ value, onChange, name }: {
   readonly value: string
   readonly onChange: (colour: string) => void

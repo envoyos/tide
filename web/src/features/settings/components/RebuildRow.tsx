@@ -1,3 +1,8 @@
+/**
+ * One rebuild or restore in the capture history.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import type { Rebuild } from "@envoyos/tide-domain/capture/Rebuild"
 import { useFormat } from "@envoyos/tide-ui/format-provider"
 import { SettingsRow } from "@envoyos/tide-ui/tide/settings/settings-section"
@@ -14,6 +19,9 @@ const RUNNING = <LoaderCircleIcon className="text-accent-700 dark:text-accent" /
 /**
  * One run: a dry run, a real rebuild or a restore, how far it got, when, with which parser, and a dry run's findings or
  * why it stopped.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
  */
 export function RebuildRow({ rebuild }: { readonly rebuild: Rebuild }) {
   const format = useFormat()

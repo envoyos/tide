@@ -1,3 +1,8 @@
+/**
+ * Settings, Telegram: the linked chat, the alert rules and the bot commands.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import type { Settings } from "@envoyos/tide-domain/settings/Settings"
 
 import { settingsAtom } from "../../../atoms/settings.ts"
@@ -8,7 +13,12 @@ import { TelegramAlerts, TelegramTiming } from "../components/TelegramRules.tsx"
 import { useSettingsChange } from "../hooks/useSettingsChange.ts"
 import { SAMPLE_SETTINGS } from "../model/sampleSettings.ts"
 
-/** Telegram: the linked chat, when it may message, which alerts it sends and what to send it. */
+/**
+ * Telegram: the linked chat, when it may message, which alerts it sends and what to send it.
+ * @stability unstable
+ * @category screens
+ * @since 0.0.1
+ */
 export function TelegramScreen() {
   return (
     <>

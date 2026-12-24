@@ -1,3 +1,8 @@
+/**
+ * The editor for an account's colour and role, saved as each changes.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import type { Account, AccountRole } from "@envoyos/tide-domain/accounts/Account"
 import { Field, FieldLabel } from "@envoyos/tide-ui/field"
 import { Select, SelectContent, SelectItem, SelectTrigger } from "@envoyos/tide-ui/select"
@@ -33,6 +38,13 @@ function RoleField({ value, onChange }: {
   )
 }
 
+/**
+ * Edits an account's colour and role, saving shortly after each change and showing a failed save with a retry. Only the
+ * fields that changed are sent.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function AccountEditor({ account }: { readonly account: Account }) {
   const update = useIsolatedWrite(updateAccountAtom)
   const defaults = useMemo(() => formOf(account), [account])

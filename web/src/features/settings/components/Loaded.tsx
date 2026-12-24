@@ -1,3 +1,8 @@
+/**
+ * Shows what an atom read, with a measured skeleton while it loads and a retry when it fails.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { useAtomRefresh, useAtomValue } from "@effect/atom-react/Hooks"
 import { Skeleton } from "@envoyos/tide-ui/skeleton"
 import { LoadProblem } from "@envoyos/tide-ui/tide/load-problem"
@@ -9,6 +14,9 @@ import { type ReactNode, useCallback, useMemo } from "react"
  * What an atom read, once it has: while it loads, a skeleton measured from `sample` (so nothing shifts when it lands);
  * when it fails, what couldn't load and the way to try again; then `children` with the answer. A refresh keeps the
  * last answer on screen.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
  */
 export function Loaded<A, E>({
   atom,

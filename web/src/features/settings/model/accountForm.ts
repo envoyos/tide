@@ -1,4 +1,8 @@
-// An account as Settings edits it: its identity and its brief, how each is checked, and what saving sends.
+/**
+ * An account as Settings edits it: its identity and its brief, how each is checked, and what saving sends.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { type Account, type AccountChanges, AccountRole } from "@envoyos/tide-domain/accounts/Account"
 import { Cadence, cadenceLine } from "@envoyos/tide-domain/cadence/Cadence"
 import type { AccountId } from "@envoyos/tide-domain/Ids"
@@ -8,7 +12,12 @@ import * as DateTime from "effect/DateTime"
 import * as Option from "effect/Option"
 import * as Schema from "effect/Schema"
 
-/** Each role, with its label, in the order the form offers them. */
+/**
+ * Each role, with its label, in the order the form offers them.
+ * @stability unstable
+ * @category constants
+ * @since 0.0.1
+ */
 export const ROLES: ReadonlyArray<readonly [AccountRole, string]> = [
   ["main", "Main"],
   ["project", "Project"],
@@ -16,27 +25,58 @@ export const ROLES: ReadonlyArray<readonly [AccountRole, string]> = [
   ["personal", "Personal"]
 ]
 
+/**
+ * The account form's values: its colour and its role.
+ * @stability unstable
+ * @category models
+ * @since 0.0.1
+ */
 export interface AccountFormValues {
   readonly colour: string
   readonly role: AccountRole
 }
 
-/** What the form checks as it is typed in. */
+/**
+ * What the form checks as it is typed in.
+ * @stability unstable
+ * @category schemas
+ * @since 0.0.1
+ */
 export const AccountForm = Schema.Struct({ colour: Schema.String, role: AccountRole })
 
-/** The form's values for `account`. */
+/**
+ * The form's values for `account`.
+ * @stability unstable
+ * @category constructors
+ * @since 0.0.1
+ */
 export const formOf = (account: Account): AccountFormValues => ({ colour: account.colour, role: account.role })
 
-/** What changed between `account` and the form's `values`; unchanged fields are left out. */
+/**
+ * What changed between `account` and the form's `values`; unchanged fields are left out.
+ * @stability unstable
+ * @category getters
+ * @since 0.0.1
+ */
 export const changesOf = (account: Account, values: AccountFormValues): AccountChanges => ({
   ...(values.colour === account.colour ? {} : { colour: values.colour }),
   ...(values.role === account.role ? {} : { role: values.role })
 })
 
-/** A handle as typed, without the `@` or spaces people paste with it. */
+/**
+ * A handle as typed, without the `@` or spaces people paste with it.
+ * @stability unstable
+ * @category formatting
+ * @since 0.0.1
+ */
 export const handleOf = (typed: string): string => typed.trim().replace(/^@/, "")
 
-/** The brief as the form holds it: texts as typed, lists typed with commas, the goal's day as `2027-06-30`. */
+/**
+ * The brief as the form holds it: texts as typed, lists typed with commas, the goal's day as `2027-06-30`.
+ * @stability unstable
+ * @category models
+ * @since 0.0.1
+ */
 export interface BriefValues {
   readonly focus: string
   readonly audience: string
@@ -52,12 +92,22 @@ export interface BriefValues {
   }
 }
 
-/** What saving the brief does: write these entries (one per changed field), or refuse with why. */
+/**
+ * What saving the brief does: write these entries (one per changed field), or refuse with why.
+ * @stability unstable
+ * @category models
+ * @since 0.0.1
+ */
 export type BriefWrites =
   | { readonly _tag: "Writes"; readonly writes: ReadonlyArray<MemoryInput> }
   | { readonly _tag: "Refused"; readonly field: BriefField; readonly problem: string }
 
-/** The form's values for an account's brief: empty where nothing is set. */
+/**
+ * The form's values for an account's brief: empty where nothing is set.
+ * @stability unstable
+ * @category constructors
+ * @since 0.0.1
+ */
 export const briefValuesOf = (brief: AccountBrief): BriefValues => ({
   focus: brief.focus ?? "",
   audience: brief.audience ?? "",
@@ -77,7 +127,12 @@ export const briefValuesOf = (brief: AccountBrief): BriefValues => ({
     }
 })
 
-/** A list typed with commas: each item trimmed, empty ones and repeats left out. */
+/**
+ * A list typed with commas: each item trimmed, empty ones and repeats left out.
+ * @stability unstable
+ * @category getters
+ * @since 0.0.1
+ */
 export const listOf = (typed: string): ReadonlyArray<string> => [
   ...new Set(typed.split(",").map((item) => item.trim()).filter((item) => item !== ""))
 ]
@@ -96,6 +151,9 @@ const count = (typed: string): number | null => {
  * The brief entries to write for what changed between `brief` and the form's `values`, each the owner's and active:
  * focus, audience and voice as typed; pillars and avoid as lists; the goal (refused when its day is before `today`,
  * `2026-12-11`); the cadence. A field emptied or left as it was writes nothing.
+ * @stability unstable
+ * @category getters
+ * @since 0.0.1
  */
 export const briefWrites = (
   account: AccountId,

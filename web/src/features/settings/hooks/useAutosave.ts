@@ -1,3 +1,8 @@
+/**
+ * Autosave for one settings field.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { toast } from "@envoyos/tide-ui/toast"
 import { useForm, useStore } from "@tanstack/react-form"
 import { useCallback, useEffect, useRef, useState } from "react"
@@ -5,8 +10,13 @@ import { useCallback, useEffect, useRef, useState } from "react"
 const FAILED = "Couldn’t save this change."
 
 /**
- * Keep the last edit while a request runs. Blur and route changes flush the debounce. Once the field is left and its
- * saves are done, a newer `saved` replaces the edit, so a change made elsewhere shows.
+ * Holds a field's edit and saves it `delay` milliseconds after the last change, or at once on blur and unmount. Saves
+ * run one at a time, and only the latest edit's result shows. Once the field is left and its saves are done, a newer
+ * `saved` replaces the edit, so a change made elsewhere shows. `save` resolves to an error to show or null; a save that
+ * throws counts as failed, and a failure after unmount shows as a toast.
+ * @stability unstable
+ * @category hooks
+ * @since 0.0.1
  */
 export function useAutosave<A>(saved: A, save: (value: A) => Promise<string | null>, delay = 650) {
   const [draft, setDraft] = useState<{ value: A } | null>(null)

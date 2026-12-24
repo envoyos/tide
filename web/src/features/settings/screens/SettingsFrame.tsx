@@ -1,3 +1,8 @@
+/**
+ * The settings dialog: the section list beside the open section on wide screens, one at a time on phones.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { buttonVariants } from "@envoyos/tide-ui/button"
 import { Dialog, DialogClose, DialogContent, DialogTitle } from "@envoyos/tide-ui/dialog"
 import { Link, Outlet, useRouter, useRouterState } from "@tanstack/react-router"
@@ -9,6 +14,13 @@ import { AccountLinks, isAccountSection, SettingsList } from "../components/Sett
 import { SettingsOrigin } from "../model/origin.ts"
 import { sectionAt } from "../model/sections.ts"
 
+/**
+ * Shows settings as a dialog over the app, with the section list beside the current section on wide screens and one of
+ * them at a time on phones. Closing goes back to the page settings opened from, or home when it was opened directly.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function SettingsFrame() {
   const router = useRouter()
   const origin = use(SettingsOrigin)

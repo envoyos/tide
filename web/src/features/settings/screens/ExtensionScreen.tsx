@@ -1,3 +1,8 @@
+/**
+ * Settings, Extension: setting the extension up, capture health, and how long captures are kept.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { useAtomValue } from "@effect/atom-react/Hooks"
 import type { Account } from "@envoyos/tide-domain/accounts/Account"
 import { type AccountCaptureHealth, CaptureHealth } from "@envoyos/tide-domain/capture/CaptureHealth"
@@ -91,7 +96,12 @@ function Step({ n, title, children }: { readonly n: number; readonly title: stri
   )
 }
 
-/** The extension: how to load it unpacked and connect it, then how capture goes for each account. */
+/**
+ * The extension: how to load it unpacked and connect it, then how capture goes for each account.
+ * @stability unstable
+ * @category screens
+ * @since 0.0.1
+ */
 export function ExtensionScreen() {
   return (
     <>

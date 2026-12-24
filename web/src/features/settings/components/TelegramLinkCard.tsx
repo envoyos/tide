@@ -1,3 +1,8 @@
+/**
+ * The Telegram connection card: whether a chat is linked, a test send and the way to Console.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { useAtomRefresh, useAtomSet } from "@effect/atom-react/Hooks"
 import type { TelegramLink } from "@envoyos/tide-domain/api/TelegramApi"
 import { Button, buttonVariants } from "@envoyos/tide-ui/button"
@@ -13,7 +18,13 @@ import { notificationsUrl } from "../../../lib/api/origins.ts"
 import { telegramLinkAtom, telegramTestAtom } from "../atoms/settings.ts"
 import { Loaded } from "./Loaded.tsx"
 
-/** Manage the shared bot in Console. Tide can only test its own delivery. */
+/**
+ * Shows whether a Telegram chat is linked, reading it again when the window regains focus. The shared bot is managed in
+ * Console; Tide can only send a test through it.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function TelegramLinkCard() {
   const refresh = useAtomRefresh(telegramLinkAtom)
   useEventListener("focus", refresh)

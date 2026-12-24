@@ -1,3 +1,8 @@
+/**
+ * The confirmation dialog for actions that can't be taken back.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import {
   AlertDialog,
   AlertDialogAction,
@@ -13,6 +18,9 @@ import type { ReactNode } from "react"
 /**
  * Asks before something that can't be taken back: what it is, what happens, the action in red and the way out. The
  * action's promise keeps the dialog open, its button busy, until it settles.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
  */
 export function ConfirmDialog({
   open,

@@ -1,9 +1,19 @@
+/**
+ * The labelled text field the settings forms use, and when it shows its error.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { Field, FieldDescription, FieldError, FieldLabel } from "@envoyos/tide-ui/field"
 import { Input } from "@envoyos/tide-ui/input"
 import { Textarea } from "@envoyos/tide-ui/textarea"
 import { type ChangeEvent, useCallback } from "react"
 
-/** A labelled text field of a form: one line, or several (`multiline`), with its hint and its error. */
+/**
+ * A labelled text field of a form: one line, or several (`multiline`), with its hint and its error.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function TextField({
   label,
   value,
@@ -48,7 +58,12 @@ export function TextField({
   )
 }
 
-/** The error a form field shows: once it was touched or the form was sent. */
+/**
+ * The error a form field shows: once it was touched or the form was sent.
+ * @stability unstable
+ * @category getters
+ * @since 0.0.1
+ */
 export const shownError = (meta: {
   readonly isTouched: boolean
   readonly errors: ReadonlyArray<{ readonly message?: string } | undefined>

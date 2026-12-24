@@ -1,3 +1,8 @@
+/**
+ * The 30-day spend chart and the per-role cost table.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import type { SpendRow } from "@envoyos/tide-domain/api/ModelsApi"
 import { makeFormat } from "@envoyos/tide-ui/format"
 import { useFormat } from "@envoyos/tide-ui/format-provider"
@@ -16,7 +21,12 @@ const SERIES: ReadonlyArray<StackedSeries> = [
   { slot: 3, label: "Other" }
 ]
 
-/** The last 30 days of spend as a column a day, split by role, then each role's calls and cost over them. */
+/**
+ * The last 30 days of spend as a column a day, split by role, then each role's calls and cost over them.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function SpendByDay({ rows }: { readonly rows: ReadonlyArray<SpendRow> }) {
   const now = useNow(60_000)
   const format = useFormat()

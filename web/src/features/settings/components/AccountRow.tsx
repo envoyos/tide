@@ -1,3 +1,8 @@
+/**
+ * Rows for the X accounts list: an account linking to its page, the archive action, and an archived account to restore.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import type { Account } from "@envoyos/tide-domain/accounts/Account"
 import { Badge } from "@envoyos/tide-ui/badge"
 import { Button } from "@envoyos/tide-ui/button"
@@ -16,6 +21,13 @@ import { ROLES } from "../model/accountForm.ts"
 
 const ROLE_LABEL = new Map(ROLES)
 
+/**
+ * Shows an account in the list with its avatar, handle, role and name, linking to its settings page. An unverified
+ * account carries a badge.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function AccountRow({ account }: { readonly account: Account }) {
   const ref = useAccountRef(account)
   const params = useMemo(() => ({ accountId: account.id }), [account.id])
@@ -42,6 +54,13 @@ export function AccountRow({ account }: { readonly account: Account }) {
   )
 }
 
+/**
+ * Shows the archive action for an account. Archiving returns to the accounts list and says how to restore it; a failure
+ * stays on the page and says so in a toast.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function ArchiveRow({ account }: { readonly account: Account }) {
   const navigate = useNavigate()
   const archive = useIsolatedWrite(archiveAccountAtom)
@@ -66,7 +85,12 @@ export function ArchiveRow({ account }: { readonly account: Account }) {
   )
 }
 
-/** An archived account: kept with its history, no suggestions or reminders; restored in one press. */
+/**
+ * An archived account: kept with its history, no suggestions or reminders; restored in one press.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function ArchivedRow({ account }: { readonly account: Account }) {
   const ref = useAccountRef(account)
   const avatar = useMemo(() => <AccountAvatar account={ref} size="md" className="grayscale" />, [ref])

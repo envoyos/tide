@@ -1,3 +1,9 @@
+/**
+ * The writing brief editor: one autosaving field per brief entry, with that field's proposals to accept, edit or turn
+ * down.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { TZDate } from "@date-fns/tz"
 import { useAtomRefresh, useAtomValue } from "@effect/atom-react/Hooks"
 import type { Account } from "@envoyos/tide-domain/accounts/Account"
@@ -208,6 +214,13 @@ function FieldRow({ account, field, label, hint, brief, entries, today }: {
   )
 }
 
+/**
+ * Loads an account's brief entries and shows the brief's fields, with a skeleton while they load and a retry when they
+ * fail.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function BriefEditor({ account, timeZone }: { readonly account: Account; readonly timeZone: string }) {
   const filters = useMemo(() => ({ scope: "account", account: account.id, kind: "brief" }) as const, [account.id])
   const result = useAtomValue(memoryListAtom(filters))
@@ -223,6 +236,13 @@ export function BriefEditor({ account, timeZone }: { readonly account: Account; 
   )
 }
 
+/**
+ * Shows the brief's fields for `entries` without loading them. Each field saves on its own and checks only itself, so a
+ * past goal never blocks a voice change. Today is the date on the owner's `timeZone`.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function BriefFields(
   { account, timeZone, entries = NO_ENTRIES }: {
     readonly account: Account

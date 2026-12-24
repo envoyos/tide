@@ -1,3 +1,8 @@
+/**
+ * The settings page for one X account: its colour, role, writing brief and archiving.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { useAtomRefresh, useAtomValue } from "@effect/atom-react/Hooks"
 import type { Account } from "@envoyos/tide-domain/accounts/Account"
 import { buttonVariants } from "@envoyos/tide-ui/button"
@@ -23,6 +28,13 @@ const BACK = (
   <Link to="/settings/accounts" className={buttonVariants({ variant: "secondary" })}>Back to X accounts</Link>
 )
 
+/**
+ * Shows the account with id `id`: its avatar and handle, colour and role, writing brief and archive action. Shows a
+ * skeleton while accounts and settings load, a retry when either fails, and an empty state when no account has that id.
+ * @stability unstable
+ * @category screens
+ * @since 0.0.1
+ */
 export function AccountScreen({ id }: { readonly id: string }) {
   const accounts = useAtomValue(accountsAtom)
   const settings = useAtomValue(settingsAtom)

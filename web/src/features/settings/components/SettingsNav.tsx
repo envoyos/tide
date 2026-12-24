@@ -1,3 +1,8 @@
+/**
+ * Settings' section navigation: the searchable section list and the account links on the Account page.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { Link } from "@tanstack/react-router"
 import {
   AtSignIcon,
@@ -39,11 +44,24 @@ const PERSONAL: ReadonlyArray<SettingsPath> = [
   "/settings/storage"
 ]
 
+/**
+ * Checks whether a section belongs to the personal account group (profile, security, devices and storage) rather than
+ * Tide's tools.
+ * @stability unstable
+ * @category predicates
+ * @since 0.0.1
+ */
 export const isAccountSection = (path: SettingsPath) => PERSONAL.includes(path)
 
 const accountSections = PERSONAL.map((path) => SETTINGS_SECTIONS.find((item) => item.to === path)!)
 const tools = SETTINGS_SECTIONS.filter((item) => !PERSONAL.includes(item.to))
 
+/**
+ * Shows links to the personal account sections, each with its icon and description.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function AccountLinks() {
   return (
     <div className="-mx-3 grid">
@@ -68,6 +86,14 @@ export function AccountLinks() {
 const EXACT = { exact: true }
 const ACCOUNT = { to: "/settings", label: "Account", description: "" } as const
 
+/**
+ * Shows the searchable section list. A search matches labels and descriptions; without one it lists Account and Tide's
+ * tools, or every section when `compact` (the phone directory). `active` marks the current section, and Account stays
+ * marked on its own sections.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function SettingsList(
   { active, compact = false }: { readonly active: SettingsPath | undefined; readonly compact?: boolean }
 ) {

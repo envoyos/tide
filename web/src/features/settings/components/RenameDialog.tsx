@@ -1,3 +1,8 @@
+/**
+ * The rename dialog, and the name rule the settings forms share.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { Button } from "@envoyos/tide-ui/button"
 import { Dialog, DialogBody, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@envoyos/tide-ui/dialog"
 import { useForm } from "@tanstack/react-form"
@@ -8,7 +13,12 @@ import { shownError, TextField } from "./TextField.tsx"
 
 const isSubmitting = (state: { readonly isSubmitting: boolean }) => state.isSubmitting
 
-/** A name as a form takes it: trimmed, 1 to `max` characters, said plainly when it isn't. */
+/**
+ * A name as a form takes it: trimmed, 1 to `max` characters, said plainly when it isn't.
+ * @stability unstable
+ * @category schemas
+ * @since 0.0.1
+ */
 export const typedName = (max: number) =>
   Schema.Trim.check(
     Schema.isMinLength(1, { message: "Give it a name." }),
@@ -17,7 +27,12 @@ export const typedName = (max: number) =>
 
 const nameFormOf = (max: number) => Schema.toStandardSchemaV1(Schema.Struct({ name: typedName(max) }))
 
-/** Renames something (a device, a passkey) in a small dialog; `onSave` resolves once the new name is kept. */
+/**
+ * Renames something (a device, a passkey) in a small dialog; `onSave` resolves once the new name is kept.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function RenameDialog({
   open,
   onOpenChange,

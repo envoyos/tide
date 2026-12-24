@@ -1,3 +1,8 @@
+/**
+ * Settings, AI: the models, the budget, each job's switch and spend by day.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { useAtomRefresh } from "@effect/atom-react/Hooks"
 import { ModelsStatus, type SpendRow } from "@envoyos/tide-domain/api/ModelsApi"
 import { ModelJob } from "@envoyos/tide-domain/models/Jobs"
@@ -37,6 +42,13 @@ const SAMPLE_STATUS = new ModelsStatus({
 const NO_ROWS: ReadonlyArray<SpendRow> = []
 const renderSpend = (rows: ReadonlyArray<SpendRow>) => <SpendByDay rows={rows} />
 
+/**
+ * Shows the models' status, the owner's AI settings and 30 days of spend. Both reads refresh when the window regains
+ * focus.
+ * @stability unstable
+ * @category screens
+ * @since 0.0.1
+ */
 export function AiScreen() {
   const refreshStatus = useAtomRefresh(modelsStatusAtom)
   const refreshSpend = useAtomRefresh(modelsSpendAtom)
