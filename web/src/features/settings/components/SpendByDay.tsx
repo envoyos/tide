@@ -9,6 +9,7 @@ import { useNow } from "../../../hooks/useNow.ts"
 import { dollars, spendByDay, spendByRole } from "../model/ai.ts"
 
 const DAYS = 30
+
 const SERIES: ReadonlyArray<StackedSeries> = [
   { slot: 1, label: "Drafting" },
   { slot: 2, label: "Classification" },
@@ -22,6 +23,7 @@ export function SpendByDay({ rows }: { readonly rows: ReadonlyArray<SpendRow> })
   // Spend days are UTC days, so they are named in UTC on the owner's locale.
   const days = useMemo(() => makeFormat({ ...format.settings, timeZone: "UTC" }), [format.settings])
   const today = new Date(now).toISOString().slice(0, 10)
+
   const columns = useMemo(() =>
     spendByDay(rows, DAYS, Date.parse(today)).map(({ day, parts }) => {
       const date = Date.parse(`${day}T00:00:00Z`)
@@ -32,6 +34,7 @@ export function SpendByDay({ rows }: { readonly rows: ReadonlyArray<SpendRow> })
   if (rows.length === 0) {
     return <p className="py-5 text-[14px] text-fg-muted">Nothing spent in the last 30 days.</p>
   }
+
   return (
     <div className="flex flex-col gap-5 py-4">
       <StackedColumns columns={columns} series={SERIES} label="Spend by day, the last 30 days" format={dollars} />

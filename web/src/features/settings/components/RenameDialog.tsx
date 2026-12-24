@@ -37,6 +37,7 @@ export function RenameDialog({
   readonly onSave: (name: string) => Promise<boolean>
 }) {
   const nameForm = useMemo(() => nameFormOf(max), [max])
+
   const form = useForm({
     defaultValues: { name },
     validators: { onChange: nameForm },
@@ -45,10 +46,12 @@ export function RenameDialog({
         if (saved) onOpenChange(false)
       })
   })
+
   const submit = useCallback((event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     void form.handleSubmit()
   }, [form])
+
   const close = useCallback(() => onOpenChange(false), [onOpenChange])
 
   return (

@@ -12,6 +12,7 @@ function Swatch({ colour, name, checked, group, onPick }: {
 }) {
   const style = useMemo(() => ({ background: colour }), [colour])
   const change = useCallback((event: ChangeEvent<HTMLInputElement>) => onPick(event.target.value), [onPick])
+
   return (
     <label className="relative grid size-9 cursor-pointer place-items-center rounded-full" title={name}>
       <input
@@ -46,6 +47,7 @@ export function ColourField({ value, onChange, name }: {
 }) {
   // Keep a previously assigned color available even after choosing a preset.
   const [custom] = useState(() => accountColours.some((colour) => colour.value === value) ? null : value)
+
   return (
     <fieldset className="flex min-w-0 flex-col gap-1.5">
       <legend className="mb-1.5 text-sm leading-5 font-medium text-fg-muted">Color</legend>

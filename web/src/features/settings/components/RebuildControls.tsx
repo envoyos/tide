@@ -64,18 +64,22 @@ export function RebuildControls({ rebuilds }: { readonly rebuilds: ReadonlyArray
 
   useEffect(() => {
     if (!running) return
+
     const timer = setInterval(refresh, POLL_MS)
+
     return () => clearInterval(timer)
   }, [refresh, running])
 
   const started = useCallback((exit: Exit.Exit<Rebuild, unknown>, what: string) => {
     refresh()
     if (Exit.isSuccess(exit)) return exit.value
+
     toast.error(
       isRunning(exit.cause) ?
         { title: `Couldn't start the ${what}`, description: "Another run is going. Try again once it ends." } :
         { title: `Couldn't start the ${what}`, description: "Try again in a moment." }
     )
+
     return null
   }, [refresh])
 

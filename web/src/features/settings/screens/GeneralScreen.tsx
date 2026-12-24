@@ -63,6 +63,7 @@ function ZoneRow({ saved }: { readonly saved: Settings }) {
   const zones = useMemo(() => zoneOptions(), [])
   const browser = useMemo(() => browserZone(), [])
   const labelOf = useCallback((zone: unknown) => typeof zone === "string" ? zoneName(zone) : "", [])
+
   const pick = useCallback((zone: unknown) => {
     if (typeof zone !== "string" || zone === settings.timeZone) return Promise.resolve()
 
@@ -70,6 +71,7 @@ function ZoneRow({ saved }: { readonly saved: Settings }) {
       if (saved) toast.success({ title: `Your days now count in ${zoneName(zone)}` })
     })
   }, [change, settings.timeZone])
+
   const useBrowser = useCallback(() => void pick(browser), [browser, pick])
 
   return (

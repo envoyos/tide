@@ -40,14 +40,17 @@ const renderSpend = (rows: ReadonlyArray<SpendRow>) => <SpendByDay rows={rows} /
 export function AiScreen() {
   const refreshStatus = useAtomRefresh(modelsStatusAtom)
   const refreshSpend = useAtomRefresh(modelsSpendAtom)
+
   useEffect(() => {
     const refresh = () => {
       refreshStatus()
       refreshSpend()
     }
+
     window.addEventListener("focus", refresh)
     return () => window.removeEventListener("focus", refresh)
   }, [refreshStatus, refreshSpend])
+
   const renderStatus = useCallback(
     (status: ModelsStatus) => (
       <Loaded atom={settingsAtom} sample={SAMPLE_SETTINGS} what="your AI preferences">
@@ -56,6 +59,7 @@ export function AiScreen() {
     ),
     []
   )
+
   return (
     <>
       <Loaded atom={modelsStatusAtom} sample={SAMPLE_STATUS} what="the models' status">{renderStatus}</Loaded>
@@ -70,12 +74,14 @@ export function AiScreen() {
 
 function AiSettings({ status, saved }: { readonly status: ModelsStatus; readonly saved: Settings }) {
   const { settings, change } = useSettingsChange(saved)
+
   const setOn = useCallback((on: boolean) =>
     change({ models: { ...settings.models, on } }).then((saved) => {
       if (saved) toast.success({ title: appName + (on ? " AI is on" : " AI is off") })
     }), [change, settings.models])
 
   const available = !status.paused && (status.drafting || status.classification)
+
   // One box for the skeleton to measure, spaced as the frame spaces its sections.
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-5">

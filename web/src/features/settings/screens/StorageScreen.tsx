@@ -45,6 +45,7 @@ function Usage({ usage }: { readonly usage: StorageUsage }) {
     { key: "posts", label: "Your posts' images", value: usage.posts.bytes, colour: "var(--color-chart-2)" },
     ...(other > 0 ? [{ key: "other", label: "Other and reserved", value: other, colour: "var(--color-fg-faint)" }] : [])
   ], [usage, other])
+
   return (
     <>
       <div className="py-4 shadow-[inset_0_-1px_0_var(--color-hairline)]">

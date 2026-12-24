@@ -17,6 +17,7 @@ export function AiNotice({ reason, className }: {
   const status = useAtomValue(modelsStatusAtom)
   const message = AsyncResult.isSuccess(status) ? reason(status.value) : null
   if (message === null) return null
+
   return (
     <output
       className={cn(

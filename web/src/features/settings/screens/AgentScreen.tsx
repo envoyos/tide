@@ -51,6 +51,7 @@ const WEEKLY = <CalendarClockIcon />
 
 const timesWords = (times: ReadonlyArray<string>, format: Format): string => {
   const words = times.map((time) => format.clock(parseClockValue(time) ?? 0))
+
   return words.length <= 1 ? words.join("") : `${words.slice(0, -1).join(", ")} and ${words.at(-1)}`
 }
 
@@ -61,6 +62,7 @@ const timesWords = (times: ReadonlyArray<string>, format: Format): string => {
 export function AgentScreen() {
   const settings = useAtomValue(settingsAtom)
   const format = useFormat()
+
   const renderCycles = useCallback(
     (cycles: ReadonlyArray<Cycle>) =>
       cycles.length === 0 ?
@@ -72,6 +74,7 @@ export function AgentScreen() {
         cycles.map((cycle) => <CycleRow key={cycle.id} cycle={cycle} />),
     []
   )
+
   return (
     <>
       <SettingsSection title="Recent cycles">

@@ -31,6 +31,7 @@ function renderLink(link: TelegramLink | null) {
 
 function LinkRow({ link }: { readonly link: TelegramLink | null }) {
   const format = useFormat()
+
   return (
     <SettingsRow
       icon={<MessageCircleIcon />}

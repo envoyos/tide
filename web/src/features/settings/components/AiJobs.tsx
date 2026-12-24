@@ -22,6 +22,7 @@ function Job({ row, models, onSwitch }: {
   readonly onSwitch: (job: ModelJob, on: boolean) => void
 }) {
   const change = useCallback((on: boolean) => onSwitch(row.job, on), [onSwitch, row.job])
+
   return (
     <SettingsRow
       title={
@@ -52,6 +53,7 @@ export function AiJobs({ status, settings, onChange }: {
       jobs: status.jobs.map((each) => ({ ...each, on: !settings.models.off.includes(each.job) }))
     }), [settings.models.off, status.jobs])
   const models = !status.paused && settings.models.on
+
   const onSwitch = useCallback((job: ModelJob, on: boolean) => {
     const off = on ? settings.models.off.filter((each) => each !== job) : [...settings.models.off, job]
 

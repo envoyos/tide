@@ -13,11 +13,13 @@ import { ColourField } from "./ColourField.tsx"
 import { SaveError } from "./SaveError.tsx"
 
 const ROLE_LABEL = new Map(ROLES)
+
 function RoleField({ value, onChange }: {
   readonly value: AccountRole
   readonly onChange: (role: AccountRole) => void
 }) {
   const pick = useCallback((role: unknown) => onChange(role as AccountRole), [onChange])
+
   return (
     <Field>
       <FieldLabel>Role</FieldLabel>
@@ -35,6 +37,7 @@ export function AccountEditor({ account }: { readonly account: Account }) {
   const update = useIsolatedWrite(updateAccountAtom)
   const defaults = useMemo(() => formOf(account), [account])
   const previous = useRef(account)
+
   const save = useCallback((values: AccountFormValues) => {
     if (!Schema.is(AccountForm)(values)) return Promise.resolve("Choose a valid role and color.")
 
@@ -48,9 +51,11 @@ export function AccountEditor({ account }: { readonly account: Account }) {
       return null
     })
   }, [account.id, update])
+
   const { value, change, flush, ...state } = useAutosave(defaults, save, 100)
   const color = useCallback((colour: string) => change({ ...value, colour }), [change, value])
   const role = useCallback((role: AccountRole) => change({ ...value, role }), [change, value])
+
   return (
     <div className="grid gap-4" onBlur={flush}>
       <ColourField name={`colour-${account.id}`} value={value.colour} onChange={color} />

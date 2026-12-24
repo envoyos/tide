@@ -24,6 +24,7 @@ export const scopeWords = (scopes: ReadonlyArray<Scope>): string => {
   const words = (["read", "write", "ingest", "admin", "ask"] as const).filter((scope) => scopes.includes(scope))
     .map((scope) => SCOPE_WORDS[scope])
   const sentence = words.length <= 1 ? words.join("") : `${words.slice(0, -1).join(", ")} and ${words.at(-1)}`
+
   return sentence.charAt(0).toUpperCase() + sentence.slice(1)
 }
 
@@ -39,7 +40,9 @@ export const TRIGGERS: Readonly<Record<CycleTrigger, string>> = {
 /** A cycle's length: "4 min", "under a minute"; `null` while it runs or when it was left unfinished. */
 export const cycleLength = (startedAt: Date, finishedAt: Date | null): string | null => {
   if (finishedAt === null) return null
+
   const minutes = Math.round((finishedAt.getTime() - startedAt.getTime()) / 60_000)
+
   return minutes < 1 ? "under a minute" : `${minutes} min`
 }
 

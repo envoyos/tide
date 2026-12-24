@@ -45,12 +45,15 @@ export function TelegramTiming({ settings, onChange }: { readonly settings: Sett
     notifications,
     onChange
   ])
+
   const toggleQuiet = useCallback(
     (on: boolean) => onChange({ quietHours: on ? QUIET_DEFAULT : null }),
     [onChange]
   )
+
   const setCap = useCallback((value: number | null) => {
     if (value === null || value < 1 || value > 100 || value === notifications.dailyCap) return
+
     void onChange({ notifications: { ...notifications, dailyCap: Math.round(value) } })
   }, [notifications, onChange])
 
@@ -134,19 +137,23 @@ function PauseItem({ hours, label, notifications, onChange, now }: {
       }),
     [hours, notifications, now, onChange]
   )
+
   return <DropdownMenuItem onSelect={pause}>{label}</DropdownMenuItem>
 }
 
 function QuietHoursFields({ settings, onChange }: { readonly settings: Settings; readonly onChange: Change }) {
   const hours = settings.quietHours ?? QUIET_DEFAULT
+
   const setFrom = useCallback((minutes: number) => {
     const from = clockValue(minutes)
     if (from !== hours.to) void onChange({ quietHours: { from, to: hours.to } })
   }, [hours.to, onChange])
+
   const setTo = useCallback((minutes: number) => {
     const to = clockValue(minutes)
     if (to !== hours.from) void onChange({ quietHours: { from: hours.from, to } })
   }, [hours.from, onChange])
+
   return (
     <span className="flex min-w-0 flex-1 items-center gap-1.5 text-[13px] text-fg-muted">
       <TimePicker
@@ -172,6 +179,7 @@ function QuietHoursFields({ settings, onChange }: { readonly settings: Settings;
 export function TelegramAlerts({ settings, onChange }: { readonly settings: Settings; readonly onChange: Change }) {
   const accounts = useAtomValue(accountsAtom)
   const notifications = settings.notifications
+
   const setBriefAt = useCallback((minutes: number) => {
     void onChange({ notifications: { ...notifications, briefAt: clockValue(minutes) } })
   }, [notifications, onChange])
@@ -239,6 +247,7 @@ function AlertRow({ kind, label, detail, notifications, onChange }: {
       void onChange({ notifications: { ...notifications, alerts: { ...notifications.alerts, [kind]: on } } }),
     [kind, notifications, onChange]
   )
+
   return (
     <SettingsRow title={label} description={detail}>
       <Switch aria-label={label} checked={notifications.alerts[kind]} onCheckedChange={toggle} />
@@ -266,10 +275,13 @@ function ReplyWindowsRow({ label, detail, notifications, onChange }: {
       }),
     [notifications, onChange]
   )
+
   const setPerDay = useCallback((value: number | null) => {
     if (value === null || value < 0 || value > 20 || value === notifications.pings.perDay) return
+
     void onChange({ notifications: { ...notifications, pings: { ...notifications.pings, perDay: Math.round(value) } } })
   }, [notifications, onChange])
+
   return (
     <SettingsRow title={label} description={on ? "Daily limit" : detail} stack={on}>
       {on ?
@@ -297,10 +309,12 @@ function MuteRow({ account, notifications, onChange }: {
   const ref = useAccountRef(account)
   const avatar = useMemo(() => <AccountAvatar account={ref} size="sm" />, [ref])
   const muted = notifications.mutedAccounts.includes(account.id)
+
   const toggle = useCallback((on: boolean) => {
     const others = notifications.mutedAccounts.filter((id): id is AccountId => id !== account.id)
     void onChange({ notifications: { ...notifications, mutedAccounts: on ? others : [...others, account.id] } })
   }, [account.id, notifications, onChange])
+
   return (
     <SettingsRow media={avatar} title={`@${account.handle}`} description={muted ? "Muted" : undefined}>
       <Switch aria-label={`Alerts from @${account.handle}`} checked={!muted} onCheckedChange={toggle} />

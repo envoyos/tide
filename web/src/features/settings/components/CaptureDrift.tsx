@@ -24,6 +24,7 @@ export function CaptureDrift({ drift, unknown, now }: {
 }) {
   const format = useFormat()
   if (drift.length === 0 && unknown.length === 0) return null
+
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-1 py-3.5 not-last:shadow-[inset_0_-1px_0_var(--color-hairline)]">
       {drift.length === 0 ? null : (

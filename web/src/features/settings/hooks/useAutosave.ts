@@ -21,42 +21,52 @@ export function useAutosave<A>(saved: A, save: (value: A) => Promise<string | nu
   // From the first edit until the field is left: a change from the server then waits, so typing is never replaced.
   const editing = useRef(false)
   const saving = useRef(0)
+
   const send = useCallback(() => {
     window.clearTimeout(timer.current)
     const next = pending.current
     if (!next) return
+
     pending.current = null
     saving.current += 1
     queue.current = queue.current.then(next).finally(() => {
       saving.current -= 1
     })
   }, [])
+
   const flush = useCallback(() => {
     editing.current = false
     send()
   }, [send])
+
   useEffect(() => {
     mounted.current = true
+
     return () => {
       mounted.current = false
       flush()
     }
   }, [flush])
+
   useEffect(() => {
     if (editing.current || pending.current || saving.current > 0) return
+
     setDraft(null)
     form.reset({ value: saved })
   }, [form, saved])
+
   const change = useCallback((next: A) => {
     editing.current = true
     setDraft({ value: next })
     form.reset({ value: next })
     const version = ++revision.current
     setProblem(null)
+
     pending.current = () =>
       // A save that throws is a failed save: the queue goes on, and the field says so.
       Promise.resolve().then(() => save(next)).catch(() => FAILED).then((error) => {
         if (version !== revision.current) return
+
         if (!mounted.current) {
           if (error) toast.error({ title: error })
           return
@@ -64,12 +74,15 @@ export function useAutosave<A>(saved: A, save: (value: A) => Promise<string | nu
 
         setProblem(error)
       })
+
     window.clearTimeout(timer.current)
     timer.current = window.setTimeout(send, delay)
   }, [delay, send, form, save])
+
   const retry = useCallback(() => {
     change(value)
     flush()
   }, [change, flush, value])
+
   return { value, change, flush, problem, retry }
 }

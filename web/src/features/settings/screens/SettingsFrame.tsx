@@ -17,12 +17,15 @@ export function SettingsFrame() {
   const detail = path.startsWith("/settings/accounts/")
   const desktop = useMediaQuery("(min-width: 768px)")
   const directory = !desktop && !section
+
   const close = useCallback((open: boolean) => {
     if (open) return
+
     const index = router.history.location.state.__TSR_index
     if (origin !== null && index > origin) router.history.go(origin - index)
     else void router.navigate({ to: "/home", replace: true })
   }, [router, origin])
+
   return (
     <Dialog open onOpenChange={close} presentation="dialog">
       <DialogContent

@@ -25,6 +25,7 @@ function renderRules(saved: Settings) {
 
 function Rules({ saved }: { readonly saved: Settings }) {
   const { settings, change } = useSettingsChange(saved)
+
   return (
     <div className="grid gap-5">
       <TelegramTiming settings={settings} onChange={change} />

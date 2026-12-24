@@ -26,6 +26,7 @@ function CycleTime({ index, time, count, onTime, onRemove }: {
 }) {
   const change = useCallback((minutes: number) => onTime(index, clockValue(minutes)), [index, onTime])
   const remove = useCallback(() => onRemove(index), [index, onRemove])
+
   return (
     <div className="flex items-center gap-1">
       <TimePicker
@@ -52,6 +53,7 @@ function CycleTime({ index, time, count, onTime, onRemove }: {
 export function CycleSchedule({ saved }: { readonly saved: Settings }) {
   const { settings, change } = useSettingsChange(saved)
   const { agent } = settings
+
   const save = useCallback((next: AgentSettings, done: string) =>
     change({ agent: next }).then((saved) => {
       if (saved) toast.success({ title: done })
@@ -59,24 +61,30 @@ export function CycleSchedule({ saved }: { readonly saved: Settings }) {
 
   const setTime = useCallback((index: number, time: string) => {
     if (agent.cycleTimes[index] === time) return
+
     if (agent.cycleTimes.includes(time)) {
       toast.error({ title: "A cycle already runs at that time." })
       return
     }
+
     const times = agent.cycleTimes.map((each, at) => at === index ? time : each).toSorted()
     void save({ ...agent, cycleTimes: times }, "Cycle times saved")
   }, [agent, save])
+
   const removeTime = useCallback((index: number) => {
     void save({ ...agent, cycleTimes: agent.cycleTimes.filter((_, at) => at !== index) }, "Cycle times saved")
   }, [agent, save])
+
   const addTime = useCallback(() => {
     const free = Array.from({ length: 24 }, (_, hour) => clockValue(hour * 60)).find((time) =>
       !agent.cycleTimes.includes(time)
     )
+
     if (free !== undefined) {
       void save({ ...agent, cycleTimes: [...agent.cycleTimes, free].toSorted() }, "Cycle times saved")
     }
   }, [agent, save])
+
   const hoursMenu = useMemo(
     () =>
       [...new Set([...ALERT_HOURS, agent.missedCycleAlertHours])].toSorted((a, b) => a - b).map((hours) =>
@@ -84,9 +92,11 @@ export function CycleSchedule({ saved }: { readonly saved: Settings }) {
       ),
     [agent.missedCycleAlertHours]
   )
+
   const setHours = useCallback((hours: string) => {
     void save({ ...agent, missedCycleAlertHours: Number(hours) }, "Saved")
   }, [agent, save])
+
   const setFallback = useCallback((on: boolean) => {
     void save({ ...agent, fallbackCycle: on }, on ? "The fallback is on" : "The fallback is off")
   }, [agent, save])

@@ -33,6 +33,7 @@ export const renameDeviceAtom = () =>
   TideApiClient.runtime.fn(
     Effect.fnUntraced(function*({ id, name }: { readonly id: DeviceId; readonly name: string }) {
       const client = yield* TideApiClient
+
       return yield* client.devices.rename({ params: { id }, payload: { name } })
     }),
     { reactivityKeys: DEVICE_KEYS }
@@ -43,6 +44,7 @@ export const revokeDeviceAtom = () =>
   TideApiClient.runtime.fn(
     Effect.fnUntraced(function*(id: DeviceId) {
       const client = yield* TideApiClient
+
       return yield* client.devices.revoke({ params: { id } })
     }),
     { reactivityKeys: DEVICE_KEYS }
@@ -92,6 +94,7 @@ export const updateAccountAtom = () =>
   TideApiClient.runtime.fn(
     Effect.fnUntraced(function*({ id, changes }: { readonly id: AccountId; readonly changes: AccountChanges }) {
       const client = yield* TideApiClient
+
       return yield* client.accounts.update({ params: { id }, payload: changes })
     }),
     { reactivityKeys: [accountsReactivityKey] }
@@ -102,6 +105,7 @@ export const archiveAccountAtom = () =>
   TideApiClient.runtime.fn(
     Effect.fnUntraced(function*(id: AccountId) {
       const client = yield* TideApiClient
+
       return yield* client.accounts.archive({ params: { id } })
     }),
     { reactivityKeys: [accountsReactivityKey] }
@@ -112,6 +116,7 @@ export const restoreAccountAtom = () =>
   TideApiClient.runtime.fn(
     Effect.fnUntraced(function*(id: AccountId) {
       const client = yield* TideApiClient
+
       return yield* client.accounts.restore({ params: { id } })
     }),
     { reactivityKeys: [accountsReactivityKey] }

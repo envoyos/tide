@@ -25,12 +25,15 @@ export function Loaded<A, E>({
 }) {
   const result = useAtomValue(atom)
   const retry = useAtomRefresh(atom)
+
   // Boxed, because the skeleton reads `null` as still loading and `null` can be the answer (no Telegram linked).
   const data = useMemo(() => AsyncResult.isSuccess(result) ? { value: result.value } : undefined, [result])
   const boxedSample = useMemo(() => ({ value: sample }), [sample])
   const render = useCallback((box: { readonly value: A }) => children(box.value), [children])
+
   if (AsyncResult.isFailure(result)) {
     return <LoadProblem onRetry={retry} className="my-3">{`Couldn't load ${what}.`}</LoadProblem>
   }
+
   return <Skeleton data={data} sample={boxedSample} label={`Loading ${what}`}>{render}</Skeleton>
 }

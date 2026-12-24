@@ -38,5 +38,6 @@ function renderAccounts(accounts: ReadonlyArray<Account>) {
       />
     )
   }
+
   return accounts.map((account) => <AccountRow key={account.id} account={account} />)
 }

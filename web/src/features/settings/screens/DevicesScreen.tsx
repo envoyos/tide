@@ -35,6 +35,7 @@ export function DevicesScreen() {
   const [making, setMaking] = useState(false)
   const pair = useCallback(() => setPairing(true), [])
   const make = useCallback(() => setMaking(true), [])
+
   const action = useMemo(() => (
     <>
       <Button variant="outline" size="sm" onClick={make}>
@@ -47,6 +48,7 @@ export function DevicesScreen() {
       </Button>
     </>
   ), [make, pair])
+
   return (
     <>
       <SettingsSection
@@ -69,6 +71,7 @@ function renderDevices(devices: ReadonlyArray<Device>) {
 function DeviceRows({ all }: { readonly all: ReadonlyArray<Device> }) {
   const now = useNow(60_000)
   const devices = all.filter((device) => device.revokedAt === null && !device.inactive)
+
   if (devices.length === 0) {
     return (
       <p className="py-5 text-[14px] text-fg-muted">
@@ -76,5 +79,6 @@ function DeviceRows({ all }: { readonly all: ReadonlyArray<Device> }) {
       </p>
     )
   }
+
   return devices.map((device) => <DeviceRow key={device.id} device={device} now={now} />)
 }

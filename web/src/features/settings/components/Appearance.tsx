@@ -22,6 +22,7 @@ export function Appearance() {
     const value = event.currentTarget.value
     if (value === "light" || value === "dark" || value === "system") setPreference(value)
   }, [setPreference])
+
   const user = useAtomValue(currentUserAtom)
   const name = AsyncResult.isSuccess(user) ? user.value.user.name : "You"
 

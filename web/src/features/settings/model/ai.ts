@@ -5,6 +5,7 @@ import { numbers } from "@envoyos/tide-ui/format"
 
 const MICROS = 1_000_000
 const DAY_MS = 86_400_000
+
 // Dollars and cents, as "$1,234.50".
 const usd = (dollars: number) => "$" + numbers.number(dollars, { fractionDigits: 2, minimumFractionDigits: 2 })
 
@@ -109,6 +110,7 @@ export function askRestriction(
   status: Pick<ModelsStatus, "drafting" | "classification" | "on" | "paused" | "day" | "month" | "jobs">
 ) {
   if (status.paused) return { message: "AI is paused in Console.", action: "Manage budgets", target: "budgets" }
+
   if (!status.drafting) {
     return status.classification ?
       {
@@ -122,15 +124,19 @@ export function askRestriction(
         target: "settings"
       }
   }
+
   const ask = status.jobs.find(({ job }) => job === "ask")
   if (!status.on || !ask?.on || ask.check._tag === "Off") {
     return { message: "Ask is switched off for your account.", action: "AI settings", target: "settings" }
   }
+
   if (ask.check._tag === "Ok") return null
+
   const monthly = ask.check.until === "nextMonth"
   const limit = monthly ? status.month.capMicros : status.day.capMicros
   const period = monthly ? "monthly" : "daily"
   const reset = monthly ? "the first day of next month at 00:00 UTC" : "tomorrow at 00:00 UTC"
+
   return {
     message: `You've reached the ${period} AI limit${
       limit === null ? "" : " of " + capDollars(limit)
@@ -150,8 +156,10 @@ export function draftingRestriction(
   if (status.paused) return "AI is paused in Console. Reply windows get no drafts until it resumes."
   if (!status.drafting && !status.classification) return "AI isn't set up. Reply windows get no drafts until it is."
   if (!status.drafting) return "No drafting model is set up. Reply windows get no drafts until one is."
+
   const check = status.jobs.find(({ job }) => job === "windowDraft")?.check
   if (check === undefined || check._tag === "Ok" || check._tag === "Off") return null
+
   return check.until === "tomorrow" ?
     "The day's AI budget is spent. Reply windows get drafts again after 00:00 UTC." :
     "The month's AI budget is spent. Reply windows get drafts again next month."

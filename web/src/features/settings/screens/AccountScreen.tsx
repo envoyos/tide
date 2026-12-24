@@ -28,12 +28,15 @@ export function AccountScreen({ id }: { readonly id: string }) {
   const settings = useAtomValue(settingsAtom)
   const retryAccounts = useAtomRefresh(accountsAtom)
   const retrySettings = useAtomRefresh(settingsAtom)
+
   if (AsyncResult.isFailure(accounts)) {
     return <LoadProblem onRetry={retryAccounts}>Couldn't load your accounts.</LoadProblem>
   }
+
   if (AsyncResult.isFailure(settings)) {
     return <LoadProblem onRetry={retrySettings}>Couldn't load your settings.</LoadProblem>
   }
+
   if (!AsyncResult.isSuccess(accounts) || !AsyncResult.isSuccess(settings)) {
     return (
       <Skeleton loading label="Loading account">
@@ -41,6 +44,7 @@ export function AccountScreen({ id }: { readonly id: string }) {
       </Skeleton>
     )
   }
+
   const account = accounts.value.find((item) => item.id === id)
   if (!account) {
     return (
@@ -52,6 +56,7 @@ export function AccountScreen({ id }: { readonly id: string }) {
       />
     )
   }
+
   return <AccountDetails account={account} timeZone={settings.value.timeZone} />
 }
 
@@ -63,6 +68,7 @@ function AccountDetails(
   }
 ) {
   const ref = useAccountRef(account)
+
   return (
     <div className="grid min-w-0 gap-5">
       <div className="flex min-w-0 items-center gap-3">

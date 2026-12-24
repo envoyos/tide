@@ -49,6 +49,7 @@ const DEFAULTS: { readonly name: string; readonly scopes: ReadonlyArray<DeviceSc
   name: "",
   scopes: ["read", "write"]
 }
+
 const isSubmitting = (state: { readonly isSubmitting: boolean }) => state.isSubmitting
 
 /**
@@ -84,19 +85,23 @@ export function NewDeviceDialog({ open, onOpenChange }: {
       })
     }
   })
+
   const submit = useCallback((event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     void form.handleSubmit()
   }, [form])
+
   // The token is shown only once it is made, so the dialog stays open while it is being made.
   const submitting = useStore(form.store, isSubmitting)
   const change = useCallback((next: boolean) => {
     if (next || !submitting) onOpenChange(next)
   }, [onOpenChange, submitting])
   const close = useCallback(() => onOpenChange(false), [onOpenChange])
+
   // Once closed, the token is gone for good and the next dialog starts afresh.
   const settled = useCallback((isOpen: boolean) => {
     if (isOpen) return
+
     setMade(null)
     setProblem(null)
     form.reset()
@@ -161,6 +166,7 @@ function ScopesField({ value, error, onChange }: {
     [onChange]
   )
   const selected = useMemo(() => [...value], [value])
+
   return (
     <Field invalid={error !== undefined}>
       <FieldLabel>It may</FieldLabel>

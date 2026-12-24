@@ -27,6 +27,7 @@ export function RebuildRow({ rebuild }: { readonly rebuild: Rebuild }) {
     "Reading the batches kept in storage." :
     "Nothing restored."
   const state = rebuild.status === "running" ? ", running" : rebuild.status === "failed" ? ", stopped" : ""
+
   return (
     <div className="not-last:shadow-[inset_0_-1px_0_var(--color-hairline)]">
       <SettingsRow

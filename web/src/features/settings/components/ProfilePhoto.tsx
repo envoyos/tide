@@ -37,6 +37,7 @@ const squarePhoto = (file: File) =>
             context.fillStyle = "#fff"
             context.fillRect(0, 0, 256, 256)
             context.drawImage(bitmap, (bitmap.width - side) / 2, (bitmap.height - side) / 2, side, side, 0, 0, 256, 256)
+
             return square
           },
           catch: () => new ImageUnreadable()
@@ -50,6 +51,7 @@ const squarePhoto = (file: File) =>
           )
         )
         const bytes = yield* Effect.tryPromise({ try: () => jpeg.arrayBuffer(), catch: () => new ImageUnreadable() })
+
         return new Uint8Array(bytes)
       }),
     (bitmap) => Effect.sync(() => bitmap.close())
@@ -73,6 +75,7 @@ export function ProfilePhoto({ name }: { readonly name: string }) {
   const retry = useAtomRefresh(profilePhotoAtom)
   const save = useAtomSet(savePhotoAtom, { mode: "promiseExit" })
   const choose = useCallback(() => input.current?.click(), [])
+
   const update = useCallback((file: File | null) => {
     if (file && (!formats.includes(file.type) || file.size > 10 * 1024 * 1024)) {
       toast.error({ title: "Choose a JPG, PNG or WebP up to 10 MB." })
@@ -98,13 +101,16 @@ export function ProfilePhoto({ name }: { readonly name: string }) {
       })
     })
   }, [save])
+
   const change = useCallback((event: ChangeEvent<HTMLInputElement>) => {
     const file = event.currentTarget.files?.[0]
     event.currentTarget.value = ""
     if (file) void update(file)
   }, [update])
+
   const remove = useCallback(() => void update(null), [update])
   const hasPhoto = AsyncResult.isSuccess(photo) && photo.value.image !== null
+
   return (
     <div className="flex items-center gap-4 py-4">
       <ProfileAvatar name={name} size="xl" />

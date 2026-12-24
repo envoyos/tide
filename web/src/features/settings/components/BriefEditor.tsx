@@ -47,6 +47,7 @@ function Proposal({ entry }: { readonly entry: MemoryEntry }) {
       run({ _tag: "Update", id: entry.id, changes: { text } }, "Couldn't save it").then((saved) => saved && accept()),
     [accept, entry.id, run]
   )
+
   return <ProposalRow entry={entry} onAccept={accept} onEdit={edit} onReject={reject} />
 }
 
@@ -73,6 +74,7 @@ function Inputs({ field, id, hint, values, onValues }: {
       onValues({ ...values, cadence: { ...values.cadence, [key]: event.target.value } }),
     [onValues, values]
   )
+
   switch (field) {
     case "voice":
     case "focus":
@@ -170,6 +172,7 @@ function FieldRow({ account, field, label, hint, brief, entries, today }: {
   useEffect(() => {
     current.current = active
   }, [active])
+
   const defaults = useMemo(() => briefValuesOf(brief), [brief])
   const save = useCallback((values: BriefValues) => {
     // Only validate the field being edited. A past goal must not prevent a voice change.
@@ -187,9 +190,11 @@ function FieldRow({ account, field, label, hint, brief, entries, today }: {
       return null
     })
   }, [account.id, field, label, move, today])
+
   const { value, change, flush, ...state } = useAutosave(defaults, save)
   const proposals = entries.filter((entry) => entry.field === field && entry.status === "proposed")
   const id = useId()
+
   return (
     <div className="grid min-w-0 gap-2 py-3" onBlur={flush}>
       {proposals.map((entry) => <Proposal key={entry.id} entry={entry} />)}
@@ -208,7 +213,9 @@ export function BriefEditor({ account, timeZone }: { readonly account: Account; 
   const result = useAtomValue(memoryListAtom(filters))
   const retry = useAtomRefresh(memoryListAtom(filters))
   const entries = AsyncResult.isSuccess(result) ? result.value.items : NO_ENTRIES
+
   if (AsyncResult.isFailure(result)) return <LoadProblem onRetry={retry}>Couldn't load the writing brief.</LoadProblem>
+
   return (
     <Skeleton loading={!AsyncResult.isSuccess(result)} label="Loading writing brief">
       <BriefFields account={account} timeZone={timeZone} entries={entries} />
@@ -226,6 +233,7 @@ export function BriefFields(
   const brief = useMemo(() => briefOf(entries.filter((entry) => entry.status === "active")), [entries])
   const now = useNow(60_000)
   const today = format(new TZDate(now, timeZone), "yyyy-MM-dd")
+
   return (
     <div className="flex flex-col">
       {FIELDS.map(([field, label, hint]) => (

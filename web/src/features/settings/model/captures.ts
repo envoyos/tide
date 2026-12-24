@@ -29,6 +29,7 @@ export const rebuildWords = (rebuild: Pick<Rebuild, "dryRun" | "done" | "total" 
     rebuild.dryRun ? "tried" : "read"
   }`
   const failed = rebuild.failed === 0 ? "" : `, ${rebuild.failed} failed`
+
   return `${read}${failed}.`
 }
 
@@ -40,11 +41,13 @@ export const reportWords = (report: NonNullable<Rebuild["report"]>): string => {
   const tables = Object.entries(report.tables)
   const added = tables.filter(([, change]) => change.added > 0).map(([name, change]) => `${change.added} ${name}`)
   const changed = tables.filter(([, change]) => change.changed > 0).map(([name, change]) => `${change.changed} ${name}`)
+
   const parts = [
     added.length === 0 ? null : `add ${added.join(", ")}`,
     changed.length === 0 ? null : `change ${changed.join(", ")}`
   ].filter((part) => part !== null)
   const would = parts.length === 0 ? "Would change nothing." : `Would ${parts.join(" and ")}.`
+
   return `${would} Failures: ${report.failuresBefore} now, ${report.failuresAfter} after.`
 }
 
@@ -55,11 +58,13 @@ export const reportWords = (report: NonNullable<Rebuild["report"]>): string => {
 export const restoreWords = (report: NonNullable<Rebuild["restore"]>): string => {
   const found = `Found ${report.objects} stored ${report.objects === 1 ? "batch" : "batches"}`
   if (report.objects === 0) return `${found}.`
+
   const parts = [
     `restored ${report.restored}`,
     report.present === 0 ? null : `${report.present} ${report.present === 1 ? "was" : "were"} already here`,
     report.copied === 0 ? null : `${report.copied} copied`,
     report.broken === 0 ? null : `${report.broken} couldn't be read`
   ].filter((part) => part !== null)
+
   return `${found}: ${parts.join(", ")}.`
 }

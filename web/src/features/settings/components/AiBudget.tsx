@@ -17,6 +17,7 @@ function Spent({ label, spent, cap, colour }: {
 }) {
   const parts = useMemo(() => [{ key: label, label, value: spent, colour }], [colour, label, spent])
   if (cap === null || cap === 0) return null
+
   return <UsageBar parts={parts} limit={cap} format={dollars} label={label} className="py-3.5" />
 }
 

@@ -20,5 +20,6 @@ const SYSTEMS: ReadonlyArray<readonly [RegExp, string]> = [
 export const extensionDeviceName = (userAgent: string): string => {
   const browser = BROWSERS.find(([pattern]) => pattern.test(userAgent))?.[1] ?? "Chrome"
   const system = SYSTEMS.find(([pattern]) => pattern.test(userAgent))?.[1]
+
   return system === undefined ? `${browser} on this computer` : `${browser} on ${system}`
 }

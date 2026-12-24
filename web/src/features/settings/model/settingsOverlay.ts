@@ -56,5 +56,6 @@ export const overlaySettled = (
 export const shownSettings = (saved: Settings, overlay: SettingsOverlay): Settings => {
   const base = overlay.answer !== null && overlay.answer.over === saved ? overlay.answer.settings : saved
   if (overlay.pending.length === 0) return base
+
   return new Settings(Object.assign({ ...base }, ...overlay.pending.map((each) => each.change)))
 }

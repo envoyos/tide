@@ -57,20 +57,25 @@ export function PairExtensionDialog({ open, onOpenChange }: {
     validators: { onChange: PairingForm, onSubmit: PairingForm },
     onSubmit: ({ value }) => pair(value.name.trim())
   })
+
   const submit = useCallback((event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     void form.handleSubmit()
   }, [form])
+
   const renew = useCallback(() => {
     if (made === null) return
 
     setRenewing(true)
     void pair(made.name).then(() => setRenewing(false))
   }, [made, pair])
+
   const close = useCallback(() => onOpenChange(false), [onOpenChange])
+
   // Once closed, the code is forgotten; it runs out on its own within 10 minutes.
   const settled = useCallback((isOpen: boolean) => {
     if (isOpen) return
+
     setMade(null)
     setProblem(null)
     form.reset()

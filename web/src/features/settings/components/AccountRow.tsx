@@ -19,6 +19,7 @@ const ROLE_LABEL = new Map(ROLES)
 export function AccountRow({ account }: { readonly account: Account }) {
   const ref = useAccountRef(account)
   const params = useMemo(() => ({ accountId: account.id }), [account.id])
+
   return (
     <Link
       to="/settings/accounts/$accountId"
@@ -64,16 +65,19 @@ export function ArchiveRow({ account }: { readonly account: Account }) {
     </SettingsRow>
   )
 }
+
 /** An archived account: kept with its history, no suggestions or reminders; restored in one press. */
 export function ArchivedRow({ account }: { readonly account: Account }) {
   const ref = useAccountRef(account)
   const avatar = useMemo(() => <AccountAvatar account={ref} size="md" className="grayscale" />, [ref])
   const restore = useIsolatedWrite(restoreAccountAtom)
+
   const restoreNow = useCallback(() =>
     restore(account.id).then((exit) => {
       if (Exit.isSuccess(exit)) toast.success({ title: `@${account.handle} is back` })
       else toast.error({ title: `@${account.handle} is still archived`, description: "Try again in a moment." })
     }), [account.handle, account.id, restore])
+
   return (
     <SettingsRow
       media={avatar}

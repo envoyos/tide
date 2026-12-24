@@ -38,7 +38,9 @@ const PERSONAL: ReadonlyArray<SettingsPath> = [
   "/settings/devices",
   "/settings/storage"
 ]
+
 export const isAccountSection = (path: SettingsPath) => PERSONAL.includes(path)
+
 const accountSections = PERSONAL.map((path) => SETTINGS_SECTIONS.find((item) => item.to === path)!)
 const tools = SETTINGS_SECTIONS.filter((item) => !PERSONAL.includes(item.to))
 
@@ -71,12 +73,14 @@ export function SettingsList(
 ) {
   const [query, setQuery] = useState("")
   const search = useCallback((event: ChangeEvent<HTMLInputElement>) => setQuery(event.currentTarget.value), [])
+
   const terms = query.trim().toLowerCase()
   const items = terms
     ? SETTINGS_SECTIONS.filter((item) => (item.label + " " + item.description).toLowerCase().includes(terms))
     : compact
     ? [...accountSections, ...tools]
     : [ACCOUNT, ...tools]
+
   return (
     <nav aria-label="Settings" className="flex min-h-0 flex-col gap-4 p-3 md:border-e md:border-border md:pt-4">
       <label className="mx-1 flex h-10 shrink-0 items-center gap-2 rounded-full bg-field px-3 text-icon focus-within:ring-2 focus-within:ring-focus dark:bg-bg-3-hover">
@@ -93,6 +97,7 @@ export function SettingsList(
       <div className="flex min-h-0 flex-col gap-1 overflow-y-auto overscroll-contain pb-5 [scrollbar-width:thin]">
         {items.map((item) => {
           const selected = item.to === active || (item.to === ACCOUNT.to && (!active || isAccountSection(active)))
+
           return (
             <Link
               key={item.to}

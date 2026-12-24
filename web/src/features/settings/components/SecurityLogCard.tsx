@@ -44,6 +44,7 @@ export function SecurityLogCard() {
     (token: string) => setPages((loaded) => loaded.includes(token) ? loaded : [...loaded, token]),
     []
   )
+
   return (
     <SettingsSection title="Security log">
       {pages.map((token, index) => (
@@ -66,9 +67,11 @@ function LogPage({ token, last, onMore }: {
   const atom = securityLogAtom(token)
   const result = useAtomValue(atom)
   const next = AsyncResult.isSuccess(result) ? result.value.nextPageToken : null
+
   const showMore = useCallback(() => {
     if (next !== null) onMore(next)
   }, [next, onMore])
+
   return (
     <>
       <Loaded atom={atom} sample={SAMPLE} what="the security log">{renderEvents}</Loaded>
@@ -85,11 +88,13 @@ function LogPage({ token, last, onMore }: {
 
 function renderEvents(page: { readonly items: ReadonlyArray<AuditEvent> }) {
   if (page.items.length === 0) return <p className="py-5 text-[14px] text-fg-muted">Nothing yet.</p>
+
   return page.items.map((event) => <EventRow key={event.id} event={event} />)
 }
 
 function EventRow({ event }: { readonly event: AuditEvent }) {
   const format = useFormat()
+
   return (
     <SettingsRow
       icon={ICONS[event.kind]}

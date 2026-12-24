@@ -176,21 +176,27 @@ function RetentionRow({ saved }: { readonly saved: Settings }) {
   const { change, settings } = useSettingsChange(saved)
   // The days asked about stay while the dialog closes, so its words don't blank out mid-animation.
   const [asked, setAsked] = useState({ days: 30, open: false })
+
   const pick = useCallback((value: string | null) => {
     if (value === null) return
+
     const days = value === "forever" ? null : Number(value)
     if (days === settings.captureRetentionDays) return
+
     // A shorter retention deletes captures at the next sweep, so it waits for a yes.
     if (days !== null && retentionShortens(settings.captureRetentionDays, days)) setAsked({ days, open: true })
     else void change({ captureRetentionDays: days })
   }, [change, settings.captureRetentionDays])
+
   const closeConfirm = useCallback((open: boolean) => {
     if (!open) setAsked((before) => ({ ...before, open: false }))
   }, [])
+
   const confirm = useCallback(() =>
     change({ captureRetentionDays: asked.days }).then(() => {
       setAsked((before) => ({ ...before, open: false }))
     }), [asked.days, change])
+
   return (
     <SettingsRow
       icon={RAW}
@@ -253,6 +259,7 @@ function HealthRows({ health }: { readonly health: CaptureHealth }) {
     () => new Map((AsyncResult.isSuccess(accounts) ? accounts.value : []).map((account) => [account.id, account])),
     [accounts]
   )
+
   if (health.accounts.length === 0) {
     return (
       <p className="py-5 text-[14px] text-fg-muted">
@@ -260,10 +267,12 @@ function HealthRows({ health }: { readonly health: CaptureHealth }) {
       </p>
     )
   }
+
   return (
     <>
       {health.accounts.map((each) => {
         const account = byId.get(each.accountId)
+
         return account === undefined
           ? null
           : <HealthRow key={each.accountId} account={account} health={each} now={now} />
