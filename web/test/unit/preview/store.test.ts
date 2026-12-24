@@ -1,4 +1,4 @@
-import { assert, describe, it, layer } from "@effect/vitest"
+import { assert, describe, it } from "@effect/vitest"
 import type { LiveEvent } from "@envoyos/tide-domain/events/LiveEvent"
 import * as Effect from "effect/Effect"
 import * as Stream from "effect/Stream"
@@ -6,14 +6,13 @@ import { ACTIONS } from "../../../src/preview/actions.ts"
 import { PreviewStore } from "../../../src/preview/store.ts"
 import { moveSuggestion } from "../../../src/preview/world/moves.ts"
 import { arriveSuggestion } from "../../../src/preview/world/toggles.ts"
-import { PreviewApi } from "../../utils/PreviewApi.ts"
+import { NOW, PreviewApi } from "../../utils/PreviewApi.ts"
 
-const NOW = Date.UTC(2026, 11, 8, 12)
 const MADE = NOW - 3 * 3_600_000
 const KEPT = NOW - 2 * 3_600_000
 
 /** The tab reloaded: a new store plays what the last one saved. */
-const reload = () => new PreviewStore("heavy", ACTIONS, Date.now(), "Europe/London")
+const reload = () => new PreviewStore("heavy", ACTIONS, NOW, "Europe/London")
 
 describe("PreviewStore", () => {
   it("a reload plays saved actions at the times they were made", () => {
@@ -37,7 +36,7 @@ describe("PreviewStore", () => {
   })
 })
 
-layer(PreviewApi.layer("heavy"))("a reload of Heavy", (it) => {
+describe("a reload of Heavy", () => {
   it.effect("plays a saved move on the suggestion it moved, after ids made between actions", () =>
     Effect.gen(function*() {
       const { client } = yield* PreviewApi
@@ -60,7 +59,7 @@ layer(PreviewApi.layer("heavy"))("a reload of Heavy", (it) => {
         [statusOf(suggestion.id), statusOf(second.suggestion.id)],
         ["proposed", "kept"]
       )
-    }))
+    }).pipe(Effect.provide(PreviewApi.layer("heavy"))))
 
   it.effect("keeps memory the owner wrote and decided, and tells the app", () =>
     Effect.gen(function*() {
@@ -86,7 +85,7 @@ layer(PreviewApi.layer("heavy"))("a reload of Heavy", (it) => {
         ],
         ["Ships on Thursdays.", ["created", "edited"], "active", 3]
       )
-    }))
+    }).pipe(Effect.provide(PreviewApi.layer("heavy"))))
 
   it.effect("keeps Ask's conversations and the turns in them", () =>
     Effect.gen(function*() {
@@ -118,7 +117,7 @@ layer(PreviewApi.layer("heavy"))("a reload of Heavy", (it) => {
         ],
         [false, "What should I post today?", live.messages.map((message) => message.id)]
       )
-    }))
+    }).pipe(Effect.provide(PreviewApi.layer("heavy"))))
 
   it.effect("keeps devices added, renamed and revoked", () =>
     Effect.gen(function*() {
@@ -133,5 +132,5 @@ layer(PreviewApi.layer("heavy"))("a reload of Heavy", (it) => {
         [devices.some((each) => each.id === first!.id), devices.find((each) => each.id === device.id)?.name],
         [false, "Laptop CLI"]
       )
-    }))
+    }).pipe(Effect.provide(PreviewApi.layer("heavy"))))
 })

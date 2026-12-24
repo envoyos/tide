@@ -1,4 +1,4 @@
-import { assert, layer } from "@effect/vitest"
+import { assert, describe, it } from "@effect/vitest"
 import { InvalidRequest } from "@envoyos/tide-domain/Errors"
 import * as Effect from "effect/Effect"
 import { sha256Of, uploadImage } from "../../../src/lib/api/transfer.ts"
@@ -6,7 +6,7 @@ import { ACTIONS } from "../../../src/preview/actions.ts"
 import { mockApi } from "../../../src/preview/server/MockApi.ts"
 import { PreviewStore } from "../../../src/preview/store.ts"
 import { fakeUploads } from "../../../src/preview/uploads.ts"
-import { PreviewApi } from "../../utils/PreviewApi.ts"
+import { NOW, PreviewApi } from "../../utils/PreviewApi.ts"
 
 const MB = 1024 * 1024
 
@@ -22,7 +22,7 @@ const imageOf = (bytes: number) => {
 // Preview's storage answers the signed part PUTs, as `install` sets it up on the page.
 fakeUploads()
 
-layer(PreviewApi.layer("heavy"))("draft images in preview", (it) => {
+describe("draft images in preview", () => {
   const draftPost = Effect.gen(function*() {
     const { client } = yield* PreviewApi
     const [account] = yield* client.accounts.list({ query: {} })
@@ -45,7 +45,7 @@ layer(PreviewApi.layer("heavy"))("draft images in preview", (it) => {
       yield* client.suggestions.confirmMedia({ params: { id: suggestion.id, mediaId: upload.mediaId }, payload: {} })
       const saved = sessionStorage.getItem("tide:preview:actions")?.length ?? 0
 
-      const reloaded = mockApi(new PreviewStore("heavy", ACTIONS, Date.now(), "Europe/London"))
+      const reloaded = mockApi(new PreviewStore("heavy", ACTIONS, NOW, "Europe/London"))
       const response = yield* Effect.promise(() =>
         reloaded.handler(new Request(`http://preview.test/tide/media/${upload.mediaId}`))
       )
@@ -57,7 +57,7 @@ layer(PreviewApi.layer("heavy"))("draft images in preview", (it) => {
         [upload.parts.length, saved < 20_000, new Uint8Array(kept)],
         [3, true, new Uint8Array(yield* Effect.promise(() => file.arrayBuffer()))]
       )
-    }))
+    }).pipe(Effect.provide(PreviewApi.layer("heavy"))))
 
   it.effect("refuse an upload whose bytes don't match the digest declared", () =>
     Effect.gen(function*() {
@@ -73,5 +73,5 @@ layer(PreviewApi.layer("heavy"))("draft images in preview", (it) => {
         client.suggestions.confirmMedia({ params: { id: suggestion.id, mediaId: upload.mediaId }, payload: {} })
       )
       assert.deepStrictEqual(refused, new InvalidRequest({ field: "media", problem: "invalid" }))
-    }))
+    }).pipe(Effect.provide(PreviewApi.layer("heavy"))))
 })

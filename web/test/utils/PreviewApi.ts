@@ -1,5 +1,6 @@
 // Preview mode's mock API for one scenario, called through the API's typed client: every answer the mock gives is
 // decoded with `TideApi`'s own schemas, as the web app decodes them.
+import { vi } from "@effect/vitest"
 import { TideApi } from "@envoyos/tide-domain/Api"
 import * as Context from "effect/Context"
 import * as Effect from "effect/Effect"
@@ -13,6 +14,9 @@ import type { ScenarioId } from "../../src/preview/world/cast.ts"
 
 const clientOf = HttpApiClient.make(TideApi, { baseUrl: "http://preview.test" })
 
+/** When every preview test's world is made, and where its clock stays: a Tuesday noon in London, far from DST. */
+export const NOW = Date.UTC(2026, 11, 8, 12)
+
 /** A scenario's preview store, a typed client of its mock API, and its raw `fetch` for requests the client won't send. */
 export class PreviewApi extends Context.Service<PreviewApi, {
   readonly store: PreviewStore
@@ -20,13 +24,21 @@ export class PreviewApi extends Context.Service<PreviewApi, {
   readonly fetch: typeof globalThis.fetch
 }>()("@envoyos/tide-web/test/PreviewApi") {
   // Each store starts from its scenario alone: what an earlier store saved in this process's session storage (its
-  // actions and settings) would otherwise play again in it.
+  // actions and settings) would otherwise play again in it. The mock reads the time from `Date`, so `Date` stays at
+  // `NOW` while the layer is open: the world and the mock's answers are the same whatever day the suite runs.
   static readonly layer = (scenario: ScenarioId) =>
     Layer.effect(
       PreviewApi,
       Effect.gen(function*() {
+        yield* Effect.acquireRelease(
+          Effect.sync(() => {
+            vi.useFakeTimers({ toFake: ["Date"] })
+            vi.setSystemTime(NOW)
+          }),
+          () => Effect.sync(() => vi.useRealTimers())
+        )
         sessionStorage.clear()
-        const store = new PreviewStore(scenario, ACTIONS, Date.now(), "Europe/London")
+        const store = new PreviewStore(scenario, ACTIONS, NOW, "Europe/London")
         const api = yield* Effect.acquireRelease(
           Effect.sync(() => mockApi(store)),
           (api) => Effect.promise(() => api.dispose())
