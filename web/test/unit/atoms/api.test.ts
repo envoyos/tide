@@ -1,7 +1,8 @@
-// The app's own atoms against the preview's mock API over fetch: overlapping writes, retrying a failed read, and what
-// reads again after a change.
+// The app's own atoms against the preview's mock API over fetch: overlapping writes, retrying a failed read, what
+// reads again after a change, and the session a refused request ends.
 import { assert, describe, it, vi } from "@effect/vitest"
 import type { AccountId, SuggestionId } from "@envoyos/tide-domain/Ids"
+import * as Cause from "effect/Cause"
 import * as Deferred from "effect/Deferred"
 import * as Effect from "effect/Effect"
 import * as Exit from "effect/Exit"
@@ -13,6 +14,7 @@ import * as AtomRegistry from "effect/reactivity/AtomRegistry"
 import * as Stream from "effect/Stream"
 
 import { accountsAtom, scopedAccountsAtom } from "../../../src/atoms/accounts.ts"
+import { currentUserAtom } from "../../../src/atoms/session.ts"
 import { moveSuggestionAtom, openSuggestionsAtom, scopedOpenSuggestionsAtom } from "../../../src/atoms/suggestions.ts"
 import { scheduleAtom } from "../../../src/features/calendar/atoms/calendar.ts"
 import { postStoryAtom } from "../../../src/features/growth/atoms/results.ts"
@@ -30,6 +32,9 @@ import { NOW, PreviewApi } from "../../utils/PreviewApi.ts"
 import { PreviewAtoms } from "../../utils/PreviewAtoms.ts"
 
 const DAY = 86_400_000
+
+const errorOf = (result: AsyncResult.AsyncResult<unknown, { readonly _tag: string }>) =>
+  AsyncResult.isFailure(result) ? Option.getOrUndefined(Cause.findErrorOption(result.cause))?._tag : undefined
 
 /** The first value of `atom` that `done` accepts. */
 const until = <A>(atom: Atom.Atom<A>, done: (value: A) => boolean) =>
@@ -226,5 +231,28 @@ describe("People's counts", () => {
       yield* listsRead
 
       assert.deepStrictEqual([afterCapture, reads("/tide/lists")], [1, 2])
+    }).pipe(Effect.provide(PreviewAtoms.layer("heavy"))))
+})
+
+describe("a request the server refuses as signed out", () => {
+  it.effect("reads the session again, once: the session's own refusal doesn't ask again", () =>
+    Effect.gen(function*() {
+      const { store } = yield* PreviewApi
+      const { registry, requests, requested } = yield* PreviewAtoms
+      const reads = (path: string) => requests.filter((url) => url.pathname === path).length
+      yield* AtomRegistry.mount(registry, currentUserAtom)
+      yield* AtomRegistry.getResult(registry, currentUserAtom)
+
+      store.set("live", "signedOut")
+      const sessionRead = requested("/tide/auth/session")
+      yield* AtomRegistry.mount(registry, accountsAtom)
+      yield* sessionRead
+      const session = yield* until(currentUserAtom, AsyncResult.isFailure)
+      const accounts = yield* until(accountsAtom, AsyncResult.isFailure)
+
+      assert.deepStrictEqual(
+        [errorOf(session), errorOf(accounts), reads("/tide/auth/session")],
+        ["Unauthenticated", "Unauthenticated", 2]
+      )
     }).pipe(Effect.provide(PreviewAtoms.layer("heavy"))))
 })
