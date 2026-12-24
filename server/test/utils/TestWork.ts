@@ -3,6 +3,7 @@
 import type { InstalledSession } from "@envoyos/runtime/Installed"
 import { dispatch as deliverDue } from "@envoyos/runtime/Outbox"
 import { run as work, sender } from "@envoyos/runtime/Worker"
+import { PrincipalId } from "@envoyos/sdk/Identifiers"
 import { type Assignment, Command } from "@envoyos/sdk/Jobs"
 import { type Cause, Clock, ConfigProvider, Deferred, Effect, Fiber, Schema } from "effect"
 import { HttpClient, HttpClientResponse } from "effect/http"
@@ -13,6 +14,7 @@ import { application } from "../../src/Application.ts"
 import { Idempotency } from "../../src/platform/http/Idempotency.ts"
 import { dispatch } from "../../src/roles/Dispatch.ts"
 import { reference } from "../../src/roles/Intents.ts"
+import { CoreFiles } from "./TestStores.ts"
 
 type Invoke = InstalledSession["Service"]["invoke"]
 
@@ -89,6 +91,9 @@ const deliver = Effect.fnUntraced(function*(installation: string) {
 // each has settled. A failed run fails the drain with the job's own cause.
 const perform = Effect.fnUntraced(function*(installation: string, runs: ReadonlyArray<Run>, invoke: Invoke) {
   const queue = [...runs]
+  const core = yield* CoreFiles
+  // One worker slot, so the run last claimed is the one asking.
+  let current: Run | undefined
   const settled = yield* Deferred.make<void>()
   let left = runs.length
   let failure: Cause.Cause<unknown> | undefined
@@ -98,6 +103,7 @@ const perform = Effect.fnUntraced(function*(installation: string, runs: Readonly
         case "Claim": {
           const next = queue.shift()
           if (!next) return yield* Effect.never
+          current = next
           const { timeout } = application.jobs!.find(({ name }) => name === next.job)!
           const lease = {
             installation,
@@ -115,10 +121,15 @@ const perform = Effect.fnUntraced(function*(installation: string, runs: Readonly
           }
           return Response.json({ generation: 1, assignments: [lease] })
         }
-        case "Service":
+        case "Service": {
+          // A job reaches Core's storage through its own lease, as in production.
+          const target = operation.resource === "files" && current ?
+            core.session(PrincipalId.make(current.owner)).invoke :
+            invoke
           return Response.json({
-            value: yield* Effect.orDie(invoke(operation.capability, operation.resource, operation.payload))
+            value: yield* Effect.orDie(target(operation.capability, operation.resource, operation.payload))
           })
+        }
         case "Complete":
         case "Fail":
           if (--left === 0) yield* Deferred.succeed(settled, undefined)

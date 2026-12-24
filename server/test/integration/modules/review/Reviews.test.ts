@@ -1,10 +1,11 @@
 import { assert, it } from "@effect/vitest"
 import { installed } from "@envoyos/runtime/Installed"
+import { PrincipalId } from "@envoyos/sdk/Identifiers"
 import { Exchange } from "@envoyos/sdk/Installation"
 import { Inventory, ReviewId, ReviewLink } from "@envoyos/tide-domain/review/Review"
 import { eq } from "drizzle-orm"
 import { ConfigProvider, DateTime, Effect, Layer, Schema } from "effect"
-import { HttpClient, HttpClientResponse, HttpRouter } from "effect/http"
+import { HttpClient, type HttpClientRequest, HttpClientResponse, HttpRouter } from "effect/http"
 import { createHash, createHmac, randomUUID } from "node:crypto"
 import { fromString, toUUID } from "typeid-js"
 
@@ -22,7 +23,7 @@ import { ownerFixture } from "../../../fixtures/Users.ts"
 import { TestFeatures } from "../../../utils/TestFeatures.ts"
 import { IMAGE } from "../../../utils/TestHttp.ts"
 import { authorization, proofKey, watch } from "../../../utils/TestIssuer.ts"
-import { sha256Of, StagedUploads } from "../../../utils/TestStores.ts"
+import { CoreFiles, sha256Of } from "../../../utils/TestStores.ts"
 
 const author = { kind: "owner" } as const
 const origin = "https://tide.example.org"
@@ -64,7 +65,7 @@ it.live("only owners can publish a pinned excerpt, read comments and withdraw a 
       bytes: IMAGE.length,
       sha256: sha256Of(IMAGE)
     })
-    yield* (yield* StagedUploads).send(upload, IMAGE)
+    yield* (yield* CoreFiles).send(upload, IMAGE)
     yield* media.confirm(user.id, author, made.id, upload.mediaId, 0)
     const path = "/reviews/" + made.id
     const image = path + "/images/" + upload.mediaId
@@ -77,7 +78,8 @@ it.live("only owners can publish a pinned excerpt, read comments and withdraw a 
     const published: Array<typeof publish.Type> = []
     let allowed = false
     const calls: Array<string> = []
-    const client = HttpClient.make((request) => Effect.sync(() => {
+    const files = (yield* CoreFiles).session(PrincipalId.make(userId))
+    const client = HttpClient.make((request) => {
       assert.strictEqual(request.url, issuer + "/installed/session")
       if (request.body._tag !== "Uint8Array") return assert.fail("Expected a JSON body")
       const input = Schema.decodeUnknownSync(Schema.fromJsonString(Exchange))(
@@ -85,6 +87,20 @@ it.live("only owners can publish a pinned excerpt, read comments and withdraw a 
       )
       const reply = (output: object) =>
         HttpClientResponse.fromWeb(request, Response.json({ ...binding, _tag: input._tag, ...output }))
+      // The owner's request reads the image from Core's storage, as in production.
+      if (input._tag === "Data" && input.resource === "files") {
+        return files.invoke(input.operation, input.resource, input.payload).pipe(
+          Effect.orDie,
+          Effect.map((value) => reply({ allowed: true, value }))
+        )
+      }
+      return Effect.sync(() => exchange(request, input, reply))
+    })
+    const exchange = (
+      request: HttpClientRequest.HttpClientRequest,
+      input: typeof Exchange.Type,
+      reply: (output: object) => HttpClientResponse.HttpClientResponse
+    ) => {
       if (input._tag === "Watch") return watch(request)
       if (input._tag === "Authorize") {
         return reply(authorization(credential, input.token, {
@@ -109,7 +125,7 @@ it.live("only owners can publish a pinned excerpt, read comments and withdraw a 
       assert.strictEqual(action, "list")
       const { options } = published[0]!
       return reply({ allowed, value: [{ ...options, id: share, uses: 1, comments: ["Looks good."] }] })
-    }))
+    }
     const serve = Effect.fnUntraced(function*(enabled: boolean) {
       const config = ConfigProvider.layer(ConfigProvider.fromUnknown({
         ENVOYOS_ISSUER: issuer,

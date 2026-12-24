@@ -15,7 +15,7 @@ import { ownerFixture } from "../../../fixtures/Users.ts"
 import { savePosts } from "../../../utils/TestCaptures.ts"
 import { TestFeatures } from "../../../utils/TestFeatures.ts"
 import { IMAGE } from "../../../utils/TestHttp.ts"
-import { keyOfUpload, sha256Of, StagedUploads, StorageLimits, StorageOutage } from "../../../utils/TestStores.ts"
+import { CoreFiles, sha256Of, StorageLimits, StorageOutage } from "../../../utils/TestStores.ts"
 
 const USER = { kind: "owner" } as const
 const CYCLE = { kind: "cycle", deviceId: DeviceId.make("device_01m9d3xr80f8dr5gymwqvafe69") } as const
@@ -24,6 +24,10 @@ const TARGET = XPostId.make("2130361565185044645")
 const GIF = new Uint8Array([0x47, 0x49, 0x46, 0x38, 0x39, 0x61, 1, 0, 1, 0, 0, 0, 0])
 // The digest of an upload whose bytes are never sent.
 const UNSENT = "0".repeat(64)
+
+// Where a confirmed image is published.
+const keyOf = (userId: string, suggestionId: string, upload: { readonly mediaId: string }) =>
+  `users/${userId}/suggestions/${suggestionId}/${upload.mediaId}.png`
 
 layer(TestFeatures)("SuggestionMedia", (it) => {
   describe("upload and confirm", () => {
@@ -44,7 +48,6 @@ layer(TestFeatures)("SuggestionMedia", (it) => {
         const read = storage.quota(user.id).pipe(Effect.map(({ stored, reserved }) => ({ stored, reserved })))
         ;(yield* StorageLimits).set(user.id, IMAGE.length)
         yield* storage.put(key, { body: IMAGE, contentType: "image/png" })
-        yield* storage.put(key, { body: IMAGE, contentType: "image/png" })
         assert.deepStrictEqual(yield* read, { stored: IMAGE.length, reserved: 0 })
         assert.deepStrictEqual(
           yield* Effect.flip(media.upload(user.id, made.id, file)),
@@ -58,10 +61,10 @@ layer(TestFeatures)("SuggestionMedia", (it) => {
           (yield* Effect.flip(storage.put(key, { body: IMAGE, contentType: "image/png" }))).operation,
           "quota"
         )
-        yield* (yield* StagedUploads).send(upload, IMAGE)
+        yield* (yield* CoreFiles).send(upload, IMAGE)
         yield* media.confirm(user.id, USER, made.id, upload.mediaId, 0)
         assert.deepStrictEqual(yield* read, { stored: IMAGE.length, reserved: 0 })
-        assert.deepStrictEqual(Option.getOrThrow(yield* storage.get(keyOfUpload(upload))).body, IMAGE)
+        assert.deepStrictEqual(Option.getOrThrow(yield* storage.get(keyOf(user.id, made.id, upload))).body, IMAGE)
       }))
 
     it.effect("bytes that don't match the declared digest: refused at confirm, the reservation gone", () =>
@@ -81,12 +84,12 @@ layer(TestFeatures)("SuggestionMedia", (it) => {
           bytes: IMAGE.length,
           sha256: UNSENT
         })
-        yield* (yield* StagedUploads).send(upload, IMAGE)
+        yield* (yield* CoreFiles).send(upload, IMAGE)
 
         const error = yield* media.confirm(user.id, USER, made.id, upload.mediaId, 0).pipe(Effect.flip)
 
         assert.deepStrictEqual(error, new InvalidRequest({ field: "media", problem: "invalid" }))
-        assert.deepStrictEqual(yield* storage.head(keyOfUpload(upload)), Option.none())
+        assert.deepStrictEqual(yield* storage.head(keyOf(user.id, made.id, upload)), Option.none())
         assert.deepStrictEqual(yield* storage.quota(user.id), { stored: 0, reserved: 0, limit: 1_000_000_000 })
         assert.strictEqual(
           (yield* media.confirm(user.id, USER, made.id, upload.mediaId, 0).pipe(Effect.flip))._tag,
@@ -111,17 +114,14 @@ layer(TestFeatures)("SuggestionMedia", (it) => {
           bytes: IMAGE.length,
           sha256: sha256Of(IMAGE)
         })
-        yield* (yield* StagedUploads).send(upload, IMAGE)
+        yield* (yield* CoreFiles).send(upload, IMAGE)
         const confirmed = yield* media.confirm(user.id, USER, made.id, upload.mediaId, 0)
 
         assert.deepStrictEqual(
           [confirmed.draft, confirmed.yourDraft],
           [{ kind: "visual", brief: "A chart" }, { kind: "visual", brief: "A chart", media: [upload.mediaId] }]
         )
-        assert.match(
-          keyOfUpload(upload),
-          new RegExp(`^users/${user.id}/suggestions/${made.id}/${upload.mediaId}\\.png$`)
-        )
+        assert.isTrue(Option.isSome(yield* (yield* ObjectStorage).head(keyOf(user.id, made.id, upload))))
       }))
 
     it.effect("confirmed by the cycle on its proposal, on a thread's second part: in its own draft, there", () =>
@@ -145,7 +145,7 @@ layer(TestFeatures)("SuggestionMedia", (it) => {
           bytes: IMAGE.length,
           sha256: sha256Of(IMAGE)
         })
-        yield* (yield* StagedUploads).send(upload, IMAGE)
+        yield* (yield* CoreFiles).send(upload, IMAGE)
         const confirmed = yield* media.confirm(user.id, CYCLE, made.id, upload.mediaId, 1)
 
         assert.deepStrictEqual(
@@ -195,12 +195,12 @@ layer(TestFeatures)("SuggestionMedia", (it) => {
           bytes: GIF.length,
           sha256: sha256Of(GIF)
         })
-        yield* (yield* StagedUploads).send(upload, GIF)
+        yield* (yield* CoreFiles).send(upload, GIF)
 
         const error = yield* media.confirm(user.id, USER, made.id, upload.mediaId, 0).pipe(Effect.flip)
 
         assert.deepStrictEqual(error, new InvalidRequest({ field: "media", problem: "invalid" }))
-        assert.deepStrictEqual(yield* storage.head(keyOfUpload(upload)), Option.none())
+        assert.deepStrictEqual(yield* storage.head(keyOf(user.id, made.id, upload)), Option.none())
       }))
 
     it.effect("confirmed before uploading: InvalidRequest, missing", () =>
@@ -284,7 +284,7 @@ layer(TestFeatures)("SuggestionMedia", (it) => {
             bytes: IMAGE.length,
             sha256: sha256Of(IMAGE)
           })
-          yield* (yield* StagedUploads).send(upload, IMAGE)
+          yield* (yield* CoreFiles).send(upload, IMAGE)
           return upload.mediaId
         })
         for (let n = 0; n < 4; n++) yield* media.confirm(user.id, USER, made.id, yield* uploaded, 0)
@@ -322,7 +322,7 @@ layer(TestFeatures)("SuggestionMedia", (it) => {
 
         assert.deepStrictEqual(yield* down(media.upload(user.id, made.id, file)), unavailable)
         const upload = yield* media.upload(user.id, made.id, file)
-        yield* (yield* StagedUploads).send(upload, IMAGE)
+        yield* (yield* CoreFiles).send(upload, IMAGE)
         assert.deepStrictEqual(yield* down(media.confirm(user.id, USER, made.id, upload.mediaId, 0)), unavailable)
         yield* media.confirm(user.id, USER, made.id, upload.mediaId, 0)
         assert.deepStrictEqual(yield* down(media.remove(user.id, made.id, upload.mediaId)), unavailable)
@@ -394,14 +394,14 @@ layer(TestFeatures)("SuggestionMedia", (it) => {
           bytes: IMAGE.length,
           sha256: sha256Of(IMAGE)
         })
-        yield* (yield* StagedUploads).send(upload, IMAGE)
+        yield* (yield* CoreFiles).send(upload, IMAGE)
         yield* media.confirm(user.id, USER, made.id, upload.mediaId, 0)
         yield* lifecycle.skip(user.id, USER, made.id, ["other"], undefined)
 
         yield* TestClock.adjust(Duration.days(8))
         yield* media.sweep(user.id)
 
-        assert.deepStrictEqual(yield* storage.head(keyOfUpload(upload)), Option.none())
+        assert.deepStrictEqual(yield* storage.head(keyOf(user.id, made.id, upload)), Option.none())
       }))
 
     it.effect("a skipped draft's image, after six days: kept", () =>
@@ -422,14 +422,14 @@ layer(TestFeatures)("SuggestionMedia", (it) => {
           bytes: IMAGE.length,
           sha256: sha256Of(IMAGE)
         })
-        yield* (yield* StagedUploads).send(upload, IMAGE)
+        yield* (yield* CoreFiles).send(upload, IMAGE)
         yield* media.confirm(user.id, USER, made.id, upload.mediaId, 0)
         yield* lifecycle.skip(user.id, USER, made.id, ["other"], undefined)
 
         yield* TestClock.adjust(Duration.days(6))
         yield* media.sweep(user.id)
 
-        assert.isTrue(Option.isSome(yield* storage.head(keyOfUpload(upload))))
+        assert.isTrue(Option.isSome(yield* storage.head(keyOf(user.id, made.id, upload))))
       }))
   })
 })

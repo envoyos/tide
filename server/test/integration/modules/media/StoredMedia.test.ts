@@ -15,7 +15,7 @@ import { ownerFixture } from "../../../fixtures/Users.ts"
 import { ingest } from "../../../utils/TestCaptures.ts"
 import { TestFeatures } from "../../../utils/TestFeatures.ts"
 import { GONE, IMAGE } from "../../../utils/TestHttp.ts"
-import { StorageLimits } from "../../../utils/TestStores.ts"
+import { CoreFiles, StorageLimits } from "../../../utils/TestStores.ts"
 import { drain } from "../../../utils/TestWork.ts"
 
 // @pezenabibefefu's thread in the `TweetDetail` fixture: their posts with one, two, two and one images.
@@ -132,7 +132,7 @@ layer(TestFeatures)("StoredMedia", (it) => {
 
         const link = yield* media.link(user.id, row!.id)
 
-        assert.isTrue(new URL(link.url).pathname.endsWith(row!.key))
+        assert.deepStrictEqual(yield* (yield* CoreFiles).download(link.url), Option.some(IMAGE))
       }))
 
     it.effect("another user's image: NotFound", () =>

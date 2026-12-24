@@ -15,7 +15,7 @@ import { RecordedModel } from "../../../utils/RecordedModel.ts"
 import { savePosts } from "../../../utils/TestCaptures.ts"
 import { TestFeatures } from "../../../utils/TestFeatures.ts"
 import { IMAGE } from "../../../utils/TestHttp.ts"
-import { sha256Of, StagedUploads, StorageOutage } from "../../../utils/TestStores.ts"
+import { CoreFiles, sha256Of, StorageOutage } from "../../../utils/TestStores.ts"
 
 const turn = Effect.fnUntraced(function*(userId: UserId, threadId: ConversationId, runId: string, content: string) {
   const events = yield* Stream.runCollect(
@@ -124,7 +124,7 @@ layer(TestFeatures)("Ask", (it) => {
       assert.deepStrictEqual(yield* down(screenshots.upload(user.id, file)), unavailable)
       assert.deepStrictEqual(yield* down(screenshots.put(user.id, IMAGE)), unavailable)
       const upload = yield* screenshots.upload(user.id, file)
-      yield* (yield* StagedUploads).send(upload, IMAGE)
+      yield* (yield* CoreFiles).send(upload, IMAGE)
       assert.deepStrictEqual(yield* down(screenshots.confirm(user.id, upload.mediaId)), unavailable)
       yield* screenshots.confirm(user.id, upload.mediaId)
     }))

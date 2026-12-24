@@ -14,6 +14,7 @@ import { Reminders } from "../../src/modules/reminders/Reminders.ts"
 import { UserSettings } from "../../src/modules/settings/UserSettings.ts"
 import { Suggestions } from "../../src/modules/suggestions/Suggestions.ts"
 import { runCommand } from "../../src/modules/telegram/Bot.ts"
+import { CoreFiles } from "../utils/TestStores.ts"
 import { accountInput } from "./Accounts.ts"
 import { BotDirectory } from "./TelegramLinks.ts"
 import { ownerFixture } from "./Users.ts"
@@ -88,14 +89,18 @@ export const sendInChat = Effect.fnUntraced(function*(
     deadline: 60000
   })
   if (photo === undefined) return yield* job
+  const files = (yield* CoreFiles).session(owner)
   return yield* job.pipe(Effect.provideService(InstalledSession, {
     actor: { id: owner, kind: "owner", fresh: false },
     installation: InstallationId.make(crypto.randomUUID()),
     revision: 1,
     name: "Tide",
     csrf: "test",
-    invoke: (operation, resource) =>
-      operation === "telegram.commands" && resource === "photo"
+    // The job saves the photo through its own session, as in production.
+    invoke: (operation, resource, payload) =>
+      resource === "files"
+        ? files.invoke(operation, resource, payload)
+        : operation === "telegram.commands" && resource === "photo"
         ? Effect.succeed(Buffer.from(photo).toString("base64"))
         : Effect.die(new Error(`sendInChat: unexpected ${operation} ${resource}`)),
     check: () => Effect.die(new Error("sendInChat: unexpected check"))
