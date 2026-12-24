@@ -1,21 +1,20 @@
 import { assert, describe, it } from "@effect/vitest"
+import * as Exit from "effect/Exit"
 import * as Schema from "effect/Schema"
+
 import { HomeSearch } from "../../../../../src/features/home/model/search.ts"
 
 describe("HomeSearch", () => {
-  it("reads show=kept", () => {
-    assert.deepStrictEqual(Schema.decodeSync(HomeSearch)({ show: "kept" }), { show: "kept" })
-  })
+  it.each(
+    [
+      ["reads show=kept", { show: "kept" }, { show: "kept" }],
+      ["reads show=media as Long form", { show: "media" }, { show: "long" }],
+      ["reads show=long as Long form", { show: "long" }, { show: "long" }],
+      ["drops order=expiring", { order: "expiring" }, undefined]
+    ] as const
+  )("%s", (_, search, decoded) => {
+    const exit = Schema.decodeUnknownExit(HomeSearch)(search)
 
-  it("reads show=media as Long form", () => {
-    assert.deepStrictEqual(Schema.decodeSync(HomeSearch)({ show: "media" }), { show: "long" })
-  })
-
-  it("reads show=long as Long form", () => {
-    assert.deepStrictEqual(Schema.decodeSync(HomeSearch)({ show: "long" }), { show: "long" })
-  })
-
-  it("drops order=expiring", () => {
-    assert.strictEqual(Schema.decodeUnknownExit(HomeSearch)({ order: "expiring" })._tag, "Failure")
+    assert.deepStrictEqual(Exit.isSuccess(exit) ? exit.value : undefined, decoded)
   })
 })

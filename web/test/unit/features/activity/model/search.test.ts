@@ -38,15 +38,13 @@ describe("withSearch", () => {
 })
 
 describe("toggledKind", () => {
-  it("no kinds: the one pressed", () => {
-    assert.deepStrictEqual(toggledKind(undefined, "read"), ["read"])
-  })
-
-  it("a kind already on: taken away", () => {
-    assert.deepStrictEqual(toggledKind(["read", "video"], "read"), ["video"])
-  })
-
-  it("a kind off: added after the others", () => {
-    assert.deepStrictEqual(toggledKind(["video"], "action"), ["video", "action"])
+  it.each(
+    [
+      ["no kinds: the one pressed", undefined, "read", ["read"]],
+      ["a kind already on: taken away", ["read", "video"], "read", ["video"]],
+      ["a kind off: added after the others", ["video"], "action", ["video", "action"]]
+    ] as const
+  )("%s", (_, kinds, pressed, next) => {
+    assert.deepStrictEqual(toggledKind(kinds, pressed), next)
   })
 })
