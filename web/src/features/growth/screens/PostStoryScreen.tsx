@@ -98,14 +98,19 @@ export function PostStoryScreen({ postId, memory, onRepurpose }: {
     undefined :
     accounts.value.find((entry) => entry.xUserId === data.card.post.authorId)
   const timeZone = AsyncResult.isSuccess(settings) ? settings.value.timeZone : "UTC"
+  // Two lines hold the opening; the rest stays in the heading for screen readers and in its tooltip.
+  const title = data === undefined ? "Post results" : openingOf(data.card.post.text, 280)
 
   return (
     <>
       <div className="flex min-w-0 flex-col gap-1">
         {BACK}
         <div className="flex min-w-0 items-center justify-between gap-3">
-          <h2 className="truncate text-[20px] leading-7 font-semibold tracking-[-0.02em] text-fg">
-            {data === undefined ? "Post results" : openingOf(data.card.post.text, 40)}
+          <h2
+            className="line-clamp-2 text-[20px] leading-7 font-semibold tracking-[-0.02em] text-pretty text-fg"
+            title={title}
+          >
+            {title}
           </h2>
           {onRepurpose === undefined || account === undefined ?
             null :

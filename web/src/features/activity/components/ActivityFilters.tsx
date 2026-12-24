@@ -40,7 +40,11 @@ export function KindFilters({
   readonly onKind: (kind: ActivityKind) => void
 }) {
   return (
-    <div role="toolbar" aria-label="Kinds" className={ROW}>
+    <div
+      role="toolbar"
+      aria-label="Kinds"
+      className="-m-1 flex items-center gap-1.5 overflow-x-auto p-1 scroll-fade-x [scrollbar-width:none]"
+    >
       <Toggle pressed={!kinds?.length} onPressedChange={onClear} className={CHIP}>All</Toggle>
       {KINDS.map(([kind, label]) => (
         <KindChip key={kind} kind={kind} label={label} pressed={kinds?.includes(kind) === true} onKind={onKind} />

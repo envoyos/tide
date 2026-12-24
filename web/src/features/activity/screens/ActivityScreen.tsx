@@ -88,7 +88,7 @@ function ActivityBody({
         accounts={accounts}
         picked={account}
         onPick={pickAccount}
-        className="max-w-full flex-nowrap overflow-x-auto py-1 [scrollbar-width:none]"
+        className="max-w-full flex-nowrap overflow-x-auto py-1 scroll-fade-x [scrollbar-width:none]"
       />
     ),
     [accounts, account, pickAccount]

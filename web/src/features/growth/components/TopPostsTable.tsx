@@ -8,13 +8,16 @@ import type { TopPost } from "../model/growth.ts"
 
 function PostTitle({ row }: { readonly row: TopPost }) {
   const params = useMemo(() => ({ postId: row.id }), [row.id])
+  const text = row.text === "" ? "A post with media" : row.text
   return (
     <Link
       to="/growth/posts/$postId"
       params={params}
-      className="block max-w-[420px] truncate rounded-sm font-medium text-fg decoration-fg-faint underline-offset-2 focus-ring hover:underline"
+      title={text}
+      // Focus shows the whole text: a keyboard has no hover to read the tooltip.
+      className="block max-w-[420px] truncate rounded-sm font-medium text-fg decoration-fg-faint underline-offset-2 focus-ring hover:underline focus-visible:whitespace-normal"
     >
-      {row.text === "" ? "A post with media" : row.text}
+      {text}
     </Link>
   )
 }

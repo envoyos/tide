@@ -99,6 +99,19 @@ describe("preview, heavy's log", () => {
     await router.navigate({ to: "/people/$handle", params: { handle: "kofi_ships" } })
     expect(await settled()).not.toContain("Nothing between you yet")
   })
+
+  it("a top post cut short names the whole post, and so does its page's heading", async () => {
+    await router.navigate({ to: "/growth" })
+    await settled()
+    const post = document.querySelector<HTMLAnchorElement>("main a[href^='/growth/posts/']")!
+    expect(post.title).toBe(post.textContent)
+
+    await userEvent.click(post)
+    await settled()
+    const heading = document.querySelector<HTMLElement>("main h2")!
+    expect(heading.textContent!.length).toBeGreaterThan(40)
+    expect(heading.title).toBe(heading.textContent)
+  })
 })
 
 describe("preview, the owner's clock", () => {

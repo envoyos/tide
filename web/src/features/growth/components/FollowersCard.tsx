@@ -20,6 +20,7 @@ const CARD = "flex min-w-0 flex-col gap-5 rounded-[14px] bg-bg p-5 shadow-card d
 
 function Jump({ marker }: { readonly marker: Growth["markers"][number] }) {
   const params = useMemo(() => ({ postId: marker.card.post.id }), [marker.card.post.id])
+  const opening = openingOf(marker.card.post.text, 280)
   return (
     <li>
       <Link
@@ -28,8 +29,12 @@ function Jump({ marker }: { readonly marker: Growth["markers"][number] }) {
         className="group flex items-center gap-3 rounded-md px-2 py-2 transition-[background-color,scale] duration-100 hover:bg-hover focus-ring active:scale-[.99]"
       >
         <span className="flex min-w-0 flex-1 flex-col sm:flex-row sm:items-center sm:gap-3">
-          <span className="min-w-0 flex-1 truncate text-[14px] leading-5 text-fg">
-            {openingOf(marker.card.post.text)}
+          {/* Focus shows the whole opening: a keyboard has no hover to read the tooltip. */}
+          <span
+            title={opening}
+            className="min-w-0 flex-1 truncate text-[14px] leading-5 text-fg group-focus-visible:whitespace-normal"
+          >
+            {opening}
           </span>
           <span className="shrink-0 text-[13px] leading-5 text-fg-muted tabular">
             <span className="font-medium text-fg">+{compactCount(marker.follows)}</span> follows,{" "}
