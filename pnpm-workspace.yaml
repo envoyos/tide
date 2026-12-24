@@ -21,12 +21,15 @@ verifyDepsBeforeRun: error
 
 # A release must be a day old before it installs, so a compromised version is likely caught first.
 minimumReleaseAge: 1440
-# Effect ships the language service, test helpers and runtime together, and @effect-kit republishes
-# Effect's repository tools with provenance: take their releases at once.
+# These Effect packages release together from one repository and peer on each other's exact version, so
+# they skip the wait as a set. Any other @effect or @effect-kit package, such as @effect/tsgo, waits the day.
 minimumReleaseAgeExclude:
   - effect
-  - "@effect/*"
-  - "@effect-kit/*"
+  - "@effect/atom-react"
+  - "@effect/platform-node"
+  - "@effect/platform-node-shared"
+  - "@effect/sql-pg"
+  - "@effect/vitest"
   # Tide pins the platform packages to the exact version of the signed CLI.
   - "@envoyos/*"
 
