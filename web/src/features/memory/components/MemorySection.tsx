@@ -37,9 +37,11 @@ function Entry({ entry }: { readonly entry: MemoryEntry }) {
       run({ _tag: "Reject", id: entry.id, ...(why === undefined ? {} : { why }) }, "Couldn't turn it down"),
     [entry.id, run]
   )
-  const editThenAccept = useCallback(async (text: string) => {
-    if (await run({ _tag: "Update", id: entry.id, changes: { text } }, "Couldn't save it")) await accept()
-  }, [accept, entry.id, run])
+  const editThenAccept = useCallback(
+    (text: string) =>
+      run({ _tag: "Update", id: entry.id, changes: { text } }, "Couldn't save it").then((saved) => saved && accept()),
+    [accept, entry.id, run]
+  )
   return entry.status === "proposed" || entry.retireProposal !== null ?
     <ProposalRow entry={entry} onAccept={accept} onEdit={editThenAccept} onReject={reject} /> :
     <MemoryRow entry={entry} onEdit={edit} onRetire={retire} />
@@ -53,26 +55,36 @@ function Standing({ xUserId, entries }: { readonly xUserId: XUserId; readonly en
   const circle = circles[0]?.data?._tag === "circle" ? circles[0].data.name : "none"
   const reply = rule?.data?._tag === "reply" ? rule.data.rule : "always"
 
-  const pickCircle = useCallback(async (event: ChangeEvent<HTMLSelectElement>) => {
+  const pickCircle = useCallback((event: ChangeEvent<HTMLSelectElement>) => {
     const name = event.target.value
+
     // One circle at a time here: the old ones retire before the new one is written, and a failed retire stops the
     // change so the person never ends up in two circles.
-    for (const old of circles) {
-      if (!await run({ _tag: "Retire", id: old.id }, "Couldn't change the circle")) return
+    const retireFrom = (index: number): Promise<boolean> => {
+      const old = circles[index]
+      if (old === undefined) return Promise.resolve(true)
+
+      return run({ _tag: "Retire", id: old.id }, "Couldn't change the circle").then((retired) =>
+        retired && retireFrom(index + 1)
+      )
     }
-    if (name === "none") return
-    await run({
-      _tag: "Write",
-      input: {
-        scope: "person",
-        person: xUserId,
-        kind: "fact",
-        field: "circle",
-        data: { _tag: "circle", name },
-        text: `In the ${name} circle.`,
-        source: "owner"
-      }
-    }, "Couldn't change the circle")
+
+    return retireFrom(0).then((retired) => {
+      if (!retired || name === "none") return
+
+      return run({
+        _tag: "Write",
+        input: {
+          scope: "person",
+          person: xUserId,
+          kind: "fact",
+          field: "circle",
+          data: { _tag: "circle", name },
+          text: `In the ${name} circle.`,
+          source: "owner"
+        }
+      }, "Couldn't change the circle")
+    })
   }, [circles, run, xUserId])
   const pickRule = useCallback((event: ChangeEvent<HTMLSelectElement>) => {
     const picked = RULES.find(([value]) => value === event.target.value)
@@ -118,15 +130,17 @@ function AddNote({ target }: { readonly target: MemoryTarget }) {
   const run = useMemoryMove()
   const [text, setText] = useState("")
   const write = useCallback((event: ChangeEvent<HTMLTextAreaElement>) => setText(event.target.value), [])
-  const add = useCallback(async () => {
+  const add = useCallback(() => {
     const note = text.trim()
     if (note === "") return
+
     const about = target.scope === "person" ? { person: target.xUserId } : { post: target.postId }
-    const added = await run(
+    void run(
       { _tag: "Write", input: { scope: target.scope, ...about, kind: "fact", text: note, source: "owner" } },
       "Couldn't add the note"
-    )
-    if (added) setText("")
+    ).then((added) => {
+      if (added) setText("")
+    })
   }, [run, target, text])
   return (
     <div className="flex flex-col gap-2">

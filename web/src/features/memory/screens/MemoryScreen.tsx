@@ -58,9 +58,11 @@ function Entry({ entry, scopeLabel }: { readonly entry: MemoryEntry; readonly sc
       run({ _tag: "Reject", id: entry.id, ...(why === undefined ? {} : { why }) }, "Couldn't turn it down"),
     [entry.id, run]
   )
-  const editThenAccept = useCallback(async (text: string) => {
-    if (await run({ _tag: "Update", id: entry.id, changes: { text } }, "Couldn't save it")) await accept()
-  }, [accept, entry.id, run])
+  const editThenAccept = useCallback(
+    (text: string) =>
+      run({ _tag: "Update", id: entry.id, changes: { text } }, "Couldn't save it").then((saved) => saved && accept()),
+    [accept, entry.id, run]
+  )
   const label = scopeLabel === undefined ? {} : { scopeLabel }
   if (entry.status === "proposed" || entry.retireProposal !== null) {
     return <ProposalRow entry={entry} onAccept={accept} onEdit={editThenAccept} onReject={reject} {...label} />
