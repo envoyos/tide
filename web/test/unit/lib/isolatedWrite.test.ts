@@ -1,37 +1,44 @@
 import { assert, describe, it } from "@effect/vitest"
+import * as Deferred from "effect/Deferred"
 import * as Effect from "effect/Effect"
 import * as Exit from "effect/Exit"
+import * as Fiber from "effect/Fiber"
 import * as Atom from "effect/reactivity/Atom"
 import * as AtomRegistry from "effect/reactivity/AtomRegistry"
+
 import { writeIsolated } from "../../../src/lib/isolatedWrite.ts"
 
 describe("writeIsolated", () => {
-  it("overlapping writes each finish and answer with their own result", async () => {
-    const registry = AtomRegistry.make()
-    const done: Array<string> = []
-    const make = () =>
-      Atom.fn(Effect.fnUntraced(function*(id: string) {
-        yield* Effect.sleep(id === "A" ? 30 : 10)
-        done.push(id)
-        return id
-      }))
+  it.effect("overlapping writes each finish and answer with their own result", () =>
+    Effect.gen(function*() {
+      const registry = AtomRegistry.make()
+      const started = yield* Deferred.make<void>()
+      const release = yield* Deferred.make<void>()
+      // A starts and waits until B has finished: on one shared atom, B would interrupt it.
+      const make = () =>
+        Atom.fn(Effect.fnUntraced(function*(id: string) {
+          if (id === "A") yield* Deferred.succeed(started, undefined).pipe(Effect.andThen(Deferred.await(release)))
+          return id
+        }))
 
-    const [a, b] = await Promise.all([writeIsolated(registry, make, "A"), writeIsolated(registry, make, "B")])
+      const a = yield* Effect.forkChild(Effect.promise(() => writeIsolated(registry, make, "A")))
+      yield* Deferred.await(started)
+      const b = yield* Effect.promise(() => writeIsolated(registry, make, "B"))
+      yield* Deferred.succeed(release, undefined)
 
-    assert.deepStrictEqual([a, b], [Exit.succeed("A"), Exit.succeed("B")])
-    assert.deepStrictEqual(done.toSorted(), ["A", "B"])
-  })
+      assert.deepStrictEqual([yield* Fiber.join(a), b], [Exit.succeed("A"), Exit.succeed("B")])
+    }))
 
-  it("answers a failed write with its own failure", async () => {
-    const registry = AtomRegistry.make()
-    const make = () => Atom.fn((id: string) => id === "bad" ? Effect.fail("refused") : Effect.succeed(id))
+  it.effect("answers a failed write with its own failure", () =>
+    Effect.gen(function*() {
+      const registry = AtomRegistry.make()
+      const make = () => Atom.fn((id: string) => id === "bad" ? Effect.fail("refused") : Effect.succeed(id))
 
-    const [bad, good] = await Promise.all([
-      writeIsolated(registry, make, "bad"),
-      writeIsolated(registry, make, "good")
-    ])
+      const [bad, good] = yield* Effect.all([
+        Effect.promise(() => writeIsolated(registry, make, "bad")),
+        Effect.promise(() => writeIsolated(registry, make, "good"))
+      ], { concurrency: 2 })
 
-    assert.deepStrictEqual(bad, Exit.fail("refused"))
-    assert.deepStrictEqual(good, Exit.succeed("good"))
-  })
+      assert.deepStrictEqual([bad, good], [Exit.fail("refused"), Exit.succeed("good")])
+    }))
 })
