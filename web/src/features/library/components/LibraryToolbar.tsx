@@ -61,7 +61,7 @@ export function LibraryToolbar({
     if (words.trim() !== (search.q ?? "")) setWords(search.q ?? "")
   }
   const [expanded, setExpanded] = useState(false)
-  const toggle = useCallback(() => setExpanded((v) => !v), [])
+  const toggle = useCallback(() => setExpanded((open) => !open), [])
   const count = filtersOn(search)
   useEffect(() => {
     if (words.trim() === (search.q ?? "")) return
