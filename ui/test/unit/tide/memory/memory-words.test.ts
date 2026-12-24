@@ -1,4 +1,4 @@
-import { assert, describe, it } from "@effect/vitest"
+import { afterEach, assert, describe, it, vi } from "@effect/vitest"
 import type { ConversationId, CycleId, DeviceId } from "@envoyos/tide-domain/Ids"
 import * as DateTime from "effect/DateTime"
 
@@ -9,6 +9,10 @@ const SUNDAY_CYCLE = "cycle_01jf8zq3m27ab8c4d5e6f7g8h1" as CycleId
 const DEVICE = "device_01jf8zq3m27ab8c4d5e6f7g8h1" as DeviceId
 
 describe("sourceWords", () => {
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
   it("words a lesson from 3 skips", () => {
     const entry = memoryEntry({
       kind: "lesson",
@@ -31,9 +35,10 @@ describe("sourceWords", () => {
   })
 
   it("words an entry from Ask with its local day", () => {
+    // Local noon in the clock's year, so the day is 11 December, without a year, in whatever zone runs the test.
+    vi.setSystemTime(new Date(2026, 11, 20))
     const entry = memoryEntry({
-      // Local noon this year, so the day is 11 December, with no year, in whatever zone runs the test.
-      createdAt: DateTime.makeUnsafe(new Date(new Date().getFullYear(), 11, 11, 12)),
+      createdAt: DateTime.makeUnsafe(new Date(2026, 11, 11, 12)),
       source: "chat",
       author: { kind: "ask", conversationId: "conversation_01jf8zq3m27ab8c4d5e6f7g8h1" as ConversationId, model: "m" }
     })

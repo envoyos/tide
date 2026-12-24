@@ -32,7 +32,7 @@ describe("follow ties", () => {
   it("read and colour a tie the same on the account panel and the badges", async () => {
     const tie = { follows: false, followedBy: true }
 
-    const panel = await badgeOf(<AccountRelation relation={tie} account={ACCOUNT} now={new Date()} />)
+    const panel = await badgeOf(<AccountRelation relation={tie} account={ACCOUNT} now={new Date(2026, 11, 10)} />)
     const badges = await badgeOf(<RelationshipBadges standings={[{ account: ACCOUNT, ...tie }]} />)
 
     assert.strictEqual(panel.text, "Follows you")
