@@ -6,7 +6,7 @@ import {
   MEMORY_EVENT,
   MemoryProposalEvent
 } from "@envoyos/tide-domain/ask/Angles"
-import { askSystemPrompt } from "@envoyos/tide-domain/ask/AskPrompt"
+import { askClockNote, askSystemPrompt } from "@envoyos/tide-domain/ask/AskPrompt"
 import {
   type Conversation,
   MAX_MESSAGE_LENGTH,
@@ -51,6 +51,8 @@ import { typeid } from "typeid-js"
 import { type ActiveModels, Models } from "../../platform/models/Models.ts"
 import { Spend } from "../ai/Spend.ts"
 import { MemoryContext } from "../memory/MemoryContext.ts"
+import { UserSettings } from "../settings/UserSettings.ts"
+import { Users } from "../users/Users.ts"
 import { AskNotes } from "./AskNotes.ts"
 import { AskSubjects } from "./AskSubjects.ts"
 import { ANGLES_TOOL, AskToolkit, AskToolkitLive, MEMORY_TOOL } from "./AskTools.ts"
@@ -138,6 +140,8 @@ export class Ask extends Context.Service<Ask, {
       const titles = yield* Titles
       const notes = yield* AskNotes
       const toolkit = yield* AskToolkit
+      const settings = yield* UserSettings
+      const users = yield* Users
       const scope = yield* Effect.scope
       const runs = new Map<string, Run>()
       // One turn per user and surface. In process: one `api` runner serves today; a split deployment needs a shared
@@ -251,6 +255,7 @@ export class Ask extends Context.Service<Ask, {
             untrusted: subject._tag === "Read"
           })
 
+          const [{ timeZone }, clock] = yield* Effect.all([settings.get(userId), users.clock(userId)])
           const document = yield* context.context(userId, {
             ...(conversation.accountId === null ? {} : { account: conversation.accountId }),
             people: author === null ? [] : [author]
@@ -263,7 +268,8 @@ export class Ask extends Context.Service<Ask, {
                 content: askSystemPrompt,
                 options: { anthropic: { cacheControl: { type: "ephemeral", ttl: "1h" } } }
               },
-              ...(document === "" ? [] : [{ role: "system" as const, content: document }])
+              ...(document === "" ? [] : [{ role: "system" as const, content: document }]),
+              { role: "system", content: askClockNote(timeZone, clock) }
             ]),
             promptOf([...thread.messages, userMessage])
           )

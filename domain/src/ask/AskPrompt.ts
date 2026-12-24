@@ -4,6 +4,7 @@
  * @since 0.0.1
  */
 import { KIND_GUIDE } from "../suggestions/Kinds.ts"
+import { type Clock, clockText } from "../time/Clock.ts"
 
 const KINDS = Object.entries(KIND_GUIDE).map(([kind, guide]) => `- ${kind}: ${guide}`).join("\n")
 
@@ -30,3 +31,28 @@ Rules:
 
 The kinds of suggestion:
 ${KINDS}`
+
+/**
+ * What Ask is told about the owner's clock: their zone, and the clock its answers write times on. A message of its own
+ * after the cached instructions, so the instructions stay the same for everyone.
+ *
+ * **Example** (A 12-hour clock in Kolkata)
+ *
+ * ```ts import.meta.vitest
+ * import { assert } from "@effect/vitest"
+ * import { askClockNote } from "@envoyos/tide-domain/ask/AskPrompt"
+ *
+ * assert.strictEqual(
+ *   askClockNote("Asia/Kolkata", "h12"),
+ *   "The owner's time zone is Asia/Kolkata. Write times on a 12-hour clock, like 9:30 PM."
+ * )
+ * ```
+ *
+ * @stability unstable
+ * @category rendering
+ * @since 0.1.0
+ */
+export const askClockNote = (timeZone: string, clock: Clock): string =>
+  `The owner's time zone is ${timeZone}. Write times on a ${clock === "h12" ? "12" : "24"}-hour clock, like ${
+    clockText(21 * 60 + 30, clock)
+  }.`

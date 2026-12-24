@@ -4,7 +4,7 @@ import type { AccountId, UserId } from "@envoyos/tide-domain/Ids"
 import type { PostCard } from "@envoyos/tide-domain/library/PostCard"
 import { textOf } from "@envoyos/tide-domain/suggestions/Draft"
 import { effectiveDraft } from "@envoyos/tide-domain/suggestions/Lifecycle"
-import { boundsOf, type Day, dayOf, wallTimeOf } from "@envoyos/tide-domain/time/LocalClock"
+import { boundsOf, clockTimeOf, type Day, dayOf } from "@envoyos/tide-domain/time/LocalClock"
 import { and, asc, count, eq, gte, inArray, lt } from "drizzle-orm"
 import * as Context from "effect/Context"
 import * as DateTime from "effect/DateTime"
@@ -22,6 +22,7 @@ import { PeopleStats } from "../people/PeopleStats.ts"
 import { Results } from "../results/Results.ts"
 import { UserSettings } from "../settings/UserSettings.ts"
 import { suggestions } from "../suggestions/tables.ts"
+import { Users } from "../users/Users.ts"
 import { morningBriefs } from "./tables.ts"
 
 /** Each section shows at most this many items. */
@@ -66,11 +67,13 @@ export class MorningBrief extends Context.Service<MorningBrief, {
       const results = yield* Results
       const feeds = yield* Feeds
       const cycles = yield* Cycles
+      const users = yield* Users
 
       const facts = Effect.fn("MorningBrief.facts")(
         function*(userId: UserId, account: AccountId, day?: Day | undefined) {
           yield* accounts.get(userId, account)
           const { timeZone } = yield* settings.get(userId)
+          const clock = yield* users.clock(userId)
           const date = day ?? dayOf((yield* DateTime.now).epochMilliseconds, timeZone)
           const bounds = boundsOf(date, timeZone)
           const since = DateTime.makeUnsafe(bounds.start - 86_400_000)
@@ -200,7 +203,7 @@ export class MorningBrief extends Context.Service<MorningBrief, {
                 text: `${
                   row.at === null
                     ? ""
-                    : wallTimeOf(row.at, timeZone)
+                    : clockTimeOf(row.at, timeZone, clock)
                 } ${snippet(textOf(effectiveDraft(row)))}`.trim(),
                 suggestionId: row.id
               }))

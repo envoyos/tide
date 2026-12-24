@@ -33,6 +33,7 @@ import { Notifications } from "../notifications/Notifications.ts"
 import { peopleStats } from "../people/tables.ts"
 import { UserSettings } from "../settings/UserSettings.ts"
 import { suggestionEvents, suggestions } from "../suggestions/tables.ts"
+import { Users } from "../users/Users.ts"
 import { replyWindows } from "../windows/tables.ts"
 import { cycles } from "./tables.ts"
 
@@ -99,6 +100,7 @@ export class Cycles extends Context.Service<Cycles, {
       const db = yield* Database
       const accounts = yield* Accounts
       const settings = yield* UserSettings
+      const users = yield* Users
       const notifications = yield* Notifications
       const arms = yield* ExperimentArms
       const mine = (userId: UserId) => eq(cycles.userId, userId)
@@ -475,7 +477,8 @@ export class Cycles extends Context.Service<Cycles, {
             hours: Math.floor(Duration.toHours(DateTime.distance(last.finishedAt, now))),
             lastAt: last.finishedAt,
             now,
-            timeZone
+            timeZone,
+            clock: yield* users.clock(userId)
           })
         }).pipe(Effect.catchTag("Unavailable", (error) => Effect.logWarning("A missed-cycle alert wasn't sent", error)))
 

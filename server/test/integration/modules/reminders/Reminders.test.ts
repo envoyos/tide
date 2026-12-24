@@ -9,6 +9,7 @@ import { Accounts } from "../../../../src/modules/accounts/Accounts.ts"
 import { Reminders } from "../../../../src/modules/reminders/Reminders.ts"
 import { UserSettings } from "../../../../src/modules/settings/UserSettings.ts"
 import { Suggestions } from "../../../../src/modules/suggestions/Suggestions.ts"
+import { Users } from "../../../../src/modules/users/Users.ts"
 import { reference } from "../../../../src/roles/Intents.ts"
 import { accountInput } from "../../../fixtures/Accounts.ts"
 import { linkedUser, scheduledPost, withLinkedChat } from "../../../fixtures/Telegram.ts"
@@ -498,6 +499,20 @@ layer(TestFeatures)("Reminders", (it) => {
         const label = yield* (yield* Reminders).timeLabel(user.id, DateTime.makeUnsafe(3 * DAY + 9 * HOUR))
 
         assert.strictEqual(label, "1970-01-04 at 09:00")
+      }))
+
+    it.effect("a user on a 12-hour clock: the time on that clock", () =>
+      Effect.gen(function*() {
+        const { user } = yield* ownerFixture
+        yield* (yield* Users).setPreference(user.id, { key: "clock", value: "h12" })
+
+        const reminders = yield* Reminders
+        const labels = [
+          yield* reminders.timeLabel(user.id, DateTime.makeUnsafe(14 * HOUR + 30 * MINUTE)),
+          yield* reminders.timeLabel(user.id, DateTime.makeUnsafe(DAY + 9 * HOUR))
+        ]
+
+        assert.deepStrictEqual(labels, ["2:30 PM", "tomorrow at 9:00 AM"])
       }))
 
     it.effect("a user in Kolkata: their clock, not UTC", () =>

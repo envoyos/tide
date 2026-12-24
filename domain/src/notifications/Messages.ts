@@ -9,7 +9,8 @@ import type { BriefFacts } from "../brief/Brief.ts"
 import { type Draft, textOf } from "../suggestions/Draft.ts"
 import type { SuggestionKind } from "../suggestions/Kinds.ts"
 import type { SkipReason } from "../suggestions/Lifecycle.ts"
-import { partsOf } from "../time/LocalClock.ts"
+import type { Clock } from "../time/Clock.ts"
+import { clockTimeOf, partsOf } from "../time/LocalClock.ts"
 
 /**
  * Text as Markdown that reads exactly as written: the characters that would start emphasis, code, a link or raw HTML
@@ -299,7 +300,7 @@ export const captureNudgeMessage = (nudge: {
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 
 /**
- * No agent cycle finished for `hours`: when the last one did, on the owner's clock, and the likely cause.
+ * No agent cycle finished for `hours`: when the last one did, on the owner's zone and clock, and the likely cause.
  *
  * **Example** (Fifteen hours, the last yesterday morning)
  *
@@ -313,9 +314,10 @@ const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "
  *     hours: 15,
  *     lastAt: DateTime.makeUnsafe("2026-12-10T08:04:00Z"),
  *     now: DateTime.makeUnsafe("2026-12-11T00:30:00Z"),
- *     timeZone: "UTC"
+ *     timeZone: "UTC",
+ *     clock: "h12"
  *   }),
- *   "No tide cycle has finished for 15 hours (the last at 08:04 yesterday). Is T3 Code running?"
+ *   "No tide cycle has finished for 15 hours (the last at 8:04 AM yesterday). Is T3 Code running?"
  * )
  * ```
  *
@@ -328,13 +330,14 @@ export const missedCycleMessage = (missed: {
   readonly lastAt: DateTime.Utc
   readonly now: DateTime.Utc
   readonly timeZone: string
+  readonly clock: Clock
 }): string => {
   const last = partsOf(missed.lastAt, missed.timeZone)
   const today = partsOf(missed.now, missed.timeZone)
   const daysAgo = Math.round(
     (Date.UTC(today.year, today.month - 1, today.day) - Date.UTC(last.year, last.month - 1, last.day)) / 86_400_000
   )
-  const time = `${String(last.hour).padStart(2, "0")}:${String(last.minute).padStart(2, "0")}`
+  const time = clockTimeOf(missed.lastAt, missed.timeZone, missed.clock)
   const day = daysAgo === 0
     ? "today"
     : daysAgo === 1

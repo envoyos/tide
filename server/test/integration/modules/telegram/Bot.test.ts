@@ -16,6 +16,7 @@ import { BotInteractionsLive } from "../../../../src/modules/telegram/Bot.ts"
 import { NOT_LINKED } from "../../../../src/modules/telegram/Chat.ts"
 import { TelegramActions } from "../../../../src/modules/telegram/TelegramActions.ts"
 import { TelegramLinks } from "../../../../src/modules/telegram/TelegramLinks.ts"
+import { Users } from "../../../../src/modules/users/Users.ts"
 import {
   botSays,
   ChatHandlerLive,
@@ -82,6 +83,20 @@ layer(Layer.mergeAll(BotInteractionsLive, ChatHandlerLive).pipe(Layer.provideMer
           botSays("Paused until 02:00. Reminders wait until then too. Send /pause off to resume sooner.")
         )
         assert.deepStrictEqual(notifications.pausedUntil, DateTime.makeUnsafe(2 * HOUR))
+      }))
+
+    it.effect("on a 12-hour clock: the time on that clock", () =>
+      Effect.gen(function*() {
+        const chat = yield* ChatTest.ChatTest
+        const { thread, user } = yield* linkedUser
+        yield* (yield* Users).setPreference(user.id, { key: "clock", value: "h12" })
+
+        const reply = yield* chat.interact(yield* chat.command(thread, "pause", { text: "2h", userId: LINKER }))
+
+        assert.deepStrictEqual(
+          reply,
+          botSays("Paused until 2:00 AM. Reminders wait until then too. Send /pause off to resume sooner.")
+        )
       }))
 
     it.effect("off after a pause: resumed", () =>

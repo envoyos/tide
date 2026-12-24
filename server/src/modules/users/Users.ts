@@ -1,5 +1,6 @@
 import { type Conflict, NotFound, type Unavailable } from "@envoyos/tide-domain/Errors"
 import { UserId } from "@envoyos/tide-domain/Ids"
+import { type Clock, DEFAULT_CLOCK } from "@envoyos/tide-domain/time/Clock"
 import { type Preference, Preferences } from "@envoyos/tide-domain/users/Preferences"
 import { User } from "@envoyos/tide-domain/users/User"
 import { eq, sql } from "drizzle-orm"
@@ -35,6 +36,8 @@ export class Users extends Context.Service<Users, {
   /** The owner's preferences; a stored value that no longer fits its key's type is left out, so the reader's default applies. */
   readonly preferences: (id: UserId) => Effect.Effect<Preferences>
   readonly setPreference: (id: UserId, preference: Preference) => Effect.Effect<void>
+  /** The clock the owner reads times on, 24-hour until they pick: what server text (Telegram, Ask) writes times on. */
+  readonly clock: (id: UserId) => Effect.Effect<Clock>
   /** The owner's user, made on first sight. Fails with `DatabaseError` when the database can't answer. */
   readonly ensure: (owner: string) => Effect.Effect<User, DatabaseError>
   readonly get: (id: UserId) => Effect.Effect<User, NotFound>
@@ -118,7 +121,9 @@ export class Users extends Context.Service<Users, {
         }).where(eq(users.id, id))
       }, Effect.orDie)
 
-      return Users.of({ ensure, get, rename, photo, setPhoto, preferences, setPreference })
+      const clock = (id: UserId) => preferences(id).pipe(Effect.map((values) => values.clock ?? DEFAULT_CLOCK))
+
+      return Users.of({ ensure, get, rename, photo, setPhoto, preferences, setPreference, clock })
     })
   )
 }

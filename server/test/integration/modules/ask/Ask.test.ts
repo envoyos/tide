@@ -8,6 +8,7 @@ import { Ask, SAY } from "../../../../src/modules/ask/Ask.ts"
 import { Conversations } from "../../../../src/modules/ask/Conversations.ts"
 import { Screenshots } from "../../../../src/modules/ask/Screenshots.ts"
 import { UserSettings } from "../../../../src/modules/settings/UserSettings.ts"
+import { Users } from "../../../../src/modules/users/Users.ts"
 import { plainPost } from "../../../fixtures/Posts.ts"
 import { ownerFixture } from "../../../fixtures/Users.ts"
 import { RecordedModel } from "../../../utils/RecordedModel.ts"
@@ -63,6 +64,25 @@ layer(TestFeatures)("Ask", (it) => {
       ])
       assert.include(asked[1]?.parts[0]?.type === "xPost" ? asked[1].parts[0].text : "", "Retries hide outages.")
       assert.strictEqual(named.title, "Retries and outages")
+    }))
+
+  it.effect("a turn tells the model the owner's zone and clock, so its answer writes times on it", () =>
+    Effect.gen(function*() {
+      const { user } = yield* ownerFixture
+      yield* (yield* UserSettings).update(user.id, { timeZone: "Asia/Kolkata" })
+      yield* (yield* Users).setPreference(user.id, { key: "clock", value: "h12" })
+      const conversation = yield* (yield* Conversations).start(user.id, { surface: "web" })
+      const recorded = yield* RecordedModel
+      yield* recorded.record({ to: "When should I post?", rounds: [[{ text: "At 9:30 PM." }]] })
+
+      yield* turn(user.id, conversation.id, "run-clock", "When should I post?")
+      const [prompt] = yield* recorded.prompts("When should I post?")
+      const system = prompt?.content.flatMap((message) => message.role === "system" ? [message.content] : []) ?? []
+
+      assert.include(
+        system.join("\n"),
+        "The owner's time zone is Asia/Kolkata. Write times on a 12-hour clock, like 9:30 PM."
+      )
     }))
 
   it.effect("a turn with no words, or more than a message holds, is refused as InvalidRequest before it runs", () =>

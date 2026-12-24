@@ -8,7 +8,7 @@ import type { MediaId, ReminderId, SuggestionId, UserId } from "@envoyos/tide-do
 import { openInX, reminderMessage } from "@envoyos/tide-domain/notifications/Messages"
 import { sendableAt } from "@envoyos/tide-domain/notifications/Notification"
 import { Reminder } from "@envoyos/tide-domain/plan/Plan"
-import { partsOf, wallTimeOf } from "@envoyos/tide-domain/time/LocalClock"
+import { clockTimeOf, partsOf } from "@envoyos/tide-domain/time/LocalClock"
 import { and, asc, eq, inArray, isNotNull } from "drizzle-orm"
 import * as ChatUi from "effect/chat/ChatUi"
 import * as Context from "effect/Context"
@@ -26,6 +26,7 @@ import { reminders } from "../plan/tables.ts"
 import { UserSettings } from "../settings/UserSettings.ts"
 import { Posting } from "../suggestions/Posting.ts"
 import { Suggestions } from "../suggestions/Suggestions.ts"
+import { Users } from "../users/Users.ts"
 
 /** Changes made from Telegram are the user's own. */
 const BY_OWNER: Origin = { kind: "owner" }
@@ -85,6 +86,7 @@ export class Reminders extends Context.Service<Reminders, {
       const posting = yield* Posting
       const notifications = yield* Notifications
       const live = yield* LiveEvents
+      const users = yield* Users
 
       const find = Effect.fnUntraced(function*(userId: UserId, id: ReminderId) {
         const [row] = yield* db.select().from(reminders).where(
@@ -118,7 +120,7 @@ export class Reminders extends Context.Service<Reminders, {
         const { timeZone } = yield* settings.get(userId)
         const local = partsOf(at, timeZone)
         const today = partsOf(yield* DateTime.now, timeZone)
-        const time = wallTimeOf(at, timeZone)
+        const time = clockTimeOf(at, timeZone, yield* users.clock(userId))
         const days = Math.round(
           (Date.UTC(local.year, local.month - 1, local.day) - Date.UTC(today.year, today.month - 1, today.day)) /
             86_400_000
