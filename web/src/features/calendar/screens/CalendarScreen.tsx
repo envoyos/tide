@@ -15,7 +15,7 @@ import {
 } from "@envoyos/tide-ui/tide/calendar/post-calendar"
 import { LoadProblem } from "@envoyos/tide-ui/tide/load-problem"
 import { toast } from "@envoyos/tide-ui/toast"
-import { format, parseISO } from "date-fns"
+import { format, parseISO, startOfToday } from "date-fns"
 import * as Cause from "effect/Cause"
 import * as Exit from "effect/Exit"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
@@ -88,11 +88,7 @@ export function CalendarScreen({
   }, [retryAccounts, retrySettings])
 
   if (AsyncResult.isFailure(accounts) || AsyncResult.isFailure(settings)) {
-    return (
-      <Frame>
-        <LoadProblem className="m-4" onRetry={retry}>Couldn't load your calendar.</LoadProblem>
-      </Frame>
-    )
+    return <CalendarProblem search={search} onSearch={onSearch} onRetry={retry} />
   }
   if (!AsyncResult.isSuccess(accounts) || !AsyncResult.isSuccess(settings)) {
     return (
@@ -143,13 +139,7 @@ function Calendar({
   readonly onSearch: (search: CalendarSearch) => void
 }) {
   const { quietHours, timeZone } = settings
-  const phone = useMediaQuery("(max-width: 639px)")
-  const chosen = search.view ?? "3day"
-  const view: CalendarView = phone && chosen === "week" ? "3day" : chosen
-  const date = useMemo(() => search.week === undefined ? todayIn(timeZone) : parseISO(search.week), [
-    search.week,
-    timeZone
-  ])
+  const { phone, view, date, onDateChange, onViewChange } = usePeriod(search, onSearch, timeZone)
   const first = format(firstShown(date, view), "yyyy-MM-dd")
   const weeks = weeksShown(parseISO(first), DAYS_SHOWN[view]).join(",")
 
@@ -190,13 +180,6 @@ function Calendar({
     await held((data) => data.drafts.some((draft: CalendarDraft) => draft.id === id))
   }, [held, unschedule])
 
-  const onDateChange = useCallback((next: Date) => {
-    onSearch({ ...search, week: format(next, "yyyy-MM-dd") })
-  }, [onSearch, search])
-  const onViewChange = useCallback((next: CalendarView) => {
-    onSearch({ ...search, view: next })
-  }, [onSearch, search])
-
   // The account is read when the post opens: the sheet stays open while the post moves off the days loaded
   const [opened, setOpened] = useState<{ readonly id: SuggestionId; readonly account: Account } | null>(null)
   const { posts } = state.data
@@ -236,6 +219,64 @@ function Calendar({
         links={state.data.links}
       />
       <OpenedPost id={opened?.id ?? null} account={opened?.account} timeZone={timeZone} onClose={close} />
+    </Frame>
+  )
+}
+
+/** The period and view on screen, from the URL: a phone shows 3 days for a week. */
+function usePeriod(
+  search: CalendarSearch,
+  onSearch: (search: CalendarSearch) => void,
+  timeZone: string | undefined
+) {
+  const phone = useMediaQuery("(max-width: 639px)")
+  const chosen = search.view ?? "3day"
+  const view: CalendarView = phone && chosen === "week" ? "3day" : chosen
+  const date = useMemo(
+    () =>
+      search.week !== undefined ? parseISO(search.week) : timeZone === undefined ? startOfToday() : todayIn(timeZone),
+    [search.week, timeZone]
+  )
+  const onDateChange = useCallback((next: Date) => {
+    onSearch({ ...search, week: format(next, "yyyy-MM-dd") })
+  }, [onSearch, search])
+  const onViewChange = useCallback((next: CalendarView) => {
+    onSearch({ ...search, view: next })
+  }, [onSearch, search])
+  return { phone, view, date, onDateChange, onViewChange }
+}
+
+/**
+ * The accounts or settings didn't load: the toolbar stays over an empty grid, so the period and view still change, and
+ * the problem sits above it with a retry. Days are the browser's, as the user's time zone is unknown.
+ */
+function CalendarProblem({
+  search,
+  onSearch,
+  onRetry
+}: {
+  readonly search: CalendarSearch
+  readonly onSearch: (search: CalendarSearch) => void
+  readonly onRetry: () => void
+}) {
+  const { phone, view, date, onDateChange, onViewChange } = usePeriod(search, onSearch, undefined)
+  return (
+    <Frame>
+      <LoadProblem className="mx-4 mt-2" onRetry={onRetry}>Couldn't load your calendar.</LoadProblem>
+      <PostCalendar
+        className="min-h-0 flex-1"
+        posts={NONE}
+        drafts={NONE}
+        accounts={NONE}
+        date={date}
+        onDateChange={onDateChange}
+        view={view}
+        onViewChange={onViewChange}
+        phone={phone}
+        onMove={IGNORE}
+        onSchedule={IGNORE}
+        onUnschedule={IGNORE}
+      />
     </Frame>
   )
 }

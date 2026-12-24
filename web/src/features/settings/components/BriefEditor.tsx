@@ -1,10 +1,11 @@
 import { TZDate } from "@date-fns/tz"
-import { useAtomValue } from "@effect/atom-react/Hooks"
+import { useAtomRefresh, useAtomValue } from "@effect/atom-react/Hooks"
 import type { Account } from "@envoyos/tide-domain/accounts/Account"
 import { type AccountBrief, type BriefField, briefOf, type MemoryEntry } from "@envoyos/tide-domain/memory/Memory"
 import { Input } from "@envoyos/tide-ui/input"
 import { Skeleton } from "@envoyos/tide-ui/skeleton"
 import { Textarea } from "@envoyos/tide-ui/textarea"
+import { LoadProblem } from "@envoyos/tide-ui/tide/load-problem"
 import { ProposalRow } from "@envoyos/tide-ui/tide/memory/proposal-row"
 import * as Exit from "effect/Exit"
 import { useAutosave } from "../hooks/useAutosave.ts"
@@ -185,8 +186,9 @@ function FieldRow({ account, field, label, hint, brief, entries, today }: {
 export function BriefEditor({ account, timeZone }: { readonly account: Account; readonly timeZone: string }) {
   const filters = useMemo(() => ({ scope: "account", account: account.id, kind: "brief" }) as const, [account.id])
   const result = useAtomValue(memoryListAtom(filters))
+  const retry = useAtomRefresh(memoryListAtom(filters))
   const entries = AsyncResult.isSuccess(result) ? result.value.items : NO_ENTRIES
-  if (AsyncResult.isFailure(result)) return <p role="alert">Couldn’t load the writing brief.</p>
+  if (AsyncResult.isFailure(result)) return <LoadProblem onRetry={retry}>Couldn't load the writing brief.</LoadProblem>
   return (
     <Skeleton loading={!AsyncResult.isSuccess(result)} label="Loading writing brief">
       <BriefFields account={account} timeZone={timeZone} entries={entries} />

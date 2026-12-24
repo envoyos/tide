@@ -148,7 +148,10 @@ export function SuggestionsScreen({ search, onSearch }: SuggestionsScreenProps) 
       retryOpen
     return (
       <Page title="Suggestions" width="column">
-        <LoadProblem onRetry={retry}>Couldn't load what's waiting.</LoadProblem>
+        <div className="flex flex-col gap-4">
+          <HomeTabs actions={actions} tab={tab} counts={undefined} onTab={setTab} />
+          <LoadProblem onRetry={retry}>Couldn't load what's waiting.</LoadProblem>
+        </div>
       </Page>
     )
   }

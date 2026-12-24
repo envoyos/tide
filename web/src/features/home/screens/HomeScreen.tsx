@@ -86,13 +86,16 @@ export function HomeScreen() {
   return (
     <Page
       title="Home"
-      sub={date ? format.date(now, { weekday: true, width: "long" }) : loadingDate}
+      sub={date ? format.date(now, { weekday: true, width: "long" }) : AsyncResult.isFailure(settings) ? undefined : loadingDate}
     >
       {AsyncResult.isFailure(accounts) || AsyncResult.isFailure(settings) ?
         (
-          <LoadProblem onRetry={AsyncResult.isFailure(accounts) ? retryAccounts : retrySettings}>
-            Couldn't load Home.
-          </LoadProblem>
+          <section className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3">
+            <AccountsHeader review={undefined} />
+            {AsyncResult.isFailure(accounts) ?
+              <LoadProblem onRetry={retryAccounts}>Couldn't load your accounts.</LoadProblem> :
+              <LoadProblem onRetry={retrySettings}>Couldn't load your settings.</LoadProblem>}
+          </section>
         ) :
         !AsyncResult.isSuccess(accounts) || !date ?
         (
@@ -113,6 +116,26 @@ export function HomeScreen() {
         ) :
         <Overview date={date} accounts={accounts.value} />}
     </Page>
+  )
+}
+
+/** The accounts' heading with the way to Growth and Suggestions: in place whether the accounts load or not. */
+function AccountsHeader({ review }: { readonly review: number | undefined }) {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-x-4">
+      <h2 className="text-lg font-bold max-sm:sr-only">Your accounts</h2>
+      <div className="flex items-center gap-4 max-sm:w-full max-sm:justify-between">
+        <Link to="/growth" className={link}>
+          Growth <ChevronRightIcon className="size-4" />
+        </Link>
+        <Link
+          to="/suggestions"
+          className="inline-flex min-h-9 min-w-44 items-center justify-center gap-2 rounded-full bg-ink px-4 text-sm font-bold text-on-ink hover:opacity-90 focus-ring"
+        >
+          <InboxIcon className="size-4" />Suggestions{review ? ` (${review})` : ""}
+        </Link>
+      </div>
+    </div>
   )
 }
 
@@ -158,20 +181,7 @@ function Overview(
   return (
     <div className="grid min-w-0 gap-7">
       <section className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3">
-        <div className="flex flex-wrap items-center justify-between gap-x-4">
-          <h2 className="text-lg font-bold max-sm:sr-only">Your accounts</h2>
-          <div className="flex items-center gap-4 max-sm:w-full max-sm:justify-between">
-            <Link to="/growth" className={link}>
-              Growth <ChevronRightIcon className="size-4" />
-            </Link>
-            <Link
-              to="/suggestions"
-              className="inline-flex min-h-9 min-w-44 items-center justify-center gap-2 rounded-full bg-ink px-4 text-sm font-bold text-on-ink hover:opacity-90 focus-ring"
-            >
-              <InboxIcon className="size-4" />Suggestions{review ? ` (${review})` : ""}
-            </Link>
-          </div>
-        </div>
+        <AccountsHeader review={review} />
         {first && (
           <Link
             to="/suggestions"

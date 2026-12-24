@@ -229,11 +229,16 @@ export function PeopleScreen({
 }) {
   const accounts = useAtomValue(scopedAccountsAtom)
   const retry = useAtomRefresh(scopedAccountsAtom)
+  const setWords = useCallback((q: string) => onSearch(withSearch(search, { q })), [onSearch, search])
 
+  // Searching everyone needs no account: the search stays, and the problem sits where the lists would.
   if (AsyncResult.isFailure(accounts)) {
     return (
       <Page title="People">
-        <LoadProblem onRetry={retry}>Couldn't load your accounts.</LoadProblem>
+        <SearchField words={search.q ?? ""} onWords={setWords} />
+        {search.q ?
+          <SearchView words={search.q} search={search} /> :
+          <LoadProblem onRetry={retry}>Couldn't load people.</LoadProblem>}
       </Page>
     )
   }

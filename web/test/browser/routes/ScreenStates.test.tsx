@@ -49,6 +49,26 @@ const everyArea = (mode: "error" | "loading") => {
   for (const area of NETWORK_AREAS) if (area.id !== "session" && area.id !== "live") store.setNetwork(area.id, mode)
 }
 
+describe("a screen whose data fails keeps its toolbar, with the problem where the content goes", () => {
+  const main = () => page.getByRole("main")
+
+  it.each([
+    ["/home", () => main().getByRole("link", { name: "Growth" }), "Couldn't load your accounts."],
+    ["/suggestions", () => main().getByRole("tab", { name: /^All/ }), "Couldn't load what's waiting."],
+    ["/calendar", () => main().getByRole("button", { name: "Today" }), "Couldn't load your calendar."],
+    ["/activity", () => main().getByRole("tab", { name: "Timeline" }), "Couldn't load your activity."],
+    ["/library", () => main().getByRole("link", { name: "Saved" }), "Couldn't load your library."],
+    ["/people", () => main().getByRole("searchbox", { name: "Search people" }), "Couldn't load people."]
+  ])("%s", async (path, control, problem) => {
+    everyArea("error")
+    await open(path)
+
+    await expect.element(main().getByText(problem)).toBeVisible()
+    await expect.element(control()).toBeVisible()
+    await expect.element(main().getByRole("button", { name: "Try again" })).toBeVisible()
+  })
+})
+
 describe("loading skeletons fit the viewport", () => {
   const ROUTES = [
     "/home",

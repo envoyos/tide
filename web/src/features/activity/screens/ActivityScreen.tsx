@@ -36,6 +36,14 @@ const SAMPLE_TABS = (
   </div>
 )
 
+const VIEW_TABS = (
+  <TabsList aria-label="Views" className="w-full border-b border-divider">
+    {VIEWS.map(([value, label]) => (
+      <TabsTab className="min-w-0 flex-auto px-1 max-sm:text-[12px]" key={value} value={value}>{label}</TabsTab>
+    ))}
+  </TabsList>
+)
+
 /** When the account was last on X, from its latest session: "Last on X 2 hours ago". */
 function LastSeen({ account }: { readonly account: AccountId }) {
   const sessions = useAtomValue(sessionsAtom(account))
@@ -92,14 +100,7 @@ function ActivityBody({
           <RecentSessions account={account} />
         </div>
         <Tabs className="min-w-0 lg:col-start-1 lg:row-start-1" value={view} onValueChange={pickView}>
-          <TabsList
-            aria-label="Views"
-            className="w-full border-b border-divider"
-          >
-            {VIEWS.map(([value, label]) => (
-              <TabsTab className="min-w-0 flex-auto px-1 max-sm:text-[12px]" key={value} value={value}>{label}</TabsTab>
-            ))}
-          </TabsList>
+          {VIEW_TABS}
           {VIEWS.map(([value]) => (
             <TabsPanel key={value} value={value} className="flex min-w-0 flex-col gap-3">
               {value !== view ? null : value === "timeline" ?
@@ -153,13 +154,21 @@ function ActivityContent({
   const settings = useAtomValue(settingsAtom)
   const retryAccounts = useAtomRefresh(scopedAccountsAtom)
   const retrySettings = useAtomRefresh(settingsAtom)
+  const pickView = useCallback((next: unknown) => onSearch(withSearch(search, { view: next as ActivityView })), [
+    onSearch,
+    search
+  ])
 
+  // The views stay in reach, and the problem sits where the view would.
   if (AsyncResult.isFailure(accounts) || AsyncResult.isFailure(settings)) {
     return (
       <Page title="Activity">
-        <LoadProblem onRetry={AsyncResult.isFailure(accounts) ? retryAccounts : retrySettings}>
-          Couldn't load your accounts.
-        </LoadProblem>
+        <Tabs className="min-w-0 gap-3" value={search.view ?? "timeline"} onValueChange={pickView}>
+          {VIEW_TABS}
+          <LoadProblem onRetry={AsyncResult.isFailure(accounts) ? retryAccounts : retrySettings}>
+            Couldn't load your activity.
+          </LoadProblem>
+        </Tabs>
       </Page>
     )
   }

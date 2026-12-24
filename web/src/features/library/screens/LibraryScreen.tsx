@@ -9,7 +9,6 @@ import { LibraryIcon, SearchIcon } from "lucide-react"
 import { useCallback, useMemo } from "react"
 import { accountsAtom, accountScopeAtom } from "../../../atoms/accounts.ts"
 import { CaptureSetup } from "../../../components/CaptureSetup.tsx"
-import { Page } from "../../../components/layout/Page.tsx"
 import { usePaged } from "../../../hooks/usePaged.ts"
 import { type AccountScope, accountsInScope } from "../../../lib/accountScope.ts"
 import { type SearchKey, searchPages } from "../atoms/library.ts"
@@ -20,6 +19,8 @@ import { type LibrarySearch, scopedSearch, withSearch } from "../model/search.ts
 
 const GLASS = <SearchIcon />
 const CARD = <LibraryIcon />
+
+const NO_ACCOUNTS: ReadonlyArray<Account> = []
 
 const cardOf = (card: PostCard) => card
 
@@ -38,12 +39,18 @@ export function LibraryScreen({
   const accounts = useAtomValue(accountsAtom)
   const scope = useAtomValue(accountScopeAtom)
   const retryAccounts = useAtomRefresh(accountsAtom)
+  const change = useCallback(
+    (next: Parameters<typeof withSearch>[1]) => onSearch(withSearch(search, next)),
+    [onSearch, search]
+  )
 
+  // The lists and the search stay in place; the problem sits where the posts would.
   if (AsyncResult.isFailure(accounts)) {
     return (
-      <Page title="Library" width="column">
-        <LoadProblem onRetry={retryAccounts}>Couldn't load your accounts.</LoadProblem>
-      </Page>
+      <LibraryLayout>
+        <LibraryToolbar search={search} accounts={NO_ACCOUNTS} empty={false} onChange={change} />
+        <LoadProblem onRetry={retryAccounts}>Couldn't load your library.</LoadProblem>
+      </LibraryLayout>
     )
   }
   if (!AsyncResult.isSuccess(accounts)) return <LibraryLayout>{POSTS_LOADING}</LibraryLayout>
