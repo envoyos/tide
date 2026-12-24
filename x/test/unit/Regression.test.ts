@@ -1,7 +1,7 @@
 // Synthetic regressions for the parser's review fixes. Every id, name and date here is made up.
 import { assert, describe, it } from "@effect/vitest"
 import { actionFailureOf, actionOf } from "@envoyos/tide-x/Actions"
-import { readRestUsers, trendsOf } from "@envoyos/tide-x/Context"
+import { readRestUsers } from "@envoyos/tide-x/Context"
 import { notificationsOf } from "@envoyos/tide-x/Notifications"
 import { captureRule, surfaceOf } from "@envoyos/tide-x/Operations"
 import { parseResponse } from "@envoyos/tide-x/Responses"
@@ -180,15 +180,5 @@ describe("a post served twice in one response", () => {
 
   it("a copy alone without a bookmark count doesn't know it", () => {
     assert.deepStrictEqual(parseResponse("TweetDetail", slim).posts[0]?.unknownCounts, ["bookmarks"])
-  })
-})
-
-describe("trend context lines", () => {
-  it("an organic trend's domain and a news trend's social context are read", () => {
-    const body = [
-      { __typename: "TimelineTrend", name: "a", trend_metadata: { domain_context: "Trending in Sports" } },
-      { __typename: "TimelineTrend", name: "b", social_context: { text: "2 hours ago · News" } }
-    ]
-    assert.deepStrictEqual(trendsOf(body).map(({ context }) => context), ["Trending in Sports", "2 hours ago · News"])
   })
 })

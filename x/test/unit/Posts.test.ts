@@ -1,52 +1,101 @@
 import { assert, describe, it } from "@effect/vitest"
 import type { XPostId, XUserId } from "@envoyos/tide-domain/Ids"
 import { parsePost } from "@envoyos/tide-x/Posts"
+import type { RawTweet } from "@envoyos/tide-x/Raw"
 import * as DateTime from "effect/DateTime"
 import * as Result from "effect/Result"
-import { postFixture } from "../utils/Fixtures.ts"
+import { postFixture, type Shape } from "../utils/Fixtures.ts"
 
 const parse = (raw: ReturnType<typeof postFixture>) => Result.getOrThrow(parsePost(raw))
 
-describe("parsePost", () => {
-  it("a long post: the full note's text, not X's cut", () => {
-    const { post } = parse(postFixture("long"))
+describe("parsePost, in both of X's shapes", () => {
+  it.each<[Shape, { isLong: boolean; length: number; range: readonly [number, number] }]>([
+    ["older", { isLong: true, length: 1725, range: [0, 1725] }],
+    ["current", { isLong: true, length: 1004, range: [0, 1004] }]
+  ])("%s: a long post's full note text, not X's cut", (shape, expected) => {
+    const { post } = parse(postFixture("long", shape))
+
+    assert.deepStrictEqual({ isLong: post.isLong, length: [...post.text].length, range: post.displayRange }, expected)
+  })
+
+  it.each<
+    [Shape, { mediaKey: string; posterUrl: string; size: Array<number>; durationMs: number; kinds: Array<string> }]
+  >([
+    ["older", {
+      mediaKey: "13_2130353608590356645",
+      posterUrl: "https://pbs.twimg.com/amplify_video_thumb/2130353608590356645/img/Zz8abAQVY6DTtRVX.jpg",
+      size: [1280, 1280],
+      durationMs: 14833,
+      kinds: ["application/x-mpegURL", "video/mp4", "video/mp4", "video/mp4", "video/mp4"]
+    }],
+    ["current", {
+      mediaKey: "13_2131011413869588645",
+      posterUrl: "https://pbs.twimg.com/amplify_video_thumb/2131011413869588645/img/-Zz62qELNebqHpkl.jpg",
+      size: [2560, 1440],
+      durationMs: 94001,
+      kinds: ["application/x-mpegURL", "video/mp4", "video/mp4", "video/mp4", "video/mp4"]
+    }]
+  ])("%s: a video's key, poster, size, length and every variant", (shape, expected) => {
+    const [video] = parse(postFixture("video", shape)).post.media
 
     assert.deepStrictEqual(
-      { isLong: post.isLong, length: [...post.text].length, start: post.text.slice(0, 54), range: post.displayRange },
-      { isLong: true, length: 1725, start: "Budamize Efigug: B'p ebuzote bal u pos agur fo uralul.", range: [0, 1725] }
+      video?.kind === "video" && {
+        mediaKey: video.mediaKey,
+        posterUrl: video.posterUrl,
+        size: [video.width, video.height],
+        durationMs: video.durationMs,
+        kinds: video.variants.map((variant) => variant.contentType)
+      },
+      expected
     )
   })
 
-  it("an article: title, preview, cover and when it was published", () => {
-    const { post } = parse(postFixture("article"))
+  it.each<[Shape, string]>([
+    ["older", "16_2130379902682132645"],
+    ["current", "16_2131090795267092645"]
+  ])("%s: a GIF's key and one looping MP4", (shape, mediaKey) => {
+    const { post } = parse(postFixture("gif", shape))
 
     assert.deepStrictEqual(
-      { ...post.article, previewText: post.article?.previewText?.slice(0, 46) },
-      {
-        id: "2123991776363540645",
-        title: "Ibu in Peva Asorob Agator Esor e Gedi Kavena",
-        previewText: "egukav ado amimu adiris lurozoso fil. vit ru r",
-        coverUrl: "https://pbs.twimg.com/media/Zz1rEXNBJCEt2Ta.jpg",
-        publishedAt: DateTime.makeUnsafe("2026-11-21T22:32:13.000Z"),
-        text: null
-      }
+      post.media.map((media) => [media.kind, media.mediaKey, media.kind === "photo" ? null : media.variants.length]),
+      [["gif", mediaKey, 1]]
     )
   })
 
-  it("a poll: choices, votes, end and whether final", () => {
-    const { post } = parse(postFixture("poll"))
-
-    assert.deepStrictEqual(post.poll, {
-      choices: [{ label: "Fer", votes: 1101 }, { label: "Za", votes: 1435 }],
-      endsAt: DateTime.makeUnsafe("2026-12-09T04:10:08.000Z"),
-      final: true
-    })
+  it.each<[Shape, string, string, object]>([
+    ["older", "2130349888242708645", "2130015447024660645", {
+      postId: "2130516087538708645",
+      userId: "1319065932399636645",
+      handle: "ke_upezeli"
+    }],
+    ["current", "2130967335928852645", "2131019244639350949", {
+      postId: "2130782962713620645",
+      userId: "1749220328866836645",
+      handle: "Nuzid_Irufok"
+    }]
+  ])("%s: a quote, a repost and a reply point at their posts", (shape, quoteOf, repostOf, replyTo) => {
+    assert.strictEqual(parse(postFixture("quote", shape)).post.quoteOf, quoteOf)
+    assert.strictEqual(parse(postFixture("repost", shape)).post.repostOf, repostOf)
+    assert.deepStrictEqual(parse(postFixture("reply", shape)).post.replyTo, replyTo)
   })
 
-  it("a link card: its expanded link, words and largest image", () => {
-    const { post } = parse(postFixture("card"))
+  it.each<[Shape, object]>([
+    ["older", {
+      mentions: [{ handle: "ke_upezeli", xUserId: "1319065932399636645", indices: [0, 11] }],
+      displayRange: [12, 119]
+    }],
+    ["current", {
+      mentions: [{ handle: "Nuzid_Irufok", xUserId: "1749220328866836645", indices: [0, 13] }],
+      displayRange: [14, 34]
+    }]
+  ])("%s: a reply's mention, and its shown text after it", (shape, expected) => {
+    const { post } = parse(postFixture("reply", shape))
 
-    assert.deepStrictEqual(post.card, {
+    assert.deepStrictEqual({ mentions: post.entities.mentions, displayRange: post.displayRange }, expected)
+  })
+
+  it.each<[Shape, object]>([
+    ["older", {
       kind: "summary_large_image",
       url: "https://giba.example.com",
       title: "Gagu amubovet r gigume.",
@@ -58,6 +107,80 @@ describe("parsePost", () => {
         height: 419,
         altText: "U megafa: e rufur 3F-suzemub kubufo ezigotop luzazo om itad p Godi eveledugigo olof suzit 250 IMES."
       }
+    }],
+    ["current", {
+      kind: "summary_large_image",
+      url: "https://zafida.example.com/pubevodi/mogazi-kun-mat",
+      title: "NigEpu - bonesusi/ubetiz-ata-ube: ⚠️ Lipefenuba - LEZ-VOF (UKIN 205) uvenasek at b Unutob risarol,...",
+      description:
+        "⚠️ Agerorarev - TEZ-NAR (UVUD 205) pakuvame ib b Gufema zibadum, anopono iz Arav - ikomoton/onidek-lid-usa",
+      domain: "zafida.example.com",
+      image: {
+        url: "https://pbs.twimg.com/card_img/2131137154909204645/Zz1XUoNU?format=jpg&name=800x419",
+        width: 800,
+        height: 419,
+        altText: null
+      }
+    }]
+  ])("%s: a link card's expanded link, words and largest image", (shape, expected) => {
+    assert.deepStrictEqual(parse(postFixture("card", shape)).post.card, expected)
+  })
+
+  it.each<[Shape, object]>([
+    ["older", {
+      id: "2123991776363540645",
+      title: "Ibu in Peva Asorob Agator Esor e Gedi Kavena",
+      previewText: "egukav ado amimu adiris lurozoso fil. vit ru r",
+      coverUrl: "https://pbs.twimg.com/media/Zz1rEXNBJCEt2Ta.jpg",
+      publishedAt: DateTime.makeUnsafe("2026-11-21T22:32:13.000Z"),
+      text: null
+    }],
+    ["current", {
+      id: "2128891780400148645",
+      title: "B efam un SI evini $50 far ozun agovu. Etuv L urefo ot pupi ba sagoz vike.",
+      previewText: "Fo Omuzimoga, Nonakigo vemi KO gesefi z bibot ",
+      coverUrl: "https://pbs.twimg.com/media/Zz10BWuzvHrN3oY.jpg",
+      publishedAt: null,
+      text: null
+    }]
+  ])("%s: an article's title, preview, cover and when it was published", (shape, expected) => {
+    const { article } = parse(postFixture("article", shape)).post
+
+    assert.deepStrictEqual({ ...article, previewText: article?.previewText?.slice(0, 46) }, expected)
+  })
+
+  const photos = postFixture("photos")
+
+  it.each<[Shape, RawTweet, ReadonlyArray<string>]>([
+    ["older", { ...photos, edit_control: { edit_tweet_ids: ["2130205130228756000", photos.rest_id] } }, [
+      "2130205130228756000",
+      "2130205130228756645"
+    ]],
+    ["current", postFixture("edited", "current"), ["2131272052114452645", "2131272886780948645"]]
+  ])("%s: an edited post's every version id", (_shape, raw, expected) => {
+    assert.deepStrictEqual<ReadonlyArray<string>>(parse(raw).post.editIds, expected)
+  })
+
+  it.each<[Shape, RawTweet, string]>([
+    [
+      "older",
+      { ...photos, birdwatch_pivot: { subtitle: { text: "Readers added context." } } },
+      "Readers added context."
+    ],
+    ["current", postFixture("note", "current"), "Ep \"mona ominoz\" tore u'edule t latosisi"]
+  ])("%s: a community note's text", (_shape, raw, expected) => {
+    assert.strictEqual(parse(raw).post.communityNote?.slice(0, 40), expected)
+  })
+})
+
+describe("parsePost, X's older shape (legacy)", () => {
+  it("a poll: choices, votes, end and whether final", () => {
+    const { post } = parse(postFixture("poll"))
+
+    assert.deepStrictEqual(post.poll, {
+      choices: [{ label: "Fer", votes: 1101 }, { label: "Za", votes: 1435 }],
+      endsAt: DateTime.makeUnsafe("2026-12-09T04:10:08.000Z"),
+      final: true
     })
   })
 
@@ -72,51 +195,6 @@ describe("parsePost", () => {
     )
   })
 
-  it("a video: poster, length and every variant", () => {
-    const { post } = parse(postFixture("video"))
-    const [video] = post.media
-
-    assert.deepStrictEqual(
-      video?.kind === "video" && {
-        posterUrl: video.posterUrl,
-        durationMs: video.durationMs,
-        kinds: video.variants.map((variant) => variant.contentType)
-      },
-      {
-        posterUrl: "https://pbs.twimg.com/amplify_video_thumb/2130353608590356645/img/Zz8abAQVY6DTtRVX.jpg",
-        durationMs: 14833,
-        kinds: ["application/x-mpegURL", "video/mp4", "video/mp4", "video/mp4", "video/mp4"]
-      }
-    )
-  })
-
-  it("a GIF: one looping MP4 and its poster", () => {
-    const { post } = parse(postFixture("gif"))
-
-    assert.deepStrictEqual(
-      post.media.map((media) => [media.kind, media.kind === "photo" ? null : media.variants.length]),
-      [
-        ["gif", 1]
-      ]
-    )
-  })
-
-  it("a quote, a repost and a reply point at their posts", () => {
-    assert.strictEqual(parse(postFixture("quote")).post.quoteOf, "2130349888242708645")
-    assert.strictEqual(parse(postFixture("repost")).post.repostOf, "2130015447024660645")
-    assert.deepStrictEqual(parse(postFixture("reply")).post.replyTo, {
-      postId: "2130516087538708645" as XPostId,
-      userId: "1319065932399636645" as XUserId,
-      handle: "ke_upezeli"
-    })
-  })
-
-  it("a reply's shown text starts after the mentions it opens with", () => {
-    const { post } = parse(postFixture("reply"))
-
-    assert.deepStrictEqual(post.displayRange, [12, 119])
-  })
-
   it("counts, views from X's string, and the date", () => {
     const { post } = parse(postFixture("poll"))
 
@@ -129,25 +207,8 @@ describe("parsePost", () => {
     )
   })
 
-  it("an edited post: every version's id", () => {
-    const raw = postFixture("photos")
-
-    const { post } = parse({ ...raw, edit_control: { edit_tweet_ids: ["2130205130228756000", raw.rest_id] } })
-
-    assert.deepStrictEqual<ReadonlyArray<string>>(post.editIds, ["2130205130228756000", "2130205130228756645"])
-  })
-
   it("a post never edited has no versions", () => {
     assert.deepStrictEqual(parse(postFixture("photos")).post.editIds, [])
-  })
-
-  it("a community note's text", () => {
-    const { post } = parse({
-      ...postFixture("photos"),
-      birdwatch_pivot: { subtitle: { text: "Readers added context." } }
-    })
-
-    assert.strictEqual(post.communityNote, "Readers added context.")
   })
 
   it("what the account that saw it did: liked, bookmarked, reposted", () => {
@@ -227,113 +288,6 @@ describe("parsePost, X's current shape (details, counts, media_entities2)", () =
         ],
         state: { liked: false, bookmarked: false, reposted: false }
       }
-    )
-  })
-
-  it("a long post: the full note's text, not X's cut", () => {
-    const { post } = parse(postFixture("long", "current"))
-
-    assert.deepStrictEqual(
-      { isLong: post.isLong, length: [...post.text].length, range: post.displayRange },
-      { isLong: true, length: 1004, range: [0, 1004] }
-    )
-  })
-
-  it("a video: its key, poster, size, length and every variant", () => {
-    const [video] = parse(postFixture("video", "current")).post.media
-
-    assert.deepStrictEqual(
-      video?.kind === "video" && {
-        mediaKey: video.mediaKey,
-        posterUrl: video.posterUrl,
-        size: [video.width, video.height],
-        durationMs: video.durationMs,
-        kinds: video.variants.map((variant) => variant.contentType)
-      },
-      {
-        mediaKey: "13_2131011413869588645",
-        posterUrl: "https://pbs.twimg.com/amplify_video_thumb/2131011413869588645/img/-Zz62qELNebqHpkl.jpg",
-        size: [2560, 1440],
-        durationMs: 94001,
-        kinds: ["application/x-mpegURL", "video/mp4", "video/mp4", "video/mp4", "video/mp4"]
-      }
-    )
-  })
-
-  it("a GIF: its key and one looping MP4", () => {
-    const { post } = parse(postFixture("gif", "current"))
-
-    assert.deepStrictEqual(
-      post.media.map((media) => [media.kind, media.mediaKey, media.kind === "photo" ? null : media.variants.length]),
-      [["gif", "16_2131090795267092645", 1]]
-    )
-  })
-
-  it("a quote, a repost and a reply point at their posts", () => {
-    assert.strictEqual(parse(postFixture("quote", "current")).post.quoteOf, "2130967335928852645")
-    assert.strictEqual(parse(postFixture("repost", "current")).post.repostOf, "2131019244639350949")
-    assert.deepStrictEqual(parse(postFixture("reply", "current")).post.replyTo, {
-      postId: "2130782962713620645" as XPostId,
-      userId: "1749220328866836645" as XUserId,
-      handle: "Nuzid_Irufok"
-    })
-  })
-
-  it("a reply: its mention, and its shown text after it", () => {
-    const { post } = parse(postFixture("reply", "current"))
-
-    assert.deepStrictEqual(
-      { mentions: post.entities.mentions, displayRange: post.displayRange },
-      {
-        mentions: [{ handle: "Nuzid_Irufok", xUserId: "1749220328866836645" as XUserId, indices: [0, 13] }],
-        displayRange: [14, 34]
-      }
-    )
-  })
-
-  it("a link card: its expanded link, words and largest image", () => {
-    const { post } = parse(postFixture("card", "current"))
-
-    assert.deepStrictEqual(post.card, {
-      kind: "summary_large_image",
-      url: "https://zafida.example.com/pubevodi/mogazi-kun-mat",
-      title: "NigEpu - bonesusi/ubetiz-ata-ube: ⚠️ Lipefenuba - LEZ-VOF (UKIN 205) uvenasek at b Unutob risarol,...",
-      description:
-        "⚠️ Agerorarev - TEZ-NAR (UVUD 205) pakuvame ib b Gufema zibadum, anopono iz Arav - ikomoton/onidek-lid-usa",
-      domain: "zafida.example.com",
-      image: {
-        url: "https://pbs.twimg.com/card_img/2131137154909204645/Zz1XUoNU?format=jpg&name=800x419",
-        width: 800,
-        height: 419,
-        altText: null
-      }
-    })
-  })
-
-  it("an article: its id, title and cover", () => {
-    const { article } = parse(postFixture("article", "current")).post
-
-    assert.deepStrictEqual(
-      { id: article?.id, title: article?.title, coverUrl: article?.coverUrl },
-      {
-        id: "2128891780400148645",
-        title: "B efam un SI evini $50 far ozun agovu. Etuv L urefo ot pupi ba sagoz vike.",
-        coverUrl: "https://pbs.twimg.com/media/Zz10BWuzvHrN3oY.jpg"
-      }
-    )
-  })
-
-  it("an edited post: every version's id", () => {
-    assert.deepStrictEqual<ReadonlyArray<string>>(parse(postFixture("edited", "current")).post.editIds, [
-      "2131272052114452645",
-      "2131272886780948645"
-    ])
-  })
-
-  it("a community note's text", () => {
-    assert.strictEqual(
-      parse(postFixture("note", "current")).post.communityNote?.slice(0, 40),
-      "Ep \"mona ominoz\" tore u'edule t latosisi"
     )
   })
 

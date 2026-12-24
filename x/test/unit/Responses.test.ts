@@ -1,30 +1,37 @@
 import { assert, describe, it } from "@effect/vitest"
 import type { XPostId } from "@envoyos/tide-domain/Ids"
 import { parseResponse } from "@envoyos/tide-x/Responses"
-import { responseFixture } from "../utils/Fixtures.ts"
+import { responseFixture, type Shape } from "../utils/Fixtures.ts"
 
 describe("parseResponse", () => {
   it.each(
     [
-      ["HomeTimeline", { surface: "forYou", posts: 8, users: 8, entries: 5 }],
-      ["HomeLatestTimeline", { surface: "following", posts: 5, users: 5, entries: 5 }],
-      ["TweetDetail", { surface: "post", posts: 10, users: 6, entries: 10 }],
-      ["SearchTimeline", { surface: "search", posts: 9, users: 7, entries: 6 }],
-      ["Bookmarks", { surface: "bookmarks", posts: 1, users: 1, entries: 1 }],
-      ["UserOriginalsTimeline", { surface: "profile", posts: 5, users: 4, entries: 5 }],
-      ["UserRepliesTimeline", { surface: "profile", posts: 12, users: 5, entries: 12 }],
-      ["UserRepostsTimeline", { surface: "profile", posts: 12, users: 5, entries: 6 }],
-      ["UserByScreenName", { surface: "profile", posts: 0, users: 1, entries: 0 }],
-      ["UsersByRestIds", { surface: "profile", posts: 0, users: 1, entries: 0 }],
-      ["BlueVerifiedFollowers", { surface: "profile", posts: 0, users: 6, entries: 0 }],
-      ["FollowersYouKnow", { surface: "profile", posts: 0, users: 6, entries: 0 }],
-      ["SidebarUserRecommendations", { surface: "other", posts: 0, users: 3, entries: 0 }],
-      ["NotificationsTimeline", { surface: "notifications", posts: 5, users: 7, entries: 1 }],
-      ["ExplorePage", { surface: "explore", posts: 1, users: 1, entries: 0 }],
-      ["CreateTweet", { surface: "other", posts: 0, users: 1, entries: 0 }]
+      ["older", "HomeTimeline", { surface: "forYou", posts: 8, users: 8, entries: 5 }],
+      ["older", "HomeLatestTimeline", { surface: "following", posts: 5, users: 5, entries: 5 }],
+      ["older", "TweetDetail", { surface: "post", posts: 10, users: 6, entries: 10 }],
+      ["older", "SearchTimeline", { surface: "search", posts: 9, users: 7, entries: 6 }],
+      ["older", "Bookmarks", { surface: "bookmarks", posts: 1, users: 1, entries: 1 }],
+      ["older", "UserOriginalsTimeline", { surface: "profile", posts: 5, users: 4, entries: 5 }],
+      ["older", "UserRepliesTimeline", { surface: "profile", posts: 12, users: 5, entries: 12 }],
+      ["older", "UserRepostsTimeline", { surface: "profile", posts: 12, users: 5, entries: 6 }],
+      ["older", "UserByScreenName", { surface: "profile", posts: 0, users: 1, entries: 0 }],
+      ["older", "UsersByRestIds", { surface: "profile", posts: 0, users: 1, entries: 0 }],
+      ["older", "BlueVerifiedFollowers", { surface: "profile", posts: 0, users: 6, entries: 0 }],
+      ["older", "FollowersYouKnow", { surface: "profile", posts: 0, users: 6, entries: 0 }],
+      ["older", "SidebarUserRecommendations", { surface: "other", posts: 0, users: 3, entries: 0 }],
+      ["older", "NotificationsTimeline", { surface: "notifications", posts: 5, users: 7, entries: 1 }],
+      ["older", "ExplorePage", { surface: "explore", posts: 1, users: 1, entries: 0 }],
+      ["older", "CreateTweet", { surface: "other", posts: 0, users: 1, entries: 0 }],
+      ["current", "HomeTimeline", { surface: "forYou", posts: 6, users: 6, entries: 5 }],
+      ["current", "TweetDetail", { surface: "post", posts: 10, users: 7, entries: 10 }],
+      ["current", "TweetResultByRestId", { surface: "post", posts: 1, users: 1, entries: 0 }],
+      ["current", "UserOriginalsTimeline", { surface: "profile", posts: 8, users: 5, entries: 6 }],
+      ["current", "UserByScreenName", { surface: "profile", posts: 0, users: 1, entries: 0 }],
+      ["current", "NotificationsTimeline", { surface: "notifications", posts: 2, users: 9, entries: 0 }],
+      ["current", "contentPageQuery", { surface: "other", posts: 31, users: 1, entries: 0 }]
     ] as const
-  )("%s, a real response: every post, person and entry, nothing failed", (operation, expected) => {
-    const parsed = parseResponse(operation, responseFixture(operation))
+  )("%s %s, a real response: every post, person and entry, nothing failed", (shape, operation, expected) => {
+    const parsed = parseResponse(operation, responseFixture(operation, 1, shape))
 
     assert.deepStrictEqual(
       {
@@ -38,47 +45,54 @@ describe("parseResponse", () => {
     )
   })
 
-  it.each(
-    [
-      ["HomeTimeline", { surface: "forYou", posts: 6, users: 6, entries: 5 }],
-      ["TweetDetail", { surface: "post", posts: 10, users: 7, entries: 10 }],
-      ["TweetResultByRestId", { surface: "post", posts: 1, users: 1, entries: 0 }],
-      ["UserOriginalsTimeline", { surface: "profile", posts: 8, users: 5, entries: 6 }],
-      ["UserByScreenName", { surface: "profile", posts: 0, users: 1, entries: 0 }],
-      ["NotificationsTimeline", { surface: "notifications", posts: 2, users: 9, entries: 0 }],
-      ["contentPageQuery", { surface: "other", posts: 31, users: 1, entries: 0 }]
-    ] as const
-  )("%s, a real response in X's current shape: every post, person and entry, nothing failed", (operation, expected) => {
-    const parsed = parseResponse(operation, responseFixture(operation, 1, "current"))
-
-    assert.deepStrictEqual(
-      {
-        surface: parsed.surface,
-        posts: parsed.posts.length,
-        users: parsed.users.length,
-        entries: parsed.entries.length,
-        failures: parsed.failures
-      },
-      { ...expected, failures: [] }
-    )
-  })
-
-  it("a feed's entries in X's current shape, in order, the ad marked", () => {
-    const parsed = parseResponse("HomeTimeline", responseFixture("HomeTimeline", 1, "current"))
-
-    assert.deepStrictEqual(parsed.entries.map((entry) => [entry.position, entry.postId, entry.promoted]), [
+  it.each<[Shape, Array<[number, string, boolean]>]>([
+    ["older", [
+      [1, "2130386563236884645", false],
+      [2, "2130039727850516645", false],
+      [3, "2130550183035924645", false],
+      [4, "2130431152882708645", false],
+      [5, "2130205130228756645", false]
+    ]],
+    ["current", [
       [1, "2131046285317238949", false],
       [2, "2130827627856916645", true],
       [3, "2131253588792438949", false],
       [4, "2130994842174484645", false],
       [5, "2131010340131958949", false]
-    ])
+    ]]
+  ])("%s: a feed's entries in the order X served them, an ad marked", (shape, expected) => {
+    const parsed = parseResponse("HomeTimeline", responseFixture("HomeTimeline", 1, shape))
+
+    assert.deepStrictEqual(
+      parsed.entries.map((entry): [number, string, boolean] => [entry.position, entry.postId, entry.promoted]),
+      expected
+    )
   })
 
-  it("the line X shows above a post, in X's current shape", () => {
-    const body = {
-      data: {
-        instructions: [{
+  it.each(
+    [
+      [
+        "older",
+        "HomeTimeline",
+        {
+          type: "TimelineAddEntries",
+          entries: [{
+            entryId: "promoted-tweet-1",
+            content: {
+              itemContent: {
+                tweet_results: { result: { rest_id: "2130205130228756645" } },
+                promotedMetadata: {},
+                socialContext: { text: "Liked by someone" }
+              }
+            }
+          }]
+        },
+        { promoted: true, socialContext: "Liked by someone" }
+      ],
+      [
+        "current",
+        "UserOriginalsTimeline",
+        {
           __typename: "TimelineAddEntries",
           entries: [{
             entry_id: "tweet-1",
@@ -89,13 +103,14 @@ describe("parseResponse", () => {
               }
             }
           }]
-        }]
-      }
-    }
+        },
+        { promoted: false, socialContext: "Pinned" }
+      ]
+    ] as const
+  )("%s: an ad and the line X shows above a post", (_shape, operation, instruction, expected) => {
+    const entries = parseResponse(operation, { data: { instructions: [instruction] } }).entries
 
-    assert.deepStrictEqual(parseResponse("UserOriginalsTimeline", body).entries, [
-      { postId: "2130205130228756645" as XPostId, position: 1, promoted: false, socialContext: "Pinned" }
-    ])
+    assert.deepStrictEqual(entries, [{ postId: "2130205130228756645" as XPostId, position: 1, ...expected }])
   })
 
   it("an analytics page's post in X's current shape: by the account signed in, its organic counts, quotes unknown", () => {
@@ -139,42 +154,6 @@ describe("parseResponse", () => {
     const body = { data: { __typename: "Tweet", rest_id: "1", legacy: {} } }
 
     assert.deepStrictEqual(parseResponse("HomeTimeline", body).failures, [])
-  })
-
-  it("a feed's entries in the order X served them", () => {
-    const parsed = parseResponse("HomeTimeline", responseFixture("HomeTimeline"))
-
-    assert.deepStrictEqual(parsed.entries.map((entry) => [entry.position, entry.postId]), [
-      [1, "2130386563236884645"],
-      [2, "2130039727850516645"],
-      [3, "2130550183035924645"],
-      [4, "2130431152882708645"],
-      [5, "2130205130228756645"]
-    ])
-  })
-
-  it("an ad and the line X shows above a post", () => {
-    const body = {
-      data: {
-        instructions: [{
-          type: "TimelineAddEntries",
-          entries: [{
-            entryId: "promoted-tweet-1",
-            content: {
-              itemContent: {
-                tweet_results: { result: { rest_id: "2130205130228756645" } },
-                promotedMetadata: {},
-                socialContext: { text: "Liked by someone" }
-              }
-            }
-          }]
-        }]
-      }
-    }
-
-    assert.deepStrictEqual(parseResponse("HomeTimeline", body).entries, [
-      { postId: "2130205130228756645" as XPostId, position: 1, promoted: true, socialContext: "Liked by someone" }
-    ])
   })
 
   it("a post that no longer fits: a failure with its path, and the rest still read", () => {
