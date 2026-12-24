@@ -69,7 +69,7 @@ export function SuggestedCard({
     []
   )
   return (
-    <DataCard title="Who X suggests you follow" line="Past 30 days, the most often first">
+    <DataCard title="Who X suggests you follow" line="Last 30 days, the most often first">
       {AsyncResult.isFailure(recommendations) ?
         <LoadProblem onRetry={onRetry}>Couldn't load who X suggests.</LoadProblem> :
         (

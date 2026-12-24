@@ -10,7 +10,7 @@ export function CaptureSetup() {
         <PuzzleIcon aria-hidden="true" /> Set up extension
       </Link>
       <Link to="/settings/devices" className={buttonVariants({ size: "sm", shape: "pill", variant: "outline" })}>
-        Pair browser
+        Pair the extension
       </Link>
     </>
   )

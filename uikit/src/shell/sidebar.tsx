@@ -109,7 +109,7 @@ const NEXT_THEME: Readonly<Record<ThemePreference, ThemePreference>> = {
   dark: "system",
   system: "light"
 }
-const THEME_NAMES = { light: "Light", dark: "Dark", system: "System" } as const
+const THEME_NAMES = { light: "Light", dark: "Dark", system: "Match system" } as const
 
 /** In the icon rail the segmented switch doesn't fit, so one button steps through the themes. */
 function RailThemeButton() {

@@ -80,7 +80,7 @@ function Conversation(
       )}
       <div className="flex flex-wrap items-center gap-1">
         {waiting.suggestionId === null && reply !== "never" && (
-          <Button variant="secondary" size="xs" onClick={write}>Draft reply</Button>
+          <Button variant="secondary" size="xs" onClick={write}>Draft a reply</Button>
         )}
         <Button size="xs" variant="ghost" onClick={ask}>
           <SparklesIcon aria-hidden="true" />Ask

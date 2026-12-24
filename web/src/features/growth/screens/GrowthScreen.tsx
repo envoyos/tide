@@ -76,7 +76,7 @@ function RangePicker({ days, onDays }: { readonly days: RangeDays; readonly onDa
     <SegmentedControl size="sm" value={String(days)} onValueChange={change} aria-label="Range">
       {RANGES.map((range) => (
         <SegmentedControlItem key={range} value={String(range)} className="px-2.5 text-[13px]">
-          {LABELS[range]}
+          {`Last ${LABELS[range]}`}
         </SegmentedControlItem>
       ))}
     </SegmentedControl>
@@ -182,7 +182,7 @@ function GrowthBody(
     const short = tickFormat(timeZone)
     return [{
       id: String(days),
-      description: `Past ${LABELS[days]}`,
+      description: `Last ${LABELS[days]}`,
       points: (view.followers?.points ?? []).map((point) => ({
         value: point.value,
         label: long.format(point.day),
@@ -265,7 +265,7 @@ function GrowthBody(
       </div>
       <Section title="Top posts" line={`By impressions on posts published in the last ${LABELS[days]}`}>
         {view.top.length === 0 ?
-          <p className="text-[14px] text-fg-muted">No posts in the past {LABELS[days]}.</p> :
+          <p className="text-[14px] text-fg-muted">No posts in the last {LABELS[days]}.</p> :
           <TopPostsTable rows={view.top} />}
       </Section>
     </div>

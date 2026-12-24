@@ -23,8 +23,8 @@ export const mixLine = (mix: FeedMix): string | null => {
 /** The windows the mix can be read over, as toggles. */
 export const MIX_WINDOWS = [
   { id: "1D", days: 1, description: "Today" },
-  { id: "7D", days: 7, description: "Past 7 days" },
-  { id: "30D", days: 30, description: "Past 30 days" }
+  { id: "7D", days: 7, description: "Last 7 days" },
+  { id: "30D", days: 30, description: "Last 30 days" }
 ] as const
 
 export type MixWindow = (typeof MIX_WINDOWS)[number]["days"]

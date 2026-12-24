@@ -46,7 +46,7 @@ export function MixCard({
   onRetry
 }: {
   readonly mix: AsyncResult.AsyncResult<FeedMix, unknown>
-  /** "Past 7 days". */
+  /** "Last 7 days". */
   readonly window: string
   readonly onRetry: () => void
 }) {

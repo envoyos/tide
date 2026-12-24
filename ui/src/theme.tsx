@@ -162,7 +162,7 @@ export function useTheme(): {
 const OPTIONS = [
   { value: "light", label: "Light", Icon: SunIcon },
   { value: "dark", label: "Dark", Icon: MoonIcon },
-  { value: "system", label: "System", Icon: MonitorIcon }
+  { value: "system", label: "Match system", Icon: MonitorIcon }
 ] as const
 
 /** Light, dark or follow the system, as a segmented control. */

@@ -157,7 +157,7 @@ export function SuggestionsScreen({ search, onSearch }: SuggestionsScreenProps) 
           icon={NO_ACCOUNTS_ICON}
           title="No X accounts yet"
           actions={<CaptureSetup />}
-          description="Pair your browser, then visit X while signed in to add an account."
+          description="Pair the extension, then visit X while signed in to add an account."
         />
       </Page>
     )

@@ -11,7 +11,7 @@ import { ByTagCard } from "../components/ByTagCard.tsx"
 import { SourcesCard } from "../components/SourcesCard.tsx"
 import type { WhatWorksSearch } from "../model/search.ts"
 
-const RANGES: ReadonlyArray<readonly [StatsDays, string]> = [["28", "28 days"], ["90", "90 days"]]
+const RANGES: ReadonlyArray<readonly [StatsDays, string]> = [["28", "Last 28 days"], ["90", "Last 90 days"]]
 
 function RangePicker({ days, onDays }: { readonly days: StatsDays; readonly onDays: (days: StatsDays) => void }) {
   const change = useCallback((value: string | null) => {

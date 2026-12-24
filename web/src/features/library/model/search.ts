@@ -38,10 +38,10 @@ export type LibrarySearch = typeof LibrarySearch.Type
 
 /** Each filter's choices, in the menu's order, with their labels. */
 export const SINCE: ReadonlyArray<readonly [Since, string]> = [
-  ["day", "Past day"],
-  ["week", "Past week"],
-  ["month", "Past month"],
-  ["quarter", "Past 3 months"]
+  ["day", "Last 24 hours"],
+  ["week", "Last 7 days"],
+  ["month", "Last 30 days"],
+  ["quarter", "Last 3 months"]
 ]
 export const MEDIA: ReadonlyArray<readonly [Media, string]> = [
   ["any", "Any media"],

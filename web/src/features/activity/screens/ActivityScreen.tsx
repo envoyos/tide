@@ -176,7 +176,7 @@ function ActivityContent({
           icon={CURSOR}
           title="No X accounts yet"
           actions={<CaptureSetup />}
-          description="Pair your browser, then visit X while signed in to add an account."
+          description="Pair the extension, then visit X while signed in to add an account."
         />
       </Page>
     )

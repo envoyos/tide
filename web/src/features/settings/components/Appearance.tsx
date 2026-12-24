@@ -9,7 +9,7 @@ import { ProfileAvatar } from "../../../components/ProfileAvatar.tsx"
 import { appName } from "../../../lib/identity.ts"
 
 const colors = Accent.literals
-const themes = [["light", "Light"], ["dark", "Dark"], ["system", "Use system setting"]] as const
+const themes = [["light", "Light"], ["dark", "Dark"], ["system", "Match system"]] as const
 
 export function Appearance() {
   const { preference, setPreference } = useTheme()

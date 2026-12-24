@@ -35,7 +35,7 @@ export interface TimePoint {
 export interface TimeRange {
   /** The toggle: "7D", "30D", "All". */
   readonly id: string
-  /** Under the headline while nothing is read: "Past 30 days". */
+  /** Under the headline while nothing is read: "Last 30 days". */
   readonly description: string
   readonly points: ReadonlyArray<TimePoint>
 }

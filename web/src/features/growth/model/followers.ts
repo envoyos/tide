@@ -25,9 +25,9 @@ export const openingOf = (text: string, max = 64): string => {
 }
 
 const RANGES = [
-  { id: "7D", days: 7, description: "Past 7 days" },
-  { id: "30D", days: 30, description: "Past 30 days" },
-  { id: "90D", days: 90, description: "Past 90 days" }
+  { id: "7D", days: 7, description: "Last 7 days" },
+  { id: "30D", days: 30, description: "Last 30 days" },
+  { id: "90D", days: 90, description: "Last 90 days" }
 ] as const
 
 /**

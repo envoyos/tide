@@ -127,7 +127,7 @@ function PersonBody({
           : "Draft a reply to their latest captured post"}
       >
         <MessageCircleIcon aria-hidden="true" />
-        Draft reply
+        Draft a reply
       </Button>
     </>
   ), [latest, person.handle, reply, scoped.length])
@@ -211,7 +211,7 @@ const SAMPLE_POSTS = (
 /**
  * A person: their profile, followers over time, everything that passed between them and the user's accounts, their
  * recent posts, and beside it how they stand with each account, their memory, and what X says about the account.
- * "Draft reply" drafts a reply for Home.
+ * "Draft a reply" drafts a reply for Home.
  */
 export function PersonScreen(
   { handle, memory, search }: {

@@ -22,10 +22,10 @@ const EMPTY_FOLLOWERS = { title: "Followers show after a few captures", line: "W
 
 function Charts({ days }: { readonly days: ReadonlyArray<HealthDay> }) {
   const reach = useMemo((): ReadonlyArray<TimeRange> => [
-    { id: "28D", description: "Past 28 days", points: reachPoints(days) }
+    { id: "28D", description: "Last 28 days", points: reachPoints(days) }
   ], [days])
   const followers = useMemo((): ReadonlyArray<TimeRange> => [
-    { id: "28D", description: "Past 28 days", points: followerPoints(days) }
+    { id: "28D", description: "Last 28 days", points: followerPoints(days) }
   ], [days])
   const usual = days[0]?.reachMedian28d ?? null
   return (

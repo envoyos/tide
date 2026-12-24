@@ -34,12 +34,12 @@ const FOLLOWERS = Array.from({ length: 60 }, (_, index) => {
 }, [])
 
 const RANGES: ReadonlyArray<TimeRange> = [
-  { id: "7D", description: "Past 7 days", points: FOLLOWERS.slice(-7) },
-  { id: "30D", description: "Past 30 days", points: FOLLOWERS.slice(-30) },
-  { id: "90D", description: "Past 90 days", points: FOLLOWERS }
+  { id: "7D", description: "Last 7 days", points: FOLLOWERS.slice(-7) },
+  { id: "30D", description: "Last 30 days", points: FOLLOWERS.slice(-30) },
+  { id: "90D", description: "Last 90 days", points: FOLLOWERS }
 ]
 
-const NO_RANGES: ReadonlyArray<TimeRange> = [{ id: "90D", description: "Past 90 days", points: [] }]
+const NO_RANGES: ReadonlyArray<TimeRange> = [{ id: "90D", description: "Last 90 days", points: [] }]
 const EMPTY = { title: "Your followers chart starts here", line: "A point lands each day tide sees your profile." }
 
 export default function TimeChart() {
