@@ -59,9 +59,11 @@ export function CopyField({
       )}
     >
       <code
+        // A block scrolls sideways, so the keyboard must be able to reach it.
+        {...(block ? { tabIndex: 0 } : {})}
         className={cn(
           "min-w-0 flex-1 font-mono text-[13px] leading-5 text-fg",
-          block ? "overflow-x-auto py-1.5 whitespace-pre" : "truncate"
+          block ? "overflow-x-auto rounded-md py-1.5 whitespace-pre focus-ring" : "truncate"
         )}
       >
         {value}

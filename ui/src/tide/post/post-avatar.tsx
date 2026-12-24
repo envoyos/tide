@@ -14,7 +14,7 @@ export function PostAvatar({
   className
 }: {
   readonly author: XUser | null
-  /** `md` (40px) beside a post, `xs` (20px) in a quoted post's byline. */
+  /** `md` (40px) beside a post, `xs` (20px) in a quoted post's byline, where only the name beside it links. */
   readonly size?: keyof typeof PIXELS
   readonly className?: string
 }) {
@@ -26,7 +26,9 @@ export function PostAvatar({
       {...(author?.avatarUrl ? { src: avatarSource(author.avatarUrl, PIXELS[size]) } : {})}
     />
   )
-  if (author === null) return image
+  // A quoted post's small avatar sits beside its author's name, which links to the same profile: one 24px target is
+  // enough, and two would crowd each other below the minimum target spacing.
+  if (author === null || size === "xs") return image
   return (
     <ProfileHoverCard
       user={author}

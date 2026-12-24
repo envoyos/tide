@@ -6,7 +6,9 @@ import { cn } from "../../lib/cn.ts"
 import { MentionHoverCard } from "./mention-hover-card.tsx"
 import { postTextParts } from "./post-text.ts"
 
-const LINK = "rounded-[3px] text-x-link decoration-x-link/40 underline-offset-2 hover:underline focus-ring"
+// Underlined, faintly, because colour alone doesn't set a link apart from the text around it in dark (WCAG 1.4.1).
+const LINK =
+  "rounded-[3px] text-x-link underline decoration-x-link/40 underline-offset-2 hover:decoration-x-link focus-ring"
 
 /**
  * A post's shown text with its links, mentions and tags linked to where X would take you; a mention shows who it names

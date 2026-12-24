@@ -72,7 +72,7 @@ function ReplyingTo({ post }: { readonly post: XPost }) {
           href={`https://x.com/${handle}`}
           target="_blank"
           rel="noreferrer"
-          className="rounded-[3px] text-x-link hover:underline focus-ring"
+          className="rounded-[3px] text-x-link underline decoration-x-link/40 underline-offset-2 hover:decoration-x-link focus-ring"
         >
           @{handle}
         </a>

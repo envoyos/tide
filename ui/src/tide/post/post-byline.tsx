@@ -36,7 +36,8 @@ export function PostByline({
           <>
             <ProfileHoverCard
               user={author}
-              className="min-w-0 truncate rounded-[3px] font-bold text-fg hover:underline"
+              // Links here are 24px tall, the minimum target, without changing the line.
+              className="-my-0.5 min-h-6 min-w-0 truncate rounded-[3px] py-0.5 font-bold text-fg hover:underline"
             >
               {author.name}
             </ProfileHoverCard>
@@ -49,7 +50,7 @@ export function PostByline({
         href={postUrl(post, author)}
         target="_blank"
         rel="noreferrer"
-        className="ms-1.5 shrink-0 rounded-[3px] text-fg-muted tabular hover:underline focus-ring"
+        className="-my-0.5 ms-1.5 min-h-6 min-w-6 shrink-0 rounded-[3px] py-0.5 text-center text-fg-muted tabular hover:underline focus-ring"
       >
         <time dateTime={at.toISOString()} title={format.dateTime(at, { weekday: true, year: "always" })}>
           {format.age(at, now)}
