@@ -52,4 +52,10 @@ describe("the shell on a desktop", () => {
     await userEvent.keyboard("{Enter}")
     expect(document.activeElement).toBe(document.querySelector("main"))
   })
+
+  it("names the palette for what it does: going to a view, setting or action", async () => {
+    await userEvent.click(page.getByRole("button", { name: "Go to" }))
+    await expect.element(page.getByRole("dialog", { name: "Go to" })).toBeVisible()
+    await userEvent.keyboard("{Escape}")
+  })
 })

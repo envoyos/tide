@@ -29,13 +29,13 @@ export function Sidebar({ waitingCount, onSearch, onNavigate }: {
       <button
         type="button"
         onClick={onSearch}
-        aria-label="Search and commands"
-        title="Search and commands"
+        aria-label="Go to"
+        title="Go to a view, setting or action"
         aria-keyshortcuts="Meta+K Control+K"
         className="flex h-10 shrink-0 items-center gap-3 rounded-full bg-field px-3 text-[14px] text-fg-muted outline-none focus-ring hover:bg-bg-3 md:max-lg:size-11 md:max-lg:justify-center"
       >
         <HugeiconsIcon icon={Search01Icon} aria-hidden="true" className="size-5" />
-        <span className="md:max-lg:hidden">Search</span>
+        <span className="md:max-lg:hidden">Go to</span>
       </button>
       <nav aria-label="Views" className="flex flex-col items-start md:max-lg:items-center">
         {SCREENS.map(({ to, label }) => {
