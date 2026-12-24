@@ -5,14 +5,17 @@ image=${1:?Pass a local Tide image}
 name="tide-proof-$(openssl rand -hex 6)"
 cleanup() {
   docker rm -fv "$name-app" "$name-db" >/dev/null 2>&1 || true
-  docker network rm "$name" >/dev/null
+  # A failed removal must not replace the exit code of the check that failed.
+  docker network rm "$name" >/dev/null || true
 }
 docker network create --internal "$name" >/dev/null
 trap cleanup EXIT
 docker run -d --name "$name-db" --network "$name" --network-alias postgres \
-  -e POSTGRES_HOST_AUTH_METHOD=trust pgvector/pgvector:1.0.0-pg19-trixie >/dev/null
+  -e POSTGRES_HOST_AUTH_METHOD=trust \
+  pgvector/pgvector:1.0.0-pg19-trixie@sha256:982950097fbc56a7e66f3e2a064d767c7421bd58cf879d9ea1e4be403e2bb837 >/dev/null
 for i in {1..60}; do
   if docker exec "$name-db" pg_isready -h 127.0.0.1 -U postgres >/dev/null; then break; fi
+  if ((i == 60)); then echo "PostgreSQL did not start" >&2; exit 1; fi
   sleep 1
 done
 sql() { docker exec -i "$name-db" psql -XqAt -v ON_ERROR_STOP=1 -U postgres "$@"; }
@@ -68,3 +71,8 @@ for(const [path,status] of Object.entries({"/health/live":204,"/health":503,"/li
  console.log(path,result)
 }
 JS
+# Run the image's own HEALTHCHECK command, so a broken probe fails here and not on a host.
+probe=()
+while IFS= read -r arg; do probe+=("$arg"); done < <(docker inspect --format \
+  '{{range slice .Config.Healthcheck.Test 1}}{{println .}}{{end}}' "$image")
+docker exec "$name-app" "${probe[@]}"
