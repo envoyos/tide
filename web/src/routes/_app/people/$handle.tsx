@@ -1,9 +1,15 @@
+/**
+ * The page for one person, with their memory.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { useAtomValue } from "@effect/atom-react/Hooks"
 import { XHandle } from "@envoyos/tide-domain/accounts/Account"
 import { createFileRoute, notFound } from "@tanstack/react-router"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import * as Schema from "effect/Schema"
 import { useMemo } from "react"
+
 import { accountsAtom } from "../../../atoms/accounts.ts"
 import { personAtom } from "../../../atoms/people.ts"
 import { MemorySection } from "../../../features/memory/components/MemorySection.tsx"
@@ -14,10 +20,18 @@ import { pageTitle } from "../../../lib/documentHead.ts"
 
 const isHandle = Schema.is(XHandle)
 
+/**
+ * Shows one person by X handle. A value that isn't a handle shows the not-found screen. Loads the person and the
+ * accounts before showing; the memory section appears once the person's X user ID is known.
+ * @stability unstable
+ * @category navigation
+ * @since 0.0.1
+ */
 export const Route = createFileRoute("/_app/people/$handle")({
   params: {
     parse: ({ handle }) => {
       if (!isHandle(handle)) throw notFound()
+
       return { handle }
     },
     stringify: ({ handle }) => ({ handle })
@@ -38,5 +52,6 @@ function PersonRoute() {
     () => xUserId === null ? undefined : <MemorySection scope="person" xUserId={xUserId} />,
     [xUserId]
   )
+
   return <PersonScreen search={search} handle={handle} memory={memory} />
 }

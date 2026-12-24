@@ -1,8 +1,14 @@
+/**
+ * The Growth Niche page: what the account's niche posts, over a window.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { createFileRoute } from "@tanstack/react-router"
 import * as Option from "effect/Option"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import * as Schema from "effect/Schema"
 import { useCallback } from "react"
+
 import { scopedAccountsAtom } from "../../../atoms/accounts.ts"
 import { settingsAtom } from "../../../atoms/settings.ts"
 import { accountFeedAtoms } from "../../../features/growth/atoms/feed.ts"
@@ -12,6 +18,14 @@ import { NicheScreen } from "../../../features/growth/screens/NicheScreen.tsx"
 import { browserRegistry, preload } from "../../../lib/atomRegistry.ts"
 import { pageTitle } from "../../../lib/documentHead.ts"
 
+/**
+ * Reads the account and window from the search, dropping params that don't decode. Before showing, it loads the chosen
+ * account's (or the first's) feed for the window, 7 days unless a known window is picked, so its cards land together. A
+ * change replaces the history entry.
+ * @stability unstable
+ * @category navigation
+ * @since 0.0.1
+ */
 export const Route = createFileRoute("/_app/growth/niche")({
   validateSearch: (search: Record<string, unknown>): NicheSearch =>
     Option.getOrElse(Schema.decodeUnknownOption(NicheSearch)(search), () => ({})),
@@ -22,6 +36,7 @@ export const Route = createFileRoute("/_app/growth/niche")({
     preload([scopedAccountsAtom, settingsAtom]).then(() => {
       const accounts = browserRegistry.get(scopedAccountsAtom)
       if (!AsyncResult.isSuccess(accounts)) return
+
       const account = accounts.value.find((entry) => entry.id === deps.account) ?? accounts.value[0]
       const days = MIX_WINDOWS.find((window) => window.days === deps.days)?.days ?? 7
       if (account === undefined) return
@@ -36,5 +51,6 @@ function NicheRoute() {
   const search = Route.useSearch()
   const navigate = Route.useNavigate()
   const onSearch = useCallback((next: NicheSearch) => void navigate({ search: next, replace: true }), [navigate])
+
   return <NicheScreen search={search} onSearch={onSearch} />
 }

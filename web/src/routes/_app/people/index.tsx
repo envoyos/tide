@@ -1,12 +1,25 @@
+/**
+ * The People page: people the owner interacts with on X.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { createFileRoute } from "@tanstack/react-router"
 import * as Schema from "effect/Schema"
 import { useCallback } from "react"
+
 import { scopedAccountsAtom } from "../../../atoms/accounts.ts"
 import { type PeopleSearch, PeopleSearch as PeopleSearchSchema } from "../../../features/people/model/lists.ts"
 import { PeopleScreen } from "../../../features/people/screens/PeopleScreen.tsx"
 import { preload } from "../../../lib/atomRegistry.ts"
 import { pageTitle } from "../../../lib/documentHead.ts"
 
+/**
+ * Validates the list and search, and loads the scoped accounts before showing. A list or search change replaces the
+ * history entry, so Back leaves the page.
+ * @stability unstable
+ * @category navigation
+ * @since 0.0.1
+ */
 export const Route = createFileRoute("/_app/people/")({
   validateSearch: Schema.toStandardSchemaV1(PeopleSearchSchema),
   head: () => ({ meta: [{ title: pageTitle("People") }] }),
@@ -19,5 +32,6 @@ function PeopleRoute() {
   const search = Route.useSearch()
   const navigate = Route.useNavigate()
   const change = useCallback((next: PeopleSearch) => void navigate({ search: next, replace: true }), [navigate])
+
   return <PeopleScreen search={search} onSearch={change} />
 }

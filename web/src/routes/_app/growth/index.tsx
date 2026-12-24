@@ -1,8 +1,14 @@
+/**
+ * The Growth overview page: every account's figures and goals.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { createFileRoute } from "@tanstack/react-router"
 import * as Option from "effect/Option"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import * as Schema from "effect/Schema"
 import { useCallback } from "react"
+
 import { scopedAccountsAtom } from "../../../atoms/accounts.ts"
 import { settingsAtom } from "../../../atoms/settings.ts"
 import { scopedGrowthAtom } from "../../../features/growth/atoms/growth.ts"
@@ -12,6 +18,14 @@ import { GrowthScreen } from "../../../features/growth/screens/GrowthScreen.tsx"
 import { browserRegistry, preload } from "../../../lib/atomRegistry.ts"
 import { pageTitle } from "../../../lib/documentHead.ts"
 
+/**
+ * Reads the account and range from the search; a range that no longer reads, as in an old link, falls back to 7 days
+ * rather than an error page. Before showing, it loads the scoped growth and each verified account's goal, so every
+ * figure lands together. A range change replaces the history entry.
+ * @stability unstable
+ * @category navigation
+ * @since 0.0.1
+ */
 export const Route = createFileRoute("/_app/growth/")({
   // A range that no longer reads (an old link) falls back to 7 days, never an error page.
   validateSearch: (search: Record<string, unknown>): GrowthSearch =>
@@ -28,6 +42,7 @@ export const Route = createFileRoute("/_app/growth/")({
     preload([scopedAccountsAtom, settingsAtom, scopedGrowthAtom]).then(() => {
       const accounts = browserRegistry.get(scopedAccountsAtom)
       if (!AsyncResult.isSuccess(accounts)) return
+
       return preload(
         accounts.value.filter((account) => account.verifiedAt !== null).map((account) => goalAtom(account.id))
       )
@@ -40,5 +55,6 @@ function OverviewRoute() {
   const search = Route.useSearch()
   const navigate = Route.useNavigate()
   const change = useCallback((next: GrowthSearch) => void navigate({ search: next, replace: true }), [navigate])
+
   return <GrowthScreen search={search} onSearch={change} />
 }

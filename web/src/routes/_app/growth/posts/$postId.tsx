@@ -1,3 +1,8 @@
+/**
+ * The page for one post's results, with its memory and Repurpose.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { useAtomSet, useAtomValue } from "@effect/atom-react/Hooks"
 import type { Account } from "@envoyos/tide-domain/accounts/Account"
 import { XPostId } from "@envoyos/tide-domain/Ids"
@@ -5,6 +10,7 @@ import { createFileRoute, notFound } from "@tanstack/react-router"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import * as Schema from "effect/Schema"
 import { useCallback, useMemo } from "react"
+
 import { accountsAtom, scopedAccountsAtom } from "../../../../atoms/accounts.ts"
 import { askSheetAtom } from "../../../../atoms/askSheet.ts"
 import { settingsAtom } from "../../../../atoms/settings.ts"
@@ -16,11 +22,20 @@ import { pageTitle } from "../../../../lib/documentHead.ts"
 
 const isPostId = Schema.is(XPostId)
 
+/**
+ * Shows one post's results. An identifier X never made shows the not-found screen inside the frame. Loads the scoped
+ * accounts, settings and the post's story before showing. Repurpose opens Ask's sheet with prompts for each kind the
+ * post can become and for each other account.
+ * @stability unstable
+ * @category navigation
+ * @since 0.0.1
+ */
 export const Route = createFileRoute("/_app/growth/posts/$postId")({
   params: {
     // An id X never made can't be a post of the user's: the not-found screen, inside the frame, says so.
     parse: ({ postId }) => {
       if (!isPostId(postId)) throw notFound()
+
       return { postId }
     },
     stringify: ({ postId }) => ({ postId })
@@ -57,5 +72,6 @@ function PostStoryRoute() {
       intent: "repurpose",
       starters: startersFor(account, AsyncResult.isSuccess(accounts) ? accounts.value : [])
     }), [accounts, openAsk, postId])
+
   return <PostStoryScreen postId={postId} memory={memory} onRepurpose={repurpose} />
 }

@@ -1,12 +1,25 @@
+/**
+ * The Library page: saved posts and drafts, searched and filtered.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { createFileRoute } from "@tanstack/react-router"
 import * as Schema from "effect/Schema"
 import { useCallback } from "react"
+
 import { scopedAccountsAtom } from "../../../atoms/accounts.ts"
 import { type LibrarySearch, LibrarySearch as LibrarySearchSchema } from "../../../features/library/model/search.ts"
 import { LibraryScreen } from "../../../features/library/screens/LibraryScreen.tsx"
 import { preload } from "../../../lib/atomRegistry.ts"
 import { pageTitle } from "../../../lib/documentHead.ts"
 
+/**
+ * Validates the search and filters, and loads the scoped accounts before showing. A search or filter change replaces
+ * the history entry, so Back leaves the library.
+ * @stability unstable
+ * @category navigation
+ * @since 0.0.1
+ */
 export const Route = createFileRoute("/_app/library/")({
   validateSearch: Schema.toStandardSchemaV1(LibrarySearchSchema),
   head: () => ({ meta: [{ title: pageTitle("Library") }] }),
@@ -19,5 +32,6 @@ function LibraryRoute() {
   const search = Route.useSearch()
   const navigate = Route.useNavigate()
   const change = useCallback((next: LibrarySearch) => void navigate({ search: next, replace: true }), [navigate])
+
   return <LibraryScreen search={search} onSearch={change} />
 }
