@@ -157,7 +157,7 @@ function Overview(
     undefined
   return (
     <div className="grid min-w-0 gap-7">
-      <section className="grid min-w-0 gap-3">
+      <section className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3">
         <div className="flex flex-wrap items-center justify-between gap-x-4">
           <h2 className="text-lg font-bold max-sm:sr-only">Your accounts</h2>
           <div className="flex items-center gap-4 max-sm:w-full max-sm:justify-between">

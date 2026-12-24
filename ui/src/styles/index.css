@@ -295,6 +295,14 @@
   }
 }
 
+/*
+ * torph measures each morphing text with empty probes placed 100px right of and below it. Clipped, they still measure,
+ * but a number near the screen's edge no longer widens the page.
+ */
+[torph-text] > i {
+  overflow: clip;
+}
+
 .ts-chart:focus:not(:focus-visible),
 .ts-chart-host:focus:not(:focus-visible) {
   outline: none;

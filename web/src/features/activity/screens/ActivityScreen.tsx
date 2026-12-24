@@ -27,9 +27,12 @@ import { VideosView } from "../components/VideosView.tsx"
 import { type ActivitySearch, type ActivityView, type Dwell, toggledKind, VIEWS, withSearch } from "../model/search.ts"
 
 const CURSOR = <MousePointerIcon />
+// Shaped as the tabs are, so the five fit a phone's width.
 const SAMPLE_TABS = (
-  <div className="flex h-11 gap-6">
-    {VIEWS.map(([view, label]) => <span key={view} className="h-5 self-center">{label}</span>)}
+  <div className="flex h-11">
+    {VIEWS.map(([view, label]) => (
+      <span key={view} className="h-5 min-w-0 flex-auto self-center px-1 text-center max-sm:text-[12px]">{label}</span>
+    ))}
   </div>
 )
 

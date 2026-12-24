@@ -144,11 +144,13 @@ export function WeekHeatmap({
 
   return (
     <div className={cn("flex min-w-0 flex-col gap-3", className)}>
+      {/* A skeleton fills each empty cell with a line of text to measure: clipped, it never widens the page. The margin
+      keeps the focus ring. */}
       <table
         ref={table}
         aria-label={label}
         onPointerLeave={leave}
-        className="w-full table-fixed border-separate border-spacing-0.5"
+        className="w-full table-fixed border-separate border-spacing-0.5 overflow-x-clip [overflow-clip-margin:4px]"
       >
         <thead aria-hidden="true">
           <tr>

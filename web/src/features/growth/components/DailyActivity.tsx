@@ -43,7 +43,7 @@ export function DailyActivity({ rows }: { readonly rows: ReturnType<typeof activ
   const partial = rows.some((row) => row.metrics.has(selected) && (row.coverage.get(selected) ?? 0) < row.accountCount)
   const reported = points.filter((point) => point.value !== undefined)
   return (
-    <section className="relative grid min-w-0 gap-4 rounded-2xl border border-divider bg-bg-2 p-4 sm:p-5">
+    <section className="relative grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 rounded-2xl border border-divider bg-bg-2 p-4 sm:p-5">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-[16px] font-semibold">Daily activity</h2>
