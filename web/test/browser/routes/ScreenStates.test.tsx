@@ -108,7 +108,8 @@ describe("AI that can't run says so before anything is asked", () => {
 
     await unmountAll()
     await open("/asks")
-    await expect.element(page.getByRole("heading", { name: /^Today/ })).toBeVisible()
+    // The newest sample ask is hours old, so its day reads "Today" or, just after midnight, "Yesterday".
+    await expect.element(page.getByRole("heading", { level: 2 }).first()).toBeVisible()
     await expect.element(settingsLink()).not.toBeInTheDocument()
   })
 })
