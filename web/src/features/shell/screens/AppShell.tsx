@@ -1,7 +1,7 @@
 import { useAtomMount, useAtomValue } from "@effect/atom-react/Hooks"
 import { Outlet } from "@tanstack/react-router"
 import type * as Atom from "effect/reactivity/Atom"
-import { type ReactNode, useCallback, useState } from "react"
+import { type MouseEvent, type ReactNode, useCallback, useRef, useState } from "react"
 import { deferred, idle } from "../../../components/Deferred.tsx"
 import { useSendKeptDones } from "../../../hooks/useWaitingDone.ts"
 import { liveEventAtom } from "../../../lib/live.ts"
@@ -47,13 +47,31 @@ function Frame({ waitingCountAtom, links, ask }: ShellProps) {
   if (searching && !loaded) setLoaded(true)
   useAtomMount(liveEventAtom)
   useSendKeptDones()
+  const main = useRef<HTMLElement>(null)
+  // Focus, not only scroll, so the next Tab starts inside the page; the hash would also add a history entry.
+  const skipToMain = useCallback((event: MouseEvent) => {
+    event.preventDefault()
+    main.current?.focus()
+  }, [])
 
   return (
     <div className="flex min-h-dvh bg-bg">
+      <a
+        href="#main"
+        onClick={skipToMain}
+        className="sr-only rounded-full bg-bg text-[15px] font-medium text-fg shadow-raised focus-ring focus:not-sr-only focus:px-4 focus:py-2 focus:fixed focus:start-3 focus:top-[calc(env(safe-area-inset-top)+0.75rem)] focus:z-50"
+      >
+        Skip to content
+      </a>
       <aside className="sticky top-0 hidden h-dvh w-[76px] shrink-0 overflow-y-auto border-e border-divider [scrollbar-width:thin] md:block lg:w-[252px]">
         <Sidebar waitingCount={waitingCount} onSearch={search} />
       </aside>
-      <main className="flex min-w-0 flex-1 flex-col pt-[env(safe-area-inset-top)]">
+      <main
+        ref={main}
+        id="main"
+        tabIndex={-1}
+        className="flex min-w-0 flex-1 flex-col pt-[env(safe-area-inset-top)] outline-none"
+      >
         <div className="sticky top-0 z-30">
           <ConnectionNote />
         </div>
