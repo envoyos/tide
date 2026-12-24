@@ -1,8 +1,14 @@
+/**
+ * The library's saved posts page.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import type { SavedPost } from "@envoyos/tide-domain/library/PostCard"
 import { Empty } from "@envoyos/tide-ui/empty"
 import { LoadProblem } from "@envoyos/tide-ui/tide/load-problem"
 import { BookmarkIcon, BrainIcon } from "lucide-react"
 import { useState } from "react"
+
 import { ChoiceSelect } from "../../../components/ChoiceSelect.tsx"
 import { usePaged } from "../../../hooks/usePaged.ts"
 import { appName } from "../../../lib/identity.ts"
@@ -25,7 +31,12 @@ const contextOf = (saved: SavedPost) => (
   </>
 )
 
-/** The posts the user saved: bookmarked on X, or remembered in tide. */
+/**
+ * The posts the user saved: bookmarked on X, or remembered in tide.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function SavedScreen() {
   const list = usePaged(savedPages.pages, savedPages.page, "{}")
 

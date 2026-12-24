@@ -1,12 +1,23 @@
+/**
+ * The library toolbar's author filter.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { Button } from "@envoyos/tide-ui/button"
 import { Input } from "@envoyos/tide-ui/input"
 import { cn } from "@envoyos/tide-ui/lib/cn"
 import { Popover, PopoverContent, PopoverTrigger } from "@envoyos/tide-ui/popover"
 import { type ChangeEvent, type FormEvent, useCallback, useState } from "react"
+
 import { authorOf } from "../model/search.ts"
 import { PILL } from "./FilterSelect.tsx"
 
-/** The author filter: a pill that opens a field for a handle; empty turns it off. */
+/**
+ * The author filter: a pill that opens a field for a handle; empty turns it off.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function AuthorFilter({
   author,
   onChange

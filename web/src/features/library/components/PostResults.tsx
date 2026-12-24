@@ -1,7 +1,13 @@
+/**
+ * Lists of posts as X shows them, and their loading skeleton.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import type { PostCard as PostCardData } from "@envoyos/tide-domain/library/PostCard"
 import { Skeleton } from "@envoyos/tide-ui/skeleton"
 import { PostCard } from "@envoyos/tide-ui/tide/post/post-card"
 import { type ReactNode, useMemo } from "react"
+
 import { ListFooter } from "../../../components/ListFooter.tsx"
 import { PostLink } from "../../../components/RouteLinks.tsx"
 import { WindowList } from "../../../components/WindowList.tsx"
@@ -12,7 +18,12 @@ import { SAMPLE_POST } from "../../../lib/samples.ts"
 const SAMPLE_CARD = <PostCard card={SAMPLE_POST} />
 const MORE = <Skeleton loading label="Loading more posts">{SAMPLE_CARD}</Skeleton>
 
-/** The skeleton of a list of posts: three cards. */
+/**
+ * The skeleton of a list of posts: three cards.
+ * @stability unstable
+ * @category constants
+ * @since 0.0.1
+ */
 export const POSTS_LOADING = (
   <Skeleton loading label="Loading posts">
     <div className="flex w-full min-w-0 flex-col">
@@ -26,10 +37,16 @@ export const POSTS_LOADING = (
 function Result({ card, context }: { readonly card: PostCardData; readonly context?: ReactNode }) {
   const link = useMemo(() => <PostLink postId={card.post.id} />, [card.post.id])
   const ask = useAskAbout(card.post.id)
+
   return <PostCard card={card} link={link} onAsk={ask} {...(context === undefined ? {} : { context })} />
 }
 
-/** Posts as X shows them, each opening its page in the library; only those near the screen are mounted. */
+/**
+ * Posts as X shows them, each opening its page in the library; only those near the screen are mounted.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function PostResults<A>({
   list,
   items,
@@ -47,10 +64,12 @@ export function PostResults<A>({
   const render = useMemo(
     () => (item: A) => {
       const context = contextOf?.(item)
+
       return <Result card={cardOf(item)} {...(context === undefined ? {} : { context })} />
     },
     [cardOf, contextOf]
   )
+
   return (
     <div className="flex w-full min-w-0 flex-col">
       <WindowList gap={0} items={items} keyOf={keyOf} estimate={240} render={render} label={label} />

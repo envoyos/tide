@@ -1,7 +1,13 @@
+/**
+ * The library's frame: the tabs between every post and the saved ones.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { cn } from "@envoyos/tide-ui/lib/cn"
 import { Link } from "@tanstack/react-router"
 import { BookmarkIcon, LibraryIcon } from "lucide-react"
 import type { ReactNode } from "react"
+
 import { PAGE_WIDTH } from "../../../components/layout/Page.tsx"
 
 const ITEM = cn(
@@ -10,7 +16,12 @@ const ITEM = cn(
 )
 const EXACT = { exact: true, includeSearch: false } as const
 
-/** The library's two lists: every post, and the ones the user saved. */
+/**
+ * The library's two lists: every post, and the ones the user saved.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function LibraryLayout({ children }: { readonly children: ReactNode }) {
   return (
     <div className={cn(PAGE_WIDTH.column, "flex flex-1 flex-col pb-28 md:pb-12")}>

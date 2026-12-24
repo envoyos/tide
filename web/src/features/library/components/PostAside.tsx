@@ -1,3 +1,8 @@
+/**
+ * The post page's side panel: growth, sightings and what each account did.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import type { AccountId } from "@envoyos/tide-domain/Ids"
 import type { PostDetail } from "@envoyos/tide-domain/library/PostCard"
 import { numbers } from "@envoyos/tide-ui/format"
@@ -11,12 +16,19 @@ const rate = (value: number) =>
   value < 10 ? numbers.number(value, { fractionDigits: 1 }) : numbers.compact(Math.round(value))
 const hoursWords = (hours: number) => {
   const whole = Math.max(1, Math.round(hours))
+
   return whole === 1 ? "1 hour" : `${whole} hours`
 }
 
-/** A titled card of the post's side panel. */
+/**
+ * A titled card of the post's side panel.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function AsideCard({ title, children }: { readonly title: string; readonly children: ReactNode }) {
   const id = useId()
+
   return (
     <section aria-labelledby={id} className="flex flex-col gap-2 rounded-[14px] bg-bg p-4 shadow-card dark:bg-bg-2">
       <h2 id={id} className="text-[15px] leading-5 font-semibold text-fg">{title}</h2>
@@ -40,6 +52,9 @@ const REPOST = <Repeat2Icon aria-hidden="true" />
 
 /**
  * The post page's side: how fast it is growing, where each account saw it, and what each account did to it.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
  */
 export function PostAside({
   detail,
@@ -54,6 +69,7 @@ export function PostAside({
   )
   const states = detail.states.flatMap((state) => {
     const account = refs.get(state.accountId as AccountId)
+
     return account === undefined ? [] : [{ ...state, account }]
   })
 

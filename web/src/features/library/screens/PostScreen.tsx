@@ -1,3 +1,8 @@
+/**
+ * A post's page in the library, and the page for a post the library doesn't hold.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { useAtomRefresh, useAtomValue } from "@effect/atom-react/Hooks"
 import type { Account } from "@envoyos/tide-domain/accounts/Account"
 import type { XPostId } from "@envoyos/tide-domain/Ids"
@@ -15,6 +20,7 @@ import { Link } from "@tanstack/react-router"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { ChevronRightIcon, ExternalLinkIcon, MessageCircleIcon, SearchIcon } from "lucide-react"
 import { type ReactNode, useCallback, useId, useMemo, useState } from "react"
+
 import { accountsAtom } from "../../../atoms/accounts.ts"
 import { settingsAtom } from "../../../atoms/settings.ts"
 import { DraftReplyDialog } from "../../../components/DraftReplyDialog.tsx"
@@ -64,6 +70,7 @@ const NO_AUTHOR = <Crumbs author={null} />
 
 function Section({ title, children }: { readonly title: string; readonly children: ReactNode }) {
   const id = useId()
+
   return (
     <section aria-labelledby={id} className="flex flex-col gap-3">
       <h2 id={id} className="px-0.5 text-[17px] leading-6 font-semibold tracking-[-0.01em] text-fg">{title}</h2>
@@ -113,6 +120,7 @@ function PostBody({
       new Map(
         accounts.flatMap((account) => {
           const ref = refs.get(account.id)
+
           return account.xUserId === null || ref === undefined ? [] : [[account.xUserId as string, ref] as const]
         })
       ),
@@ -184,7 +192,12 @@ function PostBody({
   )
 }
 
-/** The page of a post the library doesn't hold: someone else's, unseen, or a link that was mistyped. */
+/**
+ * The page of a post the library doesn't hold: someone else's, unseen, or a link that was mistyped.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function PostMissing() {
   return (
     <Page title="Post" sub={NO_AUTHOR}>
@@ -217,6 +230,7 @@ function PostContent({ id, memory }: {
     const missing = detail.cause.reasons.some((reason) =>
       reason._tag === "Fail" && (reason.error as { readonly _tag?: string })._tag === "NotFound"
     )
+
     return missing ?
       <PostMissing /> :
       (
@@ -232,6 +246,7 @@ function PostContent({ id, memory }: {
       </Page>
     )
   }
+
   return (
     <PostBody
       detail={detail.value}
@@ -242,6 +257,13 @@ function PostContent({ id, memory }: {
   )
 }
 
+/**
+ * A post's page in the library. A post the server doesn't know shows `PostMissing`, and any other failure a
+ * retryable problem. `memory` is the post's memory panel, which the route passes in.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function PostScreen(props: Parameters<typeof PostContent>[0]) {
   return <PostContent {...props} />
 }

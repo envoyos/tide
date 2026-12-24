@@ -1,3 +1,8 @@
+/**
+ * The library page: every post the owner's accounts saw, searched and filtered from the URL.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { useAtomRefresh, useAtomValue } from "@effect/atom-react/Hooks"
 import type { Account } from "@envoyos/tide-domain/accounts/Account"
 import type { PostCard } from "@envoyos/tide-domain/library/PostCard"
@@ -7,6 +12,7 @@ import { LoadProblem } from "@envoyos/tide-ui/tide/load-problem"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { LibraryIcon, SearchIcon } from "lucide-react"
 import { useCallback, useMemo } from "react"
+
 import { accountsAtom, accountScopeAtom } from "../../../atoms/accounts.ts"
 import { CaptureSetup } from "../../../components/CaptureSetup.tsx"
 import { usePaged } from "../../../hooks/usePaged.ts"
@@ -28,6 +34,9 @@ const cardOf = (card: PostCard) => card
  * The library: every post the user's accounts saw, searched by words and filtered by account, author, time, media,
  * likes, what the user did and where X showed it, all from the URL; newest first, or by relevance with words. With
  * some accounts picked in the sidebar, only posts they saw.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
  */
 export function LibraryScreen({
   search,

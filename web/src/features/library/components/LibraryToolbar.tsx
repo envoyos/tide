@@ -1,3 +1,8 @@
+/**
+ * The library's search field and filter pills.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import type { Account } from "@envoyos/tide-domain/accounts/Account"
 import type { AccountId } from "@envoyos/tide-domain/Ids"
 import type { Surface } from "@envoyos/tide-domain/x/Surface"
@@ -31,6 +36,9 @@ const TYPING_MS = 300
 /**
  * The library's search: the words (searched as the user pauses typing), then each filter as a pill, and a way to clear
  * them all. `accounts` are the ones the sidebar shows: with fewer than two, the account filter steps aside.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
  */
 export function LibraryToolbar({
   search,
@@ -57,7 +65,9 @@ export function LibraryToolbar({
   const count = filtersOn(search)
   useEffect(() => {
     if (words.trim() === (search.q ?? "")) return
+
     const timer = setTimeout(() => onChange({ q: words.trim() }), TYPING_MS)
+
     return () => clearTimeout(timer)
   }, [words, search.q, onChange])
   const type = useCallback((event: ChangeEvent<HTMLInputElement>) => setWords(event.currentTarget.value), [])
