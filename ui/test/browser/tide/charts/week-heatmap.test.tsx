@@ -15,6 +15,8 @@ const BEST = [{ weekday: 1, hour: 21 }, { weekday: 2, hour: 9 }]
 
 const readingOf = async (hourCycle: "h23" | "h12") => {
   const host = document.createElement("div")
+  // An earlier test file can leave the pointer where a cell renders, and hovering a cell reads that cell instead.
+  host.style.pointerEvents = "none"
   const root = mount(host)
   await act(async () =>
     root.render(
