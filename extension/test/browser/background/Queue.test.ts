@@ -313,7 +313,13 @@ it.effect("a batch Tide keeps failing on: backed off, set aside after five tries
       [1, 0, "failing", true]
     )
     assert.deepStrictEqual([setAside.queued.records, setAside.setAside], [0, 1])
-    assert.deepStrictEqual([resent.queued.records, resent.setAside, resent.lastUpload !== null], [0, 0, true])
+    assert.deepStrictEqual(
+      [resent.queued.records, resent.setAside, resent.lastUpload],
+      [0, 0, {
+        at: Date.UTC(2026, 11, 9, 4),
+        kept: 1
+      }]
+    )
   }))
 
 it.effect("Tide unreachable for longer than it takes to set a batch aside: the batch stays queued", () =>

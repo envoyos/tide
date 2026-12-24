@@ -8,13 +8,10 @@ describe("viewerIdOf", () => {
     ["quoted", "\"u=42\"", "42"],
     ["something else", "v%3D42", null],
     ["not numeric", "u%3Dabc", null],
-    ["badly encoded", "u%3", null]
+    ["badly encoded", "u%3", null],
+    ["no cookie (signed out)", undefined, null]
   ])("%s", (_name, cookie, expected) => {
     assert.strictEqual(viewerIdOf(cookie), expected)
-  })
-
-  it("no cookie (signed out): none", () => {
-    assert.strictEqual(viewerIdOf(undefined), null)
   })
 })
 
@@ -29,19 +26,12 @@ describe("twidOf", () => {
 })
 
 describe("handleFor", () => {
-  it("a page opened as the account signed in now: its handle", () => {
-    assert.strictEqual(handleFor("sample123", "42", "42"), "sample123")
-  })
-
-  it("a page opened as another account (switched in another tab): no handle", () => {
-    assert.isUndefined(handleFor("sample123", "42", "43"))
-  })
-
-  it("a page that couldn't tell which account it was opened as: no handle", () => {
-    assert.isUndefined(handleFor("sample123", null, "42"))
-  })
-
-  it("signed out: no handle", () => {
-    assert.isUndefined(handleFor("sample123", null, null))
+  it.each([
+    ["a page opened as the account signed in now: its handle", "42", "42", "sample123"],
+    ["a page opened as another account (switched in another tab): no handle", "42", "43", undefined],
+    ["a page that couldn't tell which account it was opened as: no handle", null, "42", undefined],
+    ["signed out: no handle", null, null, undefined]
+  ])("%s", (_name, openedAs, current, expected) => {
+    assert.strictEqual(handleFor("sample123", openedAs, current), expected)
   })
 })

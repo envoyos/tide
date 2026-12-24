@@ -11,10 +11,8 @@ describe("contentsOf", () => {
   it("a search page: its posts, people, articles, media and query, each once", () => {
     const record = fixtureResponse("SearchTimeline")
     const { counts, ids } = contentsOf(record)
-    if (record.kind === "response") {
-      assert.deepStrictEqual(contentsOf({ ...record, operation: "SearchByRawQuery" }), contentsOf(record))
-    }
 
+    assert.deepStrictEqual(contentsOf({ ...record, operation: "SearchByRawQuery" }), contentsOf(record))
     assert.deepStrictEqual(
       {
         posts: ids.posts.length,

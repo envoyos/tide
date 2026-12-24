@@ -65,28 +65,16 @@ describe("requestOf", () => {
   })
 
   it.each([
-    ["direct messages", "https://x.com/i/api/graphql/abc/DMInboxTimeline"],
-    ["a token", "https://x.com/i/api/graphql/abc/grokAccountJwtQuery"],
-    ["the REST inbox", "https://x.com/i/api/1.1/dm/inbox_initial_state.json"],
-    ["account settings", "https://x.com/i/api/1.1/account/settings.json"]
-  ])("never kept, %s: not read", (_name, url) => {
-    assert.strictEqual(requestOf(url, PAGE), undefined)
-  })
-
-  it("an operation tide doesn't read: not read", () => {
-    assert.strictEqual(requestOf("https://x.com/i/api/graphql/abc/ViewerBadgeCounts", PAGE), undefined)
-  })
-
-  it("not X's API: not read", () => {
-    assert.strictEqual(requestOf("https://pbs.twimg.com/media/a.jpg", PAGE), undefined)
-  })
-
-  it("on a private page (messages): not read, whatever the operation", () => {
-    assert.isUndefined(requestOf(HOME, "https://x.com/messages/111-222"))
-  })
-
-  it("a URL that isn't one: not read", () => {
-    assert.strictEqual(requestOf("http://[", PAGE), undefined)
+    ["never kept, direct messages", "https://x.com/i/api/graphql/abc/DMInboxTimeline", PAGE],
+    ["never kept, a token", "https://x.com/i/api/graphql/abc/grokAccountJwtQuery", PAGE],
+    ["never kept, the REST inbox", "https://x.com/i/api/1.1/dm/inbox_initial_state.json", PAGE],
+    ["never kept, account settings", "https://x.com/i/api/1.1/account/settings.json", PAGE],
+    ["an operation tide doesn't read", "https://x.com/i/api/graphql/abc/ViewerBadgeCounts", PAGE],
+    ["not X's API", "https://pbs.twimg.com/media/a.jpg", PAGE],
+    ["on a private page (messages), whatever the operation", HOME, "https://x.com/messages/111-222"],
+    ["a URL that isn't one", "http://[", PAGE]
+  ])("%s: not read", (_name, url, page) => {
+    assert.strictEqual(requestOf(url, page), undefined)
   })
 })
 
@@ -197,27 +185,22 @@ describe("unknownOf", () => {
     })
   })
 
-  it("an operation tide reads: not reported", () => {
-    assert.strictEqual(unknownOf(HOME, PAGE), undefined)
-  })
-
-  it("an operation tide must never keep: not even its name", () => {
-    assert.strictEqual(unknownOf("https://x.com/i/api/graphql/abc/DMInboxTimeline", PAGE), undefined)
-  })
-
-  it("on a private page (messages): nothing reported, whatever the operation's name", () => {
-    assert.strictEqual(
-      unknownOf("https://x.com/i/api/graphql/abc/ConversationPreview", "https://x.com/messages/1-2"),
-      undefined
-    )
-  })
-
-  it("one of X's background requests already looked at (badge counts): not reported", () => {
-    assert.strictEqual(unknownOf("https://x.com/i/api/graphql/q2/fetchNotificationBadgeCountsQuery", PAGE), undefined)
-  })
-
-  it("not X's API: not reported", () => {
-    assert.strictEqual(unknownOf("https://pbs.twimg.com/media/a.jpg", PAGE), undefined)
+  it.each([
+    ["an operation tide reads", HOME, PAGE],
+    ["an operation tide must never keep, not even its name", "https://x.com/i/api/graphql/abc/DMInboxTimeline", PAGE],
+    [
+      "on a private page (messages), whatever the operation's name",
+      "https://x.com/i/api/graphql/abc/ConversationPreview",
+      "https://x.com/messages/1-2"
+    ],
+    [
+      "one of X's background requests already looked at (badge counts)",
+      "https://x.com/i/api/graphql/q2/fetchNotificationBadgeCountsQuery",
+      PAGE
+    ],
+    ["not X's API", "https://pbs.twimg.com/media/a.jpg", PAGE]
+  ])("%s: not reported", (_name, url, page) => {
+    assert.strictEqual(unknownOf(url, page), undefined)
   })
 })
 
