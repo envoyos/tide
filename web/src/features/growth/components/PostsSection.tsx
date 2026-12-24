@@ -1,3 +1,8 @@
+/**
+ * The Posts tab's summary numbers and the posts table under them.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import type { Patterns } from "@envoyos/tide-domain/results/Results"
 import { numbers } from "@envoyos/tide-ui/format"
 import { Skeleton } from "@envoyos/tide-ui/skeleton"
@@ -6,6 +11,7 @@ import { LoadProblem } from "@envoyos/tide-ui/tide/load-problem"
 import { type Stat, StatStrip } from "@envoyos/tide-ui/tide/overview/stat-strip"
 import { EyeIcon } from "lucide-react"
 import { useCallback, useId, useMemo } from "react"
+
 import type { PostRow } from "../model/table.ts"
 import { CardEmpty } from "./CardEmpty.tsx"
 import { PostsTable } from "./PostsTable.tsx"
@@ -32,6 +38,9 @@ const statsOf = (summary: Summary): ReadonlyArray<Stat> => [
 /**
  * The account's posts: four numbers on them (count, median impressions, median engagement rate, the best post), then
  * the table. Before any analytics, an illustrated line on how to get them.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
  */
 export function PostsSection({
   rows,

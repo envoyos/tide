@@ -1,8 +1,14 @@
+/**
+ * The post story's list of the people who engaged with the post.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { PostStory } from "@envoyos/tide-domain/results/Results"
 import { Skeleton } from "@envoyos/tide-ui/skeleton"
 import { PersonRow } from "@envoyos/tide-ui/tide/results/person-row"
 import { HeartIcon } from "lucide-react"
 import { useCallback } from "react"
+
 import { PersonLink } from "../../../components/RouteLinks.tsx"
 import { SAMPLE_POST } from "../../../lib/samples.ts"
 import { samplePerson } from "../model/samplePeople.ts"
@@ -29,12 +35,18 @@ const SAMPLE = new PostStory({
   engagers: [0, 1, 2].map((index) => ({ person: samplePerson(index), kind: "like", at: SAMPLE_POST.post.createdAt }))
 })
 
-/** The people X's notifications showed engaging with the post: what each did, and how long after it went out. */
+/**
+ * The people X's notifications showed engaging with the post: what each did, and how long after it went out.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function EngagersCard({ story }: { readonly story: PostStory | undefined }) {
   const render = useCallback((shown: PostStory) => {
     if (shown.engagers.length === 0) {
       return <CardEmpty icon={ICON} title="Who engaged shows up from your notifications" />
     }
+
     const posted = shown.card.post.createdAt.epochMilliseconds
     return (
       <ul className="-mx-2 flex flex-col">

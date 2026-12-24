@@ -1,13 +1,23 @@
-// One post's story as the detail screen tells it: a figure over the hours since posting as chart ranges, and how the
-// post compares with the account's median.
+/**
+ * One post's story as the detail screen tells it: a figure over the hours since posting as chart ranges, and how the
+ * post compares with the account's median.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { type AnalyticsPoint, CHECKPOINT_DELAY_MS } from "@envoyos/tide-domain/results/Results"
 import { numbers } from "@envoyos/tide-ui/format"
 import type { TimeRange } from "@envoyos/tide-ui/tide/charts/time-chart"
+
 import { type Metric, metricOf } from "./table.ts"
 
 const HOUR = 3_600_000
 
-/** The figures the post's chart switches between, with their names. */
+/**
+ * The figures the post's chart switches between, with their names.
+ * @stability unstable
+ * @category constants
+ * @since 0.0.1
+ */
 export const STORY_METRICS: ReadonlyArray<readonly [Metric | "impressions", string]> = [
   ["impressions", "Impressions"],
   ["engagements", "Engagements"],
@@ -20,16 +30,25 @@ export const STORY_METRICS: ReadonlyArray<readonly [Metric | "impressions", stri
   ["linkClicks", "Link clicks"]
 ]
 
-/** Time since posting, as the axis says it: "45m", "6h", "3d". */
+/**
+ * Time since posting, as the axis says it: "45m", "6h", "3d".
+ * @stability unstable
+ * @category formatting
+ * @since 0.0.1
+ */
 export const sinceWords = (ms: number): string => {
   if (ms < HOUR) return `${Math.max(0, Math.round(ms / 60_000))}m`
   if (ms < 48 * HOUR) return `${Math.round(ms / HOUR)}h`
+
   return `${Math.round(ms / (24 * HOUR))}d`
 }
 
 /**
  * `metric` over time as the chart's ranges: from posting (at zero) through every analytics capture. The first day and
  * the first three days are offered when the post is older than them; everything always, as "All".
+ * @stability unstable
+ * @category transforming
+ * @since 0.0.1
  */
 export const storyRanges = (
   analytics: ReadonlyArray<AnalyticsPoint>,
@@ -72,16 +91,28 @@ export const storyRanges = (
   ]
 }
 
-/** Impressions against the account's median: "2.4 times your median", "Half your median", "About your median". */
+/**
+ * Impressions against the account's median: "2.4 times your median", "Half your median", "About your median".
+ * @stability unstable
+ * @category formatting
+ * @since 0.0.1
+ */
 export const againstMedian = (impressions: number | null, median: number): string | null => {
   if (impressions === null || median <= 0) return null
+
   const ratio = impressions / median
   if (ratio >= 0.9 && ratio <= 1.1) return "About your median"
   if (ratio > 1) return `${numbers.number(ratio, { fractionDigits: 1 })} times your median`
+
   return `${Math.round(ratio * 100)}% of your median`
 }
 
-/** A checkpoint's figure: impressions near a mark, labelled with when the capture was really taken when it came late. */
+/**
+ * A checkpoint's figure: impressions near a mark, labelled with when the capture was really taken when it came late.
+ * @stability unstable
+ * @category models
+ * @since 0.0.1
+ */
 export interface Checkpoint {
   readonly label: string
   readonly impressions: number | null
@@ -91,6 +122,9 @@ export interface Checkpoint {
 /**
  * The post's impressions at each mark (hours after posting), from the first capture at or after it. A capture more than
  * 12 hours late is labelled with its own age; one already shown for an earlier mark is not shown again.
+ * @stability unstable
+ * @category getters
+ * @since 0.0.1
  */
 export const checkpoints = (
   analytics: ReadonlyArray<AnalyticsPoint>,
@@ -103,8 +137,10 @@ export const checkpoints = (
     const point = analytics.find((each) => each.at.epochMilliseconds >= mark)
     const missing = { label: `At ${hours}h`, impressions: null, detail: "Impressions" }
     if (point === undefined || shown.has(point)) return missing
+
     shown.add(point)
     const at = point.at.epochMilliseconds
+
     return at - mark <= CHECKPOINT_DELAY_MS ?
       { label: `At ${hours}h`, impressions: point.impressions, detail: "Impressions" } :
       {

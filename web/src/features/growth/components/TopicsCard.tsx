@@ -1,3 +1,8 @@
+/**
+ * The Niche card with the account's pillars and how much of the feed each takes.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import type { FeedMix } from "@envoyos/tide-domain/feeds/Feeds"
 import { numbers } from "@envoyos/tide-ui/format"
 import { Skeleton } from "@envoyos/tide-ui/skeleton"
@@ -6,6 +11,7 @@ import { LoadProblem } from "@envoyos/tide-ui/tide/load-problem"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { HashIcon } from "lucide-react"
 import { useCallback, useMemo } from "react"
+
 import { CardEmpty } from "./CardEmpty.tsx"
 import { DataCard } from "./DataCard.tsx"
 
@@ -37,7 +43,12 @@ const rowsOf = (mix: FeedMix): ReadonlyArray<RankedRow> => {
   ]
 }
 
-/** What the For You is about: the account's pillars and how much of the feed each takes. */
+/**
+ * What the For You is about: the account's pillars and how much of the feed each takes.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function TopicsCard({
   mix,
   onRetry

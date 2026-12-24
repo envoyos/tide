@@ -1,3 +1,8 @@
+/**
+ * The sortable table of an account's posts, a card per post on a phone.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { useTablePreferences } from "@envoyos/react/TablePreferences"
 import type { SuggestionKind } from "@envoyos/tide-domain/suggestions/Kinds"
 import { DataTable, dataTableColumns, Highlight } from "@envoyos/tide-ui/data-table"
@@ -5,6 +10,7 @@ import { compactCount } from "@envoyos/tide-ui/tide/figure"
 import { Link } from "@tanstack/react-router"
 import { ImageIcon, SparklesIcon, VideoIcon } from "lucide-react"
 import { useMemo } from "react"
+
 import type { PostRow } from "../model/table.ts"
 
 const KIND: Readonly<Record<SuggestionKind, string>> = {
@@ -17,6 +23,7 @@ const KIND: Readonly<Record<SuggestionKind, string>> = {
   visual: "Visual",
   article: "Article"
 }
+
 const PERCENT = new Intl.NumberFormat("en", { style: "percent", maximumFractionDigits: 1 })
 
 // A missing figure sorts below every real one and shows as a dash.
@@ -142,6 +149,9 @@ const columnsIn = (timeZone: string) => {
 /**
  * The account's posts as a table (phone: a card per post): impressions now and at 24 and 72 hours, how many engaged
  * and the rate, and the suggestion it came from. Every column sorts; the post opens its story.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
  */
 export function PostsTable({
   rows,

@@ -1,3 +1,8 @@
+/**
+ * The Niche card that lays the day's trends on a time line.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { TrendSeen } from "@envoyos/tide-domain/feeds/Feeds"
 import { Skeleton } from "@envoyos/tide-ui/skeleton"
 import { TrendLanes } from "@envoyos/tide-ui/tide/feed/trend-lanes"
@@ -6,6 +11,7 @@ import * as DateTime from "effect/DateTime"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { TrendingUpIcon } from "lucide-react"
 import { useCallback } from "react"
+
 import { lanesOf, ticksOf } from "../model/trends.ts"
 import { CardEmpty } from "./CardEmpty.tsx"
 import { DataCard } from "./DataCard.tsx"
@@ -26,7 +32,12 @@ const SAMPLE: ReadonlyArray<TrendSeen> = ["A trend", "Another trend", "A third",
   })
 )
 
-/** The trends the account saw over the past day, each on the day's time line from first to last seen. */
+/**
+ * The trends the account saw over the past day, each on the day's time line from first to last seen.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function TrendsCard({
   trends,
   now,

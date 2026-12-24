@@ -1,3 +1,8 @@
+/**
+ * The post story's tags card, and the dialog that sets the tags as the owner's.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import type { XPostId } from "@envoyos/tide-domain/Ids"
 import { PostFormat, type PostTags } from "@envoyos/tide-domain/tags/Tags"
 import { Badge } from "@envoyos/tide-ui/badge"
@@ -12,6 +17,7 @@ import * as Exit from "effect/Exit"
 import * as Schema from "effect/Schema"
 import { PencilIcon } from "lucide-react"
 import { type ChangeEvent, type FormEvent, useCallback, useMemo, useState } from "react"
+
 import { useIsolatedWrite } from "../../../hooks/useIsolatedWrite.ts"
 import { appName } from "../../../lib/identity.ts"
 import { setPostTagsAtom } from "../atoms/whatWorks.ts"
@@ -181,6 +187,9 @@ function TagsDialog({ open, onOpenChange, tags, onSave }: {
 /**
  * One of the account's own posts' tags, as chips: its format, length, how it opens and its topics. Edit tags sets all
  * four as the owner's, which What works counts from then and the nightly tagger never changes.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
  */
 export function PostTagsCard({ postId, tags }: {
   readonly postId: XPostId
@@ -202,6 +211,7 @@ export function PostTagsCard({ postId, tags }: {
       }
 
       toast.error({ title: "The tags weren't saved", description: "Try again in a moment." })
+
       return false
     }), [postId, save])
 

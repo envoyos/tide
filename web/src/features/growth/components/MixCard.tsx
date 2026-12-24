@@ -1,3 +1,8 @@
+/**
+ * The Niche card that splits an account's For You by where it came from.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { FeedMix } from "@envoyos/tide-domain/feeds/Feeds"
 import { Skeleton } from "@envoyos/tide-ui/skeleton"
 import { ShareBar } from "@envoyos/tide-ui/tide/charts/share-bar"
@@ -6,6 +11,7 @@ import { LoadProblem } from "@envoyos/tide-ui/tide/load-problem"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { AppWindowIcon } from "lucide-react"
 import { useCallback } from "react"
+
 import { appName } from "../../../lib/identity.ts"
 import { mixLine, mixParts } from "../model/mix.ts"
 import { CardEmpty } from "./CardEmpty.tsx"
@@ -26,6 +32,7 @@ function Body({ mix }: { readonly mix: FeedMix }) {
       />
     )
   }
+
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-1">
@@ -39,7 +46,12 @@ function Body({ mix }: { readonly mix: FeedMix }) {
   )
 }
 
-/** Where the account's For You comes from over the window: people it follows, X's picks and ads, as one split bar. */
+/**
+ * Where the account's For You comes from over the window: people it follows, X's picks and ads, as one split bar.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function MixCard({
   mix,
   window,

@@ -1,8 +1,14 @@
+/**
+ * Growth's What works screen.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { useAtomRefresh, useAtomValue } from "@effect/atom-react/Hooks"
 import type { Account } from "@envoyos/tide-domain/accounts/Account"
 import type { AccountId } from "@envoyos/tide-domain/Ids"
 import { SegmentedControl, SegmentedControlItem } from "@envoyos/tide-ui/segmented-control"
 import { useCallback, useMemo } from "react"
+
 import { bestTimesAtom } from "../../../atoms/bestTimes.ts"
 import { byTagAtom, sourcesAtom, type StatsDays } from "../atoms/whatWorks.ts"
 import { AccountTab } from "../components/AccountTab.tsx"
@@ -29,6 +35,9 @@ function RangePicker({ days, onDays }: { readonly days: StatsDays; readonly onDa
 /**
  * What works: the account's posts by tag against its median, where its suggestions came from and what became of them,
  * over 28 or 90 days, and when its audience is on.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
  */
 export function WhatWorksScreen(
   { search, onSearch }: { readonly search: WhatWorksSearch; readonly onSearch: (search: WhatWorksSearch) => void }

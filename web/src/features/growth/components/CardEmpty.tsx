@@ -1,7 +1,17 @@
+/**
+ * The empty state every Growth data card shares.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { Empty } from "@envoyos/tide-ui/empty"
 import type { ReactNode } from "react"
 
-/** What a data card shows with nothing to show yet: an icon, one line, and the reason or next step. */
+/**
+ * What a data card shows with nothing to show yet: an icon, one line, and the reason or next step.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function CardEmpty({
   icon,
   title,

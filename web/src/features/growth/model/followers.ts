@@ -1,5 +1,9 @@
-// Follower growth as the chart's ranges: the account's followers day by day, with the posts that brought the most
-// follows marked on the day they went out.
+/**
+ * Follower growth as the chart's ranges: the account's followers day by day, with the posts that brought the most
+ * follows marked on the day they went out.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import type { Growth } from "@envoyos/tide-domain/results/Results"
 import { unescapeText } from "@envoyos/tide-domain/x/XPost"
 import { numbers } from "@envoyos/tide-ui/format"
@@ -15,12 +19,19 @@ const dayFormat = (timeZone: string, weekday: boolean) =>
     ...(weekday ? { weekday: "short" } : {})
   })
 
-/** The post's opening words (X's text, unescaped): up to `max` characters, cut at a word, with an ellipsis when cut. */
+/**
+ * The post's opening words (X's text, unescaped): up to `max` characters, cut at a word, with an ellipsis when cut.
+ * @stability unstable
+ * @category formatting
+ * @since 0.0.1
+ */
 export const openingOf = (text: string, max = 64): string => {
   const flat = unescapeText(text).replaceAll(/\s+/g, " ").trim()
   if (flat.length <= max) return flat
+
   const cut = flat.slice(0, max)
   const space = cut.lastIndexOf(" ")
+
   return `${(space > max / 2 ? cut.slice(0, space) : cut).replace(/[,.;:!?]$/, "")}…`
 }
 
@@ -34,6 +45,9 @@ const RANGES = [
  * The followers series as the chart's ranges, in `timeZone`: 7, 30 and 90 days, each offered only when it holds
  * two days or more and less than the range after it (the last one offered always). A marker post is ringed on the
  * last day at or before it went out, read as its opening words and the follows it brought.
+ * @stability unstable
+ * @category transforming
+ * @since 0.0.1
  */
 export const growthRanges = (growth: Growth, timeZone: string): ReadonlyArray<TimeRange> => {
   const long = dayFormat(timeZone, true)
@@ -45,6 +59,7 @@ export const growthRanges = (growth: Growth, timeZone: string): ReadonlyArray<Ti
     const posted = card.post.createdAt.epochMilliseconds
     const index = days.findLastIndex((day) => day <= posted)
     if (index === -1 || markers.has(index)) continue
+
     markers.set(index, `${openingOf(card.post.text, 48)} (+${numbers.number(follows)} follows)`)
   }
 

@@ -1,3 +1,8 @@
+/**
+ * What works by tag: each tag dimension's groups against the account's median impressions.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { ByTag, type TagDimension } from "@envoyos/tide-domain/results/ByTag"
 import { SegmentedControl, SegmentedControlItem } from "@envoyos/tide-ui/segmented-control"
 import { Skeleton } from "@envoyos/tide-ui/skeleton"
@@ -6,6 +11,7 @@ import { LoadProblem } from "@envoyos/tide-ui/tide/load-problem"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { TagsIcon } from "lucide-react"
 import { useCallback, useId, useMemo, useState } from "react"
+
 import { appName } from "../../../lib/identity.ts"
 import { DIMENSIONS, tagRowsOf } from "../model/byTag.ts"
 import { CardEmpty } from "./CardEmpty.tsx"
@@ -39,6 +45,7 @@ function Dimension({ byTag, dimension, label, engagement }: {
   const id = useId()
   const { rows, hidden } = tagRowsOf(byTag, dimension, engagement)
   if (rows.length === 0) return null
+
   return (
     <section aria-labelledby={id} className="flex min-w-0 flex-col gap-1.5">
       <h3 id={id} className="text-[13px] leading-[18px] font-semibold text-fg-muted">{label}</h3>
@@ -62,6 +69,7 @@ function Body(
   if (byTag.overall.posts === 0) {
     return <CardEmpty icon={ICON} title={`No posts in the last ${days} days`} />
   }
+
   const metric = engagement ? "medianRelativeEngagement" : "medianRelativeImpressions"
   if (byTag.stats.length > 0 && byTag.stats.every((stat) => !stat.tooFew && stat[metric] === null)) {
     return (
@@ -71,6 +79,7 @@ function Body(
       </p>
     )
   }
+
   return (
     <div className="flex flex-col gap-5">
       {byTag.overall.tagged === 0 ?
@@ -92,6 +101,9 @@ function Body(
 /**
  * What works for the account by tag: for each dimension (format, how a post opens, topic, length, repurposed), each
  * group's median impressions against the account's, best first. Groups under three posts are greyed as too few.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
  */
 export function ByTagCard({ byTag, days, onRetry }: {
   readonly byTag: AsyncResult.AsyncResult<ByTag, unknown>

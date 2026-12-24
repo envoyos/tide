@@ -1,3 +1,8 @@
+/**
+ * The Audience card with the account's closest people and newest followers.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { ListedPerson } from "@envoyos/tide-domain/people/Person"
 import type { Format } from "@envoyos/tide-ui/format"
 import { useFormat } from "@envoyos/tide-ui/format-provider"
@@ -8,6 +13,7 @@ import { PersonRow } from "@envoyos/tide-ui/tide/results/person-row"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { UserPlusIcon, UsersIcon } from "lucide-react"
 import { type ReactNode, useCallback } from "react"
+
 import { PersonLink } from "../../../components/RouteLinks.tsx"
 import { useNow } from "../../../hooks/useNow.ts"
 import { samplePerson } from "../model/samplePeople.ts"
@@ -32,6 +38,7 @@ const interactions = (person: ListedPerson) => {
   const count = person.fromThem + person.fromAccount
   return count === 1 ? "1 interaction" : `${count} interactions`
 }
+
 const followedWhen = (person: ListedPerson, format: Format, now: number) =>
   person.lastInteractionAt === null ?
     (person.follows ? "You follow back" : "New") :
@@ -68,6 +75,7 @@ function List({
     [empty, trailing]
   )
   if (AsyncResult.isFailure(result)) return <LoadProblem onRetry={onRetry}>{`Couldn't load ${label}.`}</LoadProblem>
+
   return (
     <Skeleton
       data={AsyncResult.isSuccess(result) ? result.value.items : undefined}
@@ -93,7 +101,12 @@ const SAMPLE: People = [0, 1, 2].map((index) =>
   })
 )
 
-/** The people around the account: the closest (most interactions both ways, recently) and its newest followers. */
+/**
+ * The people around the account: the closest (most interactions both ways, recently) and its newest followers.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function PeopleCard({
   closest,
   newFollowers,

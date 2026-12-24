@@ -1,10 +1,21 @@
+/**
+ * Growth's Experiments screen.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import type { AccountId } from "@envoyos/tide-domain/Ids"
 import { useCallback } from "react"
+
 import { AccountTab } from "../components/AccountTab.tsx"
 import { ExperimentsTab } from "../components/ExperimentsTab.tsx"
 import type { PostsSearch } from "../model/search.ts"
 
-/** Experiments: what the agent is testing on one account, and what it found. */
+/**
+ * Experiments: what the agent is testing on one account, and what it found.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function ExperimentsScreen(
   { search, onSearch }: { readonly search: PostsSearch; readonly onSearch: (search: PostsSearch) => void }
 ) {

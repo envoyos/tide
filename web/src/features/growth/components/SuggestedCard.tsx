@@ -1,3 +1,8 @@
+/**
+ * The Niche card with the accounts X suggested following.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { Recommended } from "@envoyos/tide-domain/feeds/Feeds"
 import { Skeleton } from "@envoyos/tide-ui/skeleton"
 import { LoadProblem } from "@envoyos/tide-ui/tide/load-problem"
@@ -6,6 +11,7 @@ import * as DateTime from "effect/DateTime"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { CheckIcon, UserPlusIcon } from "lucide-react"
 import { useCallback, useMemo } from "react"
+
 import { PersonLink } from "../../../components/RouteLinks.tsx"
 import { samplePerson } from "../model/samplePeople.ts"
 import { CardEmpty } from "./CardEmpty.tsx"
@@ -45,7 +51,12 @@ function Trailing({ recommended }: { readonly recommended: Recommended }) {
   )
 }
 
-/** Who X suggested the account follow over 30 days, the most often first, and whether it follows them now. */
+/**
+ * Who X suggested the account follow over 30 days, the most often first, and whether it follows them now.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function SuggestedCard({
   recommendations,
   onRetry

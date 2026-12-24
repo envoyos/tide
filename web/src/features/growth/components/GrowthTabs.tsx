@@ -1,6 +1,12 @@
+/**
+ * Growth's tab row, one link per tab route.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { Tabs, TabsList, TabsTab } from "@envoyos/tide-ui/tabs"
 import { Link, useRouterState } from "@tanstack/react-router"
 import { useMemo, useRef } from "react"
+
 import { useSelectedTabInView } from "../../../hooks/useSelectedTabInView.ts"
 import { GROWTH_TABS, type GrowthTab, tabOf } from "../model/tabs.ts"
 
@@ -9,12 +15,16 @@ function GrowthTabLink(
 ) {
   const search = useMemo(() => account === undefined ? {} : { account }, [account])
   const link = useMemo(() => <Link to={to} search={search} />, [search, to])
+
   return <TabsTab className="flex-1" value={to} render={link}>{label}</TabsTab>
 }
 
 /**
  * Growth's tabs, each a link so it has its own URL. The row scrolls sideways inside itself on a phone, keeping the
  * selected tab in view; `account` rides along so the account picked stays picked.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
  */
 export function GrowthTabs({ account }: { readonly account: string | undefined }) {
   const pathname = useRouterState({ select: (state) => state.location.pathname })

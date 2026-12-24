@@ -1,3 +1,8 @@
+/**
+ * Growth's Health tab for one account: reach and followers over four weeks, and the days that were flagged.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { useAtomRefresh, useAtomValue } from "@effect/atom-react/Hooks"
 import type { Account } from "@envoyos/tide-domain/accounts/Account"
 import { flagLine, type HealthDay } from "@envoyos/tide-domain/health/Health"
@@ -8,6 +13,7 @@ import { LoadProblem } from "@envoyos/tide-ui/tide/load-problem"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { HeartPulseIcon } from "lucide-react"
 import { useMemo } from "react"
+
 import { appName } from "../../../lib/identity.ts"
 import { healthAtom } from "../atoms/health.ts"
 import { dayWords, followerPoints, reachPoints } from "../model/health.ts"
@@ -79,6 +85,9 @@ function FlaggedDays({ account, days }: { readonly account: Account; readonly da
 /**
  * Growth, Health for one account over four weeks: its reach (the median of each week's posts) and its followers
  * gained day by day, rings on the days with a flag, then those days with what was flagged and why.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
  */
 export function HealthTab({ account }: { readonly account: Account }) {
   const health = useAtomValue(healthAtom(account.id))
@@ -86,6 +95,7 @@ export function HealthTab({ account }: { readonly account: Account }) {
   if (AsyncResult.isFailure(health)) {
     return <LoadProblem onRetry={retry}>Couldn't load this account's health.</LoadProblem>
   }
+
   if (!AsyncResult.isSuccess(health)) {
     return (
       <Skeleton loading label="Loading the account's health">
@@ -98,6 +108,7 @@ export function HealthTab({ account }: { readonly account: Account }) {
       </Skeleton>
     )
   }
+
   if (health.value.length === 0) {
     return (
       <div className={CARD}>
@@ -109,6 +120,7 @@ export function HealthTab({ account }: { readonly account: Account }) {
       </div>
     )
   }
+
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-baseline justify-between gap-2">

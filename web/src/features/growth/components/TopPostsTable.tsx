@@ -1,9 +1,15 @@
+/**
+ * Overview's table of the range's posts that reached furthest.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { useTablePreferences } from "@envoyos/react/TablePreferences"
 import { DataTable, dataTableColumns } from "@envoyos/tide-ui/data-table"
 import { numbers } from "@envoyos/tide-ui/format"
 import { compactCount } from "@envoyos/tide-ui/tide/figure"
 import { Link } from "@tanstack/react-router"
 import { useMemo } from "react"
+
 import type { TopPost } from "../model/growth.ts"
 
 function PostTitle({ row }: { readonly row: TopPost }) {
@@ -71,7 +77,12 @@ const COLUMNS = helper.columns([
   })
 ])
 
-/** The range's posts that reached furthest, each column sorting; a post opens its story in Results. */
+/**
+ * The range's posts that reached furthest, each column sorting; a post opens its story in Results.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function TopPostsTable({ rows }: { readonly rows: ReadonlyArray<TopPost> }) {
   const preferences = useTablePreferences("growth.topPosts")
   return (

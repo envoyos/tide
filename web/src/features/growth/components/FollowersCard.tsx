@@ -1,3 +1,8 @@
+/**
+ * The followers chart card, with the posts that brought the most follows marked on their day.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import type { Growth } from "@envoyos/tide-domain/results/Results"
 import { Skeleton } from "@envoyos/tide-ui/skeleton"
 import { ChartFrame, TimeChart } from "@envoyos/tide-ui/tide/charts/time-chart"
@@ -7,6 +12,7 @@ import { Link } from "@tanstack/react-router"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { ChevronRightIcon } from "lucide-react"
 import { useCallback, useMemo } from "react"
+
 import { growthRanges, openingOf } from "../model/followers.ts"
 
 const HEIGHT = 230
@@ -51,6 +57,7 @@ function Jump({ marker }: { readonly marker: Growth["markers"][number] }) {
 function Jumps({ markers }: { readonly markers: Growth["markers"] }) {
   const top = useMemo(() => markers.toSorted((a, b) => b.follows - a.follows).slice(0, 3), [markers])
   if (top.length === 0) return null
+
   return (
     <div className="flex flex-col gap-1 border-t border-hairline pt-3 dark:border-border">
       <h3 className="px-2 text-[13px] leading-[18px] text-fg-muted">Posts behind the jumps</h3>
@@ -64,6 +71,9 @@ function Jumps({ markers }: { readonly markers: Growth["markers"] }) {
 /**
  * The account's followers over 90 days, Aave's chart card: the count now (or at the point read), the change over the
  * range, 7, 30 and 90 day ranges, the posts that brought the most follows ringed on their day and listed under it.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
  */
 export function FollowersCard({
   growth,

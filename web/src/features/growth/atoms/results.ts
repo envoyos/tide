@@ -1,24 +1,44 @@
-// Results' own data, per account: what works against its median, its goal, the suggestions its posts came from and
-// the people around it; and one post's story. Its posts, audience and growth are shared (`atoms/results.ts`).
+/**
+ * Results' own data, per account: what works against its median, its goal, the suggestions its posts came from and
+ * the people around it; and one post's story. Its posts, audience and growth are shared (`atoms/results.ts`).
+ * @stability unstable
+ * @since 0.0.1
+ */
 import type { AccountId, XPostId } from "@envoyos/tide-domain/Ids"
 import * as Atom from "effect/reactivity/Atom"
+
 import { audienceAtom, growthAtom, resultPostsAtom } from "../../../atoms/results.ts"
 import { TideApiClient } from "../../../lib/api/client.ts"
 import { liveReactivityKey, postTagsReactivityKey, suggestionsReactivityKey } from "../../../lib/api/reactivity.ts"
 
 const LIVE = [liveReactivityKey]
 
-/** What works for the account over 90 days, against its median. */
+/**
+ * What works for the account over 90 days, against its median.
+ * @stability unstable
+ * @category queries
+ * @since 0.0.1
+ */
 export const patternsAtom = Atom.family((account: AccountId) =>
   TideApiClient.query("results", "patterns", { query: { account, days: 90 }, reactivityKeys: LIVE })
 )
 
-/** The follower goal in the account's brief and how it is going; `null` with none set. */
+/**
+ * The follower goal in the account's brief and how it is going; `null` with none set.
+ * @stability unstable
+ * @category queries
+ * @since 0.0.1
+ */
 export const goalAtom = Atom.family((account: AccountId) =>
   TideApiClient.query("accounts", "goal", { params: { id: account }, reactivityKeys: LIVE })
 )
 
-/** The account's suggestions that were posted: what each of its posts came from. */
+/**
+ * The account's suggestions that were posted: what each of its posts came from.
+ * @stability unstable
+ * @category queries
+ * @since 0.0.1
+ */
 export const postedSuggestionsAtom = Atom.family((account: AccountId) =>
   TideApiClient.query("suggestions", "list", {
     query: { account, status: ["posted"], pageSize: 100 },
@@ -26,7 +46,12 @@ export const postedSuggestionsAtom = Atom.family((account: AccountId) =>
   })
 )
 
-/** The people closest to the account: interactions both ways, recently. */
+/**
+ * The people closest to the account: interactions both ways, recently.
+ * @stability unstable
+ * @category queries
+ * @since 0.0.1
+ */
 export const closestAtom = Atom.family((account: AccountId) =>
   TideApiClient.query("people", "list", {
     params: { list: "innerCircle" },
@@ -35,7 +60,12 @@ export const closestAtom = Atom.family((account: AccountId) =>
   })
 )
 
-/** The account's followers of the past week. */
+/**
+ * The account's followers of the past week.
+ * @stability unstable
+ * @category queries
+ * @since 0.0.1
+ */
 export const newFollowersAtom = Atom.family((account: AccountId) =>
   TideApiClient.query("people", "list", {
     params: { list: "newFollowers" },
@@ -44,12 +74,22 @@ export const newFollowersAtom = Atom.family((account: AccountId) =>
   })
 )
 
-/** One of the user's own posts: its analytics and counts over time, and who engaged. */
+/**
+ * One of the user's own posts: its analytics and counts over time, and who engaged.
+ * @stability unstable
+ * @category queries
+ * @since 0.0.1
+ */
 export const postStoryAtom = Atom.family((id: XPostId) =>
   TideApiClient.query("results", "post", { params: { id }, reactivityKeys: [postTagsReactivityKey, liveReactivityKey] })
 )
 
-/** Everything Results reads of one account, for the route to read before it shows. */
+/**
+ * Everything Results reads of one account, for the route to read before it shows.
+ * @stability unstable
+ * @category queries
+ * @since 0.0.1
+ */
 export const accountResultsAtoms = (account: AccountId) => [
   resultPostsAtom(account),
   postedSuggestionsAtom(account),

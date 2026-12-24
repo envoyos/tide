@@ -1,7 +1,13 @@
+/**
+ * Growth's Audience screen.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { useAtomRefresh, useAtomValue } from "@effect/atom-react/Hooks"
 import type { Account } from "@envoyos/tide-domain/accounts/Account"
 import type { AccountId } from "@envoyos/tide-domain/Ids"
 import { useCallback } from "react"
+
 import { audienceAtom } from "../../../atoms/results.ts"
 import { closestAtom, newFollowersAtom } from "../atoms/results.ts"
 import { AccountTab } from "../components/AccountTab.tsx"
@@ -9,7 +15,12 @@ import { AudienceCard } from "../components/AudienceCard.tsx"
 import { PeopleCard } from "../components/PeopleCard.tsx"
 import type { PostsSearch } from "../model/search.ts"
 
-/** Audience: who the account's followers are, and the people around it. */
+/**
+ * Audience: who the account's followers are, and the people around it.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function AudienceScreen(
   { search, onSearch }: { readonly search: PostsSearch; readonly onSearch: (search: PostsSearch) => void }
 ) {

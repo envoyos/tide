@@ -1,3 +1,8 @@
+/**
+ * The story of one of the owner's posts.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { useAtomRefresh, useAtomValue } from "@effect/atom-react/Hooks"
 import type { Account } from "@envoyos/tide-domain/accounts/Account"
 import { NotFound } from "@envoyos/tide-domain/Errors"
@@ -15,6 +20,7 @@ import * as Cause from "effect/Cause"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { ArrowLeftIcon, RecycleIcon, SearchIcon } from "lucide-react"
 import { type ReactNode, useCallback } from "react"
+
 import { accountsAtom } from "../../../atoms/accounts.ts"
 import { settingsAtom } from "../../../atoms/settings.ts"
 import { useAskAbout } from "../../../hooks/useAskAbout.ts"
@@ -50,6 +56,9 @@ const isNotFound = (result: AsyncResult.Failure<unknown, unknown>) => Cause.squa
  * One of the user's posts, in full: its figures over time with ranges, its checkpoints against the account's median,
  * the draft it came from beside what went out, the post itself and the people who engaged. `memory`, what tide
  * remembers about the post, sits under the post; `onRepurpose`, given, puts Repurpose in the header.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
  */
 export function PostStoryScreen({ postId, memory, onRepurpose }: {
   readonly postId: XPostId
@@ -80,6 +89,7 @@ export function PostStoryScreen({ postId, memory, onRepurpose }: {
       </>
     )
   }
+
   if (AsyncResult.isFailure(accounts) || AsyncResult.isFailure(settings)) {
     return (
       <>

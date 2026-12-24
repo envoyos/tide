@@ -1,3 +1,8 @@
+/**
+ * The card that breaks the account's audience down by country, age, gender, network and app.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { Audience } from "@envoyos/tide-domain/results/Results"
 import { numbers } from "@envoyos/tide-ui/format"
 import { Skeleton } from "@envoyos/tide-ui/skeleton"
@@ -7,6 +12,7 @@ import { LoadProblem } from "@envoyos/tide-ui/tide/load-problem"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { GlobeIcon } from "lucide-react"
 import { useCallback, useMemo, useState } from "react"
+
 import { ChoiceSelect } from "../../../components/ChoiceSelect.tsx"
 import { METRICS } from "../model/activity.ts"
 import { type AudienceDimension, dimensionsOf, sharesOf } from "../model/audience.ts"
@@ -23,6 +29,7 @@ const choices = {
   Share: METRICS.Share,
   ProfilePic: "Profile clicks"
 }
+
 const ICON = <GlobeIcon />
 const formatPercent = (value: number) => numbers.percent(value / 100)
 
@@ -59,6 +66,7 @@ function Breakdown({
     () => sharesOf(audience, dimension).map((share) => ({ key: share.key, label: share.label, value: share.percent })),
     [audience, dimension]
   )
+
   return <RankedBars label={`Your audience by ${label.toLowerCase()}`} format={formatPercent} rows={rows} />
 }
 
@@ -73,6 +81,7 @@ function Body({ audience }: { readonly audience: Audience }) {
       />
     )
   }
+
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-x-8 gap-y-6 sm:grid-cols-2">
       {dimensions.map(([dimension, label]) => (
@@ -99,7 +108,12 @@ function Body({ audience }: { readonly audience: Audience }) {
   )
 }
 
-/** Who the account's audience is over 28 days: where they are, their age, gender, network and app, side by side. */
+/**
+ * Who the account's audience is over 28 days: where they are, their age, gender, network and app, side by side.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function AudienceCard({
   audience,
   onRetry

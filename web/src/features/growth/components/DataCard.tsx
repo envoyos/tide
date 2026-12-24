@@ -1,9 +1,17 @@
+/**
+ * The titled card every Growth and Feed panel sits in.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { cn } from "@envoyos/tide-ui/lib/cn"
 import { type ReactNode, useId } from "react"
 
 /**
  * A titled card of data (Results, Feed): its heading and one quiet line under it on the left, a control or a link on
  * the right, then the content. Controls wrap under the heading on small screens.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
  */
 export function DataCard({
   title,

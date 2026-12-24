@@ -1,8 +1,15 @@
+/**
+ * The post story's chart of one figure over the hours since posting.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import type { AnalyticsPoint } from "@envoyos/tide-domain/results/Results"
+
 import { ChoiceSelect } from "../../../components/ChoiceSelect.tsx"
 
 import { TimeChart } from "@envoyos/tide-ui/tide/charts/time-chart"
 import { useMemo, useState } from "react"
+
 import { STORY_METRICS, storyRanges } from "../model/story.ts"
 import type { Metric } from "../model/table.ts"
 
@@ -11,6 +18,9 @@ const EMPTY = { title: "The curve starts with the next capture", line: "Open the
 /**
  * One post's figures over the hours since it went out: impressions, engagements, profile visits or follows, picked
  * above the chart, over its first day, first three days or all of it.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
  */
 export function StoryChart({
   analytics,

@@ -1,3 +1,8 @@
+/**
+ * Growth's Overview screen across the accounts in scope.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { useAtomRefresh, useAtomValue } from "@effect/atom-react/Hooks"
 import { Empty } from "@envoyos/tide-ui/empty"
 import { SegmentedControl, SegmentedControlItem } from "@envoyos/tide-ui/segmented-control"
@@ -9,6 +14,7 @@ import { LoadProblem } from "@envoyos/tide-ui/tide/load-problem"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { ClockIcon, TrendingUpIcon } from "lucide-react"
 import { type ReactNode, useCallback, useId, useMemo } from "react"
+
 import { scopedAccountsAtom } from "../../../atoms/accounts.ts"
 import { settingsAtom } from "../../../atoms/settings.ts"
 import { CaptureSetup } from "../../../components/CaptureSetup.tsx"
@@ -114,6 +120,9 @@ function Section(
  * (impressions, engagements, posts published, profile visits) with their change and a sparkline, followers over time,
  * the audience's best hours, the posts that reached furthest, and each account's follower goal. 7, 30 or 90 days, from
  * the URL.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
  */
 export function GrowthScreen(
   { search, onSearch }: { readonly search: GrowthSearch; readonly onSearch: (search: GrowthSearch) => void }
@@ -148,6 +157,7 @@ export function GrowthScreen(
   if (AsyncResult.isFailure(reads)) {
     return <LoadProblem onRetry={retry}>Couldn't load your growth.</LoadProblem>
   }
+
   if (AsyncResult.isSuccess(accounts) && AsyncResult.isSuccess(reads) && reads.value.length === 0) {
     return (
       <Empty
@@ -159,6 +169,7 @@ export function GrowthScreen(
       />
     )
   }
+
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">

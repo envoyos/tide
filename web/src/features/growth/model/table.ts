@@ -1,5 +1,9 @@
-// The results table: one row per post of the account, with its impressions now and at the 24 and 72 hour checkpoints,
-// how many engaged, and the suggestion it was posted from.
+/**
+ * The results table: one row per post of the account, with its impressions now and at the 24 and 72 hour checkpoints,
+ * how many engaged, and the suggestion it was posted from.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import type { XPostId } from "@envoyos/tide-domain/Ids"
 import type { PostCard } from "@envoyos/tide-domain/library/PostCard"
 import type { AnalyticsPoint, PostResult } from "@envoyos/tide-domain/results/Results"
@@ -7,7 +11,12 @@ import type { SuggestionKind } from "@envoyos/tide-domain/suggestions/Kinds"
 import type { Suggestion } from "@envoyos/tide-domain/suggestions/Suggestion"
 import { unescapeText } from "@envoyos/tide-domain/x/XPost"
 
-/** X's analytics names for the figures tide shows. */
+/**
+ * X's analytics names for the figures tide shows.
+ * @stability unstable
+ * @category constants
+ * @since 0.0.1
+ */
 export const METRIC = {
   engagements: "Engagements",
   profileVisits: "ProfileVisits",
@@ -19,20 +28,44 @@ export const METRIC = {
   bookmarks: "Bookmark"
 } as const
 
+/**
+ * A figure the table shows, by tide's name for it.
+ * @stability unstable
+ * @category models
+ * @since 0.0.1
+ */
 export type Metric = keyof typeof METRIC
 
-/** A figure of an analytics point; `null` without a point, 0 when X left it out. */
+/**
+ * A figure of an analytics point; `null` without a point, 0 when X left it out.
+ * @stability unstable
+ * @category getters
+ * @since 0.0.1
+ */
 export const metricOf = (point: AnalyticsPoint | null | undefined, metric: Metric | "impressions"): number | null => {
   if (point === null || point === undefined) return null
+
   return metric === "impressions" ? point.impressions : point.metrics[METRIC[metric]] ?? 0
 }
 
-/** Engagements over impressions, 0 to 1; `null` before any impression. */
+/**
+ * Engagements over impressions, 0 to 1; `null` before any impression.
+ * @stability unstable
+ * @category getters
+ * @since 0.0.1
+ */
 export const rateOf = (point: AnalyticsPoint | null | undefined): number | null => {
   if (point === null || point === undefined || point.impressions === 0) return null
+
   return (point.metrics[METRIC.engagements] ?? 0) / point.impressions
 }
 
+/**
+ * One row of the posts table. Figures are `null` before X's analytics have them.
+ * @stability unstable
+ * @category models
+ * @since 0.0.1
+ */
 export interface PostRow {
   readonly id: XPostId
   readonly card: PostCard
@@ -50,7 +83,12 @@ export interface PostRow {
   readonly source: { readonly kind: SuggestionKind; readonly edited: boolean } | null
 }
 
-/** The table's rows, in the order the posts came: each with its checkpoints and the suggestion matched to it. */
+/**
+ * The table's rows, in the order the posts came: each with its checkpoints and the suggestion matched to it.
+ * @stability unstable
+ * @category transforming
+ * @since 0.0.1
+ */
 export const rowsOf = (
   results: ReadonlyArray<PostResult>,
   suggestions: ReadonlyArray<Pick<Suggestion, "postedPostId" | "kind" | "match">>

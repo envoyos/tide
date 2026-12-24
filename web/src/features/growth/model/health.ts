@@ -1,5 +1,9 @@
-// Account health in words and points: which flag leads an account's banner on Home, and the days Growth's Health tab
-// charts and lists.
+/**
+ * Account health in words and points: which flag leads an account's banner on Home, and the days Growth's Health tab
+ * charts and lists.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import type { HealthDay, HealthFlag } from "@envoyos/tide-domain/health/Health"
 import type { TimePoint } from "@envoyos/tide-ui/tide/charts/time-chart"
 import { format, parseISO } from "date-fns"
@@ -14,7 +18,12 @@ const ORDER: ReadonlyArray<HealthFlag["code"]> = [
   "replyRatioLow"
 ]
 
-/** The flag an account's banner leads with, and how many others it has; `null` when none is worth a banner. */
+/**
+ * The flag an account's banner leads with, and how many others it has; `null` when none is worth a banner.
+ * @stability unstable
+ * @category getters
+ * @since 0.0.1
+ */
 export const bannerOf = (
   flags: ReadonlyArray<HealthFlag>
 ): { readonly lead: HealthFlag; readonly others: number } | null => {
@@ -41,11 +50,26 @@ const pointsOf = (
     }]
   })
 
-/** Reach, the median of the last 7 days' posts, day by day. */
+/**
+ * Reach, the median of the last 7 days' posts, day by day.
+ * @stability unstable
+ * @category transforming
+ * @since 0.0.1
+ */
 export const reachPoints = (days: ReadonlyArray<HealthDay>) => pointsOf(days, (day) => day.reachMedian7d)
 
-/** Followers gained (or lost) over the 7 days to each day. */
+/**
+ * Followers gained (or lost) over the 7 days to each day.
+ * @stability unstable
+ * @category transforming
+ * @since 0.0.1
+ */
 export const followerPoints = (days: ReadonlyArray<HealthDay>) => pointsOf(days, (day) => day.followersDelta7d)
 
-/** A day as the list names it: "Fri 11 Dec". */
+/**
+ * A day as the list names it: "Fri 11 Dec".
+ * @stability unstable
+ * @category formatting
+ * @since 0.0.1
+ */
 export const dayWords = label

@@ -1,8 +1,14 @@
+/**
+ * Growth's Posts screen.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { useAtomRefresh, useAtomValue } from "@effect/atom-react/Hooks"
 import type { Account } from "@envoyos/tide-domain/accounts/Account"
 import type { AccountId } from "@envoyos/tide-domain/Ids"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { useCallback, useMemo } from "react"
+
 import { growthAtom, resultPostsAtom } from "../../../atoms/results.ts"
 import { patternsAtom, postedSuggestionsAtom } from "../atoms/results.ts"
 import { AccountTab } from "../components/AccountTab.tsx"
@@ -14,6 +20,9 @@ import { rowsOf } from "../model/table.ts"
 /**
  * Posts: how one account's own posts did. Its followers over time with the posts behind each jump, then every post
  * with its checkpoints and the suggestion it came from.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
  */
 export function PostsScreen(
   { search, onSearch }: { readonly search: PostsSearch; readonly onSearch: (search: PostsSearch) => void }

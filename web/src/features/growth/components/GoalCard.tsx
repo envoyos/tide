@@ -1,3 +1,8 @@
+/**
+ * The card for one account's follower goal and how it is going.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import type { GoalProgress as Progress } from "@envoyos/tide-domain/accounts/GoalProgress"
 import { EmptyIcon } from "@envoyos/tide-ui/empty"
 import { useFormat } from "@envoyos/tide-ui/format-provider"
@@ -9,6 +14,7 @@ import * as DateTime from "effect/DateTime"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { TargetIcon } from "lucide-react"
 import { useCallback, useMemo } from "react"
+
 import { DataCard } from "./DataCard.tsx"
 
 const ICON = (
@@ -41,6 +47,9 @@ const SAMPLE: Shown = {
 
 /**
  * The follower goal in the account's brief and how it is going; with none set, where to set it.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
  */
 export function GoalCard({
   goal,
@@ -61,6 +70,7 @@ export function GoalCard({
         </div>
       )
     }
+
     const by = format.date(progress.goal.by.epochMilliseconds, { year: "always" })
     return (
       <GoalProgress

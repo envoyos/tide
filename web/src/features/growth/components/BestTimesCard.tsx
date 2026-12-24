@@ -1,3 +1,8 @@
+/**
+ * The card with the week's heatmap of when to post, and what it was made from.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { type BestTimesGrid, bestTimesOf } from "@envoyos/tide-domain/results/BestTimes"
 import { Skeleton } from "@envoyos/tide-ui/skeleton"
 import { WeekHeatmap } from "@envoyos/tide-ui/tide/charts/week-heatmap"
@@ -5,6 +10,7 @@ import { LoadProblem } from "@envoyos/tide-ui/tide/load-problem"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { ClockIcon } from "lucide-react"
 import { useCallback, useMemo } from "react"
+
 import { basisCaption, bestTimeWords } from "../model/bestTimes.ts"
 import { CardEmpty } from "./CardEmpty.tsx"
 import { DataCard } from "./DataCard.tsx"
@@ -34,6 +40,7 @@ function Body({ grid }: { readonly grid: BestTimesGrid }) {
       />
     )
   }
+
   return (
     <div className="flex flex-col gap-3">
       <WeekHeatmap slots={grid.cells} best={best} label="How good each hour of the week is to post" />
@@ -46,6 +53,9 @@ function Body({ grid }: { readonly grid: BestTimesGrid }) {
  * When to post, hour by hour across the week (in the user's time zone): from the account's own posts weighted by when
  * its followers are active, or from its followers alone until it has posted enough. The best three hours are
  * numbered, the best one is the card's line, and a caption says what it was made from.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
  */
 export function BestTimesCard({ grid, onRetry }: {
   readonly grid: AsyncResult.AsyncResult<BestTimesGrid, unknown>

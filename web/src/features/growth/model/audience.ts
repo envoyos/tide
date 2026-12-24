@@ -1,10 +1,25 @@
-// Who an account's audience is, from X's analytics: where they are, their age, gender, network and app, each as a
-// ranked list with its share.
+/**
+ * Who an account's audience is, from X's analytics: where they are, their age, gender, network and app, each as a
+ * ranked list with its share.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import type { Audience } from "@envoyos/tide-domain/results/Results"
 
+/**
+ * One way the audience card breaks the audience down.
+ * @stability unstable
+ * @category models
+ * @since 0.0.1
+ */
 export type AudienceDimension = "country" | "age" | "gender" | "network" | "app"
 
-/** The breakdowns the audience card offers, in its order, with their tabs' names. */
+/**
+ * The breakdowns the audience card offers, in its order, with their tabs' names.
+ * @stability unstable
+ * @category constants
+ * @since 0.0.1
+ */
 export const AUDIENCE_DIMENSIONS: ReadonlyArray<readonly [AudienceDimension, string]> = [
   ["country", "Country"],
   ["age", "Age"],
@@ -28,6 +43,12 @@ const VALUES: Readonly<Record<string, string>> = {
   outOfNetwork: "Not following"
 }
 
+/**
+ * One row of a breakdown: its key, its label as the card shows it, its count and its share.
+ * @stability unstable
+ * @category models
+ * @since 0.0.1
+ */
 export interface AudienceShare {
   readonly key: string
   readonly label: string
@@ -36,7 +57,12 @@ export interface AudienceShare {
   readonly percent: number
 }
 
-/** One breakdown, largest first, `limit` at most; each with its share of the breakdown's whole. */
+/**
+ * One breakdown, largest first, `limit` at most; each with its share of the breakdown's whole.
+ * @stability unstable
+ * @category getters
+ * @since 0.0.1
+ */
 export const sharesOf = (audience: Audience, dimension: AudienceDimension, limit = 6): ReadonlyArray<AudienceShare> => {
   const rows = audience.breakdown.filter((row) => row.dimension === dimension)
   const total = rows.reduce((sum, row) => sum + row.count, 0)
@@ -49,6 +75,7 @@ export const sharesOf = (audience: Audience, dimension: AudienceDimension, limit
       count: total - shown.reduce((sum, row) => sum + row.count, 0)
     })
   }
+
   return shown
     .map((row) => ({
       key: row.value,
@@ -62,6 +89,11 @@ export const sharesOf = (audience: Audience, dimension: AudienceDimension, limit
     }))
 }
 
-/** The breakdowns the audience has any rows of, in the card's order. */
+/**
+ * The breakdowns the audience has any rows of, in the card's order.
+ * @stability unstable
+ * @category filtering
+ * @since 0.0.1
+ */
 export const dimensionsOf = (audience: Audience): ReadonlyArray<readonly [AudienceDimension, string]> =>
   AUDIENCE_DIMENSIONS.filter(([dimension]) => audience.breakdown.some((row) => row.dimension === dimension))

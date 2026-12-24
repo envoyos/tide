@@ -1,3 +1,8 @@
+/**
+ * Growth's Experiments tab for one account: running experiments with Abandon, and finished ones with their verdict.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { useAtomRefresh, useAtomSet, useAtomValue } from "@effect/atom-react/Hooks"
 import type { Account } from "@envoyos/tide-domain/accounts/Account"
 import type { ExperimentDetail } from "@envoyos/tide-domain/api/ExperimentsApi"
@@ -24,6 +29,7 @@ import * as Exit from "effect/Exit"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { CircleSlashIcon, FlaskConicalIcon } from "lucide-react"
 import { type SyntheticEvent, useCallback, useMemo, useState } from "react"
+
 import { useNow } from "../../../hooks/useNow.ts"
 import { experimentsReactivityKey } from "../../../lib/api/reactivity.ts"
 import { abandonExperimentAtom, experimentAtom, experimentsAtom } from "../atoms/experiments.ts"
@@ -58,6 +64,7 @@ function LessonLink({ experiment }: { readonly experiment: Experiment }) {
     () => ({ scope: "account" as const, account: experiment.accountId, kind: "lesson" as const }),
     [experiment.accountId]
   )
+
   return <Link to="/settings/memory" search={search}>See the lesson in memory</Link>
 }
 
@@ -88,6 +95,7 @@ function Card({ experiment, now }: { readonly experiment: Experiment; readonly n
   )
 
   if (AsyncResult.isFailure(detail)) return <LoadProblem onRetry={retry}>Couldn't load this experiment.</LoadProblem>
+
   if (!AsyncResult.isSuccess(detail)) {
     return (
       <Skeleton loading label="Loading the experiment">
@@ -95,6 +103,7 @@ function Card({ experiment, now }: { readonly experiment: Experiment; readonly n
       </Skeleton>
     )
   }
+
   const phase = phaseOf(experiment, detail.value.state)
   const finished = experiment.finishedAt === null ? null : DateTime.toDate(experiment.finishedAt)
   const when = phase === "running" || phase === "due" ?
@@ -158,6 +167,9 @@ function Finished({ experiments, open: initiallyOpen, now }: {
 /**
  * Growth, Experiments for one account: running ones first, each with its arms, posts against what each needs, medians,
  * how each arm compares with the first, days left and Abandon; finished ones below with the verdict and the lesson.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
  */
 export function ExperimentsTab({ account }: { readonly account: Account }) {
   const experiments = useAtomValue(experimentsAtom(account.id))
@@ -166,6 +178,7 @@ export function ExperimentsTab({ account }: { readonly account: Account }) {
   if (AsyncResult.isFailure(experiments)) {
     return <LoadProblem onRetry={retry}>Couldn't load your experiments.</LoadProblem>
   }
+
   if (!AsyncResult.isSuccess(experiments)) {
     return (
       <Skeleton loading label="Loading your experiments">
@@ -173,6 +186,7 @@ export function ExperimentsTab({ account }: { readonly account: Account }) {
       </Skeleton>
     )
   }
+
   if (experiments.value.length === 0) {
     return (
       <div className="rounded-[14px] bg-bg shadow-card dark:bg-bg-2">
@@ -184,6 +198,7 @@ export function ExperimentsTab({ account }: { readonly account: Account }) {
       </div>
     )
   }
+
   const running = experiments.value.filter((experiment) => experiment.status === "running")
   const finished = experiments.value.filter((experiment) => experiment.status !== "running")
   return (

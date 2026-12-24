@@ -1,5 +1,9 @@
-// The draft against what was posted, word by word: the longest run of words both share stays, the rest is cut from
-// the draft or added in the post.
+/**
+ * The draft against what was posted, word by word: the longest run of words both share stays, the rest is cut from
+ * the draft or added in the post.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import type { DiffPart } from "@envoyos/tide-ui/tide/results/draft-diff"
 
 // Words and the spaces after them, so joining the parts gives back each text exactly.
@@ -15,6 +19,9 @@ const push = (parts: Array<DiffPart>, kind: DiffPart["kind"], text: string) => {
  * The parts of `draft` and `posted`: shared words `same`, words only the draft has `removed`, words only the post has
  * `added`, neighbours of a kind joined. Words compare without their trailing space, so a line break moved doesn't
  * count as an edit.
+ * @stability unstable
+ * @category comparisons
+ * @since 0.0.1
  */
 export const diffWords = (draft: string, posted: string): ReadonlyArray<DiffPart> => {
   const a = wordsOf(draft)
@@ -43,7 +50,9 @@ export const diffWords = (draft: string, posted: string): ReadonlyArray<DiffPart
       push(parts, "added", b[j++]!)
     }
   }
+
   while (i < a.length) push(parts, "removed", a[i++]!)
   while (j < b.length) push(parts, "added", b[j++]!)
+
   return parts
 }

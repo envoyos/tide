@@ -1,11 +1,20 @@
-// What works by tag, in words: each dimension's rows against the account's median, values said as people say them,
-// and the sources suggestions came from.
+/**
+ * What works by tag, in words: each dimension's rows against the account's median, values said as people say them,
+ * and the sources suggestions came from.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import type { ByTag, TagDimension, TagStat } from "@envoyos/tide-domain/results/ByTag"
 import type { SuggestionKind } from "@envoyos/tide-domain/suggestions/Kinds"
 import type { Source } from "@envoyos/tide-domain/suggestions/SourceStats"
 import type { LiftRow } from "@envoyos/tide-ui/tide/charts/lift-bars"
 
-/** The dimensions, in the card's order, with their headings. */
+/**
+ * The dimensions, in the card's order, with their headings.
+ * @stability unstable
+ * @category constants
+ * @since 0.0.1
+ */
 export const DIMENSIONS: ReadonlyArray<readonly [TagDimension, string]> = [
   ["format", "Format"],
   ["hook", "How it opens"],
@@ -33,7 +42,12 @@ const VALUES: Readonly<Record<string, string>> = {
   repurposed: "Repurposed"
 }
 
-/** A tag's value in words: "How-to", "Short, under 100"; a hook or a topic as written, its first letter raised. */
+/**
+ * A tag's value in words: "How-to", "Short, under 100"; a hook or a topic as written, its first letter raised.
+ * @stability unstable
+ * @category formatting
+ * @since 0.0.1
+ */
 export const tagWords = (dimension: TagDimension, value: string): string =>
   dimension === "hook" || dimension === "topic" ?
     value.charAt(0).toUpperCase() + value.slice(1) :
@@ -47,6 +61,9 @@ const detailOf = (stat: TagStat): string => `${stat.posts} ${stat.posts === 1 ? 
 /**
  * A dimension's groups as lift rows, best first, then a few with too few posts (greyed), and how many more of those
  * are left out.
+ * @stability unstable
+ * @category transforming
+ * @since 0.0.1
  */
 export const tagRowsOf = (
   byTag: ByTag,
@@ -71,7 +88,12 @@ export const tagRowsOf = (
   }
 }
 
-/** Where suggestions came from, as the sources table names them. */
+/**
+ * Where suggestions came from, as the sources table names them.
+ * @stability unstable
+ * @category constants
+ * @since 0.0.1
+ */
 export const SOURCES: Readonly<Record<Source, string>> = {
   cycle: "Your agent",
   ask: "Ask",
@@ -80,7 +102,12 @@ export const SOURCES: Readonly<Record<Source, string>> = {
   model: "tide"
 }
 
-/** Each kind of suggestion, as the sources table names it. */
+/**
+ * Each kind of suggestion, as the sources table names it.
+ * @stability unstable
+ * @category constants
+ * @since 0.0.1
+ */
 export const KINDS: Readonly<Record<SuggestionKind, string>> = {
   reply: "Reply",
   mentionReply: "Reply to a mention",

@@ -1,6 +1,12 @@
+/**
+ * Overview's daily activity chart: one of X's daily analytics series as bars, with totals for video.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { numbers } from "@envoyos/tide-ui/format"
 import { compactCount } from "@envoyos/tide-ui/tide/figure"
 import { useMemo, useState } from "react"
+
 import { ChoiceSelect } from "../../../components/ChoiceSelect.tsx"
 import { type ActivityMetric, type activityOf, METRICS } from "../model/activity.ts"
 
@@ -12,6 +18,13 @@ const duration = (ms: number) => {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`
 }
 
+/**
+ * Shows one of X's daily analytics series as bars, picked from the series any row has. A day where only some accounts
+ * reported is marked partial. With no series at all it says how to capture X Analytics instead.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function DailyActivity({ rows }: { readonly rows: ReturnType<typeof activityOf> }) {
   const [metric, setMetric] = useState<ActivityMetric>("Displayed")
   const available = useMemo(() => metrics.filter((key) => rows.some((row) => row.metrics.has(key))), [rows])
@@ -39,6 +52,7 @@ export function DailyActivity({ rows }: { readonly rows: ReturnType<typeof activ
       </p>
     )
   }
+
   const points = rows.map((row) => ({ date: date.format(row.day), value: row.metrics.get(selected) }))
   const max = Math.max(1, ...points.map((point) => point.value ?? 0))
   const partial = rows.some((row) => row.metrics.has(selected) && (row.coverage.get(selected) ?? 0) < row.accountCount)

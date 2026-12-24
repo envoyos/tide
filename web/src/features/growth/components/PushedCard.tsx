@@ -1,3 +1,8 @@
+/**
+ * The Niche card with the accounts X pushed into the For You most.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import type { FeedMix } from "@envoyos/tide-domain/feeds/Feeds"
 import { Avatar } from "@envoyos/tide-ui/avatar"
 import { Skeleton } from "@envoyos/tide-ui/skeleton"
@@ -7,6 +12,7 @@ import { PersonAvatar } from "@envoyos/tide-ui/tide/results/person-row"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { MegaphoneIcon } from "lucide-react"
 import { useCallback, useMemo } from "react"
+
 import { CardEmpty } from "./CardEmpty.tsx"
 import { DataCard } from "./DataCard.tsx"
 
@@ -32,7 +38,12 @@ const rowsOf = (mix: FeedMix): ReadonlyArray<RankedRow> =>
     leading: <PersonAvatar person={person} pixels={32} />
   }))
 
-/** The accounts X put in the For You most over the window, with how many of their posts it served. */
+/**
+ * The accounts X put in the For You most over the window, with how many of their posts it served.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function PushedCard({
   mix,
   onRetry

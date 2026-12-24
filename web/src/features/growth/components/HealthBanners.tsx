@@ -1,3 +1,8 @@
+/**
+ * Growth's health banners: one line per account in scope with a flag today.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { TZDate } from "@date-fns/tz"
 import { useAtomValue } from "@effect/atom-react/Hooks"
 import { usePreference } from "@envoyos/react/Preferences"
@@ -11,6 +16,7 @@ import { format } from "date-fns"
 import { Option, Schema } from "effect"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { useCallback, useMemo, useState } from "react"
+
 import { scopedAccountsAtom } from "../../../atoms/accounts.ts"
 import { settingsAtom } from "../../../atoms/settings.ts"
 import { useAccountRef } from "../../../hooks/useAccountRef.ts"
@@ -32,6 +38,7 @@ function AccountBanner({ account, today, onHide }: {
   const banner = bannerOf(today.flags)
   const search = useMemo(() => ({ account: account.id }), [account.id])
   if (banner === null) return null
+
   return (
     <>
       <HealthBanner
@@ -72,6 +79,9 @@ function AccountBanner({ account, today, onHide }: {
 /**
  * Growth's health banners: one quiet line for each account shown with a flag today, leading with the most telling one,
  * each opening the explanation in a sheet and hidden until tomorrow on its close button. Nothing when all is well.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
  */
 export function HealthBanners({ picked }: { readonly picked: string | undefined }) {
   const accounts = useAtomValue(scopedAccountsAtom)
@@ -90,14 +100,18 @@ export function HealthBanners({ picked }: { readonly picked: string | undefined 
     setSaved(JSON.stringify(next))
   }, [day, hidden, setSaved])
   if (!AsyncResult.isSuccess(accounts) || !AsyncResult.isSuccess(health)) return null
+
   const shown = accounts.value.flatMap((account) => {
     if (picked && account.id !== picked) return []
+
     const today = health.value.find((each) => each.accountId === account.id)
+
     return today === undefined || hidden.includes(account.id) || bannerOf(today.flags) === null ?
       [] :
       [{ account, today }]
   })
   if (shown.length === 0) return null
+
   return (
     <section aria-label="Account health" className="flex flex-col gap-2">
       {shown.map(({ account, today }) => (

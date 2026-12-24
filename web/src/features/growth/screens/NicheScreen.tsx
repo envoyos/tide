@@ -1,8 +1,14 @@
+/**
+ * Growth's Niche screen: what X shows one account.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { useAtomRefresh, useAtomValue } from "@effect/atom-react/Hooks"
 import type { Account } from "@envoyos/tide-domain/accounts/Account"
 import type { AccountId } from "@envoyos/tide-domain/Ids"
 import { SegmentedControl, SegmentedControlItem } from "@envoyos/tide-ui/segmented-control"
 import { useCallback, useMemo } from "react"
+
 import { useNow } from "../../../hooks/useNow.ts"
 import { mixAtom, nicheAtom, recommendationsAtom, trendsAtom } from "../atoms/feed.ts"
 import { AccountTab } from "../components/AccountTab.tsx"
@@ -18,6 +24,9 @@ import type { NicheSearch } from "../model/search.ts"
 /**
  * Niche: what X shows one account. Where its For You comes from over a window, the topics in it and the accounts X
  * pushes, how focused its own posts are, the trends of the day and who X suggests it follow.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
  */
 export function NicheScreen(
   { search, onSearch }: { readonly search: NicheSearch; readonly onSearch: (search: NicheSearch) => void }

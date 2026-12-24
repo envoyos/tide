@@ -1,8 +1,14 @@
+/**
+ * The post story's numbers at a glance: impressions now and at 24 and 72 hours, and the engagement rate.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import type { PostStory } from "@envoyos/tide-domain/results/Results"
 import { numbers } from "@envoyos/tide-ui/format"
 import { Figure } from "@envoyos/tide-ui/tide/figure"
 import { type Stat, StatStrip } from "@envoyos/tide-ui/tide/overview/stat-strip"
 import { useMemo } from "react"
+
 import { againstMedian, checkpoints } from "../model/story.ts"
 import { metricOf, rateOf } from "../model/table.ts"
 import { DataCard } from "./DataCard.tsx"
@@ -14,6 +20,9 @@ const figure = (value: number | null) => (value === null ? DASH : <Figure value=
 /**
  * The post's numbers at a glance: impressions now against the account's median, at 24 and 72 hours (or when a late
  * capture was taken), and the engagement rate with the profile visits and follows it brought.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
  */
 export function CheckpointsCard({ story, median }: { readonly story: PostStory; readonly median: number | null }) {
   const stats = useMemo((): ReadonlyArray<Stat> => {

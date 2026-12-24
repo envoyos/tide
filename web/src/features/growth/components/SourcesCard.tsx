@@ -1,3 +1,8 @@
+/**
+ * What works by source: where the account's suggestions came from and what became of them.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import type { SourceStat } from "@envoyos/tide-domain/suggestions/SourceStats"
 import { Skeleton } from "@envoyos/tide-ui/skeleton"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@envoyos/tide-ui/table"
@@ -6,6 +11,7 @@ import { LoadProblem } from "@envoyos/tide-ui/tide/load-problem"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { InboxIcon } from "lucide-react"
 import { useCallback } from "react"
+
 import { KINDS, SOURCES } from "../model/byTag.ts"
 import { CardEmpty } from "./CardEmpty.tsx"
 import { DataCard } from "./DataCard.tsx"
@@ -28,6 +34,7 @@ function Body({ stats, days }: { readonly stats: ReadonlyArray<SourceStat>; read
   if (stats.length === 0) {
     return <CardEmpty icon={ICON} title={`No suggestions in the last ${days} days`} />
   }
+
   return (
     <Table layout="stack" aria-label="Suggestions by where they came from">
       <TableHeader>
@@ -67,6 +74,9 @@ function Body({ stats, days }: { readonly stats: ReadonlyArray<SourceStat>; read
 /**
  * Where the account's suggestions came from (your agent, Ask, reply windows, you, tide) and what became of them, by
  * kind: made, posted, skipped and expired, and how the posted ones reached against the median.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
  */
 export function SourcesCard({ sources, days, onRetry }: {
   readonly sources: AsyncResult.AsyncResult<ReadonlyArray<SourceStat>, unknown>

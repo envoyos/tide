@@ -1,3 +1,9 @@
+/**
+ * The frame every one-account Growth tab shares: the account picker, the states before an account, and the analytics
+ * hint.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { useAtomRefresh, useAtomValue } from "@effect/atom-react/Hooks"
 import type { Account } from "@envoyos/tide-domain/accounts/Account"
 import type { AccountId } from "@envoyos/tide-domain/Ids"
@@ -8,6 +14,7 @@ import { LoadProblem } from "@envoyos/tide-ui/tide/load-problem"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { ExternalLinkIcon, TrendingUpIcon, WavesIcon } from "lucide-react"
 import type { ReactNode } from "react"
+
 import { scopedAccountsAtom } from "../../../atoms/accounts.ts"
 import { settingsAtom } from "../../../atoms/settings.ts"
 import { AccountPicker } from "../../../components/AccountPicker.tsx"
@@ -31,6 +38,9 @@ const OPEN_ANALYTICS = (
  * What the tabs about one account share: its picker (the account in the URL, or the first of those in scope), the
  * states before there is one, and, where the tab needs analytics, the line on how to get them. `extra` sits beside the
  * picker.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
  */
 export function AccountTab({
   account: picked,
@@ -53,9 +63,11 @@ export function AccountTab({
   if (AsyncResult.isFailure(accounts)) {
     return <LoadProblem onRetry={retryAccounts}>Couldn't load your accounts.</LoadProblem>
   }
+
   if (AsyncResult.isFailure(settings)) {
     return <LoadProblem onRetry={retrySettings}>Couldn't load your settings.</LoadProblem>
   }
+
   if (AsyncResult.isSuccess(accounts) && accounts.value.length === 0) {
     return (
       <Empty
@@ -66,6 +78,7 @@ export function AccountTab({
       />
     )
   }
+
   if (!AsyncResult.isSuccess(accounts) || !AsyncResult.isSuccess(settings)) {
     return <div aria-label="Loading accounts" className="h-9 w-52 rounded-full bg-field" />
   }

@@ -1,3 +1,8 @@
+/**
+ * The Niche card that shows how focused an account's own posts are.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { NicheScore } from "@envoyos/tide-domain/feeds/Feeds"
 import { Sparkline } from "@envoyos/tide-ui/chart"
 import { Skeleton } from "@envoyos/tide-ui/skeleton"
@@ -6,6 +11,7 @@ import { LoadProblem } from "@envoyos/tide-ui/tide/load-problem"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { TargetIcon } from "lucide-react"
 import { useCallback, useMemo } from "react"
+
 import { nicheTrend, trendWords } from "../model/niche.ts"
 import { CardEmpty } from "./CardEmpty.tsx"
 import { DataCard } from "./DataCard.tsx"
@@ -35,6 +41,7 @@ function Body({ niche }: { readonly niche: NicheScore }) {
       />
     )
   }
+
   return (
     <div className="flex flex-col gap-5">
       <NicheMeter
@@ -72,6 +79,9 @@ function Body({ niche }: { readonly niche: NicheScore }) {
 /**
  * How focused the account is: of its latest originals, the share on its pillars against X's marks, each post on or
  * off topic, and which way it has moved.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
  */
 export function NicheCard({
   niche,
