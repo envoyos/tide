@@ -177,7 +177,7 @@ export default function CalendarPage() {
 
       <Section
         title="Linked posts"
-        lead="Posts planned together, like a launch, its quote from another account and a recap, are joined by a thin dashed line on the week. The list (phone, then List) shows each under the one before, with then between them."
+        lead="Posts planned together, like a launch, its quote from another account and a recap, are joined by a thin dashed line on the week. The list (List) shows each under the one before, with then between them."
       >
         <Preview height="xl" className="p-3 sm:p-6">
           <div className="flex w-full flex-col gap-4">

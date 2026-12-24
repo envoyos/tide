@@ -87,7 +87,7 @@ export interface PostCalendarProps {
 
 const SNAP_MINUTES = 15
 const MIN_HOUR_HEIGHT = 64
-const DESKTOP_VIEWS: ReadonlyArray<CalendarView> = ["week", "3day", "day"]
+const DESKTOP_VIEWS: ReadonlyArray<CalendarView> = ["week", "3day", "day", "agenda"]
 const PHONE_VIEWS: ReadonlyArray<CalendarView> = ["3day", "day", "agenda"]
 const ALT_MOVES: Readonly<Record<string, number>> = {
   ArrowUp: -SNAP_MINUTES,
@@ -123,8 +123,8 @@ function useControllable<A>(value: A | undefined, initial: () => A, onChange: ((
  * tide's calendar, after calendarcn: scheduled posts drag to a new time (snapping to 15 minutes, with the posting
  * limits read live, the quiet hours resisting), drafts drag in from the tray and back out, or are placed with the
  * arrow keys or a tap, and every change shows at once and rolls back if refused. A pinch or a ⌘ or Ctrl wheel zooms
- * the hours. A week, 3 days or a day; a swipeable grid or a list, on a phone. It has no frame of its own: it fills
- * what it is put in, its toolbar on top, the drafts in a panel that slides over the grid.
+ * the hours. A week, 3 days, a day or a list; no week on a phone, where the grid swipes. It has no frame of its own:
+ * it fills what it is put in, its toolbar on top, the drafts in a panel that slides over the grid.
  */
 export function PostCalendar(props: PostCalendarProps) {
   const { accounts, dayEndHour = 24, dayStartHour = 6, timeZone } = props

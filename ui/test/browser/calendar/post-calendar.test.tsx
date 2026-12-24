@@ -367,4 +367,16 @@ describe("PostCalendar", () => {
       assert.deepStrictEqual(texts, date === DAY ? ["The post", "The quote", "The reply"] : ["The quote", "The reply"])
     }
   })
+
+  it("a desktop calendar opened on the list shows it and checks List in the view switch", async () => {
+    const host = document.body.appendChild(document.createElement("div"))
+    await act(async () => mount(host).render(<PostCalendar {...CALENDAR} view="agenda" onMove={settle} />))
+
+    const checked = Array.from(
+      host.querySelectorAll<HTMLElement>("[aria-label=View] [aria-checked=true]"),
+      (option) => option.textContent
+    )
+    assert.deepStrictEqual(checked, ["List"])
+    assert.include(host.textContent, "Launch thread")
+  })
 })
