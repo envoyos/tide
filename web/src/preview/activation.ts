@@ -24,12 +24,14 @@ export const previewScenario = (): ScenarioId | null => {
 }
 
 /** Switches the tab to another scenario (or off) and starts it fresh. */
-export const switchPreview = async (scenario: ScenarioId | null) => {
+export const switchPreview = (scenario: ScenarioId | null) => {
   if (scenario === null) sessionStorage.removeItem(KEY)
   else sessionStorage.setItem(KEY, scenario)
   sessionStorage.removeItem(`${KEY}:actions`)
-  await forgetBlobs()
-  const url = new URL(window.location.href)
-  url.searchParams.delete("preview")
-  window.location.assign(url.toString())
+
+  return forgetBlobs().then(() => {
+    const url = new URL(window.location.href)
+    url.searchParams.delete("preview")
+    window.location.assign(url.toString())
+  })
 }

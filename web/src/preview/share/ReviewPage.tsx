@@ -94,7 +94,7 @@ function useBlobLinks(of: ReadonlyArray<string>): Readonly<Record<string, string
   useEffect(() => {
     const ids = key === "" ? [] : key.split(",")
     let live = true
-    void Promise.all(ids.map(async (id) => [id, await blobUrl(id)] as const)).then((pairs) => {
+    void Promise.all(ids.map((id) => blobUrl(id).then((url) => [id, url] as const))).then((pairs) => {
       if (live) {
         setLinks(Object.fromEntries(pairs.filter((pair): pair is readonly [string, string] => pair[1] !== undefined)))
       }

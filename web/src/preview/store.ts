@@ -202,10 +202,9 @@ export class PreviewStore {
   }
 
   /** Forgets every action and image and starts the scenario again. */
-  async reset() {
+  reset() {
     sessionStorage.removeItem(ACTIONS_KEY)
-    await forgetBlobs()
-    this.#reload()
+    return forgetBlobs().then(() => this.#reload())
   }
 
   set<K extends Exclude<keyof Settings, "network">>(key: K, value: Settings[K]) {

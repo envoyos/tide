@@ -25,39 +25,43 @@ const revoke = (id: string) => {
 }
 
 /** Keeps `blob` as image `id`, in place of any it held before. */
-export const putBlob = async (id: string, blob: Blob) => {
-  await (await open()).put(keyOf(id), new Response(blob, { headers: { "content-type": blob.type } }))
-  revoke(id)
-}
+export const putBlob = (id: string, blob: Blob) =>
+  open()
+    .then((cache) => cache.put(keyOf(id), new Response(blob, { headers: { "content-type": blob.type } })))
+    .then(() => revoke(id))
 
 /** Image `id`'s bytes, or `undefined` when the tab holds none. */
-export const readBlob = async (id: string): Promise<Blob | undefined> => {
-  const response = await (await open()).match(keyOf(id))
-  return response?.blob()
-}
+export const readBlob = (id: string): Promise<Blob | undefined> =>
+  open()
+    .then((cache) => cache.match(keyOf(id)))
+    .then((response) => response?.blob())
 
 /** A link to image `id` for this page, or `undefined` when the tab holds none. */
-export const blobUrl = async (id: string): Promise<string | undefined> => {
+export const blobUrl = (id: string): Promise<string | undefined> => {
   const known = urls.get(id)
-  if (known !== undefined) return known
-  const blob = await readBlob(id)
-  if (blob === undefined) return undefined
-  const url = URL.createObjectURL(blob)
-  urls.set(id, url)
-  return url
+  if (known !== undefined) return Promise.resolve(known)
+
+  return readBlob(id).then((blob) => {
+    if (blob === undefined) return undefined
+
+    const url = URL.createObjectURL(blob)
+    urls.set(id, url)
+    return url
+  })
 }
 
 /** Forgets image `id`. */
-export const deleteBlob = async (id: string) => {
+export const deleteBlob = (id: string) => {
   revoke(id)
-  await (await open()).delete(keyOf(id))
+  return open().then((cache) => cache.delete(keyOf(id))).then(() => undefined)
 }
 
 /** Forgets every image the tab kept, as its saved actions are forgotten. */
-export const forgetBlobs = async () => {
+export const forgetBlobs = (): Promise<unknown> => {
   const name = sessionStorage.getItem(NAME_KEY)
   sessionStorage.removeItem(NAME_KEY)
   for (const url of urls.values()) URL.revokeObjectURL(url)
   urls.clear()
-  if (name !== null) await caches.delete(name)
+
+  return name === null ? Promise.resolve() : caches.delete(name)
 }

@@ -1,4 +1,6 @@
 import type { SuggestionKind } from "@envoyos/tide-domain/suggestions/Kinds"
+import * as Effect from "effect/Effect"
+
 import { ACTIONS } from "./actions.ts"
 import { areaOf } from "./network.ts"
 import { mountPanel } from "./panel/mount.tsx"
@@ -21,19 +23,27 @@ export const install = (scenario: ScenarioId) => {
   const reviews = reviewsHandler(store)
   const realFetch = window.fetch.bind(window)
 
-  window.fetch = async (input, init) => {
+  // The preview's one way into its mock server: every Tide request the app makes passes through here.
+  window.fetch = (input, init) => {
     const request = new Request(input, init)
     const path = new URL(request.url).pathname
     // Draft reviews sit outside the API, as on the server.
-    const handler = path.startsWith("/tide/") ? api.handler : path.startsWith("/reviews/") ? reviews : undefined
+    const handler = path.startsWith("/tide/")
+      ? Effect.promise(() => api.handler(request))
+      : path.startsWith("/reviews/")
+      ? reviews(request)
+      : undefined
     if (handler === undefined) return realFetch(input, init)
 
     const area = areaOf(request.method, path)
     const mode = area === undefined ? "normal" : store.settings.network[area] ?? "normal"
-    if (mode === "loading") return new Promise<Response>(() => {})
-    if (mode === "error") throw new TypeError("Failed to fetch (preview: this area is set to fail)")
-    await new Promise((resolve) => setTimeout(resolve, mode === "slow" ? SLOW_MS : NORMAL_MS))
-    return handler(request)
+    const answer = mode === "loading"
+      ? Effect.never
+      : mode === "error"
+      ? Effect.fail(new TypeError("Failed to fetch (preview: this area is set to fail)"))
+      : Effect.sleep(mode === "slow" ? SLOW_MS : NORMAL_MS).pipe(Effect.andThen(handler))
+
+    return Effect.runPromise(answer)
   }
 
   fakeUploads()

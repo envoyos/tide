@@ -113,5 +113,5 @@ const route = Effect.fnUntraced(function*(store: PreviewStore, request: Request)
 })
 
 /** Answers a request to `/reviews/…` from the preview world. */
-export const reviewsHandler = (store: PreviewStore) => (request: Request): Promise<Response> =>
-  Effect.runPromise(route(store, request))
+export const reviewsHandler = (store: PreviewStore) => (request: Request): Effect.Effect<Response> =>
+  route(store, request)

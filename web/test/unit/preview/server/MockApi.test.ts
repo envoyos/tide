@@ -391,9 +391,7 @@ describe("the heavy world", () => {
         )!.suggestion
       const text = reviewText(effectiveDraft(draft))
       const send = (path: string, body?: unknown, method = body === undefined ? "GET" : "POST") =>
-        Effect.promise(() =>
-          reviews(new Request(`http://preview.test/reviews/${path}`, { method, body: JSON.stringify(body) }))
-        )
+        reviews(new Request(`http://preview.test/reviews/${path}`, { method, body: JSON.stringify(body) }))
       const approve = (content: string) =>
         Effect.map(send(draft.id, { approved: true, content, images: [], comments: false }), (each) => each.status)
 
