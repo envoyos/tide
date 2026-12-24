@@ -3,6 +3,7 @@ import * as ChatTest from "effect/chat/ChatTest"
 import * as DateTime from "effect/DateTime"
 import * as Duration from "effect/Duration"
 import * as Effect from "effect/Effect"
+import * as TestClock from "effect/testing/TestClock"
 import { randomUUID } from "node:crypto"
 import { Accounts } from "../../../../src/modules/accounts/Accounts.ts"
 import { Reminders } from "../../../../src/modules/reminders/Reminders.ts"
@@ -16,7 +17,7 @@ import { assignment, drain } from "../../../utils/TestWork.ts"
 
 const ME = { kind: "owner" } as const
 
-layer(TestFeatures, { excludeTestServices: true, timeout: "30 seconds" })("DeliverReminder", (it) => {
+layer(TestFeatures)("DeliverReminder", (it) => {
   describe("DeliverReminder", () => {
     it.effect("a post scheduled two seconds ahead: one reminder in the chat, at its time, then sent", () =>
       Effect.gen(function*() {
@@ -60,7 +61,7 @@ layer(TestFeatures, { excludeTestServices: true, timeout: "30 seconds" })("Deliv
         })
         assert.strictEqual(armed, 1)
         assert.strictEqual((yield* chat.messages(thread)).length, 0)
-        yield* Effect.sleep("2 seconds")
+        yield* TestClock.adjust("2 seconds")
         yield* assignment(reference(user.id), timer.job, input, randomUUID())
         yield* assignment(reference(user.id), timer.job, input, randomUUID())
         const messages = yield* chat.messages(thread)
