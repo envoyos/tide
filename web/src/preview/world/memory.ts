@@ -128,7 +128,7 @@ export const heavyMemory = (input: {
         scope: "account",
         account,
         kind: "lesson",
-        text: "Posts after 9 PM do worse.",
+        text: "Posts after 21:00 do worse.",
         seen: 2,
         daysAgo: 9,
         retireWhy: "The last five evening posts did as well as the morning ones."

@@ -49,7 +49,7 @@ const SAMPLE_ROW = (
       <span className="h-5 w-3/5">A conversation's title</span>
       <span className="h-[18px] w-1/3">Account and post</span>
     </div>
-    <span className="w-14">2:30 PM</span>
+    <span className="w-14">14:30</span>
   </div>
 )
 const SAMPLE = (
