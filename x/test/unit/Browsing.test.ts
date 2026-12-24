@@ -87,11 +87,21 @@ describe("watchesOf", () => {
     assert.deepStrictEqual(watches, [{ postId: "1" as XPostId, plays: 2, furthestS: 30, durationS: 30, ended: true }])
   })
 
-  it("real records: each video watched once", () => {
+  it("real records: one watch a video, with its plays, furthest point, length and end", () => {
     const watches = watchesOf(ui)
 
-    assert.isTrue(watches.length > 0)
-    assert.isTrue(watches.every((watch) => watch.plays >= 1 && watch.furthestS >= 0))
+    assert.deepStrictEqual(
+      watches.map((
+        watch
+      ): Array<unknown> => [watch.postId, watch.plays, watch.furthestS, watch.durationS, watch.ended]),
+      [
+        ["2130192241132564645", 1, 4, 30, false],
+        ["2130362907362324645", 1, 1, 147, false],
+        ["2130306028405780645", 1, 2, 56, false],
+        ["2130495057298452645", 4, 3, 3, true],
+        ["2130337393411092645", 1, 8, 19, false]
+      ]
+    )
   })
 })
 

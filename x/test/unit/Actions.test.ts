@@ -40,10 +40,10 @@ describe("actionOf", () => {
 
   it.each(
     [
-      ["FavoriteTweet", { tweetId: "1" }, "like", "1"],
       ["UnfavoriteTweet", { tweet_id: "1" }, "unlike", "1"],
       ["CreateRetweet", { tweet_id: "1" }, "repost", "1"],
       ["DeleteRetweet", { source_tweet_id: "1" }, "unrepost", "1"],
+      ["DeleteRetweet", { sourceTweetId: "7" }, "unrepost", "7"],
       ["DeleteBookmark", { tweet_id: "1" }, "unbookmark", "1"],
       ["DeleteTweet", { tweet_id: "1" }, "deletePost", "1"]
     ] as const
@@ -102,12 +102,6 @@ describe("actionOf, X's newer request names", () => {
       [action?.kind, action?.postId, action?.text],
       ["reply", "2130361565185044645", "doing this now"]
     )
-  })
-
-  it("an unrepost asked with sourceTweetId: its post", () => {
-    const action = actionOf({ operation: "DeleteRetweet", variables: { sourceTweetId: "7" }, body: {} })
-
-    assert.deepStrictEqual([action?.kind, action?.postId], ["unrepost", "7"])
   })
 })
 

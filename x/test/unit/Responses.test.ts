@@ -153,7 +153,9 @@ describe("parseResponse", () => {
   it("a post that is only a reference (an empty legacy): not read, not a failure", () => {
     const body = { data: { __typename: "Tweet", rest_id: "1", legacy: {} } }
 
-    assert.deepStrictEqual(parseResponse("HomeTimeline", body).failures, [])
+    const parsed = parseResponse("HomeTimeline", body)
+
+    assert.deepStrictEqual([parsed.posts, parsed.failures], [[], []])
   })
 
   it("a post that no longer fits: a failure with its path, and the rest still read", () => {
