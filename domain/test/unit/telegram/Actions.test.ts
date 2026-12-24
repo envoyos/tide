@@ -42,10 +42,11 @@ describe("SINGLE_USE", () => {
 })
 
 describe("ACTION_BUTTONS", () => {
-  it("keeps the longest callback data under 63 bytes", () => {
+  // Telegram refuses a button whose callback_data is longer than 64 bytes.
+  it("keeps the longest callback data within Telegram's limit", () => {
     const longest = Math.max(...Object.values(ACTION_BUTTONS).map((id) => id.length)) + 1 + ACTION_ID_LENGTH
 
-    assert.strictEqual(longest, 15)
+    assert.isAtMost(longest, 64)
   })
 })
 
