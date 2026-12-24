@@ -21,6 +21,8 @@ import { CaptureSetup } from "../../../components/CaptureSetup.tsx"
 import { Page } from "../../../components/layout/Page.tsx"
 import { useNow } from "../../../hooks/useNow.ts"
 import { SAMPLE_POST } from "../../../lib/samples.ts"
+import { AiNotice } from "../../settings/components/AiNotice.tsx"
+import { draftingRestriction } from "../../settings/model/ai.ts"
 import { HomeKeysHint } from "../components/HomeKeysHint.tsx"
 import { HomeList } from "../components/HomeList.tsx"
 import { HomeMatches } from "../components/HomeMatches.tsx"
@@ -186,6 +188,7 @@ export function SuggestionsScreen({ search, onSearch }: SuggestionsScreenProps) 
     <Page title="Suggestions" width="column">
       <section aria-label="Suggestions" className="flex flex-col">
         <HomeTabs actions={actions} tab={tab} counts={counts} onTab={setTab} />
+        <AiNotice className="my-3" reason={draftingRestriction} />
         <NewSuggestionsPill arrivals={arrivals} accounts={accounts.value} onReveal={reveal} />
         <HomeList
           key={tab}

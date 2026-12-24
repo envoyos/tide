@@ -139,3 +139,20 @@ export function askRestriction(
     target: "budgets"
   }
 }
+
+/**
+ * Why reply windows get no drafts now, said before any is due: AI paused or not set up, no drafting model, or the
+ * budget spent. Null while they can, and when the owner switched AI or the job off themselves.
+ */
+export function draftingRestriction(
+  status: Pick<ModelsStatus, "drafting" | "classification" | "paused" | "jobs">
+): string | null {
+  if (status.paused) return "AI is paused in Console. Reply windows get no drafts until it resumes."
+  if (!status.drafting && !status.classification) return "AI isn't set up. Reply windows get no drafts until it is."
+  if (!status.drafting) return "No drafting model is set up. Reply windows get no drafts until one is."
+  const check = status.jobs.find(({ job }) => job === "windowDraft")?.check
+  if (check === undefined || check._tag === "Ok" || check._tag === "Off") return null
+  return check.until === "tomorrow" ?
+    "The day's AI budget is spent. Reply windows get drafts again after 00:00 UTC." :
+    "The month's AI budget is spent. Reply windows get drafts again next month."
+}

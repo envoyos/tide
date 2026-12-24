@@ -1,4 +1,5 @@
 import { useAtomSet, useAtomValue } from "@effect/atom-react/Hooks"
+import type { ModelsStatus } from "@envoyos/tide-domain/api/ModelsApi"
 import type { Conversation, Subject } from "@envoyos/tide-domain/ask/Conversation"
 import {
   AlertDialog,
@@ -35,6 +36,8 @@ import { useIsolatedWrite } from "../../../hooks/useIsolatedWrite.ts"
 import { useNow } from "../../../hooks/useNow.ts"
 import { usePaged } from "../../../hooks/usePaged.ts"
 import { appName } from "../../../lib/identity.ts"
+import { AiNotice } from "../../settings/components/AiNotice.tsx"
+import { askRestriction } from "../../settings/model/ai.ts"
 import { conversationsAtom, deleteAtom } from "../atoms/ask.ts"
 
 const ICON = <MessagesSquareIcon />
@@ -149,6 +152,8 @@ function Row(
   )
 }
 
+const askWords = (status: ModelsStatus) => askRestriction(status)?.message ?? null
+
 /** Past conversations with Ask tide, newest first, each with its title, what it was about and when; one opens the sheet. */
 export function AsksScreen() {
   const [source, setSource] = useState("outsideX")
@@ -189,6 +194,7 @@ export function AsksScreen() {
           <SquarePenIcon aria-hidden="true" />New ask
         </Button>
       </header>
+      <AiNotice reason={askWords} />
       <SegmentedControl
         aria-label="Conversation source"
         value={source}

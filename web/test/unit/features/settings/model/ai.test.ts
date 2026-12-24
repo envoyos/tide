@@ -1,5 +1,10 @@
 import { assert, describe, it } from "@effect/vitest"
-import { askRestriction, dollars, jobGroups } from "../../../../../src/features/settings/model/ai.ts"
+import {
+  askRestriction,
+  dollars,
+  draftingRestriction,
+  jobGroups
+} from "../../../../../src/features/settings/model/ai.ts"
 
 describe("jobGroups", () => {
   it("words a paused job with when it resumes", () => {
@@ -79,5 +84,27 @@ describe("Ask availability", () => {
     })
     assert.include(restriction?.message ?? "", "$100")
     assert.include(restriction?.message ?? "", "first day of next month at 00:00 UTC")
+  })
+})
+
+describe("drafting availability", () => {
+  const ready = {
+    drafting: true,
+    classification: true,
+    paused: false,
+    jobs: [{ job: "windowDraft", on: true, check: { _tag: "Ok" } }]
+  } as const
+
+  it("says nothing when the owner switched drafting off themselves", () => {
+    assert.isNull(draftingRestriction(ready))
+    assert.isNull(draftingRestriction({ ...ready, jobs: [{ job: "windowDraft", on: false, check: { _tag: "Off" } }] }))
+  })
+
+  it("says when the month's budget resets", () => {
+    const words = draftingRestriction({
+      ...ready,
+      jobs: [{ job: "windowDraft", on: true, check: { _tag: "Deferred", until: "nextMonth" } }]
+    })
+    assert.include(words ?? "", "next month")
   })
 })

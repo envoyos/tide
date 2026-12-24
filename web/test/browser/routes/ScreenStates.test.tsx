@@ -69,6 +69,50 @@ describe("a screen whose data fails keeps its toolbar, with the problem where th
   })
 })
 
+describe("AI that can't run says so before anything is asked", () => {
+  const turn = (key: "draftingOff" | "modelsOff" | "outOfBudget") => previewStore().set(key, true)
+  const settingsLink = () => page.getByRole("main").getByRole("link", { name: "AI settings" })
+
+  it.each(
+    [
+      ["draftingOff", "Ask needs a drafting profile."],
+      ["modelsOff", "Ask needs a provider and a drafting profile."],
+      ["outOfBudget", "You've reached the daily AI limit"]
+    ] as const
+  )("Ask, with %s", async (key, words) => {
+    turn(key)
+    await open("/asks")
+
+    await expect.element(page.getByText(words, { exact: false })).toBeVisible()
+    await expect.element(settingsLink()).toHaveAttribute("href", "/settings/ai")
+  })
+
+  it.each(
+    [
+      ["draftingOff", "No drafting model is set up."],
+      ["modelsOff", "AI isn't set up."],
+      ["outOfBudget", "The day's AI budget is spent."]
+    ] as const
+  )("Suggestions, with %s", async (key, words) => {
+    turn(key)
+    await open("/suggestions")
+
+    await expect.element(page.getByText(words, { exact: false })).toBeVisible()
+    await expect.element(settingsLink()).toHaveAttribute("href", "/settings/ai")
+  })
+
+  it("with AI working, neither says anything", async () => {
+    await open("/suggestions")
+    await expect.element(page.getByRole("tab", { name: /^All/ })).toBeVisible()
+    await expect.element(settingsLink()).not.toBeInTheDocument()
+
+    await unmountAll()
+    await open("/asks")
+    await expect.element(page.getByRole("heading", { name: /^Today/ })).toBeVisible()
+    await expect.element(settingsLink()).not.toBeInTheDocument()
+  })
+})
+
 describe("loading skeletons fit the viewport", () => {
   const ROUTES = [
     "/home",

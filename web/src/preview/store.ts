@@ -75,7 +75,7 @@ export interface Settings {
   storageFull: boolean
   /** A new suggestion arrives on its own every half minute. */
   drip: boolean
-  /** The server's models used the day's budget: Ask answers with the budget's words, and Home shows the meter. */
+  /** The server's models used the day's budget: Ask and Suggestions say so up front, and Ask answers with its words. */
   outOfBudget: boolean
   /** Every Ask turn fails part way. */
   askFails: boolean
