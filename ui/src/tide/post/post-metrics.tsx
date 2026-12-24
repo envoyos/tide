@@ -29,16 +29,19 @@ function Metric({
   icon: Icon,
   value,
   label,
-  row = false
+  row = false,
+  className
 }: {
   readonly icon: LucideIcon
   readonly value: number
   readonly label: readonly [string, string]
   /** In X's row: a larger icon, and a nought left out (the icon alone), as X does. */
   readonly row?: boolean
+  readonly className?: string
 }) {
+  // An item never shrinks past its count, which would draw the count over the next item.
   return (
-    <li className="flex min-w-0 items-center gap-1.5">
+    <li className={cn("flex shrink-0 items-center gap-1.5", className)}>
       <Icon
         aria-hidden="true"
         className={cn("shrink-0 text-icon", row ? "size-[18px]" : "size-4")}
@@ -75,16 +78,31 @@ export function PostMetrics({
     return (
       <div
         data-slot="post-metrics"
-        className={cn("flex items-center gap-4 text-[13px] leading-4 text-fg-muted", className)}
+        className={cn("@container/metrics flex items-center gap-4 text-[13px] leading-4 text-fg-muted", className)}
       >
-        <ul className="flex min-w-0 flex-1 items-center justify-between gap-3 sm:max-w-[420px]">
+        <ul className="flex flex-1 items-center justify-between gap-3 sm:max-w-[420px]">
           <Metric icon={MessageCircleIcon} value={counts.replies} label={words.replies} row />
           <Metric icon={Repeat2Icon} value={counts.reposts + counts.quotes} label={words.reposts} row />
           <Metric icon={HeartIcon} value={counts.likes} label={words.likes} row />
-          {counts.views === null ? null : <Metric icon={BarChart2Icon} value={counts.views} label={words.views} row />}
+          {counts.views === null ? null : (
+            // Every count in the thousands needs about 23rem; narrower, views leave the row but stay announced.
+            <Metric
+              icon={BarChart2Icon}
+              value={counts.views}
+              label={words.views}
+              row
+              className="@max-[23rem]/metrics:sr-only"
+            />
+          )}
         </ul>
         <ul className="ms-auto flex shrink-0 items-center gap-3">
-          <Metric icon={BookmarkIcon} value={counts.bookmarks} label={words.bookmarks} row />
+          <Metric
+            icon={BookmarkIcon}
+            value={counts.bookmarks}
+            label={words.bookmarks}
+            row
+            className="@max-[17rem]/metrics:sr-only"
+          />
           {href === undefined ? null : (
             <li className="flex">
               <a
