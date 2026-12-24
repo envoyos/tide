@@ -8,7 +8,12 @@ import { install } from "../../../src/preview/install.ts"
 import type { ScenarioId } from "../../../src/preview/world/cast.ts"
 import { Preferences } from "../../../src/providers/Preferences.tsx"
 import { routeTree } from "../../../src/routeTree.gen.ts"
+import { holdDate } from "../../utils/FixedTime.ts"
 import { mount, unmountAll } from "../mount.ts"
+
+// The preview world and the screens read the time: hold it, so every run shows the same day.
+beforeAll(() => holdDate())
+afterAll(() => vi.useRealTimers())
 
 afterAll(unmountAll)
 

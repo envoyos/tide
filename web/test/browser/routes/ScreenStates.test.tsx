@@ -2,7 +2,7 @@
 // can't run: so layout (overflow) can be measured too.
 import "../../../src/styles.css"
 
-import { afterEach, beforeAll, describe, expect, it } from "@effect/vitest"
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "@effect/vitest"
 import { createMemoryHistory, RouterProvider } from "@tanstack/react-router"
 import { act } from "react"
 import { page } from "vitest/browser"
@@ -13,7 +13,12 @@ import { NETWORK_AREAS } from "../../../src/preview/network.ts"
 import { previewStore } from "../../../src/preview/store.ts"
 import { Preferences } from "../../../src/providers/Preferences.tsx"
 import { getRouter } from "../../../src/router.tsx"
+import { holdDate } from "../../utils/FixedTime.ts"
 import { mount, unmountAll } from "../mount.ts"
+
+// The preview world and the screens read the time: hold it, so every run shows the same day.
+beforeAll(() => holdDate())
+afterAll(() => vi.useRealTimers())
 
 // React flushes renders inside `act` only when told it runs under a test
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
@@ -29,8 +34,10 @@ afterEach(async () => {
   await page.viewport(1440, 900)
 })
 
+// A grant revision of its own for each screen, so none reuses another's reads.
+let opened = 0
 const open = async (path: string) => {
-  const Boundary = bind("preview", "", `states-${path}-${Math.random()}`)
+  const Boundary = bind("preview", "", `states-${opened++}`)
   const router = getRouter(createMemoryHistory({ initialEntries: [path] }))
   await act(async () =>
     mount(document.createElement("div")).render(

@@ -1,4 +1,4 @@
-import { afterEach, assert, beforeAll, describe, expect, it } from "@effect/vitest"
+import { afterAll, afterEach, assert, beforeAll, describe, expect, it, vi } from "@effect/vitest"
 import { createMemoryHistory, RouterProvider } from "@tanstack/react-router"
 import { act } from "react"
 import { page } from "vitest/browser"
@@ -8,7 +8,12 @@ import { install } from "../../../src/preview/install.ts"
 import { previewId } from "../../../src/preview/world/ids.ts"
 import { getRouter } from "../../../src/router.tsx"
 import { Route as HomeRoute } from "../../../src/routes/_app/home.tsx"
+import { holdDate } from "../../utils/FixedTime.ts"
 import { mount, unmountAll } from "../mount.ts"
+
+// The preview world and the screens read the time: hold it, so every run shows the same day.
+beforeAll(() => holdDate())
+afterAll(() => vi.useRealTimers())
 
 // React flushes renders inside `act` only when told it runs under a test
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
