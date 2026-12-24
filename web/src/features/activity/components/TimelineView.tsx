@@ -48,9 +48,22 @@ const SAMPLE = (
 
 const keyOf = (line: TimelineLine) => line.key
 
+// Items carry no id, and two can share a time and kind (a double click), so a repeat of one takes a count.
+const itemKeys = (items: ReadonlyArray<ActivityItem>): ReadonlyArray<string> => {
+  const seen = new Map<string, number>()
+  return items.map((item) => {
+    const base = `${item.at.epochMilliseconds}-${item.kind}`
+    const count = seen.get(base) ?? 0
+    seen.set(base, count + 1)
+    return count === 0 ? base : `${base}-${count}`
+  })
+}
+
 function Events({ group }: { readonly group: SessionGroup }) {
-  return clickRuns(group.items).map(({ first, repeats }) => (
-    <Fragment key={`${first.at.epochMilliseconds}-${first.kind}`}>
+  const runs = clickRuns(group.items)
+  const keys = itemKeys(runs.map((run) => run.first))
+  return runs.map(({ first, repeats }, index) => (
+    <Fragment key={keys[index]}>
       <LinkedActivityRow item={first} />
       {repeats.length > 0 && (
         <li className="pb-2">
@@ -59,13 +72,18 @@ function Events({ group }: { readonly group: SessionGroup }) {
               {repeats.length} more {repeats.length === 1 ? "click" : "clicks"} here
             </summary>
             <ul>
-              {repeats.map((item) => <LinkedActivityRow key={item.at.epochMilliseconds} item={item} />)}
+              <Repeats items={repeats} />
             </ul>
           </details>
         </li>
       )}
     </Fragment>
   ))
+}
+
+function Repeats({ items }: { readonly items: ReadonlyArray<ActivityItem> }) {
+  const keys = itemKeys(items)
+  return items.map((item, index) => <LinkedActivityRow key={keys[index]} item={item} />)
 }
 
 function Loose({ group }: { readonly group: SessionGroup }) {
