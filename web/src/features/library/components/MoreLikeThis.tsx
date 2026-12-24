@@ -20,9 +20,10 @@ export function MoreLikeThis({ postId, text }: { readonly postId: XPostId; reado
     examples.value.items.find((entry) => entry.status === "active") :
     undefined
 
-  const add = useCallback(async () => {
+  const add = useCallback(() => {
     setBusy(true)
-    await run({
+
+    return run({
       _tag: "Write",
       input: {
         scope: "post",
@@ -32,14 +33,14 @@ export function MoreLikeThis({ postId, text }: { readonly postId: XPostId; reado
         source: "owner",
         evidence: [{ type: "post", id: postId }]
       }
-    }, "Couldn't keep it as an example")
-    setBusy(false)
+    }, "Couldn't keep it as an example").then(() => setBusy(false))
   }, [postId, run, text])
-  const undo = useCallback(async () => {
+  const undo = useCallback(() => {
     if (example === undefined) return
+
     setBusy(true)
-    await run({ _tag: "Retire", id: example.id }, "Couldn't undo it")
-    setBusy(false)
+
+    return run({ _tag: "Retire", id: example.id }, "Couldn't undo it").then(() => setBusy(false))
   }, [example, run])
 
   if (!AsyncResult.isSuccess(examples)) return null
