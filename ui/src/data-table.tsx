@@ -579,7 +579,8 @@ export function DataTable<TData extends RowData>({
                             </button>
                           ) :
                           (
-                            <Kbd size="sm" variant="soft">
+                            // A touch screen has no "/" key to press, so the hint shows only with a fine pointer.
+                            <Kbd size="sm" variant="soft" className="pointer-coarse:hidden">
                               /
                             </Kbd>
                           )}
