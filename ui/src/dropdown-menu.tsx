@@ -158,7 +158,9 @@ const itemBase = cn(
   "data-destructive:text-danger-fg dark:data-destructive:text-danger data-destructive:data-highlighted:bg-danger-tint data-destructive:active:bg-danger-tint",
   "[&_[data-slot=menu-item-icon]]:text-icon-strong not-data-destructive:data-highlighted:[&_[data-slot=menu-item-icon]]:text-fg data-destructive:[&_[data-slot=menu-item-icon]]:text-current",
   // The primitive renders the shortcut itself, so it is styled from the item; see `shortcutText`.
-  "[&_[data-slot=menu-shortcut]]:ms-auto [&_[data-slot=menu-shortcut]]:ps-5 [&_[data-slot=menu-shortcut]]:text-[13px] [&_[data-slot=menu-shortcut]]:font-normal [&_[data-slot=menu-shortcut]]:tracking-[0.02em] [&_[data-slot=menu-shortcut]]:text-fg-subtle [&_[data-slot=menu-shortcut]]:tabular"
+  "[&_[data-slot=menu-shortcut]]:ms-auto [&_[data-slot=menu-shortcut]]:ps-5 [&_[data-slot=menu-shortcut]]:text-[13px] [&_[data-slot=menu-shortcut]]:font-normal [&_[data-slot=menu-shortcut]]:tracking-[0.02em] [&_[data-slot=menu-shortcut]]:text-fg-subtle [&_[data-slot=menu-shortcut]]:tabular",
+  // A phone's sheet has no keyboard to press them with.
+  "group-data-[presentation=sheet]/menu:[&_[data-slot=menu-shortcut]]:hidden"
 )
 
 export type DropdownMenuItemProps =
