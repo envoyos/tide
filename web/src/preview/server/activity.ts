@@ -34,9 +34,12 @@ export const ActivityGroupLive = HttpApiBuilder.group(
   "activity",
   Effect.fn(function*(handlers) {
     const preview = yield* Preview
+
     const itemsOf = Effect.fnUntraced(function*(query: { readonly account: AccountId; readonly since?: DateTime.Utc }) {
       yield* requireAccount(preview.world, query.account)
+
       const log = preview.world.browsing.get(query.account)
+
       return {
         log,
         items: (log?.items ?? []).filter((item) => since(item.at, query))
@@ -48,12 +51,15 @@ export const ActivityGroupLive = HttpApiBuilder.group(
         Effect.gen(function*() {
           const { kinds } = query
           const { items } = yield* itemsOf(query)
+
           return pageOf(items.filter((item: ActivityItem) => kinds === undefined || kinds.includes(item.kind)), query)
         }),
       sessions: ({ query }) =>
         Effect.gen(function*() {
           yield* requireAccount(preview.world, query.account)
+
           const sessions = preview.world.browsing.get(query.account)?.sessions ?? []
+
           return pageOf(sessions.filter((session) => since(session.endedAt, query)), query)
         }),
       reading: ({ query }) =>
@@ -64,9 +70,11 @@ export const ActivityGroupLive = HttpApiBuilder.group(
               item.kind === "action" && ENGAGING.includes(item.action) && item.post !== null ? [item.post.post.id] : []
             )
           )
+
           const posts = new Map<string, ReadPost>()
           for (const item of items) {
             if (item.kind !== "read" || item.post === null) continue
+
             const known = posts.get(item.post.post.id)
             // Items run newest first, so the first read of a post is its last.
             posts.set(
@@ -80,7 +88,9 @@ export const ActivityGroupLive = HttpApiBuilder.group(
               })
             )
           }
+
           const read = [...posts.values()].filter((each) => each.dwellMs >= (query.minDwell ?? DEFAULT_MIN_DWELL_MS))
+
           return pageOf(read, query)
         }),
       links: ({ query }) =>
@@ -98,6 +108,7 @@ export const ActivityGroupLive = HttpApiBuilder.group(
               ]
               : []
           )
+
           return pageOf(opened, query)
         }),
       searches: ({ query }) =>
@@ -105,6 +116,7 @@ export const ActivityGroupLive = HttpApiBuilder.group(
           const { items } = yield* itemsOf(query)
           const searches = items.flatMap((item, index) => {
             if (item.kind !== "search") return []
+
             // Newest first: what came after the search is before it in the list, until the next search.
             const opened = new Map<string, PostCard>()
             for (let later = index - 1; later >= 0; later--) {
@@ -112,14 +124,17 @@ export const ActivityGroupLive = HttpApiBuilder.group(
               if (
                 next.at.epochMilliseconds - item.at.epochMilliseconds > SEARCH_WINDOW_MS || next.kind === "search"
               ) break
+
               if (next.kind === "click" && next.click === "openPost" && next.post !== null) {
                 opened.set(next.post.post.id, next.post)
               }
             }
+
             return [
               new SearchDone({ query: item.query, product: item.product, at: item.at, opened: [...opened.values()] })
             ]
           })
+
           return pageOf(searches, query)
         }),
       videos: ({ query }) =>
@@ -139,6 +154,7 @@ export const ActivityGroupLive = HttpApiBuilder.group(
               ]
               : []
           )
+
           return pageOf(watched, query)
         })
     })

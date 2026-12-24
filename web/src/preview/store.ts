@@ -66,6 +66,7 @@ const ACTIONS_KEY = "tide:preview:actions"
 // Where the ids actions make start: past every scenario's own, so a scenario that grows between dev sessions never
 // gives a saved action's ids to its own records.
 const ACTION_IDS = 10_000_000
+
 const SETTINGS_KEY = "tide:preview:settings"
 
 export interface Settings {
@@ -110,6 +111,7 @@ const readJson = <A>(key: string, fallback: A): A => {
 
 const isSaved = (action: unknown): action is SavedAction => {
   if (typeof action !== "object" || action === null) return false
+
   const { name, args, counter } = action as Partial<SavedAction>
   return typeof name === "string" && Array.isArray(args) && typeof counter === "number"
 }
@@ -141,12 +143,14 @@ export class PreviewStore {
     this.#definitions = new Map(definitions.map((definition) => [definition.name, definition]))
     this.#reload = reload
     this.scenario = scenario
+
     const build = () => {
       const world = scenario === "newPerson" ?
         newPersonWorld(now, timeZone) :
         workspace(now, timeZone, (world, account, kind, at) => {
           this.#definitions.get("arriveSuggestion")?.apply(world, account, kind, at)
         })
+
       world.counter = ACTION_IDS
       return world
     }
@@ -155,11 +159,13 @@ export class PreviewStore {
     this.settings = { ...DEFAULT_SETTINGS, network: {}, ...readJson<Partial<Settings>>(SETTINGS_KEY, {}) }
     const saved = readJson<unknown>(ACTIONS_KEY, [])
     const actions: ReadonlyArray<unknown> = Array.isArray(saved) ? saved : [saved]
+
     this.world = build()
     const { played, reason } = this.#play(actions)
     this.#actions = actions.slice(0, played) as Array<SavedAction>
     this.dropped = played === actions.length ? null : { count: actions.length - played, reason }
     if (this.dropped === null) return
+
     // The change that failed may have made part of itself: the world is built again from the ones that played.
     this.world = build()
     this.#play(this.#actions)
@@ -170,8 +176,10 @@ export class PreviewStore {
   #play(actions: ReadonlyArray<unknown>): { readonly played: number; readonly reason: string } {
     for (const [played, action] of actions.entries()) {
       if (!isSaved(action)) return { played, reason: "It can't be read." }
+
       const definition = this.#definitions.get(action.name)
       if (definition === undefined) return { played, reason: `Preview has no "${action.name}" change any more.` }
+
       try {
         this.world.counter = action.counter
         definition.apply(this.world, ...action.args)
@@ -179,6 +187,7 @@ export class PreviewStore {
         return { played, reason: `"${action.name}" failed: ${error instanceof Error ? error.message : String(error)}` }
       }
     }
+
     return { played: actions.length, reason: "" }
   }
 
@@ -186,10 +195,13 @@ export class PreviewStore {
   act(action: Action) {
     const definition = this.#definitions.get(action.name)
     if (definition === undefined) throw new Error(`No preview action "${action.name}"`)
+
     const counter = this.world.counter
     const events = definition.apply(this.world, ...action.args) ?? []
+
     this.#actions.push({ ...action, counter })
     sessionStorage.setItem(ACTIONS_KEY, JSON.stringify(this.#actions))
+
     // A change no live event names (an account added, settings) restarts the stream instead: every live query reads.
     if (events.length === 0 && !definition.quiet) this.bounce()
     for (const event of events) this.emit(event)
@@ -211,6 +223,7 @@ export class PreviewStore {
   set<K extends Exclude<keyof Settings, "network">>(key: K, value: Settings[K]) {
     this.settings[key] = value
     this.#saveSettings()
+
     // The stream reconnects, so it reads the new mode and every live query reads again.
     if (key === "live") this.bounce()
   }
@@ -218,6 +231,7 @@ export class PreviewStore {
   setNetwork(area: string, mode: NetworkMode) {
     if (mode === "normal") delete this.settings.network[area]
     else this.settings.network[area] = mode
+
     this.#saveSettings()
   }
 
@@ -264,6 +278,7 @@ let current: PreviewStore | undefined
 /** The tab's store, made once by `install`. */
 export const previewStore = (): PreviewStore => {
   if (current === undefined) throw new Error("Preview mode isn't installed")
+
   return current
 }
 
@@ -280,5 +295,6 @@ export const createPreviewStore = (
     Intl.DateTimeFormat().resolvedOptions().timeZone,
     reload
   )
+
   return current
 }

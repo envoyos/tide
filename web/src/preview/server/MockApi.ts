@@ -45,11 +45,13 @@ export const mockApi = (store: PreviewStore) => {
     WindowsGroupLive,
     ExperimentsGroupLive
   )
+
   const app = HttpApiBuilder.layer(TideApi).pipe(
     Layer.provide(groups),
     Layer.provide(MiddlewareLive),
     Layer.provide(Layer.succeed(Preview, store)),
     Layer.provide(HttpServer.layerServices)
   )
+
   return HttpRouter.toWebHandler(app, { disableLogger: true })
 }

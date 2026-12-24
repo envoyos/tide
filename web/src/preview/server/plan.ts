@@ -29,6 +29,7 @@ export const PlanGroupLive = HttpApiBuilder.group(
         const record = yield* requireAccount(world, query.account)
         const now = Date.now()
         const { quietHours, timeZone } = world.settings
+
         return nextSlots({
           now,
           days: 3,
@@ -42,10 +43,12 @@ export const PlanGroupLive = HttpApiBuilder.group(
         Effect.gen(function*() {
           const world = preview.world
           yield* requireAccount(world, query.account)
+
           const { quietHours, timeZone } = world.settings
           const days = weekFrom(query.start ?? dayOf(Date.now(), timeZone), timeZone)
           const from = days[0]!.start
           const to = days[6]!.end
+
           const planned: Array<WeekPost> = [
             ...world.suggestions.flatMap(({ suggestion }): ReadonlyArray<WeekPost> =>
               suggestion.accountId === query.account && suggestion.status === "scheduled" &&
@@ -64,6 +67,7 @@ export const PlanGroupLive = HttpApiBuilder.group(
             ...ownPosts(world, query.account).flatMap(({ card: { post } }): ReadonlyArray<WeekPost> => {
               const at = post.createdAt.epochMilliseconds
               if (at < from || at >= to || post.repostOf !== null) return []
+
               return [{
                 suggestionId: null,
                 kind: post.replyTo === null ? (post.quoteOf === null ? "post" : "quote") : "reply",
@@ -74,6 +78,7 @@ export const PlanGroupLive = HttpApiBuilder.group(
               }]
             })
           ]
+
           return new WeekPlan({
             accountId: query.account,
             timeZone,

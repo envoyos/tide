@@ -20,7 +20,9 @@ export const WindowsGroupLive = HttpApiBuilder.group(
         Effect.gen(function*() {
           const world = preview.world
           if (query.account !== undefined) yield* requireAccount(world, query.account)
+
           const now = Date.now()
+
           return world.growth.windows
             .filter((window) =>
               (query.account === undefined || window.accountId === query.account) && window.expiresAt > now &&

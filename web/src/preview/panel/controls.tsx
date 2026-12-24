@@ -11,6 +11,7 @@ import { type PreviewStore, previewStore } from "../store.ts"
 export const usePreview = (): PreviewStore => {
   const store = previewStore()
   useSyncExternalStore(store.subscribe, store.version)
+
   return store
 }
 
@@ -66,6 +67,7 @@ export function Toggle(
   { checked, children, onChange }: Readonly<{ checked: boolean; children: ReactNode; onChange: (on: boolean) => void }>
 ) {
   const id = useId()
+
   return (
     <div className="flex items-center justify-between gap-3 text-[13px] font-medium">
       <span id={id}>{children}</span>
@@ -85,5 +87,6 @@ export function Act<A>(
   }>
 ) {
   const click = useCallback(() => run(value), [run, value])
+
   return <Button size="sm" variant={tone} disabled={disabled} onClick={click}>{children}</Button>
 }

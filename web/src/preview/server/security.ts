@@ -47,6 +47,7 @@ const CapturesHandlers = HttpApiBuilder.group(
           startedAt: now,
           finishedAt: now
         })
+
         runs.unshift(run)
         return run
       })

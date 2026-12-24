@@ -58,6 +58,7 @@ export const SuggestionsGroupLive = HttpApiBuilder.group(
         ? Effect.fail(new NotFound({ resource: "suggestion", id }))
         : Effect.succeed(found.record)
     }
+
     const find = (id: SuggestionId) => Effect.map(findRecord(id), (record) => record.suggestion)
 
     const move = Effect.fnUntraced(function*(id: SuggestionId, change: Move) {
@@ -66,16 +67,20 @@ export const SuggestionsGroupLive = HttpApiBuilder.group(
         yield* Effect.sleep(REFUSAL_MS)
         return yield* new Conflict({ reason: "staleUpdate" })
       }
+
       const now = Date.now()
       const to = planMove(record, change, now)
       if (to === "statusNotAllowed" || to === "restoreWindowPassed") return yield* new Conflict({ reason: to })
+
       preview.act(moveSuggestion(id, JSON.stringify(change), now))
+
       return yield* find(id)
     })
 
     // The owner's own post: only a post the suggestion's account made can be what it became.
     const ownPost = (suggestion: Suggestion, postId: XPostId) => {
       const post = preview.world.posts.get(postId)
+
       return post?.own === suggestion.accountId
         ? Effect.succeed(post.card.post)
         : Effect.fail(new NotFound({ resource: "post", id: postId }))
@@ -86,11 +91,13 @@ export const SuggestionsGroupLive = HttpApiBuilder.group(
         Effect.gen(function*() {
           const world = preview.world
           yield* requireAccount(world, input.account)
+
           const now = Date.now()
           const targetPostId = input.targetPostId ?? null
           if (answersPost(input.kind) && targetPostId !== null && !world.posts.has(targetPostId)) {
             return yield* new NotFound({ resource: "post", id: targetPostId })
           }
+
           const fresh: NewSuggestion = {
             account: input.account,
             kind: input.kind,
@@ -102,11 +109,13 @@ export const SuggestionsGroupLive = HttpApiBuilder.group(
             ...(input.suggestedAt === undefined ? {} : { suggestedAt: input.suggestedAt.epochMilliseconds }),
             ...(input.expiresAt === undefined ? {} : { expiresAt: input.expiresAt.epochMilliseconds })
           }
+
           // Not written yet: a dry run answers it as it would be.
           const suggestion = suggestionOf(world, fresh, previewId("suggestion", 0) as SuggestionId, now)
           if (suggestion.expiresAt.epochMilliseconds <= now) {
             return yield* new InvalidRequest({ field: "expiresAt", problem: "outOfRange" })
           }
+
           // One open reply, mention reply or quote of a post on an account at a time, as the server keeps it.
           const open = targetPostId === null ?
             undefined :
@@ -118,12 +127,15 @@ export const SuggestionsGroupLive = HttpApiBuilder.group(
 
           const related = relatedOf(world, input.draft, targetPostId, now)
           if (dryRun === true) return new Created({ suggestion, related, saved: false })
+
           preview.act(createSuggestion(JSON.stringify(fresh), now))
+
           return new Created({ suggestion: preview.world.suggestions[0]!.suggestion, related, saved: true })
         }),
       list: ({ query }) =>
         Effect.gen(function*() {
           yield* requireAccount(preview.world, query.account)
+
           const { status: statuses, kind: kinds, priority: priorities } = query
           const items: ReadonlyArray<Suggestion> = preview.world.suggestions
             .map((record) => record.suggestion)
@@ -135,15 +147,18 @@ export const SuggestionsGroupLive = HttpApiBuilder.group(
               (query.since === undefined || suggestion.updatedAt.epochMilliseconds >= query.since.epochMilliseconds)
             )
             .sort((a, b) => b.createdAt.epochMilliseconds - a.createdAt.epochMilliseconds)
+
           return pageOf(items, query)
         }),
       summary: ({ query }) =>
         Effect.gen(function*() {
           yield* requireAccount(preview.world, query.account)
+
           const now = Date.now()
           const open = preview.world.suggestions.map((record) => record.suggestion).filter((suggestion) =>
             suggestion.accountId === query.account
           )
+
           const rank = { now: 0, today: 1, week: 2 }
           const review = open.filter((suggestion) =>
             awaitsReview(suggestion) && suggestion.expiresAt.epochMilliseconds > now
@@ -153,17 +168,20 @@ export const SuggestionsGroupLive = HttpApiBuilder.group(
               a.expiresAt.epochMilliseconds - b.expiresAt.epochMilliseconds ||
               b.createdAt.epochMilliseconds - a.createdAt.epochMilliseconds
             )
+
           const upcoming = open.flatMap((suggestion) =>
             suggestion.status === "scheduled" && suggestion.scheduledAt !== null &&
               suggestion.scheduledAt.epochMilliseconds >= now
               ? [{ suggestion, at: suggestion.scheduledAt.epochMilliseconds }]
               : []
           ).toSorted((a, b) => a.at - b.at).slice(0, UPCOMING).map(({ suggestion }) => suggestion)
+
           return new SuggestionSummary({ review: review.length, next: review[0] ?? null, upcoming })
         }),
       feedback: ({ query }) =>
         Effect.gen(function*() {
           if (query.account !== undefined) yield* requireAccount(preview.world, query.account)
+
           const since = query.since ?? DateTime.makeUnsafe(Date.now() - FEEDBACK_WINDOW_MS)
           const rows = preview.world.suggestions.flatMap(({ suggestion, events }) =>
             query.account === undefined || suggestion.accountId === query.account
@@ -172,6 +190,7 @@ export const SuggestionsGroupLive = HttpApiBuilder.group(
               )
               : []
           )
+
           return feedbackOf(since, rows)
         }),
       get: ({ params }) => Effect.map(findRecord(params.id), (record) => new SuggestionDetail(record)),
@@ -181,6 +200,7 @@ export const SuggestionsGroupLive = HttpApiBuilder.group(
           if (payload.draft.kind !== suggestion.kind) {
             return yield* new InvalidRequest({ field: "draft", problem: "invalid" })
           }
+
           return yield* move(params.id, { _tag: "edit", draft: payload.draft })
         }),
       keep: ({ params }) => move(params.id, { _tag: "keep" }),
@@ -188,8 +208,10 @@ export const SuggestionsGroupLive = HttpApiBuilder.group(
         Effect.gen(function*() {
           const at = payload.at.epochMilliseconds
           const suggestion = yield* move(params.id, { _tag: "schedule", at })
+
           const times = originalsAround(preview.world, suggestion.accountId, at, suggestion.id)
           const { quietHours, timeZone } = preview.world.settings
+
           return new Scheduled({
             suggestion,
             warnings: scheduleWarnings(at, times, { timeZone, quietHours }, isOriginal(suggestion.kind))
@@ -207,15 +229,18 @@ export const SuggestionsGroupLive = HttpApiBuilder.group(
       note: ({ params, payload }) =>
         Effect.gen(function*() {
           yield* find(params.id)
+
           preview.act(
             moveSuggestion(params.id, JSON.stringify({ _tag: "note", text: payload.text } satisfies Move), Date.now())
           )
+
           return yield* find(params.id)
         }),
       post: ({ params, payload }) =>
         Effect.gen(function*() {
           const suggestion = yield* find(params.id)
           const post = payload.postId === undefined ? undefined : yield* ownPost(suggestion, payload.postId)
+
           return yield* move(params.id, {
             _tag: "post",
             postId: payload.postId ?? null,
@@ -230,6 +255,7 @@ export const SuggestionsGroupLive = HttpApiBuilder.group(
           if (suggestion.match === null || candidate === undefined) {
             return yield* new InvalidRequest({ field: "postId", problem: "notAllowed" })
           }
+
           const post = preview.world.posts.get(payload.postId)?.card.post
           return yield* move(params.id, {
             _tag: "post",
@@ -247,22 +273,28 @@ export const SuggestionsGroupLive = HttpApiBuilder.group(
           if (payload.bytes > DRAFT_MEDIA[payload.contentType]) {
             return yield* new InvalidRequest({ field: "bytes", problem: "outOfRange" })
           }
+
           const draft = effectiveDraft(suggestion)
           if (mediaOf(draft).length >= mediaCapacity(draft)) {
             return yield* new Conflict({ reason: "mediaLimit" })
           }
+
           return reserveUpload(payload, Date.now())
         }),
       confirmMedia: ({ params, payload }) =>
         Effect.gen(function*() {
           const suggestion = yield* find(params.id)
+
           // Replies, articles and video ideas hold no images; a thread only on the parts it has.
           const part = payload.part ?? 0
           if (withMedia(suggestion.draft, params.mediaId, part) === undefined) {
             return yield* new InvalidRequest({ field: "mediaId", problem: "notAllowed" })
           }
+
           if (!preview.world.media.has(params.mediaId)) yield* confirmUpload(params.mediaId)
+
           preview.act(setSuggestionImage(params.id, params.mediaId, part, Date.now()))
+
           return yield* find(params.id)
         }),
       removeMedia: ({ params }) =>
@@ -272,7 +304,9 @@ export const SuggestionsGroupLive = HttpApiBuilder.group(
             ...mediaOf(suggestion.draft),
             ...(suggestion.yourDraft === null ? [] : mediaOf(suggestion.yourDraft))
           ]
+
           if (!held.includes(params.mediaId)) return yield* new NotFound({ resource: "media", id: params.mediaId })
+
           preview.act(setSuggestionImage(params.id, params.mediaId, null, Date.now()))
           yield* Effect.promise(() => deleteBlob(params.mediaId))
         })

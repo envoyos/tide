@@ -14,6 +14,7 @@ export const ExperimentsGroupLive = HttpApiBuilder.group(
   "experiments",
   Effect.fn(function*(handlers) {
     const preview = yield* Preview
+
     const find = (id: string) => {
       const record = preview.world.growth.experiments.find((each) => each.experiment.id === id)
       return record === undefined ? Effect.fail(new NotFound({ resource: "experiment", id })) : Effect.succeed(record)
@@ -23,6 +24,7 @@ export const ExperimentsGroupLive = HttpApiBuilder.group(
       list: ({ query }) =>
         Effect.gen(function*() {
           if (query.account !== undefined) yield* requireAccount(preview.world, query.account)
+
           return preview.world.growth.experiments
             .map((record) => record.experiment)
             .filter((experiment) =>
@@ -43,7 +45,9 @@ export const ExperimentsGroupLive = HttpApiBuilder.group(
         Effect.gen(function*() {
           const record = yield* find(params.id)
           if (record.experiment.status !== "running") return yield* new Conflict({ reason: "statusNotAllowed" })
+
           preview.act(abandonExperiment(params.id, Date.now()))
+
           return (yield* find(params.id)).experiment
         })
     })

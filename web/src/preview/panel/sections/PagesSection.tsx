@@ -57,6 +57,7 @@ interface Router {
 const navigate = (href: string): Promise<void> => {
   const router = (window as { __TSR_ROUTER__?: Router }).__TSR_ROUTER__
   if (router !== undefined) return router.navigate({ href })
+
   window.location.assign(href)
   return Promise.resolve()
 }

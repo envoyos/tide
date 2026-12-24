@@ -38,8 +38,10 @@ const standingOf = (world: World, xUserId: string, account?: AccountId): PersonS
     entry.status === "active" && entry.scope === "person" && entry.xUserId === xUserId &&
     (entry.accountId === null || entry.accountId === account)
   ).toSorted((a, b) => b.updatedAt.epochMilliseconds - a.updatedAt.epochMilliseconds)
+
   const circle = entries.find((entry) => entry.data?._tag === "circle")?.data
   const reply = entries.find((entry) => entry.data?._tag === "reply")?.data
+
   return {
     circle: circle?._tag === "circle" ? circle.name : null,
     reply: reply?._tag === "reply" ? reply.rule : null
@@ -51,9 +53,11 @@ const activeAccounts = (world: World) => world.accounts.filter((record) => recor
 // Twelve weekly counts ending in today's, with a small wiggle on a slow climb, each person's own.
 const followerHistory = (index: number, now: number) => {
   const profile = personProfile(index, now)
+
   return Array.from({ length: WEEKS }, (_, step) => {
     const weeksAgo = WEEKS - 1 - step
     const wiggle = weeksAgo === 0 ? 0 : Math.sin(index * 2.3 + weeksAgo * 1.7) * 0.004
+
     return {
       at: DateTime.makeUnsafe(now - weeksAgo * 7 * DAY),
       followers: Math.round(profile.followers * (1 - weeksAgo * 0.0045 + wiggle)),
@@ -68,6 +72,7 @@ export const PeopleGroupLive = HttpApiBuilder.group(
   "people",
   Effect.fn(function*(handlers) {
     const preview = yield* Preview
+
     const captured = new Map<string, XUser>()
     for (const { card } of preview.world.posts.values()) {
       if (card.author !== null) captured.set(card.author.handle.toLowerCase(), card.author)
@@ -96,9 +101,11 @@ export const PeopleGroupLive = HttpApiBuilder.group(
             stats: world.growth.waiting.flatMap((record) => record.person.id === saved.id ? [record.stats] : [])
           })
         }
+
         const index = yield* find(params.handle)
         const profile = personProfile(index, world.now)
         const accounts = activeAccounts(world)
+
         return new PersonDetail({
           profile,
           about: {
@@ -111,6 +118,7 @@ export const PeopleGroupLive = HttpApiBuilder.group(
           history: followerHistory(index, world.now),
           relations: accounts.map((account) => {
             const signals = signalsOf(world, index, account)
+
             return new PersonRelation({
               accountId: account.account.id,
               follows: signals.follows,
@@ -121,6 +129,7 @@ export const PeopleGroupLive = HttpApiBuilder.group(
           }),
           changes: accounts.flatMap((account) => {
             const signals = signalsOf(world, index, account)
+
             return signals.followedAt !== null && world.now - signals.followedAt < 7 * DAY
               ? [{
                 accountId: account.account.id,
@@ -139,6 +148,7 @@ export const PeopleGroupLive = HttpApiBuilder.group(
         Effect.gen(function*() {
           const world = preview.world
           if (query.account !== undefined) yield* requireAccount(world, query.account)
+
           const items = world.growth.waiting
             .filter((record) => query.account === undefined || record.accountId === query.account)
             .toSorted((a, b) => circleRank(a.standing.circle) - circleRank(b.standing.circle) || a.since - b.since)
@@ -153,29 +163,34 @@ export const PeopleGroupLive = HttpApiBuilder.group(
                 stats: record.stats
               })
             )
+
           return pageOf(items, query)
         }),
       done: ({ params, payload }) =>
         Effect.gen(function*() {
           const world = preview.world
           yield* requireAccount(world, payload.account)
+
           const waits = world.growth.waiting.some((record) =>
             record.accountId === payload.account && record.person.id === params.xUserId
           )
           if (!waits) return yield* new NotFound({ resource: "person", id: params.xUserId })
+
           preview.act(markDone(payload.account, params.xUserId))
         }),
       search: ({ query }) =>
         Effect.sync(() => {
-          const q = query.q.toLowerCase().replace(/^@/, "")
+          const searched = query.q.toLowerCase().replace(/^@/, "")
           const profiles = new Map(captured)
           for (const [index, person] of PEOPLE.entries()) {
             const key = person.handle.toLowerCase()
             if (!profiles.has(key)) profiles.set(key, personProfile(index, preview.world.now))
           }
+
           const found = [...profiles.values()].filter((person) =>
-            [person.handle, person.name, person.bio].some((field) => field?.toLowerCase().includes(q))
+            [person.handle, person.name, person.bio].some((field) => field?.toLowerCase().includes(searched))
           )
+
           return pageOf(found, query)
         }),
       person: detail,
@@ -183,6 +198,7 @@ export const PeopleGroupLive = HttpApiBuilder.group(
         Effect.gen(function*() {
           const handle = captured.get(params.handle.toLowerCase())?.handle ?? PEOPLE[yield* find(params.handle)]!.handle
           const account = yield* requireAccount(preview.world, query.account)
+
           return pageOf(interactionsOf(preview.world, account, handle), query)
         }),
       counts: ({ query }) =>
@@ -192,6 +208,7 @@ export const PeopleGroupLive = HttpApiBuilder.group(
           const everyone = account.lastCaptureAt === null
             ? []
             : PEOPLE.map((_, index) => signalsOf(world, index, account))
+
           return listCounts(everyone, world.now)
         }),
       list: ({ params, query }) =>
@@ -199,9 +216,11 @@ export const PeopleGroupLive = HttpApiBuilder.group(
           const world = preview.world
           const account = yield* requireAccount(world, query.account)
           if (account.lastCaptureAt === null) return pageOf([], query)
+
           const items = PEOPLE.flatMap((person, index) => {
             const signals = signalsOf(world, index, account)
             if (!listsOf(signals, world.now).includes(params.list)) return []
+
             return [
               new ListedPerson({
                 profile: personProfile(index, world.now),
@@ -216,6 +235,7 @@ export const PeopleGroupLive = HttpApiBuilder.group(
               })
             ]
           })
+
           return pageOf(items, query)
         })
     })

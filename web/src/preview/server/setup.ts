@@ -40,6 +40,7 @@ import { pageOf, requireAccount } from "./lookups.ts"
 import { Preview } from "./Preview.ts"
 
 const HOUR = 3_600_000
+
 // The server's default `TIDE_LIMIT_ACCOUNTS_PER_USER`.
 const ACCOUNT_LIMIT = 10
 
@@ -57,6 +58,7 @@ const MeHandlers = HttpApiBuilder.group(
       photo: () =>
         Effect.gen(function*() {
           if (preview.world.photo !== true) return { image: null }
+
           const blob = yield* Effect.promise(() => readBlob(PHOTO_BLOB))
           return { image: blob === undefined ? null : new Uint8Array(yield* Effect.promise(() => blob.arrayBuffer())) }
         }),
@@ -67,12 +69,14 @@ const MeHandlers = HttpApiBuilder.group(
               ? deleteBlob(PHOTO_BLOB)
               : putBlob(PHOTO_BLOB, new Blob([image.slice()], { type: "image/jpeg" }))
           )
+
           preview.act(setPhoto(image !== null))
         }),
       storage: () => Effect.sync(() => storageOf(preview.world, preview.settings.storageFull)),
       rename: ({ payload }) =>
         Effect.sync(() => {
           preview.act(renameProfile(payload.name))
+
           return preview.world.user
         })
     })
@@ -84,6 +88,7 @@ const AccountsHandlers = HttpApiBuilder.group(
   "accounts",
   Effect.fn(function*(handlers) {
     const preview = yield* Preview
+
     const accounts = () => preview.world.accounts
     // As the server's default limit: archived accounts don't count.
     const isFull = () => accounts().filter((record) => record.account.archivedAt === null).length >= ACCOUNT_LIMIT
@@ -119,6 +124,7 @@ const AccountsHandlers = HttpApiBuilder.group(
             )
           )
           if (goal === null) return null
+
           const startValue = record.followersWeekAgo
           return {
             goal: { ...goal, startValue },
@@ -141,31 +147,40 @@ const AccountsHandlers = HttpApiBuilder.group(
           if (accounts().some((record) => record.account.handle.toLowerCase() === payload.handle.toLowerCase())) {
             return yield* new Conflict({ reason: "accountExists" })
           }
+
           preview.act(createAccount(JSON.stringify(payload)))
+
           return accounts().at(-1)!.account
         }),
       update: ({ params, payload }) =>
         Effect.gen(function*() {
           yield* requireAccount(preview.world, params.id)
+
           preview.act(updateAccount(params.id, JSON.stringify(payload)))
+
           return (yield* requireAccount(preview.world, params.id)).account
         }),
       archive: ({ params }) =>
         Effect.gen(function*() {
           yield* requireAccount(preview.world, params.id)
+
           preview.act(archiveAccount(params.id, true, Date.now()))
+
           return (yield* requireAccount(preview.world, params.id)).account
         }),
       restore: ({ params }) =>
         Effect.gen(function*() {
           yield* requireAccount(preview.world, params.id)
           if (isFull()) return yield* new Conflict({ reason: "accountLimit" })
+
           preview.act(archiveAccount(params.id, false, Date.now()))
+
           return (yield* requireAccount(preview.world, params.id)).account
         }),
       delete: ({ params }) =>
         Effect.gen(function*() {
           yield* requireAccount(preview.world, params.id)
+
           preview.act(deleteAccount(params.id))
         })
     })
@@ -189,6 +204,7 @@ const SettingsHandlers = HttpApiBuilder.group(
               notifications: { ...notifications, pausedUntil: notifications.pausedUntil?.epochMilliseconds ?? null }
             })
           })))
+
           return preview.world.settings
         })
     })
@@ -200,6 +216,7 @@ const DevicesHandlers = HttpApiBuilder.group(
   "devices",
   Effect.fn(function*(handlers) {
     const preview = yield* Preview
+
     const find = (id: DeviceId) => {
       const device = preview.world.devices.find((each) => each.id === id && each.revokedAt === null)
       return device === undefined ? Effect.fail(new NotFound({ resource: "device", id })) : Effect.succeed(device)
@@ -228,7 +245,9 @@ const DevicesHandlers = HttpApiBuilder.group(
           if (world.devices.filter((device) => device.revokedAt === null).length >= 10) {
             return yield* new Conflict({ reason: "deviceLimit" })
           }
+
           preview.act(createDevice(JSON.stringify({ name: payload.name, scopes: payload.scopes }), Date.now()))
+
           const device = world.devices.at(-1)!
           return new NewDevice({ device, token: `tide_preview_${device.id}` })
         }),
@@ -243,6 +262,7 @@ const DevicesHandlers = HttpApiBuilder.group(
       rename: ({ params, payload }) =>
         Effect.flatMap(find(params.id), (device) => {
           preview.act(renameDevice(device.id, payload.name))
+
           return find(device.id)
         }),
       revoke: ({ params }) =>
@@ -304,6 +324,7 @@ const McpHandlers = HttpApiBuilder.group(
     handlers.handle("config", () =>
       Effect.sync(() => {
         const url = "https://mcp.example.com/mcp"
+
         return new McpConfig({
           url,
           config: {
@@ -343,6 +364,7 @@ const MediaHandlers = HttpApiBuilder.group(
       Effect.gen(function*() {
         const url = preview.world.media.has(params.id) ? yield* Effect.promise(() => blobUrl(params.id)) : undefined
         if (url === undefined) return yield* new NotFound({ resource: "media", id: params.id })
+
         return new MediaLink({ url, expiresAt: DateTime.makeUnsafe(Date.now() + HOUR) })
       }))
   })

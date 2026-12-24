@@ -23,6 +23,7 @@ const growthOfRecord = ({ metrics }: PostRecord) => {
     const snapshot = metrics.at(index)!
     return { ...snapshot, at: snapshot.at.epochMilliseconds }
   }
+
   return metrics.length < 2 ? null : growthOf(point(0), point(-1)) ?? null
 }
 
@@ -32,6 +33,7 @@ const didOf = (world: World, account: AccountId | undefined, accounts: ReadonlyA
   const logs = [...world.browsing].flatMap(([id, log]) =>
     (account === undefined || id === account) && (accounts === undefined || accounts.includes(id)) ? [log] : []
   )
+
   return (postId: string, did: keyof PostActivity) =>
     logs.some((log) => activityByPost(log).get(postId)?.[did] === true)
 }
@@ -51,6 +53,7 @@ const LibraryHandlers = HttpApiBuilder.group(
   "library",
   Effect.fn(function*(handlers) {
     const preview = yield* Preview
+
     const find = (id: string) => {
       const record = preview.world.posts.get(id)
       return record === undefined ? Effect.fail(new NotFound({ resource: "post", id })) : Effect.succeed(record)
@@ -62,13 +65,15 @@ const LibraryHandlers = HttpApiBuilder.group(
           const world = preview.world
           if (query.account !== undefined) yield* requireAccount(world, query.account)
           for (const account of query.accounts ?? []) yield* requireAccount(world, account)
-          const q = query.q?.toLowerCase()
+
+          const searched = query.q?.toLowerCase()
           const did = didOf(world, query.account, query.accounts)
+
           const items = [...world.posts.values()]
             .filter(({ card, seenBy, surface }) =>
               (query.account === undefined || seenBy.includes(query.account)) &&
               (query.accounts === undefined || query.accounts.some((account) => seenBy.includes(account))) &&
-              (q === undefined || card.post.text.toLowerCase().includes(q)) &&
+              (searched === undefined || card.post.text.toLowerCase().includes(searched)) &&
               (query.author === undefined || card.author?.handle === query.author.replace(/^@/, "")) &&
               (query.from === undefined || card.post.createdAt.epochMilliseconds >= query.from.epochMilliseconds) &&
               (query.to === undefined || card.post.createdAt.epochMilliseconds < query.to.epochMilliseconds) &&
@@ -80,11 +85,13 @@ const LibraryHandlers = HttpApiBuilder.group(
             )
             .sort((a, b) => b.card.post.createdAt.epochMilliseconds - a.card.post.createdAt.epochMilliseconds)
             .map((record) => record.card)
+
           return pageOf(items, query)
         }),
       get: ({ params }) =>
         Effect.gen(function*() {
           const record = yield* find(params.id)
+
           return new PostDetail({
             card: record.card,
             metrics: record.metrics,
@@ -92,6 +99,7 @@ const LibraryHandlers = HttpApiBuilder.group(
             states: record.seenBy.map((accountId) => {
               const log = preview.world.browsing.get(accountId)
               const state = log === undefined ? undefined : activityByPost(log).get(params.id)
+
               return {
                 accountId,
                 liked: state?.liked === true,
@@ -109,8 +117,10 @@ const LibraryHandlers = HttpApiBuilder.group(
           const posts = [...preview.world.posts.values()]
             .filter(({ card }) => (card.post.conversationId ?? card.post.id) === conversation)
             .sort((a, b) => a.card.post.createdAt.epochMilliseconds - b.card.post.createdAt.epochMilliseconds)
+
           const participants = new Map<string, XUser>()
           for (const { card } of posts) if (card.author !== null) participants.set(card.author.id, card.author)
+
           return new Thread({
             conversationId: conversation,
             posts: posts.map(({ card }) => card),
@@ -121,6 +131,7 @@ const LibraryHandlers = HttpApiBuilder.group(
       feed: ({ query }) =>
         Effect.gen(function*() {
           yield* requireAccount(preview.world, query.account)
+
           const items = capturedFor(preview.world, query.account)
             .filter((record) =>
               record.own === null && record.surface !== "notifications" &&
@@ -137,11 +148,13 @@ const LibraryHandlers = HttpApiBuilder.group(
                 at: DateTime.makeUnsafe(record.seenAt)
               })
             )
+
           return pageOf(items, query)
         }),
       trending: ({ query }) =>
         Effect.gen(function*() {
           yield* requireAccount(preview.world, query.account)
+
           return capturedFor(preview.world, query.account).flatMap((record) => {
             const growth = record.own === null ? growthOfRecord(record) : null
             return growth === null ? [] : [new TrendingPost({ card: record.card, growth })]
@@ -158,6 +171,7 @@ const LibraryHandlers = HttpApiBuilder.group(
                 world.memory.filter(({ entry }) =>
                   entry.status === "active" && entry.scope === "post" && entry.postId === record.card.post.id
                 ).length
+
               return bookmarkers.length === 0 && remembered === 0
                 ? []
                 : [{ record, saved: new SavedPost({ card: record.card, bookmarkedBy: bookmarkers, remembered }) }]
@@ -166,6 +180,7 @@ const LibraryHandlers = HttpApiBuilder.group(
               b.record.card.post.createdAt.epochMilliseconds - a.record.card.post.createdAt.epochMilliseconds
             )
             .map(({ saved }) => saved)
+
           return pageOf(items, query)
         })
     })
@@ -177,6 +192,7 @@ const MentionsHandlers = HttpApiBuilder.group(
   "mentions",
   Effect.fn(function*(handlers) {
     const preview = yield* Preview
+
     const of = <A extends { readonly at: DateTime.Utc }>(
       by: Map<AccountId, ReadonlyArray<A>>,
       account: AccountId,
@@ -187,14 +203,17 @@ const MentionsHandlers = HttpApiBuilder.group(
       mentions: ({ query }) =>
         Effect.gen(function*() {
           yield* requireAccount(preview.world, query.account)
+
           const items = of(preview.world.mentions, query.account, query).filter((mention) =>
             query.unanswered === undefined || mention.answered === (query.unanswered === "false")
           )
+
           return pageOf(items, query)
         }),
       notifications: ({ query }) =>
         Effect.gen(function*() {
           yield* requireAccount(preview.world, query.account)
+
           return pageOf(of(preview.world.notifications, query.account, query), query)
         })
     })

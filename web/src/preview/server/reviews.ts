@@ -21,6 +21,7 @@ const DAY = 86_400_000
 const HEADERS = { "cache-control": "private, no-store" }
 
 const status = (code: number) => new Response(null, { status: code, headers: HEADERS })
+
 const json = (body: unknown, code = 200) =>
   new Response(JSON.stringify(body), { status: code, headers: { ...HEADERS, "content-type": "application/json" } })
 
@@ -33,6 +34,7 @@ const isUuid = Schema.is(Schema.String.check(Schema.isUUID()))
 const sharable = (world: World, id: SuggestionId, now: number) => {
   const suggestion = findSuggestion(world, id)?.record.suggestion
   const account = world.accounts.find((record) => record.account.id === suggestion?.accountId)?.account
+
   return suggestion === undefined || !isOpen(suggestion.status) || suggestion.expiresAt.epochMilliseconds <= now ||
       account === undefined || account.archivedAt !== null ?
     undefined :
@@ -46,12 +48,14 @@ const activeOf = (world: World, suggestion: SuggestionId, now: number) =>
 const route = Effect.fnUntraced(function*(store: PreviewStore, request: Request) {
   const [, , suggestion, ...rest] = new URL(request.url).pathname.split("/")
   if (!Schema.is(SuggestionId)(suggestion)) return status(404)
+
   const world = store.world
   const now = Date.now()
   const enabled = !store.settings.reviewsOff
 
   if (request.method === "GET" && rest.length === 0) {
     const active = activeOf(world, suggestion, now)
+
     return json(encodeInventory({
       enabled,
       remaining: REVIEW_LIMIT - active.length,
@@ -72,21 +76,27 @@ const route = Effect.fnUntraced(function*(store: PreviewStore, request: Request)
     const draft = sharable(world, suggestion, now)
     if (!enabled || draft === undefined || !Schema.is(MediaId)(media)) return status(404)
     if (!world.media.has(media) || !mediaOf(effectiveDraft(draft)).includes(media)) return status(404)
+
     const image = yield* Effect.promise(() => readBlob(media))
     if (image === undefined) return status(404)
+
     return new Response(image, { headers: { ...HEADERS, "content-type": image.type } })
   }
 
   if (request.method === "POST" && rest.length === 0) {
     if (!enabled) return status(403)
+
     const body = yield* Effect.promise(() => request.json().catch(() => undefined))
     const approval = yield* decodeApproval(body).pipe(Effect.option)
     if (approval._tag === "None") return status(400)
+
     const { comments, content, images } = approval.value
     if (!content.trim() && images.length === 0) return status(400)
+
     const draft = sharable(world, suggestion, now)
     if (draft === undefined) return status(404)
     if (!reviewText(effectiveDraft(draft)).includes(content)) return status(409)
+
     const media = images.map((image) => image.id)
     if (!media.every((id) => mediaOf(effectiveDraft(draft)).includes(id) && world.media.has(id))) return status(404)
     if (activeOf(world, suggestion, now).length >= REVIEW_LIMIT) return status(409)
@@ -94,11 +104,13 @@ const route = Effect.fnUntraced(function*(store: PreviewStore, request: Request)
     const id = crypto.randomUUID()
     const share = crypto.randomUUID()
     const expiresAt = Math.min(draft.expiresAt.epochMilliseconds, now + DAY)
+
     store.act(approveReview(suggestion, id, share, content, JSON.stringify(media), comments, expiresAt))
     store.update((changed) => {
       const review = changed.reviews.find((each) => each.id === id)
       if (review !== undefined) review.previews = images.map((image) => image.jpeg)
     })
+
     return json(encodeLink({ url: reviewUrl({ id, share }), expiresAt: DateTime.makeUnsafe(expiresAt) }), 201)
   }
 
@@ -106,6 +118,7 @@ const route = Effect.fnUntraced(function*(store: PreviewStore, request: Request)
     const [id, share] = rest
     if (!Schema.is(ReviewId)(id) || !isUuid(share)) return status(404)
     if (!world.reviews.some((review) => review.suggestionId === suggestion && review.id === id)) return status(404)
+
     store.act(withdrawReview(id, share))
     return status(204)
   }

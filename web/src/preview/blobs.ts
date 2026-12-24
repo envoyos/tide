@@ -12,6 +12,7 @@ const open = () => {
     name = `tide-preview-${crypto.randomUUID()}`
     sessionStorage.setItem(NAME_KEY, name)
   }
+
   return caches.open(name)
 }
 

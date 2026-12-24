@@ -15,6 +15,7 @@ import type { AccountRecord, World } from "../world/World.ts"
 /** The account `id`, or `NotFound` when the person has none by that id. */
 export const requireAccount = (world: World, id: AccountId): Effect.Effect<AccountRecord, NotFound> => {
   const record = world.accounts.find((each) => each.account.id === id)
+
   return record === undefined ? Effect.fail(new NotFound({ resource: "account", id })) : Effect.succeed(record)
 }
 
@@ -25,6 +26,7 @@ export const pageOf = <A>(
 ): { readonly items: ReadonlyArray<A>; readonly nextPageToken: string | null } => {
   const size = query.pageSize ?? 50
   const from = Number(query.pageToken ?? 0) || 0
+
   return {
     items: items.slice(from, from + size),
     nextPageToken: from + size < items.length ? String(from + size) : null
@@ -34,9 +36,11 @@ export const pageOf = <A>(
 /** An account's audience by hour of the week (`activityAt`). Empty until anything was captured. */
 export const heatmapOf = (record: AccountRecord): ReadonlyArray<ActivitySlot> => {
   if (record.analyticsAt === null) return []
+
   return Array.from({ length: 7 * 24 }, (_, index) => {
     const weekday = Math.floor(index / 24)
     const hour = index % 24
+
     return { weekday, hour, activity: activityAt(record.cast.n, weekday, hour) }
   })
 }

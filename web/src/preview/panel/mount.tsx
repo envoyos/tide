@@ -9,6 +9,7 @@ export const mountPanel = () => {
   const host = document.createElement("div")
   host.id = "tide-preview-panel"
   document.body.append(host)
+
   createRoot(host).render(
     <StrictMode>
       <Panel />

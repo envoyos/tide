@@ -10,6 +10,7 @@ export const previewScenario = (): ScenarioId | null => {
     sessionStorage.removeItem(KEY)
     return null
   }
+
   const kept = sessionStorage.getItem(KEY)
   if (asked === null && kept === null) return null
 
@@ -19,6 +20,7 @@ export const previewScenario = (): ScenarioId | null => {
     sessionStorage.removeItem(`${KEY}:actions`)
     void forgetBlobs()
   }
+
   sessionStorage.setItem(KEY, scenario)
   return scenario
 }

@@ -39,6 +39,7 @@ export const MemoryGroupLive = HttpApiBuilder.group(
       const found = preview.world.memory.find((record) => record.entry.id === id)
       return found === undefined ? Effect.fail(new NotFound({ resource: "memory", id })) : Effect.succeed(found)
     }
+
     const entryOf = (id: MemoryId) => Effect.map(find(id), (record) => record.entry)
 
     const contextWorld = (account: World["accounts"][number] | undefined): ContextWorld => {
@@ -46,13 +47,17 @@ export const MemoryGroupLive = HttpApiBuilder.group(
       const active = preview.world.memory.map((record) => record.entry).filter((entry) =>
         entry.status === "active" && (entry.accountId === null || entry.accountId === account?.account.id)
       )
+
       const profile = account?.account
       const brief = profile === undefined ? [] : BRIEF_FIELDS.flatMap((field): Array<BriefLine> => {
         const remembered = active.find((entry) => entry.kind === "brief" && entry.field === field)
+
         return remembered === undefined ? [] : [{ field, text: remembered.text }]
       })
+
       const { goal } = briefOf(active)
       const cycle = preview.world.cycles.find((each) => each.status === "finished" && each.summary !== null)
+
       return {
         day,
         account: profile === undefined ? null : { id: profile.id, handle: profile.handle },
@@ -85,6 +90,7 @@ export const MemoryGroupLive = HttpApiBuilder.group(
       list: ({ query }) =>
         Effect.gen(function*() {
           if (query.account !== undefined) yield* requireAccount(preview.world, query.account)
+
           const statuses: ReadonlyArray<string> = query.status ?? ["active", "proposed"]
           const items = preview.world.memory.map((record) => record.entry).filter((entry) =>
             statuses.includes(entry.status) &&
@@ -95,6 +101,7 @@ export const MemoryGroupLive = HttpApiBuilder.group(
             (query.kind === undefined || entry.kind === query.kind) &&
             (query.field === undefined || entry.field === query.field)
           ).sort((a, b) => b.updatedAt.epochMilliseconds - a.updatedAt.epochMilliseconds)
+
           return pageOf(items, query)
         }),
       history: ({ query }) =>
@@ -117,13 +124,16 @@ export const MemoryGroupLive = HttpApiBuilder.group(
       context: ({ query }) =>
         Effect.gen(function*() {
           const account = query.account === undefined ? undefined : yield* requireAccount(preview.world, query.account)
+
           return new ContextAnswer(contextOf(contextWorld(account)))
         }),
       get: ({ params }) => Effect.map(find(params.id), (record) => new MemoryDetail(record)),
       create: ({ payload }) =>
         Effect.gen(function*() {
           if (payload.account !== undefined) yield* requireAccount(preview.world, payload.account)
+
           preview.act(createMemory(encodeMemoryInput(payload), Date.now()))
+
           return preview.world.memory[0]!.entry
         }),
       update: ({ params, payload }) =>
@@ -133,7 +143,9 @@ export const MemoryGroupLive = HttpApiBuilder.group(
           if (payload.data !== undefined && payload.data._tag !== entry.field) {
             return yield* new InvalidRequest({ field: "data", problem: "invalid" })
           }
+
           preview.act(editMemory(entry.id, encodeMemoryChanges(payload), Date.now()))
+
           return yield* entryOf(entry.id)
         }),
       accept: ({ params }) =>
@@ -142,7 +154,9 @@ export const MemoryGroupLive = HttpApiBuilder.group(
           if (entry.status !== "proposed" && (entry.status !== "active" || entry.retireProposal === null)) {
             return yield* new Conflict({ reason: "statusNotAllowed" })
           }
+
           preview.act(acceptMemory(entry.id, Date.now()))
+
           return yield* entryOf(entry.id)
         }),
       reject: ({ params, payload }) =>
@@ -151,7 +165,9 @@ export const MemoryGroupLive = HttpApiBuilder.group(
           if (entry.status !== "proposed" && entry.retireProposal === null) {
             return yield* new Conflict({ reason: "statusNotAllowed" })
           }
+
           preview.act(rejectMemory(entry.id, payload.why ?? null, Date.now()))
+
           return yield* entryOf(entry.id)
         }),
       retire: ({ params, payload }) =>
@@ -160,14 +176,18 @@ export const MemoryGroupLive = HttpApiBuilder.group(
           if (entry.status === "retired" || retirement(entry, "owner") !== "retire") {
             return yield* new Conflict({ reason: "statusNotAllowed" })
           }
+
           preview.act(retireMemory(entry.id, payload.why ?? null, Date.now()))
+
           return yield* entryOf(entry.id)
         }),
       restore: ({ params }) =>
         Effect.gen(function*() {
           const { entry } = yield* find(params.id)
           if (entry.status !== "retired") return yield* new Conflict({ reason: "statusNotAllowed" })
+
           preview.act(restoreMemory(entry.id, Date.now()))
+
           return yield* entryOf(entry.id)
         })
     })

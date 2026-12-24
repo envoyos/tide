@@ -22,6 +22,7 @@ export const MiddlewareLive = Layer.mergeAll(
     ContractCheck,
     Effect.gen(function*() {
       const preview = yield* Preview
+
       // Read the mode on each request: the router wraps each handler once, when it is built.
       return ContractCheck.of((httpEffect) =>
         Effect.gen(function*() {
@@ -44,6 +45,7 @@ export const MiddlewareLive = Layer.mergeAll(
         preview.settings.live === "signedOut" ?
           Effect.fail(new Unauthenticated()) :
           Effect.provideService(httpEffect, CurrentUser, { id: preview.world.user.id, scopes: SESSION_SCOPES, via })
+
       return Authentication.of({ session: signedIn, device: signedIn })
     })
   )
@@ -91,6 +93,7 @@ export const EventsHandlers = HttpApiBuilder.group(
                   Queue.endUnsafe(queue)
                   return undefined
                 }
+
                 return preview.onLive((event) => {
                   if (event === "bounce") Queue.endUnsafe(queue)
                   else Queue.offerUnsafe(queue, event)
@@ -99,9 +102,11 @@ export const EventsHandlers = HttpApiBuilder.group(
               (unsubscribe) => Effect.sync(() => unsubscribe?.())
             )
           )
+
           const heartbeats = Stream.tick(heartbeatInterval).pipe(
             Stream.mapEffect(() => Effect.map(DateTime.now, (at) => LiveEvent.cases.Heartbeat.make({ at })))
           )
+
           // Like the server's, each stream opens with a Refresh.
           return Stream.merge(Stream.concat(Stream.succeed(LiveEvent.cases.Refresh.make({})), events), heartbeats, {
             haltStrategy: "left"

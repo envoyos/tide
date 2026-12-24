@@ -22,6 +22,7 @@ const LIVE_MODES: ReadonlyArray<{ readonly value: LiveMode; readonly label: stri
 function AreaRow({ area }: Readonly<{ area: (typeof NETWORK_AREAS)[number] }>) {
   const store = usePreview()
   const change = useCallback((mode: NetworkMode) => store.setNetwork(area.id, mode), [store, area.id])
+
   return (
     <Row label={area.label}>
       <Choice<NetworkMode>

@@ -20,6 +20,7 @@ const factsOf = (world: World, account: AccountId, day: Day): BriefFacts => {
   const best =
     ownPosts(world, account).toSorted((a, b) => (b.card.post.counts.views ?? 0) - (a.card.post.counts.views ?? 0))[0]
   const last = world.cycles.find((cycle) => cycle.status === "finished" && cycle.summary !== null)
+
   const sections: Array<BriefSection> = [
     {
       kind: "read",
@@ -53,6 +54,7 @@ const factsOf = (world: World, account: AccountId, day: Day): BriefFacts => {
       }]
     }
   ]
+
   return new BriefFacts({
     accountId: account,
     day,
@@ -74,6 +76,7 @@ export const BriefGroupLive = HttpApiBuilder.group(
         Effect.gen(function*() {
           const world = preview.world
           yield* requireAccount(world, query.account)
+
           return factsOf(world, query.account, query.day ?? dayOf(Date.now(), world.settings.timeZone))
         })
     })

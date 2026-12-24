@@ -71,19 +71,23 @@ export const FeedsHandlers = HttpApiBuilder.group(
           if (posts.length === 0) {
             return new FeedMix({ posts: 0, followed: 0, recommended: 0, promoted: 0, topics: [], pushed: [] })
           }
+
           const days = query.days ?? 7
           const scale = (value: number) => Math.round(value * days * (1 + record.cast.n * 0.15))
           const followedShare = 0.3 + record.cast.n * 0.06
           const total = scale(posts.length * 6)
           const promoted = Math.round(total * 0.06)
           const followed = Math.round(total * followedShare)
+
           const authors = new Map<string, { person: NonNullable<PostRecord["card"]["author"]>; posts: number }>()
           for (const { card } of posts) {
             if (card.author === null) continue
+
             const entry = authors.get(card.author.id) ?? { person: card.author, posts: 0 }
             entry.posts++
             authors.set(card.author.id, entry)
           }
+
           return new FeedMix({
             posts: total,
             followed,
@@ -104,10 +108,13 @@ export const FeedsHandlers = HttpApiBuilder.group(
         Effect.gen(function*() {
           const record = yield* requireAccount(preview.world, query.account)
           if (record.lastCaptureAt === null) return []
+
           const { now } = preview.world
           const days = query.days ?? 1
+
           // A wider window has seen each trend on more days: the same shape, spread back.
           const stretch = Math.max(1, days)
+
           return TRENDS[record.cast.topic].map((trend, index) =>
             new TrendSeen({
               name: trend.name,
@@ -124,7 +131,9 @@ export const FeedsHandlers = HttpApiBuilder.group(
         Effect.gen(function*() {
           const record = yield* requireAccount(preview.world, query.account)
           if (record.lastCaptureAt === null) return []
+
           const { now } = preview.world
+
           return peopleOn(record.cast.topic).map((index, position) =>
             new Recommended({
               person: personProfile(index, now),
@@ -140,6 +149,7 @@ export const FeedsHandlers = HttpApiBuilder.group(
           const latest = ownPosts(preview.world, query.account)
             .filter(({ card }) => card.post.replyTo === null)
             .slice(0, 15)
+
           return new NicheScore({
             pillars: pillarsOf(preview.world, record.account.id),
             ...nicheOf(latest.map((post) => post.onTopic)),

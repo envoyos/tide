@@ -27,6 +27,7 @@ export const install = (scenario: ScenarioId) => {
   window.fetch = (input, init) => {
     const request = new Request(input, init)
     const path = new URL(request.url).pathname
+
     // Draft reviews sit outside the API, as on the server.
     const handler = path.startsWith("/tide/")
       ? Effect.promise(() => api.handler(request))

@@ -21,9 +21,11 @@ export function ReviewPage({ url, onClose }: Readonly<{ url: string; onClose: ()
   const send = useCallback((event: FormEvent) => {
     event.preventDefault()
     if (review === undefined || comment.trim() === "") return
+
     store.act(commentOnReview(review.id, review.share, comment.trim()))
     setComment("")
   }, [store, review, comment])
+
   // After a reload only the draft's own images are left to show.
   const images = review === undefined ?
     [] :
@@ -92,6 +94,7 @@ export function ReviewPage({ url, onClose }: Readonly<{ url: string; onClose: ()
 function useBlobLinks(of: ReadonlyArray<string>): Readonly<Record<string, string>> {
   const [links, setLinks] = useState<Readonly<Record<string, string>>>({})
   const key = of.join(",")
+
   useEffect(() => {
     const ids = key === "" ? [] : key.split(",")
     let live = true
@@ -100,9 +103,11 @@ function useBlobLinks(of: ReadonlyArray<string>): Readonly<Record<string, string
         setLinks(Object.fromEntries(pairs.filter((pair): pair is readonly [string, string] => pair[1] !== undefined)))
       }
     })
+
     return () => {
       live = false
     }
   }, [key])
+
   return links
 }

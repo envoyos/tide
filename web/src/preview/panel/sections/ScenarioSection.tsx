@@ -11,6 +11,7 @@ const reload = () => window.location.reload()
 
 function ScenarioCard({ scenario, current }: Readonly<{ scenario: Scenario; current: boolean }>) {
   const choose = useCallback(() => switchPreview(scenario.id), [scenario.id])
+
   return (
     <button
       type="button"

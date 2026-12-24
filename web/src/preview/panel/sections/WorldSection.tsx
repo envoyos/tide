@@ -60,7 +60,9 @@ export function WorldSection() {
   const wait = useCallback(() => store.act(someoneWaits(Date.now())), [store])
   const finish = useCallback(() => store.act(finishExperiment(Date.now())), [store])
   const flag = useCallback(() => store.act(raiseHealthFlag(Date.now())), [store])
+
   const running = world.growth.experiments.some((record) => record.experiment.status === "running")
+
   // The models' status reads again over a restarted live stream.
   const spendAll = useCallback((on: boolean) => {
     store.set("outOfBudget", on)
@@ -80,6 +82,7 @@ export function WorldSection() {
     store.bounce()
   }, [store])
   const reviewsOff = useCallback((on: boolean) => store.set("reviewsOff", on), [store])
+
   const shared = world.reviews.filter((review) => review.expiresAt > Date.now()).length
 
   return (

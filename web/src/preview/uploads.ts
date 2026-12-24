@@ -14,6 +14,7 @@ import { putBlob } from "./blobs.ts"
 import { previewId } from "./world/ids.ts"
 
 const UPLOAD_PREFIX = "/__preview/upload/"
+
 // Small, so an ordinary photo takes several parts.
 const PART_SIZE = 1024 * 1024
 const EXPIRES_MS = 15 * 60_000
@@ -39,7 +40,9 @@ export const reserveUpload = (
 ): MediaUpload => {
   const mediaId = previewId("media", crypto.getRandomValues(new Uint32Array(1))[0]!) as MediaId
   const count = Math.max(1, Math.ceil(file.bytes / PART_SIZE))
+
   reserved.set(mediaId, { ...file, parts: Array.from({ length: count }) })
+
   const [first, ...rest] = Array.from({ length: count }, (_, index) => `${UPLOAD_PREFIX}${mediaId}/${index + 1}`)
   return new MediaUpload({
     mediaId,
@@ -58,12 +61,14 @@ export const confirmUpload = Effect.fnUntraced(function*(mediaId: string) {
   if (upload === undefined || upload.parts.includes(undefined)) {
     return yield* new InvalidRequest({ field: "media", problem: "missing" })
   }
+
   reserved.delete(mediaId)
   const file = new Blob(upload.parts as Array<Blob>, { type: upload.contentType })
   const digest = yield* Effect.orDie(sha256Of(file))
   if (file.size !== upload.bytes || digest !== upload.sha256) {
     return yield* new InvalidRequest({ field: "media", problem: "invalid" })
   }
+
   yield* Effect.promise(() => putBlob(mediaId, file))
 })
 
@@ -75,7 +80,9 @@ const answer = (request: XMLHttpRequest, path: string, part: Blob) => {
   const at = Number(index) - 1
   const known = upload !== undefined && at >= 0 && at < upload.parts.length
   if (known) upload.parts[at] = part
+
   let step = 0
+
   const tick = () => {
     step++
     request.upload.onprogress?.call(
@@ -86,10 +93,13 @@ const answer = (request: XMLHttpRequest, path: string, part: Blob) => {
         total: part.size
       })
     )
+
     if (step < STEPS) return void setTimeout(tick, STEP_MS)
+
     Object.defineProperty(request, "status", { configurable: true, value: known ? 200 : 404 })
     request.onload?.(new ProgressEvent("load"))
   }
+
   setTimeout(tick, STEP_MS)
 }
 
@@ -106,12 +116,14 @@ export const fakeUploads = () => {
   ) {
     const path = new URL(url, window.location.href).pathname
     if (method === "PUT" && path.startsWith(UPLOAD_PREFIX)) target.set(this, path.slice(UPLOAD_PREFIX.length))
+
     return (open as (...args: Array<unknown>) => void).call(this, method, url, ...rest)
   }
 
   XMLHttpRequest.prototype.send = function(this: XMLHttpRequest, body?: Document | XMLHttpRequestBodyInit | null) {
     const path = target.get(this)
     if (path === undefined || !(body instanceof Blob)) return send.call(this, body)
+
     answer(this, path, body)
   }
 }

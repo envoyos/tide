@@ -32,6 +32,7 @@ export function Panel() {
   const [tab, setTab] = useState(() =>
     store.dropped !== null ? "scenario" : sessionStorage.getItem(TAB_KEY) ?? "scenario"
   )
+
   const scenario = SCENARIOS.find((candidate) => candidate.id === store.scenario)!
   const Section = (SECTIONS.find((section) => section.id === tab) ?? SECTIONS[0]!).Section
   const changes = store.actions.length
@@ -40,6 +41,7 @@ export function Panel() {
   const close = useCallback(() => setOpen(false), [])
   const choose = useCallback((id: string | null) => {
     if (id === null) return
+
     setTab(id)
     sessionStorage.setItem(TAB_KEY, id)
   }, [])

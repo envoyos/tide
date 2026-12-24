@@ -24,10 +24,12 @@ export const AiGroupLive = HttpApiBuilder.group(
           const dayCap = 8 * MICROS
           const monthCap = SERVER_MONTH_USD * MICROS
           const spent = spentOf(world.spend, Date.now())
+
           // A spent budget is today's cap reached, on top of what the month already holds.
           const day = switches.outOfBudget ? Math.max(dayCap, spent.day) : spent.day
           const month = spent.month + (day - spent.day)
           const on = !switches.modelsOff && models.on
+
           return new ModelsStatus({
             on,
             drafting: !switches.modelsOff && !switches.draftingOff,
@@ -39,6 +41,7 @@ export const AiGroupLive = HttpApiBuilder.group(
             month: { spentMicros: month, capMicros: monthCap, paused: false },
             jobs: ModelJob.literals.map((job) => {
               const jobOn = on && !models.off.includes(job) && (!switches.draftingOff || JOBS[job].role === "small")
+
               return {
                 job,
                 on: !models.off.includes(job),
@@ -55,6 +58,7 @@ export const AiGroupLive = HttpApiBuilder.group(
       spend: ({ query }) =>
         Effect.sync(() => {
           const from = new Date(Date.now() - ((query.days ?? 30) - 1) * DAY).toISOString().slice(0, 10)
+
           return preview.world.spend.filter((row) => row.day >= from)
         })
     })

@@ -30,6 +30,7 @@ const ENGAGEMENTS = ["like", "repost", "reply", "like", "bookmark", "quote", "li
 
 const engagementsOf = (post: PostRecord) => {
   const { likes, replies, reposts, quotes, bookmarks } = post.card.post.counts
+
   return post.analytics.at(-1)?.metrics["Engagements"] ?? (likes + replies + reposts + quotes + bookmarks)
 }
 
@@ -40,6 +41,7 @@ const outcomeOf = (record: PostRecord, pillars: ReadonlyArray<string>, timeZone:
   const parts = partsOf(post.createdAt, timeZone)
   const latest = record.analytics.at(-1)
   const media = post.media[0]?.kind
+
   return {
     format: media === undefined ? (post.card === null ? "text" : "link") : media === "photo" ? "image" : "video",
     // An on-topic post is about one of the pillars, taken in turn; an off-topic one about none.
@@ -62,9 +64,11 @@ const engagersOf = (record: PostRecord, topic: AccountRecord["cast"]["topic"], n
     ...peopleOn(topic),
     ...PEOPLE.map((_, index) => index).filter((index) => PEOPLE[index]!.topic !== topic)
   ]
+
   const posted = record.card.post.createdAt.epochMilliseconds
   const age = Math.max(HOUR, now - posted)
   const seed = Number(record.card.post.id.slice(-2))
+
   return Array.from({ length: count }, (_, index) => ({
     person: personProfile(order[(index + seed) % order.length]!, now),
     kind: ENGAGEMENTS[(index + seed) % ENGAGEMENTS.length]!,
@@ -80,11 +84,13 @@ const followersOf = (record: AccountRecord, posts: ReadonlyArray<PostRecord>, da
   const current = record.followers ?? 0
   const length = Math.max(2, Math.min(days, record.cast.ageDays))
   const base = record.cast.weekGain / 7
+
   const jumps = new Map<number, number>()
   for (const post of posts) {
     const daysAgo = Math.floor((now - post.card.post.createdAt.epochMilliseconds) / DAY)
     jumps.set(daysAgo, (jumps.get(daysAgo) ?? 0) + followsOf(post) * 6)
   }
+
   // Walk back from today: each day's count is the next day's less what the next day gained.
   const counts = [current]
   for (let daysAgo = 0; daysAgo < length - 1; daysAgo++) {
@@ -92,6 +98,7 @@ const followersOf = (record: AccountRecord, posts: ReadonlyArray<PostRecord>, da
     const gained = Math.round(base + wobble + (jumps.get(daysAgo) ?? 0))
     counts.push(Math.max(0, counts.at(-1)! - gained))
   }
+
   return counts.toReversed().map((followers, index) => ({
     day: DateTime.makeUnsafe(now - (length - 1 - index) * DAY),
     followers
@@ -103,10 +110,12 @@ const COUNTRIES = ["United States", "United Kingdom", "India", "Germany", "Canad
 /** Who the account's audience is, scaled to its followers; nothing before its analytics were captured. */
 const breakdownOf = (record: AccountRecord) => {
   if (record.analyticsAt === null) return []
+
   const scale = (record.followers ?? 0) / 10
   const shift = record.cast.n
   const rows = (dimension: string, values: ReadonlyArray<readonly [string, number]>) =>
     values.map(([value, share]) => ({ dimension, value, count: Math.round(scale * share) }))
+
   return [
     ...rows(
       "country",
@@ -130,12 +139,14 @@ export const ResultsHandlers = HttpApiBuilder.group(
         Effect.gen(function*() {
           const record = yield* requireAccount(preview.world, query.account)
           if (record.account.verifiedAt === null) return pageOf([], query)
+
           const items = ownPosts(preview.world, query.account)
             .filter((post) =>
               query.since === undefined || post.card.post.createdAt.epochMilliseconds >= query.since.epochMilliseconds
             )
             .map((post) => {
               const posted = post.card.post.createdAt.epochMilliseconds
+
               return new PostResult({
                 card: post.card,
                 latest: post.analytics.at(-1) ?? null,
@@ -143,6 +154,7 @@ export const ResultsHandlers = HttpApiBuilder.group(
                 after72h: pointAfter(post.analytics, posted, 72)
               })
             })
+
           return pageOf(items, query)
         }),
       post: ({ params }) =>
@@ -152,6 +164,7 @@ export const ResultsHandlers = HttpApiBuilder.group(
           if (post === undefined || owner === undefined) {
             return yield* new NotFound({ resource: "post", id: params.id })
           }
+
           return new PostStory({
             card: post.card,
             analytics: post.analytics,
@@ -171,12 +184,14 @@ export const ResultsHandlers = HttpApiBuilder.group(
               outcomeOf(post, pillarsOf(preview.world, record.account.id), preview.world.settings.timeZone)
             )
           )
+
           return new Patterns({ overall: patterns.overall, groups: patterns.groups })
         }),
       audience: ({ query }) =>
         Effect.gen(function*() {
           const record = yield* requireAccount(preview.world, query.account)
           const heatmap = heatmapOf(record)
+
           return new Audience({
             timeZone: preview.world.settings.timeZone,
             heatmap,
@@ -188,11 +203,13 @@ export const ResultsHandlers = HttpApiBuilder.group(
         Effect.gen(function*() {
           const record = yield* requireAccount(preview.world, query.account)
           if (record.followers === null) return new Growth({ followers: [], markers: [] })
+
           const { now } = preview.world
           const days = query.days ?? 90
           const posts = ownPosts(preview.world, query.account)
             .filter((post) => post.card.post.createdAt.epochMilliseconds >= now - days * DAY)
           const best = posts.toSorted((a, b) => followsOf(b) - followsOf(a)).slice(0, 5)
+
           return new Growth({
             followers: followersOf(record, best, days, now),
             markers: best.map((post) => ({
@@ -208,6 +225,7 @@ export const ResultsHandlers = HttpApiBuilder.group(
           const from = preview.world.now - Number(query.days ?? "28") * DAY
           const posts = record.account.verifiedAt === null ? [] : ownPosts(preview.world, query.account)
             .filter((post) => post.card.post.createdAt.epochMilliseconds >= from)
+
           return new ByTag(byTagOf(posts.map((post) => ({
             postId: post.card.post.id,
             kind: post.card.post.replyTo === null ? "original" : "reply",
@@ -221,6 +239,7 @@ export const ResultsHandlers = HttpApiBuilder.group(
       sources: ({ query }) =>
         Effect.gen(function*() {
           if (query.account !== undefined) yield* requireAccount(preview.world, query.account)
+
           return sourceStatsOf(
             preview.world.suggestions.flatMap(({ suggestion }) =>
               query.account === undefined || suggestion.accountId === query.account
@@ -240,6 +259,7 @@ export const ResultsHandlers = HttpApiBuilder.group(
           if (post?.own === undefined || post.own === null) {
             return yield* new NotFound({ resource: "post", id: params.id })
           }
+
           // As the server: what isn't given keeps the post's tags, and a post with none needs all four.
           const stored = preview.world.growth.tags.get(params.id)
           const hook = payload.hook ?? stored?.hook
@@ -249,7 +269,9 @@ export const ResultsHandlers = HttpApiBuilder.group(
           if (hook === undefined || format === undefined || topics === undefined || length === undefined) {
             return yield* new InvalidRequest({ field: "tags", problem: "missing" })
           }
+
           preview.act(setTags(params.id, JSON.stringify({ hook, format, topics, length, taggedAt: Date.now() })))
+
           const tags = preview.world.growth.tags.get(params.id)!
           return tags
         }),
@@ -258,8 +280,10 @@ export const ResultsHandlers = HttpApiBuilder.group(
           const accounts = query.account === undefined
             ? preview.world.accounts
             : [yield* requireAccount(preview.world, query.account)]
+
           const { world } = preview
           const today = dayOf(Date.now(), world.settings.timeZone)
+
           return accounts.map((record) => {
             const id = record.account.id
             const brief = briefOf(
@@ -273,10 +297,13 @@ export const ResultsHandlers = HttpApiBuilder.group(
               threads: brief.threads,
               long: brief.long
             }
+
             if (cadence === null) return new AccountProgress({ accountId: id, cadence: null, progress: null })
+
             const todays = ownPosts(world, id).filter((post) =>
               dayOf(post.card.post.createdAt.epochMilliseconds, world.settings.timeZone) === today
             )
+
             return new AccountProgress({
               accountId: id,
               cadence,
@@ -292,11 +319,13 @@ export const ResultsHandlers = HttpApiBuilder.group(
       health: ({ query }) =>
         Effect.gen(function*() {
           yield* requireAccount(preview.world, query.account)
+
           return (preview.world.growth.health.get(query.account) ?? []).slice(0, query.days ?? 28)
         }),
       healthToday: () =>
         Effect.sync(() => {
           const today = dayOf(Date.now(), preview.world.settings.timeZone)
+
           return [...preview.world.growth.health.values()].flatMap((days) =>
             days[0] === undefined || days[0].day !== today ?
               [] :
@@ -318,9 +347,11 @@ export const ResultsHandlers = HttpApiBuilder.group(
             .filter((post) => post.card.post.createdAt.epochMilliseconds >= preview.world.now - 90 * DAY)
           const reach = (post: PostRecord) => post.analytics.at(-1)?.impressions ?? post.card.post.counts.views ?? 0
           const usual = median(posts.map(reach)) ?? 0
+
           return bestTimesGridOf({
             posts: posts.map((post) => {
               const parts = partsOf(post.card.post.createdAt, timeZone)
+
               return {
                 weekday: parts.weekDay,
                 hour: parts.hour,

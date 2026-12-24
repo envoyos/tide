@@ -42,6 +42,7 @@ const SCREENSHOT_BYTES = 10 * 1024 * 1024
 const textOf = (input: AgUiSchema.RunAgentInput): string => {
   const last = input.messages.findLast((message) => message.role === "user")
   if (last === undefined || last.role !== "user") return ""
+
   return typeof last.content === "string" ?
     last.content :
     last.content.flatMap((part) => part.type === "text" ? [part.text] : []).join("\n")
@@ -52,6 +53,7 @@ export const AskGroupLive = HttpApiBuilder.group(
   "ask",
   Effect.fn(function*(handlers) {
     const preview = yield* Preview
+
     // The conversations with a turn streaming, and the runs Stop cut off.
     const running = new Map<string, string>()
     const cancelled = new Set<string>()
@@ -80,7 +82,9 @@ export const AskGroupLive = HttpApiBuilder.group(
             subject: payload.subject ?? null,
             intent: payload.intent ?? null
           }
+
           preview.act(startConversation(JSON.stringify(input), Date.now()))
+
           return preview.world.asks[0]!.conversation
         }),
       thread: ({ params }) =>
@@ -99,6 +103,7 @@ export const AskGroupLive = HttpApiBuilder.group(
           if (running.has(record.conversation.id)) {
             return yield* new InvalidRequest({ field: "runId", problem: "notAllowed" })
           }
+
           const { settings } = preview
           const { models } = preview.world.settings
           const text = textOf(payload)
@@ -112,6 +117,7 @@ export const AskGroupLive = HttpApiBuilder.group(
               settings.askFails ?
               "failed" :
               "canned"
+
           preview.act(sendAsk(id, text, runId, mode, Date.now()))
           const turn = turnOf(preview.world, runId)!
           running.set(id, runId)
@@ -147,6 +153,7 @@ export const AskGroupLive = HttpApiBuilder.group(
               preview.act(finishAsk(id, runId, cut, Date.now()))
             }))
           )
+
           return yield* AgUiServer.handler(() => events)({ payload })
         }),
       cancel: ({ params }) =>
@@ -154,6 +161,7 @@ export const AskGroupLive = HttpApiBuilder.group(
           if (![...running.values()].includes(params.id)) {
             return yield* new NotFound({ resource: "run", id: params.id })
           }
+
           cancelled.add(params.id)
         }),
       keepAngle: ({ params, payload }) =>
@@ -164,15 +172,19 @@ export const AskGroupLive = HttpApiBuilder.group(
             .flatMap((part) => part.type === "angles" ? part.angles : [])
             .find((each) => each.id === params.angleId)
           if (angle === undefined) return yield* new NotFound({ resource: "angle", id: params.angleId })
+
           const account = payload.account ?? record.conversation.accountId ?? preview.world.accounts[0]?.account.id
           if (account === undefined) return yield* new InvalidRequest({ field: "account", problem: "missing" })
+
           const { subject } = record.conversation
           const answers = angle.kind === "reply" || angle.kind === "quote"
           const targetPostId = answers && subject?._tag === "Post" ? subject.postId : null
+
           // As the server: an answer to a post tide never captured (pasted text, a screenshot) can't be kept.
           if (answers && (subject?._tag === "Text" || subject?._tag === "Screenshot")) {
             return yield* new InvalidRequest({ field: "subject", problem: "notAllowed" })
           }
+
           const open = preview.world.suggestions.find(({ suggestion }) =>
             angle.kind === "reply" && targetPostId !== null && suggestion.targetPostId === targetPostId &&
             suggestion.accountId === account && isOpen(suggestion.status)
@@ -180,6 +192,7 @@ export const AskGroupLive = HttpApiBuilder.group(
           if (open !== undefined) {
             return yield* new Conflict({ reason: "openTarget", existingId: open.suggestion.id })
           }
+
           preview.act(keepAngle(
             JSON.stringify({
               account: account as AccountId,
@@ -192,8 +205,10 @@ export const AskGroupLive = HttpApiBuilder.group(
             }),
             Date.now()
           ))
+
           const kept = preview.world.suggestions[0]!.suggestion
           const draft = kept.yourDraft ?? kept.draft
+
           return new KeptAngle({
             suggestion: kept,
             intentUrl: payload.open ? openInX({ kind: kept.kind, draft, targetPostId: kept.targetPostId }) : null
@@ -205,11 +220,13 @@ export const AskGroupLive = HttpApiBuilder.group(
           if (payload.bytes > SCREENSHOT_BYTES) {
             return yield* new InvalidRequest({ field: "bytes", problem: "outOfRange" })
           }
+
           return reserveUpload(payload, Date.now())
         }),
       confirmScreenshot: ({ params }) =>
         Effect.gen(function*() {
           if (preview.world.media.has(params.mediaId)) return
+
           yield* confirmUpload(params.mediaId)
           preview.act(keepScreenshot(params.mediaId))
         }),
@@ -218,12 +235,15 @@ export const AskGroupLive = HttpApiBuilder.group(
           if (!preview.world.accounts.some((each) => each.account.id === payload.account)) {
             return yield* new NotFound({ resource: "account", id: payload.account })
           }
+
           // A check runs on the small model, so an unassigned drafting role leaves it on; the job's own switch doesn't.
           const { models } = preview.world.settings
           if (preview.settings.modelsOff || !models.on || models.off.includes("draftCheck")) {
             return yield* new ModelsOff({ message: CANNED_WORDS.off })
           }
+
           if (preview.settings.outOfBudget) return yield* new OverBudget({ until: "tomorrow" })
+
           const text = draftText(payload.draft).trim()
           const notes: Array<DraftNote> = []
           const opening = /^(?:i think|maybe|in my opinion|i feel like)\b/i.exec(text)
@@ -234,6 +254,7 @@ export const AskGroupLive = HttpApiBuilder.group(
               suggestion: `Try starting without “${opening[0]}”.`
             })
           }
+
           if (/\bleverage\b/i.test(text) && !/trading|stock|spot|margin/i.test(text)) {
             notes.push({
               issue: "“Leverage” can mean several things.",
@@ -241,6 +262,7 @@ export const AskGroupLive = HttpApiBuilder.group(
               suggestion: "If you mean “use”, say that directly."
             })
           }
+
           return notes
         })
     })
