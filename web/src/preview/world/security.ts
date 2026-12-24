@@ -19,6 +19,7 @@ const at = (now: number, ago: number) => DateTime.makeUnsafe(now - ago)
 /** The devices of those who've been around: the extension paired in this browser, and an API client. */
 export const devicesOf = (cast: Cast, userId: UserId, now: number): Array<Device> => {
   if (cast.scenario === "newPerson") return []
+
   const device = (n: number, name: string, scopes: Device["scopes"], made: number, used: number) =>
     new Device({
       id: previewId("device", n) as DeviceId,
@@ -29,6 +30,7 @@ export const devicesOf = (cast: Cast, userId: UserId, now: number): Array<Device
       lastUsedAt: at(now, used),
       revokedAt: null
     })
+
   return [
     device(2, "Chrome on macOS", ["ingest", "read", "ask"], 60 * DAY, 2 * MINUTE),
     // The agent the made-up suggestions came from (`AGENT_DEVICE`).
@@ -45,6 +47,7 @@ export const securityLogOf = (cast: Cast, now: number): ReadonlyArray<AuditEvent
       ["accountVerified", `Verified @${cast.accounts[0]?.handle ?? "mayabuilds"}`, "the extension", 60 * DAY],
       ["deviceCreated", "Paired the device Chrome on macOS (ingest, read, ask)", "Chrome on macOS", 60 * DAY]
     ]
+
   return entries.map(([kind, summary, from, ago], index) =>
     new AuditEvent({ id: previewId("audit", index + 1) as AuditEventId, kind, summary, from, at: at(now, ago) })
   )
@@ -57,6 +60,7 @@ export const storageOf = (world: World, full = false): StorageUsage => {
     .filter((record) => record.own !== null)
     .reduce((sum, record) => sum + record.card.post.media.length, 0)
   const posts = { count: ownImages, bytes: ownImages * Math.round(1.6 * MB) }
+
   return new StorageUsage({
     usedBytes: full ? 1024 * MB : drafts.bytes + posts.bytes,
     limitBytes: 1024 * MB,
@@ -84,9 +88,11 @@ export const captureHealthOf = (world: World, now: number): CaptureHealth => {
     record.account.archivedAt === null && record.lastCaptureAt !== null && !isFresh(record)
   )
   const at = stale?.lastCaptureAt ?? null
+
   return new CaptureHealth({
     accounts: world.accounts.filter((record) => record.account.archivedAt === null).map((record) => {
       const fresh = isFresh(record)
+
       return {
         accountId: record.account.id,
         lastCaptureAt: record.lastCaptureAt === null ? null : DateTime.makeUnsafe(record.lastCaptureAt),

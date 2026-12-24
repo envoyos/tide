@@ -64,7 +64,9 @@ const voiceOf = (topic: CastAccount["topic"]) => topic === "design" ? DESIGN : V
 /** A reply to a post with `text`: a reaction to a media-only post, else a question about its own words. */
 export const replyFor = (text: string) => {
   if (!text.replace(/@\w+/g, "").trim()) return { angle: "🫡", why: "A reaction is enough for a media-only post." }
+
   const excerpt = text.replace(/https?:\/\/\S+|@\w+/g, "").trim().split(/[.!?\n]/)[0]
+
   return excerpt && excerpt.length > 10 && excerpt.length < 90 ?
     {
       angle: `“${excerpt}” caught my attention. what led you to that?`,
@@ -85,6 +87,7 @@ export function exampleFor(
 ): { draft: Draft; why: string } {
   const { posts, reasons, title, parts, visual, why } = voiceOf(topic)
   const reply = replyFor(target)
+
   switch (kind) {
     case "reply":
     case "mentionReply":

@@ -24,6 +24,7 @@ export interface KeptAngleInput {
 export const keepAngle = defineAction("keepAngle", (world, json, at) => {
   const input = JSON.parse(String(json)) as KeptAngleInput
   const by: Origin = { kind: "ask", conversationId: input.conversationId, model: ASK_MODEL }
+
   const made: NewSuggestion = {
     account: input.account,
     kind: input.draft.kind,
@@ -32,6 +33,7 @@ export const keepAngle = defineAction("keepAngle", (world, json, at) => {
     by,
     ...(input.targetPostId === null ? {} : { targetPostId: input.targetPostId })
   }
+
   const created = createSuggestion.def.apply(world, JSON.stringify(made), at) ?? []
   const record = world.suggestions[0]!
   const id = record.suggestion.id
@@ -39,6 +41,7 @@ export const keepAngle = defineAction("keepAngle", (world, json, at) => {
   const edited = input.edited === null ?
     [] :
     moveSuggestion.def.apply(world, id, JSON.stringify({ _tag: "edit", draft: input.edited }), at) ?? []
+
   const index = world.suggestions.findIndex((each) => each.suggestion.id === id)
   const now = world.suggestions[index]!
   world.suggestions[index] = {
@@ -51,5 +54,6 @@ export const keepAngle = defineAction("keepAngle", (world, json, at) => {
         { links: [{ type: "repurposes" as const, id: input.repurposes }] })
     })
   }
+
   return [...created, ...kept, ...edited]
 })

@@ -50,6 +50,7 @@ export const approveReview = defineAction(
       comments: [],
       previews: []
     })
+
     return []
   }
 )
@@ -57,11 +58,13 @@ export const approveReview = defineAction(
 /** A reviewer's comment on the review behind a link. */
 export const commentOnReview = defineAction("commentOnReview", (world, id, share, text) => {
   world.reviews.find((review) => review.id === id && review.share === share)?.comments.push(String(text))
+
   return []
 })
 
 /** A review's link revoked: the copy is gone with it. */
 export const withdrawReview = defineAction("withdrawReview", (world, id, share) => {
   world.reviews = world.reviews.filter((review) => review.id !== id || review.share !== share)
+
   return []
 })

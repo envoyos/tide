@@ -39,6 +39,7 @@ const eventOf = (world: World, memoryId: MemoryId, at: DateTime.Utc, data: Memor
 
 const change = (world: World, record: Remembered, fields: Partial<MemoryEntry>, data: MemoryEventData, at: number) => {
   const madeAt = DateTime.makeUnsafe(at)
+
   record.entry = new MemoryEntry({ ...record.entry, ...fields, updatedAt: madeAt })
   record.events.push(eventOf(world, record.entry.id, madeAt, data))
 }
@@ -50,7 +51,9 @@ const activate = (world: World, entry: MemoryEntry, at: number) => {
     const sameTarget = isSingleValued(entry.field) && other.entry.field === entry.field &&
       other.entry.scope === entry.scope && other.entry.accountId === entry.accountId &&
       other.entry.xUserId === entry.xUserId
+
     if (other.entry.id === entry.id || other.entry.status !== "active") continue
+
     if (sameTarget || other.entry.id === entry.supersedes) {
       change(world, other, { status: "retired" }, { kind: "retired", why: "replaced", supersededBy: entry.id }, at)
     }
@@ -61,7 +64,9 @@ const activate = (world: World, entry: MemoryEntry, at: number) => {
 const withEntry = (world: World, id: unknown, apply: (record: Remembered) => void) => {
   const record = world.memory.find(({ entry }) => entry.id === id)
   if (record === undefined) return []
+
   apply(record)
+
   return CHANGED
 }
 
@@ -70,6 +75,7 @@ export const createMemory = defineAction("createMemory", (world, encoded, at) =>
   const input = decodeMemoryInput(String(encoded))
   const madeAt = DateTime.makeUnsafe(actionTime(at))
   const status: MemoryStatus = statusOnArrival("owner", input.kind, input.source, 1)
+
   const entry = new MemoryEntry({
     id: previewId("memory", nextNumber(world)) as MemoryId,
     scope: input.scope,
@@ -96,8 +102,10 @@ export const createMemory = defineAction("createMemory", (world, encoded, at) =>
     updatedAt: madeAt,
     decidedAt: madeAt
   })
+
   activate(world, entry, madeAt.epochMilliseconds)
   world.memory.unshift({ entry, events: [eventOf(world, entry.id, madeAt, { kind: "created", status })] })
+
   return CHANGED
 })
 
@@ -107,6 +115,7 @@ export const editMemory = defineAction("editMemory", (world, id, encoded, at) =>
     const changes = decodeMemoryChanges(String(encoded))
     const { entry } = record
     const after = { text: changes.text ?? entry.text, data: changes.data ?? entry.data }
+
     change(
       world,
       record,
@@ -120,12 +129,15 @@ export const editMemory = defineAction("editMemory", (world, id, encoded, at) =>
 export const acceptMemory = defineAction("acceptMemory", (world, id, at) =>
   withEntry(world, id, (record) => {
     const now = actionTime(at)
+
     if (record.entry.status === "proposed") {
       activate(world, record.entry, now)
       return change(world, record, { status: "active" }, { kind: "promoted" }, now)
     }
+
     const proposal = record.entry.retireProposal
     if (proposal === null) return
+
     change(
       world,
       record,
@@ -140,6 +152,7 @@ export const rejectMemory = defineAction("rejectMemory", (world, id, why, at) =>
   withEntry(world, id, (record) => {
     const event = { kind: "rejected", why: why === null ? null : String(why) } as const
     const fields = record.entry.status === "proposed" ? { status: "retired" as const } : { retireProposal: null }
+
     change(world, record, fields, event, actionTime(at))
   }))
 
@@ -161,6 +174,7 @@ export const retireMemory = defineAction(
 export const restoreMemory = defineAction("restoreMemory", (world, id, at) =>
   withEntry(world, id, (record) => {
     const now = actionTime(at)
+
     activate(world, record.entry, now)
     change(world, record, { status: "active" }, { kind: "restored" }, now)
   }))

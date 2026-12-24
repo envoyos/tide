@@ -15,6 +15,7 @@ const LATER: ReadonlyArray<Surface> = ["following", "search", "explore", "forYou
 export const sightingsOf = (record: PostRecord, now: number): ReadonlyArray<Sighting> => {
   const seed = Number(BigInt(record.card.post.id) % BigInt("997"))
   const person = PEOPLE[seed % PEOPLE.length]!
+
   const sightings = record.seenBy.flatMap((accountId, accountIndex) => {
     const first = new Sighting({
       accountId,
@@ -24,13 +25,17 @@ export const sightingsOf = (record: PostRecord, now: number): ReadonlyArray<Sigh
       socialContext: seed % 5 === 0 ? `${person.name} liked` : null,
       at: DateTime.makeUnsafe(record.seenAt)
     })
+
     // A post in the notifications is seen once; one in a feed comes back a few times.
     if (record.surface === "notifications") return [first]
+
     const returns = (seed + accountIndex) % 3 + 1
+
     return [
       first,
       ...Array.from({ length: returns }, (_, step) => {
         const surface = LATER.filter((each) => each !== record.surface)[(seed + step * 2) % (LATER.length - 1)]!
+
         return new Sighting({
           accountId,
           surface,
@@ -42,5 +47,6 @@ export const sightingsOf = (record: PostRecord, now: number): ReadonlyArray<Sigh
       })
     ]
   })
+
   return sightings.sort((a, b) => a.at.epochMilliseconds - b.at.epochMilliseconds)
 }

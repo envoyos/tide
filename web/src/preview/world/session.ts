@@ -24,10 +24,12 @@ const CYCLE_DRAFTS = ["post", "thread", "visual"] as const
 export const startCycle = defineAction("startCycle", (world, at) => {
   const record = world.accounts[0]
   if (record === undefined) return []
+
   const account = record.account.id
   const now = Number(at)
   const id = previewId("cycle", nextNumber(world)) as CycleId
   const by = { kind: "cycle", deviceId: AGENT_DEVICE as DeviceId, cycleId: id } as const
+
   world.cycles = world.cycles.filter((cycle) => cycle.status !== "running")
 
   const events = CYCLE_DRAFTS.flatMap((kind, index) =>
@@ -37,8 +39,10 @@ export const startCycle = defineAction("startCycle", (world, at) => {
       now
     ) ?? []
   )
+
   const memoryId = previewId("memory", nextNumber(world)) as MemoryId
   const madeAt = DateTime.makeUnsafe(now)
+
   world.memory.unshift({
     entry: new MemoryEntry({
       id: memoryId,
@@ -73,6 +77,7 @@ export const startCycle = defineAction("startCycle", (world, at) => {
       })
     ]
   })
+
   world.cycles.unshift(
     new Cycle({
       id,
@@ -92,6 +97,7 @@ export const startCycle = defineAction("startCycle", (world, at) => {
       }
     })
   )
+
   return [...events, LiveEvent.cases.Changed.make({ change: "memory.changed" })]
 })
 
@@ -99,9 +105,12 @@ export const startCycle = defineAction("startCycle", (world, at) => {
 export const makeUnsure = defineAction("makeUnsure", (world, at) => {
   const suggestion = proposedOf(world).find((each) => each.kind === "post" && each.match === null)
   if (suggestion === undefined) return []
+
   const own = ownPostsOf(world, suggestion.accountId)[0] ??
     capturedPost(world, suggestion.accountId, textOf(effectiveDraft(suggestion)), Number(at))
+
   replace(world, unsure(suggestion, [own]))
+
   return [
     LiveEvent.cases.Changed.make({ change: "suggestion.changed" })
   ]
@@ -110,6 +119,7 @@ export const makeUnsure = defineAction("makeUnsure", (world, at) => {
 /** The cycles stop: none running, and the last one finished 15 hours before `at`. */
 export const missCycles = defineAction("missCycles", (world, at) => {
   const ended = Number(at) - 15 * HOUR
+
   world.cycles = world.cycles
     .filter((cycle) => cycle.status !== "running")
     .map((cycle, index) =>
@@ -122,8 +132,10 @@ export const missCycles = defineAction("missCycles", (world, at) => {
         cycle
     )
     .filter((cycle) => cycle.finishedAt === null || cycle.finishedAt.epochMilliseconds <= ended)
+
   const account = world.accounts[0]?.account.id
   const someone = world.suggestions[0]?.suggestion
+
   // Cycles have no event of their own: a suggestion's change reads them again, as a real cycle's writes do.
   return account === undefined || someone === undefined ? [] : [
     LiveEvent.cases.Changed.make({ change: "suggestion.changed" })

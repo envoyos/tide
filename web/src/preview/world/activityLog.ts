@@ -33,6 +33,7 @@ export const activityByPost = (browsing: Browsing): ReadonlyMap<string, PostActi
   const of = (id: string) => {
     const known = found.get(id)
     if (known !== undefined) return known
+
     const fresh = {
       read: false,
       opened: false,
@@ -42,15 +43,18 @@ export const activityByPost = (browsing: Browsing): ReadonlyMap<string, PostActi
       quoted: false,
       bookmarked: false
     }
+
     found.set(id, fresh)
     return fresh
   }
+
   for (const id of browsing.earlierBookmarks) of(id).bookmarked = true
 
   // Oldest first, so an undo after a do wins.
   for (const item of browsing.items.toReversed()) {
     const id = item.kind === "search" ? undefined : item.post?.post.id
     if (id === undefined) continue
+
     const activity = of(id)
     if (item.kind === "read") activity.read = true
     else if (item.kind === "click" && item.click === "openPost") activity.opened = true
@@ -83,6 +87,7 @@ export const activityByPost = (browsing: Browsing): ReadonlyMap<string, PostActi
       }
     }
   }
+
   byPost.set(browsing, found)
   return found
 }
@@ -102,7 +107,9 @@ const INTERACTIONS: ReadonlyArray<string> = ["like", "reply", "repost", "quote",
 export const interactionsFromAccount = (browsing: Browsing): ReadonlyArray<InteractionFromAccount> =>
   browsing.items.flatMap((item): ReadonlyArray<InteractionFromAccount> => {
     if (item.kind !== "action" || !INTERACTIONS.includes(item.action)) return []
+
     const handle = item.action === "follow" ? item.person?.handle : item.post?.author?.handle
+
     return handle === undefined
       ? []
       : [{
@@ -122,5 +129,6 @@ export const readsByPerson = (browsing: Browsing, minDwellMs: number, since: num
     const handle = read ? item.post?.author?.handle : undefined
     if (handle !== undefined) counts.set(handle, (counts.get(handle) ?? 0) + 1)
   }
+
   return counts
 }

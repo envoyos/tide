@@ -20,5 +20,6 @@ export interface Roles {
 export const rolesOf = (account: Pick<CastAccount, "topic">): Roles => {
   const people = peopleOn(account.topic)
   const elsewhere = peopleOn(account.topic === "launch" ? "indie" : "launch")
+
   return { inner: people[1]!, reader: people[2]!, unanswered: people[3]!, cold: elsewhere[1]! }
 }

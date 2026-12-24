@@ -38,6 +38,7 @@ export const ARRIVALS: Readonly<Record<SuggestionKind, string>> = {
 export const arriveSuggestion = defineAction("arriveSuggestion", (world, account, kind, at) => {
   const record = world.accounts.find((each) => account === null || each.account.id === account) ?? world.accounts[0]
   if (record === undefined) return []
+
   const made = Number(at)
   const chosen = String(kind) as SuggestionKind
   const answers = chosen === "reply" || chosen === "quote" || chosen === "mentionReply"
@@ -45,6 +46,7 @@ export const arriveSuggestion = defineAction("arriveSuggestion", (world, account
     ? world.mentions.get(record.account.id)?.[0]?.card.post.id
     : world.feeds.get(record.account.id)?.[0]
   if (answers && target === undefined) return []
+
   const input: NewSuggestion = {
     account: record.account.id,
     kind: chosen,
@@ -60,6 +62,7 @@ export const arriveSuggestion = defineAction("arriveSuggestion", (world, account
       { targetPostId: target!, expiresAt: made + 2 * HOUR } :
       { suggestedAt: nextPeak(record.cast.n, made, world.settings.timeZone, world.suggestions.length % 3) })
   }
+
   return createSuggestion.def.apply(world, JSON.stringify(input), made)
 })
 
@@ -70,6 +73,7 @@ export const setCapture = defineAction("setCapture", (world, state, at) => {
     record.lastCaptureAt = state === "fresh" ? now - 5 * 60_000 : state === "stale" ? now - 3 * 24 * HOUR : null
     record.analyticsAt = record.lastCaptureAt === null ? null : record.lastCaptureAt - 20 * HOUR
   }
+
   return [LiveEvent.cases.Changed.make({ change: "capture.parsed" })]
 })
 
@@ -77,6 +81,7 @@ export const setCapture = defineAction("setCapture", (world, state, at) => {
 export const clearInbox = defineAction("clearInbox", (world, at) => {
   const waiting = world.suggestions.filter((record) => record.suggestion.status === "proposed")
   const skip: Move = { _tag: "skip", reasons: ["other"] }
+
   return waiting.flatMap((record) =>
     moveSuggestion.def.apply(world, record.suggestion.id, JSON.stringify(skip), at) ?? []
   )
@@ -99,6 +104,7 @@ export const publishNext = defineAction("publishNext", (world, at) => {
     at: posted,
     counts: countsOf(0)
   })
+
   world.posts.set(card.post.id, {
     card,
     seenBy: [record.account.id],
@@ -109,18 +115,21 @@ export const publishNext = defineAction("publishNext", (world, at) => {
     analytics: analyticsOf(card.post, posted),
     onTopic: true
   })
+
   // Posted when it was due, so the plan shows it posted rather than late.
   const index = world.suggestions.findIndex((each) => each.suggestion.id === next.id)
   world.suggestions[index] = {
     ...world.suggestions[index]!,
     suggestion: new Suggestion({ ...next, scheduledAt: DateTime.makeUnsafe(posted) })
   }
+
   const post: Move = {
     _tag: "post",
     postId: card.post.id,
     postedAt: posted,
     match: { by: next.kind === "thread" ? "thread" : "text", similarity: 1, confidence: "sure" }
   }
+
   return moveSuggestion.def.apply(world, next.id, JSON.stringify(post), posted) ?? []
 })
 
@@ -128,5 +137,6 @@ export const publishNext = defineAction("publishNext", (world, at) => {
 export const addEmptyAccount = defineAction("addEmptyAccount", (world) => {
   const n = Math.max(0, ...world.accounts.map((record) => record.cast.n)) + 1
   const { colour, handle } = freshAccount(n)
+
   return createAccount.def.apply(world, JSON.stringify({ handle, colour }))
 })

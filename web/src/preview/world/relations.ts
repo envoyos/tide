@@ -13,6 +13,7 @@ import { rolesOf } from "./roles.ts"
 import type { AccountRecord, World } from "./World.ts"
 
 const DAY = 86_400_000
+
 /** What the lists count as recent, as on the server. */
 const RECENT_DAYS = 21
 
@@ -23,9 +24,11 @@ const shown = (card: PostCard) =>
 /** Everything between `handle` and `account` both ways, newest first. */
 export const interactionsOf = (world: World, account: AccountRecord, handle: string): ReadonlyArray<Interaction> => {
   const log = world.browsing.get(account.account.id)
-  const mine = log === undefined ? [] : interactionsFromAccount(log).filter((each) => each.handle === handle).map((
-    each
-  ) => new Interaction({ direction: "fromAccount", kind: each.kind, at: each.at, post: each.post, text: each.text }))
+  const mine = log === undefined ? [] : interactionsFromAccount(log)
+    .filter((each) => each.handle === handle)
+    .map((each) =>
+      new Interaction({ direction: "fromAccount", kind: each.kind, at: each.at, post: each.post, text: each.text })
+    )
 
   const mentions = (world.mentions.get(account.account.id) ?? []).filter((mention) =>
     mention.card.author?.handle === handle
@@ -64,6 +67,7 @@ export const interactionsOf = (world: World, account: AccountRecord, handle: str
       new Interaction({ direction: "fromThem", kind: "reply", at: card.post.createdAt, post: card, text: shown(card) })
     )
   ]
+
   return [...mine, ...theirs].sort((a, b) => b.at.epochMilliseconds - a.at.epochMilliseconds)
 }
 
@@ -72,6 +76,7 @@ export const followsOf = (now: number, index: number, account: CastAccount) => {
   const onTopic = PEOPLE[index]!.topic === account.topic
   const inner = index === rolesOf(account).inner
   const followedBy = inner || (onTopic ? (index + account.n) % 2 === 0 : index % 5 === 0)
+
   return {
     follows: inner || onTopic && (index + account.n) % 3 !== 0,
     followedBy,
@@ -90,11 +95,13 @@ export const signalsOf = (world: World, index: number, account: AccountRecord): 
   const log = world.browsing.get(account.account.id)
   const recentFrom = world.now - RECENT_DAYS * DAY
   const all = interactionsOf(world, account, person.handle)
+
   const count = (direction: Interaction["direction"]) => {
     const theirs = all.filter((each) => each.direction === direction)
     const recent = theirs.filter((each) => each.at.epochMilliseconds >= recentFrom).length
     return { recent, earlier: theirs.length - recent }
   }
+
   const follows = followsOf(world.now, index, account.cast)
 
   return {

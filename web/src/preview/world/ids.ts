@@ -6,6 +6,7 @@ const ALPHABET = "0123456789abcdefghjkmnpqrstvwxyz"
 export const previewId = <P extends string>(prefix: P, n: number): `${P}_${string}` => {
   let counter = ""
   for (let rest = n; counter.length < 12; rest = Math.floor(rest / 32)) counter = ALPHABET[rest % 32] + counter
+
   return `${prefix}_01kqpv000070089${counter.slice(1)}` as `${P}_${string}`
 }
 

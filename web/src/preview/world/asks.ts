@@ -34,6 +34,7 @@ import type { AskRecord, World } from "./World.ts"
 
 /** The model Ask's made-up turns are written by. */
 export const ASK_MODEL = "claude-sonnet-5-5"
+
 const HOUR = 3_600_000
 
 /** What Ask answers in words alone, with no model call: the budget spent, the models off, or a failure. */
@@ -127,20 +128,25 @@ export const cannedTurn = (world: World, record: AskRecord, runId: string, at: n
   const postId = conversation.subject?._tag === "Post" ? conversation.subject.postId : null
   const replies = postId === null ? 0 : Math.min(10, world.posts.get(postId)?.card.post.counts.replies ?? 0)
   const turns = record.messages.filter((each) => each.role === "user").length
+
   const read = `${runId}:call-0`
   const context = `${runId}:call-1`
   const show = `${runId}:call-2`
+
   const account = conversation.accountId ?? world.accounts[0]?.account.id ?? null
   const voice = VOICE
   const source = postId === null ? undefined : world.posts.get(postId)?.card
   const reply = replyFor(source?.post.text ?? "")
+
   const prompt =
     record.messages.findLast((message) => message.role === "user")?.parts.find((part) => part.type === "text")?.text ??
       ""
   const short = /short|brief|one line/i.test(prompt)
+
   const question = reply.angle.split(/(?<=[.!])\s+/).at(-1)!
   const quote = question === reply.angle ? `curious how other people approach this. ${question}` : question
   const postIndex = 1 + turns % (voice.posts.length - 1)
+
   const choices: ReadonlyArray<Omit<Angle, "id">> = source ?
     [
       { kind: "reply", text: short ? question : reply.angle, why: reply.why },
@@ -151,6 +157,7 @@ export const cannedTurn = (world: World, record: AskRecord, runId: string, at: n
       { kind: "post", text: voice.posts[0]!, why: voice.reasons[0]! },
       { kind: "thread", text: voice.title, parts: voice.parts, why: voice.why }
     ]
+
   const answer = source
     ? short
       ? question
@@ -158,6 +165,7 @@ export const cannedTurn = (world: World, record: AskRecord, runId: string, at: n
       ? "Keep the original post visible and add one question for your followers. " + reply.why
       : reply.why
     : voice.brief
+
   const angles = choices.map((angle, index) => ({ ...angle, id: AngleId.make(`${show}:${index}`) }))
   const proposal = turns % 2 === 1 ? proposalOf(world, conversation, at) : null
 
@@ -208,6 +216,7 @@ export const cannedTurn = (world: World, record: AskRecord, runId: string, at: n
       : [{ type: "CUSTOM", name: MEMORY_EVENT, value: encodeProposal({ entry: proposal }) } as const]),
     { type: "RUN_FINISHED", threadId: conversation.id, runId }
   ]
+
   const untrusted = postId !== null
   const messages = [
     message(
@@ -229,6 +238,7 @@ export const cannedTurn = (world: World, record: AskRecord, runId: string, at: n
       untrusted
     )
   ]
+
   return { events, messages, proposal }
 }
 
@@ -315,15 +325,19 @@ const TITLES = [
 export const heavyAsks = (world: World): Array<AskRecord> => {
   const account = world.accounts[0]?.account.id
   if (account === undefined) return []
+
   const posts = (world.feeds.get(account) ?? []).slice(0, TITLES.length)
+
   return posts.map((postId, index) => {
     const at = world.now - (index * 24 + 3) * HOUR
     const record = newConversation(world, { account, subject: { _tag: "Post", postId } }, at)
     const asked = TITLES[index]!
+
     record.messages.push(yourMessage(world, asked, at))
     const turn = cannedTurn(world, record, previewId("run", nextNumber(world)), at + 20_000)
     record.messages.push(...turn.messages)
     record.conversation = new Conversation({ ...record.conversation, title: TITLES[index]! })
+
     return record
   })
 }

@@ -44,6 +44,7 @@ export const heavyExperiments = (world: World, account: AccountId): Array<Experi
   const { now } = world
   const lesson = world.memory.find(({ entry }) => entry.kind === "lesson" && entry.status === "active")?.entry.id ??
     null
+
   return [
     {
       experiment: new Experiment({

@@ -48,6 +48,7 @@ const touch = (world: World, record: AskRecord, title: string | null, at: number
     title: record.conversation.title ?? title,
     updatedAt: DateTime.makeUnsafe(at)
   })
+
   world.asks = [record, ...world.asks.filter((each) => each !== record)]
 }
 
@@ -66,12 +67,15 @@ export const deleteConversation = defineAction("deleteConversation", (world, id)
 export const sendAsk = defineAction("sendAsk", (world, id, text, runId, mode, at) => {
   const record = recordOf(world, id)
   if (record === undefined) return
+
   const now = actionTime(at)
   const words = String(text)
   const run = String(runId)
   const conversation = record.conversation.id
+
   record.messages.push(yourMessage(world, words, now))
   touch(world, record, words.slice(0, 48) || "Screenshot", now)
+
   const turn = mode === "off" ?
     wordsTurn(world, conversation, run, CANNED_WORDS.off, now) :
     mode === "overBudget" ?
@@ -79,6 +83,7 @@ export const sendAsk = defineAction("sendAsk", (world, id, text, runId, mode, at
     mode === "failed" ?
     failedTurn(world, conversation, run, now) :
     cannedTurn(world, record, run, now)
+
   const streaming = turns.get(world) ?? new Map<string, CannedTurn>()
   turns.set(world, streaming.set(run, turn))
 }, QUIET)
@@ -87,7 +92,9 @@ export const sendAsk = defineAction("sendAsk", (world, id, text, runId, mode, at
 export const proposeFromAsk = defineAction("proposeFromAsk", (world, runId) => {
   const proposal = turnOf(world, String(runId))?.proposal
   if (proposal === undefined || proposal === null) return []
+
   addProposal(world, proposal)
+
   return [LiveEvent.cases.Changed.make({ change: "memory.changed" })]
 })
 
@@ -96,13 +103,16 @@ export const finishAsk = defineAction("finishAsk", (world, id, runId, cut, at) =
   const run = String(runId)
   const turn = turnOf(world, run)
   turns.get(world)?.delete(run)
+
   const record = recordOf(world, id)
   if (turn === undefined || record === undefined) return
+
   record.messages.push(
     ...(cut === true
       ? turn.messages.slice(0, 1).map((each) => new Message({ ...each, interrupted: true }))
       : turn.messages)
   )
+
   touch(world, record, null, actionTime(at))
 }, QUIET)
 

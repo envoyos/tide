@@ -25,6 +25,7 @@ const MINUTE = 60_000
 const madePost = (world: World, author: XUser, text: string, at: number): PostCard => {
   const account = world.accounts[0]!.account.id
   const card = makePost({ id: xId(700_000 + nextNumber(world)) as XPostId, author, text, at, counts: countsOf(240) })
+
   world.posts.set(card.post.id, {
     card,
     seenBy: [account],
@@ -35,6 +36,7 @@ const madePost = (world: World, author: XUser, text: string, at: number): PostCa
     analytics: [],
     onTopic: true
   })
+
   return card
 }
 
@@ -44,6 +46,7 @@ const someone = (world: World, at: number): XUser => {
     ...world.growth.waiting.map((each) => each.person.id as string),
     ...world.growth.windows.flatMap((each) => each.post.author === null ? [] : [each.post.author.id as string])
   ])
+
   const index = PEOPLE.findIndex((_, n) => !taken.has(personProfile(n, at).id))
   return personProfile(index === -1 ? nextNumber(world) % PEOPLE.length : index, at)
 }
@@ -52,9 +55,12 @@ const someone = (world: World, at: number): XUser => {
 export const openWindow = defineAction("openWindow", (world, at) => {
   const account = world.accounts[0]?.account.id
   if (account === undefined) return []
+
   const now = Number(at)
   const post = madePost(world, someone(world, now), "Shipped the thing, here's what broke.", now)
+
   openWindowOn(world, account, post, now + MINUTE)
+
   return [
     LiveEvent.cases.Changed.make({ change: "suggestion.created" }),
     LiveEvent.cases.Changed.make({ change: "window.opened" })
@@ -65,10 +71,13 @@ export const openWindow = defineAction("openWindow", (world, at) => {
 export const someoneWaits = defineAction("someoneWaits", (world, at) => {
   const account = world.accounts[0]?.account.id
   if (account === undefined) return []
+
   const now = Number(at)
   const person = someone(world, now)
   const post = madePost(world, person, "How did you price the first version?", now)
+
   world.growth.waiting.push(waitingOf(account, person, post, now, world.growth.waiting.length, now))
+
   return [LiveEvent.cases.Changed.make({ change: "waiting.changed" })]
 })
 
@@ -77,16 +86,19 @@ export const markDone = defineAction("markDone", (world, accountId, xUserId) => 
   world.growth.waiting = world.growth.waiting.filter((record) =>
     record.accountId !== accountId || record.person.id !== xUserId
   )
+
   return [LiveEvent.cases.Changed.make({ change: "waiting.changed" })]
 })
 
 /** The owner sets an own post's tags (`json`: hook, format, topics, length, taggedAt). */
 export const setTags = defineAction("setTags", (world, postId, json) => {
   const tags = JSON.parse(String(json)) as Omit<PostTags, "taggedAt" | "byOwner"> & { readonly taggedAt: number }
+
   world.growth.tags.set(
     String(postId),
     new PostTags({ ...tags, topics: [...tags.topics], byOwner: true, taggedAt: DateTime.makeUnsafe(tags.taggedAt) })
   )
+
   return []
 })
 
@@ -99,6 +111,7 @@ export const abandonExperiment = defineAction("abandonExperiment", (world, id, a
   const index = experimentAt(world, String(id))
   const record = world.growth.experiments[index]
   if (record === undefined || record.experiment.status !== "running") return []
+
   world.growth.experiments[index] = {
     ...record,
     experiment: new Experiment({
@@ -107,6 +120,7 @@ export const abandonExperiment = defineAction("abandonExperiment", (world, id, a
       finishedAt: DateTime.makeUnsafe(Number(at))
     })
   }
+
   return []
 })
 
@@ -115,6 +129,7 @@ export const finishExperiment = defineAction("finishExperiment", (world, at) => 
   const index = world.growth.experiments.findIndex((each) => each.experiment.status === "running")
   const record = world.growth.experiments[index]
   if (record === undefined) return []
+
   world.growth.experiments[index] = {
     ...record,
     experiment: new Experiment({
@@ -124,6 +139,7 @@ export const finishExperiment = defineAction("finishExperiment", (world, at) => 
       verdict: "Questions reached about 1.3× claims, not clear yet over this many posts."
     })
   }
+
   return []
 })
 
@@ -131,10 +147,12 @@ export const finishExperiment = defineAction("finishExperiment", (world, at) => 
 export const raiseHealthFlag = defineAction("raiseHealthFlag", (world, at) => {
   const account = world.accounts.at(-1)?.account.id
   if (account === undefined) return []
+
   const day = dayOf(Number(at), world.settings.timeZone)
   const days = world.growth.health.get(account) ?? []
   const today = days[0]?.day === day ? days[0] : undefined
   const flag = { code: "unfollowSpike" as const, value: 14, threshold: 10.5 }
+
   const raised = today === undefined ?
     healthDayOf(account, day, Number(at), flag) :
     new HealthDay({
@@ -142,7 +160,9 @@ export const raiseHealthFlag = defineAction("raiseHealthFlag", (world, at) => {
       flags: [...today.flags.filter((each) => each.code !== flag.code), flag],
       explanation: null
     })
+
   world.growth.health.set(account, [raised, ...(today === undefined ? days : days.slice(1))])
+
   return []
 })
 

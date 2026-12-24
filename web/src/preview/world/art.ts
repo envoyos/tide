@@ -16,6 +16,7 @@ const gradient = (id: string, hue: number) =>
 /** A round-cropped avatar: initials on a colour of `hue`. */
 export const avatarOf = (name: string, hue: number): string => {
   const initials = name.split(/\s+/).slice(0, 2).map((word) => word[0]?.toUpperCase() ?? "").join("")
+
   return svg(
     200,
     200,

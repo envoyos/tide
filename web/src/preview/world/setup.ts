@@ -40,12 +40,14 @@ export const updateSettings = defineAction("updateSettings", (world, json) => {
       notifications: Omit<Settings["notifications"], "pausedUntil"> & { pausedUntil: number | null }
     }
   >
+
   const notifications = changes.notifications === undefined ? world.settings.notifications : {
     ...changes.notifications,
     pausedUntil: changes.notifications.pausedUntil === null
       ? null
       : DateTime.makeUnsafe(changes.notifications.pausedUntil)
   }
+
   world.settings = new Settings({ ...world.settings, ...changes, notifications })
 })
 
@@ -53,13 +55,16 @@ export const updateSettings = defineAction("updateSettings", (world, json) => {
 export const createAccount = defineAction("createAccount", (world, json) => {
   const input = JSON.parse(String(json)) as AccountInput
   const n = Math.max(0, ...world.accounts.map((record) => record.cast.n)) + 1
+
   // A deleted account's id is never given again, as the server's never are.
   const id = previewId("account", nextNumber(world)) as AccountId
+
   world.accounts.push(accountRecordOf(world.cast, { ...freshAccount(n), id, ...input }, world.now))
 })
 
 const changeAccount = (world: World, id: unknown, change: (account: Account) => Partial<Account>) => {
   const record = world.accounts.find((each) => each.account.id === id)
+
   if (record !== undefined) record.account = new Account({ ...record.account, ...change(record.account) })
 }
 
@@ -83,6 +88,7 @@ export const deleteAccount = defineAction("deleteAccount", (world, id) => {
 /** A device added from Settings (`input` as JSON: its name and scopes), at `at`. */
 export const createDevice = defineAction("createDevice", (world, json, at) => {
   const input = JSON.parse(String(json)) as Pick<Device, "name" | "scopes">
+
   world.devices = [
     ...world.devices,
     new Device({

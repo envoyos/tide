@@ -101,6 +101,7 @@ const accountOf = (cast: Cast, account: CastAccount, now: number): Account =>
 /** An account's record: its overview's numbers, as old as its capture. */
 export const accountRecordOf = (cast: Cast, account: CastAccount, now: number): AccountRecord => {
   const captured = account.capture === "fresh" ? now - 12 * 60_000 : account.capture === "stale" ? now - 3 * DAY : null
+
   return {
     account: accountOf(cast, account, now),
     cast: account,

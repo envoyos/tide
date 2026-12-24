@@ -7,6 +7,7 @@ const DAY = 86_400_000
 
 /** The preview application budget in dollars. */
 export const SERVER_MONTH_USD = 150
+
 const SONNET = "claude-sonnet-5-5"
 const HAIKU = "claude-haiku-5-5"
 
@@ -39,7 +40,9 @@ export const heavySpend = (now: number): Array<SpendRow> =>
   Array.from({ length: 30 }, (_, ago) => ago).flatMap((ago) =>
     DAYS_OF.flatMap((usual, index) => {
       if (usual.every !== undefined && ago % usual.every !== 0) return []
+
       const calls = Math.max(1, Math.round(usual.calls * wobble(ago, index)))
+
       return [{
         day: dayOf(now - ago * DAY, "UTC"),
         role: JOBS[usual.job].role === "small" ? "classification" : "drafting",
@@ -57,6 +60,7 @@ export const spentOf = (
 ): { readonly day: number; readonly month: number } => {
   const day = dayOf(now, "UTC")
   const month = day.slice(0, 7)
+
   return rows.reduce(
     (total, row) => ({
       day: total.day + (row.day === day ? row.costMicros : 0),

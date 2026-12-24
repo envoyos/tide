@@ -13,10 +13,12 @@ const DAY = 86_400_000
 /** `days` of health for the `n`th account, newest first; `dropToday` makes today's reach fall to 54% of its usual. */
 const daysOf = (world: World, account: AccountId, n: number, dropToday: boolean): Array<HealthDay> => {
   const usual = 900 + n * 350
+
   return Array.from({ length: 28 }, (_, ago) => {
     const wiggle = Math.sin(ago * 0.9 + n) * 0.12
     const reach = Math.round(usual * (dropToday && ago < 3 ? 0.54 + ago * 0.12 : 1 + wiggle))
     const flags: Array<HealthFlag> = dropToday && ago === 0 ? [{ code: "reachDrop", value: 0.54, threshold: 0.6 }] : []
+
     return new HealthDay({
       accountId: account,
       day: dayOf(world.now - ago * DAY, world.settings.timeZone),

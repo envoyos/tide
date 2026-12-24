@@ -200,6 +200,7 @@ export const accountXId = (account: Pick<CastAccount, "n">) => xId(100 + account
 /** The world's `index`th person as X shows them. */
 export const personProfile = (index: number, now: number): XUser => {
   const seed = PEOPLE[index]!
+
   return new XUser({
     id: personId(index),
     handle: seed.handle,

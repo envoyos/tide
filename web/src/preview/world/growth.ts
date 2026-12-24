@@ -114,13 +114,16 @@ export const waitingOf = (
 export const openWindowOn = (world: World, accountId: AccountId, post: PostCard, seenAt: number): WindowRecord => {
   const id = previewId("suggestion", nextNumber(world)) as SuggestionId
   const at = DateTime.makeUnsafe(seenAt)
+
   // The window counts from when the post went up; a post seen a little after it was written.
   const posted = seenAt - 4 * MINUTE
   const closesAt = posted + 2 * HOUR
   const expiresAt = posted + DAY
+
   const { angle, why } = replyFor(post.post.text)
   const draft = { kind: "reply" as const, angle }
   const origin = { kind: "model" as const, job: "windowDraft" as const, model: "claude-sonnet-preview" }
+
   world.suggestions.unshift({
     suggestion: new Suggestion({
       id,
@@ -155,8 +158,10 @@ export const openWindowOn = (world: World, accountId: AccountId, post: PostCard,
       })
     ]
   })
+
   const window = { accountId, post, suggestionId: id, seenAt, closesAt, expiresAt }
   world.growth.windows.push(window)
+
   return window
 }
 
@@ -165,6 +170,7 @@ const tagsOf = (post: PostCard, pillars: ReadonlyArray<string>, now: number): Po
   const seed = Number(post.post.id.slice(-3))
   const length = Array.from(post.post.text).length
   const topics = pillars.length > 0 ? pillars : TOPICS
+
   return new PostTags({
     hook: HOOKS[seed % HOOKS.length]!,
     format: PostFormat.literals[seed % 6]!,
@@ -196,17 +202,21 @@ export const shapeGrowth = (world: World) => {
       world.memory.map(({ entry }) => entry).filter((entry) => entry.status === "active" && entry.accountId === account)
     )
       .pillars
+
   world.accounts.forEach((record, index) => {
     const account = record.account.id
     world.growth.cadence.set(account, { posts: 3 - (index % 2), replies: 12 - index * 4, threads: 1, long: 0 })
+
     for (const post of world.posts.values()) {
       if (post.own === account) world.growth.tags.set(post.card.post.id, tagsOf(post.card, pillarsOf(account), now))
     }
+
     const seen = new Set<string>()
     for (const mention of world.mentions.get(account) ?? []) {
       const person = authorOf(world, mention.card)
       if (mention.answered || person === null || seen.has(person.id) || seen.size === 3) continue
       seen.add(person.id)
+
       // Within the week people wait, however old the mention is.
       const since = Math.max(mention.card.post.createdAt.epochMilliseconds, now - (seen.size * 9 + 2) * HOUR)
       world.growth.waiting.push(waitingOf(account, person, mention.card, since, world.growth.waiting.length, now))
@@ -214,10 +224,13 @@ export const shapeGrowth = (world: World) => {
   })
 
   for (const [account, days] of heavyHealth(world)) world.growth.health.set(account, days)
+
   const first = world.accounts[0]?.account.id
   if (first === undefined) return
+
   world.growth.experiments = heavyExperiments(world, first)
   linkPair(world)
+
   const fresh = (world.feeds.get(first) ?? [])
     .flatMap((id) => {
       const card = world.posts.get(id)?.card
@@ -227,6 +240,7 @@ export const shapeGrowth = (world: World) => {
         [card]
     })
     .slice(0, 2)
+
   fresh.forEach((card, index) => openWindowOn(world, first, card, now - (index === 0 ? 20 : 104) * MINUTE))
 }
 
@@ -239,10 +253,12 @@ const linkPair = (world: World) => {
     suggestion.status === "proposed" && (suggestion.kind === "post" || suggestion.kind === "quote") &&
     suggestion.match === null
   )
+
   const first = proposed[0]?.suggestion
   const second = proposed.find(({ suggestion }) => suggestion.accountId !== first?.accountId)?.suggestion ??
     proposed[1]?.suggestion
   if (first === undefined || second === undefined) return
+
   const tomorrow = Math.ceil(world.now / DAY) * DAY + 9 * HOUR
   for (const [suggestion, other, at] of [[first, second, tomorrow], [second, first, tomorrow + 3 * HOUR]] as const) {
     const index = world.suggestions.findIndex((record) => record.suggestion.id === suggestion.id)

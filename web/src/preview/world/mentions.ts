@@ -72,6 +72,7 @@ export interface Heard {
  */
 const voicesOf = (record: AccountRecord): ReadonlyArray<number> => {
   const roles = rolesOf(record.cast)
+
   return [...new Set([...peopleOn(record.cast.topic), ...peopleOn("launch")])].filter((index) =>
     index !== roles.reader && index !== roles.cold && index !== roles.unanswered
   )
@@ -103,6 +104,7 @@ export const hearFrom = (world: World, record: AccountRecord, own: ReadonlyArray
         {}),
       ...(kind === "quoted" && target !== undefined ? { quoted: target } : {})
     })
+
     world.posts.set(id, {
       card,
       seenAt: at + 3 * MINUTE,
@@ -113,6 +115,7 @@ export const hearFrom = (world: World, record: AccountRecord, own: ReadonlyArray
       surface: "notifications",
       onTopic: true
     })
+
     const unanswered = person === roles.unanswered || random() < 0.35
     mentions.push(new Mention({ card, kind, at: DateTime.makeUnsafe(at), answered: !unanswered }))
   }
@@ -122,6 +125,7 @@ export const hearFrom = (world: World, record: AccountRecord, own: ReadonlyArray
     const posted = post.post.createdAt.epochMilliseconds
     // The one never answered replies to the two newest only: enough to wait, too little to count as close.
     const people = [roles.inner, ...(index < 2 ? [roles.unanswered] : []), voices[(index * 3 + 2) % voices.length]!]
+
     people.forEach((person, order) => {
       const at = posted + (12 + order * 23 + between(random, 0, 15)) * MINUTE
       // Up to nine replies an account, each account its own nine.
@@ -129,17 +133,20 @@ export const hearFrom = (world: World, record: AccountRecord, own: ReadonlyArray
       if (at < world.now - 5 * MINUTE) say(person, "replied", at, reply, post)
     })
   })
+
   const quoted = own[0]
   if (quoted !== undefined) {
     const at = quoted.post.createdAt.epochMilliseconds + 50 * MINUTE
     if (at < world.now) say(voices[1 % voices.length]!, "quoted", at, QUOTES[record.cast.n % QUOTES.length]!, quoted)
   }
+
   // Mentions spread over six weeks; the cold one's are all over a month old. Each says something different.
   for (let index = 0; index < 9; index++) {
     const person = index % 3 === 0 ? roles.inner : voices[(index * 5 + record.cast.n) % voices.length]!
     const at = world.now - (index * 4.5 + 0.4) * DAY - between(random, 0, 300) * MINUTE
     say(person, "mentioned", at, MENTIONS[index % MENTIONS.length]!.replace("{handle}", self.handle))
   }
+
   for (let index = 0; index < 3; index++) {
     const at = world.now - (30 + index * 5) * DAY - between(random, 0, 600) * MINUTE
     say(roles.cold, "mentioned", at, MENTIONS[(9 + index) % MENTIONS.length]!.replace("{handle}", self.handle))
@@ -160,23 +167,30 @@ export const hearFrom = (world: World, record: AccountRecord, own: ReadonlyArray
         posts: post === undefined ? [] : [post]
       })
     )
+
   own.forEach((post, index) => {
     const posted = post.post.createdAt.epochMilliseconds
     for (let round = 0; round < 4; round++) {
       const at = posted + (8 + round * 21 + between(random, 0, 9)) * MINUTE
       if (at >= world.now) break
+
       const actors = [voices[(index + round * 2) % voices.length]!, voices[(index + round * 2 + 1) % voices.length]!]
         .slice(0, round % 2 === 0 ? 2 : 1)
       const kind = round === 3 ? "repost" : "like"
       const names = actors.map((each) => PEOPLE[each]!.name).join(" and ")
+
       notify(kind, `${names} ${kind === "repost" ? "reposted" : "liked"} your post`, at, actors, post)
     }
   })
+
   PEOPLE.forEach((person, index) => {
     const { followedAt } = followsOf(world.now, index, record.cast)
     if (followedAt === null || index === roles.cold || world.now - followedAt > 6 * 7 * DAY) return
+
     notify("follow", `${person.name} followed you`, followedAt, [index])
   })
+
   notifications.sort((a, b) => b.at.epochMilliseconds - a.at.epochMilliseconds)
+
   return { mentions, notifications }
 }

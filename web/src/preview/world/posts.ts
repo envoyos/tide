@@ -67,6 +67,7 @@ const entitiesOf = (text: string): XEntities => ({
 export const makePost = (spec: PostSpec): PostCard => {
   const text = spec.replyTo === undefined ? spec.text : `@${spec.replyTo.handle} ${spec.text}`
   const hidden = spec.replyTo === undefined ? 0 : spec.replyTo.handle.length + 2
+
   return new PostCard({
     post: new XPost({
       id: spec.id,
@@ -111,8 +112,10 @@ const HOUR = 3_600_000
 export const metricsOf = (post: XPost, now: number): ReadonlyArray<MetricSnapshot> => {
   const posted = post.createdAt.epochMilliseconds
   const span = Math.max(HOUR, now - posted)
+
   return [0.05, 0.15, 0.35, 0.5, 0.7, 0.85, 1].map((share) => {
     const scale = (value: number) => Math.round(value * Math.sqrt(share))
+
     return new MetricSnapshot({
       at: DateTime.makeUnsafe(posted + span * share),
       views: post.counts.views === null ? null : scale(post.counts.views),
@@ -135,11 +138,13 @@ export const analyticsOf = (post: XPost, now: number): ReadonlyArray<AnalyticsPo
   const views = post.counts.views ?? 0
   const age = now - posted
   const rate = 0.022 + (Number(post.id.slice(-2)) % 7) * 0.003
+
   return [...[1, 3, 6, 12, 24, 36, 48, 72, 120].map((hours) => hours * HOUR).filter((after) => after < age), age]
     .map((after) => {
       const share = 1 - Math.exp(-after / (14 * HOUR))
       const impressions = Math.round(views * share)
       const scaled = (value: number) => Math.round(value * share)
+
       return new AnalyticsPoint({
         at: DateTime.makeUnsafe(posted + after),
         impressions,

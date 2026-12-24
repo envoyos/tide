@@ -106,20 +106,24 @@ export function workspace(
         surface: "profile",
         onTopic: true
       })
+
       if (!own) feed.push(card.post.id)
     }
 
     world.feeds.set(account.id, feed)
+
     for (const [index, kind] of ["post", "thread", "post", "reply", "quote", "post", "article", "post"].entries()) {
       suggest(world, account.id, kind, now - (index + 1) * 60_000)
     }
   }
 
   fillFeeds(world)
+
   for (const record of world.accounts) {
     const id = record.account.id
     const cardsOf = (ids: ReadonlyArray<XPostId>) => ids.map((post) => world.posts.get(post)!.card)
     const heard = hearFrom(world, record, cardsOf(ownPostsOf(world, id)))
+
     world.mentions.set(id, heard.mentions)
     world.notifications.set(id, heard.notifications)
     world.browsing.set(id, browsingOf(now, record, cardsOf(world.feeds.get(id) ?? []), heard.mentions))

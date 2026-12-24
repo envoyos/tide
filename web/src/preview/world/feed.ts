@@ -143,6 +143,7 @@ const TOPICS: ReadonlyArray<Topic> = ["indie", "launch", "design"]
 // weeks before it.
 const ageOf = (index: number, count: number) => {
   const recent = Math.ceil(count * 0.65)
+
   return index < recent ?
     6 * HOUR + (index / recent) * 7 * DAY :
     8 * DAY + ((index - recent) / Math.max(1, count - recent)) * 37 * DAY
@@ -174,17 +175,20 @@ const videoOf = (seconds: number, key: string, hue: number): XMedia => ({
  */
 export const fillFeeds = (world: World) => {
   const byTopic = new Map<Topic, Array<PostCard>>()
+
   for (const [topicIndex, topic] of TOPICS.entries()) {
     const authors = peopleOn(topic)
     const written = WRITTEN[topic]
     const seenBy = world.accounts.flatMap((record) =>
       feedTopics(record.cast.topic).includes(topic) ? [record.account.id] : []
     )
+
     const cards = written.map((each, index) => {
       const author = personProfile(authors[index % authors.length]!, world.now)
       const id = xId(ID_BASE + topicIndex * 1_000 + index) as XPostId
       const hue = (topicIndex * 120 + index * 23) % 360
       const at = world.now - ageOf(index, written.length)
+
       const card = makePost({
         id,
         author,
@@ -194,6 +198,7 @@ export const fillFeeds = (world: World) => {
         ...(each.link === undefined ? {} : { card: cardOf(each.link, each.text.match(/https:\S+/)![0], hue) }),
         ...(each.video === undefined ? {} : { media: [videoOf(each.video, id, hue)] })
       })
+
       if (seenBy.length > 0) {
         world.posts.set(id, {
           card,
@@ -206,14 +211,17 @@ export const fillFeeds = (world: World) => {
           onTopic: true
         })
       }
+
       return card
     })
+
     byTopic.set(topic, cards)
   }
 
   for (const record of world.accounts) {
     const cards = feedTopics(record.cast.topic).flatMap((topic) => byTopic.get(topic) ?? [])
       .toSorted((a, b) => b.post.createdAt.epochMilliseconds - a.post.createdAt.epochMilliseconds)
+
     const earlier = world.feeds.get(record.account.id) ?? []
     world.feeds.set(record.account.id, [...earlier, ...cards.map((card) => card.post.id)])
   }

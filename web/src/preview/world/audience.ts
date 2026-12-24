@@ -11,6 +11,7 @@ export const activityAt = (n: CastAccount["n"], weekday: number, hour: number): 
   const shift = n % 3
   const peak = (at: number, width: number) => Math.exp(-((hour - at - shift) ** 2) / (2 * width ** 2))
   const weekend = weekday === 0 || weekday === 6 ? 0.6 : 1
+
   return Math.round((0.08 + peak(8, 1.4) * 0.7 + peak(12.5, 1.2) * 0.55 + peak(20, 1.8)) * weekend * 100) / 100
 }
 
@@ -23,6 +24,7 @@ export const nextPeak = (n: CastAccount["n"], after: number, timeZone: string, s
     const local = new TZDate(at, timeZone)
     return activityAt(n, local.getDay(), local.getHours())
   }
+
   let seen = 0
   for (let at = Math.ceil((after + HOUR) / HOUR) * HOUR;; at += HOUR) {
     const here = activity(at)

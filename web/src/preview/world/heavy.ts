@@ -45,6 +45,7 @@ export const replace = (world: World, suggestion: Suggestion) => {
 /** A post of the account's own, captured now: what an unsure match points at when the world has none. */
 export const capturedPost = (world: World, account: AccountId, text: string, at: number): XPostId => {
   const record = world.accounts.find((each) => each.account.id === account)!
+
   const card = makePost({
     id: xId(600_000 + nextNumber(world)) as XPostId,
     author: accountProfile(record.cast, world.now),
@@ -62,6 +63,7 @@ export const capturedPost = (world: World, account: AccountId, text: string, at:
     analytics: analyticsOf(card.post, at),
     onTopic: true
   })
+
   return card.post.id
 }
 
@@ -84,11 +86,14 @@ export const unsure = (suggestion: Suggestion, candidates: ReadonlyArray<XPostId
  */
 export const shapeHeavy = (world: World): World => {
   const accounts = world.accounts.map((record) => record.account.id)
+
   world.cycles = heavyCycles(world.now, accounts)
   world.asks = heavyAsks(world)
+
   const first = accounts[0]
   const person = first === undefined ? undefined : world.mentions.get(first)?.[0]?.card.author?.id
   const post = first === undefined ? undefined : ownPostsOf(world, first)[0]
+
   world.memory.push(...heavyMemory({
     now: world.now,
     account: first,
@@ -98,17 +103,23 @@ export const shapeHeavy = (world: World): World => {
   }))
 
   const proposed = proposedOf(world)
+
   proposed.forEach((suggestion, index) => {
     replace(world, new Suggestion({ ...suggestion, priority: PRIORITIES[index % 3]! }))
   })
+
   const originals = proposed.filter((suggestion) => isOriginal(suggestion.kind))
   const reply = proposed.find((suggestion) => !isOriginal(suggestion.kind))
+
   // Each closed or kept here as the owner did it, an hour ago, with the move in its history.
   const at = DateTime.makeUnsafe(world.now - HOUR)
+
   const settle = (suggestion: Suggestion | undefined, fields: Partial<Suggestion>, data: SuggestionEventData) => {
     if (suggestion === undefined) return
+
     const index = world.suggestions.findIndex((record) => record.suggestion.id === suggestion.id)
     const record = world.suggestions[index]!
+
     const event = new SuggestionEvent({
       id: previewId("sevent", nextNumber(world)) as SuggestionEventId,
       suggestionId: suggestion.id,
@@ -116,39 +127,48 @@ export const shapeHeavy = (world: World): World => {
       by: OWNER,
       data
     })
+
     world.suggestions[index] = {
       suggestion: new Suggestion({ ...record.suggestion, ...fields, updatedAt: at }),
       events: [...record.events, event]
     }
   }
+
   settle(originals[0], { status: "kept" }, { kind: "kept" })
   settle(originals[1], { status: "kept" }, { kind: "kept" })
   settle(reply, { status: "kept" }, { kind: "kept" })
   settle(originals[2], { status: "skipped" }, { kind: "skipped", reasons: ["tooSalesy"], note: null })
+
   const posted = originals[3]
   if (posted !== undefined) {
     const postId = ownPostsOf(world, posted.accountId)[0] ?? null
     const match = { by: "owner", similarity: null, confidence: "sure" } as const
     settle(posted, { status: "posted", postedPostId: postId, postedAt: at, match }, { kind: "posted", postId, match })
   }
+
   const expired = originals[4]
   if (expired !== undefined) {
     const at = DateTime.makeUnsafe(world.now - HOUR)
     replace(world, new Suggestion({ ...expired, status: "expired", expiresAt: at, updatedAt: at }))
   }
+
   // The first unsure match has one candidate, the second two.
   for (const [index, suggestion] of [originals[5], originals[6]].entries()) {
     if (suggestion === undefined) continue
+
     const own = ownPostsOf(world, suggestion.accountId)
     const wanted = index + 1
     const candidates = own.length > wanted ? own.slice(1, 1 + wanted) : [
       capturedPost(world, suggestion.accountId, textOf(effectiveDraft(suggestion)), world.now - 2 * HOUR)
     ]
+
     replace(
       world,
       unsure(world.suggestions.find((record) => record.suggestion.id === suggestion.id)!.suggestion, candidates)
     )
   }
+
   shapeGrowth(world)
+
   return world
 }

@@ -49,6 +49,7 @@ const lastSkippedAt = (events: ReadonlyArray<SuggestionEvent>) =>
 export const planMove = (record: SuggestionRecord, move: Move, now: number): SuggestionStatus | Refusal => {
   const { status, postedPostId, match } = record.suggestion
   const allowedTo = (allowed: boolean, to: SuggestionStatus) => allowed ? to : "statusNotAllowed"
+
   switch (move._tag) {
     case "keep":
       return allowedTo(canMove(status, "kept"), "kept")
@@ -64,6 +65,7 @@ export const planMove = (record: SuggestionRecord, move: Move, now: number): Sug
       return allowedTo(canMove(status, "skipped"), "skipped")
     case "restore": {
       if (status !== "skipped") return "statusNotAllowed"
+
       const skippedAt = lastSkippedAt(record.events)
       return skippedAt === undefined || restorable(skippedAt, DateTime.makeUnsafe(now))
         ? "proposed"
@@ -106,6 +108,7 @@ const changesOf = (suggestion: Suggestion, move: Move, now: number, timeZone: st
       }
     case "rejectPost": {
       if (suggestion.status === "posted") return { postedPostId: null, postedAt: null, match: null, outcome: null }
+
       const left = suggestion.match?.candidates?.filter((each) => each.postId !== move.postId) ?? []
       return { match: left.length === 0 ? null : { ...suggestion.match!, candidates: left } }
     }
@@ -165,6 +168,7 @@ const eventFor = (world: World, suggestionId: SuggestionId, at: number, by: Orig
 export const moveSuggestion = defineAction("moveSuggestion", (world, id, json, at) => {
   const found = findSuggestion(world, String(id))
   if (found === undefined) return []
+
   const move = JSON.parse(String(json)) as Move
   const { suggestion, events } = found.record
   const now = actionTime(at)
@@ -177,15 +181,19 @@ export const moveSuggestion = defineAction("moveSuggestion", (world, id, json, a
     status: to,
     updatedAt: DateTime.makeUnsafe(now)
   })
+
   // The capture matching a post is the server's doing; everything else is the owner's.
   const by: Origin = move._tag === "post" && move.match.by !== "owner"
     ? { kind: "server", reason: "match" }
     : { kind: "owner" }
+
   const data = eventOf(found.record, next, move)
+
   world.suggestions[found.index] = {
     suggestion: next,
     events: data === undefined ? events : [...events, eventFor(world, next.id, now, by, data)]
   }
+
   return [
     move._tag === "post" && move.postId !== null
       ? LiveEvent.cases.Changed.make({ change: "suggestion.posted" })
@@ -212,6 +220,7 @@ export interface NewSuggestion {
 export const suggestionOf = (world: World, input: NewSuggestion, id: SuggestionId, now: number): Suggestion => {
   const target = input.targetPostId === undefined ? undefined : world.posts.get(input.targetPostId)?.card.post
   const at = DateTime.makeUnsafe(now)
+
   return new Suggestion({
     id,
     accountId: input.account,
@@ -245,7 +254,9 @@ export const createSuggestion = defineAction("createSuggestion", (world, json, a
   const now = actionTime(at)
   const suggestion = suggestionOf(world, input, previewId("suggestion", nextNumber(world)) as SuggestionId, now)
   const event = eventFor(world, suggestion.id, now, input.by, { kind: "created", draft: input.draft })
+
   world.suggestions.unshift({ suggestion, events: [event] })
+
   return [
     LiveEvent.cases.Changed.make({ change: "suggestion.created" })
   ]
@@ -258,9 +269,11 @@ export const createSuggestion = defineAction("createSuggestion", (world, json, a
 export const setSuggestionImage = defineAction("setSuggestionImage", (world, id, mediaId, part, at) => {
   const found = findSuggestion(world, String(id))
   if (found === undefined) return []
+
   const media = String(mediaId) as MediaId
   if (part === null) world.media.delete(media)
   else world.media.add(media)
+
   const { suggestion } = found.record
   // As the server: the owner's image goes on their version of the draft; a removed one leaves both.
   const drafts = part === null
@@ -269,10 +282,12 @@ export const setSuggestionImage = defineAction("setSuggestionImage", (world, id,
       yourDraft: suggestion.yourDraft === null ? null : withoutMedia(suggestion.yourDraft, media)
     }
     : { yourDraft: withMedia(effectiveDraft(suggestion), media, Number(part)) ?? suggestion.yourDraft }
+
   world.suggestions[found.index] = {
     ...found.record,
     suggestion: new Suggestion({ ...suggestion, ...drafts, updatedAt: DateTime.makeUnsafe(actionTime(at)) })
   }
+
   return [
     LiveEvent.cases.Changed.make({ change: "suggestion.changed" })
   ]

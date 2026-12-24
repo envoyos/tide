@@ -25,6 +25,7 @@ export const heavyCycles = (now: number, accounts: ReadonlyArray<AccountId>): Ar
       memory: { written: index === 0 ? written : 0, promoted: index === 0 ? 1 : 0, retired: 0 }
     }))
   })
+
   const running = new Cycle({
     id: previewId("cycle", 6) as CycleId,
     trigger: "automation",
@@ -36,8 +37,10 @@ export const heavyCycles = (now: number, accounts: ReadonlyArray<AccountId>): Ar
     summary: null,
     counts: null
   })
+
   const finished = SUMMARIES.map((summary, index) => {
     const startedAt = now - (2 + index * 12) * HOUR
+
     return new Cycle({
       id: previewId("cycle", 5 - index) as CycleId,
       trigger: index === 3 ? "manual" : "automation",
@@ -50,5 +53,6 @@ export const heavyCycles = (now: number, accounts: ReadonlyArray<AccountId>): Ar
       counts: counts(4 - (index % 3), 2)
     })
   })
+
   return [running, ...finished]
 }

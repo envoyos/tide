@@ -45,11 +45,13 @@ export const heavyMemory = (input: {
   readonly lastCycle: Cycle | undefined
 }): Array<{ entry: MemoryEntry; events: Array<MemoryEvent> }> => {
   const { now, account, person, post, lastCycle } = input
+
   const cycle: Origin = {
     kind: "cycle",
     deviceId: AGENT_DEVICE as DeviceId,
     ...(lastCycle === undefined ? {} : { cycleId: lastCycle.id as CycleId })
   }
+
   const made: Array<Made> = [
     { scope: "you", kind: "fact", text: "Builds developer tools in TypeScript, mostly with Effect.", daysAgo: 20 },
     { scope: "you", kind: "preference", text: "Short sentences. No hashtags.", seen: 4, daysAgo: 12 },
@@ -166,8 +168,10 @@ export const heavyMemory = (input: {
     const at = DateTime.makeUnsafe(now - each.daysAgo * DAY - (index + 1) * HOUR)
     const by = each.byCycle === true ? cycle : OWNER
     const status = each.status ?? "active"
+
     const event = (n: number, data: MemoryEventData) =>
       new MemoryEvent({ id: previewId("mevent", (index + 1) * 10 + n) as MemoryEventId, memoryId: id, at, by, data })
+
     const entry = new MemoryEntry({
       id,
       scope: each.scope,
@@ -191,10 +195,12 @@ export const heavyMemory = (input: {
       updatedAt: at,
       decidedAt: status === "active" ? at : null
     })
+
     const events = [
       event(1, { kind: "created", status }),
       ...(each.retireWhy === undefined ? [] : [event(2, { kind: "retireProposed", why: each.retireWhy })])
     ]
+
     return { entry, events }
   })
 }
