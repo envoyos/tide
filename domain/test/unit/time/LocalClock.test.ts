@@ -1,5 +1,6 @@
 import { assert, describe, it } from "@effect/vitest"
-import { boundsOf, Day, dayOf, hasPassed, nextAt, wallTimeOf } from "@envoyos/tide-domain/time/LocalClock"
+import { clockText } from "@envoyos/tide-domain/time/Clock"
+import { boundsOf, clockTimeOf, Day, dayOf, hasPassed, nextAt, wallTimeOf } from "@envoyos/tide-domain/time/LocalClock"
 import * as DateTime from "effect/DateTime"
 import * as Schema from "effect/Schema"
 
@@ -59,6 +60,40 @@ describe("an unknown time zone", () => {
         DateTime.formatIso(nextAt(at, "Mars/Olympus", "08:00"))
       ],
       ["2026-12-09", "20:00", Date.UTC(2026, 11, 9), "2026-12-10T08:00:00.000Z"]
+    )
+  })
+})
+
+describe("clockText", () => {
+  it.each(
+    [
+      [570, "h23", "09:30"],
+      [570, "h12", "9:30 AM"],
+      [0, "h12", "12:00 AM"],
+      [720, "h12", "12:00 PM"],
+      [1290, "h23", "21:30"],
+      [1440, "h23", "00:00"],
+      [-30, "h23", "23:30"]
+    ] as const
+  )("%d on %s reads %s", (minutes, clock, expected) => {
+    assert.strictEqual(clockText(minutes, clock), expected)
+  })
+
+  it("names the hour alone", () => {
+    assert.deepStrictEqual(
+      [clockText(540, "h23", { hourOnly: true }), clockText(1260, "h12", { hourOnly: true })],
+      ["09:00", "9 PM"]
+    )
+  })
+})
+
+describe("clockTimeOf", () => {
+  it("reads the owner's zone on the owner's clock", () => {
+    const at = DateTime.makeUnsafe("2026-12-09T16:00:00Z")
+
+    assert.deepStrictEqual(
+      [clockTimeOf(at, "Asia/Kolkata", "h23"), clockTimeOf(at, "Asia/Kolkata", "h12")],
+      ["21:30", "9:30 PM"]
     )
   })
 })

@@ -100,9 +100,10 @@ layer(TestFeatures)("Owner credentials", (it) => {
       const other = yield* ownerFixture
       yield* Effect.all([
         users.setPreference(user.id, { key: "theme", value: "dark" }),
-        users.setPreference(user.id, { key: "table.growth.posts.hidden", value: ["reach"] })
-      ], { concurrency: 2 })
-      const saved = { theme: "dark", "table.growth.posts.hidden": ["reach"] } as const
+        users.setPreference(user.id, { key: "table.growth.posts.hidden", value: ["reach"] }),
+        users.setPreference(user.id, { key: "clock", value: "h12" })
+      ], { concurrency: 3 })
+      const saved = { theme: "dark", "table.growth.posts.hidden": ["reach"], clock: "h12" } as const
 
       assert.deepStrictEqual(yield* users.preferences(user.id), saved)
       assert.deepStrictEqual(yield* users.preferences(other.user.id), {})

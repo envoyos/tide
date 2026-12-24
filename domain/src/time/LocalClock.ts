@@ -8,6 +8,8 @@ import * as DateTime from "effect/DateTime"
 import * as Option from "effect/Option"
 import * as Schema from "effect/Schema"
 
+import { type Clock, clockText } from "./Clock.ts"
+
 const isCalendarDay = (day: string): boolean => {
   const [year, month, date] = day.split("-").map(Number) as [number, number, number]
   const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0)
@@ -161,6 +163,19 @@ export const boundsOf = (day: Day, timeZone: string): { readonly start: number; 
 export const wallTimeOf = (at: DateTime.DateTime.Input, timeZone: string): string => {
   const parts = partsOf(at, timeZone)
   return `${pad(parts.hour)}:${pad(parts.minute)}`
+}
+
+/**
+ * The wall time of `at` in `timeZone`, written on the owner's `clock` for people to read: "21:30" or "9:30 PM". Server
+ * text (Telegram, notifications, briefs) writes times through this, so it matches the web app.
+ *
+ * @stability unstable
+ * @category rendering
+ * @since 0.1.0
+ */
+export const clockTimeOf = (at: DateTime.DateTime.Input, timeZone: string, clock: Clock): string => {
+  const parts = partsOf(at, timeZone)
+  return clockText(parts.hour * 60 + parts.minute, clock)
 }
 
 /**

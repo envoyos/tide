@@ -5,6 +5,7 @@
  */
 import * as Schema from "effect/Schema"
 import { AccountId } from "../Ids.ts"
+import { Clock } from "../time/Clock.ts"
 import { Day } from "../time/LocalClock.ts"
 
 /**
@@ -30,6 +31,8 @@ const TableHidden = Schema.NullOr(Schema.Array(Schema.String))
 const values = {
   theme: Schema.Literals(["light", "dark", "system"]),
   accent: Accent,
+  /** The clock every screen, Ask and Telegram write times on; 24-hour until the owner picks. */
+  clock: Clock,
   "accounts.selected": Schema.Array(AccountId),
   "suggestions.order": Schema.Literals(["priority", "newest", "oldest"]),
   /** The accounts whose health banner the owner closed, and the day they did: shown again the next day. */
@@ -50,6 +53,7 @@ const values = {
 export const Preferences = Schema.Struct({
   theme: Schema.optionalKey(values.theme),
   accent: Schema.optionalKey(values.accent),
+  clock: Schema.optionalKey(values.clock),
   "accounts.selected": Schema.optionalKey(values["accounts.selected"]),
   "suggestions.order": Schema.optionalKey(values["suggestions.order"]),
   "health.hidden": Schema.optionalKey(values["health.hidden"]),
@@ -79,6 +83,7 @@ const preference = <const Key extends keyof typeof values>(key: Key) =>
 export const Preference = Schema.Union([
   preference("theme"),
   preference("accent"),
+  preference("clock"),
   preference("accounts.selected"),
   preference("suggestions.order"),
   preference("health.hidden"),
