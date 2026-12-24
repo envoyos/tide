@@ -15,6 +15,7 @@ export default defineConfig({
         optimizeDeps: {
           entries: ["test/browser/**/*.test.{ts,tsx}"],
           include: [
+            "effect/Clock",
             "effect/Duration",
             "effect/Semaphore",
             "effect/Struct",
@@ -31,7 +32,8 @@ export default defineConfig({
             "effect/http",
             "effect/http/FetchHttpClient",
             "effect/http/HttpClient",
-            "effect/http/HttpClientRequest"
+            "effect/http/HttpClientRequest",
+            "effect/testing/TestClock"
           ]
         },
         test: {
