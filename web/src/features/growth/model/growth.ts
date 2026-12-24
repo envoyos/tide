@@ -30,6 +30,10 @@ export interface Stat {
   readonly points: ReadonlyArray<DayPoint>
 }
 
+/** A figure's days as its sparkline draws them: none while only one day has any, since a lone spike reads as a rise. */
+export const sparklineOf = (points: ReadonlyArray<DayPoint>): ReadonlyArray<number> =>
+  points.filter((point) => point.value !== 0).length < 2 ? [] : points.map((point) => point.value)
+
 const dayOf = (epochMillis: number) => Math.floor(epochMillis / DAY) * DAY
 
 /**

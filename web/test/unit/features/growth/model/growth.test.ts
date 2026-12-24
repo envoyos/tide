@@ -10,6 +10,7 @@ import {
   followersSeries,
   followersStat,
   postStats,
+  sparklineOf,
   topPosts
 } from "../../../../../src/features/growth/model/growth.ts"
 import { SAMPLE_POST } from "../../../../../src/lib/samples.ts"
@@ -173,5 +174,17 @@ describe("audienceWeek", () => {
 
   it("no analytics: an empty week", () => {
     assert.deepStrictEqual(audienceWeek([]), { slots: [], best: [] })
+  })
+})
+
+describe("sparklineOf", () => {
+  const days = (...values: ReadonlyArray<number>) => values.map((value, index) => ({ day: index * DAY, value }))
+
+  it.each([
+    ["nothing on any day: none", days(0, 0, 0), []],
+    ["one day with posts: none, a lone spike isn't a trend", days(0, 0, 12), []],
+    ["two days with posts: every day", days(0, 4, 0, 12), [0, 4, 0, 12]]
+  ])("%s", (_, points, expected) => {
+    assert.deepStrictEqual(sparklineOf(points), expected)
   })
 })

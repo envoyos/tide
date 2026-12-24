@@ -20,7 +20,15 @@ import { DailyActivity } from "../components/DailyActivity.tsx"
 import { GoalCards } from "../components/GoalCards.tsx"
 import { HealthBanners } from "../components/HealthBanners.tsx"
 import { TopPostsTable } from "../components/TopPostsTable.tsx"
-import { type DayPoint, type GrowthView, growthView, type RangeDays, RANGES, type Stat } from "../model/growth.ts"
+import {
+  type DayPoint,
+  type GrowthView,
+  growthView,
+  type RangeDays,
+  RANGES,
+  sparklineOf,
+  type Stat
+} from "../model/growth.ts"
 import type { GrowthSearch } from "../model/search.ts"
 
 const DAY = 86_400_000
@@ -101,12 +109,11 @@ function Section(
   )
 }
 
-const values = (points: ReadonlyArray<DayPoint>) => points.map((point) => point.value)
-
 /**
- * Growth's Overview, Typefully's Analyze for the accounts shown: five figures for the range (followers, impressions, engagements,
- * posts published, profile visits) with their change and a sparkline, followers over time, the audience's best hours,
- * and the posts that reached furthest, and each account's follower goal. 7, 30 or 90 days, from the URL.
+ * Growth's Overview, Typefully's Analyze for the accounts shown: any health alert first, then the range's posts' figures
+ * (impressions, engagements, posts published, profile visits) with their change and a sparkline, followers over time,
+ * the audience's best hours, the posts that reached furthest, and each account's follower goal. 7, 30 or 90 days, from
+ * the URL.
  */
 export function GrowthScreen(
   { search, onSearch }: { readonly search: GrowthSearch; readonly onSearch: (search: GrowthSearch) => void }
@@ -160,10 +167,10 @@ export function GrowthScreen(
           : <h2 className="text-[18px] font-bold">{verified[0] ? `@${verified[0].handle}` : "Overview"}</h2>}
         {picker}
       </div>
+      <HealthBanners picked={picked} />
       <Skeleton data={view} sample={SAMPLE} label="Loading your growth">
         {(shown: GrowthView) => <GrowthBody view={shown} days={days} timeZone={timeZone} />}
       </Skeleton>
-      <HealthBanners picked={picked} />
       <GoalCards picked={picked} />
     </>
   )
@@ -196,7 +203,7 @@ function GrowthBody(
     <div className="flex w-full min-w-0 flex-col gap-5">
       <DailyActivity rows={view.activity} />
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-[17px] font-semibold">Posts published in the last {LABELS[days]}</h2>
+        <h2 className="text-[17px] font-semibold">Your posts from the last {LABELS[days]}</h2>
         {view.engagementRate !== null && (
           <span className="text-sm text-fg-muted">
             Engagement rate <strong className="text-fg tabular">{(100 * view.engagementRate).toFixed(2)}%</strong>
@@ -211,28 +218,28 @@ function GrowthBody(
           label="Impressions"
           value={posts.impressions.value}
           change={posts.impressions.change}
-          points={values(posts.impressions.points)}
+          points={sparklineOf(posts.impressions.points)}
           against={against}
         />
         <StatTile
           label="Engagements"
           value={posts.engagements.value}
           change={posts.engagements.change}
-          points={values(posts.engagements.points)}
+          points={sparklineOf(posts.engagements.points)}
           against={against}
         />
         <StatTile
           label="Posts published"
           value={posts.posts.value}
           change={posts.posts.change}
-          points={values(posts.posts.points)}
+          points={sparklineOf(posts.posts.points)}
           against={against}
         />
         <StatTile
           label="Profile visits"
           value={posts.profileVisits.value}
           change={posts.profileVisits.change}
-          points={values(posts.profileVisits.points)}
+          points={sparklineOf(posts.profileVisits.points)}
           against={against}
         />
       </div>
