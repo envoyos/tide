@@ -5,8 +5,8 @@ import { HourglassIcon } from "lucide-react"
 import { TextMorph } from "torph/react"
 import { useInterval } from "usehooks-ts"
 
+import { timeLeft } from "../../format.ts"
 import { cn } from "../../lib/cn.ts"
-import { timeLeft } from "../time-words.ts"
 
 const HOUR = 60 * 60 * 1000
 

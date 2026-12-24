@@ -3,8 +3,8 @@ import { useState } from "react"
 import { TimerIcon } from "lucide-react"
 import { useInterval } from "usehooks-ts"
 
+import { timeLeft } from "../../format.ts"
 import { cn } from "../../lib/cn.ts"
-import { timeLeft } from "../time-words.ts"
 
 const MINUTE = 60_000
 /** The window's last stretch: the countdown turns quiet, the best moment is nearly gone. */
@@ -62,7 +62,7 @@ export function Countdown({ closesAt, expiresAt, className }: {
   const remaining = until === null ? 0 : until - now
   useInterval(() => setNow(Date.now()), until === null ? null : remaining < 60 * MINUTE ? 1000 : 30_000)
 
-  const left = until === null ? null : timeLeft(new Date(now), new Date(until))
+  const left = until === null ? null : timeLeft(now, until)
   return (
     <span
       data-phase={phase}

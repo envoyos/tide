@@ -22,9 +22,9 @@ const PROPS = [
   },
   {
     name: "hourCycle",
-    type: "12 | 24",
-    default: "12",
-    description: "The clock the times are named on: \"9:30 PM\" or \"21:30\"."
+    type: "\"h23\" | \"h12\"",
+    default: "the FormatProvider's",
+    description: "The clock the times are named on: \"21:30\" or \"9:30 PM\". Without it, the owner's clock."
   },
   {
     name: "shading",

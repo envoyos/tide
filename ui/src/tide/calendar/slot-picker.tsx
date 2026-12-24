@@ -1,8 +1,11 @@
+import { clockText } from "@envoyos/tide-domain/time/Clock"
 import { format } from "date-fns"
 import { useCallback, useMemo } from "react"
 
 import { Command, CommandEmpty, CommandInput, CommandItem, CommandList } from "../../command.tsx"
 import { Dialog, DialogContent, DialogTitle } from "../../dialog.tsx"
+import type { HourCycle } from "../../format.ts"
+import { minutesOfDay } from "./layout.ts"
 import type { CalendarAccount, CalendarDraft } from "./model.ts"
 
 /**
@@ -20,12 +23,12 @@ export function SlotPicker({
   readonly slot: Date | null
   readonly drafts: ReadonlyArray<CalendarDraft>
   readonly accounts: ReadonlyMap<string, CalendarAccount>
-  readonly hourCycle: 12 | 24
+  readonly hourCycle: HourCycle
   readonly onPick: (draft: CalendarDraft, at: Date) => void
   readonly onClose: () => void
 }) {
   const title = slot
-    ? `Schedule for ${format(slot, hourCycle === 24 ? "EEE, MMM d, HH:mm" : "EEE, MMM d, h:mm a")}`
+    ? `Schedule for ${format(slot, "EEE, MMM d")}, ${clockText(minutesOfDay(slot), hourCycle)}`
     : ""
   const openChange = useCallback((open: boolean) => {
     if (!open) onClose()

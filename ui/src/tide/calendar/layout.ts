@@ -118,22 +118,6 @@ export const positionBlocks = <A extends Placeable>(
   })
 }
 
-/** An hour (0–24) for the time axis: "09:00" on a 24-hour clock, "9 AM" on a 12-hour one. */
-export const hourLabel = (hour: number, hourCycle: 12 | 24): string => {
-  if (hourCycle === 24) return `${String(hour % 24).padStart(2, "0")}:00`
-  const onClock = hour % 12 === 0 ? 12 : hour % 12
-  return `${onClock} ${hour % 24 < 12 ? "AM" : "PM"}`
-}
-
-/** A time of day from minutes since midnight: "17:48", or "5:48 PM" on a 12-hour clock. */
-export const timeLabel = (minutes: number, hourCycle: 12 | 24): string => {
-  const hour = Math.floor(minutes / 60) % 24
-  const minute = String(minutes % 60).padStart(2, "0")
-  if (hourCycle === 24) return `${String(hour).padStart(2, "0")}:${minute}`
-  const onClock = hour % 12 === 0 ? 12 : hour % 12
-  return `${onClock}:${minute} ${hour < 12 ? "AM" : "PM"}`
-}
-
 /** How far the hours zoom in from the height that fits the screen: up to two and a half times, about half-hour rows. */
 export const ZOOM_RANGE = { min: 1, max: 2.5 } as const
 

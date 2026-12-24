@@ -24,14 +24,9 @@ export const meta: PageMeta = {
   uses: ["skullet", "date-fns", "motion"]
 }
 
-// The owner's time zone, which the rows read their times in.
-const ZONE = "Europe/London"
-
 const CHAIN = <LinkIcon />
 const NOW_DATE = new Date(NOW)
-const ROWS = ACTIVITY.map((item) => (
-  <ActivityRow key={`${item.kind}-${item.at.epochMilliseconds}`} item={item} timeZone={ZONE} />
-))
+const ROWS = ACTIVITY.map((item) => <ActivityRow key={`${item.kind}-${item.at.epochMilliseconds}`} item={item} />)
 
 const VIDEOS = [
   new VideoWatched({ post: VIDEO_POST, at: ago(minutes(12)), plays: 1, furthestS: 21, durationS: 64, ended: false }),
@@ -69,7 +64,7 @@ function Session() {
         <LoadProblem onRetry={retry}>Couldn't load your activity.</LoadProblem> :
         (
           <Skeleton loading={state === "loading"} label="Loading activity">
-            <SessionBlock session={SESSION} timeZone={ZONE}>{ROWS}</SessionBlock>
+            <SessionBlock session={SESSION}>{ROWS}</SessionBlock>
           </Skeleton>
         )}
     </div>
@@ -103,7 +98,7 @@ export default function ActivityViewsPage() {
       <Section title="Video watched" lead="The poster with how far it was played along its bottom edge.">
         <Preview>
           <ul className="w-full max-w-[640px] rounded-[14px] bg-bg px-3 sm:px-5 shadow-card dark:bg-bg-2 [&>li+li]:shadow-[inset_0_1px_0_var(--color-hairline)]">
-            {VIDEOS.map((video) => <VideoWatchRow key={video.at.epochMilliseconds} video={video} timeZone={ZONE} />)}
+            {VIDEOS.map((video) => <VideoWatchRow key={video.at.epochMilliseconds} video={video} />)}
           </ul>
         </Preview>
       </Section>
@@ -111,8 +106,8 @@ export default function ActivityViewsPage() {
       <Section title="Search" lead="A search made on X, a way to run it again, and the posts opened from it.">
         <Preview>
           <ul className="w-full max-w-[640px] rounded-[14px] bg-bg px-3 sm:px-5 shadow-card dark:bg-bg-2 [&>li+li]:shadow-[inset_0_1px_0_var(--color-hairline)]">
-            <SearchRow search={OPENED_SEARCH} timeZone={ZONE}>{OPENED}</SearchRow>
-            <SearchRow search={PLAIN_SEARCH} timeZone={ZONE} />
+            <SearchRow search={OPENED_SEARCH}>{OPENED}</SearchRow>
+            <SearchRow search={PLAIN_SEARCH} />
           </ul>
         </Preview>
       </Section>

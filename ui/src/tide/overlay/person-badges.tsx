@@ -2,9 +2,9 @@ import type { PersonStanding } from "@envoyos/tide-domain/people/Person"
 import { HourglassIcon } from "lucide-react"
 
 import { Badge } from "../../badge.tsx"
+import { waitingWords } from "../../format.ts"
 import { cn } from "../../lib/cn.ts"
 import { StandingBadges } from "../people/standing-badges.tsx"
-import { waitingWords } from "../time-words.ts"
 
 export interface PersonBadgesProps {
   readonly circle: PersonStanding["circle"]

@@ -13,8 +13,8 @@ import {
 } from "lucide-react"
 import { AnimatePresence, motion } from "motion/react"
 
+import { mediaTime } from "../../format.ts"
 import { cn } from "../../lib/cn.ts"
-import { clock } from "../time-words.ts"
 
 /** What the controls show, read from the video element's events. */
 export interface Playback {
@@ -187,8 +187,8 @@ export function VideoControls({
         </div>
 
         <span className="ms-1 text-[12px] leading-4 font-medium whitespace-nowrap text-white tabular">
-          {clock(time)}
-          <span className="text-white/75">{` / ${clock(duration)}`}</span>
+          {mediaTime(time)}
+          <span className="text-white/75">{` / ${mediaTime(duration)}`}</span>
         </span>
 
         <span className="flex-1" />

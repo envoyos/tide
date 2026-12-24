@@ -3,9 +3,9 @@ import { useMemo, useState } from "react"
 import type { XPoll } from "@envoyos/tide-domain/x/XPost"
 import * as DateTime from "effect/DateTime"
 
+import { timeLeft } from "../../format.ts"
 import { cn } from "../../lib/cn.ts"
 import { compactCount } from "../figure.tsx"
-import { timeLeft } from "../time-words.ts"
 
 const share = (votes: number, total: number): number => total === 0 ? 0 : Math.round((votes / total) * 100)
 

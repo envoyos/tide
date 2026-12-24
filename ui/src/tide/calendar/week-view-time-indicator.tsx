@@ -4,10 +4,12 @@
 // The now-line: a time pill in the axis, a thick line across today's column and a hairline across the others. It
 // moves each minute and shows only while today is on screen, inside the visible hours.
 
+import { clockText } from "@envoyos/tide-domain/time/Clock"
 import { Fragment, useMemo } from "react"
 
+import type { HourCycle } from "../../format.ts"
 import { cn } from "../../lib/cn.ts"
-import { minutesOfDay, timeLabel } from "./layout.ts"
+import { minutesOfDay } from "./layout.ts"
 import type { GridDay } from "./week-view-grid.tsx"
 import { AXIS_STYLE } from "./week-view-time-axis.tsx"
 
@@ -24,7 +26,7 @@ export function WeekViewTimeIndicator({
   readonly hourHeight: number
   readonly dayStartHour: number
   readonly dayEndHour: number
-  readonly hourCycle: 12 | 24
+  readonly hourCycle: HourCycle
 }) {
   const minutes = minutesOfDay(now)
   const position = useMemo(() => ({ top: ((minutes - dayStartHour * 60) / 60) * hourHeight }), [
@@ -42,7 +44,7 @@ export function WeekViewTimeIndicator({
     >
       <div className="flex shrink-0 justify-end pr-1" style={AXIS_STYLE}>
         <span className="rounded-[5px] bg-danger-solid px-1 py-0.5 text-[10px] leading-none font-semibold text-white tabular">
-          {timeLabel(minutes, hourCycle)}
+          {clockText(minutes, hourCycle)}
         </span>
       </div>
       <div className="flex min-w-0 flex-1 items-center">

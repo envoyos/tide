@@ -4,10 +4,10 @@ import type { BrowsingSession } from "@envoyos/tide-domain/activity/Activity"
 import * as DateTime from "effect/DateTime"
 
 import { Badge } from "../../badge.tsx"
+import { useFormat } from "../../format-provider.tsx"
 import { cn } from "../../lib/cn.ts"
 import { Figure } from "../figure.tsx"
 import { type Stat, StatStrip } from "../overview/stat-strip.tsx"
-import { formatInZone } from "../time-words.ts"
 import { sessionLength } from "./activity-words.ts"
 
 /** How a session went, as a badge: its label and tone. */
@@ -20,17 +20,16 @@ export const SESSION_STYLE = {
 const PERCENT = new Intl.NumberFormat("en", { style: "percent", maximumFractionDigits: 0 })
 
 /**
- * A browsing session at a glance: when (on the owner's clock, `timeZone`) and how long, how it went, and what was
+ * A browsing session at a glance: when (on the owner's clock) and how long, how it went, and what was
  * opened, read and engaged with.
  */
-export function SessionSummary({ session, timeZone, className }: {
+export function SessionSummary({ session, className }: {
   readonly session: BrowsingSession
-  /** The owner's time zone, for its start and end. */
-  readonly timeZone: string
   readonly className?: string
 }) {
-  const start = formatInZone(DateTime.toDate(session.startedAt), "HH:mm", timeZone)
-  const end = formatInZone(DateTime.toDate(session.endedAt), "HH:mm", timeZone)
+  const format = useFormat()
+  const start = format.time(DateTime.toDate(session.startedAt))
+  const end = format.time(DateTime.toDate(session.endedAt))
   const style = SESSION_STYLE[session.style]
   const stats = useMemo<ReadonlyArray<Stat>>(() => [
     { label: "Pages", value: <Figure value={session.pages} /> },

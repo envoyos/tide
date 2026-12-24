@@ -4,9 +4,9 @@ import { ClockIcon } from "lucide-react"
 
 import { Avatar } from "../../avatar.tsx"
 import { Badge } from "../../badge.tsx"
+import { waitingWords } from "../../format.ts"
 import { cn } from "../../lib/cn.ts"
 import { avatarSource } from "../post/media-sources.ts"
-import { waitingWords } from "../time-words.ts"
 import { RelationshipBadges, type Standing } from "./relationship-badges.tsx"
 import { StandingBadges } from "./standing-badges.tsx"
 

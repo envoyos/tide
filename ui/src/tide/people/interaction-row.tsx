@@ -5,10 +5,10 @@ import * as DateTime from "effect/DateTime"
 import { ArrowDownLeftIcon, ArrowUpRightIcon } from "lucide-react"
 
 import { unescapeText } from "@envoyos/tide-domain/x/XPost"
+import { useFormat } from "../../format-provider.tsx"
 import { ItemLink, linkedRow } from "../../item.tsx"
 import { cn } from "../../lib/cn.ts"
 import { AccountAvatar, type AccountRef } from "../account-avatar.tsx"
-import { formatInZone } from "../time-words.ts"
 
 // What capture records of theirs, and the present-tense names X's own requests use for the same.
 const THEIRS: Readonly<Record<string, string>> = {
@@ -58,24 +58,22 @@ export const interactionSentence = (interaction: Pick<Interaction, "direction" |
 
 /**
  * One exchange between a person and one of the user's accounts: which way it went (an arrow in from them, out from
- * the account), what it was, the words of a reply or the post's opening, and its day on the owner's clock
- * (`timeZone`). With `link` it opens the post.
+ * the account), what it was, the words of a reply or the post's opening, and its day on the owner's clock.
+ * With `link` it opens the post.
  */
 export function InteractionRow({
   interaction,
   account,
   link,
-  timeZone,
   className
 }: {
   readonly interaction: Interaction
   readonly account: AccountRef
   readonly link?: RenderProp
-  /** The owner's time zone, for its day. */
-  readonly timeZone: string
   readonly className?: string
 }) {
   const incoming = interaction.direction === "fromThem"
+  const format = useFormat()
   const at = DateTime.toDate(interaction.at)
   const words = interaction.text ??
     (interaction.post === null || interaction.post === undefined ? null : unescapeText(interaction.post.post.text))
@@ -116,7 +114,7 @@ export function InteractionRow({
         {words === null ? null : <p className="line-clamp-2 text-[13px] leading-[18px] text-fg-muted">{words}</p>}
       </div>
       <time dateTime={at.toISOString()} className="pt-px text-[13px] leading-5 whitespace-nowrap text-fg-muted tabular">
-        {formatInZone(at, "d MMM", timeZone)}
+        {format.date(at)}
       </time>
     </li>
   )

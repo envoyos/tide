@@ -18,9 +18,6 @@ export const meta: PageMeta = {
   uses: ["date-fns"]
 }
 
-// The owner's time zone, which the rows read their times in.
-const ZONE = "Europe/London"
-
 const NOW_DATE = new Date(NOW)
 const STANDING = [{ account: PERSONAL_REF, follows: true, followedBy: true }]
 const OPENS = <a href="#person-page" />
@@ -69,7 +66,6 @@ export default function PersonPagePage() {
                 key={interaction.at.epochMilliseconds}
                 interaction={interaction}
                 account={PERSONAL_REF}
-                timeZone={ZONE}
               />
             ))}
           </ul>

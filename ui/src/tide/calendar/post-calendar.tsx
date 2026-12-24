@@ -1,5 +1,6 @@
 import { POSTING_LIMITS } from "@envoyos/tide-domain/plan/Timing"
 import { isQuiet, type QuietHours } from "@envoyos/tide-domain/settings/Settings"
+import { clockText } from "@envoyos/tide-domain/time/Clock"
 import { useHotkey } from "@tanstack/react-hotkeys"
 import { addDays, format } from "date-fns"
 import * as DateTime from "effect/DateTime"
@@ -15,13 +16,15 @@ import {
 } from "react"
 import { useMediaQuery, useResizeObserver } from "usehooks-ts"
 
+import { useFormat } from "../../format-provider.tsx"
+import type { HourCycle } from "../../format.ts"
 import { useHaptics } from "../../haptics.tsx"
 import { cn } from "../../lib/cn.ts"
 import { AgendaView } from "./agenda-view.tsx"
 import type { DayCount } from "./calendar-day-headers.tsx"
 import { CalendarHeader } from "./calendar-header.tsx"
 import { DraftTray, type TrayPlacement } from "./draft-tray.tsx"
-import { atMinutes, minutesOfDay, timeLabel } from "./layout.ts"
+import { atMinutes, minutesOfDay } from "./layout.ts"
 import type { CalendarLink } from "./links.ts"
 import type { CalendarAccount, CalendarDraft, CalendarPost, CalendarView } from "./model.ts"
 import { DAYS_OF, periodDays, periodStart, rangeLabel } from "./period.ts"
@@ -50,7 +53,8 @@ export interface PostCalendarProps {
   readonly quietHours?: QuietHours | null
   /** The user's time zone; the viewer's without one. */
   readonly timeZone?: string
-  readonly hourCycle?: 12 | 24
+  /** The clock times are named on; the nearest `FormatProvider`'s without one. */
+  readonly hourCycle?: HourCycle
   readonly dayStartHour?: number
   readonly dayEndHour?: number
   readonly loading?: boolean
@@ -123,7 +127,9 @@ function useControllable<A>(value: A | undefined, initial: () => A, onChange: ((
  * what it is put in, its toolbar on top, the drafts in a panel that slides over the grid.
  */
 export function PostCalendar(props: PostCalendarProps) {
-  const { accounts, dayEndHour = 24, dayStartHour = 6, hourCycle = 24, timeZone } = props
+  const { accounts, dayEndHour = 24, dayStartHour = 6, timeZone } = props
+  const owners = useFormat().settings.hourCycle
+  const hourCycle = props.hourCycle ?? owners
   // The domain reads days and quiet hours in a named zone: the viewer's, without one
   const zone = timeZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone
   const narrow = useMediaQuery("(max-width: 639px)")
@@ -186,7 +192,7 @@ export function PostCalendar(props: PostCalendarProps) {
     return (minutes: number) => resistQuiet(minutes, quiet, grid)
   }, [quiet, dayStartHour, dayEndHour])
   const full = useMemo(() => fullDays(rulePosts, zone), [rulePosts, zone])
-  const when = useCallback((at: Date) => `${format(at, "EEEE")}, ${timeLabel(minutesOfDay(at), hourCycle)}`, [
+  const when = useCallback((at: Date) => `${format(at, "EEEE")}, ${clockText(minutesOfDay(at), hourCycle)}`, [
     hourCycle
   ])
   const empty = props.emptyLabel !== undefined &&
@@ -326,7 +332,7 @@ export function PostCalendar(props: PostCalendarProps) {
     if (!placing || !dragLook) return null
     return {
       draftId: placing.draft.id,
-      when: `${format(placing.start, "EEE d MMM")}, ${timeLabel(minutesOfDay(placing.start), hourCycle)}`,
+      when: `${format(placing.start, "EEE d MMM")}, ${clockText(minutesOfDay(placing.start), hourCycle)}`,
       note: dragLook.note,
       warn: dragLook.warn
     }

@@ -7,8 +7,8 @@ import { useThrottledCallback } from "@tanstack/react-pacer/throttler"
 import { PlayIcon, VideoOffIcon } from "lucide-react"
 import { useEventListener, useIntersectionObserver } from "usehooks-ts"
 
+import { mediaTime } from "../../format.ts"
 import { cn } from "../../lib/cn.ts"
-import { clock } from "../time-words.ts"
 import { videoSource } from "./media-sources.ts"
 import { type Playback, type PlaybackActions, VideoControls } from "./video-controls.tsx"
 
@@ -54,7 +54,7 @@ export function PostVideo({ video }: { readonly video: Video }) {
     <button
       type="button"
       onClick={start}
-      aria-label={`Play video${video.durationMs === null ? "" : `, ${clock(video.durationMs / 1000)}`}`}
+      aria-label={`Play video${video.durationMs === null ? "" : `, ${mediaTime(video.durationMs / 1000)}`}`}
       className="group/poster relative size-full outline-none focus-visible:shadow-[inset_0_0_0_3px_var(--color-accent)]"
     >
       <img
@@ -74,7 +74,7 @@ export function PostVideo({ video }: { readonly video: Video }) {
         null :
         (
           <span className="absolute bottom-2 left-2 rounded-[5px] bg-black/70 px-1.5 py-0.5 text-[12px] leading-4 font-semibold text-white tabular">
-            {clock(video.durationMs / 1000)}
+            {mediaTime(video.durationMs / 1000)}
           </span>
         )}
     </button>

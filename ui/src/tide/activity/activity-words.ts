@@ -3,7 +3,7 @@ import { profileHandleOf } from "@envoyos/tide-domain/x/XAction"
 import { differenceInMinutes, formatDuration, intervalToDuration } from "date-fns"
 import * as DateTime from "effect/DateTime"
 
-import { clock } from "../time-words.ts"
+import { mediaTime } from "../../format.ts"
 
 /** How long a session lasted, in words a person says: "under a minute", "18 min", "1 h 12 min". */
 export const sessionLength = (session: Pick<BrowsingSession, "startedAt" | "endedAt">): string => {
@@ -115,7 +115,9 @@ export const activityDetail = (item: ActivityItem): string | null => {
     if (item.ended) {
       return "To the end"
     }
-    return item.durationS === null ? clock(item.furthestS) : `${clock(item.furthestS)} of ${clock(item.durationS)}`
+    return item.durationS === null
+      ? mediaTime(item.furthestS)
+      : `${mediaTime(item.furthestS)} of ${mediaTime(item.durationS)}`
   }
   return null
 }

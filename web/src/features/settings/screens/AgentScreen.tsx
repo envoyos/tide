@@ -3,11 +3,13 @@ import { McpConfig } from "@envoyos/tide-domain/api/McpApi"
 import { Cycle } from "@envoyos/tide-domain/cycles/Cycle"
 import { CycleId } from "@envoyos/tide-domain/Ids"
 import { buttonVariants } from "@envoyos/tide-ui/button"
+import type { Format } from "@envoyos/tide-ui/format"
+import { parseClockValue } from "@envoyos/tide-ui/format"
+import { useFormat } from "@envoyos/tide-ui/format-provider"
 import { cn } from "@envoyos/tide-ui/lib/cn"
 import { CycleRow } from "@envoyos/tide-ui/tide/agent/cycle-row"
 import { CopyField } from "@envoyos/tide-ui/tide/settings/copy-field"
 import { SettingsRow, SettingsSection } from "@envoyos/tide-ui/tide/settings/settings-section"
-import { twelveHour } from "@envoyos/tide-ui/time-picker"
 import * as DateTime from "effect/DateTime"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { CalendarClockIcon, KeyRoundIcon, TimerIcon } from "lucide-react"
@@ -46,11 +48,8 @@ const SAMPLE_CYCLES: ReadonlyArray<Cycle> = [1, 2, 3].map((n) =>
 const TIMER = <TimerIcon />
 const WEEKLY = <CalendarClockIcon />
 
-const timesWords = (times: ReadonlyArray<string>): string => {
-  const words = times.map((time) => {
-    const [hours = 0, minutes = 0] = time.split(":").map(Number)
-    return twelveHour(hours * 60 + minutes)
-  })
+const timesWords = (times: ReadonlyArray<string>, format: Format): string => {
+  const words = times.map((time) => format.clock(parseClockValue(time) ?? 0))
   return words.length <= 1 ? words.join("") : `${words.slice(0, -1).join(", ")} and ${words.at(-1)}`
 }
 
@@ -60,6 +59,7 @@ const timesWords = (times: ReadonlyArray<string>): string => {
  */
 export function AgentScreen() {
   const settings = useAtomValue(settingsAtom)
+  const format = useFormat()
   const timeZone = AsyncResult.isSuccess(settings) ? settings.value.timeZone : "UTC"
   const renderCycles = useCallback(
     (cycles: ReadonlyArray<Cycle>) =>
@@ -94,14 +94,16 @@ export function AgentScreen() {
         </div>
         <SettingsRow
           icon={TIMER}
-          title={AsyncResult.isSuccess(settings) ? timesWords(settings.value.agent.cycleTimes) : "At your cycle times"}
+          title={AsyncResult.isSuccess(settings)
+            ? timesWords(settings.value.agent.cycleTimes, format)
+            : "At your cycle times"}
           description="Review activity and suggest replies."
         >
           <code className="rounded-[8px] bg-field px-2 py-1 font-mono text-[13px] text-fg">/tide-cycle</code>
         </SettingsRow>
         <SettingsRow
           icon={WEEKLY}
-          title="Sunday 6:00 PM"
+          title={`Sunday ${format.clock(18 * 60)}`}
           description="Review the week and plan the next one."
         >
           <code className="rounded-[8px] bg-field px-2 py-1 font-mono text-[13px] text-fg">/tide-weekly</code>

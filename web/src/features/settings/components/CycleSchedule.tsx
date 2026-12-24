@@ -1,5 +1,6 @@
 import type { AgentSettings, Settings } from "@envoyos/tide-domain/settings/Settings"
 import { Button } from "@envoyos/tide-ui/button"
+import { clockValue, parseClockValue } from "@envoyos/tide-ui/format"
 import { Switch } from "@envoyos/tide-ui/switch"
 import { SettingsRow } from "@envoyos/tide-ui/tide/settings/settings-section"
 import { TimePicker } from "@envoyos/tide-ui/time-picker"
@@ -15,13 +16,6 @@ const SPARKLES = <SparklesIcon />
 const ALERT_HOURS = [6, 8, 10, 12, 14, 18, 24, 36, 48] as const
 const MOST_TIMES = 6
 
-const keyOf = (minutes: number): string =>
-  `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`
-const minutesOf = (time: string): number => {
-  const [hours = 0, minutes = 0] = time.split(":").map(Number)
-  return hours * 60 + minutes
-}
-
 function CycleTime({ index, time, count, onTime, onRemove }: {
   readonly index: number
   readonly time: string
@@ -29,15 +23,13 @@ function CycleTime({ index, time, count, onTime, onRemove }: {
   readonly onTime: (index: number, time: string) => void
   readonly onRemove: (index: number) => void
 }) {
-  const change = useCallback((minutes: number) => onTime(index, keyOf(minutes)), [index, onTime])
+  const change = useCallback((minutes: number) => onTime(index, clockValue(minutes)), [index, onTime])
   const remove = useCallback(() => onRemove(index), [index, onRemove])
   return (
     <div className="flex items-center gap-1">
-      {/* 12-hour, like the automation row that names these times on the same screen. */}
       <TimePicker
-        value={minutesOf(time)}
+        value={parseClockValue(time) ?? null}
         onValueChange={change}
-        hourCycle={12}
         size="sm"
         aria-label={`Cycle ${index + 1}`}
       />
@@ -76,7 +68,7 @@ export function CycleSchedule({ saved }: { readonly saved: Settings }) {
     void save({ ...agent, cycleTimes: agent.cycleTimes.filter((_, at) => at !== index) }, "Cycle times saved")
   }, [agent, save])
   const addTime = useCallback(() => {
-    const free = Array.from({ length: 24 }, (_, hour) => keyOf(hour * 60)).find((time) =>
+    const free = Array.from({ length: 24 }, (_, hour) => clockValue(hour * 60)).find((time) =>
       !agent.cycleTimes.includes(time)
     )
     if (free !== undefined) {

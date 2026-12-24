@@ -127,8 +127,8 @@ function ActivityBody({
                 value === "links" ?
                 <LinksView account={account} /> :
                 value === "videos" ?
-                <VideosView account={account} timeZone={timeZone} /> :
-                <SearchesView account={account} timeZone={timeZone} />}
+                <VideosView account={account} /> :
+                <SearchesView account={account} />}
             </TabsPanel>
           ))}
         </Tabs>

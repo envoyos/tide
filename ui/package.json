@@ -11,7 +11,7 @@
     "./styles.css": "./src/styles/index.css",
     "./fonts.css": "./src/styles/fonts.css",
     "./lib/*": "./src/lib/*.ts",
-    "./tide/time-words": "./src/tide/time-words.ts",
+    "./format": "./src/format.ts",
     "./tide/memory/memory-words": "./src/tide/memory/memory-words.ts",
     "./*": "./src/*.tsx"
   },

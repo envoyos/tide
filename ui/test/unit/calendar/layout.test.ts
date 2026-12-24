@@ -3,10 +3,8 @@ import { assert, describe, it } from "@effect/vitest"
 import {
   blockMinutesAt,
   clampZoom,
-  hourLabel,
   positionBlocks,
   snapToGrid,
-  timeLabel,
   zoomedScroll
 } from "../../../src/tide/calendar/layout.ts"
 
@@ -84,32 +82,6 @@ describe("positionBlocks", () => {
   it("a block in the last half hour keeps its height inside the grid", () => {
     const [placed] = positionBlocks([{ id: "a", start: at(23, 45) }], DAY, 6, 24)
     assert.strictEqual(placed?.top, (1050 / 1080) * 100)
-  })
-})
-
-describe("hourLabel", () => {
-  it.each(
-    [
-      [9, 24, "09:00"],
-      [24, 24, "00:00"],
-      [0, 12, "12 AM"],
-      [12, 12, "12 PM"],
-      [15, 12, "3 PM"]
-    ] as const
-  )("%s on a %s-hour clock reads %s", (hour, cycle, expected) => {
-    assert.strictEqual(hourLabel(hour, cycle), expected)
-  })
-})
-
-describe("timeLabel", () => {
-  it.each(
-    [
-      [1068, 24, "17:48"],
-      [1068, 12, "5:48 PM"],
-      [5, 12, "12:05 AM"]
-    ] as const
-  )("%s minutes on a %s-hour clock reads %s", (minutes, cycle, expected) => {
-    assert.strictEqual(timeLabel(minutes, cycle), expected)
   })
 })
 

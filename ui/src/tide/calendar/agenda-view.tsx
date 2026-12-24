@@ -5,12 +5,14 @@
 // Posts planned together are listed together, the later under the earlier with "then" between them.
 // calendarcn's month labels, week numbers, popovers and context menu are gone; a row opens the post.
 
+import { clockText } from "@envoyos/tide-domain/time/Clock"
 import { addDays, format, isSameDay, startOfDay } from "date-fns"
 import { Fragment, useCallback, useMemo } from "react"
 
+import type { HourCycle } from "../../format.ts"
 import { cn } from "../../lib/cn.ts"
 import { CalendarLoadingBar } from "./calendar-loading-bar.tsx"
-import { minutesOfDay, timeLabel } from "./layout.ts"
+import { minutesOfDay } from "./layout.ts"
 import type { CalendarLink } from "./links.ts"
 import type { CalendarAccount } from "./model.ts"
 import { DAYS_OF } from "./period.ts"
@@ -30,7 +32,7 @@ export function AgendaView({
   readonly today: Date
   readonly posts: ReadonlyArray<BlockPost>
   readonly accounts: ReadonlyMap<string, CalendarAccount>
-  readonly hourCycle: 12 | 24
+  readonly hourCycle: HourCycle
   readonly loading: boolean
   readonly links?: ReadonlyArray<CalendarLink> | undefined
   readonly onOpen: (id: string) => void
@@ -132,7 +134,7 @@ function AgendaRow({
 }: {
   readonly post: BlockPost
   readonly account: CalendarAccount | undefined
-  readonly hourCycle: 12 | 24
+  readonly hourCycle: HourCycle
   /** Its day, when it sits under a post of another day. */
   readonly day?: string
   readonly onOpen: (id: string) => void
@@ -164,7 +166,7 @@ function AgendaRow({
         )}
       <span className="w-11 shrink-0 text-[13px] font-medium text-fg tabular">
         {day === undefined ? null : <span className="block text-[11px] font-normal text-fg-muted">{day}</span>}
-        {timeLabel(minutesOfDay(post.start), hourCycle)}
+        {clockText(minutesOfDay(post.start), hourCycle)}
       </span>
       <span className="min-w-0 flex-1">
         <span className="block truncate text-[14px] text-fg">{post.text}</span>

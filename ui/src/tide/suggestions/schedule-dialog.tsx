@@ -7,6 +7,8 @@ import { Badge } from "../../badge.tsx"
 import { Button } from "../../button.tsx"
 import { Calendar, type CalendarProps } from "../../calendar.tsx"
 import { Dialog, DialogClose, DialogContent, DialogHeader, DialogTitle } from "../../dialog.tsx"
+import { useFormat } from "../../format-provider.tsx"
+import type { HourCycle } from "../../format.ts"
 import { cn } from "../../lib/cn.ts"
 import { Skeleton } from "../../skeleton.tsx"
 import { TimePicker } from "../../time-picker.tsx"
@@ -108,7 +110,7 @@ function BestTimes({
   readonly chosen: Date | null
   readonly today: Date
   readonly timeZone: string | undefined
-  readonly hourCycle: 12 | 24
+  readonly hourCycle: HourCycle
   readonly isOpen: (at: Date) => boolean
   readonly onChoose: (at: Date) => void
 }) {
@@ -149,8 +151,8 @@ export interface ScheduleDialogProps {
   readonly slots: ReadonlyArray<ScheduleSlot> | undefined
   /** The user's time zone, named in the dialog; the browser's without it. */
   readonly timeZone?: string
-  /** The clock times are named on, the calendar's: 24 by default. */
-  readonly hourCycle?: 12 | 24
+  /** The clock times are named on; the nearest `FormatProvider`'s without one. */
+  readonly hourCycle?: HourCycle
   /** Current expiry. Scheduling beyond it keeps the suggestion through the scheduled day. */
   readonly until?: Date | null
   /** When it is scheduled now, to move it or take it off the calendar. */
@@ -186,7 +188,7 @@ export function ScheduleDialog({ open, onOpenChange, ...props }: ScheduleDialogP
 function ScheduleBody({
   slots,
   timeZone,
-  hourCycle = 24,
+  hourCycle: chosenCycle,
   until = null,
   scheduledAt = null,
   onSchedule,
@@ -195,6 +197,8 @@ function ScheduleBody({
   title = "Schedule",
   onClose
 }: Omit<ScheduleDialogProps, "open" | "onOpenChange"> & { readonly onClose: () => void }) {
+  const owners = useFormat().settings.hourCycle
+  const hourCycle = chosenCycle ?? owners
   // When it opened: what "now" and "today" mean while it is open.
   const [opened] = useState(() => new Date())
   const [picked, setPicked] = useState<Choice | null>(null)

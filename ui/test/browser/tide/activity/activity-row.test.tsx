@@ -4,6 +4,7 @@ import { BrowsingSession } from "@envoyos/tide-domain/activity/Activity"
 import * as DateTime from "effect/DateTime"
 import { act, type ReactNode } from "react"
 
+import { FormatProvider } from "../../../../src/format-provider.tsx"
 import { ActivityRow } from "../../../../src/tide/activity/activity-row.tsx"
 import { SessionBlock } from "../../../../src/tide/activity/session-block.tsx"
 import { SessionSummary } from "../../../../src/tide/activity/session-summary.tsx"
@@ -35,7 +36,10 @@ const LIKE: ActivityItem = {
 const render = async (node: ReactNode) => {
   const host = document.createElement("div")
   const root = mount(host)
-  await act(async () => root.render(node))
+  // The owner's zone comes from the app's FormatProvider, as it does on every screen.
+  await act(async () =>
+    root.render(<FormatProvider settings={{ timeZone: OWNER_ZONE, hourCycle: "h23" }}>{node}</FormatProvider>)
+  )
   return host
 }
 
@@ -43,7 +47,7 @@ describe("ActivityRow", () => {
   it("shows when it happened on the owner's clock", async () => {
     const host = await render(
       <ul>
-        <ActivityRow item={LIKE} timeZone={OWNER_ZONE} />
+        <ActivityRow item={LIKE} />
       </ul>
     )
 
@@ -53,7 +57,7 @@ describe("ActivityRow", () => {
   it("opens what it is about through one link over the whole row", async () => {
     const host = await render(
       <ul>
-        <ActivityRow item={LIKE} link={<a href="/library/1" />} timeZone={OWNER_ZONE} />
+        <ActivityRow item={LIKE} link={<a href="/library/1" />} />
       </ul>
     )
 
@@ -78,7 +82,7 @@ const SESSION = new BrowsingSession({
 
 describe("SessionBlock", () => {
   it("heads the session with its start and end on the owner's clock", async () => {
-    const host = await render(<SessionBlock session={SESSION} timeZone={OWNER_ZONE}>{null}</SessionBlock>)
+    const host = await render(<SessionBlock session={SESSION}>{null}</SessionBlock>)
 
     assert.strictEqual(host.querySelector("h3")?.textContent, `${ownerClock(AT)} to ${ownerClock(END)}, 1 h 15 min`)
   })
@@ -86,7 +90,7 @@ describe("SessionBlock", () => {
 
 describe("SessionSummary", () => {
   it("says how long the session lasted as its block does", async () => {
-    const host = await render(<SessionSummary session={SESSION} timeZone={OWNER_ZONE} />)
+    const host = await render(<SessionSummary session={SESSION} />)
 
     assert.strictEqual(host.querySelector("p")?.textContent, `${ownerClock(AT)} to ${ownerClock(END)}, 1 h 15 min`)
   })

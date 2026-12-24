@@ -2,6 +2,8 @@ import { afterEach, assert, describe, it } from "@effect/vitest"
 import { act } from "react"
 import { page } from "vitest/browser"
 
+import { FormatProvider } from "../../src/format-provider.tsx"
+import type { HourCycle } from "../../src/format.ts"
 import { TimePicker, type TimePickerProps } from "../../src/time-picker.tsx"
 import { mount, unmountAll } from "./mount.ts"
 
@@ -9,10 +11,12 @@ import { mount, unmountAll } from "./mount.ts"
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 afterEach(unmountAll)
 
-const open = async (props: Partial<TimePickerProps> = {}) => {
+const open = async (props: Partial<TimePickerProps> = {}, clock: HourCycle = "h23") => {
   await act(async () =>
     mount(document.createElement("div")).render(
-      <TimePicker aria-label="Time" value={null} onValueChange={() => {}} {...props} />
+      <FormatProvider settings={{ hourCycle: clock }}>
+        <TimePicker aria-label="Time" value={null} onValueChange={() => {}} {...props} />
+      </FormatProvider>
     )
   )
   // The listbox is labelled by the trigger too, so the trigger is found by its role.
@@ -34,7 +38,13 @@ describe("TimePicker", () => {
   })
 
   it("names times on a 12-hour clock when asked", async () => {
-    const { names } = await open({ hourCycle: 12 })
+    const { names } = await open({ hourCycle: "h12" })
+
+    assert.deepStrictEqual([names[0], names.includes("9:30 PM")], ["12:00 AM", true])
+  })
+
+  it("follows the owner's clock from the nearest FormatProvider", async () => {
+    const { names } = await open({ value: 21 * 60 + 30 }, "h12")
 
     assert.deepStrictEqual([names[0], names.includes("9:30 PM")], ["12:00 AM", true])
   })

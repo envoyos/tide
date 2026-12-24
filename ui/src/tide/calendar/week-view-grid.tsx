@@ -13,6 +13,7 @@ import { motion, type MotionValue } from "motion/react"
 import { type KeyboardEvent, type MouseEvent, type PointerEvent, type RefObject, useEffect, useMemo } from "react"
 import { createPortal } from "react-dom"
 
+import type { HourCycle } from "../../format.ts"
 import { cn } from "../../lib/cn.ts"
 import { atMinutes, blockMinutesAt, minutesOfDay, positionBlocks } from "./layout.ts"
 import { type CalendarLink, type LinkSegment, linkSegments } from "./links.ts"
@@ -48,7 +49,7 @@ interface Geometry {
   readonly hourHeight: number
   readonly dayStartHour: number
   readonly dayEndHour: number
-  readonly hourCycle: 12 | 24
+  readonly hourCycle: HourCycle
 }
 
 const NO_COLOR = "var(--color-icon)"
@@ -363,7 +364,7 @@ function FloatingCopy({
   readonly look: DragLook
   readonly width: number
   readonly height: number
-  readonly hourCycle: 12 | 24
+  readonly hourCycle: HourCycle
   readonly color: string
 }) {
   const style = useMemo(() => ({ ...blockColors(color), x: look.x, y: look.y, width, height }), [

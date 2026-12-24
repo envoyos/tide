@@ -4,8 +4,8 @@ import type { BrowsingSession } from "@envoyos/tide-domain/activity/Activity"
 import * as DateTime from "effect/DateTime"
 
 import { Badge } from "../../badge.tsx"
+import { useFormat } from "../../format-provider.tsx"
 import { cn } from "../../lib/cn.ts"
-import { formatInZone } from "../time-words.ts"
 import { sessionLength } from "./activity-words.ts"
 import { SESSION_STYLE } from "./session-summary.tsx"
 
@@ -13,22 +13,20 @@ const PERCENT = new Intl.NumberFormat("en", { style: "percent", maximumFractionD
 
 /**
  * One browsing session with what was done in it: when and how long, how it went, a bar of the posts read against
- * those engaged with, then its rows (`ActivityRow`s) as a list. Its times read on the owner's clock (`timeZone`).
+ * those engaged with, then its rows (`ActivityRow`s) as a list. Its times read on the owner's clock.
  */
 export function SessionBlock({
   session,
   children,
-  timeZone,
   className
 }: {
   readonly session: BrowsingSession
   /** The session's rows: `<ActivityRow>` elements. */
   readonly children: ReactNode
-  /** The owner's time zone, for its start and end. */
-  readonly timeZone: string
   readonly className?: string
 }) {
   const heading = useId()
+  const format = useFormat()
   const start = DateTime.toDate(session.startedAt)
   const end = DateTime.toDate(session.endedAt)
   const style = SESSION_STYLE[session.style]
@@ -44,7 +42,7 @@ export function SessionBlock({
       <header className="flex flex-col gap-3 px-4 pt-4 pb-3.5 shadow-[inset_0_-1px_0_var(--color-hairline)] sm:px-5">
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
           <h3 id={heading} className="text-[15px] leading-5 font-semibold text-fg tabular">
-            {formatInZone(start, "HH:mm", timeZone)} to {formatInZone(end, "HH:mm", timeZone)}
+            {format.time(start)} to {format.time(end)}
             <span className="font-normal text-fg-muted">{`, ${sessionLength(session)}`}</span>
           </h3>
           <Badge tone={style.tone} size="sm">{style.label}</Badge>

@@ -1,9 +1,10 @@
 // Adapted from calendarcn (src/components/week-view-time-axis.tsx), MIT License, Copyright (c) 2026 Victor Nogueira.
 // https://github.com/vmnog/calendarcn
 
+import { clockText } from "@envoyos/tide-domain/time/Clock"
 import { useMemo } from "react"
 
-import { hourLabel } from "./layout.ts"
+import type { HourCycle } from "../../format.ts"
 
 /** Width of the time axis, in pixels. */
 export const TIME_AXIS_WIDTH = 56
@@ -22,7 +23,7 @@ export function WeekViewTimeAxis({
   readonly dayStartHour: number
   readonly dayEndHour: number
   readonly hourHeight: number
-  readonly hourCycle: 12 | 24
+  readonly hourCycle: HourCycle
   readonly covered: number | null
 }) {
   const hours = Array.from({ length: dayEndHour - dayStartHour }, (_, index) => dayStartHour + index)
@@ -43,7 +44,7 @@ export function WeekViewTimeAxis({
           {index > 0 && hour !== covered ?
             (
               <span className="absolute top-0 right-3 -translate-y-1/2 leading-none whitespace-nowrap">
-                {hourLabel(hour, hourCycle)}
+                {clockText(hour * 60, hourCycle, { hourOnly: true })}
               </span>
             ) :
             null}

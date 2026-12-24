@@ -7,19 +7,20 @@ import { PlayIcon } from "lucide-react"
 
 import { unescapeText } from "@envoyos/tide-domain/x/XPost"
 import { Avatar } from "../../avatar.tsx"
+import { useFormat } from "../../format-provider.tsx"
+import { mediaTime } from "../../format.ts"
 import { ItemLink, linkedRow } from "../../item.tsx"
 import { cn } from "../../lib/cn.ts"
 import { avatarSource } from "../post/media-sources.ts"
 import { PostPhoto } from "../post/post-photo.tsx"
-import { clock, formatInZone, isSameDayInZone } from "../time-words.ts"
 
 /** How far a video was watched, in words: "To the end", "0:12 of 1:04", "0:12". */
 const watchDepth = (video: Pick<VideoWatched, "furthestS" | "durationS" | "ended">): string =>
   video.ended ?
     "To the end" :
     video.durationS === null ?
-    clock(video.furthestS) :
-    `${clock(video.furthestS)} of ${clock(video.durationS)}`
+    mediaTime(video.furthestS) :
+    `${mediaTime(video.furthestS)} of ${mediaTime(video.durationS)}`
 
 const share = (video: Pick<VideoWatched, "furthestS" | "durationS" | "ended">): number =>
   video.ended
@@ -30,19 +31,16 @@ const share = (video: Pick<VideoWatched, "furthestS" | "durationS" | "ended">): 
 
 /**
  * A video watched on X: its poster with how far it was played drawn along the bottom, whose it was and its opening
- * words, and the depth in words. With `link` the row opens the post in tide. Its time reads on the owner's clock
- * (`timeZone`): the hour today, else the day.
+ * words, and the depth in words. With `link` the row opens the post in tide. Its time reads on the owner's clock:
+ * the hour today, else the day.
  */
 export function VideoWatchRow({
   video,
   link,
-  timeZone,
   className
 }: {
   readonly video: VideoWatched
   readonly link?: RenderProp
-  /** The owner's time zone, for when it was watched. */
-  readonly timeZone: string
   readonly className?: string
 }) {
   const post = video.post?.post ?? null
@@ -50,6 +48,7 @@ export function VideoWatchRow({
   const media = post?.media.flatMap((item) => item.kind === "photo" ? [] : [item])[0]
   const watched = share(video)
   const progress = useMemo(() => ({ width: `${watched * 100}%` }), [watched])
+  const format = useFormat()
   const at = DateTime.toDate(video.at)
   const depth = watchDepth(video)
 
@@ -91,7 +90,7 @@ export function VideoWatchRow({
           />
           <span className="truncate font-semibold text-fg">{author?.name ?? "Unknown account"}</span>
           <time dateTime={at.toISOString()} className="ms-auto shrink-0 text-[13px] text-fg-muted tabular">
-            {formatInZone(at, isSameDayInZone(at, new Date(), timeZone) ? "HH:mm" : "d MMM", timeZone)}
+            {format.dayKey(at) === format.dayKey(Date.now()) ? format.time(at) : format.date(at)}
           </time>
         </div>
         {post === null ?

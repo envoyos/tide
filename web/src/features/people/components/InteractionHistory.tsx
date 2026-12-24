@@ -36,26 +36,23 @@ const LOADING = (
 )
 const MORE = <Skeleton loading label="Loading older exchanges">{SAMPLE_ROW}</Skeleton>
 
-function Row({ interaction, account, timeZone }: {
+function Row({ interaction, account }: {
   readonly interaction: Interaction
   readonly account: AccountRef
-  readonly timeZone: string
 }) {
   const link = usePostLink(interaction.post?.post.id)
   return (
     <InteractionRow
       interaction={interaction}
       account={account}
-      timeZone={timeZone}
       {...(link === undefined ? {} : { link })}
     />
   )
 }
 
-function History({ handle, account, timeZone }: {
+function History({ handle, account }: {
   readonly handle: string
   readonly account: Account
-  readonly timeZone: string
 }) {
   const ref = useAccountRef(account)
   const history = usePaged(historyPages.pages, historyPages.page, JSON.stringify({ handle, account: account.id }))
@@ -72,7 +69,6 @@ function History({ handle, account, timeZone }: {
             key={`${interaction.direction}-${interaction.kind}-${interaction.at.epochMilliseconds}`}
             interaction={interaction}
             account={ref}
-            timeZone={timeZone}
           />
         ))}
       </ul>
@@ -83,12 +79,10 @@ function History({ handle, account, timeZone }: {
 
 /** Everything that passed between a person and one of the user's accounts, both ways, newest first. */
 export function InteractionHistory(
-  { handle, account, detail, timeZone }: {
+  { handle, account, detail }: {
     readonly handle: string
     readonly account: Account
     readonly detail: PersonDetail
-    /** The owner's time zone, for each exchange's day. */
-    readonly timeZone: string
   }
 ) {
   const stats = detail.stats.find((row) => row.accountId === account.id)
@@ -112,7 +106,7 @@ export function InteractionHistory(
           </dl>
         </section>
       )}
-      <History handle={handle} account={account} timeZone={timeZone} />
+      <History handle={handle} account={account} />
     </div>
   )
 }

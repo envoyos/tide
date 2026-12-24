@@ -1,10 +1,9 @@
 import type { XPost } from "@envoyos/tide-domain/x/XPost"
 import type { XUser } from "@envoyos/tide-domain/x/XUser"
-import { format } from "date-fns"
 import * as DateTime from "effect/DateTime"
 
+import { useFormat } from "../../format-provider.tsx"
 import { cn } from "../../lib/cn.ts"
-import { postAge } from "../time-words.ts"
 import { ProfileHoverCard } from "./profile-hover-card.tsx"
 import { AffiliateMark, VerifiedMark } from "./x-badges.tsx"
 
@@ -27,6 +26,7 @@ export function PostByline({
   readonly now: Date
   readonly className?: string
 }) {
+  const format = useFormat()
   const at = DateTime.toDate(post.createdAt)
   return (
     <div className={cn("flex min-w-0 items-center gap-1 text-[15px] leading-5", className)}>
@@ -51,8 +51,8 @@ export function PostByline({
         rel="noreferrer"
         className="ms-1.5 shrink-0 rounded-[3px] text-fg-muted tabular hover:underline focus-ring"
       >
-        <time dateTime={at.toISOString()} title={format(at, "EEE d MMM yyyy, HH:mm")}>
-          {postAge(at, now)}
+        <time dateTime={at.toISOString()} title={format.dateTime(at, { weekday: true, year: "always" })}>
+          {format.age(at, now)}
         </time>
       </a>
     </div>

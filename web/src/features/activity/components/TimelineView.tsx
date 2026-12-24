@@ -37,7 +37,7 @@ const SAMPLE_ROWS = [0, 1, 2, 3].map((n) => (
   </li>
 ))
 // A placeholder's shape only: its times are never read.
-const SAMPLE_BLOCK = <SessionBlock session={SAMPLE_SESSION} timeZone="UTC">{SAMPLE_ROWS}</SessionBlock>
+const SAMPLE_BLOCK = <SessionBlock session={SAMPLE_SESSION}>{SAMPLE_ROWS}</SessionBlock>
 const SAMPLE = (
   <div className="flex flex-col gap-3">
     <span className="h-6 w-24">Today</span>
@@ -47,10 +47,10 @@ const SAMPLE = (
 
 const keyOf = (line: TimelineLine) => line.key
 
-function Events({ group, timeZone }: { readonly group: SessionGroup; readonly timeZone: string }) {
+function Events({ group }: { readonly group: SessionGroup }) {
   return clickRuns(group.items).map(({ first, repeats }) => (
     <Fragment key={`${first.at.epochMilliseconds}-${first.kind}`}>
-      <LinkedActivityRow item={first} timeZone={timeZone} />
+      <LinkedActivityRow item={first} />
       {repeats.length > 0 && (
         <li className="pb-2">
           <details>
@@ -58,9 +58,7 @@ function Events({ group, timeZone }: { readonly group: SessionGroup; readonly ti
               {repeats.length} more {repeats.length === 1 ? "click" : "clicks"} here
             </summary>
             <ul>
-              {repeats.map((item) => (
-                <LinkedActivityRow key={item.at.epochMilliseconds} item={item} timeZone={timeZone} />
-              ))}
+              {repeats.map((item) => <LinkedActivityRow key={item.at.epochMilliseconds} item={item} />)}
             </ul>
           </details>
         </li>
@@ -69,29 +67,29 @@ function Events({ group, timeZone }: { readonly group: SessionGroup; readonly ti
   ))
 }
 
-function Loose({ group, timeZone }: { readonly group: SessionGroup; readonly timeZone: string }) {
+function Loose({ group }: { readonly group: SessionGroup }) {
   return (
     <section
       aria-label="Outside a session"
       className="rounded-[14px] bg-bg px-4 shadow-card sm:px-5 dark:bg-bg-2"
     >
       <ul className="[&>li+li]:shadow-[inset_0_1px_0_var(--color-hairline)]">
-        <Events group={group} timeZone={timeZone} />
+        <Events group={group} />
       </ul>
     </section>
   )
 }
 
-function Line({ line, timeZone }: { readonly line: TimelineLine; readonly timeZone: string }) {
+function Line({ line }: { readonly line: TimelineLine }) {
   if (line._tag === "Day") {
     return <h2 className="px-0.5 pt-3 text-[15px] leading-5 font-semibold text-fg">{line.label}</h2>
   }
   const { group } = line
   return group.session === null ?
-    <Loose group={group} timeZone={timeZone} /> :
+    <Loose group={group} /> :
     (
-      <SessionBlock session={group.session} timeZone={timeZone}>
-        <Events group={group} timeZone={timeZone} />
+      <SessionBlock session={group.session}>
+        <Events group={group} />
       </SessionBlock>
     )
 }
@@ -153,7 +151,7 @@ export function TimelineView({
         timelineLines(groupBySession(list.items, sessions.items), now, timeZone),
     [list.items, now, sessions.items, timeZone]
   )
-  const renderLine = useCallback((line: TimelineLine) => <Line line={line} timeZone={timeZone} />, [timeZone])
+  const renderLine = useCallback((line: TimelineLine) => <Line line={line} />, [])
   const showAll = useMemo(
     () => <Button variant="secondary" onClick={onShowEverything}>Show everything</Button>,
     [onShowEverything]

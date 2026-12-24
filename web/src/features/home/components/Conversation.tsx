@@ -2,9 +2,9 @@ import { postUrl } from "@envoyos/tide-domain/notifications/Messages"
 import type { WaitingPerson } from "@envoyos/tide-domain/people/Person"
 import { unescapeText } from "@envoyos/tide-domain/x/XPost"
 import { Button } from "@envoyos/tide-ui/button"
+import { useFormat } from "@envoyos/tide-ui/format-provider"
 import { AccountAvatar, type AccountRef } from "@envoyos/tide-ui/tide/account-avatar"
 import { PersonChip } from "@envoyos/tide-ui/tide/people/person-chip"
-import { postAge } from "@envoyos/tide-ui/tide/time-words"
 import { ArrowUpRightIcon, CheckIcon, SparklesIcon } from "lucide-react"
 import { useCallback } from "react"
 import { usePersonLink } from "../../../components/RouteLinks.tsx"
@@ -18,12 +18,13 @@ export function Conversation(
   const markDone = useWaitingDone()
   const done = useCallback(() => markDone(entry), [entry, markDone])
   const link = usePersonLink(entry.person.handle)
+  const format = useFormat()
   return (
     <article className="grid min-w-0 gap-1 py-3">
       <div className="flex items-center justify-between gap-2">
         <PersonChip person={entry.person} size="md" link={link} />
         <span className="shrink-0 text-[13px] text-fg-muted">
-          {postAge(new Date(entry.waitingSince.epochMilliseconds), date)}
+          {format.age(entry.waitingSince.epochMilliseconds, date)}
         </span>
       </div>
       <div className="@container ml-[46px] grid min-w-0 gap-1">

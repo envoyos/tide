@@ -6,6 +6,7 @@
 // scheduled (a soft tint, draggable), posted (quieter: a fainter tint and muted text, with its outcome) and proposed
 // (a dashed ghost), with the spacing warning painted live and a shake when a move is refused.
 
+import { clockText } from "@envoyos/tide-domain/time/Clock"
 import { format } from "date-fns"
 import { useAnimate, useReducedMotion } from "motion/react"
 import {
@@ -20,10 +21,11 @@ import {
 } from "react"
 
 import { Avatar } from "../../avatar.tsx"
+import type { HourCycle } from "../../format.ts"
 import { cn } from "../../lib/cn.ts"
 import { ease } from "../../lib/motion.ts"
 import { avatarSource } from "../post/media-sources.ts"
-import { minutesOfDay, timeLabel } from "./layout.ts"
+import { minutesOfDay } from "./layout.ts"
 import type { CalendarAccount, CalendarPost } from "./model.ts"
 
 /** A post as a block: its time on the calendar's clock. */
@@ -41,13 +43,13 @@ export const blockColors = (color: string): Record<`--${string}`, string> => ({
   "--block-line": `color-mix(in oklab, ${color} 55%, var(--color-bg))`
 })
 
-const label = (post: BlockPost, handle: string, hourCycle: 12 | 24) => {
+const label = (post: BlockPost, handle: string, hourCycle: HourCycle) => {
   const state = post.state === "posted" ?
     `posted${post.outcome ? `, ${post.outcome}` : ""}` :
     post.state === "proposed" ?
     "suggested time" :
     "scheduled"
-  return `@${handle}, ${timeLabel(minutesOfDay(post.start), hourCycle)}, ${
+  return `@${handle}, ${clockText(minutesOfDay(post.start), hourCycle)}, ${
     format(post.start, "EEEE")
   }, ${state}: ${post.text}`
 }
@@ -86,9 +88,9 @@ export function BlockFace({
   readonly warn?: boolean
   readonly quiet?: boolean
   readonly note?: string | undefined
-  readonly hourCycle: 12 | 24
+  readonly hourCycle: HourCycle
 }) {
-  const time = timeLabel(minutesOfDay(post.start), hourCycle)
+  const time = clockText(minutesOfDay(post.start), hourCycle)
   const tone = post.state === "scheduled" ? "text-fg" : "text-fg-muted"
   const aside = note !== undefined && look === "dragging" ? note : post.outcome
   return (
@@ -189,7 +191,7 @@ export function PostBlock({
   readonly refused?: number
   /** Opens up to its full text on hover and keyboard focus; off while another post is dragged over it. */
   readonly expandable?: boolean
-  readonly hourCycle: 12 | 24
+  readonly hourCycle: HourCycle
   readonly onPointerDown: (event: PointerEvent<HTMLElement>, post: BlockPost) => void
   readonly onClick: (event: MouseEvent<HTMLElement>, post: BlockPost) => void
   readonly onKeyDown: (event: KeyboardEvent<HTMLElement>, post: BlockPost) => void
