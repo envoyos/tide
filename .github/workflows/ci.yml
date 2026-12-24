@@ -32,6 +32,8 @@ jobs:
       - run: pnpm --filter @envoyos/tide-extension test --project browser
       - run: pnpm --filter @envoyos/tide-ui test --project browser
       - run: pnpm --filter @envoyos/tide-web test --project browser
+      - name: Scan every web route for serious accessibility violations
+        run: pnpm --filter @envoyos/tide-web test:accessibility
       - name: Check Home's startup JavaScript against its budget
         run: node scripts/launch.ts
       - run: pnpm --filter @envoyos/tide-uikit build
