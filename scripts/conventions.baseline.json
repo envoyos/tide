@@ -1,0 +1,21 @@
+{
+  "local-formatter": {
+    "ui/src/tide/calendar/agenda-view.tsx": 4,
+    "ui/src/tide/calendar/calendar-day-headers.tsx": 2,
+    "ui/src/tide/calendar/period.ts": 7,
+    "ui/src/tide/calendar/post-block.tsx": 1,
+    "ui/src/tide/calendar/post-calendar.tsx": 2,
+    "ui/src/tide/calendar/slot-picker.tsx": 1,
+    "ui/src/tide/suggestions/schedule-words.ts": 1,
+    "web/src/features/growth/components/DailyActivity.tsx": 1,
+    "web/src/features/growth/components/PostsTable.tsx": 2,
+    "web/src/features/growth/model/followers.ts": 1,
+    "web/src/features/growth/model/health.ts": 2,
+    "web/src/features/growth/model/story.ts": 1,
+    "web/src/features/growth/model/trends.ts": 2,
+    "web/src/features/growth/screens/GrowthScreen.tsx": 2,
+    "web/src/features/library/model/metrics.ts": 2,
+    "web/src/features/settings/model/timeZones.ts": 1
+  },
+  "middle-dot": {}
+}

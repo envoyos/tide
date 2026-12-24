@@ -1,6 +1,6 @@
 {
   "extends": "./tsconfig.base.json",
-  "include": ["domain/test", "server/test", "server/bench", "x/test"],
+  "include": ["domain/test", "server/test", "server/bench", "x/test", "scripts/test"],
   "compilerOptions": {
     "lib": ["ES2023"],
     "types": ["node"],

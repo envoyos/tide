@@ -10,7 +10,7 @@
     "test": "vitest run",
     "test:database": "vitest run --config vitest.database.ts",
     "bench:queries": "vitest run --config vitest.queries.ts",
-    "check": "dprint check && oxlint --deny-warnings && pnpm typecheck && pnpm test",
+    "check": "dprint check && oxlint --deny-warnings && node scripts/Conventions.ts && pnpm typecheck && pnpm test",
     "db:generate": "drizzle-kit generate",
     "migrate": "node dist/server/Migrate.js",
     "start": "node dist/server/Main.js",
