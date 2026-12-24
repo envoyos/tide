@@ -3,8 +3,8 @@ import { type ReactNode, useCallback } from "react"
 import type { SuggestionStatus } from "@envoyos/tide-domain/suggestions/Lifecycle"
 import { mergeProps } from "@ui-sdk/react/primitive"
 import {
-  ArchiveIcon,
   BanIcon,
+  BookmarkIcon,
   CalendarClockIcon,
   CalendarXIcon,
   CheckIcon,
@@ -20,6 +20,7 @@ import {
 } from "lucide-react"
 import { useCopyToClipboard } from "usehooks-ts"
 
+import { Button } from "../../button.tsx"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -40,7 +41,7 @@ const OPEN_ICON = <ExternalLinkIcon />
 const USE_ICON = <SquareArrowOutUpRightIcon />
 const SCHEDULE_ICON = <CalendarClockIcon />
 const UNSCHEDULE_ICON = <CalendarXIcon />
-const KEEP_ICON = <ArchiveIcon />
+const KEEP_ICON = <BookmarkIcon />
 const POSTED_ICON = <CheckIcon />
 const EDIT_ICON = <PencilIcon />
 const NOTE_ICON = <MessageSquareTextIcon />
@@ -101,6 +102,61 @@ const MOVES: Readonly<Record<SuggestionStatus, ReadonlyArray<Move>>> = {
   skipped: [],
   expired: [],
   withdrawn: []
+}
+
+// X's actions under a post: quiet until hovered, then the accent.
+const QUIET_MOVE = "-ms-1 gap-1.5 px-2.5 font-medium text-fg-muted hover:bg-accent-100 hover:text-accent-700"
+
+/** One move on a row's face; nothing without its handler. */
+function MoveButton({ move, icon, onPress, children }: {
+  readonly move: string
+  readonly icon: ReactNode
+  readonly onPress: (() => unknown) | undefined
+  readonly children: ReactNode
+}) {
+  const press = useCallback(() => void onPress?.(), [onPress])
+  if (onPress === undefined) return null
+  return (
+    <Button variant="ghost" shape="pill" size="sm" className={QUIET_MOVE} onClick={press} data-move={move}>
+      {icon}
+      {children}
+    </Button>
+  )
+}
+
+/**
+ * The moves a suggestion row shows on its face, as far as its status allows: Edit, Keep, Schedule or Unschedule, and
+ * Skip at the end. The ⋯ menu still holds every move, and a list's single keys still reach them there.
+ */
+export function RowMoves({ status, withdrawn, className, ...handlers }: {
+  readonly status: SuggestionStatus
+  readonly withdrawn?: { readonly why: string } | undefined
+  readonly className?: string
+} & Pick<RowActionHandlers, "onEdit" | "onKeep" | "onSchedule" | "onUnschedule" | "onSkip">) {
+  const allowed = withdrawn === undefined ? MOVES[status] : []
+  const onSkip = offeredOnly(allowed, "skip", handlers.onSkip)
+  if (allowed.length === 0) return null
+  return (
+    <div className={cn("flex items-center gap-1", className)}>
+      <MoveButton move="edit" icon={EDIT_ICON} onPress={offeredOnly(allowed, "edit", handlers.onEdit)}>Edit</MoveButton>
+      <MoveButton move="keep" icon={KEEP_ICON} onPress={offeredOnly(allowed, "keep", handlers.onKeep)}>Keep</MoveButton>
+      <MoveButton move="schedule" icon={SCHEDULE_ICON} onPress={offeredOnly(allowed, "schedule", handlers.onSchedule)}>
+        Schedule
+      </MoveButton>
+      <MoveButton
+        move="unschedule"
+        icon={UNSCHEDULE_ICON}
+        onPress={offeredOnly(allowed, "unschedule", handlers.onUnschedule)}
+      >
+        Unschedule
+      </MoveButton>
+      {onSkip === undefined ? null : (
+        <div className="ms-auto">
+          <MoveButton move="skip" icon={SKIP_ICON} onPress={onSkip}>Skip</MoveButton>
+        </div>
+      )}
+    </div>
+  )
 }
 
 /** A hidden button a list's key presses; nothing without its handler. */

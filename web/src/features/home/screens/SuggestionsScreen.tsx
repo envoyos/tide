@@ -65,13 +65,15 @@ const sample = (kind: "reply" | "post") =>
     updatedAt: DateTime.makeUnsafe(0)
   })
 const SAMPLE = { reply: sample("reply"), post: sample("post") }
-const NO_ACTIONS = {}
+// Moves that do nothing, so each sample row draws the buttons along its foot like a loaded one.
+const noMove = () => undefined
+const SAMPLE_ACTIONS = { onEdit: noMove, onKeep: noMove, onSchedule: noMove, onSkip: noMove }
 const NO_ACCOUNTS_ICON = <WavesIcon />
 const renderSample = (shapes: typeof SAMPLE) => (
   <div className="-mx-4 flex flex-col">
-    <SuggestionRow suggestion={shapes.reply} account={SAMPLE_ACCOUNT} target={SAMPLE_POST} actions={NO_ACTIONS} />
-    <SuggestionRow suggestion={shapes.reply} account={SAMPLE_ACCOUNT} target={SAMPLE_POST} actions={NO_ACTIONS} />
-    <SuggestionRow suggestion={shapes.post} account={SAMPLE_ACCOUNT} target={null} actions={NO_ACTIONS} />
+    <SuggestionRow suggestion={shapes.reply} account={SAMPLE_ACCOUNT} target={SAMPLE_POST} actions={SAMPLE_ACTIONS} />
+    <SuggestionRow suggestion={shapes.reply} account={SAMPLE_ACCOUNT} target={SAMPLE_POST} actions={SAMPLE_ACTIONS} />
+    <SuggestionRow suggestion={shapes.post} account={SAMPLE_ACCOUNT} target={null} actions={SAMPLE_ACTIONS} />
   </div>
 )
 

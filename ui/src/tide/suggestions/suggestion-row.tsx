@@ -27,7 +27,7 @@ import { composeUrl } from "./compose-url.ts"
 import type { PreviewImage } from "./draft-preview.tsx"
 import { Expiry } from "./expiry.tsx"
 import { OriginalBody } from "./original-row.tsx"
-import { type RowActionHandlers, RowActions } from "./row-actions.tsx"
+import { type RowActionHandlers, RowActions, RowMoves } from "./row-actions.tsx"
 
 type Icon = ComponentType<SVGProps<SVGSVGElement>>
 
@@ -89,7 +89,7 @@ export interface SuggestionRowProps {
  * One suggestion as X draws a post in a timeline, whatever its kind: a reply or mention reply under the post it
  * answers, anything else as the post it will be. Its first line says what it is, for which account, how soon (Now,
  * Today) and how long it stays worth posting; then the draft (the owner's version first, the agent's a tap away), why
- * the agent suggests it, and the newest note. Its moves sit in the menu at the top end, as X's caret. The root carries
+ * the agent suggests it, and the newest note. Its main moves (Edit, Keep, Schedule, Skip) sit along its foot, and every move in the menu at the top end, as X's caret. The root carries
  * `data-card` and the menu `data-action` targets, so a list's single keys reach them. Inside `AnimatePresence` a row
  * rises into place, and leaves the way its `leaving` says.
  */
@@ -129,7 +129,8 @@ export function SuggestionRow({
       aria-label={label}
       className={cn(
         "scroll-mt-20 scroll-mb-28 overflow-hidden shadow-[inset_0_-1px_0_var(--color-divider)] outline-none",
-        "focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-fg",
+        // The row a list's keys select: tinted, with an accent bar at its start.
+        "focus-visible:bg-hover focus-visible:shadow-[inset_3px_0_0_var(--color-accent-600),inset_0_-1px_0_var(--color-divider)]",
         className
       )}
     >
@@ -195,6 +196,9 @@ export function SuggestionRow({
             </p>
           )}
         <NoteLine note={suggestion.lastNote} />
+        {editor === undefined ?
+          <RowMoves status={suggestion.status} withdrawn={withdrawn} className="-mb-1" {...actions} /> :
+          null}
       </div>
     </motion.article>
   )
