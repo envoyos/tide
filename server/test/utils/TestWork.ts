@@ -32,6 +32,7 @@ const ISSUER = "https://api.tide.test"
 // later drain of another job runs what it left. Each key is taken once, as Core does.
 const taken = new Map<string, string>()
 const pending: Array<Run> = []
+let down = false
 
 const unexpected: Invoke = () => Effect.die("Unexpected provider request")
 
@@ -65,6 +66,7 @@ const issuer = Effect.fnUntraced(function*(
 const deliver = Effect.fnUntraced(function*(installation: string) {
   const client = yield* issuer((operation) => {
     if (operation._tag !== "Deliver") return Effect.die(new Error("Unexpected " + operation._tag))
+    if (down) return Effect.succeed(new Response(null, { status: 503 }))
     const { job, version, key, input } = operation.request
     const known = installation + "/" + operation.owner + "/" + job + "/" + key
     let id = taken.get(known)
@@ -184,4 +186,10 @@ export const lose = (user: string, job: string) =>
     const lost = pending.filter((run) => run.owner === owner && run.job === job)
     for (const run of lost) pending.splice(pending.indexOf(run), 1)
     return lost.length
+  })
+
+/** Set `outage` to answer every delivery as Core does in an outage; set it back before the test ends. */
+export const coreDown = (outage: boolean) =>
+  Effect.sync(() => {
+    down = outage
   })
