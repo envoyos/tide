@@ -2,7 +2,7 @@
 // Until then the Done lives here, module-wide, so leaving a screen still sends it. Leaving the page sends what is held
 // at once. Signing in again keeps it for the next session to send, since a lapsed session can't send it.
 import { AccountId, XUserId } from "@envoyos/tide-domain/Ids"
-import { Effect, Option, Schema } from "effect"
+import { Option, Schema } from "effect"
 
 /** What a held Done tells the server, and whom it names when it fails. */
 export interface HeldDone {
@@ -30,6 +30,16 @@ const held = new Map<string, {
 
 const storageKey = "tide.heldDones"
 
+// Session storage can be missing or full (private windows, quotas). Kept Dones are a convenience, so a storage that
+// refuses means none are kept, never a failed sign-out.
+const forgetKept = () => {
+  try {
+    sessionStorage.removeItem(storageKey)
+  } catch {
+    // Nothing was kept to forget.
+  }
+}
+
 let scope: string | undefined
 
 /** Cancel unsent work when the owner or installation changes. */
@@ -38,7 +48,7 @@ export function scopeDones(next?: string) {
     for (const key of held.keys()) releaseDone(key)
   }
   scope = next
-  if (!next) Effect.runSync(Effect.option(Effect.try(() => sessionStorage.removeItem(storageKey))))
+  if (!next) forgetKept()
 }
 
 // A Done kept across signing in is sent only this soon after: later, the person may have written again.
@@ -86,20 +96,26 @@ export const keepHeldDones = (now: number): void => {
   for (const key of held.keys()) releaseDone(key)
   if (!scope || kept.length === 0) return
   const value = Schema.encodeSync(KeptDones)({ scope, entries: kept })
-  Effect.runSync(Effect.option(Effect.try(() => sessionStorage.setItem(storageKey, value))))
+  try {
+    sessionStorage.setItem(storageKey, value)
+  } catch {
+    // The Dones are dropped, as a page that goes away without storage drops them.
+  }
+}
+
+const readKept = (): Option.Option<string> => {
+  try {
+    const value = sessionStorage.getItem(storageKey)
+    sessionStorage.removeItem(storageKey)
+    return Option.fromNullOr(value)
+  } catch {
+    return Option.none()
+  }
 }
 
 /** The Dones a previous session in this tab kept, recent enough to send, by key; each is returned once. */
 export const takeKeptDones = (now: number): ReadonlyArray<{ readonly key: string; readonly done: HeldDone }> => {
-  const saved = Effect.runSync(Effect.option(Effect.try(() => {
-    const value = sessionStorage.getItem(storageKey)
-    sessionStorage.removeItem(storageKey)
-    return value
-  })))
-  const kept = Option.flatMap(
-    Option.flatMap(saved, Option.fromNullOr),
-    (value) => Schema.decodeUnknownOption(KeptDones)(value)
-  )
+  const kept = Option.flatMap(readKept(), (value) => Schema.decodeUnknownOption(KeptDones)(value))
   return Option.match(kept, {
     onNone: () => [],
     onSome: (dones) =>

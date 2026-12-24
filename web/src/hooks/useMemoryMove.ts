@@ -12,14 +12,15 @@ import { useIsolatedWrite } from "./useIsolatedWrite.ts"
 export function useMemoryMove(): (move: MemoryMove, failed: string) => Promise<boolean> {
   const move = useIsolatedWrite(memoryMoveAtom)
   const haptic = useHaptics()
-  return useCallback(async (next: MemoryMove, failed: string) => {
-    const exit = await move(next)
-    if (Exit.isSuccess(exit)) {
-      haptic("light")
-      return true
-    }
-    haptic("error")
-    toast.error({ title: failed, description: "Memory may not have changed. Check it before you try again." })
-    return false
-  }, [haptic, move])
+  return useCallback((next: MemoryMove, failed: string) =>
+    move(next).then((exit) => {
+      if (Exit.isSuccess(exit)) {
+        haptic("light")
+        return true
+      }
+
+      haptic("error")
+      toast.error({ title: failed, description: "Memory may not have changed. Check it before you try again." })
+      return false
+    }), [haptic, move])
 }

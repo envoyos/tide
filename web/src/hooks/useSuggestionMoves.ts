@@ -65,91 +65,107 @@ export function useSuggestionMoves(suggestion: Suggestion, account: Account, tim
   const format = useFormat()
   const move = useIsolatedWrite(useCallback(() => moveSuggestionAtom(account.id), [account.id]))
 
-  const run = useCallback(async (next: SuggestionMove) => {
-    const exit = await move(next)
-    if (Exit.isSuccess(exit)) {
-      haptic("light")
-      return exit.value
-    }
-    haptic("error")
-    toast.error({
-      title: FAILED[next._tag],
-      description: `${KEPT_AS_IT_WAS[next._tag] ?? "It's back where it was."} ${AGAIN}`
-    })
-    return undefined
-  }, [haptic, move])
+  const run = useCallback((next: SuggestionMove) =>
+    move(next).then((exit) => {
+      if (Exit.isSuccess(exit)) {
+        haptic("light")
+        return exit.value
+      }
+
+      haptic("error")
+      toast.error({
+        title: FAILED[next._tag],
+        description: `${KEPT_AS_IT_WAS[next._tag] ?? "It's back where it was."} ${AGAIN}`
+      })
+      return undefined
+    }), [haptic, move])
 
   return useMemo(() => {
-    const restore = async () => {
-      if (await run({ _tag: "Restore", id }) !== undefined) toast.success({ title: "Back where it was" })
-    }
-    const unschedule = async () => {
-      if (await run({ _tag: "Unschedule", id }) !== undefined) toast.success({ title: "Back in the tray" })
-    }
-    const rejectPost = async (postId: XPostId | null) => {
-      if (await run({ _tag: "RejectPost", id, postId }) === undefined) return
-      toast.success({ title: postId === null ? "Back where it was" : "Not matched" })
-    }
+    const restore = () =>
+      run({ _tag: "Restore", id }).then((restored) => {
+        if (restored !== undefined) toast.success({ title: "Back where it was" })
+      })
+
+    const unschedule = () =>
+      run({ _tag: "Unschedule", id }).then((unscheduled) => {
+        if (unscheduled !== undefined) toast.success({ title: "Back in the tray" })
+      })
+
+    const rejectPost = (postId: XPostId | null) =>
+      run({ _tag: "RejectPost", id, postId }).then((rejected) => {
+        if (rejected !== undefined) toast.success({ title: postId === null ? "Back where it was" : "Not matched" })
+      })
+
     const notThisPost = (postId: XPostId) => ({ label: "Not this post", onAction: () => void rejectPost(postId) })
 
     return {
-      keep: async () => {
-        if (await run({ _tag: "Keep", id }) === undefined) return
-        toast.success({
-          title: "Kept for later",
-          ...(isOriginal(suggestion.kind) ? { description: "It's in the Calendar's tray." } : {})
-        })
-      },
-      schedule: async (at: Date) => {
-        const warnings = await run({ _tag: "Schedule", id, timeZone, at: DateTime.fromDateUnsafe(at) })
-        if (warnings === undefined) return false
-        toast.success({
-          title: `Scheduled for ${format.dateTime(at, { weekday: true })}`,
-          ...(warnings.length === 0 ? {} : { description: warnings.map((warning) => warning.message).join(" ") }),
-          action: { label: "Unschedule", onAction: () => void unschedule() }
-        })
-        return true
-      },
+      keep: () =>
+        run({ _tag: "Keep", id }).then((kept) => {
+          if (kept === undefined) return
+
+          toast.success({
+            title: "Kept for later",
+            ...(isOriginal(suggestion.kind) ? { description: "It's in the Calendar's tray." } : {})
+          })
+        }),
+      schedule: (at: Date) =>
+        run({ _tag: "Schedule", id, timeZone, at: DateTime.fromDateUnsafe(at) }).then((warnings) => {
+          if (warnings === undefined) return false
+
+          toast.success({
+            title: `Scheduled for ${format.dateTime(at, { weekday: true })}`,
+            ...(warnings.length === 0 ? {} : { description: warnings.map((warning) => warning.message).join(" ") }),
+            action: { label: "Unschedule", onAction: () => void unschedule() }
+          })
+          return true
+        }),
       unschedule,
-      posted: async () => {
-        if (await run({ _tag: "Posted", id }) === undefined) return
-        toast.success({ title: "Marked as posted", action: { label: "Undo", onAction: () => void rejectPost(null) } })
-      },
-      unpost: async () => {
-        await rejectPost(suggestion.postedPostId)
-      },
-      confirmPost: async (postId: XPostId) => {
-        if (await run({ _tag: "ConfirmPost", id, postId }) === undefined) return
-        toast.success({ title: "Matched to your post", action: notThisPost(postId) })
-      },
+      posted: () =>
+        run({ _tag: "Posted", id }).then((posted) => {
+          if (posted === undefined) return
+
+          toast.success({ title: "Marked as posted", action: { label: "Undo", onAction: () => void rejectPost(null) } })
+        }),
+      unpost: () => rejectPost(suggestion.postedPostId),
+      confirmPost: (postId: XPostId) =>
+        run({ _tag: "ConfirmPost", id, postId }).then((confirmed) => {
+          if (confirmed === undefined) return
+
+          toast.success({ title: "Matched to your post", action: notThisPost(postId) })
+        }),
       rejectPost,
-      skip: async (feedback: SkipFeedback) => {
-        const skipped = await run({
+      skip: (feedback: SkipFeedback) =>
+        run({
           _tag: "Skip",
           id,
           reasons: feedback.reasons,
           ...(feedback.note === undefined ? {} : { note: feedback.note })
-        })
-        if (skipped === undefined) return false
-        toast.success({
-          title: feedback.reasons.length === 0 && feedback.note === undefined
-            ? "Skipped"
-            : "Skipped. Your agent will read why.",
-          action: { label: "Undo", onAction: () => void restore() }
-        })
-        return true
-      },
+        }).then((skipped) => {
+          if (skipped === undefined) return false
+
+          toast.success({
+            title: feedback.reasons.length === 0 && feedback.note === undefined
+              ? "Skipped"
+              : "Skipped. Your agent will read why.",
+            action: { label: "Undo", onAction: () => void restore() }
+          })
+          return true
+        }),
       restore,
-      edit: async (draft: Draft) => {
-        if (await run({ _tag: "Edit", id, draft }) === undefined) return false
-        toast.success({ title: "Your version is saved" })
-        return true
-      },
-      note: async (text: string) => {
-        if (await run({ _tag: "Note", id, text }) === undefined) return false
-        toast.success({ title: "Note saved for your agent" })
-        return true
-      }
+      edit: (draft: Draft) =>
+        run({ _tag: "Edit", id, draft }).then((edited) => {
+          if (edited === undefined) return false
+
+          toast.success({ title: "Your version is saved" })
+          return true
+        }),
+      note: (text: string) =>
+        run({ _tag: "Note", id, text }).then((noted) => {
+          if (noted === undefined) return false
+
+          toast.success({ title: "Note saved for your agent" })
+          return true
+        })
     }
   }, [format, id, run, suggestion.kind, suggestion.postedPostId, timeZone])
 }

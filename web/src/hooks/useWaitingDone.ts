@@ -2,11 +2,12 @@ import { RegistryContext } from "@effect/atom-react/RegistryContext"
 import type { WaitingPerson } from "@envoyos/tide-domain/people/Person"
 import { useHaptics } from "@envoyos/tide-ui/haptics"
 import { toast } from "@envoyos/tide-ui/toast"
-import * as Effect from "effect/Effect"
-import * as AtomRegistry from "effect/reactivity/AtomRegistry"
+import * as Exit from "effect/Exit"
+import type * as AtomRegistry from "effect/reactivity/AtomRegistry"
 import { use, useCallback, useEffect } from "react"
 import { leavingWaitingAtom, markDoneAtom, waitingKey } from "../atoms/waiting.ts"
 import { type HeldDone, holdDone, releaseDone, takeKeptDones } from "../lib/heldDones.ts"
+import { writeIsolated } from "../lib/isolatedWrite.ts"
 
 // The server can't take a Done back, so it is told only once Undo is no longer offered: the toast's time, and a little.
 const UNDO_MS = 6_000
@@ -20,19 +21,19 @@ const hide = (registry: Registry, key: string, hidden: boolean) =>
   })
 
 // Tells the server; if it refuses, the person comes back on the list with a line saying so.
-const tell = (registry: Registry, key: string, done: HeldDone, failed: () => void) => {
-  const atom = markDoneAtom(key)
-  const release = registry.mount(atom)
-  registry.set(atom, { accountId: done.accountId, xUserId: done.xUserId })
-  void Effect.runPromise(AtomRegistry.getResult(registry, atom, { suspendOnWaiting: true })).catch(() => {
-    hide(registry, key, false)
-    failed()
-    toast.error({
-      title: "Couldn't mark it done",
-      description: `@${done.handle} is back on the list. Try again in a moment.`
-    })
-  }).finally(release)
-}
+const tell = (registry: Registry, key: string, done: HeldDone, failed: () => void) =>
+  void writeIsolated(registry, () => markDoneAtom(key), { accountId: done.accountId, xUserId: done.xUserId }).then(
+    (exit) => {
+      if (Exit.isSuccess(exit)) return
+
+      hide(registry, key, false)
+      failed()
+      toast.error({
+        title: "Couldn't mark it done",
+        description: `@${done.handle} is back on the list. Try again in a moment.`
+      })
+    }
+  )
 
 /**
  * Marks a person done for an account: they leave every waiting list at once, with Undo in the toast. The server is

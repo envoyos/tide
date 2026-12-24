@@ -3,10 +3,16 @@ import { Effect } from "effect"
 const key = "tide.returnRoute"
 let owner: string | undefined
 
-export const rememberRoute = () =>
-  Effect.runSync(Effect.option(Effect.try(() => {
-    if (owner) sessionStorage.setItem(key, JSON.stringify({ owner, href: location.href }))
-  })))
+export const rememberRoute = () => {
+  if (!owner) return
+
+  // Without session storage the next sign-in opens on Home, as a fresh tab would.
+  try {
+    sessionStorage.setItem(key, JSON.stringify({ owner, href: location.href }))
+  } catch {
+    return
+  }
+}
 
 export function restoreRoute(scope?: string) {
   owner = scope

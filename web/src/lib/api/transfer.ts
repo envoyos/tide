@@ -5,12 +5,15 @@ import { UploadFailed } from "./imageUpload.ts"
 /** The file's SHA-256 in lowercase hex: storage publishes only bytes matching the digest declared up front. */
 export const sha256Of = (file: Blob) =>
   Effect.tryPromise({
-    try: async () =>
-      Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", await file.arrayBuffer())))
-        .map((byte) => byte.toString(16).padStart(2, "0"))
-        .join(""),
+    try: () => file.arrayBuffer().then((bytes) => crypto.subtle.digest("SHA-256", bytes)),
     catch: () => new UploadFailed({ status: 0 })
-  })
+  }).pipe(
+    Effect.map((digest) =>
+      Array.from(new Uint8Array(digest))
+        .map((byte) => byte.toString(16).padStart(2, "0"))
+        .join("")
+    )
+  )
 
 // fetch can't report what it has sent; XMLHttpRequest can. The signed URL is the only authority, so the request
 // carries no cookies or CSRF token.
