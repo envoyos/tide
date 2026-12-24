@@ -5,7 +5,7 @@ import { startPostgres } from "../test/utils/Postgres.ts"
 // SQL the services send without retyping it. It stays off (its default) while the seed loads; a setting given here
 // would outrank the ALTER SYSTEM that turns it on.
 export default async function setup(project: TestProject) {
-  const { url, stop } = await startPostgres([
+  const { superuser, stop } = await startPostgres([
     "shared_preload_libraries=auto_explain",
     "auto_explain.log_analyze=on",
     "auto_explain.log_buffers=on",
@@ -18,6 +18,7 @@ export default async function setup(project: TestProject) {
     "log_rotation_size=0",
     "log_rotation_age=0"
   ])
-  project.provide("tideConnection", url)
+  // ALTER SYSTEM needs the superuser.
+  project.provide("tideConnection", superuser)
   return stop
 }
