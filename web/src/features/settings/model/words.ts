@@ -4,7 +4,6 @@ import { appName } from "../../../lib/identity.ts"
 import type { Scope } from "@envoyos/tide-domain/Auth"
 import type { CycleTrigger } from "@envoyos/tide-domain/cycles/Cycle"
 import type { AlertKind } from "@envoyos/tide-domain/notifications/Notification"
-import type { QuietHours } from "@envoyos/tide-domain/settings/Settings"
 import type { Format } from "@envoyos/tide-ui/format"
 
 /** How long ago `at` was, as a sentence's end: "just now", "3 hours ago", "2 days ago". */
@@ -26,10 +25,6 @@ export const scopeWords = (scopes: ReadonlyArray<Scope>): string => {
   const sentence = words.length <= 1 ? words.join("") : `${words.slice(0, -1).join(", ")} and ${words.at(-1)}`
   return sentence.charAt(0).toUpperCase() + sentence.slice(1)
 }
-
-/** Quiet hours as said: "From 23:00 to 07:00", or "Off". */
-export const quietHoursWords = (hours: QuietHours | null): string =>
-  hours === null ? "Off" : `From ${hours.from} to ${hours.to}`
 
 /** What started a cycle, as Settings says it. */
 export const TRIGGERS: Readonly<Record<CycleTrigger, string>> = {

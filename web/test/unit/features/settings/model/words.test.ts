@@ -1,12 +1,6 @@
 import { assert, describe, it } from "@effect/vitest"
 import { makeFormat } from "@envoyos/tide-ui/format"
-import {
-  agoWords,
-  cycleLength,
-  pauseEnd,
-  quietHoursWords,
-  scopeWords
-} from "../../../../../src/features/settings/model/words.ts"
+import { agoWords, cycleLength, pauseEnd, scopeWords } from "../../../../../src/features/settings/model/words.ts"
 
 const NOW = new Date(Date.UTC(2026, 11, 10, 12, 0))
 
@@ -30,16 +24,6 @@ describe("scopeWords", () => {
     ["the extension's", ["ingest", "read", "ask"] as const, "Reads, uploads captures and asks tide"]
   ])("%s", (_, scopes, expected) => {
     assert.strictEqual(scopeWords(scopes), expected)
-  })
-})
-
-describe("quietHoursWords", () => {
-  it("hours set: from and to", () => {
-    assert.strictEqual(quietHoursWords({ from: "23:00", to: "07:00" }), "From 23:00 to 07:00")
-  })
-
-  it("none: off", () => {
-    assert.strictEqual(quietHoursWords(null), "Off")
   })
 })
 
