@@ -9,7 +9,7 @@ import * as DateTime from "effect/DateTime"
 import * as Exit from "effect/Exit"
 import * as Option from "effect/Option"
 import * as Schema from "effect/Schema"
-import { LogOutIcon } from "lucide-react"
+import { UserCogIcon } from "lucide-react"
 import { type ChangeEvent, useCallback } from "react"
 import { currentUserAtom } from "../../../atoms/session.ts"
 import { accountUrl } from "../../../lib/api/origins.ts"
@@ -23,7 +23,7 @@ import { typedName } from "../components/RenameDialog.tsx"
 import { SaveError } from "../components/SaveError.tsx"
 import { useAutosave } from "../hooks/useAutosave.ts"
 
-const SIGN_OUT = <LogOutIcon />
+const ACCOUNT = <UserCogIcon />
 
 const SAMPLE = new SignedIn({
   user: new User({
@@ -50,7 +50,7 @@ function Profile({ name }: { readonly name: string }) {
       <SettingsSection title={`${appName} profile`}>
         <ProfilePhoto name={name} />
         <NameRow name={name} />
-        <SettingsRow icon={SIGN_OUT} title="workspace">
+        <SettingsRow icon={ACCOUNT} title="EnvoyOS account">
           <Button variant="outline" size="sm" onClick={() => location.assign(accountUrl)}>Manage account</Button>
         </SettingsRow>
       </SettingsSection>

@@ -59,7 +59,7 @@ const COLUMNS = helper.columns([
   }),
   helper.accessor((row) => row.rate ?? -1, {
     id: "rate",
-    header: "Eng. rate",
+    header: "Engagement rate",
     sortFn: "basic",
     enableHiding: false,
     cell: ({ getValue }) =>

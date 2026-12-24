@@ -1,14 +1,18 @@
 import type { AccountId } from "@envoyos/tide-domain/Ids"
 import type { PostDetail } from "@envoyos/tide-domain/library/PostCard"
+import { numbers } from "@envoyos/tide-ui/format"
 import { AccountAvatar, type AccountRef } from "@envoyos/tide-ui/tide/account-avatar"
 import { PostSightings } from "@envoyos/tide-ui/tide/post/post-sightings"
 import { BookmarkIcon, HeartIcon, Repeat2Icon } from "lucide-react"
 import { type ReactNode, useId, useMemo } from "react"
 
-const SMALL = new Intl.NumberFormat("en", { maximumFractionDigits: 1 })
-const LARGE = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 })
 // A rate as people read it: "9.5", "245", "1.2K".
-const rate = (value: number) => value < 10 ? SMALL.format(value) : LARGE.format(Math.round(value))
+const rate = (value: number) =>
+  value < 10 ? numbers.number(value, { fractionDigits: 1 }) : numbers.compact(Math.round(value))
+const hoursWords = (hours: number) => {
+  const whole = Math.max(1, Math.round(hours))
+  return whole === 1 ? "1 hour" : `${whole} hours`
+}
 
 /** A titled card of the post's side panel. */
 export function AsideCard({ title, children }: { readonly title: string; readonly children: ReactNode }) {
@@ -65,7 +69,7 @@ export function PostAside({
             {detail.growth.viewsPerHour === null ?
               "" :
               `, ${rate(detail.growth.viewsPerHour)} views an hour`}
-            {`, over ${Math.max(1, Math.round(detail.growth.hours))} h`}
+            {`, over ${hoursWords(detail.growth.hours)}`}
           </p>
         </AsideCard>
       )}

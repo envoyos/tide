@@ -1,6 +1,7 @@
 import { StorageUsage } from "@envoyos/tide-domain/media/StoredMedia"
+import { numbers } from "@envoyos/tide-ui/format"
 import { SettingsRow, SettingsSection } from "@envoyos/tide-ui/tide/settings/settings-section"
-import { formatBytes, UsageBar, type UsagePart } from "@envoyos/tide-ui/tide/settings/usage-bar"
+import { UsageBar, type UsagePart } from "@envoyos/tide-ui/tide/settings/usage-bar"
 import { ImageIcon, ImagesIcon } from "lucide-react"
 import { useMemo } from "react"
 import { appName } from "../../../lib/identity.ts"
@@ -48,19 +49,19 @@ function Usage({ usage }: { readonly usage: StorageUsage }) {
       <div className="py-4 shadow-[inset_0_-1px_0_var(--color-hairline)]">
         {usage.limitBytes > 0 && <UsageBar parts={parts} limit={usage.limitBytes} />}
         <p className="mt-2 text-sm text-fg-muted">
-          {formatBytes(Math.max(0, usage.limitBytes - usage.usedBytes))} available.
+          {numbers.bytes(Math.max(0, usage.limitBytes - usage.usedBytes))} available.
           {other > 0 && " Other usage can include screenshots, previous versions and pending uploads."}
         </p>
       </div>
       <SettingsRow
         icon={DRAFTS}
         title="Draft images"
-        description={`${images(usage.drafts.count)}, ${formatBytes(usage.drafts.bytes)}.`}
+        description={`${images(usage.drafts.count)}, ${numbers.bytes(usage.drafts.bytes)}`}
       />
       <SettingsRow
         icon={POSTS}
         title="Your posts' images"
-        description={`${images(usage.posts.count)}, ${formatBytes(usage.posts.bytes)}`}
+        description={`${images(usage.posts.count)}, ${numbers.bytes(usage.posts.bytes)}`}
       />
       {usage.usedBytes < usage.limitBytes ?
         null :

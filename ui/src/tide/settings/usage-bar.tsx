@@ -1,5 +1,6 @@
 import { useMemo } from "react"
 
+import { numbers } from "../../format.ts"
 import { cn } from "../../lib/cn.ts"
 
 /** One part of what is used: its name, how much, and its colour (a CSS colour or token). */
@@ -8,20 +9,6 @@ export interface UsagePart {
   readonly label: string
   readonly value: number
   readonly colour: string
-}
-
-const BYTES = ["bytes", "KB", "MB", "GB", "TB"] as const
-const ONE_DECIMAL = new Intl.NumberFormat("en", { maximumFractionDigits: 1 })
-
-/** Bytes as people read them, in powers of 1024: "0 bytes", "412 KB", "1.3 GB". */
-export const formatBytes = (bytes: number): string => {
-  let value = bytes
-  let unit = 0
-  while (value >= 1024 && unit < BYTES.length - 1) {
-    value /= 1024
-    unit += 1
-  }
-  return `${unit === 0 ? value : ONE_DECIMAL.format(value)} ${BYTES[unit]}`
 }
 
 function Segment({ part, limit }: { readonly part: UsagePart; readonly limit: number }) {
@@ -44,7 +31,7 @@ function Dot({ colour }: { readonly colour: string }) {
 export function UsageBar({
   parts,
   limit,
-  format = formatBytes,
+  format = numbers.bytes,
   label = "Storage used",
   className
 }: {

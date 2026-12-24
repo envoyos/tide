@@ -88,7 +88,7 @@ function Body({ audience }: { readonly audience: Audience }) {
           ) :
           (
             <section key={dimension} aria-label={label} className="flex min-w-0 flex-col gap-3">
-              <h3 className="text-[12px] leading-4 font-semibold tracking-[0.06em] text-fg-subtle uppercase">
+              <h3 className="text-[13px] leading-[18px] font-semibold text-fg-muted">
                 {label}
               </h3>
               <Breakdown audience={audience} dimension={dimension} label={label} />

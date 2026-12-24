@@ -1,10 +1,15 @@
 import { Meter, MeterIndicator, MeterTrack } from "@ui-sdk/react/meter"
 import { CircleAlertIcon, CircleCheckIcon } from "lucide-react"
 
+import { numbers } from "../../format.ts"
 import { cn } from "../../lib/cn.ts"
 import { Figure } from "../figure.tsx"
 
-const COUNT = new Intl.NumberFormat("en")
+// "Gain 1 follower a day to reach it": the daily gain, rounded up, as an instruction.
+const neededWords = (perDay: number) => {
+  const followers = Math.ceil(perDay)
+  return `Gain ${numbers.number(followers)} ${followers === 1 ? "follower" : "followers"} a day to reach it`
+}
 
 /**
  * A follower goal and how it is going: where the account is against the target, a bar of the way done, the date,
@@ -38,7 +43,7 @@ export function GoalProgress({
           <span className="text-[22px] leading-7 font-semibold tracking-[-0.02em] text-fg">
             {current === null ? "–" : <Figure value={current} compact={false} />}
           </span>{" "}
-          of {COUNT.format(target)}
+          of {numbers.number(target)}
         </span>
         {onTrack === null ? null : (
           <span
@@ -65,7 +70,7 @@ export function GoalProgress({
           null :
           (
             <span>
-              {neededPerDay === 0 ? "Reached" : `${COUNT.format(Math.ceil(neededPerDay))} a day from here`}
+              {neededPerDay === 0 ? "Reached" : neededWords(neededPerDay)}
             </span>
           )}
       </p>

@@ -180,7 +180,7 @@ export function TableHead({ className, sort, onSort, numeric = false, children, 
       {...props}
       aria-sort={sort}
       className={cn(
-        "h-11 border-b border-hairline px-4 text-left align-middle text-[11px] leading-[13px] font-semibold tracking-[0.04em] whitespace-nowrap text-fg-subtle uppercase",
+        "h-11 border-b border-hairline px-4 text-left align-middle text-[12px] leading-4 font-semibold whitespace-nowrap text-fg-subtle",
         numeric && "text-right",
         className
       )}
@@ -191,7 +191,7 @@ export function TableHead({ className, sort, onSort, numeric = false, children, 
             type="button"
             onClick={onSort}
             className={cn(
-              "group/sort -mx-1.5 inline-flex items-center gap-1 rounded-xs px-1.5 py-1 font-semibold tracking-[inherit] uppercase transition-colors hover:text-fg focus-ring data-[sort=ascending]:text-fg data-[sort=descending]:text-fg",
+              "group/sort -mx-1.5 inline-flex items-center gap-1 rounded-xs px-1.5 py-1 font-semibold transition-colors hover:text-fg focus-ring data-[sort=ascending]:text-fg data-[sort=descending]:text-fg",
               // The arrow leads in a numeric column, so the label lines up with the right-aligned numbers.
               numeric && "flex-row-reverse"
             )}

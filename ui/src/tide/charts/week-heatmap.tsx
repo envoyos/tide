@@ -1,5 +1,7 @@
 import { type KeyboardEvent, useCallback, useMemo, useRef, useState } from "react"
 
+import { useFormat } from "../../format-provider.tsx"
+import type { Format } from "../../format.ts"
 import { cn } from "../../lib/cn.ts"
 
 /** An hour of the week: 0 (Sunday) to 6, 0 to 23. */
@@ -20,7 +22,14 @@ const LONG = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", 
 /** Five steps of one hue, light to strong: few steps read apart, more blur (dataviz: ≤ 7 classes). */
 const STEPS = [10, 28, 48, 70, 100] as const
 
-const hourLabel = (hour: number) => `${String(hour).padStart(2, "0")}:00`
+const RANKS = ["Best", "Second best", "Third best"] as const
+
+// "Best: Monday 21:00", "Tuesday 9 PM": the hour on the owner's clock, led by its rank among the best times.
+const slotWords = (weekday: number, hour: number, rank: number | undefined, format: Format) => {
+  const slot = `${LONG[weekday]} ${format.clock(hour * 60, { hourOnly: true })}`
+  if (rank === undefined) return slot
+  return `${RANKS[rank - 1] ?? `Best ${rank}`}: ${slot}`
+}
 
 const stepOf = (activity: number, peak: number) =>
   peak <= 0 ? -1 : Math.min(STEPS.length - 1, Math.floor((activity / peak) * STEPS.length - 1e-9))
@@ -55,13 +64,12 @@ function HeatCell({ weekday, hour, value, peak, rank, active, reading, onRead, o
   const read = useCallback(() => onRead(weekday, hour), [hour, onRead, weekday])
   const style = useMemo(() => ({ background: fillOf(stepOf(value, peak)) }), [peak, value])
   const share = peak <= 0 ? 0 : Math.round((value / peak) * 100)
+  const format = useFormat()
   return (
     <td
       data-cell={weekday * 24 + hour}
       tabIndex={active ? 0 : -1}
-      aria-label={`${LONG[weekday]} ${hourLabel(hour)}, ${share}% of the busiest hour${
-        rank === undefined ? "" : `, best time ${rank}`
-      }`}
+      aria-label={`${slotWords(weekday, hour, rank, format)}, ${share}% of the busiest hour`}
       onPointerEnter={read}
       onFocus={read}
       onKeyDown={onKey}
@@ -107,6 +115,7 @@ export function WeekHeatmap({
   const ranks = useMemo(() => new Map(best.map((slot, index) => [key(slot), index + 1])), [best])
   const [active, setActive] = useState<WeekHour>(() => best[0] ?? { weekday: 1, hour: 9 })
   const [reading, setReading] = useState(false)
+  const format = useFormat()
   const table = useRef<HTMLTableElement>(null)
 
   const read = useCallback((weekday: number, hour: number) => {
@@ -148,7 +157,9 @@ export function WeekHeatmap({
             </th>
             {HOURS.map((hour) => (
               <th key={hour} className="p-0 text-start text-[11px] leading-4 font-normal text-fg-subtle tabular">
-                {hour % 6 === 0 ? String(hour).padStart(2, "0") : ""}
+                {hour % 6 !== 0 ? "" : format.settings.hourCycle === "h12" ?
+                  format.clock(hour * 60, { hourOnly: true }) :
+                  String(hour).padStart(2, "0")}
               </th>
             ))}
           </tr>
@@ -180,9 +191,8 @@ export function WeekHeatmap({
 
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-[13px] leading-[18px]">
         <output aria-live="polite" className="min-h-[18px] text-fg-muted">
-          <span className="font-medium text-fg">{LONG[active.weekday]} {hourLabel(active.hour)}</span>
+          <span className="font-medium text-fg">{slotWords(active.weekday, active.hour, rank, format)}</span>
           {`, ${share}% of the busiest hour`}
-          {rank === undefined ? null : <span className="font-medium text-fg">{`, best time ${rank}`}</span>}
         </output>
         <span aria-hidden="true" className="flex items-center gap-1.5 text-[12px] text-fg-subtle">
           Less

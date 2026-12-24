@@ -663,7 +663,7 @@ export function DataTable<TData extends RowData>({
                               ? "descending"
                               : undefined}
                             className={cn(
-                              "h-10 bg-bg-2/90 px-3 text-[11px] sm:first:pl-4 sm:last:pr-4 font-semibold tracking-[0.06em] whitespace-nowrap text-fg-subtle uppercase shadow-[inset_0_-1px_0_var(--color-border)] backdrop-blur-md",
+                              "h-10 bg-bg-2/90 px-3 text-[12px] sm:first:pl-4 sm:last:pr-4 font-semibold whitespace-nowrap text-fg-subtle shadow-[inset_0_-1px_0_var(--color-border)] backdrop-blur-md",
                               // On phones the header row is a sort bar: the select-all box, then the sortable columns.
                               "max-sm:flex max-sm:h-8 max-sm:shrink-0 max-sm:items-center max-sm:bg-transparent max-sm:px-0 max-sm:shadow-none max-sm:backdrop-blur-none",
                               header.column.id === "select" && "w-12 pr-0 max-sm:w-auto max-sm:pr-1",

@@ -21,13 +21,13 @@ import * as AsyncResult from "effect/reactivity/AsyncResult"
 import {
   CheckIcon,
   LayersIcon,
-  LogOutIcon,
   MessageCircleIcon,
   MonitorIcon,
   MoonIcon,
   RefreshCwIcon,
   SettingsIcon,
-  SunIcon
+  SunIcon,
+  UserCogIcon
 } from "lucide-react"
 import { type ReactNode, useCallback, useMemo, useState } from "react"
 import { accountsAtom, accountScopeAtom } from "../../../atoms/accounts.ts"
@@ -54,7 +54,7 @@ const ALL_KEYWORDS = ["all", "every", "accounts"]
 const ALL_ICON = <LayersIcon />
 const ACCOUNT_SETTINGS = "account-settings"
 const ACCOUNT_SETTINGS_KEYWORDS = ["passkeys", "sessions"]
-const ACCOUNT_SETTINGS_ICON = <LogOutIcon />
+const ACCOUNT_SETTINGS_ICON = <UserCogIcon />
 const LINK_ICON = <SettingsIcon />
 const ASK = "action:ask"
 const ASK_KEYWORDS = ["question", "chat", "agent"]
