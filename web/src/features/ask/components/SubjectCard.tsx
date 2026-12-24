@@ -1,3 +1,8 @@
+/**
+ * The card naming what an Ask conversation is about.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { useAtomValue } from "@effect/atom-react/Hooks"
 import type { Subject } from "@envoyos/tide-domain/ask/Conversation"
 import { postIdOfLink } from "@envoyos/tide-domain/ask/Subjects"
@@ -9,6 +14,7 @@ import * as Option from "effect/Option"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { ImageIcon, LinkIcon, TextQuoteIcon, XIcon } from "lucide-react"
 import { type ReactNode, useMemo, useState } from "react"
+
 import { draftImagesAtom } from "../../../atoms/draftImages.ts"
 import { targetPostAtom } from "../../../atoms/posts.ts"
 import { appName } from "../../../lib/identity.ts"
@@ -81,6 +87,7 @@ function CapturedPost({ id, children, onClear }: {
       </div>
     )
   }
+
   return children
 }
 
@@ -91,12 +98,16 @@ function Screenshot({ id, onClear }: { readonly id: MediaId; readonly onClear: (
     () => url === undefined ? IMAGE : <img src={url} alt="" className="size-full object-cover" />,
     [url]
   )
+
   return <Line icon={thumbnail} onClear={onClear}>Your screenshot</Line>
 }
 
 /**
  * What a conversation is about, at the top of the sheet: a captured post as its card, a link (as the post when tide
  * captured it), your screenshot, or the text you pasted. Before the conversation starts, ✕ clears it.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
  */
 export function SubjectCard({ subject, uploading, onClear }: {
   readonly subject: Subject | null
@@ -106,6 +117,7 @@ export function SubjectCard({ subject, uploading, onClear }: {
 }) {
   if (uploading) return <Line icon={UPLOADING} onClear={undefined}>Uploading your screenshot</Line>
   if (subject === null) return null
+
   switch (subject._tag) {
     case "Post":
       return (
@@ -120,6 +132,7 @@ export function SubjectCard({ subject, uploading, onClear }: {
         </Line>
       )
       const postId = Option.getOrNull(postIdOfLink(subject.url))
+
       return postId === null ? line : <CapturedPost onClear={onClear} id={postId}>{line}</CapturedPost>
     }
     case "Screenshot":

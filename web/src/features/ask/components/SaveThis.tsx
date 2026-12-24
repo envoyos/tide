@@ -1,12 +1,21 @@
+/**
+ * The "Save this?" memory proposal inside an Ask turn.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import type { MemoryEntry } from "@envoyos/tide-domain/memory/Memory"
 import { ProposalRow } from "@envoyos/tide-ui/tide/memory/proposal-row"
 import { CircleCheckIcon, CircleMinusIcon } from "lucide-react"
 import { useCallback, useState } from "react"
+
 import { useMemoryMove } from "../../../hooks/useMemoryMove.ts"
 
 /**
  * A memory Ask proposed ("Save this?"): Accept, Edit then accept, or Reject, through memory's own moves. Once decided
  * it says so in a line, since the conversation keeps the entry as it was proposed.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
  */
 export function SaveThis({ entry }: { readonly entry: MemoryEntry }) {
   const run = useMemoryMove()
@@ -17,6 +26,7 @@ export function SaveThis({ entry }: { readonly entry: MemoryEntry }) {
     }), [entry.id, run])
   const reject = useCallback((why?: string) => {
     const move = { _tag: "Reject", id: entry.id, ...(why === undefined ? {} : { why }) } as const
+
     return run(move, "Couldn't turn it down").then((dropped) => {
       if (dropped) setDecided("dropped")
     })
@@ -31,6 +41,7 @@ export function SaveThis({ entry }: { readonly entry: MemoryEntry }) {
 
   if (decided !== null || entry.status !== "proposed") {
     const saved = decided === "saved" || (decided === null && entry.status === "active")
+
     return (
       <p className="flex items-center gap-2 text-[13px] leading-[18px] text-fg-muted">
         {saved ?
@@ -42,6 +53,7 @@ export function SaveThis({ entry }: { readonly entry: MemoryEntry }) {
       </p>
     )
   }
+
   return (
     <ProposalRow
       entry={entry}

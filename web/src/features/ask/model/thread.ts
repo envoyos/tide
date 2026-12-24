@@ -1,7 +1,10 @@
-import { appName } from "../../../lib/identity.ts"
-// A conversation as the sheet shows it: your messages, and Tide's turns (every model round between two of yours,
-// merged) as blocks in the order they arrived: text, the tools it used, angle cards and "Save this?". Built from the
-// stored thread, then from a run's AG-UI events, the same way, so a turn reads the same before and after a reload.
+/**
+ * A conversation as the sheet shows it: your messages, and Tide's turns (every model round between two of yours,
+ * merged) as blocks in the order they arrived: text, the tools it used, angle cards and "Save this?". Built from the
+ * stored thread, then from a run's AG-UI events, the same way, so a turn reads the same before and after a reload.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import {
   type Angle,
   ANGLES_EVENT,
@@ -16,7 +19,14 @@ import * as Option from "effect/Option"
 import * as Predicate from "effect/Predicate"
 import * as Schema from "effect/Schema"
 
-/** A tool the model called: what it asked (while streaming, the arguments' text so far) and what came back. */
+import { appName } from "../../../lib/identity.ts"
+
+/**
+ * A tool the model called: what it asked (while streaming, the arguments' text so far) and what came back.
+ * @stability unstable
+ * @category models
+ * @since 0.0.1
+ */
 export interface ToolRow {
   readonly id: string
   readonly name: string
@@ -25,18 +35,37 @@ export interface ToolRow {
   readonly result: unknown
 }
 
+/**
+ * One piece of a Tide turn, in the order it arrived: streamed text, a group of tool calls, angle cards or a memory
+ * proposal. `id` is stable for the turn's life, so React keeps each block's state while the turn streams.
+ * @stability unstable
+ * @category models
+ * @since 0.0.1
+ */
 export type Block =
   | { readonly _tag: "Text"; readonly id: string; readonly text: string }
   | { readonly _tag: "Tools"; readonly id: string; readonly rows: ReadonlyArray<ToolRow> }
   | { readonly _tag: "Angles"; readonly id: string; readonly angles: ReadonlyArray<Angle> }
   | { readonly _tag: "Proposal"; readonly id: string; readonly entry: MemoryEntry }
 
+/**
+ * A message the owner sent.
+ * @stability unstable
+ * @category models
+ * @since 0.0.1
+ */
 export interface YouTurn {
   readonly _tag: "You"
   readonly id: string
   readonly text: string
 }
 
+/**
+ * Tide's answer to one message: every model round until the next message, merged into blocks.
+ * @stability unstable
+ * @category models
+ * @since 0.0.1
+ */
 export interface TideTurn {
   readonly _tag: "Tide"
   readonly id: string
@@ -47,11 +76,23 @@ export interface TideTurn {
   readonly error: string | null
 }
 
+/**
+ * One entry of a conversation, as the sheet lists it.
+ * @stability unstable
+ * @category models
+ * @since 0.0.1
+ */
 export type Turn = YouTurn | TideTurn
 
 /** The angles call shows as cards, never as a tool line. */
 const ANGLES_TOOL = "angles_show"
 
+/**
+ * Creates the turn a run fills in as its events stream: no blocks yet, `streaming`.
+ * @stability unstable
+ * @category constructors
+ * @since 0.0.1
+ */
 export const emptyTurn = (id: string): TideTurn => ({ _tag: "Tide", id, blocks: [], status: "streaming", error: null })
 
 const blockId = (turn: TideTurn) => `${turn.id}:${turn.blocks.length}`
@@ -62,15 +103,18 @@ const addText = (turn: TideTurn, text: string): TideTurn => {
   if (last?._tag === "Text") {
     return { ...turn, blocks: [...turn.blocks.slice(0, -1), { ...last, text: `${last.text}\n\n${text}` }] }
   }
+
   return { ...turn, blocks: [...turn.blocks, { _tag: "Text", id: blockId(turn), text }] }
 }
 
 const addTool = (turn: TideTurn, row: ToolRow): TideTurn => {
   if (row.name === ANGLES_TOOL) return turn
+
   const last = turn.blocks.at(-1)
   if (last?._tag === "Tools") {
     return { ...turn, blocks: [...turn.blocks.slice(0, -1), { ...last, rows: [...last.rows, row] }] }
   }
+
   return { ...turn, blocks: [...turn.blocks, { _tag: "Tools", id: blockId(turn), rows: [row] }] }
 }
 
@@ -82,12 +126,14 @@ const updateRows = (turn: TideTurn, update: (row: ToolRow) => ToolRow): TideTurn
 const addAngles = (turn: TideTurn, toolCallId: string, angles: ReadonlyArray<Angle>): TideTurn => {
   const id = `angles:${toolCallId}`
   if (turn.blocks.some((block) => block.id === id)) return turn
+
   return { ...turn, blocks: [...turn.blocks, { _tag: "Angles", id, angles }] }
 }
 
 const addProposal = (turn: TideTurn, entry: MemoryEntry): TideTurn => {
   const id = `memory:${entry.id}`
   if (turn.blocks.some((block) => block.id === id)) return turn
+
   return { ...turn, blocks: [...turn.blocks, { _tag: "Proposal", id, entry }] }
 }
 
@@ -100,6 +146,7 @@ const settle = (turn: TideTurn, status: TideTurn["status"], error: string | null
     { ...turn, blocks },
     (row) => row.state === "running" ? { ...row, state: status === "done" ? "done" : "failed" } : row
   )
+
   return { ...ended, status, error }
 }
 
@@ -108,13 +155,19 @@ const parseJson = (text: string): unknown =>
 
 const isFailure = (event: AgUiSchema.ToolCallResultEvent): boolean => {
   const marker = event.metadata?.["effect/ai"]
+
   return Predicate.hasProperty(marker, "isFailure") && marker.isFailure === true
 }
 
 const decodeAngles = Schema.decodeUnknownOption(Schema.toCodecJson(AnglesEvent))
 const decodeProposal = Schema.decodeUnknownOption(Schema.toCodecJson(MemoryProposalEvent))
 
-/** The thread as stored, oldest first: each assistant message (one model round) joins the turn before it. */
+/**
+ * The thread as stored, oldest first: each assistant message (one model round) joins the turn before it.
+ * @stability unstable
+ * @category converting
+ * @since 0.0.1
+ */
 export const turnsOf = (messages: ReadonlyArray<Message>): Array<Turn> => {
   const turns: Array<Turn> = []
   for (const message of messages) {
@@ -168,19 +221,27 @@ export const turnsOf = (messages: ReadonlyArray<Message>): Array<Turn> => {
     if (last?._tag === "Tide") turns[turns.length - 1] = settled
     else turns.push(settled)
   }
+
   return turns
 }
 
-/** A turn after one more event of its run. */
+/**
+ * A turn after one more event of its run.
+ * @stability unstable
+ * @category transforming
+ * @since 0.0.1
+ */
 export const applyEvent = (turn: TideTurn, event: AgUiSchema.Event): TideTurn => {
   switch (event.type) {
     case "TEXT_MESSAGE_START": {
       const last = turn.blocks.at(-1)
+
       return last?._tag === "Text" && last.text !== "" ? addText(turn, "") : turn
     }
     case "TEXT_MESSAGE_CONTENT": {
       const last = turn.blocks.at(-1)
       if (last?._tag !== "Text") return addText(turn, event.delta)
+
       return { ...turn, blocks: [...turn.blocks.slice(0, -1), { ...last, text: last.text + event.delta }] }
     }
     case "TOOL_CALL_START":
@@ -210,6 +271,7 @@ export const applyEvent = (turn: TideTurn, event: AgUiSchema.Event): TideTurn =>
     case "TOOL_CALL_RESULT": {
       const result = typeof event.content === "string" ? parseJson(event.content) : null
       const state = isFailure(event) ? "failed" : "done"
+
       return updateRows(turn, (row) => row.id === event.toolCallId ? { ...row, state, result } : row)
     }
     case "CUSTOM":
@@ -225,6 +287,7 @@ export const applyEvent = (turn: TideTurn, event: AgUiSchema.Event): TideTurn =>
           onSome: ({ entry }) => addProposal(turn, entry)
         })
       }
+
       return turn
     case "RUN_FINISHED":
       return settle(turn, event.outcome?.type === "cancelled" ? "interrupted" : "done", null)
@@ -235,7 +298,12 @@ export const applyEvent = (turn: TideTurn, event: AgUiSchema.Event): TideTurn =>
   }
 }
 
-/** A turn cut off on this side (Stop, or the connection dropped): what streamed stays, marked as interrupted. */
+/**
+ * A turn cut off on this side (Stop, or the connection dropped): what streamed stays, marked as interrupted.
+ * @stability unstable
+ * @category transforming
+ * @since 0.0.1
+ */
 export const interrupt = (turn: TideTurn, error: string | null): TideTurn =>
   settle(turn, error === null ? "interrupted" : "error", error)
 
@@ -244,7 +312,9 @@ const COUNT = new Intl.PluralRules("en")
 /** A field of a tool's parameters, when they have arrived whole. */
 const param = (params: unknown, key: string): string | null => {
   if (!Predicate.isObject(params) || !Predicate.hasProperty(params, key)) return null
+
   const value = params[key]
+
   return typeof value === "string" ? value : null
 }
 
@@ -253,6 +323,7 @@ const repliesIn = (result: unknown): number =>
     result.reduce<number>((sum, post) => {
       const thread = Predicate.hasProperty(post, "thread") ? post.thread : null
       const posts = Predicate.hasProperty(thread, "posts") && Array.isArray(thread.posts) ? thread.posts.length : 0
+
       return sum + Math.max(0, posts - 1)
     }, 0) :
     0
@@ -260,6 +331,9 @@ const repliesIn = (result: unknown): number =>
 /**
  * A tool call in words, done ("Read the post and 12 replies"), running ("Reading your memory for @maya") or failed
  * ("Couldn't finish reading the post"). `handleOf` names an account from its id or handle ("@maya").
+ * @stability unstable
+ * @category formatting
+ * @since 0.0.1
  */
 export const toolWords = (row: ToolRow, handleOf: (account: string) => string): string => {
   const account = param(row.params, "account")
@@ -272,8 +346,10 @@ export const toolWords = (row: ToolRow, handleOf: (account: string) => string): 
           row.params.posts.length :
           1
         if (posts > 1) return [`Read ${posts} posts`, `Reading ${posts} posts`]
+
         const replies = repliesIn(row.result)
         const more = replies === 0 ? "" : ` and ${replies} ${COUNT.select(replies) === "one" ? "reply" : "replies"}`
+
         return [`Read the post${more}`, "Reading the post"]
       }
       case "tide_context_get":
@@ -290,6 +366,7 @@ export const toolWords = (row: ToolRow, handleOf: (account: string) => string): 
           : [`Read about ${person}`, `Reading about ${person}`]
       case "tide_people_search": {
         const q = param(row.params, "q")
+
         return q === null ? ["Looked through your people", "Looking through your people"] : [
           `Searched your people for “${q}”`,
           `Searching your people for “${q}”`

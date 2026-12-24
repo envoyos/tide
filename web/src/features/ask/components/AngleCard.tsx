@@ -1,3 +1,8 @@
+/**
+ * An angle card in an Ask turn, with the moves that keep it, open it on X or edit it.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { useAtomSet } from "@effect/atom-react/Hooks"
 import type { Account } from "@envoyos/tide-domain/accounts/Account"
 import { type Angle, draftOfAngle } from "@envoyos/tide-domain/ask/Angles"
@@ -17,6 +22,7 @@ import * as Cause from "effect/Cause"
 import * as Exit from "effect/Exit"
 import * as Option from "effect/Option"
 import { useCallback, useState } from "react"
+
 import { askSheetAtom } from "../../../atoms/askSheet.ts"
 import { moveSuggestionAtom } from "../../../atoms/suggestions.ts"
 import { SuggestionEditor } from "../../../components/DraftEditor.tsx"
@@ -29,6 +35,9 @@ const NOT_KEPT = "Keep needs the post captured: open it in X while the extension
 /**
  * One angle Ask showed, with its moves: Use keeps it and opens X with it in a new tab, Keep keeps it for Home, and Edit
  * opens the editor, then keeps the owner's version.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
  */
 export function AngleCard({ angle, conversation, account, subject }: {
   readonly angle: Angle
@@ -96,6 +105,7 @@ export function AngleCard({ angle, conversation, account, subject }: {
               }
           )
         }
+
         return
       }
 
@@ -128,6 +138,7 @@ export function AngleCard({ angle, conversation, account, subject }: {
   const use = useCallback(() => {
     if (!keepable) return void copy()
     if (kept === null) return void keep(true, edited)
+
     const url = openInX({ kind: kept.kind, draft: effectiveDraft(kept), targetPostId: kept.targetPostId })
     if (url !== null) window.open(url, "_blank", "noopener,noreferrer")
   }, [copy, edited, keep, keepable, kept])
@@ -139,6 +150,7 @@ export function AngleCard({ angle, conversation, account, subject }: {
       setEditing(null)
       if (!keepable) {
         setEdited(draft)
+
         return true
       }
 
@@ -150,12 +162,14 @@ export function AngleCard({ angle, conversation, account, subject }: {
     return move({ _tag: "Edit", id: kept.id, draft }).then((exit) => {
       if (Exit.isFailure(exit)) {
         toast.error({ title: "That edit wasn't saved", description: "Try again in a moment." })
+
         return false
       }
 
       setEditing(null)
       setEdited(draft)
       toast.success({ title: "Edit saved" })
+
       return true
     })
   }, [keep, keepable, kept, move])

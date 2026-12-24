@@ -1,9 +1,15 @@
+/**
+ * The sheet that holds an Ask conversation over any screen.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { useAtom, useAtomValue } from "@effect/atom-react/Hooks"
 import type { Account } from "@envoyos/tide-domain/accounts/Account"
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@envoyos/tide-ui/sheet"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { useCallback, useState } from "react"
 import { useMediaQuery } from "usehooks-ts"
+
 import { accountsAtom, scopedAccountsAtom } from "../../../atoms/accounts.ts"
 import { type AskOpening, askSheetAtom } from "../../../atoms/askSheet.ts"
 import { AppMark } from "../../../components/Brand.tsx"
@@ -17,6 +23,9 @@ const NO_ACCOUNTS: ReadonlyArray<Account> = []
 /**
  * Ask tide, in a sheet mounted once for every screen: from the right on a desktop, from the bottom on a phone. It
  * opens through `askSheetAtom`, on a new conversation (about a post, for an account) or a past one.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
  */
 export function AskSheetPanel() {
   const [opening, setOpening] = useAtom(askSheetAtom)

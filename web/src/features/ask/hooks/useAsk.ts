@@ -1,3 +1,8 @@
+/**
+ * The state and moves of one Ask conversation: loading a past thread, starting a new one and streaming each turn.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { useAtomSet } from "@effect/atom-react/Hooks"
 import type { Subject } from "@envoyos/tide-domain/ask/Conversation"
 import { NotFound } from "@envoyos/tide-domain/Errors"
@@ -7,11 +12,19 @@ import type * as AgUiSchema from "effect/ai/AgUiSchema"
 import * as Cause from "effect/Cause"
 import * as Option from "effect/Option"
 import { useCallback, useEffect, useRef, useState } from "react"
+
 import type { AskOpening } from "../../../atoms/askSheet.ts"
 import { appName } from "../../../lib/identity.ts"
 import { cancelRunAtom, runAtom, startAtom, threadAtom } from "../atoms/ask.ts"
 import { applyEvent, emptyTurn, interrupt, type TideTurn, type Turn, turnsOf } from "../model/thread.ts"
 
+/**
+ * One conversation as `useAsk` holds it: what it is about, whether its past thread has loaded, its turns, and the run
+ * streaming now.
+ * @stability unstable
+ * @category models
+ * @since 0.0.1
+ */
 export interface AskState {
   readonly title?: string
   /** `null` until the first message starts a conversation. */
@@ -46,6 +59,7 @@ const fresh = (opening: AskOpening, account: AccountId | null): AskState =>
 const updateLast = (state: AskState, update: (turn: TideTurn) => TideTurn): AskState => {
   const last = state.turns.at(-1)
   if (last?._tag !== "Tide") return state
+
   return { ...state, turns: [...state.turns.slice(0, -1), update(last)] }
 }
 
@@ -53,6 +67,9 @@ const updateLast = (state: AskState, update: (turn: TideTurn) => TideTurn): AskS
  * A conversation with Ask tide: a past one read whole when it opens, or a new one that starts on the first message
  * (about `opening`'s subject, for its account). Each message streams one turn over AG-UI, one at a time; Stop cuts it
  * off and Try again sends the last message again.
+ * @stability unstable
+ * @category hooks
+ * @since 0.0.1
  */
 export function useAsk(opening: AskOpening, defaultAccount: AccountId | null) {
   const loadThread = useAtomSet(threadAtom, { mode: "promise" })
@@ -87,6 +104,7 @@ export function useAsk(opening: AskOpening, defaultAccount: AccountId | null) {
         if (current) setState((now) => now.conversationId === id ? { ...now, load } : now)
       }
     )
+
     return () => {
       current = false
     }
@@ -147,6 +165,7 @@ export function useAsk(opening: AskOpening, defaultAccount: AccountId | null) {
 
       const id = started.value.id
       setState((now) => ({ ...now, conversationId: id }))
+
       return stream(id)
     })
   }, [opening, run, start, state.account, state.conversationId, state.runId, state.subject])

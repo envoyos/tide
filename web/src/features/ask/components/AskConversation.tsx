@@ -1,3 +1,8 @@
+/**
+ * One Ask conversation: its subject, the streamed thread and the composer, shared by the sheet and the page.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { useAtomRefresh, useAtomSet, useAtomValue } from "@effect/atom-react/Hooks"
 import type { Account } from "@envoyos/tide-domain/accounts/Account"
 import type { Angle } from "@envoyos/tide-domain/ask/Angles"
@@ -19,6 +24,7 @@ import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { ArrowLeftIcon, ArrowUpRightIcon } from "lucide-react"
 import { type ClipboardEvent, useCallback, useLayoutEffect, useMemo, useRef, useState } from "react"
 import { useEventListener, useInterval } from "usehooks-ts"
+
 import type { AskOpening } from "../../../atoms/askSheet.ts"
 import { modelsStatusAtom } from "../../../atoms/models.ts"
 import { AccountPicker } from "../../../components/AccountPicker.tsx"
@@ -61,6 +67,9 @@ const FOLLOW_WITHIN = 80
  * One conversation with Ask tide: what it's about and which account it's for (both changeable until the
  * first message), the thread streaming in, and the composer. Pasting an X link or a screenshot into the empty
  * composer of a new conversation makes it the subject.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
  */
 export function AskConversation({ opening, accounts, defaultAccount, page = false }: {
   readonly page?: boolean
@@ -114,11 +123,13 @@ export function AskConversation({ opening, accounts, defaultAccount, page = fals
       void upload(file).then((exit) => {
         setUploading(false)
         if (Exit.isSuccess(exit)) return chooseSubject({ _tag: "Screenshot", mediaId: exit.value })
+
         toast.error({
           title: "That screenshot didn't upload",
           description: uploadProblem(Option.getOrUndefined(Cause.findErrorOption(exit.cause)))
         })
       })
+
       return
     }
     const text = event.clipboardData.getData("text").trim()
@@ -149,6 +160,7 @@ export function AskConversation({ opening, accounts, defaultAccount, page = fals
   const answered = turns.some((turn) => turn._tag === "Tide" && turn.status === "done")
   const starterLabels = useMemo(() => starters === STARTERS ? STARTER_LABELS : Object.keys(starters), [starters])
   const canChoose = !started && turns.length === 0 && state.load !== "loading"
+
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       {page && (
@@ -253,6 +265,7 @@ export function AskConversation({ opening, accounts, defaultAccount, page = fals
 
 function Starter({ label, onPick }: { readonly label: string; readonly onPick: (label: string) => void }) {
   const pick = useCallback(() => onPick(label), [label, onPick])
+
   return (
     <button
       type="button"

@@ -1,3 +1,8 @@
+/**
+ * The Asks screen: past conversations with Ask, by where they started, and the delete that removes one.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { useAtomSet, useAtomValue } from "@effect/atom-react/Hooks"
 import type { ModelsStatus } from "@envoyos/tide-domain/api/ModelsApi"
 import type { Conversation, Subject } from "@envoyos/tide-domain/ask/Conversation"
@@ -26,6 +31,7 @@ import * as Exit from "effect/Exit"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { MessagesSquareIcon, SearchIcon, SquarePenIcon, Trash2Icon } from "lucide-react"
 import { type ChangeEvent, useCallback, useMemo, useState } from "react"
+
 import { accountsAtom } from "../../../atoms/accounts.ts"
 import { askSheetAtom } from "../../../atoms/askSheet.ts"
 import { AppMark } from "../../../components/Brand.tsx"
@@ -64,6 +70,7 @@ const MORE = <Skeleton loading label="Loading more asks">{SAMPLE_ROW}</Skeleton>
 
 const subjectWords = (subject: Subject | null): string => {
   if (subject === null) return "Conversation"
+
   switch (subject._tag) {
     case "Post":
       return "Post"
@@ -91,6 +98,7 @@ function Row(
   const title = conversation.title || "Untitled conversation"
   const updated = DateTime.toDate(conversation.updatedAt)
   const format = useFormat()
+
   return (
     <li className="group flex min-w-0 items-center rounded-2xl pe-2 hover:bg-hover focus-within:bg-hover">
       <Link
@@ -154,7 +162,12 @@ function Row(
 
 const askWords = (status: ModelsStatus) => askRestriction(status)?.message ?? null
 
-/** Past conversations with Ask tide, newest first, each with its title, what it was about and when; one opens the sheet. */
+/**
+ * Past conversations with Ask tide, newest first, each with its title, what it was about and when; one opens the sheet.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function AsksScreen() {
   const [source, setSource] = useState("outsideX")
   const list = usePaged(conversationsAtom.pages, conversationsAtom.page, source)
