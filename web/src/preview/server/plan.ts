@@ -1,5 +1,9 @@
-// The mock API's plan group: week plans built as the server builds them (scheduled suggestions and posts made, with
-// the posting limits' warnings), and the next good hours to post.
+/**
+ * The mock API's plan group: week plans built as the server builds them (scheduled suggestions and posts made, with the
+ * posting limits' warnings), and the next good hours to post.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { TideApi } from "@envoyos/tide-domain/Api"
 import type { SuggestionId } from "@envoyos/tide-domain/Ids"
 import { weekFrom, weekOf, WeekPlan, type WeekPost } from "@envoyos/tide-domain/plan/Plan"
@@ -17,6 +21,12 @@ import { Preview } from "./Preview.ts"
 
 const DAY = 86_400_000
 
+/**
+ * The plan group's handlers: the next good hours to post, and a week's plan with the posting limits' warnings.
+ * @stability unstable
+ * @category layers
+ * @since 0.0.1
+ */
 export const PlanGroupLive = HttpApiBuilder.group(
   TideApi,
   "plan",

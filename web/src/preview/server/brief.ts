@@ -1,5 +1,9 @@
-// The mock API's morning brief: an account's day from what the world holds, with the sections the server computes and
-// the last finished cycle's summary.
+/**
+ * The mock API's morning brief: an account's day from what the world holds, with the sections the server computes and
+ * the last finished cycle's summary.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { TideApi } from "@envoyos/tide-domain/Api"
 import { BriefFacts, type BriefSection } from "@envoyos/tide-domain/brief/Brief"
 import type { AccountId } from "@envoyos/tide-domain/Ids"
@@ -65,6 +69,13 @@ const factsOf = (world: World, account: AccountId, day: Day): BriefFacts => {
   })
 }
 
+/**
+ * The brief group's handler, building an account's day from the world. A day not given is today in the person's time
+ * zone.
+ * @stability unstable
+ * @category layers
+ * @since 0.0.1
+ */
 export const BriefGroupLive = HttpApiBuilder.group(
   TideApi,
   "brief",

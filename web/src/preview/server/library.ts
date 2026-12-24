@@ -1,5 +1,9 @@
-// The mock API's reads of what was captured: posts (search, detail, thread, feed, trending, saved) and the
-// mentions (replies, mentions and quotes, X's notifications). People are `people.ts`.
+/**
+ * The mock API's reads of what was captured: posts (search, detail, thread, feed, trending, saved) and the mentions
+ * (replies, mentions and quotes, X's notifications). People are `people.ts`.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { TideApi } from "@envoyos/tide-domain/Api"
 import { NotFound } from "@envoyos/tide-domain/Errors"
 import type { AccountId } from "@envoyos/tide-domain/Ids"
@@ -220,4 +224,10 @@ const MentionsHandlers = HttpApiBuilder.group(
   })
 )
 
+/**
+ * The library and mentions groups' handlers. A read for an account the person doesn't have answers `NotFound`.
+ * @stability unstable
+ * @category layers
+ * @since 0.0.1
+ */
 export const LibraryGroupsLive = Layer.mergeAll(LibraryHandlers, MentionsHandlers)

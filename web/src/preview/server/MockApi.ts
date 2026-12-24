@@ -1,4 +1,8 @@
-// The mock API: `TideApi` served in the browser from the preview world, as a fetch handler.
+/**
+ * The mock API: `TideApi` served in the browser from the preview world, as a fetch handler.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { TideApi } from "@envoyos/tide-domain/Api"
 import * as HttpApiBuilder from "effect/http-api/HttpApiBuilder"
 import * as HttpRouter from "effect/http/HttpRouter"
@@ -24,6 +28,13 @@ import { SetupGroupsLive } from "./setup.ts"
 import { SuggestionsGroupLive } from "./suggestions.ts"
 import { WindowsGroupLive } from "./windows.ts"
 
+/**
+ * Builds a fetch handler that answers every `TideApi` endpoint from `store`'s world, behind the same middleware the
+ * server declares.
+ * @stability unstable
+ * @category constructors
+ * @since 0.0.1
+ */
 export const mockApi = (store: PreviewStore) => {
   const groups = Layer.mergeAll(
     SystemHandlers,

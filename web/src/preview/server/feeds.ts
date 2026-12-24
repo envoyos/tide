@@ -1,6 +1,10 @@
-// The mock API's feeds group: what X showed each account. Its For You mix over a window (followed, recommended and
-// promoted, the topics and the accounts X pushed), the trends it saw through the day, who X suggested it follow, and
-// how focused its own posts are.
+/**
+ * The mock API's feeds group: what X showed each account. Its For You mix over a window (followed, recommended and
+ * promoted, the topics and the accounts X pushed), the trends it saw through the day, who X suggested it follow, and
+ * how focused its own posts are.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { TideApi } from "@envoyos/tide-domain/Api"
 import { FeedMix, NicheScore, Recommended, TrendSeen } from "@envoyos/tide-domain/feeds/Feeds"
 import { nicheOf } from "@envoyos/tide-domain/feeds/Niche"
@@ -56,6 +60,12 @@ const TRENDS: Readonly<Record<CastAccount["topic"], ReadonlyArray<TrendSeed>>> =
   ]
 }
 
+/**
+ * The feeds group's handlers. An account with nothing captured has an empty mix and no trends or recommendations.
+ * @stability unstable
+ * @category layers
+ * @since 0.0.1
+ */
 export const FeedsHandlers = HttpApiBuilder.group(
   TideApi,
   "feeds",

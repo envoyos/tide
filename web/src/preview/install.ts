@@ -1,3 +1,9 @@
+/**
+ * Starts preview mode in a tab: the mock server behind `fetch`, fake uploads and sharing, the suggestion drip and the
+ * god mode panel.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import type { SuggestionKind } from "@envoyos/tide-domain/suggestions/Kinds"
 import * as Effect from "effect/Effect"
 
@@ -17,6 +23,13 @@ const SLOW_MS = 2_500
 const DRIP_MS = 30_000
 const DRIP_KINDS: ReadonlyArray<SuggestionKind> = ["reply", "post", "quote", "thread", "mentionReply"]
 
+/**
+ * Installs preview mode for `scenario`. Every `/tide/` and `/reviews/` request is answered by the mock server after the
+ * delay, hang or failure the panel sets for its area; any other request goes out as usual. Call it once a page.
+ * @stability unstable
+ * @category services
+ * @since 0.0.1
+ */
 export const install = (scenario: ScenarioId) => {
   const store = createPreviewStore(scenario, ACTIONS)
   const api = mockApi(store)

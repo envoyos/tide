@@ -1,4 +1,8 @@
-// Every action that changes the world, for the store to play saved ones again after a reload.
+/**
+ * Every action that changes the world, for the store to play saved ones again after a reload.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import type { ActionDef } from "./store.ts"
 import {
   deleteConversation,
@@ -44,6 +48,13 @@ import {
 } from "./world/setup.ts"
 import { addEmptyAccount, arriveSuggestion, clearInbox, publishNext, setCapture } from "./world/toggles.ts"
 
+/**
+ * The definitions of every preview action, by which the store plays saved actions again after a reload. A saved action
+ * missing here no longer plays, and the panel offers a reset.
+ * @stability unstable
+ * @category constants
+ * @since 0.0.1
+ */
 export const ACTIONS: ReadonlyArray<ActionDef> = [
   renameProfile,
   setPhoto,

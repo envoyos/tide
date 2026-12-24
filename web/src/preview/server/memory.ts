@@ -1,6 +1,10 @@
-// The mock API's memory: entries the person writes in the tab, kept as saved actions (`memoryActions.ts`) after the
-// checks the server makes, and the context agents read, written by the domain's `contextOf` from the world: the brief
-// from each account's profile until memory has one, as the server falls back today.
+/**
+ * The mock API's memory: entries the person writes in the tab, kept as saved actions (`memoryActions.ts`) after the
+ * checks the server makes, and the context agents read, written by the domain's `contextOf` from the world: the brief
+ * from each account's profile until memory has one, as the server falls back today.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { TideApi } from "@envoyos/tide-domain/Api"
 import { ContextAnswer, MemoryChange, MemoryDetail } from "@envoyos/tide-domain/api/MemoryApi"
 import { Conflict, InvalidRequest, NotFound } from "@envoyos/tide-domain/Errors"
@@ -29,6 +33,13 @@ import { Preview } from "./Preview.ts"
 
 const BRIEF_FIELDS = ["focus", "audience", "voice", "pillars", "avoid"] as const
 
+/**
+ * The memory group's handlers. Writes check an entry's status as the server does and answer `Conflict` when the change
+ * isn't allowed. Context is built by the domain's `contextOf`.
+ * @stability unstable
+ * @category layers
+ * @since 0.0.1
+ */
 export const MemoryGroupLive = HttpApiBuilder.group(
   TideApi,
   "memory",

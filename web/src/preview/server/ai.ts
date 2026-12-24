@@ -1,3 +1,9 @@
+/**
+ * The mock API's models group: the models' status and spend from the world, shaped by the panel's budget and off
+ * switches.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { TideApi } from "@envoyos/tide-domain/Api"
 import { ModelsStatus } from "@envoyos/tide-domain/api/ModelsApi"
 import { checkSpend, JOBS, ModelJob } from "@envoyos/tide-domain/models/Jobs"
@@ -10,6 +16,13 @@ import { Preview } from "./Preview.ts"
 const MICROS = 1_000_000
 const DAY = 86_400_000
 
+/**
+ * The models group's handlers. Out of budget reaches today's cap, models off turns every job off, and drafting off
+ * turns off every job but the small model's.
+ * @stability unstable
+ * @category layers
+ * @since 0.0.1
+ */
 export const AiGroupLive = HttpApiBuilder.group(
   TideApi,
   "models",

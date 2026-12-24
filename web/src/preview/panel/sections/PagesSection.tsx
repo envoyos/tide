@@ -1,3 +1,8 @@
+/**
+ * The panel's Go to tab: links to the pages worth reviewing, grouped by where they sit in the app.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { cn } from "@envoyos/tide-ui/lib/cn"
 import { ArrowRightIcon } from "lucide-react"
 import { useCallback, useEffect, useState } from "react"
@@ -95,6 +100,13 @@ function PageRow(
   )
 }
 
+/**
+ * Shows the pages to go to and marks the current one. Going to a page through the router keeps what the app holds, and
+ * a signed-out live stream signs back in first.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function PagesSection() {
   const store = usePreview()
   const [here, setHere] = useState(hereNow)

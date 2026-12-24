@@ -1,7 +1,11 @@
-// The mock of Tide's draft review routes (`/reviews/…`, outside `TideApi`, as on the server): the owner's list of
-// approved copies and their comments, an image read for the browser to prepare, an approval behind a new share link,
-// and a link revoked. The same rules and statuses as `server/src/modules/review`: off answers 403 to an approval and
-// 404 to an image, an unknown or closed draft 404, text the draft doesn't hold or a sixth copy 409.
+/**
+ * The mock of Tide's draft review routes (`/reviews/…`, outside `TideApi`, as on the server): the owner's list of
+ * approved copies and their comments, an image read for the browser to prepare, an approval behind a new share link,
+ * and a link revoked. The same rules and statuses as `server/src/modules/review`: off answers 403 to an approval and
+ * 404 to an image, an unknown or closed draft 404, text the draft doesn't hold or a sixth copy 409.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { MediaId, SuggestionId } from "@envoyos/tide-domain/Ids"
 import { Approval, Inventory, ReviewId, ReviewLink, reviewText } from "@envoyos/tide-domain/review/Review"
 import { mediaOf } from "@envoyos/tide-domain/suggestions/Draft"
@@ -126,6 +130,12 @@ const route = Effect.fnUntraced(function*(store: PreviewStore, request: Request)
   return status(404)
 })
 
-/** Answers a request to `/reviews/…` from the preview world. */
+/**
+ * Builds the answer to a request to `/reviews/…` from the preview world, with the server's statuses. The answer never
+ * fails: every refusal is a response.
+ * @stability unstable
+ * @category constructors
+ * @since 0.0.1
+ */
 export const reviewsHandler = (store: PreviewStore) => (request: Request): Effect.Effect<Response> =>
   route(store, request)

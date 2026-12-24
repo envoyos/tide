@@ -1,3 +1,9 @@
+/**
+ * The panel's World tab: changes to the preview world (new suggestions, cycles, growth events, captures) and the
+ * switches the mock server reads.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import type { SuggestionKind } from "@envoyos/tide-domain/suggestions/Kinds"
 import { NativeSelect, NativeSelectOption } from "@envoyos/tide-ui/native-select"
 import { type ChangeEvent, useCallback, useState } from "react"
@@ -26,6 +32,13 @@ const CAPTURE_STATES: ReadonlyArray<{ readonly value: CaptureState; readonly lab
 
 const DAY = 86_400_000
 
+/**
+ * Shows the controls that change the world and the switches the mock server reads. World changes are saved actions that
+ * a reset forgets; the switches are tab settings that outlast it.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function WorldSection() {
   const store = usePreview()
   const { world } = store

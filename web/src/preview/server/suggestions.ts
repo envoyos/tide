@@ -1,6 +1,11 @@
-// The mock API's suggestions and checks: lists and details from the world, every move checked against the lifecycle
-// as the server checks it (refused on purpose when the panel says so, after a moment, so the screens' rollback shows),
-// draft images uploaded to a made-up storage (`uploads.ts`), and the draft, timing, conflict and duplicate checks the server runs.
+/**
+ * The mock API's suggestions and checks: lists and details from the world, every move checked against the lifecycle as
+ * the server checks it (refused on purpose when the panel says so, after a moment, so the screens' rollback shows),
+ * draft images uploaded to a made-up storage (`uploads.ts`), and the draft, timing, conflict and duplicate checks the
+ * server runs.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { TideApi } from "@envoyos/tide-domain/Api"
 import {
   Created,
@@ -46,6 +51,13 @@ const FEEDBACK_WINDOW_MS = 7 * DAY
 /** How long a refused move waits before it's refused: long enough to see the move, then its rollback. */
 const REFUSAL_MS = 700
 
+/**
+ * The suggestions group's handlers. Every move is checked against the lifecycle. With refused moves on in the panel,
+ * each move waits 700 ms and answers `Conflict`.
+ * @stability unstable
+ * @category layers
+ * @since 0.0.1
+ */
 export const SuggestionsGroupLive = HttpApiBuilder.group(
   TideApi,
   "suggestions",

@@ -1,5 +1,9 @@
-// What the mock API answers beside a new suggestion, as the server's `Related` reads it: the open suggestions and own
-// posts that read alike, how old the post it answers is, and how many replies that post has.
+/**
+ * What the mock API answers beside a new suggestion, as the server's `Related` reads it: the open suggestions and own
+ * posts that read alike, how old the post it answers is, and how many replies that post has.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { Related } from "@envoyos/tide-domain/api/SuggestionsApi"
 import type { XPostId } from "@envoyos/tide-domain/Ids"
 import { similarity } from "@envoyos/tide-domain/matching/Similarity"
@@ -16,7 +20,13 @@ const POSTED_WINDOW_MS = 60 * 86_400_000
 const closest = <A extends { readonly similarity: number }>(items: ReadonlyArray<A>) =>
   items.filter((item) => item.similarity >= ALIKE).toSorted((a, b) => b.similarity - a.similarity).slice(0, LISTED)
 
-/** The facts beside a suggestion of `draft` answering `targetPostId`, at `now`. */
+/**
+ * Builds the facts beside a suggestion of `draft` answering `targetPostId`, at `now` in Unix milliseconds. It lists up
+ * to five open suggestions and own posts from the last 60 days that read at least half alike, most alike first.
+ * @stability unstable
+ * @category getters
+ * @since 0.0.1
+ */
 export const relatedOf = (world: World, draft: Draft, targetPostId: XPostId | null, now: number): Related => {
   const text = textOf(draft)
   const target = targetPostId === null ? undefined : world.posts.get(targetPostId)?.card.post

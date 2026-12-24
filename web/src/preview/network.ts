@@ -1,4 +1,8 @@
-// The parts of the API the panel can slow down, hang or break, by the requests they answer.
+/**
+ * The parts of the API the panel can slow down, hang or break, by the requests they answer.
+ * @stability unstable
+ * @since 0.0.1
+ */
 interface NetworkArea {
   readonly id: string
   readonly label: string
@@ -8,6 +12,12 @@ interface NetworkArea {
 const under = (...prefixes: ReadonlyArray<string>) => (_method: string, path: string) =>
   prefixes.some((prefix) => path === prefix || path.startsWith(`${prefix}/`))
 
+/**
+ * The areas in the order the panel lists them. A request belongs to the first area that matches it.
+ * @stability unstable
+ * @category constants
+ * @since 0.0.1
+ */
 export const NETWORK_AREAS: ReadonlyArray<NetworkArea> = [
   { id: "session", label: "Profile and session", matches: under("/tide/auth", "/tide/me") },
   { id: "accounts", label: "Accounts and their numbers", matches: under("/tide/accounts") },
@@ -54,6 +64,11 @@ export const NETWORK_AREAS: ReadonlyArray<NetworkArea> = [
   }
 ]
 
-/** The area a request belongs to, if any. */
+/**
+ * Finds the area a request belongs to by its method and path, or `undefined` when no area matches it.
+ * @stability unstable
+ * @category getters
+ * @since 0.0.1
+ */
 export const areaOf = (method: string, path: string): string | undefined =>
   NETWORK_AREAS.find((area) => area.matches(method, path))?.id

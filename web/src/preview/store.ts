@@ -1,7 +1,11 @@
-// The made-up world one preview tab runs on, kept in memory: the mock API reads and changes it, the panel toggles it,
-// and both tell the app what changed through live events. Every change to the world (a suggestion accepted in the
-// app, a toggle in the panel) is a named action saved in the tab's session storage and played again after a reload,
-// so a refresh keeps the state being reviewed.
+/**
+ * The made-up world one preview tab runs on, kept in memory: the mock API reads and changes it, the panel toggles it,
+ * and both tell the app what changed through live events. Every change to the world (a suggestion accepted in the app,
+ * a toggle in the panel) is a named action saved in the tab's session storage and played again after a reload, so a
+ * refresh keeps the state being reviewed.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import type { LiveEvent } from "@envoyos/tide-domain/events/LiveEvent"
 
 import { forgetBlobs } from "./blobs.ts"
@@ -9,13 +13,28 @@ import type { ScenarioId } from "./world/cast.ts"
 import { workspace } from "./world/workspace.ts"
 import { newPersonWorld, type World } from "./world/World.ts"
 
-/** How the mock answers a part of the API: as usual, slowly, never (stuck loading), or with a network error. */
+/**
+ * How the mock answers a part of the API: as usual, slowly, never (stuck loading), or with a network error.
+ * @stability unstable
+ * @category models
+ * @since 0.0.1
+ */
 export type NetworkMode = "normal" | "slow" | "loading" | "error"
 
-/** How the live stream behaves: connected, dropped (reconnecting), refused as outdated, or refused as signed out. */
+/**
+ * How the live stream behaves: connected, dropped (reconnecting), refused as outdated, or refused as signed out.
+ * @stability unstable
+ * @category models
+ * @since 0.0.1
+ */
 export type LiveMode = "connected" | "dropped" | "outdated" | "signedOut"
 
-/** An action: a named change to the world with its arguments, saved so a reload plays it again. */
+/**
+ * An action: a named change to the world with its arguments, saved so a reload plays it again.
+ * @stability unstable
+ * @category models
+ * @since 0.0.1
+ */
 export interface Action {
   readonly name: string
   readonly args: ReadonlyArray<string | number | boolean | null>
@@ -32,12 +51,20 @@ interface SavedAction extends Action {
 type Apply = (world: World, ...args: Action["args"]) => ReadonlyArray<LiveEvent> | void
 
 /**
- * The time an action was made at, from its argument: actions saved before they carried their time play at the
- * reload's time.
+ * Reads the time an action was made at from its argument, in Unix milliseconds. Actions saved before they carried their
+ * time play at the reload's time.
+ * @stability unstable
+ * @category getters
+ * @since 0.0.1
  */
 export const actionTime = (at: Action["args"][number] | undefined): number => typeof at === "number" ? at : Date.now()
 
-/** An action's definition: its name and what it does to the world. */
+/**
+ * An action's definition: its name and what it does to the world.
+ * @stability unstable
+ * @category models
+ * @since 0.0.1
+ */
 export interface ActionDef {
   readonly name: string
   readonly apply: Apply
@@ -45,7 +72,12 @@ export interface ActionDef {
   readonly quiet: boolean
 }
 
-/** A function that makes saved {@link Action}s of itself, with its definition for the store's registry. */
+/**
+ * A function that makes saved {@link Action}s of itself, with its definition for the store's registry.
+ * @stability unstable
+ * @category models
+ * @since 0.0.1
+ */
 export interface DefinedAction {
   (...args: Action["args"]): Action
   readonly def: ActionDef
@@ -53,8 +85,11 @@ export interface DefinedAction {
 
 /**
  * Defines an action: a change to the world, returning the live events that tell the app. With none, the live stream
- * restarts so every live query reads, unless the action is `quiet`. List it in `ACTIONS` (`actions.ts`) for the
- * store to play it again after a reload.
+ * restarts so every live query reads, unless the action is `quiet`. List it in `ACTIONS` (`actions.ts`) for the store
+ * to play it again after a reload.
+ * @stability unstable
+ * @category constructors
+ * @since 0.0.1
  */
 export const defineAction = (name: string, apply: Apply, options?: { readonly quiet: boolean }): DefinedAction =>
   Object.assign((...args: Action["args"]): Action => ({ name, args }), {
@@ -69,6 +104,12 @@ const ACTION_IDS = 10_000_000
 
 const SETTINGS_KEY = "tide:preview:settings"
 
+/**
+ * The panel's switches for the tab, kept in session storage. A reset of the tab's changes keeps them.
+ * @stability unstable
+ * @category models
+ * @since 0.0.1
+ */
 export interface Settings {
   network: Record<string, NetworkMode>
   live: LiveMode
@@ -116,7 +157,13 @@ const isSaved = (action: unknown): action is SavedAction => {
   return typeof name === "string" && Array.isArray(args) && typeof counter === "number"
 }
 
-/** The preview tab's world and settings. */
+/**
+ * The preview tab's world and settings. It builds the scenario and plays the saved actions in order; the first that
+ * fails is dropped with every one after it, and the world is built again from those that played.
+ * @stability unstable
+ * @category models
+ * @since 0.0.1
+ */
 export class PreviewStore {
   readonly scenario: ScenarioId
   world: World
@@ -275,14 +322,25 @@ export class PreviewStore {
 
 let current: PreviewStore | undefined
 
-/** The tab's store, made once by `install`. */
+/**
+ * Reads the tab's store, made once by `install`. Throws when preview mode isn't installed.
+ * @stability unstable
+ * @category getters
+ * @since 0.0.1
+ */
 export const previewStore = (): PreviewStore => {
   if (current === undefined) throw new Error("Preview mode isn't installed")
 
   return current
 }
 
-/** Makes the tab's store; `reload` starts the page again after a reset (the page's own reload, but in tests). */
+/**
+ * Makes the tab's store and keeps it as the one `previewStore` reads; `reload` starts the page again after a reset (the
+ * page's own reload, but in tests).
+ * @stability unstable
+ * @category constructors
+ * @since 0.0.1
+ */
 export const createPreviewStore = (
   scenario: ScenarioId,
   definitions: ReadonlyArray<ActionDef>,

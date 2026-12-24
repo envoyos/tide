@@ -1,6 +1,10 @@
-// The mock API's results group: how each account's own posts did. Posts with their checkpoints and the people who
-// engaged, patterns against the median, the audience by hour and who they are, and follower growth that jumps on the
-// days the best posts went out.
+/**
+ * The mock API's results group: how each account's own posts did. Posts with their checkpoints and the people who
+ * engaged, patterns against the median, the audience by hour and who they are, and follower growth that jumps on the
+ * days the best posts went out.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { TideApi } from "@envoyos/tide-domain/Api"
 import { AccountProgress, progressOf } from "@envoyos/tide-domain/cadence/Cadence"
 import { InvalidRequest, NotFound } from "@envoyos/tide-domain/Errors"
@@ -128,6 +132,13 @@ const breakdownOf = (record: AccountRecord) => {
   ]
 }
 
+/**
+ * The results group's handlers. An account that isn't verified has no post results. Tagging a post needs all four tags
+ * unless it already has them.
+ * @stability unstable
+ * @category layers
+ * @since 0.0.1
+ */
 export const ResultsHandlers = HttpApiBuilder.group(
   TideApi,
   "results",

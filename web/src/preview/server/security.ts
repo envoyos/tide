@@ -1,3 +1,9 @@
+/**
+ * The mock API's cycles and captures groups: the world's cycles, capture health, and rebuilds that end at once having
+ * read nothing.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { TideApi } from "@envoyos/tide-domain/Api"
 import { Rebuild } from "@envoyos/tide-domain/capture/Rebuild"
 import { RebuildId } from "@envoyos/tide-domain/Ids"
@@ -60,4 +66,10 @@ const CapturesHandlers = HttpApiBuilder.group(
   })
 )
 
+/**
+ * The cycles and captures groups' handlers. Rebuild runs last only for the page.
+ * @stability unstable
+ * @category layers
+ * @since 0.0.1
+ */
 export const SecurityGroupsLive = Layer.mergeAll(CyclesHandlers, CapturesHandlers)

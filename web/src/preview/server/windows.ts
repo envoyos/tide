@@ -1,4 +1,8 @@
-// The mock API's reply windows: those the world holds open, whose reply is still open, soonest to close first.
+/**
+ * The mock API's reply windows: those the world holds open, whose reply is still open, soonest to close first.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { TideApi } from "@envoyos/tide-domain/Api"
 import { OpenWindow } from "@envoyos/tide-domain/windows/Window"
 import * as DateTime from "effect/DateTime"
@@ -9,6 +13,12 @@ import { isOpen } from "../world/growth.ts"
 import { requireAccount } from "./lookups.ts"
 import { Preview } from "./Preview.ts"
 
+/**
+ * The reply windows group's handler: open windows whose reply is still open, soonest to close first.
+ * @stability unstable
+ * @category layers
+ * @since 0.0.1
+ */
 export const WindowsGroupLive = HttpApiBuilder.group(
   TideApi,
   "windows",

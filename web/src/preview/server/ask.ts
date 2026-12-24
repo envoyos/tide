@@ -1,6 +1,10 @@
-// The mock API's Ask tide: conversations from the world, a canned turn streamed over AG-UI a few events at a time
-// (or the budget's or the off switch's words, or a failure, as the panel sets), angles kept as suggestions on Home,
-// screenshots through the made-up storage, and local checks for specific draft wording.
+/**
+ * The mock API's Ask tide: conversations from the world, a canned turn streamed over AG-UI a few events at a time (or
+ * the budget's or the off switch's words, or a failure, as the panel sets), angles kept as suggestions on Home,
+ * screenshots through the made-up storage, and local checks for specific draft wording.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { TideApi } from "@envoyos/tide-domain/Api"
 import { type DraftNote, KeptAngle } from "@envoyos/tide-domain/api/AskApi"
 import { draftOfAngle, MEMORY_EVENT } from "@envoyos/tide-domain/ask/Angles"
@@ -48,6 +52,13 @@ const textOf = (input: AgUiSchema.RunAgentInput): string => {
     last.content.flatMap((part) => part.type === "text" ? [part.text] : []).join("\n")
 }
 
+/**
+ * The Ask group's handlers. A turn streams its canned events a beat apart and is stored as the server stores it, whole
+ * or cut off. A second run on a busy conversation answers `InvalidRequest`.
+ * @stability unstable
+ * @category layers
+ * @since 0.0.1
+ */
 export const AskGroupLive = HttpApiBuilder.group(
   TideApi,
   "ask",

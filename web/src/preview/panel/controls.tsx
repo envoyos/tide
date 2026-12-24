@@ -1,5 +1,9 @@
-// The panel's building blocks, shared by every section: the store as React reads it, a titled group, a labelled row,
-// a choice of a few options, a switch with its words, and an action button.
+/**
+ * The panel's building blocks, shared by every section: the store as React reads it, a titled group, a labelled row, a
+ * choice of a few options, a switch with its words, and an action button.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { Button } from "@envoyos/tide-ui/button"
 import { SegmentedControl, SegmentedControlItem } from "@envoyos/tide-ui/segmented-control"
 import { Switch } from "@envoyos/tide-ui/switch"
@@ -7,7 +11,13 @@ import { type ReactNode, useCallback, useId, useSyncExternalStore } from "react"
 
 import { type PreviewStore, previewStore } from "../store.ts"
 
-/** The store, re-rendering the component whenever the world or a setting changes. */
+/**
+ * Reads the tab's preview store and re-renders the component whenever the world or a setting changes. Throws when
+ * preview mode isn't installed.
+ * @stability unstable
+ * @category hooks
+ * @since 0.0.1
+ */
 export const usePreview = (): PreviewStore => {
   const store = previewStore()
   useSyncExternalStore(store.subscribe, store.version)
@@ -15,7 +25,12 @@ export const usePreview = (): PreviewStore => {
   return store
 }
 
-/** A titled group of controls. */
+/**
+ * Shows a titled group of controls, with an optional hint under the title.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function Group({ title, hint, children }: Readonly<{ title: string; hint?: string; children: ReactNode }>) {
   return (
     <section className="grid gap-2.5 border-b border-border px-4 py-4 last:border-b-0">
@@ -28,7 +43,12 @@ export function Group({ title, hint, children }: Readonly<{ title: string; hint?
   )
 }
 
-/** One labelled control. */
+/**
+ * Shows one control under its label.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function Row({ label, children }: Readonly<{ label: ReactNode; children: ReactNode }>) {
   return (
     <div className="grid gap-1.5">
@@ -38,7 +58,12 @@ export function Row({ label, children }: Readonly<{ label: ReactNode; children: 
   )
 }
 
-/** A choice of a few options, one pressed. */
+/**
+ * Shows a choice of a few options, one pressed. Pressing the pressed option again changes nothing.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function Choice<A extends string>(
   { label, onChange, options, value }: Readonly<{
     label: string
@@ -62,7 +87,12 @@ export function Choice<A extends string>(
   )
 }
 
-/** A switch with the words that say what it turns on. */
+/**
+ * Shows a switch with the words that say what it turns on. The words also name the switch for assistive technology.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function Toggle(
   { checked, children, onChange }: Readonly<{ checked: boolean; children: ReactNode; onChange: (on: boolean) => void }>
 ) {
@@ -76,7 +106,12 @@ export function Toggle(
   )
 }
 
-/** A small button that runs `run` with `value`, so a list of them shares one handler. */
+/**
+ * Shows a small button that runs `run` with `value`, so a list of them shares one handler.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function Act<A>(
   { children, disabled = false, run, tone = "secondary", value }: Readonly<{
     children: ReactNode

@@ -1,7 +1,11 @@
-// The preview tab's image bytes (draft images, screenshots, the profile photo), kept with the Cache API, so they survive
-// a reload as the tab's saved actions do, and stay out of session storage's few megabytes: actions and the world hold
-// only their ids. The store's name is the tab's, kept in session storage, so two tabs never share images; forgetting
-// it starts the next image in a new store.
+/**
+ * The preview tab's image bytes (draft images, screenshots, the profile photo), kept with the Cache API, so they
+ * survive a reload as the tab's saved actions do, and stay out of session storage's few megabytes: actions and the
+ * world hold only their ids. The store's name is the tab's, kept in session storage, so two tabs never share images;
+ * forgetting it starts the next image in a new store.
+ * @stability unstable
+ * @since 0.0.1
+ */
 const NAME_KEY = "tide:preview:blobs"
 
 const keyOf = (id: string) => `/__preview/blob/${encodeURIComponent(id)}`
@@ -25,19 +29,35 @@ const revoke = (id: string) => {
   urls.delete(id)
 }
 
-/** Keeps `blob` as image `id`, in place of any it held before. */
+/**
+ * Keeps `blob` as image `id`, in place of any it held before, and drops the page's old link to it.
+ * @stability unstable
+ * @category mutations
+ * @since 0.0.1
+ */
 export const putBlob = (id: string, blob: Blob) =>
   open()
     .then((cache) => cache.put(keyOf(id), new Response(blob, { headers: { "content-type": blob.type } })))
     .then(() => revoke(id))
 
-/** Image `id`'s bytes, or `undefined` when the tab holds none. */
+/**
+ * Reads image `id`'s bytes, or `undefined` when the tab holds none.
+ * @stability unstable
+ * @category getters
+ * @since 0.0.1
+ */
 export const readBlob = (id: string): Promise<Blob | undefined> =>
   open()
     .then((cache) => cache.match(keyOf(id)))
     .then((response) => response?.blob())
 
-/** A link to image `id` for this page, or `undefined` when the tab holds none. */
+/**
+ * Makes a link to image `id` for this page, or `undefined` when the tab holds none. The link is made once and reused
+ * until the image is replaced or forgotten.
+ * @stability unstable
+ * @category getters
+ * @since 0.0.1
+ */
 export const blobUrl = (id: string): Promise<string | undefined> => {
   const known = urls.get(id)
   if (known !== undefined) return Promise.resolve(known)
@@ -51,13 +71,23 @@ export const blobUrl = (id: string): Promise<string | undefined> => {
   })
 }
 
-/** Forgets image `id`. */
+/**
+ * Forgets image `id` and revokes the page's link to it.
+ * @stability unstable
+ * @category mutations
+ * @since 0.0.1
+ */
 export const deleteBlob = (id: string) => {
   revoke(id)
   return open().then((cache) => cache.delete(keyOf(id))).then(() => undefined)
 }
 
-/** Forgets every image the tab kept, as its saved actions are forgotten. */
+/**
+ * Forgets every image the tab kept, as its saved actions are forgotten, and revokes every link to them.
+ * @stability unstable
+ * @category mutations
+ * @since 0.0.1
+ */
 export const forgetBlobs = (): Promise<unknown> => {
   const name = sessionStorage.getItem(NAME_KEY)
   sessionStorage.removeItem(NAME_KEY)

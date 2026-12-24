@@ -1,3 +1,8 @@
+/**
+ * The mock API's middleware and its system, session and live event groups, which follow the panel's live stream mode.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { TideApi } from "@envoyos/tide-domain/Api"
 import { SignedIn } from "@envoyos/tide-domain/api/AuthApi"
 import { ServerVersion } from "@envoyos/tide-domain/api/SystemApi"
@@ -17,6 +22,13 @@ import { Preview } from "./Preview.ts"
 
 const via = { _tag: "Session" as const, fresh: true }
 
+/**
+ * The middleware the API declares. Outdated in the panel answers every request with `ClientOutdated`, signed out
+ * answers with `Unauthenticated`, and the other checks pass every request.
+ * @stability unstable
+ * @category layers
+ * @since 0.0.1
+ */
 export const MiddlewareLive = Layer.mergeAll(
   Layer.effect(
     ContractCheck,
@@ -51,6 +63,12 @@ export const MiddlewareLive = Layer.mergeAll(
   )
 )
 
+/**
+ * The system group's handler: version `preview`, the current contract and the tab's clock.
+ * @stability unstable
+ * @category layers
+ * @since 0.0.1
+ */
 export const SystemHandlers = HttpApiBuilder.group(
   TideApi,
   "system",
@@ -62,6 +80,12 @@ export const SystemHandlers = HttpApiBuilder.group(
       ))
 )
 
+/**
+ * The session group's handler: the world's user, signed in by session.
+ * @stability unstable
+ * @category layers
+ * @since 0.0.1
+ */
 export const SessionHandlers = HttpApiBuilder.group(
   TideApi,
   "session",
@@ -75,6 +99,13 @@ export const SessionHandlers = HttpApiBuilder.group(
   })
 )
 
+/**
+ * The live events group's handler. Each stream opens with a Refresh, then carries the store's events and a heartbeat
+ * until the panel bounces it. A dropped stream ends at once.
+ * @stability unstable
+ * @category layers
+ * @since 0.0.1
+ */
 export const EventsHandlers = HttpApiBuilder.group(
   TideApi,
   "events",

@@ -1,5 +1,9 @@
-// The god mode panel: a pill in the corner saying which world the tab previews, opening (or ⌘.) a drawer with a tab per
-// kind of control: the scenario, where to go, the world's state, and what goes wrong.
+/**
+ * The god mode panel: a pill in the corner saying which world the tab previews, opening (or ⌘.) a drawer with a tab per
+ * kind of control: the scenario, where to go, the world's state, and what goes wrong.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { Button } from "@envoyos/tide-ui/button"
 import { Kbd } from "@envoyos/tide-ui/kbd"
 import { cn } from "@envoyos/tide-ui/lib/cn"
@@ -25,6 +29,13 @@ const SECTIONS: ReadonlyArray<{ readonly id: string; readonly label: string; rea
 
 const TAB_KEY = "tide:preview:tab"
 
+/**
+ * Shows the preview pill and its drawer. The drawer opens on the scenario tab when saved changes no longer play;
+ * otherwise it starts closed on the last tab chosen this session. Escape closes it.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function Panel() {
   const store = usePreview()
   // Saved changes that no longer play open the drawer on the scenario, where it offers the reset.

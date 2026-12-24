@@ -1,4 +1,8 @@
-// What goes wrong: the live stream's state, and each part of the API slowed, hung or failing.
+/**
+ * What goes wrong: the live stream's state, and each part of the API slowed, hung or failing.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { useCallback } from "react"
 
 import { NETWORK_AREAS } from "../../network.ts"
@@ -35,6 +39,12 @@ function AreaRow({ area }: Readonly<{ area: (typeof NETWORK_AREAS)[number] }>) {
   )
 }
 
+/**
+ * Shows the live stream's mode and a mode for each network area. A changed area mode applies to new requests only.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function NetworkSection() {
   const store = usePreview()
   const changeLive = useCallback((mode: LiveMode) => store.set("live", mode), [store])

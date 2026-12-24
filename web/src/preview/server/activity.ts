@@ -1,5 +1,9 @@
-// The mock API's activity group: what the person did on X with each account, every answer read from the account's log
-// (`world/browsing.ts`): the same items in order, as sessions, posts read, links opened, searches and videos.
+/**
+ * The mock API's activity group: what the person did on X with each account, every answer read from the account's log
+ * (`world/browsing.ts`): the same items in order, as sessions, posts read, links opened, searches and videos.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import {
   type ActivityItem,
   OpenedLink,
@@ -29,6 +33,13 @@ const DEFAULT_MIN_DWELL_MS = 2_000
 const since = (at: DateTime.Utc, query: { readonly since?: DateTime.Utc }) =>
   query.since === undefined || at.epochMilliseconds >= query.since.epochMilliseconds
 
+/**
+ * The activity group's handlers, reading each account's browsing log newest first. An account the person doesn't have
+ * answers `NotFound`.
+ * @stability unstable
+ * @category layers
+ * @since 0.0.1
+ */
 export const ActivityGroupLive = HttpApiBuilder.group(
   TideApi,
   "activity",

@@ -1,5 +1,9 @@
-// The mock API's people group: search, profile, history with an account, the smart lists and their counts, who waits for an answer
-// (and Done), and the user's notes.
+/**
+ * The mock API's people group: search, profile, history with an account, the smart lists and their counts, who waits
+ * for an answer (and Done), and the user's notes.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { TideApi } from "@envoyos/tide-domain/Api"
 import { NotFound } from "@envoyos/tide-domain/Errors"
 import type { AccountId } from "@envoyos/tide-domain/Ids"
@@ -67,6 +71,13 @@ const followerHistory = (index: number, now: number) => {
   })
 }
 
+/**
+ * The people group's handlers. A waiting stranger the panel made has only their captured profile; any other unknown
+ * handle answers `NotFound`.
+ * @stability unstable
+ * @category layers
+ * @since 0.0.1
+ */
 export const PeopleGroupLive = HttpApiBuilder.group(
   TideApi,
   "people",

@@ -1,4 +1,8 @@
-// The mock API's experiments: what the world holds, running first, and Abandon.
+/**
+ * The mock API's experiments: what the world holds, running first, and Abandon.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { TideApi } from "@envoyos/tide-domain/Api"
 import { ExperimentDetail } from "@envoyos/tide-domain/api/ExperimentsApi"
 import { Conflict, NotFound } from "@envoyos/tide-domain/Errors"
@@ -9,6 +13,13 @@ import { abandonExperiment } from "../world/growthActions.ts"
 import { requireAccount } from "./lookups.ts"
 import { Preview } from "./Preview.ts"
 
+/**
+ * The experiments group's handlers. Lists put running experiments first, then the newest. Abandoning one that isn't
+ * running answers `Conflict`.
+ * @stability unstable
+ * @category layers
+ * @since 0.0.1
+ */
 export const ExperimentsGroupLive = HttpApiBuilder.group(
   TideApi,
   "experiments",

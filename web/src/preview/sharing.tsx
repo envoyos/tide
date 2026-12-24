@@ -1,7 +1,11 @@
-// What draft review sharing needs from the page beyond `fetch`: the Review dialog's thumbnails point at the server's
-// `/reviews/…/images/…` route, which an `<img>` loads without `fetch`, so they are pointed at the world's copy of the
-// image instead; and a share link, which would open Core's review page on another host, opens the preview's own
-// review page over the app.
+/**
+ * What draft review sharing needs from the page beyond `fetch`: the Review dialog's thumbnails point at the server's
+ * `/reviews/…/images/…` route, which an `<img>` loads without `fetch`, so they are pointed at the world's copy of the
+ * image instead; and a share link, which would open Core's review page on another host, opens the preview's own review
+ * page over the app.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { bindPersistentLayer } from "@ui-sdk/core"
 import { StrictMode } from "react"
 import { createRoot, type Root } from "react-dom/client"
@@ -15,7 +19,12 @@ const IMAGE = /^\/reviews\/[^/]+\/images\/([^/?#]+)$/
 
 let installed = false
 
-/** Installs both once a page; each reads the tab's current store. */
+/**
+ * Installs both once a page; each reads the tab's current store. Later calls do nothing.
+ * @stability unstable
+ * @category services
+ * @since 0.0.1
+ */
 export const fakeSharing = () => {
   if (installed) return
   installed = true

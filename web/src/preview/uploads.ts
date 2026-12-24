@@ -1,8 +1,12 @@
-// The made-up storage draft images and screenshots upload to, as Core's: an upload is reserved with its type, size and
-// SHA-256 and gets one signed URL per part, each part is PUT to its URL (`XMLHttpRequest`s to these URLs never leave
-// the tab, and report progress in a few steps as a real upload would), and confirming checks the bytes against the
-// size and digest, then keeps them in the tab's blob store (`blobs.ts`). Reservations last for the page, as an
-// unconfirmed upload expires on the server.
+/**
+ * The made-up storage draft images and screenshots upload to, as Core's: an upload is reserved with its type, size and
+ * SHA-256 and gets one signed URL per part, each part is PUT to its URL (`XMLHttpRequest`s to these URLs never leave
+ * the tab, and report progress in a few steps as a real upload would), and confirming checks the bytes against the size
+ * and digest, then keeps them in the tab's blob store (`blobs.ts`). Reservations last for the page, as an unconfirmed
+ * upload expires on the server.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { MediaUpload } from "@envoyos/tide-domain/api/SuggestionsApi"
 import { InvalidRequest } from "@envoyos/tide-domain/Errors"
 import type { MediaId } from "@envoyos/tide-domain/Ids"
@@ -33,6 +37,9 @@ const reserved = new Map<string, Reservation>()
 /**
  * Reserves an upload of `file`, as Core reserves one: a media id of its own and a URL for each part. The id is drawn at
  * random, not from the world's counter: a reload never plays a reservation again, and two tabs never share an id.
+ * @stability unstable
+ * @category mutations
+ * @since 0.0.1
  */
 export const reserveUpload = (
   file: { readonly contentType: string; readonly bytes: number; readonly sha256: string },
@@ -55,6 +62,9 @@ export const reserveUpload = (
 /**
  * Publishes upload `mediaId` into the tab's blob store, as the server confirms one: `missing` while a part is unsent
  * (or nothing was reserved), `invalid`, and the upload forgotten, when its bytes aren't the size and digest declared.
+ * @stability unstable
+ * @category mutations
+ * @since 0.0.1
  */
 export const confirmUpload = Effect.fnUntraced(function*(mediaId: string) {
   const upload = reserved.get(mediaId)
@@ -103,6 +113,13 @@ const answer = (request: XMLHttpRequest, path: string, part: Blob) => {
   setTimeout(tick, STEP_MS)
 }
 
+/**
+ * Answers `XMLHttpRequest` PUTs to the made-up storage's URLs from the tab's reservations; every other request goes out
+ * as usual. Call it once a page.
+ * @stability unstable
+ * @category services
+ * @since 0.0.1
+ */
 export const fakeUploads = () => {
   const open = XMLHttpRequest.prototype.open
   const send = XMLHttpRequest.prototype.send

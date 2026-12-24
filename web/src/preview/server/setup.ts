@@ -1,6 +1,10 @@
-// The mock API's groups for the person's setup: their name and storage, accounts, settings, sessions, devices and
-// pairing, the overlay, security log, Telegram, the agent's MCP config, uploads from the extension and links to stored
-// images.
+/**
+ * The mock API's groups for the person's setup: their name and storage, accounts, settings, sessions, devices and
+ * pairing, the overlay, security log, Telegram, the agent's MCP config, uploads from the extension and links to stored
+ * images.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { AccountOverview } from "@envoyos/tide-domain/accounts/Account"
 import { progressOf } from "@envoyos/tide-domain/accounts/GoalProgress"
 import { TideApi } from "@envoyos/tide-domain/Api"
@@ -370,6 +374,13 @@ const MediaHandlers = HttpApiBuilder.group(
   })
 )
 
+/**
+ * The setup groups' handlers: profile, accounts, settings, devices, pairing, overlay, security log, Telegram, MCP
+ * config, ingest and media links. Accounts stop at the server's default limit of 10, not counting archived ones.
+ * @stability unstable
+ * @category layers
+ * @since 0.0.1
+ */
 export const SetupGroupsLive = Layer.mergeAll(
   MeHandlers,
   AccountsHandlers,

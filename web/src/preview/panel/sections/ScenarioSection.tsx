@@ -1,4 +1,8 @@
-// Which world the tab shows, and starting it again or leaving it.
+/**
+ * Which world the tab shows, and starting it again or leaving it.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { Alert } from "@envoyos/tide-ui/alert"
 import { cn } from "@envoyos/tide-ui/lib/cn"
 import { useCallback } from "react"
@@ -32,6 +36,13 @@ function ScenarioCard({ scenario, current }: Readonly<{ scenario: Scenario; curr
   )
 }
 
+/**
+ * Shows the scenarios to switch to, a warning when saved changes no longer apply, and the tab's reset, reload and leave
+ * actions. Switching or leaving starts the tab fresh.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function ScenarioSection() {
   const store = usePreview()
   const changes = store.actions.length

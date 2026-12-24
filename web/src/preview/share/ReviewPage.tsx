@@ -1,5 +1,9 @@
-// The page a reviewer sees behind a share link, as Core serves it: the approved copy, its images and, when the owner
-// allowed them, the comments and a box to add one. Preview draws it over the app instead of opening a real host.
+/**
+ * The page a reviewer sees behind a share link, as Core serves it: the approved copy, its images and, when the owner
+ * allowed them, the comments and a box to add one. Preview draws it over the app instead of opening a real host.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import { Button } from "@envoyos/tide-ui/button"
 import { useFormat } from "@envoyos/tide-ui/format-provider"
 import { Textarea } from "@envoyos/tide-ui/textarea"
@@ -9,6 +13,13 @@ import { blobUrl } from "../blobs.ts"
 import { usePreview } from "../panel/controls.tsx"
 import { commentOnReview, reviewAt } from "../world/reviews.ts"
 
+/**
+ * Shows the review page behind share link `url` over the app, or a note when the link is no longer available. After a
+ * reload only the draft's own images show.
+ * @stability unstable
+ * @category components
+ * @since 0.0.1
+ */
 export function ReviewPage({ url, onClose }: Readonly<{ url: string; onClose: () => void }>) {
   const store = usePreview()
   const format = useFormat()
