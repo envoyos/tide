@@ -65,19 +65,22 @@ export function NewDeviceDialog({ open, onOpenChange }: {
   const form = useForm({
     defaultValues: DEFAULTS,
     validators: { onChange: DeviceForm, onSubmit: DeviceForm },
-    onSubmit: async ({ value }) => {
+    onSubmit: ({ value }) => {
       setProblem(null)
-      const exit = await create({
+
+      return create({
         payload: { name: value.name.trim(), scopes: value.scopes },
         reactivityKeys: KEYS
+      }).then((exit) => {
+        if (Exit.isSuccess(exit)) return setMade({ name: exit.value.device.name, token: exit.value.token })
+        if (needsVerification(exit.cause)) return setProblem(<VerifyAccess />)
+
+        setProblem(
+          Cause.squash(exit.cause) instanceof Conflict ?
+            `You have the most devices ${appName} allows. Revoke one you no longer use first.` :
+            "The device wasn't made. Try again in a moment."
+        )
       })
-      if (Exit.isSuccess(exit)) return setMade({ name: exit.value.device.name, token: exit.value.token })
-      if (needsVerification(exit.cause)) return setProblem(<VerifyAccess />)
-      setProblem(
-        Cause.squash(exit.cause) instanceof Conflict ?
-          `You have the most devices ${appName} allows. Revoke one you no longer use first.` :
-          "The device wasn't made. Try again in a moment."
-      )
     }
   })
   const submit = useCallback((event: FormEvent<HTMLFormElement>) => {

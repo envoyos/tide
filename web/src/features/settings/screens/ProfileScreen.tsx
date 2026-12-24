@@ -62,11 +62,13 @@ const validName = Schema.decodeUnknownOption(typedName(50))
 
 function NameRow({ name }: { readonly name: string }) {
   const rename = useAtomSet(renameMeAtom, { mode: "promiseExit" })
-  const save = useCallback(async (value: string) => {
+  const save = useCallback((value: string) => {
     const next = validName(value)
-    if (Option.isNone(next)) return "Enter a name."
-    const exit = await rename({ payload: { name: next.value }, reactivityKeys: [sessionReactivityKey] })
-    return Exit.isSuccess(exit) ? null : "Couldn’t save your name."
+    if (Option.isNone(next)) return Promise.resolve("Enter a name.")
+
+    return rename({ payload: { name: next.value }, reactivityKeys: [sessionReactivityKey] }).then((exit) =>
+      Exit.isSuccess(exit) ? null : "Couldn’t save your name."
+    )
   }, [rename])
   const { value, change, flush, ...state } = useAutosave(name, save)
   const edit = useCallback((event: ChangeEvent<HTMLInputElement>) => change(event.currentTarget.value), [change])

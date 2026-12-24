@@ -43,15 +43,15 @@ export function AccountRow({ account }: { readonly account: Account }) {
 export function ArchiveRow({ account }: { readonly account: Account }) {
   const navigate = useNavigate()
   const archive = useIsolatedWrite(archiveAccountAtom)
-  const archiveNow = useCallback(async () => {
-    const exit = await archive(account.id)
-    if (Exit.isSuccess(exit)) {
-      void navigate({ to: "/settings/accounts", replace: true })
-      toast.success({ title: `@${account.handle} is archived`, description: "Restore it from Archived any time." })
-    } else {
-      toast.error({ title: `@${account.handle} wasn't archived`, description: "Try again in a moment." })
-    }
-  }, [account.handle, account.id, archive, navigate])
+  const archiveNow = useCallback(() =>
+    archive(account.id).then((exit) => {
+      if (Exit.isSuccess(exit)) {
+        void navigate({ to: "/settings/accounts", replace: true })
+        toast.success({ title: `@${account.handle} is archived`, description: "Restore it from Archived any time." })
+      } else {
+        toast.error({ title: `@${account.handle} wasn't archived`, description: "Try again in a moment." })
+      }
+    }), [account.handle, account.id, archive, navigate])
 
   return (
     <SettingsRow
@@ -68,11 +68,11 @@ export function ArchivedRow({ account }: { readonly account: Account }) {
   const ref = useAccountRef(account)
   const avatar = useMemo(() => <AccountAvatar account={ref} size="md" className="grayscale" />, [ref])
   const restore = useIsolatedWrite(restoreAccountAtom)
-  const restoreNow = useCallback(async () => {
-    const exit = await restore(account.id)
-    if (Exit.isSuccess(exit)) toast.success({ title: `@${account.handle} is back` })
-    else toast.error({ title: `@${account.handle} is still archived`, description: "Try again in a moment." })
-  }, [account.handle, account.id, restore])
+  const restoreNow = useCallback(() =>
+    restore(account.id).then((exit) => {
+      if (Exit.isSuccess(exit)) toast.success({ title: `@${account.handle} is back` })
+      else toast.error({ title: `@${account.handle} is still archived`, description: "Try again in a moment." })
+    }), [account.handle, account.id, restore])
   return (
     <SettingsRow
       media={avatar}

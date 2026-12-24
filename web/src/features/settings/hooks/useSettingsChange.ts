@@ -30,14 +30,17 @@ export function useSettingsChange(saved: Settings): {
   latest.current = saved
   const ids = useRef(0)
 
-  const change = useCallback(async (next: SettingsChange) => {
+  const change = useCallback((next: SettingsChange) => {
     const id = ++ids.current
     setOverlay((before) => overlayStarted(before, id, next))
-    const exit = await update(next)
-    setOverlay((before) => overlaySettled(before, id, Exit.isSuccess(exit) ? exit.value : null, latest.current))
-    if (Exit.isSuccess(exit)) return true
-    toast.error({ title: "That wasn't saved", description: "Try again in a moment." })
-    return false
+
+    return update(next).then((exit) => {
+      setOverlay((before) => overlaySettled(before, id, Exit.isSuccess(exit) ? exit.value : null, latest.current))
+      if (Exit.isSuccess(exit)) return true
+
+      toast.error({ title: "That wasn't saved", description: "Try again in a moment." })
+      return false
+    })
   }, [update])
 
   return { settings: shownSettings(saved, overlay), change }

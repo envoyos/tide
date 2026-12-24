@@ -69,11 +69,10 @@ export function AiScreen() {
 
 function AiSettings({ status, saved }: { readonly status: ModelsStatus; readonly saved: Settings }) {
   const { settings, change } = useSettingsChange(saved)
-  const setOn = useCallback(async (on: boolean) => {
-    if (await change({ models: { ...settings.models, on } })) {
-      toast.success({ title: appName + (on ? " AI is on" : " AI is off") })
-    }
-  }, [change, settings.models])
+  const setOn = useCallback((on: boolean) =>
+    change({ models: { ...settings.models, on } }).then((saved) => {
+      if (saved) toast.success({ title: appName + (on ? " AI is on" : " AI is off") })
+    }), [change, settings.models])
 
   const available = !status.paused && (status.drafting || status.classification)
   // One box for the skeleton to measure, spaced as the frame spaces its sections.

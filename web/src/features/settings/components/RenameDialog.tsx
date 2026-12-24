@@ -39,9 +39,10 @@ export function RenameDialog({
   const form = useForm({
     defaultValues: { name },
     validators: { onChange: nameForm },
-    onSubmit: async ({ value }) => {
-      if (await onSave(value.name.trim())) onOpenChange(false)
-    }
+    onSubmit: ({ value }) =>
+      onSave(value.name.trim()).then((saved) => {
+        if (saved) onOpenChange(false)
+      })
   })
   const submit = useCallback((event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()

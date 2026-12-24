@@ -3,6 +3,8 @@ import { Conflict } from "@envoyos/tide-domain/Errors"
 import { Button } from "@envoyos/tide-ui/button"
 import { toast } from "@envoyos/tide-ui/toast"
 import * as Cause from "effect/Cause"
+import * as Data from "effect/Data"
+import * as Effect from "effect/Effect"
 import * as Exit from "effect/Exit"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { CameraIcon } from "lucide-react"
@@ -12,29 +14,56 @@ import { ProfileAvatar } from "../../../components/ProfileAvatar.tsx"
 import { TideApiClient } from "../../../lib/api/client.ts"
 import { sessionReactivityKey } from "../../../lib/api/reactivity.ts"
 
-const savePhotoAtom = TideApiClient.mutation("me", "setPhoto")
 const formats = ["image/jpeg", "image/png", "image/webp"]
 
+class ImageUnreadable extends Data.TaggedError("ImageUnreadable") {}
+
 // Re-encoding strips location metadata and keeps even a large source photo within the API's body limit.
-async function squarePhoto(file: File) {
-  const bitmap = await createImageBitmap(file)
-  try {
-    const side = Math.min(bitmap.width, bitmap.height)
-    const canvas = document.createElement("canvas")
-    canvas.width = canvas.height = 256
-    const context = canvas.getContext("2d")
-    if (!context) throw new Error("Canvas unavailable")
-    context.fillStyle = "#fff"
-    context.fillRect(0, 0, 256, 256)
-    context.drawImage(bitmap, (bitmap.width - side) / 2, (bitmap.height - side) / 2, side, side, 0, 0, 256, 256)
-    const jpeg = await new Promise<Blob>((resolve, reject) =>
-      canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error("JPEG encoding failed")), "image/jpeg", 0.88)
-    )
-    return new Uint8Array(await jpeg.arrayBuffer())
-  } finally {
-    bitmap.close()
-  }
-}
+const squarePhoto = (file: File) =>
+  Effect.acquireUseRelease(
+    Effect.tryPromise({ try: () => createImageBitmap(file), catch: () => new ImageUnreadable() }),
+    (bitmap) =>
+      Effect.gen(function*() {
+        const canvas = yield* Effect.try({
+          try: () => {
+            const side = Math.min(bitmap.width, bitmap.height)
+            const square = document.createElement("canvas")
+            square.width = square.height = 256
+
+            const context = square.getContext("2d")
+            if (!context) throw new Error("Canvas unavailable")
+
+            context.fillStyle = "#fff"
+            context.fillRect(0, 0, 256, 256)
+            context.drawImage(bitmap, (bitmap.width - side) / 2, (bitmap.height - side) / 2, side, side, 0, 0, 256, 256)
+            return square
+          },
+          catch: () => new ImageUnreadable()
+        })
+
+        const jpeg = yield* Effect.callback<Blob, ImageUnreadable>((resume) =>
+          canvas.toBlob(
+            (blob) => resume(blob ? Effect.succeed(blob) : Effect.fail(new ImageUnreadable())),
+            "image/jpeg",
+            0.88
+          )
+        )
+        const bytes = yield* Effect.tryPromise({ try: () => jpeg.arrayBuffer(), catch: () => new ImageUnreadable() })
+        return new Uint8Array(bytes)
+      }),
+    (bitmap) => Effect.sync(() => bitmap.close())
+  )
+
+// The photo is re-encoded inside the write, so a slow encode and the request share one pending state.
+const savePhotoAtom = TideApiClient.runtime.fn(
+  Effect.fnUntraced(function*(file: File | null) {
+    const client = yield* TideApiClient
+    const image = file ? yield* squarePhoto(file) : null
+
+    return yield* client.me.setPhoto({ payload: { image } })
+  }),
+  { reactivityKeys: [sessionReactivityKey] }
+)
 
 export function ProfilePhoto({ name }: { readonly name: string }) {
   const input = useRef<HTMLInputElement>(null)
@@ -43,28 +72,30 @@ export function ProfilePhoto({ name }: { readonly name: string }) {
   const retry = useAtomRefresh(profilePhotoAtom)
   const save = useAtomSet(savePhotoAtom, { mode: "promiseExit" })
   const choose = useCallback(() => input.current?.click(), [])
-  const update = useCallback(async (file: File | null) => {
+  const update = useCallback((file: File | null) => {
     if (file && (!formats.includes(file.type) || file.size > 10 * 1024 * 1024)) {
       toast.error({ title: "Choose a JPG, PNG or WebP up to 10 MB." })
-      return
+      return Promise.resolve()
     }
+
     setBusy(true)
-    try {
-      const image = file ? await squarePhoto(file) : null
-      const result = await save({ payload: { image }, reactivityKeys: [sessionReactivityKey] })
-      if (Exit.isFailure(result)) {
-        const error = Cause.squash(result.cause)
-        toast.error({
-          title: error instanceof Conflict && error.reason === "storageFull"
-            ? "Free some storage before saving your photo."
-            : "Couldn't save your photo. Try again."
-        })
-      } else toast.success({ title: file ? "Photo updated" : "Photo removed" })
-    } catch {
-      toast.error({ title: "Couldn't read that image. Choose another photo." })
-    } finally {
+
+    return save(file).then((exit) => {
       setBusy(false)
-    }
+      if (Exit.isSuccess(exit)) {
+        toast.success({ title: file ? "Photo updated" : "Photo removed" })
+        return
+      }
+
+      const error = Cause.squash(exit.cause)
+      toast.error({
+        title: error instanceof ImageUnreadable
+          ? "Couldn't read that image. Choose another photo."
+          : error instanceof Conflict && error.reason === "storageFull"
+          ? "Free some storage before saving your photo."
+          : "Couldn't save your photo. Try again."
+      })
+    })
   }, [save])
   const change = useCallback((event: ChangeEvent<HTMLInputElement>) => {
     const file = event.currentTarget.files?.[0]

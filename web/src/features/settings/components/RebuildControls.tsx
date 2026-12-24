@@ -79,22 +79,23 @@ export function RebuildControls({ rebuilds }: { readonly rebuilds: ReadonlyArray
     return null
   }, [refresh])
 
-  const tryDryRun = useCallback(async () => {
-    const rebuild = started(await startRebuild({ payload: { selection: ALL, dryRun: true } }), "dry run")
-    if (rebuild !== null) setDryRunId(rebuild.id)
-  }, [startRebuild, started])
+  const tryDryRun = useCallback(() =>
+    startRebuild({ payload: { selection: ALL, dryRun: true } }).then((exit) => {
+      const rebuild = started(exit, "dry run")
+      if (rebuild !== null) setDryRunId(rebuild.id)
+    }), [startRebuild, started])
 
-  const rebuild = useCallback(async () => {
-    if (started(await startRebuild({ payload: { selection: ALL, dryRun: false } }), "rebuild") !== null) {
-      setDryRunId(null)
-    }
-    setAsked(null)
-  }, [startRebuild, started])
+  const rebuild = useCallback(() =>
+    startRebuild({ payload: { selection: ALL, dryRun: false } }).then((exit) => {
+      if (started(exit, "rebuild") !== null) setDryRunId(null)
+      setAsked(null)
+    }), [startRebuild, started])
 
-  const restore = useCallback(async () => {
-    started(await startRestore({ payload: { deviceId: extension?.id ?? null } }), "restore")
-    setAsked(null)
-  }, [extension, startRestore, started])
+  const restore = useCallback(() =>
+    startRestore({ payload: { deviceId: extension?.id ?? null } }).then((exit) => {
+      started(exit, "restore")
+      setAsked(null)
+    }), [extension, startRestore, started])
 
   const askRebuild = useCallback(() => setAsked("rebuild"), [])
   const askRestore = useCallback(() => setAsked("restore"), [])

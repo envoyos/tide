@@ -42,9 +42,11 @@ function Proposal({ entry }: { readonly entry: MemoryEntry }) {
       run({ _tag: "Reject", id: entry.id, ...(why === undefined ? {} : { why }) }, "Couldn't turn it down"),
     [entry.id, run]
   )
-  const edit = useCallback(async (text: string) => {
-    if (await run({ _tag: "Update", id: entry.id, changes: { text } }, "Couldn't save it")) await accept()
-  }, [accept, entry.id, run])
+  const edit = useCallback(
+    (text: string) =>
+      run({ _tag: "Update", id: entry.id, changes: { text } }, "Couldn't save it").then((saved) => saved && accept()),
+    [accept, entry.id, run]
+  )
   return <ProposalRow entry={entry} onAccept={accept} onEdit={edit} onReject={reject} />
 }
 
@@ -169,17 +171,21 @@ function FieldRow({ account, field, label, hint, brief, entries, today }: {
     current.current = active
   }, [active])
   const defaults = useMemo(() => briefValuesOf(brief), [brief])
-  const save = useCallback(async (values: BriefValues) => {
+  const save = useCallback((values: BriefValues) => {
     // Only validate the field being edited. A past goal must not prevent a voice change.
     const result = briefWrites(account.id, EMPTY, { ...EMPTY_VALUES, [field]: values[field] }, today)
-    if (result._tag === "Refused") return result.problem
+    if (result._tag === "Refused") return Promise.resolve(result.problem)
+
     const input = result.writes[0]
     const existing = current.current
-    if (!input && !existing) return null
-    const exit = input ? await move({ _tag: "Write", input }) : await move({ _tag: "Retire", id: existing!.id })
-    if (Exit.isFailure(exit)) return "Couldn’t save " + label.toLowerCase() + "."
-    current.current = input ? exit.value : undefined
-    return null
+    if (!input && !existing) return Promise.resolve(null)
+
+    return move(input ? { _tag: "Write", input } : { _tag: "Retire", id: existing!.id }).then((exit) => {
+      if (Exit.isFailure(exit)) return "Couldn’t save " + label.toLowerCase() + "."
+
+      current.current = input ? exit.value : undefined
+      return null
+    })
   }, [account.id, field, label, move, today])
   const { value, change, flush, ...state } = useAutosave(defaults, save)
   const proposals = entries.filter((entry) => entry.field === field && entry.status === "proposed")

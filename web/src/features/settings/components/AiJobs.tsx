@@ -51,11 +51,12 @@ export function AiJobs({ status, settings, onChange }: {
       jobs: status.jobs.map((each) => ({ ...each, on: !settings.models.off.includes(each.job) }))
     }), [settings.models.off, status.jobs])
   const models = !status.paused && settings.models.on
-  const onSwitch = useCallback(async (job: ModelJob, on: boolean) => {
+  const onSwitch = useCallback((job: ModelJob, on: boolean) => {
     const off = on ? settings.models.off.filter((each) => each !== job) : [...settings.models.off, job]
-    if (await onChange({ models: { ...settings.models, off } })) {
-      toast.success({ title: on ? "Switched on" : "Switched off" })
-    }
+
+    return onChange({ models: { ...settings.models, off } }).then((saved) => {
+      if (saved) toast.success({ title: on ? "Switched on" : "Switched off" })
+    })
   }, [onChange, settings.models])
 
   return (

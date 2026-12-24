@@ -34,14 +34,18 @@ export function AccountEditor({ account }: { readonly account: Account }) {
   const update = useIsolatedWrite(updateAccountAtom)
   const defaults = useMemo(() => formOf(account), [account])
   const previous = useRef(account)
-  const save = useCallback(async (values: AccountFormValues) => {
-    if (!Schema.is(AccountForm)(values)) return "Choose a valid role and color."
+  const save = useCallback((values: AccountFormValues) => {
+    if (!Schema.is(AccountForm)(values)) return Promise.resolve("Choose a valid role and color.")
+
     const changes = changesOf(previous.current, values)
-    if (!Object.keys(changes).length) return null
-    const exit = await update({ id: account.id, changes })
-    if (Exit.isFailure(exit)) return "Couldn’t save account settings."
-    previous.current = exit.value
-    return null
+    if (!Object.keys(changes).length) return Promise.resolve(null)
+
+    return update({ id: account.id, changes }).then((exit) => {
+      if (Exit.isFailure(exit)) return "Couldn’t save account settings."
+
+      previous.current = exit.value
+      return null
+    })
   }, [account.id, update])
   const { value, change, flush, ...state } = useAutosave(defaults, save, 100)
   const color = useCallback((colour: string) => change({ ...value, colour }), [change, value])

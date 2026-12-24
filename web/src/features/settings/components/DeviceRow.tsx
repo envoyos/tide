@@ -30,21 +30,22 @@ export function DeviceRow({ device, now }: { readonly device: Device; readonly n
   const openRename = useCallback(() => setRenaming(true), [])
   const openRevoke = useCallback(() => setRevoking(true), [])
 
-  const save = useCallback(async (name: string) => {
-    const exit = await rename({ id: device.id, name })
-    if (Exit.isSuccess(exit)) return true
-    toast.error({ title: "The name wasn't saved", description: "Try again in a moment." })
-    return false
-  }, [device.id, rename])
+  const save = useCallback((name: string) =>
+    rename({ id: device.id, name }).then((exit) => {
+      if (Exit.isSuccess(exit)) return true
 
-  const confirmRevoke = useCallback(async () => {
-    const exit = await revoke(device.id)
-    if (Exit.isSuccess(exit)) {
-      toast.success({ title: `${device.name} is revoked`, description: "Its token stops working now." })
-    } else if (needsVerification(exit.cause)) {
-      toast.error({ title: "Verification required", description: <VerifyAccess /> })
-    } else toast.error({ title: `${device.name} still works`, description: "Try again in a moment." })
-  }, [device.id, device.name, revoke])
+      toast.error({ title: "The name wasn't saved", description: "Try again in a moment." })
+      return false
+    }), [device.id, rename])
+
+  const confirmRevoke = useCallback(() =>
+    revoke(device.id).then((exit) => {
+      if (Exit.isSuccess(exit)) {
+        toast.success({ title: `${device.name} is revoked`, description: "Its token stops working now." })
+      } else if (needsVerification(exit.cause)) {
+        toast.error({ title: "Verification required", description: <VerifyAccess /> })
+      } else toast.error({ title: `${device.name} still works`, description: "Try again in a moment." })
+    }), [device.id, device.name, revoke])
 
   const lastUsed = device.lastUsedAt === null ?
     "never used" :

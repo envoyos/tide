@@ -42,11 +42,13 @@ export function PairExtensionDialog({ open, onOpenChange }: {
   const [problem, setProblem] = useState<ReactNode>(null)
   const [renewing, setRenewing] = useState(false)
 
-  const pair = useCallback(async (name: string) => {
+  const pair = useCallback((name: string) => {
     setProblem(null)
-    const exit = await makePairing({ payload: { name, scopes: EXTENSION_SCOPES } })
-    if (Exit.isSuccess(exit)) setMade({ name, pairing: exit.value })
-    else setProblem(needsVerification(exit.cause) ? <VerifyAccess /> : PROBLEM)
+
+    return makePairing({ payload: { name, scopes: EXTENSION_SCOPES } }).then((exit) => {
+      if (Exit.isSuccess(exit)) setMade({ name, pairing: exit.value })
+      else setProblem(needsVerification(exit.cause) ? <VerifyAccess /> : PROBLEM)
+    })
   }, [makePairing])
 
   const form = useForm({
@@ -58,11 +60,11 @@ export function PairExtensionDialog({ open, onOpenChange }: {
     event.preventDefault()
     void form.handleSubmit()
   }, [form])
-  const renew = useCallback(async () => {
+  const renew = useCallback(() => {
     if (made === null) return
+
     setRenewing(true)
-    await pair(made.name)
-    setRenewing(false)
+    void pair(made.name).then(() => setRenewing(false))
   }, [made, pair])
   const close = useCallback(() => onOpenChange(false), [onOpenChange])
   // Once closed, the code is forgotten; it runs out on its own within 10 minutes.

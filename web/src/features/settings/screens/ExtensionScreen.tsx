@@ -187,10 +187,10 @@ function RetentionRow({ saved }: { readonly saved: Settings }) {
   const closeConfirm = useCallback((open: boolean) => {
     if (!open) setAsked((before) => ({ ...before, open: false }))
   }, [])
-  const confirm = useCallback(async () => {
-    await change({ captureRetentionDays: asked.days })
-    setAsked((before) => ({ ...before, open: false }))
-  }, [asked.days, change])
+  const confirm = useCallback(() =>
+    change({ captureRetentionDays: asked.days }).then(() => {
+      setAsked((before) => ({ ...before, open: false }))
+    }), [asked.days, change])
   return (
     <SettingsRow
       icon={RAW}

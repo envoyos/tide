@@ -53,16 +53,17 @@ export function useAutosave<A>(saved: A, save: (value: A) => Promise<string | nu
     form.reset({ value: next })
     const version = ++revision.current
     setProblem(null)
-    pending.current = async () => {
+    pending.current = () =>
       // A save that throws is a failed save: the queue goes on, and the field says so.
-      const error = await Promise.resolve().then(() => save(next)).catch(() => FAILED)
-      if (version !== revision.current) return
-      if (!mounted.current) {
-        if (error) toast.error({ title: error })
-        return
-      }
-      setProblem(error)
-    }
+      Promise.resolve().then(() => save(next)).catch(() => FAILED).then((error) => {
+        if (version !== revision.current) return
+        if (!mounted.current) {
+          if (error) toast.error({ title: error })
+          return
+        }
+
+        setProblem(error)
+      })
     window.clearTimeout(timer.current)
     timer.current = window.setTimeout(send, delay)
   }, [delay, send, form, save])

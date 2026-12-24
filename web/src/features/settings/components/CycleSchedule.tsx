@@ -51,9 +51,10 @@ function CycleTime({ index, time, count, onTime, onRemove }: {
 export function CycleSchedule({ saved }: { readonly saved: Settings }) {
   const { settings, change } = useSettingsChange(saved)
   const { agent } = settings
-  const save = useCallback(async (next: AgentSettings, done: string) => {
-    if (await change({ agent: next })) toast.success({ title: done })
-  }, [change])
+  const save = useCallback((next: AgentSettings, done: string) =>
+    change({ agent: next }).then((saved) => {
+      if (saved) toast.success({ title: done })
+    }), [change])
 
   const setTime = useCallback((index: number, time: string) => {
     if (agent.cycleTimes[index] === time) return
