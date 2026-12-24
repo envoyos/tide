@@ -25,7 +25,7 @@ import { accountInput } from "../../../fixtures/Accounts.ts"
 import { captureIdAt, responseRecord, upload } from "../../../fixtures/Captures.ts"
 import { ownerFixture } from "../../../fixtures/Users.ts"
 import { TestFeatures } from "../../../utils/TestFeatures.ts"
-import { assignment, drain } from "../../../utils/TestWork.ts"
+import { assignment, drain, lose } from "../../../utils/TestWork.ts"
 
 const device = DeviceId.make("device_01m9d3xr80f8dr5gymwqvafe69")
 
@@ -197,9 +197,9 @@ layer(TestFeatures)("Captures", (it) => {
         })
         assert.deepStrictEqual([armed, registered], [1, [["jobs.run", timer.job, { _tag: "Register", timer }]]])
 
-        // Core took both parses, and the first one's run ended without a parse; two hours on it is still stored. The
-        // minute keeps the second ask from landing on the first one's millisecond.
-        yield* sql`UPDATE job_outbox SET run_id=gen_random_uuid(), due=NULL, acknowledged=0 WHERE owner_id=${owner}`
+        // Core took both parses with the timer, and their runs ended without a parse; two hours on, the first is still
+        // stored. The minute keeps the second ask from landing on the first one's millisecond.
+        assert.strictEqual(yield* lose(user.id, "capture.parse"), 2)
         yield* sql`UPDATE captures SET dispatched_at=dispatched_at - interval '2 hours' WHERE id=${
           reference(lost.captureId)
         }`

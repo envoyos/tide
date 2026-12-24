@@ -60,7 +60,7 @@ layer(TestFeatures)("Rebuilds", (it) => {
       yield* TestClock.withLive(drain(user.id, "capture.rebuild", undefined, 1))
       assert.strictEqual((yield* service.get(user.id, rebuild.id))?.done, 25)
       yield* service.runSlice(user.id, rebuild.id, 0, 25, Duration.zero)
-      assert.strictEqual(yield* drain(user.id, "capture.rebuild"), 1)
+      assert.strictEqual(yield* TestClock.withLive(drain(user.id, "capture.rebuild")), 1)
       const last = yield* service.get(user.id, rebuild.id)
       assert.deepStrictEqual([last?.status, last?.done], ["done", 26])
     }))
