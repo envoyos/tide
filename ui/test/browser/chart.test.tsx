@@ -2,6 +2,7 @@ import { afterEach, assert, describe, it } from "@effect/vitest"
 import { act } from "react"
 
 import { Chart, Sparkline } from "../../src/chart.tsx"
+import { TimeChart } from "../../src/tide/charts/time-chart.tsx"
 import { mount, unmountAll } from "./mount.ts"
 
 // React flushes renders inside `act` only when told it runs under a test
@@ -42,5 +43,22 @@ describe("Sparkline", () => {
       [host.querySelector("path"), surface.getBoundingClientRect().height, surface.getAttribute("aria-hidden")],
       [null, 40, "true"]
     )
+  })
+})
+
+describe("TimeChart", () => {
+  it("writes each value axis label once, for a narrow range of large counts", async () => {
+    const host = document.createElement("div")
+    host.style.width = "600px"
+    const values = [4_717, 4_731, 4_760, 4_772, 4_779, 4_790, 4_821]
+    const points = values.map((value, day) => ({ value, label: `${day + 18} Dec` }))
+    await act(async () =>
+      mount(host).render(<TimeChart title="Followers" ranges={[{ id: "7D", description: "", points }]} />)
+    )
+    const labels = [...host.querySelectorAll("svg text")].map((text) => text.textContent ?? "").filter((text) =>
+      !text.includes("Dec")
+    )
+
+    assert.deepStrictEqual(labels, ["4,750", "4,800"])
   })
 })

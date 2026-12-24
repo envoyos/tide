@@ -12,7 +12,7 @@ import { useResizeObserver } from "usehooks-ts"
 
 import { numbers } from "../../format.ts"
 import { cn } from "../../lib/cn.ts"
-import { compactNumber } from "../../lib/data-chart.ts"
+import { axisTicks } from "../../lib/data-chart.ts"
 import { SegmentedControl, SegmentedControlItem } from "../../segmented-control.tsx"
 import { Change } from "../figure.tsx"
 
@@ -63,6 +63,7 @@ const definitionOf = (rows: ReadonlyArray<Row>, format: (value: number) => strin
   const pad = (highest - lowest) * 0.14 || Math.max(1, highest * 0.05)
   const low = lowest < 0 ? lowest - pad : Math.max(0, lowest - pad)
   const high = highest + pad
+  const yTicks = axisTicks(low, high, 3, values.every(Number.isInteger))
   const last = rows.slice(-1)
   const markers = rows.filter((row) => row.marker !== undefined)
   const first = rows[0]!.x
@@ -122,7 +123,7 @@ const definitionOf = (rows: ReadonlyArray<Row>, format: (value: number) => strin
         scale: scaleLinear().domain([low, high]),
         axis: {
           line: false,
-          ticks: { count: 3, size: 0, padding: 8, format: compactNumber },
+          ticks: { values: yTicks.values, size: 0, padding: 8, format: yTicks.format },
           tickLabels: { fontSize: 12 }
         },
         grid: { stroke: GRID, strokeOpacity: 1, strokeWidth: 1 }
