@@ -7,9 +7,9 @@ const none = countConventions(new Map())
 
 describe("conventions", () => {
   it("fails on a new middle dot in copy", () => {
-    const now = counts({ "web/src/Home.tsx": "<p>Review next · {draft}</p>" })
+    const now = counts({ "ui/src/Home.tsx": "<p>Review next · {draft}</p>" })
 
-    assert.deepStrictEqual(growth(now, none), ["web/src/Home.tsx: middle-dot 1 (baseline 0)"])
+    assert.deepStrictEqual(growth(now, none), ["ui/src/Home.tsx: middle-dot 1 (baseline 0)"])
   })
 
   it("counts local display formatting, but not the formatter, day keys or the browser's zone", () => {
@@ -20,6 +20,18 @@ describe("conventions", () => {
     })
 
     assert.deepStrictEqual(now["local-formatter"], { "ui/src/chart.tsx": 1, "web/src/Row.tsx": 1 })
+  })
+
+  it("counts web modules without a module-level @since, but not the route tree or other workspaces", () => {
+    const header = "/**\n * The Home screen.\n * @stability unstable\n * @since 0.0.1\n */\nimport {} from \"react\"\n"
+    const now = counts({
+      "web/src/Home.tsx": header,
+      "web/src/Row.tsx": "// The row.\nimport {} from \"react\"\n/** @since 0.0.1 */\nexport const row = 1",
+      "web/src/routeTree.gen.ts": "export const routeTree = {}",
+      "ui/src/chart.tsx": "export const chart = 1"
+    })
+
+    assert.deepStrictEqual(now["module-since"], { "web/src/Row.tsx": 1 })
   })
 
   it("passes while each file stays at or under its baseline", () => {
