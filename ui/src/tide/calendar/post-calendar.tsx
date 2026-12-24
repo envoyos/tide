@@ -120,6 +120,40 @@ function useControllable<A>(value: A | undefined, initial: () => A, onChange: ((
 }
 
 /**
+ * The calendar's single-key shortcuts. Mounted only when they are on: a registration claims its keys page-wide even
+ * while disabled, so every calendar with them off would claim them again.
+ */
+function CalendarKeys({ paused, phone, agenda, onToday, onStep, onView, onHelp, onZoom, onTray }: {
+  readonly paused: boolean
+  readonly phone: boolean
+  readonly agenda: boolean
+  readonly onToday: () => void
+  readonly onStep: (direction: -1 | 1) => void
+  readonly onView: (view: CalendarView) => void
+  readonly onHelp: () => void
+  readonly onZoom: (factor: number) => void
+  readonly onTray: () => void
+}) {
+  const keys = useMemo(() => ({ enabled: !paused }), [paused])
+  const tray = useMemo(() => ({ enabled: !paused && !agenda }), [paused, agenda])
+  useHotkey("T", onToday, keys)
+  useHotkey("J", () => onStep(1), keys)
+  useHotkey("K", () => onStep(-1), keys)
+  useHotkey("ArrowRight", () => onStep(1), keys)
+  useHotkey("ArrowLeft", () => onStep(-1), keys)
+  useHotkey("1", () => onView("day"), keys)
+  useHotkey("3", () => onView("3day"), keys)
+  useHotkey("7", () => {
+    if (!phone) onView("week")
+  }, keys)
+  useHotkey("?", onHelp, keys)
+  useHotkey("=", () => onZoom(ZOOM_STEP), keys)
+  useHotkey("-", () => onZoom(1 / ZOOM_STEP), keys)
+  useHotkey("D", onTray, tray)
+  return null
+}
+
+/**
  * tide's calendar, after calendarcn: scheduled posts drag to a new time (snapping to 15 minutes, with the posting
  * limits read live, the quiet hours resisting), drafts drag in from the tray and back out, or are placed with the
  * arrow keys or a tap, and every change shows at once and rolls back if refused. A pinch or a ⌘ or Ctrl wheel zooms
@@ -383,35 +417,10 @@ export function PostCalendar(props: PostCalendarProps) {
   const closeHelp = useCallback((open: boolean) => {
     if (!open) setHelp(null)
   }, [])
-  const enabled = props.shortcuts ?? true
-  const keys = useMemo(() => ({ enabled: enabled && !help && !pickingDate && slot === null && placing === null }), [
-    enabled,
-    help,
-    pickingDate,
-    slot,
-    placing
-  ])
-  useHotkey("T", goToday, keys)
-  useHotkey("J", () => step(1), keys)
-  useHotkey("K", () => step(-1), keys)
-  useHotkey("ArrowRight", () => step(1), keys)
-  useHotkey("ArrowLeft", () => step(-1), keys)
-  useHotkey("1", () => setView("day"), keys)
-  useHotkey("3", () => setView("3day"), keys)
-  useHotkey("7", () => {
-    if (!phone) setView("week")
-  }, keys)
-  useHotkey("?", () => setHelp("keys"), keys)
-  useHotkey("=", () => zoomBy(ZOOM_STEP), keys)
-  useHotkey("-", () => zoomBy(1 / ZOOM_STEP), keys)
-  useHotkey(
-    "D",
-    () => setTrayOpen(!trayOpen),
-    useMemo(() => ({ enabled: keys.enabled && view !== "agenda" }), [
-      keys.enabled,
-      view
-    ])
-  )
+  const shortcuts = props.shortcuts ?? true
+  const paused = help !== null || pickingDate || slot !== null || placing !== null
+  const toggleTrayKey = useCallback(() => setTrayOpen(!trayOpen), [trayOpen])
+  const showKeys = useCallback(() => setHelp("keys"), [])
 
   const scheduling = drag?.dragging === true
   const fromGrid = scheduling && drag.item.origin === "grid"
@@ -528,6 +537,21 @@ export function PostCalendar(props: PostCalendarProps) {
         onPick={onPick}
         onClose={closePicker}
       />
+      {shortcuts ?
+        (
+          <CalendarKeys
+            paused={paused}
+            phone={phone}
+            agenda={view === "agenda"}
+            onToday={goToday}
+            onStep={step}
+            onView={setView}
+            onHelp={showKeys}
+            onZoom={zoomBy}
+            onTray={toggleTrayKey}
+          />
+        ) :
+        null}
       <ShortcutsDialog open={help !== null} expanded={help === "keys"} phone={phone} onOpenChange={closeHelp} />
       <p aria-live="polite" className="sr-only">{announcement}</p>
     </div>

@@ -57,6 +57,24 @@ describe("PostCalendar", () => {
     )
   })
 
+  it("calendars with their shortcuts off claim no keys beside the one that has them", async () => {
+    const warn = vi.spyOn(console, "warn")
+    const root = mount(document.body.appendChild(document.createElement("div")))
+    await act(async () =>
+      root.render(
+        <>
+          <PostCalendar {...CALENDAR} shortcuts onMove={settle} />
+          <PostCalendar {...CALENDAR} onMove={settle} />
+          <PostCalendar {...CALENDAR} onMove={settle} />
+        </>
+      )
+    )
+
+    const taken = warn.mock.calls.filter(([message]) => String(message).includes("already registered"))
+    warn.mockRestore()
+    assert.deepStrictEqual(taken, [])
+  })
+
   it("a post dragged an hour and a half down snaps to 10:30 and is moved there", async () => {
     const onMove = vi.fn((_id: string, _at: number) => Promise.resolve())
     const host = document.body.appendChild(
