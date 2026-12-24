@@ -23,6 +23,7 @@ import { plainPost } from "../../../fixtures/Posts.ts"
 import { ownerFixture } from "../../../fixtures/Users.ts"
 import { ingest, rowsOf, savePosts } from "../../../utils/TestCaptures.ts"
 import { TestFeatures } from "../../../utils/TestFeatures.ts"
+import { asSuperuser } from "../../../utils/TestStores.ts"
 import { drain } from "../../../utils/TestWork.ts"
 
 const DEVICE = DeviceId.make("device_01m9d3xr80f8dr5gymwqvafe69")
@@ -104,16 +105,26 @@ layer(TestFeatures)("CaptureParsing", (it) => {
         )
         // Only the first write of this capture's operations fails, as a lost deadlock would. Other tests share the table.
         const name = sql.literal("deadlock_" + captureId)
-        yield* sql`CREATE SEQUENCE ${name}`
-        yield* sql`CREATE FUNCTION ${name}() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN
-          IF nextval('${name}') = 1 THEN RAISE EXCEPTION 'deadlock' USING ERRCODE = '40P01'; END IF;
-          RETURN NEW; END $$`
-        yield* sql`CREATE TRIGGER ${name} BEFORE INSERT ON capture_operations FOR EACH ROW
-          WHEN (NEW.capture_id = '${sql.literal(toUUID(fromString(captureId, "capture")))}') EXECUTE FUNCTION ${name}()`
+        // Triggers need more than the app role may do; the parse still runs as `app`.
+        yield* asSuperuser((owner) =>
+          Effect.gen(function*() {
+            yield* owner`CREATE SEQUENCE ${name}`
+            yield* owner`GRANT USAGE ON SEQUENCE ${name} TO app`
+            yield* owner`CREATE FUNCTION ${name}() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN
+              IF nextval('${name}') = 1 THEN RAISE EXCEPTION 'deadlock' USING ERRCODE = '40P01'; END IF;
+              RETURN NEW; END $$`
+            yield* owner`CREATE TRIGGER ${name} BEFORE INSERT ON capture_operations FOR EACH ROW
+              WHEN (NEW.capture_id = '${
+                sql.literal(toUUID(fromString(captureId, "capture")))
+              }') EXECUTE FUNCTION ${name}()`
+          })
+        )
 
         const outcome = yield* (yield* CaptureParsing).parse(user.id, captureId).pipe(
           Effect.ensuring(
-            sql`DROP FUNCTION ${name}() CASCADE`.pipe(Effect.andThen(sql`DROP SEQUENCE ${name}`), Effect.orDie)
+            asSuperuser((owner) =>
+              owner`DROP FUNCTION ${name}() CASCADE`.pipe(Effect.andThen(owner`DROP SEQUENCE ${name}`))
+            ).pipe(Effect.orDie)
           )
         )
         const [capture] = yield* db.select().from(captures).where(eq(captures.id, captureId))
@@ -132,14 +143,20 @@ layer(TestFeatures)("CaptureParsing", (it) => {
           upload([responseRecord("HomeTimeline", { viewer: VIEWER })])
         )
         const name = sql.literal("timeout_" + captureId)
-        yield* sql`CREATE FUNCTION ${name}() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN
-          RAISE EXCEPTION 'lock timeout' USING ERRCODE = '55P03'; END $$`
-        yield* sql`CREATE TRIGGER ${name} BEFORE INSERT ON capture_operations FOR EACH ROW
-          WHEN (NEW.capture_id = '${sql.literal(toUUID(fromString(captureId, "capture")))}') EXECUTE FUNCTION ${name}()`
+        yield* asSuperuser((owner) =>
+          Effect.gen(function*() {
+            yield* owner`CREATE FUNCTION ${name}() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN
+              RAISE EXCEPTION 'lock timeout' USING ERRCODE = '55P03'; END $$`
+            yield* owner`CREATE TRIGGER ${name} BEFORE INSERT ON capture_operations FOR EACH ROW
+              WHEN (NEW.capture_id = '${
+                sql.literal(toUUID(fromString(captureId, "capture")))
+              }') EXECUTE FUNCTION ${name}()`
+          })
+        )
 
         const exit = yield* (yield* CaptureParsing).parse(user.id, captureId).pipe(
           Effect.exit,
-          Effect.ensuring(sql`DROP FUNCTION ${name}() CASCADE`.pipe(Effect.orDie))
+          Effect.ensuring(asSuperuser((owner) => owner`DROP FUNCTION ${name}() CASCADE`).pipe(Effect.orDie))
         )
         const [capture] = yield* db.select().from(captures).where(eq(captures.id, captureId))
 

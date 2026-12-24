@@ -14,6 +14,8 @@ import { history } from "../../src/Migrations.ts"
 declare module "vitest" {
   interface ProvidedContext {
     tideConnection: string
+    /** The superuser, for a test that injects a fault with a trigger. */
+    tideOwnerConnection: string
   }
 }
 
@@ -131,7 +133,8 @@ const start = (serverSettings: ReadonlyArray<string>) =>
 export const startPostgres = (settings: ReadonlyArray<string> = []) => Effect.runPromise(start(settings))
 
 export default async function setup(project: TestProject) {
-  const { app, stop } = await startPostgres()
+  const { app, superuser, stop } = await startPostgres()
   project.provide("tideConnection", app)
+  project.provide("tideOwnerConnection", superuser)
   return stop
 }

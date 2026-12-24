@@ -7,6 +7,7 @@ import { InstallationId, ObjectId, type PrincipalId } from "@envoyos/sdk/Identif
 import { Reservation } from "@envoyos/sdk/Storage"
 import type { MediaUpload } from "@envoyos/tide-domain/api/SuggestionsApi"
 import { Clock, ConfigProvider, Context, Effect, Layer, Option, Schema } from "effect"
+import { SqlClient } from "effect/sql"
 import { createHash, randomUUID } from "node:crypto"
 import { fromUUID } from "typeid-js"
 
@@ -17,6 +18,22 @@ import { TestHttp } from "./TestHttp.ts"
 
 const settings = ConfigProvider.layer(ConfigProvider.fromUnknown({ DATABASE_URL: inject("tideConnection") }))
 export const TestDatabase = Database.layer.pipe(Layer.provideMerge(database), Layer.provide(settings))
+
+/**
+ * Runs `use` with a superuser SQL client, for setup the `app` role may not do, such as a trigger that injects a
+ * fault. The code under test still runs as `app`.
+ */
+export const asSuperuser = <A, E>(use: (sql: SqlClient.SqlClient) => Effect.Effect<A, E>) =>
+  Effect.gen(function*() {
+    return yield* use(yield* SqlClient.SqlClient)
+  }).pipe(
+    Effect.provide(
+      // Fresh: the memoized `database` would hand back the test's own `app` connection.
+      Layer.fresh(database).pipe(
+        Layer.provide(ConfigProvider.layer(ConfigProvider.fromUnknown({ DATABASE_URL: inject("tideOwnerConnection") })))
+      )
+    )
+  )
 
 /** Core's file limit in bytes, by Tide user id. A user without one gets a gigabyte. */
 export class StorageLimits extends Context.Service<StorageLimits, Map<string, number>>()("tide/test/StorageLimits") {}

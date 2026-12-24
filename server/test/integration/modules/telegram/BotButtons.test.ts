@@ -22,6 +22,7 @@ import { plainPost } from "../../../fixtures/Posts.ts"
 import { botSays, linkedUser, LINKER, scheduledPost } from "../../../fixtures/Telegram.ts"
 import { savePosts } from "../../../utils/TestCaptures.ts"
 import { TestFeatures } from "../../../utils/TestFeatures.ts"
+import { asSuperuser } from "../../../utils/TestStores.ts"
 
 layer(BotInteractionsLive.pipe(Layer.provideMerge(TestFeatures)))("Telegram remote", (it) => {
   it.effect("/waiting offers a reply for the person waiting on this account", () =>
@@ -170,12 +171,17 @@ layer(BotInteractionsLive.pipe(Layer.provideMerge(TestFeatures)))("Telegram remo
       const message = yield* (yield* Chat.Chat).post(thread, { markdown: "Reply now", actions: [button] })
       // The database refuses updates to this one suggestion, as an outage would. Other tests share the table.
       const trigger = sql.literal("fail_" + suggestion.id)
-      yield* sql`CREATE FUNCTION ${trigger}() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'outage'; END $$`
-      yield* sql`CREATE TRIGGER ${trigger} BEFORE UPDATE ON suggestions FOR EACH ROW
-        WHEN (OLD.target_post_id = '4200061') EXECUTE FUNCTION ${trigger}()`
+      // Triggers need more than the app role may do; the button still runs as `app`.
+      yield* asSuperuser((owner) =>
+        Effect.gen(function*() {
+          yield* owner`CREATE FUNCTION ${trigger}() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'outage'; END $$`
+          yield* owner`CREATE TRIGGER ${trigger} BEFORE UPDATE ON suggestions FOR EACH ROW
+            WHEN (OLD.target_post_id = '4200061') EXECUTE FUNCTION ${trigger}()`
+        })
+      )
 
       yield* chat.interact(yield* chat.click(message.id, "wk", { userId: LINKER })).pipe(
-        Effect.ensuring(sql`DROP FUNCTION ${trigger}() CASCADE`.pipe(Effect.orDie))
+        Effect.ensuring(asSuperuser((owner) => owner`DROP FUNCTION ${trigger}() CASCADE`).pipe(Effect.orDie))
       )
       yield* chat.interact(yield* chat.click(message.id, "wk", { userId: LINKER }))
 
