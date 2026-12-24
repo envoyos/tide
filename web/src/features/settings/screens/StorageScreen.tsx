@@ -42,7 +42,7 @@ function Usage({ usage }: { readonly usage: StorageUsage }) {
   const parts = useMemo<ReadonlyArray<UsagePart>>(() => [
     { key: "drafts", label: "Draft images", value: usage.drafts.bytes, colour: "var(--color-chart-1)" },
     { key: "posts", label: "Your posts' images", value: usage.posts.bytes, colour: "var(--color-chart-2)" },
-    ...(other > 0 ? [{ key: "other", label: "Other and reserved", value: other, colour: "var(--color-chart-3)" }] : [])
+    ...(other > 0 ? [{ key: "other", label: "Other and reserved", value: other, colour: "var(--color-fg-faint)" }] : [])
   ], [usage, other])
   return (
     <>

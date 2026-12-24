@@ -48,7 +48,7 @@ export default function SettingsPage() {
       </Section>
       <Section
         title="Usage bar"
-        lead="A limit and what fills it, each part in its color with a legend. The share turns red past 90%."
+        lead="A limit and what fills it, each part in its color with a legend. From 80% the bar turns amber and from 100% red, and the share says so in words."
       >
         <Preview example={usage} height="md" />
       </Section>
