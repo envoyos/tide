@@ -41,9 +41,9 @@ describe("scheduleWarnings", () => {
     assert.deepStrictEqual(warnings.map((warning) => [warning.rule, warning.severity]), [["quietHours", "info"]])
   })
 
-  it("days counted in the user's time zone: 23:00 and 01:00 next day in Kolkata are two days", () => {
+  it("days counted in the user's time zone: 20:00 UTC after three that morning is the next day in Kolkata", () => {
     const kolkata = { timeZone: "Asia/Kolkata", quietHours: null }
-    // 23:00 and 23:30 UTC are 04:30 and 05:00 the same day in Kolkata.
+    // 06:30, 09:30 and 12:30 on 7 December in Kolkata; 20:00 UTC is 01:30 on the 8th.
     const others = [Date.UTC(2026, 11, 7, 1), Date.UTC(2026, 11, 7, 4), Date.UTC(2026, 11, 7, 7)]
 
     assert.deepStrictEqual(scheduleWarnings(Date.UTC(2026, 11, 7, 20), others, kolkata, true), [])

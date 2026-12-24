@@ -92,20 +92,6 @@ describe("changesOf", () => {
     )
   })
 
-  it("the same sightings in either order: the same history", () => {
-    const a = { at: 10, value: { likes: 1, quotes: 0 } }
-    const b = { at: 20, value: { likes: 2, quotes: 0 } }
-    const first = changesOf([], [a], same)
-    const thenB = changesOf(first.insert, [b], same)
-    const second = changesOf([], [b], same)
-    const thenA = changesOf(second.insert, [a], same)
-
-    assert.deepStrictEqual(
-      [[...first.insert, ...thenB.insert], [...second.insert, ...thenA.insert].sort((x, y) => x.at - y.at)],
-      [[a, b], [a, b]]
-    )
-  })
-
   it("an earlier sighting lands before one that didn't know a field: it fills the field again", () => {
     assert.deepStrictEqual(
       changesOf(

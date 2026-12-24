@@ -9,7 +9,7 @@ const fifth = ids[4]!
 describe("withMedia", () => {
   it.each(
     [
-      ["a post's fifth image: refused", { kind: "post", text: "Ship it", media: four }, 0, false],
+      ["a post's fifth image: refused", { kind: "post", text: "Ship it", media: four }, 0, undefined],
       [
         "a thread's fifth image on another part: added",
         {
@@ -17,7 +17,7 @@ describe("withMedia", () => {
           parts: [{ text: "One", media: four }, { text: "Two" }]
         },
         1,
-        true
+        { kind: "thread", parts: [{ text: "One", media: four }, { text: "Two", media: [fifth] }] }
       ],
       [
         "a thread's fifth image on a full part: refused",
@@ -26,13 +26,18 @@ describe("withMedia", () => {
           parts: [{ text: "One", media: four }, { text: "Two" }]
         },
         0,
-        false
+        undefined
       ],
-      ["a part the thread hasn't: refused", { kind: "thread", parts: [{ text: "One" }, { text: "Two" }] }, 2, false],
-      ["a reply: refused", { kind: "reply", angle: "Ask how" }, 0, false]
-    ] satisfies ReadonlyArray<readonly [string, Draft, number, boolean]>
-  )("%s", (_name, draft, part, added) => {
-    assert.strictEqual(withMedia(draft, fifth, part) !== undefined, added)
+      [
+        "a part the thread hasn't: refused",
+        { kind: "thread", parts: [{ text: "One" }, { text: "Two" }] },
+        2,
+        undefined
+      ],
+      ["a reply: refused", { kind: "reply", angle: "Ask how" }, 0, undefined]
+    ] satisfies ReadonlyArray<readonly [string, Draft, number, Draft | undefined]>
+  )("%s", (_name, draft, part, expected) => {
+    assert.deepStrictEqual(withMedia(draft, fifth, part), expected)
   })
 
   it("an image already there: unchanged, even on a full part", () => {
