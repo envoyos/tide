@@ -3,15 +3,15 @@
 // https://github.com/vmnog/calendarcn
 //
 // tide's posts are instants, not ranges: every block is drawn `BLOCK_MINUTES` tall from its time, and overlapping
-// blocks sit side by side the way calendarcn lays out overlapping events.
+// blocks share the column side by side. calendarcn cascades them over each other; a post's text needs the whole width.
 
 import { isSameDay, startOfDay } from "date-fns"
 
 /** How tall a block is drawn, in minutes: a post has no length, so this is only room for its text. */
 export const BLOCK_MINUTES = 30
 
-/** The least height a block is drawn at, in pixels: room for its time over two lines of its text. */
-export const BLOCK_MIN_HEIGHT = 56
+/** The least height a block is drawn at, in pixels: room for its time over two lines of its text, and a 1px gap. */
+export const BLOCK_MIN_HEIGHT = 60
 
 /** The minutes a block covers at `hourHeight` pixels an hour: `BLOCK_MINUTES`, or more where that is too short to read. */
 export const blockMinutesAt = (hourHeight: number): number =>
@@ -82,8 +82,8 @@ const assignColumns = (items: ReadonlyArray<Placeable>, blockMinutes: number) =>
 /**
  * The blocks of `day` placed in its column, between `dayStartHour` and `dayEndHour`. A block outside those hours is
  * pinned to the nearer edge, so a post is never hidden by the hours drawn; it still shows its own time. Overlapping
- * blocks cascade: each one overlaps the next by 8% of the column, the last keeps `rightGap` percent free so the column
- * can still be pressed. Each block covers `blockMinutes` (see `blockMinutesAt`), and blocks closer than that overlap.
+ * blocks split the column into equal lanes, side by side, and keep `rightGap` percent free so the column can still be
+ * pressed. Each block covers `blockMinutes` (see `blockMinutesAt`), and blocks closer than that overlap.
  */
 export const positionBlocks = <A extends Placeable>(
   items: ReadonlyArray<A>,
@@ -105,16 +105,18 @@ export const positionBlocks = <A extends Placeable>(
     ofDay.map((item) => ({ id: item.id, start: atMinutes(dayStart, drawnAt(item)) })),
     blockMinutes
   )
-  const overlapAmount = 8
 
   return ofDay.map((item) => {
     const { column, columns } = assignments.get(item.id) ?? { column: 0, columns: 1 }
-    const top = ((drawnAt(item) - visibleStart) / visibleMinutes) * 100
-    const height = (blockMinutes / visibleMinutes) * 100
-    if (columns <= 1) return { item, top, height, left: 0, width: 100 - rightGap, column: 0 }
-    const width = (100 - rightGap + overlapAmount * (columns - 1)) / columns
-    const left = column * (width - overlapAmount)
-    return { item, top, height, left, width: column === columns - 1 ? 100 - rightGap - left : width, column }
+    const width = (100 - rightGap) / Math.max(1, columns)
+    return {
+      item,
+      top: ((drawnAt(item) - visibleStart) / visibleMinutes) * 100,
+      height: (blockMinutes / visibleMinutes) * 100,
+      left: column * width,
+      width,
+      column
+    }
   })
 }
 

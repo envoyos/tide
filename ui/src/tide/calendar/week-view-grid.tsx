@@ -256,7 +256,8 @@ function DayColumn({
           top={`${top}%`}
           height={`calc(${height}% - 1px)`}
           left={`${left}%`}
-          width={`${width}%`}
+          // A 2px gutter keeps blocks side by side apart
+          width={`calc(${width}% - 2px)`}
           layer={1 + column}
           ghost={dragging?.drag.item.id === post.id}
           warn={dragging?.tooClose.has(post.id) === true}

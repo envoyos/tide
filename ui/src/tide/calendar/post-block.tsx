@@ -69,8 +69,9 @@ export function BlockAvatar({ account }: { readonly account: CalendarAccount }) 
 
 /**
  * The block's face: tint, a thin colour edge, its account and time over two lines of its text. Shared by the block, its
- * ghost and the floating copy, which also says why its spot is amber or resists (`note`). Inside a block that can open
- * up (`group/block`), hover or keyboard focus lets the text run to five lines.
+ * ghost and the floating copy, which also says why its spot is amber or resists (`note`). The text breaks between
+ * words and ends in an ellipsis; inside a block that can open up (`group/block`), hover or keyboard focus shows all of
+ * it. Screen readers read all of it in the block's label.
  */
 export function BlockFace({
   post,
@@ -135,8 +136,8 @@ export function BlockFace({
         </span>
         <span
           className={cn(
-            "line-clamp-2 min-w-0 [overflow-wrap:anywhere] text-[13px] leading-4 font-medium",
-            "group-hover/block:line-clamp-5 group-focus-visible/block:line-clamp-5",
+            "line-clamp-2 min-w-0 text-[13px] leading-4 font-medium break-words",
+            "group-hover/block:line-clamp-none group-focus-visible/block:line-clamp-none",
             tone
           )}
         >

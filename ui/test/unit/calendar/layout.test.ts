@@ -23,8 +23,8 @@ describe("snapToGrid", () => {
 
 describe("blockMinutesAt", () => {
   it.each([
-    ["covers 30 minutes where they are tall enough", 112, 30],
-    ["covers more where 30 minutes would be under 56px", 64, 52.5]
+    ["covers 30 minutes where they are tall enough", 120, 30],
+    ["covers more where 30 minutes would be under 60px", 64, 56.25]
   ])("%s", (_, hourHeight, expected) => {
     assert.strictEqual(blockMinutesAt(hourHeight), expected)
   })
@@ -43,11 +43,11 @@ describe("positionBlocks", () => {
     })
   })
 
-  it("two blocks within 30 minutes sit side by side, overlapping by 8%", () => {
+  it("two blocks within 30 minutes split the column side by side", () => {
     const placed = positionBlocks([{ id: "a", start: at(9) }, { id: "b", start: at(9, 15) }], DAY, 6, 24)
     assert.deepStrictEqual(placed.map(({ column, left, width }) => ({ column, left, width })), [
-      { column: 0, left: 0, width: 50 },
-      { column: 1, left: 42, width: 50 }
+      { column: 0, left: 0, width: 46 },
+      { column: 1, left: 46, width: 46 }
     ])
   })
 
