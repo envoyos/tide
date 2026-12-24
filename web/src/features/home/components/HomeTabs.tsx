@@ -1,11 +1,12 @@
 import { Tabs, TabsList, TabsTab } from "@envoyos/tide-ui/tabs"
 import { compactCount } from "@envoyos/tide-ui/tide/figure"
-import { type ReactNode, useCallback } from "react"
+import { type ReactNode, useCallback, useRef } from "react"
+import { useSelectedTabInView } from "../../../hooks/useSelectedTabInView.ts"
 import { HOME_TABS, type HomeTab } from "../model/home.ts"
 
 /**
  * Home's filters as X's timeline tabs across the column, each with how many it holds; on a phone they scroll sideways
- * from edge to edge.
+ * from edge to edge, keeping the selected one in view.
  */
 export function HomeTabs({
   actions,
@@ -22,10 +23,13 @@ export function HomeTabs({
     const picked = HOME_TABS.find(([entry]) => entry === value)
     if (picked !== undefined) onTab(picked[0])
   }, [onTab])
+  const list = useRef<HTMLDivElement>(null)
+  useSelectedTabInView(list, tab)
   return (
     <div className="sticky top-[env(safe-area-inset-top)] z-10 -mx-4 flex items-center bg-bg/95 px-2 shadow-[inset_0_-1px_0_var(--color-divider)] backdrop-blur-md">
       <Tabs className="min-w-0 flex-1" value={tab} onValueChange={change}>
         <TabsList
+          ref={list}
           aria-label="Show"
           className="w-full shadow-none"
         >

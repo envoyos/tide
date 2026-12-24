@@ -1,7 +1,7 @@
 import { Tabs, TabsList, TabsTab } from "@envoyos/tide-ui/tabs"
 import { Link, useRouterState } from "@tanstack/react-router"
-import { useReducedMotion } from "motion/react"
-import { useEffect, useMemo, useRef } from "react"
+import { useMemo, useRef } from "react"
+import { useSelectedTabInView } from "../../../hooks/useSelectedTabInView.ts"
 import { GROWTH_TABS, type GrowthTab, tabOf } from "../model/tabs.ts"
 
 function GrowthTabLink(
@@ -20,21 +20,7 @@ export function GrowthTabs({ account }: { readonly account: string | undefined }
   const pathname = useRouterState({ select: (state) => state.location.pathname })
   const tab = tabOf(pathname)
   const list = useRef<HTMLDivElement>(null)
-  const reduced = useReducedMotion() ?? false
-  const shown = useRef(false)
-  useEffect(() => {
-    const row = list.current
-    const selected = row?.querySelector("[aria-selected='true']")
-    if (!row || !selected) return
-    // Scrolls the row alone: `scrollIntoView` would scroll the page under the sticky row too.
-    const rowBox = row.getBoundingClientRect()
-    const box = selected.getBoundingClientRect()
-    row.scrollTo({
-      left: row.scrollLeft + box.left - rowBox.left - (rowBox.width - box.width) / 2,
-      behavior: shown.current && !reduced ? "smooth" : "instant"
-    })
-    shown.current = true
-  }, [reduced, tab])
+  useSelectedTabInView(list, tab)
   return (
     <Tabs className="sticky top-0 z-20 bg-bg" value={tab ?? null}>
       <TabsList
