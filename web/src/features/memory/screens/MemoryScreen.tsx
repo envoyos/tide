@@ -22,13 +22,16 @@ import { type MemorySearch, withFilter } from "../model/filters.ts"
 import { groupByScope } from "../model/groups.ts"
 
 const NO_ACCOUNTS: ReadonlyArray<{ readonly id: AccountId; readonly handle: string }> = []
+
 const SCOPES: Readonly<Record<MemoryScope, string>> = {
   you: "You",
   account: "Accounts",
   person: "People",
   post: "Posts"
 }
+
 const STATUSES = [["current", "Current"], ["proposed", "Proposed"], ["retired", "Retired"]] as const
+
 const LOADING = (
   <Skeleton loading label="Loading changes">
     <div className="grid gap-6 py-3">
@@ -44,6 +47,7 @@ const LOADING = (
 
 function Entry({ entry, scopeLabel }: { readonly entry: MemoryEntry; readonly scopeLabel: string | undefined }) {
   const run = useMemoryMove()
+
   const edit = useCallback(
     (text: string) => run({ _tag: "Update", id: entry.id, changes: { text } }, "Couldn't save it"),
     [
@@ -64,10 +68,13 @@ function Entry({ entry, scopeLabel }: { readonly entry: MemoryEntry; readonly sc
       run({ _tag: "Update", id: entry.id, changes: { text } }, "Couldn't save it").then((saved) => saved && accept()),
     [accept, entry.id, run]
   )
+
   const label = scopeLabel === undefined ? {} : { scopeLabel }
+
   if (entry.status === "proposed" || entry.retireProposal !== null) {
     return <ProposalRow entry={entry} onAccept={accept} onEdit={editThenAccept} onReject={reject} {...label} />
   }
+
   return entry.status === "retired" ?
     <MemoryRow entry={entry} onRestore={restore} {...label} /> :
     <MemoryRow entry={entry} onEdit={edit} onRetire={retire} {...label} />
@@ -88,6 +95,7 @@ function Filters({ search, accounts, onSearch }: {
       onSearch(withFilter(search, "status", value === "current" || value === null ? "all" : value)),
     [onSearch, search]
   )
+
   return (
     <div className="flex flex-wrap items-center gap-2 [&>[data-slot=native-select]]:w-auto [&>[data-slot=native-select]]:min-w-36">
       <SegmentedControl size="sm" value={search.status ?? "current"} onValueChange={status} aria-label="Status">
@@ -124,9 +132,11 @@ function Filters({ search, accounts, onSearch }: {
 function History({ account }: { readonly account: AccountId | undefined }) {
   const query = useMemo(() => JSON.stringify(account === undefined ? {} : { account }), [account])
   const history = usePaged(memoryHistoryPages.pages, memoryHistoryPages.page, query)
+
   if (history.failed) return <LoadProblem onRetry={history.retry}>Couldn't load memory's history.</LoadProblem>
   if (history.items === undefined) return LOADING
   if (history.items.length === 0) return <p className="py-3 text-[14px] text-fg-muted">No changes yet.</p>
+
   return (
     <div className="flex flex-col">
       {history.items.map((change) => (
@@ -151,12 +161,14 @@ export function MemoryScreen({ search, onSearch }: {
 }) {
   const accountsResult = useAtomValue(accountsAtom)
   const accounts = AsyncResult.isSuccess(accountsResult) ? accountsResult.value : NO_ACCOUNTS
+
   const filters = useMemo((): MemoryFilters => ({
     ...(search.scope === undefined ? {} : { scope: search.scope }),
     ...(search.account === undefined ? {} : { account: search.account }),
     ...(search.kind === undefined ? {} : { kind: search.kind }),
     ...(search.status === undefined ? {} : { status: [search.status] })
   }), [search])
+
   const entries = usePaged(memoryListPages.pages, memoryListPages.page, memoryQuery(filters))
   const items = entries.items
   const proposals = items?.filter((entry) => entry.status === "proposed" || entry.retireProposal !== null) ?? []

@@ -49,16 +49,21 @@ export interface PaletteLink {
 }
 
 const NO_ACCOUNTS: ReadonlyArray<Account> = []
+
 const ALL = "account:all"
 const ALL_KEYWORDS = ["all", "every", "accounts"]
 const ALL_ICON = <LayersIcon />
+
 const ACCOUNT_SETTINGS = "account-settings"
 const ACCOUNT_SETTINGS_KEYWORDS = ["passkeys", "sessions"]
 const ACCOUNT_SETTINGS_ICON = <UserCogIcon />
+
 const LINK_ICON = <SettingsIcon />
+
 const ASK = "action:ask"
 const ASK_KEYWORDS = ["question", "chat", "agent"]
 const ASK_ICON = <MessageCircleIcon />
+
 const CYCLE = "action:cycle"
 const CYCLE_KEYWORDS = ["agent", "t3 code", "suggestions"]
 const CYCLE_ICON = <RefreshCwIcon />
@@ -97,6 +102,7 @@ export function CommandPalette({
   const run = useCallback((value: unknown) => {
     onOpenChange(false)
     if (typeof value !== "string") return
+
     if (value === ALL) return setScope(ALL_ACCOUNTS)
     if (value === ACCOUNT_SETTINGS) return location.assign(accountUrl)
     if (value === ASK) return openAsk({ _tag: "New" })
@@ -106,6 +112,7 @@ export function CommandPalette({
       if (theme !== undefined) setPreference(theme.value)
       return
     }
+
     const account = accounts.find((candidate) => `account:${candidate.id}` === value)
     if (account !== undefined) return setScope([account.id])
     const screen = SCREENS.find((candidate) => candidate.to === value)
@@ -187,6 +194,7 @@ export function CommandPalette({
 function ScreenCommand({ screen }: { readonly screen: Screen }) {
   const icon = useMemo(() => <HugeiconsIcon icon={SCREEN_ICONS[screen.to]} />, [screen.to])
   const keywords = useMemo(() => [...screen.keywords], [screen.keywords])
+
   return (
     <CommandItem value={screen.to} keywords={keywords} icon={icon}>
       {screen.label}
@@ -203,6 +211,7 @@ function ScreenCommand({ screen }: { readonly screen: Screen }) {
 
 function LinkCommand({ link }: { readonly link: PaletteLink }) {
   const keywords = useMemo(() => ["settings", ...link.keywords], [link.keywords])
+
   return (
     <CommandItem value={`link:${link.to}`} keywords={keywords} icon={LINK_ICON}>
       {link.label}
@@ -214,6 +223,7 @@ function AccountCommand({ account }: { readonly account: Account }) {
   const keywords = useMemo(() => [account.handle], [account.handle])
   const ref = useAccountRef(account)
   const icon = useMemo(() => <AccountAvatar account={ref} size="xs" />, [ref])
+
   return (
     <CommandItem value={`account:${account.id}`} keywords={keywords} icon={icon}>
       @{account.handle}

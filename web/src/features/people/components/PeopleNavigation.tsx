@@ -33,24 +33,30 @@ const icons = {
   rising: TrendingUpIcon,
   unfollowed: UserMinusIcon
 }
+
 const labels = new Map(TABS)
+
 interface Props {
   readonly account: AccountId
   readonly selected: PeopleTab
   readonly onSelect: (list: PeopleTab) => void
   readonly searching: boolean
 }
+
 function ListCount({ account, list }: { readonly account: AccountId; readonly list: SmartList }) {
   const counts = useAtomValue(listCountsAtom(account))
   return AsyncResult.isSuccess(counts) ? String(counts.value[list]) : ""
 }
+
 function WaitingCount({ account }: { readonly account: AccountId }) {
   const waiting = useAtomValue(waitingAtom(account))
   return AsyncResult.isSuccess(waiting) ? String(waiting.value.length) : ""
 }
+
 function Item({ account, selected, onSelect, list, searching }: Props & { readonly list: PeopleTab }) {
   const pick = useCallback(() => onSelect(list), [onSelect, list])
   const Icon = icons[list]
+
   return (
     <button
       type="button"

@@ -16,6 +16,7 @@ export function Sidebar({ waitingCount, onSearch, onNavigate }: {
   readonly onNavigate?: () => void
 }) {
   const path = useRouterState({ select: (state) => state.location.pathname })
+
   return (
     <div className="flex min-h-full flex-col gap-2 px-3 py-3 md:max-lg:items-center lg:px-4">
       <Link
@@ -41,6 +42,7 @@ export function Sidebar({ waitingCount, onSearch, onNavigate }: {
       <nav aria-label="Views" className="flex flex-col items-start md:max-lg:items-center">
         {SCREENS.map(({ to, label }) => {
           const active = isAt(path, to)
+
           return (
             <Link
               key={to}

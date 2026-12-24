@@ -17,6 +17,7 @@ export const groupByScope = (
 ): ReadonlyArray<MemoryGroup> => {
   const of = (test: (entry: MemoryEntry) => boolean) => entries.filter(test)
   const known = new Set(accounts.map((account) => account.id))
+
   const groups: Array<MemoryGroup> = [
     { key: "you", label: "You", entries: of((entry) => entry.scope === "you") },
     ...accounts.map((account) => ({
@@ -32,5 +33,6 @@ export const groupByScope = (
     { key: "person", label: "People", entries: of((entry) => entry.scope === "person") },
     { key: "post", label: "Posts", entries: of((entry) => entry.scope === "post") }
   ]
+
   return groups.filter((group) => group.entries.length > 0)
 }

@@ -29,9 +29,11 @@ export function ReviewDialog({ suggestion, csrf, onOpenChange }: Props) {
   const api = useMemo(() => reviews(suggestion.id, csrf), [suggestion.id, csrf])
   const format = useFormat()
   const until = (expiresAt: DateTime.Utc) => format.dateTime(DateTime.toEpochMillis(expiresAt))
+
   const draft = effectiveDraft(suggestion)
   const text = reviewText(draft)
   const media = [...new Set(mediaOf(draft))]
+
   const [content, setContent] = useState(text)
   const [images, setImages] = useState<typeof Approval.Type.images>([])
   const [comments, setComments] = useState(false)
@@ -41,6 +43,7 @@ export function ReviewDialog({ suggestion, csrf, onOpenChange }: Props) {
   const [problem, setProblem] = useState<string>()
   const [link, setLink] = useState<typeof ReviewLink.Type>()
   const [copied, setCopied] = useState(false)
+
   const execute = useCallback(<A,>(operation: Effect.Effect<A, string>, success: (value: A) => void) => {
     setBusy(true)
     setProblem(undefined)
@@ -50,6 +53,7 @@ export function ReviewDialog({ suggestion, csrf, onOpenChange }: Props) {
     ))
   }, [])
   const refresh = useCallback(() => execute(api.list, setInventory), [api, execute])
+
   useEffect(() => {
     const request = refresh()
     return () => request.interruptUnsafe()
@@ -60,8 +64,10 @@ export function ReviewDialog({ suggestion, csrf, onOpenChange }: Props) {
       setImages(images.filter((image) => image.id !== id))
       return
     }
+
     execute(api.image(id), (jpeg) => setImages([...images, { id, jpeg }]))
   }
+
   const publish = () => execute(api.publish({ approved: true, comments, content, images }), (created) => {
     setLink(created)
     setCopied(false)
@@ -76,6 +82,7 @@ export function ReviewDialog({ suggestion, csrf, onOpenChange }: Props) {
       }),
       () => setCopied(true)
     )
+
   const valid = (content.trim() !== "" || images.length > 0) && content.length <= 100000 && text.includes(content) &&
     images.every((image) => media.includes(image.id))
   const full = inventory?.remaining === 0

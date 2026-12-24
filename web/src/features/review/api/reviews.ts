@@ -65,6 +65,7 @@ const preview = (response: Response) =>
 export const reviews = (suggestion: SuggestionId, csrf: string) => {
   const path = "/reviews/" + suggestion
   const headers = { "x-csrf": csrf, "content-type": "application/json" }
+
   return {
     list: read(path).pipe(Effect.flatMap(decode(Inventory))),
     publish: (approval: typeof Approval.Type) =>

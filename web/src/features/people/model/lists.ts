@@ -73,6 +73,7 @@ export const REASONS: Record<PeopleTab, string> = {
 }
 
 type Waiting = { readonly waitingSince: { readonly epochMilliseconds: number }; readonly suggestionId: string | null }
+
 export function replyQueue<A extends Waiting>(people: ReadonlyArray<A>, order: typeof QUEUE[number]) {
   return people.filter((person) =>
     order === "With drafts"

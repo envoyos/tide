@@ -24,8 +24,10 @@ const PersonMenuContent = idle(
 export function PersonMenu({ onNavigate }: { readonly onNavigate: (() => void) | undefined }) {
   const user = useAtomValue(currentUserAtom)
   const name = AsyncResult.isSuccess(user) ? user.value.user.name : "You"
+
   const standIn = useRef<HTMLButtonElement>(null)
   const [pressed, setPressed] = useState(false)
+
   return (
     <PersonMenuContent
       now={pressed}

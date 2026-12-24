@@ -15,10 +15,12 @@ const NO_ACCOUNTS: ReadonlyArray<Account> = []
 // Inside the menu's trigger, so plain images: the trigger's label names them.
 function Shown({ accounts }: { readonly accounts: ReadonlyArray<Account> }) {
   const refs = useAccountRefs(accounts)
+
   return (
     <span aria-hidden="true" className="flex -space-x-2">
       {accounts.map((account) => {
         const ref = refs.get(account.id)
+
         return ref === undefined ?
           null :
           (
@@ -51,6 +53,7 @@ export function ScopePicker() {
   const result = useAtomValue(accountsAtom)
   const accounts = AsyncResult.isSuccess(result) ? result.value : NO_ACCOUNTS
   const scope = useAtomValue(accountScopeAtom)
+
   const standIn = useRef<HTMLButtonElement>(null)
   const [pressed, setPressed] = useState(false)
   const picked = useMemo(() => accounts.filter((account) => scope.includes(account.id)), [accounts, scope])
@@ -59,11 +62,13 @@ export function ScopePicker() {
     return <div aria-hidden="true" className="h-12 shrink-0 rounded-full bg-field md:max-lg:w-12" />
   }
   if (accounts.length === 0) return null
+
   const showsAll = picked.length === 0
   const shown = showsAll ? accounts : picked
   const shownLabel = showsAll && accounts.length > 1
     ? "All accounts"
     : shown.map((account) => `@${account.handle}`).join(", ")
+
   return (
     <ScopeMenu
       now={pressed}

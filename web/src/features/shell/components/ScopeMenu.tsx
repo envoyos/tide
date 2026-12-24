@@ -28,6 +28,7 @@ function MenuAccount(
   const ref = useAccountRef(account)
   const icon = useMemo(() => <AccountAvatar account={ref} size="xs" />, [ref])
   const toggle = useCallback(() => onToggle(account), [account, onToggle])
+
   return (
     <DropdownMenuCheckboxItem
       value={account.id}
@@ -53,6 +54,7 @@ export function ScopeMenu({ accounts, triggerClassName, children, ...handoff }: 
   const haptic = useHaptics()
   const [focus] = useState(() => standInFocused(handoff))
   const ids = useMemo(() => accounts.map((account) => account.id), [accounts])
+
   const toggle = useCallback((account: Account) => {
     haptic("selection")
     setScope(toggleScope(scope, account.id, ids))
@@ -61,6 +63,7 @@ export function ScopeMenu({ accounts, triggerClassName, children, ...handoff }: 
     haptic("selection")
     setScope(ALL_ACCOUNTS)
   }, [haptic, setScope])
+
   const showsAll = !accounts.some((account) => scope.includes(account.id))
 
   return (

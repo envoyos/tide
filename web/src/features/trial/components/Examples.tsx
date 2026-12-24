@@ -13,10 +13,12 @@ export function Directory({ section, account }: {
 }) {
   const [query, setQuery] = useState("")
   const needle = query.trim().toLowerCase()
+
   const people = section === "People"
   const results = account.posts.filter((post) =>
     [post.name, "@" + post.handle, people ? post.bio : post.text].some((value) => value.toLowerCase().includes(needle))
   )
+
   return (
     <>
       <Input
@@ -60,13 +62,14 @@ const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] as const
 /** The example week is fixed, so dates and figures never depend on a real account. */
 export function Growth({ account }: { readonly account: Account }) {
   const peak = Math.max(...account.gains)
+
   return (
     <section className="rounded-2xl border border-divider p-5">
       <h2 className="text-sm font-medium text-fg-muted">Followers</h2>
       <p className="flex flex-wrap items-baseline gap-x-2">
         <strong className="text-3xl tabular-nums">{numbers.number(account.followers)}</strong>
         <span className="text-sm text-accent-700">
-          +{account.gains.reduce((sum, n) => sum + n, 0)} in the sample week
+          +{account.gains.reduce((sum, gain) => sum + gain, 0)} in the sample week
         </span>
       </p>
       <figure className="mt-6">

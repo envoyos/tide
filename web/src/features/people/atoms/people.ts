@@ -9,6 +9,7 @@ import { libraryReactivityKey, liveReactivityKey, peopleReactivityKey } from "..
 import { pageKey, pageOfKey, pagesFamily } from "../../../lib/paging.ts"
 
 const PAGE_SIZE = 30
+
 // A change to who stands where or waits, or a Done, changes who is on a list and what they said; a reconnect reads
 // everything again.
 const keys = [peopleReactivityKey, liveReactivityKey]
@@ -18,6 +19,7 @@ const tokenOf = (token: string) => token === "" ? {} : { pageToken: token }
 const listPageAtom = Atom.family((key: string) => {
   const { query, token } = pageOfKey(key)
   const { account, list } = JSON.parse(query) as { readonly account: AccountId; readonly list: SmartList }
+
   return TideApiClient.query("people", "list", {
     params: { list },
     query: { account, pageSize: PAGE_SIZE, ...tokenOf(token) },
@@ -42,6 +44,7 @@ export const listFirstPageAtom = (account: AccountId, list: SmartList) =>
 
 const searchPageAtom = Atom.family((key: string) => {
   const { query, token } = pageOfKey(key)
+
   return TideApiClient.query("people", "search", {
     query: { q: query, pageSize: PAGE_SIZE, ...tokenOf(token) },
     reactivityKeys: keys
@@ -54,6 +57,7 @@ export const searchPages = { page: searchPageAtom, pages: pagesFamily(searchPage
 const historyPageAtom = Atom.family((key: string) => {
   const { query, token } = pageOfKey(key)
   const { handle, account } = JSON.parse(query) as { readonly handle: string; readonly account: AccountId }
+
   return TideApiClient.query("people", "history", {
     params: { handle },
     query: { account, pageSize: 20, ...tokenOf(token) },

@@ -19,5 +19,6 @@ export function GoToShortcuts() {
     [navigate]
   )
   useHotkeys(hotkeys)
+
   return null
 }

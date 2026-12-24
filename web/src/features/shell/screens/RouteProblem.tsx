@@ -8,7 +8,9 @@ import { Page } from "../../../components/layout/Page.tsx"
 
 const NOT_FOUND = "This page doesn't exist"
 const NOT_FOUND_LEAD = "The link may be old, or the address mistyped."
+
 export const FAILED = "Something went wrong"
+
 export const FAILED_LEAD = "This screen hit a problem. Try again, or go back to Home."
 
 // The tab says why the page is empty: the route that would have named it never matched.
@@ -20,6 +22,7 @@ const useTitle = (title: string) =>
 // Try again clears the boundary and runs the routes' loaders again. The error stays out of the page: React logs it.
 export const useRetry = (reset: () => void) => {
   const router = useRouter()
+
   return useCallback(() => {
     reset()
     void router.invalidate()
@@ -29,6 +32,7 @@ export const useRetry = (reset: () => void) => {
 /** An address no screen answers, or a record id that can't exist, inside the app's frame. */
 export function NotFoundScreen() {
   useTitle("Not found")
+
   return (
     <Page title="Not found">
       <Empty
@@ -44,6 +48,7 @@ export function NotFoundScreen() {
 /** A screen that failed to render or load, inside the app's frame, so the rest of the app stays in reach. */
 export function ErrorScreen({ reset }: ErrorComponentProps) {
   const retry = useRetry(reset)
+
   return (
     <Page title="Error">
       <Empty

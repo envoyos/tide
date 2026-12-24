@@ -35,7 +35,9 @@ export function DraftEditor({ draft, account, workspace, save, busy, error, clos
   const [time, setTime] = useState(draft.scheduledAt === null ? "" : localTime(draft.scheduledAt))
   const [removing, setRemoving] = useState(false)
   const [pending, setPending] = useState<{ readonly revision: number; readonly change: typeof Change.Type }>()
+
   const saved = workspace.drafts.some((item) => item.id === draft.id)
+
   const scheduledAt = time ? new Date(time).getTime() : null
   const invalidTime = scheduledAt !== null &&
     (scheduledAt < 0 || !Number.isFinite(scheduledAt) || localTime(scheduledAt) !== time)
@@ -46,9 +48,11 @@ export function DraftEditor({ draft, account, workspace, save, busy, error, clos
 
   const submit = () => {
     if (busy || !workspace.writable) return
+
     const change: typeof Change.Type = removing ?
       { action: "remove", id: draft.id } :
       { action: "save", draft: { ...draft, text: text.trim(), scheduledAt } }
+
     setPending({ revision: workspace.revision, change })
     save(change)
   }

@@ -30,5 +30,6 @@ export const memorySearchOf = (search: Record<string, unknown>): MemorySearch =>
 /** `search` with `filter` set to `value`; "all" (the default) leaves the filter out. */
 export const withFilter = (search: MemorySearch, filter: Filter, value: string): MemorySearch => {
   const { [filter]: _, ...rest } = search
+
   return value === "all" ? rest : memorySearchOf({ ...rest, [filter]: value })
 }

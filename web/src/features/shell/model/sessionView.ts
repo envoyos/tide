@@ -24,8 +24,10 @@ export const sessionView = (result: AsyncResult.AsyncResult<SignedIn, { readonly
 
   const error = Option.getOrUndefined(Cause.findErrorOption(result.cause))
   const shown = Option.isSome(result.previousSuccess)
+
   if (error?._tag === "Unauthenticated") return shown ? { _tag: "signedOut" } : { _tag: "signIn" }
   if (error?._tag === "ClientOutdated") return { _tag: "outdated" }
   if (error?._tag === "Forbidden") return { _tag: "signedOut" }
+
   return { _tag: "unreachable" }
 }

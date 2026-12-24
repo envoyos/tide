@@ -47,9 +47,11 @@ function TrialWorkspace(props: TrialProps) {
   const { workspace, busy, error, reconnecting } = props
   const { writable } = workspace
   const format = useFormat()
+
   const [account, setAccount] = useState<typeof trialAccounts[number]>(trialAccounts[0])
   const [section, setSection] = useState<typeof views[number][0]>("Home")
   const [editing, setEditing] = useState<typeof Draft.Type>()
+
   const drafts = workspace.drafts.filter((draft) => draft.account === account.key).reverse()
   const planned = drafts.filter((draft) => draft.scheduledAt !== null)
     .sort((a, b) => (a.scheduledAt ?? 0) - (b.scheduledAt ?? 0))
@@ -57,6 +59,7 @@ function TrialWorkspace(props: TrialProps) {
   const home = section === "Home"
   const shown = calendar ? planned : home ? drafts.slice(0, 3) : drafts
   const full = workspace.drafts.length >= 80
+
   const create = (text: string) =>
     setEditing({ id: crypto.randomUUID(), account: account.key, text, scheduledAt: null })
 

@@ -34,7 +34,9 @@ import { type PeopleSearch, type PeopleTab, REASONS, TABS, withSearch } from "..
 const GROUP = <UsersIcon />
 const GLASS = <SearchIcon />
 const SEARCH_ICON = <SearchIcon />
+
 const TYPING_MS = 300
+
 const SAMPLE_CARD = <PersonCard person={SAMPLE_PERSON} />
 const LOADING = (
   <Skeleton loading label="Loading people">
@@ -56,10 +58,12 @@ function ListView(
   const people = usePaged(listPages.pages, listPages.page, listQuery(account.id, list))
   const ref = useAccountRef(account)
   const now = useNow(60_000)
+
   const render = useCallback(
     (listed: ListedPerson) => <ListedPersonRow search={search} listed={listed} account={ref} now={now} />,
     [now, ref, search]
   )
+
   if (people.failed) return <LoadProblem onRetry={people.retry}>Couldn't load this list.</LoadProblem>
   if (people.items === undefined) return LOADING
   if (people.items.length === 0) {
@@ -71,6 +75,7 @@ function ListView(
       />
     )
   }
+
   return (
     <div className="flex flex-col gap-3">
       <WindowList gap={0} items={people.items} keyOf={listedKey} estimate={150} render={render} label="People" />
@@ -84,7 +89,9 @@ function Reconnect({ account, search }: { readonly account: Account; readonly se
   const ref = useAccountRef(account)
   const now = useNow(60000)
   const target = useMemo(() => withSearch(search, { list: "goingCold" }), [search])
+
   if (!AsyncResult.isSuccess(page) || !page.value.items.length) return null
+
   return (
     <section className="border-t border-divider">
       <header className="flex items-center justify-between gap-3 px-4 pt-5">
@@ -104,12 +111,15 @@ function Reconnect({ account, search }: { readonly account: Account; readonly se
     </section>
   )
 }
+
 function SearchView({ words, search }: { readonly words: string; readonly search: PeopleSearch }) {
   const renderFound = useCallback((person: XUser) => <FoundPersonRow person={person} search={search} />, [search])
   const found = usePaged(searchPages.pages, searchPages.page, words)
+
   if (found.failed) return <LoadProblem onRetry={found.retry}>Couldn't search people.</LoadProblem>
   if (found.items === undefined) return LOADING
   if (found.items.length === 0) return <Empty icon={GLASS} title={`No one matches “${words}”`} />
+
   return (
     <div className="flex flex-col gap-3">
       <WindowList
@@ -125,8 +135,9 @@ function SearchView({ words, search }: { readonly words: string; readonly search
   )
 }
 
-function SearchField({ words, onWords }: { readonly words: string; readonly onWords: (q: string) => void }) {
+function SearchField({ words, onWords }: { readonly words: string; readonly onWords: (words: string) => void }) {
   const [draft, setDraft] = useState(words)
+
   // The URL changed elsewhere (Back, a link): the field follows. The field's own trimmed words leave it as typed, so a
   // trailing space survives the pause before the next word.
   const [seen, setSeen] = useState(words)
@@ -134,16 +145,19 @@ function SearchField({ words, onWords }: { readonly words: string; readonly onWo
     setSeen(words)
     if (draft.trim() !== words) setDraft(words)
   }
+
   useEffect(() => {
     if (draft.trim() === words) return
     const timer = setTimeout(() => onWords(draft), TYPING_MS)
     return () => clearTimeout(timer)
   }, [draft, words, onWords])
+
   const type = useCallback((event: ChangeEvent<HTMLInputElement>) => setDraft(event.currentTarget.value), [])
   const clear = useCallback(() => {
     setDraft("")
     onWords("")
   }, [onWords])
+
   return (
     <InputGroup size="md" className="rounded-full bg-bg shadow-hairline dark:bg-bg-2 dark:shadow-none">
       <InputIcon>{SEARCH_ICON}</InputIcon>
@@ -172,6 +186,7 @@ function PeopleBody({
 }) {
   const account = accounts.find((each) => each.id === search.account) ?? accounts[0]!
   const list: PeopleTab = search.list ?? "waiting"
+
   const change = useCallback(
     (next: Parameters<typeof withSearch>[1]) => onSearch(withSearch(search, next)),
     [onSearch, search]
@@ -179,9 +194,11 @@ function PeopleBody({
   const pickAccount = useCallback((next: AccountId) => change({ account: next }), [change])
   const pickList = useCallback((next: PeopleTab) => change({ list: next, q: undefined }), [change])
   const setOrder = useCallback((order: PeopleSearch["order"]) => change({ order }), [change])
-  const setWords = useCallback((q: string) => change({ q }), [change])
+  const setWords = useCallback((words: string) => change({ q: words }), [change])
+
   const context = useMemo(() => withSearch(search, { account: account.id }), [account.id, search])
   const searching = Boolean(search.q)
+
   return (
     <div className={cn(PAGE_WIDTH.wide, "grid flex-1 grid-cols-[minmax(0,1fr)] content-start pb-24 md:pb-12")}>
       <header className="flex min-w-0 flex-wrap items-center justify-between gap-3 border-b border-divider px-4 py-3">
@@ -230,7 +247,7 @@ export function PeopleScreen({
 }) {
   const accounts = useAtomValue(scopedAccountsAtom)
   const retry = useAtomRefresh(scopedAccountsAtom)
-  const setWords = useCallback((q: string) => onSearch(withSearch(search, { q })), [onSearch, search])
+  const setWords = useCallback((words: string) => onSearch(withSearch(search, { q: words })), [onSearch, search])
 
   // Searching everyone needs no account: the search stays, and the problem sits where the lists would.
   if (AsyncResult.isFailure(accounts)) {
@@ -243,6 +260,7 @@ export function PeopleScreen({
       </Page>
     )
   }
+
   if (!AsyncResult.isSuccess(accounts)) {
     return (
       <Page title="People">
@@ -250,6 +268,7 @@ export function PeopleScreen({
       </Page>
     )
   }
+
   if (accounts.value.length === 0) {
     return (
       <Page title="People">
@@ -262,5 +281,6 @@ export function PeopleScreen({
       </Page>
     )
   }
+
   return <PeopleBody accounts={accounts.value} search={search} onSearch={onSearch} />
 }

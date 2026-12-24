@@ -22,6 +22,7 @@ export const exchangesLine = (
       null :
       `Last contact ${format.ago(person.lastInteractionAt.epochMilliseconds, now)}.`
   ].filter((sentence) => sentence !== null)
+
   return sentences.length === 0 ? null : sentences.join(" ")
 }
 
@@ -38,5 +39,6 @@ export const followerPoints = (history: PersonDetail["history"], format: Format)
     .toSorted((a, b) => a.at.epochMilliseconds - b.at.epochMilliseconds)
     .map((point) => {
       const at = point.at.epochMilliseconds
+
       return { value: point.followers, label: format.date(at, { weekday: true }), tick: format.date(at) }
     })

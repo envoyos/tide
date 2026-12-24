@@ -27,6 +27,7 @@ const Standalone = deferred(() =>
 export function SignedIn({ children }: { readonly children: (signedIn: SignedInUser) => ReactNode }) {
   const view = sessionView(useAtomValue(currentUserAtom))
   const retry = useAtomRefresh(currentUserAtom)
+
   const signInAgain = useCallback(() => {
     rememberRoute()
     keepHeldDones(Date.now())

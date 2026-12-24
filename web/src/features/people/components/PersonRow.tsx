@@ -31,10 +31,13 @@ export function ListedPersonRow({
     () => [{ account, follows: listed.follows, followedBy: listed.followedBy }],
     [account, listed.followedBy, listed.follows]
   )
+
   const format = useFormat()
   const line = exchangesLine(listed, now, format)
+
   const { circle, reply } = listed.standing
   const standing = circle !== null || (reply !== null && reply !== "always")
+
   return (
     <PersonCard className="px-4 hover:bg-fg/[0.025]" person={listed.profile} standings={standings} link={link}>
       <div className="grid gap-1">
@@ -53,5 +56,6 @@ export function ListedPersonRow({
 /** Someone found by search: who they are, opening their page. */
 export function FoundPersonRow({ person, search }: { readonly search: PeopleSearch; readonly person: XUser }) {
   const link = useMemo(() => <PersonLink handle={person.handle} search={search} />, [person.handle, search])
+
   return <PersonCard className="px-4 hover:bg-fg/[0.025]" person={person} link={link} />
 }

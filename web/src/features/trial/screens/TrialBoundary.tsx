@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react"
 import { TrialScreen } from "./TrialScreen.tsx"
 
 const endpoint = "/trial/workspace"
+
 const send = (url: string, init?: RequestInit) => Effect.tryPromise((signal) => fetch(url, {
   ...init,
   credentials: "same-origin",
@@ -13,6 +14,7 @@ const send = (url: string, init?: RequestInit) => Effect.tryPromise((signal) => 
   redirect: "error",
   signal: AbortSignal.any([signal, AbortSignal.timeout(10000)])
 }))
+
 export const openTrial = (response: Response) =>
   Effect.tryPromise(() => response.json()).pipe(Effect.flatMap(Schema.decodeUnknownEffect(TrialSession)))
 
@@ -32,18 +34,21 @@ export function TrialBoundary({ initial, close }: { initial: Session; close: (re
   const [error, setError] = useState("")
   const [reconnecting, setReconnecting] = useState(false)
   const active = useRef(true)
+
   const stop = (reason: Reason) => {
     if (!active.current) return
     active.current = false
     document.title = "Tide"
     close(reason)
   }
+
   useEffect(() => {
     const controller = new AbortController()
     const { signal } = controller
     let pending = false
     let retry: number | undefined
     let backoff = FIRST_RETRY_MS
+
     // Only the server's answer ends the trial. A check that fails on the way is tried again.
     const reconnect = () => {
       setReconnecting(true)
@@ -51,20 +56,24 @@ export function TrialBoundary({ initial, close }: { initial: Session; close: (re
       retry = window.setTimeout(check, backoff)
       backoff = Math.min(backoff * 2, LAST_RETRY_MS)
     }
+
     const verify = Effect.gen(function*() {
       const response = yield* send("/auth/session")
       if (response.status === 401) return stop("signedOut")
       if (response.status === 403) return stop("guest")
       if (!response.ok) return reconnect()
+
       const current = yield* Effect.tryPromise(() => response.json()).pipe(
         Effect.flatMap(Schema.decodeUnknownEffect(BrowserSession))
       )
+
       if (
         current.actor.kind !== "guest" || !current.grant?.tester || current.grant.id !== initial.workspace.id ||
         current.installation !== initial.installation || current.actor.id !== initial.actor ||
         current.csrf !== initial.csrf ||
         current.grant.revision !== initial.grantRevision || current.grant.expires <= Date.now()
       ) return stop("guest")
+
       backoff = FIRST_RETRY_MS
       setReconnecting(false)
       if (!document.hidden && active.current) document.body.hidden = false
@@ -74,23 +83,29 @@ export function TrialBoundary({ initial, close }: { initial: Session; close: (re
         pending = false
       }))
     )
+
     function check() {
       if (document.hidden) {
         document.body.hidden = true
         return
       }
+
       if (pending || !active.current) return
+
       pending = true
       window.clearTimeout(retry)
       Effect.runFork(verify, { signal })
     }
+
     const expire = () => {
       const left = initial.workspace.expires - Date.now()
       if (left <= 0) return stop("guest")
       expiry = window.setTimeout(expire, Math.min(left, 2147483647))
     }
+
     let expiry: number | undefined
     expire()
+
     const timer = window.setInterval(check, CHECK_MS)
     window.addEventListener("focus", check, { signal })
     window.addEventListener("online", check, { signal })
@@ -99,6 +114,7 @@ export function TrialBoundary({ initial, close }: { initial: Session; close: (re
       document.body.hidden = true
     }, { signal })
     window.addEventListener("pageshow", check, { signal })
+
     return () => {
       controller.abort()
       window.clearTimeout(expiry)
@@ -110,8 +126,10 @@ export function TrialBoundary({ initial, close }: { initial: Session; close: (re
 
   const save = (change: typeof Change.Type) => {
     if (busy || !workspace.writable || !active.current) return
+
     setBusy(true)
     setError("")
+
     Effect.runFork(
       Effect.gen(function*() {
         const response = yield* send(endpoint, {
@@ -119,6 +137,7 @@ export function TrialBoundary({ initial, close }: { initial: Session; close: (re
           headers: { "content-type": "application/json", "x-csrf": initial.csrf },
           body: JSON.stringify({ id: workspace.id, revision: workspace.revision, change })
         })
+
         if (response.status === 401) return stop("signedOut")
         if (response.status === 403) return stop("guest")
         if (response.status === 409) {
@@ -126,11 +145,13 @@ export function TrialBoundary({ initial, close }: { initial: Session; close: (re
         }
         if (response.status === 422) return setError("You can keep up to 80 drafts. Delete one before adding another.")
         if (!response.ok) return setError("Couldn’t save this draft. Check the text and time, then try again.")
+
         const next = yield* openTrial(response)
         if (
           next.workspace.id !== workspace.id || next.grantRevision !== initial.grantRevision ||
           next.actor !== initial.actor || next.installation !== initial.installation || next.csrf !== initial.csrf
         ) return stop("guest")
+
         if (active.current) setWorkspace(next.workspace)
       }).pipe(
         Effect.catch(() => Effect.sync(() => setError("Couldn’t confirm the save. Reload to check your drafts."))),
@@ -138,5 +159,6 @@ export function TrialBoundary({ initial, close }: { initial: Session; close: (re
       )
     )
   }
+
   return <TrialScreen workspace={workspace} save={save} busy={busy} error={error} reconnecting={reconnecting} />
 }

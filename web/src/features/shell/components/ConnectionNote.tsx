@@ -21,6 +21,7 @@ export function ConnectionNote() {
   const connection = useAtomValue(connectionAtom)
   const reduced = useReducedMotion()
   const reload = useCallback(() => window.location.reload(), [])
+
   const shown = connection === "reconnecting" || connection === "outdated"
 
   return (

@@ -16,6 +16,7 @@ export function BottomTabs(
   { waitingCount, onMenu }: { readonly waitingCount: number | undefined; readonly onMenu: () => void }
 ) {
   const pathname = useRouterState({ select: (state) => state.location.pathname })
+
   return (
     <nav
       aria-label="Views"
@@ -42,6 +43,7 @@ function Tab(
 ) {
   const haptic = useHaptics()
   const press = useCallback(() => haptic("selection"), [haptic])
+
   return (
     <Link
       to={screen.to}

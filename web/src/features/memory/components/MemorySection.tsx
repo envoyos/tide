@@ -23,6 +23,7 @@ export type MemoryTarget =
 
 function Entry({ entry }: { readonly entry: MemoryEntry }) {
   const run = useMemoryMove()
+
   const edit = useCallback(
     (text: string, data?: MemoryData) =>
       run(
@@ -43,6 +44,7 @@ function Entry({ entry }: { readonly entry: MemoryEntry }) {
       run({ _tag: "Update", id: entry.id, changes: { text } }, "Couldn't save it").then((saved) => saved && accept()),
     [accept, entry.id, run]
   )
+
   return entry.status === "proposed" || entry.retireProposal !== null ?
     <ProposalRow entry={entry} onAccept={accept} onEdit={editThenAccept} onReject={reject} /> :
     <MemoryRow entry={entry} onEdit={edit} onRetire={retire} />
@@ -87,9 +89,11 @@ function Standing({ xUserId, entries }: { readonly xUserId: XUserId; readonly en
       }, "Couldn't change the circle")
     })
   }, [circles, run, xUserId])
+
   const pickRule = useCallback((event: ChangeEvent<HTMLSelectElement>) => {
     const picked = RULES.find(([value]) => value === event.target.value)
     if (picked === undefined) return
+
     void run({
       _tag: "Write",
       input: {
@@ -129,8 +133,10 @@ function Standing({ xUserId, entries }: { readonly xUserId: XUserId; readonly en
 /** "Add a note": a fact the owner writes about the person or post, active at once. */
 function AddNote({ target }: { readonly target: MemoryTarget }) {
   const run = useMemoryMove()
+
   const [text, setText] = useState("")
   const write = useCallback((event: ChangeEvent<HTMLTextAreaElement>) => setText(event.target.value), [])
+
   const add = useCallback(() => {
     const note = text.trim()
     if (note === "") return
@@ -143,6 +149,7 @@ function AddNote({ target }: { readonly target: MemoryTarget }) {
       if (added) setText("")
     })
   }, [run, target, text])
+
   return (
     <div className="flex flex-col gap-2">
       <Textarea
@@ -176,9 +183,11 @@ export function MemorySection(props: MemoryTarget) {
       target.scope === "person" ? { scope: "person", person: target.xUserId } : { scope: "post", post: target.postId },
     [target]
   )
+
   const entries = useAtomValue(memoryListAtom(filters))
   const all = AsyncResult.isSuccess(entries) ? entries.value.items : NO_ENTRIES
   const shown = all.filter((entry) => entry.data?._tag !== "circle" && entry.data?._tag !== "reply")
+
   return (
     <section aria-label="Memory" className="flex flex-col gap-3">
       <h2 className="text-[15px] leading-5 font-semibold text-fg">Memory</h2>

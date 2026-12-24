@@ -14,6 +14,7 @@ import { usePaged } from "../../../hooks/usePaged.ts"
 import { historyPages } from "../atoms/people.ts"
 
 const BUBBLE = <MessageCircleIcon />
+
 const SAMPLE_ROW = (
   <div className="grid grid-cols-[32px_minmax(0,1fr)_auto] gap-3 py-3">
     <span className="size-8 rounded-[10px]" />
@@ -24,6 +25,7 @@ const SAMPLE_ROW = (
     <span className="h-5 w-12">1 Dec</span>
   </div>
 )
+
 const LOADING = (
   <Skeleton loading label="Loading what passed between you">
     <div className="rounded-[14px] px-4">
@@ -33,6 +35,7 @@ const LOADING = (
     </div>
   </Skeleton>
 )
+
 const MORE = <Skeleton loading label="Loading older exchanges">{SAMPLE_ROW}</Skeleton>
 
 function Row({ interaction, account }: {
@@ -40,6 +43,7 @@ function Row({ interaction, account }: {
   readonly account: AccountRef
 }) {
   const link = usePostLink(interaction.post?.post.id)
+
   return (
     <InteractionRow
       interaction={interaction}
@@ -55,11 +59,13 @@ function History({ handle, account }: {
 }) {
   const ref = useAccountRef(account)
   const history = usePaged(historyPages.pages, historyPages.page, JSON.stringify({ handle, account: account.id }))
+
   if (history.failed) return <LoadProblem onRetry={history.retry}>Couldn't load what passed between you.</LoadProblem>
   if (history.items === undefined) return LOADING
   if (history.items.length === 0) {
     return <Empty icon={BUBBLE} title="Nothing between you yet" className="py-6" />
   }
+
   return (
     <div className="flex flex-col gap-3">
       <ul className="rounded-[14px] bg-bg px-4 shadow-card sm:px-5 dark:bg-bg-2 [&>li+li]:shadow-[inset_0_1px_0_var(--color-hairline)]">
@@ -85,6 +91,7 @@ export function InteractionHistory(
   }
 ) {
   const stats = detail.stats.find((row) => row.accountId === account.id)
+
   return (
     <div className="grid min-w-0 gap-4">
       {stats && (

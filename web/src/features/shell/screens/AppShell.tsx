@@ -15,6 +15,7 @@ import { SignedIn } from "../components/SignedIn.tsx"
 const CommandPalette = deferred(() =>
   import("../components/CommandPalette.tsx").then((module) => module.CommandPalette)
 )
+
 // None of these show on the first paint: each loads once the browser is idle, the menu sooner when it opens.
 const ConnectionNote = idle(() => import("../components/ConnectionNote.tsx").then((module) => module.ConnectionNote))
 const MenuSheet = idle(() => import("../components/MenuSheet.tsx").then((module) => module.MenuSheet))
@@ -32,6 +33,7 @@ interface ShellProps {
 
 export function AppShell(props: ShellProps) {
   const frame = useCallback(() => <Frame {...props} />, [props])
+
   return <SignedIn>{frame}</SignedIn>
 }
 
@@ -39,6 +41,7 @@ function Frame({ waitingCountAtom, links, ask }: ShellProps) {
   const [menu, setMenu] = useState(false)
   const showMenu = useCallback(() => setMenu(true), [])
   const closeMenu = useCallback(() => setMenu(false), [])
+
   const waitingCount = useAtomValue(waitingCountAtom)
   const [searching, setSearching] = useState(false)
   const search = useCallback(() => {
@@ -46,10 +49,13 @@ function Frame({ waitingCountAtom, links, ask }: ShellProps) {
     setSearching(true)
   }, [])
   const toggleSearch = useCallback(() => setSearching((value) => !value), [])
+
   const [loaded, setLoaded] = useState(false)
   if (searching && !loaded) setLoaded(true)
+
   useAtomMount(liveEventAtom)
   useSendKeptDones()
+
   const main = useRef<HTMLElement>(null)
   // Focus, not only scroll, so the next Tab starts inside the page; the hash would also add a history entry.
   const skipToMain = useCallback((event: MouseEvent) => {

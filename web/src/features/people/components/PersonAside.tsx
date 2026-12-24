@@ -14,6 +14,7 @@ const LIST_LABELS = new Map(LISTS.map(([list, label]) => [list as string, label]
 
 function AsideCard({ title, children }: { readonly title: string; readonly children: ReactNode }) {
   const id = useId()
+
   return (
     <section aria-labelledby={id} className="flex flex-col gap-1 rounded-[14px] bg-bg p-4 shadow-card dark:bg-bg-2">
       <h2 id={id} className="text-[15px] leading-5 font-semibold text-fg">{title}</h2>
@@ -48,6 +49,7 @@ function Relation({
       .toSorted((a, b) => b.at.epochMilliseconds - a.at.epochMilliseconds)[0]
     return latest === undefined ? undefined : relationChangeOf(latest)
   }, [detail.changes, relation.accountId])
+
   const stats = detail.stats.find((each) => each.accountId === relation.accountId)
   const lists = useMemo(
     () =>
@@ -67,6 +69,7 @@ function Relation({
       ),
     [relation.lists, stats]
   )
+
   return (
     <AccountRelation
       relation={relation}

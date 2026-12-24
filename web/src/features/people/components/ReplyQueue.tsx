@@ -41,14 +41,18 @@ function Conversation(
   const suggestion = AsyncResult.isSuccess(open)
     ? open.value.items.find((item) => item.id === waiting.suggestionId)
     : undefined
+
   const ask = useAskAbout(waiting.post.post.id, account.id)
   const mark = useWaitingDone()
   const done = useCallback(() => mark(waiting), [mark, waiting])
+
   const [writing, setWriting] = useState(false)
   const write = useCallback(() => setWriting(true), [])
   const close = useCallback(() => setWriting(false), [])
+
   const accounts = useMemo(() => [account], [account])
   const { circle, reply } = waiting.standing
+
   return (
     <article className="grid min-w-0 gap-3 border-b border-divider px-4 py-4">
       <div className="flex flex-wrap items-center gap-2 text-[13px] text-fg-muted">
@@ -115,13 +119,14 @@ export function ReplyQueue(
   const retry = useAtomRefresh(waitingAtom(account.id))
   const now = new Date(useNow(60000))
   const order = search.order ?? "Oldest first"
+
   if (AsyncResult.isFailure(waiting)) return <LoadProblem onRetry={retry}>Couldn’t load conversations.</LoadProblem>
   if (!AsyncResult.isSuccess(waiting)) {
     return (
       <Skeleton loading label="Loading conversations">
         <div className="grid gap-4 p-4">
-          {[1, 2, 3].map((i) => (
-            <div key={i} className="grid gap-3 py-2">
+          {[1, 2, 3].map((slot) => (
+            <div key={slot} className="grid gap-3 py-2">
               <div className="h-5 w-36" />
               <div className="flex gap-3">
                 <div className="size-10 rounded-full" />
@@ -139,9 +144,11 @@ export function ReplyQueue(
       </Skeleton>
     )
   }
+
   const rows = replyQueue(waiting.value, order)
   const drafts = waiting.value.filter((row) => row.suggestionId !== null).length
   const timeZone = AsyncResult.isSuccess(settings) ? settings.value.timeZone : "UTC"
+
   return (
     <>
       {waiting.value.length > 0 && (

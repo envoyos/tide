@@ -34,6 +34,7 @@ import { followerPoints } from "../model/person.ts"
 const GROUP = <UsersIcon />
 const NO_ACCOUNTS: ReadonlyArray<Account> = []
 const EMPTY_CHART = { title: "Seen once so far", line: "Revisit this profile on X to track changes." } as const
+
 const LOADING = (
   <Skeleton loading label="Loading their profile">
     <div className="grid grid-cols-[minmax(0,1fr)] gap-5">
@@ -81,9 +82,11 @@ function PersonBody({
   const format = useFormat()
   const crumbs = useMemo(() => <Crumbs handle={person.handle} search={search} />, [person.handle, search])
   const refs = useAccountRefs(accounts)
+
   const posts = useAtomValue(personPostsAtom(person.handle))
   const retryPosts = useAtomRefresh(personPostsAtom(person.handle))
   const latest = AsyncResult.isSuccess(posts) ? posts.value.items[0] : undefined
+
   const [replying, setReplying] = useState<PostCardData | null>(null)
   const reply = useCallback(() => setReplying(latest ?? null), [latest])
   const close = useCallback(() => setReplying(null), [])
@@ -96,9 +99,11 @@ function PersonBody({
       }),
     [detail.relations, refs]
   )
+
   const ranges = useMemo((): ReadonlyArray<TimeRange> => [
     { id: "All", description: `Since ${appName} first saw them`, points: followerPoints(detail.history, format) }
   ], [detail.history, format])
+
   // The account that replies first: one that follows them, or the first shown.
   const [picked, pick] = useState(search.account ?? detail.relations.find((relation) => relation.follows)?.accountId)
   const selected = scoped.find((account) => account.id === picked) ?? scoped[0]
@@ -233,6 +238,7 @@ export function PersonScreen(
     const missing = detail.cause.reasons.some((reason) =>
       reason._tag === "Fail" && (reason.error as { readonly _tag?: string })._tag === "NotFound"
     )
+
     return (
       <Page title="Person" sub={crumbs}>
         {missing ?
@@ -248,6 +254,7 @@ export function PersonScreen(
       </Page>
     )
   }
+
   if (!AsyncResult.isSuccess(detail)) {
     return (
       <Page title={`@${handle}`} sub={crumbs}>
@@ -255,6 +262,7 @@ export function PersonScreen(
       </Page>
     )
   }
+
   return (
     <PersonBody
       key={handle}

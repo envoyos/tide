@@ -12,5 +12,6 @@ export function ShellHotkeys({ searching, onToggle, onSearch }: {
   useHotkey("/", () => {
     if (!document.querySelector("[data-table-search]")) onSearch()
   }, { enabled: !searching, conflictBehavior: "allow" })
+
   return null
 }

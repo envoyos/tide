@@ -28,6 +28,7 @@ export function RunCycleDialog(
   const settings = useAtomValue(settingsAtom)
   const now = useNow(60_000)
   const format = useFormat()
+
   const time = AsyncResult.isSuccess(settings)
     ? nextCycleTime(settings.value.agent.cycleTimes, new Date(now), settings.value.timeZone)
     : null
