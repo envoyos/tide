@@ -43,12 +43,11 @@ it.effect("pins an assigned role, keeps the system instruction separate and forw
     const response = yield* models.draftOnce(request).pipe(
       Effect.provideService(Intelligence, {
         ...service,
-        generate: (prompt, schema) => {
+        generate: (prompt) => {
           assert.deepStrictEqual(prompt.assignment, { profile: "writer", revision: 3 })
           assert.deepStrictEqual(prompt.image, { mime: "image/png", base64: "AQI=" })
           assert.strictEqual(prompt.system, "Read the screenshot.")
           assert.strictEqual(prompt.input, "Read me")
-          assert.isDefined(schema)
 
           return Effect.succeed({ ...generation, object: { title: "Draft" } })
         }

@@ -9,8 +9,10 @@ import { containDefects } from "../../../src/roles/Dispatch.ts"
 
 const job = "capture.retention"
 const installation = randomUUID()
+// 1 January 2100: a deadline no run reaches.
+const DEADLINE = 4_102_444_800_000
 
-it.live("reports a dying job as failed and keeps claiming work", () =>
+it.effect("reports a dying job as failed and keeps claiming work", () =>
   Effect.gen(function*() {
     const operations: Array<string> = []
     const polledAgain = yield* Deferred.make<void>()
@@ -40,7 +42,7 @@ it.live("reports a dying job as failed and keeps claiming work", () =>
               job,
               version: 1,
               input: {},
-              deadline: Date.now() + 600000,
+              deadline: DEADLINE,
               traceId: null,
               parentSpanId: null
             }]
