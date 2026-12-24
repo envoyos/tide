@@ -2,7 +2,7 @@ import type { Account } from "@envoyos/tide-domain/accounts/Account"
 import type { Suggestion } from "@envoyos/tide-domain/suggestions/Suggestion"
 import { Button } from "@envoyos/tide-ui/button"
 import { Empty } from "@envoyos/tide-ui/empty"
-import { ArchiveIcon, FileTextIcon, ListOrderedIcon, PenLineIcon, ReplyIcon, WavesIcon } from "lucide-react"
+import { BookmarkIcon, FileTextIcon, ListOrderedIcon, PenLineIcon, ReplyIcon, WavesIcon } from "lucide-react"
 import { AnimatePresence } from "motion/react"
 import { type ReactNode, useCallback, useMemo, useRef } from "react"
 import { SuggestionRowWithMoves } from "../../../components/SuggestionRowWithMoves.tsx"
@@ -19,7 +19,7 @@ const EMPTY: Readonly<Record<HomeTab, { readonly icon: ReactNode; readonly title
   threads: { icon: <ListOrderedIcon />, title: "No threads waiting", line: NOTHING },
   long: { icon: <FileTextIcon />, title: "No long form waiting", line: NOTHING },
   kept: {
-    icon: <ArchiveIcon />,
+    icon: <BookmarkIcon />,
     title: "Nothing kept",
     line: "Keep a suggestion for later and it waits here. Kept posts also wait in the Calendar's tray."
   }
@@ -47,6 +47,14 @@ export function HomeList({ accounts, suggestions, tab, othersWaiting, order, tim
 
   return (
     <div ref={list} className="-mx-4 flex flex-col">
+      {tab === "kept" && shown.length > 0 ?
+        (
+          <p className="px-4 py-3 text-[13px] leading-[18px] text-fg-muted shadow-[inset_0_-1px_0_var(--color-divider)]">
+            Kept for later. Each one waits here until you schedule, post or skip it. Kept posts also wait in the
+            Calendar's tray.
+          </p>
+        ) :
+        null}
       <AnimatePresence initial={false}>
         {shown.map((suggestion) => {
           const account = accounts.get(suggestion.accountId)

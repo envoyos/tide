@@ -32,9 +32,9 @@ export function HomeTabs({
           {HOME_TABS.map(([value, label]) => (
             <TabsTab className="h-13 grow" key={value} value={value}>
               {label}
-              <span className="min-w-[2ch] text-[13px] text-fg-muted tabular">
-                {counts === undefined || counts[value] === 0 ? null : compactCount(counts[value])}
-              </span>
+              {counts === undefined || counts[value] === 0 ?
+                null :
+                <span className="min-w-[2ch] text-[13px] text-fg-muted tabular">{compactCount(counts[value])}</span>}
             </TabsTab>
           ))}
         </TabsList>

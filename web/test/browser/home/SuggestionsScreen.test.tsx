@@ -1,0 +1,79 @@
+// Suggestions over the preview's mock API: its heading, and what the Kept tab says it holds.
+import { RegistryContext } from "@effect/atom-react/RegistryContext"
+import { afterEach, assert, describe, expect, it, vi } from "@effect/vitest"
+import { PreferenceContext } from "@envoyos/react/Preferences"
+import { createMemoryHistory, createRootRoute, createRouter, RouterProvider } from "@tanstack/react-router"
+import * as AtomRegistry from "effect/reactivity/AtomRegistry"
+import { act } from "react"
+import { page } from "vitest/browser"
+
+import type { HomeSearch } from "../../../src/features/home/model/search.ts"
+import { SuggestionsScreen } from "../../../src/features/home/screens/SuggestionsScreen.tsx"
+import { apiConnectionAtom } from "../../../src/lib/api/client.ts"
+import { ACTIONS } from "../../../src/preview/actions.ts"
+import { mockApi } from "../../../src/preview/server/MockApi.ts"
+import { PreviewStore } from "../../../src/preview/store.ts"
+import { moveSuggestion } from "../../../src/preview/world/moves.ts"
+import { createAccount } from "../../../src/preview/world/setup.ts"
+import { arriveSuggestion } from "../../../src/preview/world/toggles.ts"
+import { mount, unmountAll } from "../mount.ts"
+
+// React flushes renders inside `act` only when told it runs under a test
+Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
+
+const disposals: Array<() => Promise<void>> = []
+afterEach(async () => {
+  await unmountAll()
+  vi.unstubAllGlobals()
+  await Promise.all(disposals.splice(0).map((dispose) => dispose()))
+})
+
+/** A new account with one kept post. */
+const keptStore = () => {
+  sessionStorage.clear()
+  const now = Date.now()
+  const store = new PreviewStore("newPerson", ACTIONS, now, "Europe/London")
+  store.act(createAccount(JSON.stringify({ handle: "keeper", colour: "#6461e8" })))
+  store.act(arriveSuggestion(store.world.accounts.at(-1)!.account.id, "post", now - 1_000))
+  store.act(moveSuggestion(store.world.suggestions[0]!.suggestion.id, JSON.stringify({ _tag: "keep" }), now))
+  return store
+}
+
+const PREFERENCES = { values: {}, set: () => {} }
+
+const render = async (store: PreviewStore, search: HomeSearch) => {
+  const api = mockApi(store)
+  disposals.push(() => api.dispose())
+  vi.stubGlobal("fetch", (input: RequestInfo | URL, init?: RequestInit) => api.handler(new Request(input, init)))
+  const registry = AtomRegistry.make()
+  registry.set(apiConnectionAtom, { origin: "http://tide.test", csrf: "csrf" })
+  const router = createRouter({
+    routeTree: createRootRoute({ component: () => <SuggestionsScreen search={search} onSearch={vi.fn()} /> }),
+    history: createMemoryHistory({ initialEntries: ["/"] })
+  })
+  await act(async () =>
+    mount(document.createElement("div")).render(
+      <RegistryContext.Provider value={registry}>
+        <PreferenceContext value={PREFERENCES}>
+          <RouterProvider router={router} />
+        </PreferenceContext>
+      </RegistryContext.Provider>
+    )
+  )
+}
+
+describe("SuggestionsScreen", () => {
+  it("names itself in a heading people can see", async () => {
+    await render(keptStore(), {})
+
+    const heading = page.getByRole("heading", { level: 1, name: "Suggestions" })
+    await expect.element(heading, { timeout: 5_000 }).toBeInTheDocument()
+    assert.isFalse(heading.element().classList.contains("sr-only"))
+  })
+
+  it("the Kept tab says what kept means", async () => {
+    await render(keptStore(), { show: "kept" })
+
+    await expect.element(page.getByText("Kept for later", { exact: false }), { timeout: 5_000 }).toBeVisible()
+  })
+})

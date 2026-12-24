@@ -1,11 +1,14 @@
 import { cn } from "@envoyos/tide-ui/lib/cn"
 import type { ReactNode } from "react"
 
-function PageHeader(
-  { title, sub, actions }: { readonly title: string; readonly sub: ReactNode; readonly actions: ReactNode }
-) {
+function PageHeader({ title, sub, actions, className }: {
+  readonly title: string
+  readonly sub: ReactNode
+  readonly actions: ReactNode
+  readonly className?: string
+}) {
   return (
-    <header className="flex min-h-9 flex-wrap items-center justify-between gap-x-3 gap-y-2">
+    <header className={cn("flex min-h-9 flex-wrap items-center justify-between gap-x-3 gap-y-2", className)}>
       <div className="grid min-w-0">
         <h1 className="truncate text-[21px] leading-7 font-bold tracking-[-0.02em] text-fg">{title}</h1>
         {sub === undefined ?
@@ -42,9 +45,7 @@ export function Page({
           "md:px-6 md:pt-5 xl:px-8"
       )}
     >
-      {width === "column"
-        ? <h1 className="sr-only">{title}</h1>
-        : <PageHeader title={title} sub={sub} actions={actions} />}
+      <PageHeader title={title} sub={sub} actions={actions} {...(width === "column" ? { className: "pt-4" } : {})} />
       {children}
     </div>
   )
