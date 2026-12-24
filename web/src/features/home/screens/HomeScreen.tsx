@@ -177,7 +177,7 @@ function Overview(
             search={{ order: "priority", show: "all" }}
             className="block truncate text-sm text-fg-muted focus-ring"
           >
-            Review next · {textOf(effectiveDraft(first))}
+            Review next: {textOf(effectiveDraft(first))}
           </Link>
         )}
         {AsyncResult.isFailure(profiles) &&

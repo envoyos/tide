@@ -1,6 +1,7 @@
 import { trialAccounts } from "@envoyos/tide-domain/trial/Fixtures"
 import type { Change, Draft } from "@envoyos/tide-domain/trial/Workspace"
 import { Button } from "@envoyos/tide-ui/button"
+import { useFormat } from "@envoyos/tide-ui/format-provider"
 import { NativeSelect } from "@envoyos/tide-ui/native-select"
 import { Lockup } from "@envoyos/tide-ui/tide/logo"
 import {
@@ -31,8 +32,6 @@ const views = [
   ["Memory", BookMarkedIcon]
 ] as const
 
-const dateTime = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" })
-
 /**
  * The trial has no owner router, saved route or browser cache. Drop all local state on an access change.
  *
@@ -47,6 +46,7 @@ export function TrialScreen(props: TrialProps) {
 function TrialWorkspace(props: TrialProps) {
   const { workspace, busy, error, reconnecting } = props
   const { writable } = workspace
+  const format = useFormat()
   const [account, setAccount] = useState<typeof trialAccounts[number]>(trialAccounts[0])
   const [section, setSection] = useState<typeof views[number][0]>("Home")
   const [editing, setEditing] = useState<typeof Draft.Type>()
@@ -72,11 +72,11 @@ function TrialWorkspace(props: TrialProps) {
       <header className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-divider px-4 py-3">
         <Lockup />
         <span title={workspace.id} className="rounded-full bg-field px-3 py-1 text-sm font-semibold">
-          Trial · {workspace.id.slice(0, 8)}
-          {!writable && " · Read only"}
+          Trial {workspace.id.slice(0, 8)}
+          {!writable && ", read only"}
         </span>
         <p className="text-sm text-fg-muted md:ml-auto">
-          Fictional accounts · <span className="inline-block">Expires {dateTime.format(workspace.expires)}</span>
+          Fictional accounts. <span className="inline-block">Expires {format.dateTime(workspace.expires)}.</span>
         </p>
         <p role="status" className="text-sm text-fg-muted empty:hidden">{reconnecting && "Reconnecting…"}</p>
       </header>
@@ -127,7 +127,7 @@ function TrialWorkspace(props: TrialProps) {
             {home && (
               <dl className="grid grid-cols-3 rounded-2xl bg-field px-2 py-4 text-center">
                 {[
-                  ["Followers", account.followers.toLocaleString()],
+                  ["Followers", format.number(account.followers)],
                   ["Drafts", drafts.length],
                   ["On calendar", planned.length]
                 ].map(([label, count]) => (
@@ -178,7 +178,7 @@ function TrialWorkspace(props: TrialProps) {
                     <li key={draft.id} className="flex items-start gap-3 py-4">
                       <div className="grid min-w-0 flex-1 gap-1">
                         <span className="text-sm text-fg-muted">
-                          {draft.scheduledAt === null ? "Unscheduled" : dateTime.format(draft.scheduledAt)}
+                          {draft.scheduledAt === null ? "Unscheduled" : format.dateTime(draft.scheduledAt)}
                         </span>
                         <p className="whitespace-pre-wrap wrap-anywhere">{draft.text}</p>
                       </div>

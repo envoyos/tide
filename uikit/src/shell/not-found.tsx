@@ -8,7 +8,7 @@ import { CompassIcon } from "lucide-react"
 /** An address the catalog has no page for, inside its frame, with the way back to the index. */
 export function NotFound() {
   useEffect(() => {
-    document.title = "Page not found · tide UI"
+    document.title = "Page not found, tide UI"
   }, [])
 
   return (

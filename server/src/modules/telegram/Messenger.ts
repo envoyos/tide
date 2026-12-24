@@ -74,7 +74,7 @@ export class Messenger extends Context.Service<Messenger, {
 
           const alert = yield* Schema.decodeUnknownEffect(Alert)({
             category,
-            title: "Tide · " + category,
+            title: "Tide: " + category,
             summary,
             urgency: "normal",
             dedupe: index ? dedupe + "." + index : dedupe,

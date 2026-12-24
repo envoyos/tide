@@ -63,7 +63,7 @@ export function DraftEditor({ draft, account, workspace, save, busy, error, clos
       <DialogContent morph={false} showClose={!busy}>
         <DialogHeader>
           <DialogTitle>{removing ? "Delete this draft?" : saved ? "Edit draft" : "New draft"}</DialogTitle>
-          <DialogDescription>{account} · Trial {workspace.id.slice(0, 8)}</DialogDescription>
+          <DialogDescription>{account} in trial {workspace.id.slice(0, 8)}</DialogDescription>
         </DialogHeader>
         <DialogBody className="grid gap-4">
           {removing ?

@@ -88,7 +88,7 @@ export function Popup() {
           <Lockup size="sm" />
           <Badge tone={state.tone} dot={state.tone === "live" ? "pulse" : true}>{state.label}</Badge>
         </div>
-        {identity && <p className="truncate text-xs text-fg-muted">{identity.name} · {identity.app}</p>}
+        {identity && <p className="truncate text-xs text-fg-muted">{identity.app} on {identity.name}</p>}
         {state.detail !== null && <p className="text-[13px] text-fg-muted">{state.detail}</p>}
       </header>
 

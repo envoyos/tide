@@ -38,7 +38,7 @@ export function Options() {
       <Section title="Connection">
         {identity && (
           <a className="text-sm font-medium hover:underline" href={identity.origin} target="_blank" rel="noreferrer">
-            {identity.name} · {identity.app}
+            {identity.app} on {identity.name}
           </a>
         )}
         {read.status.identity !== null && (

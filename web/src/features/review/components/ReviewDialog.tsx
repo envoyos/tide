@@ -179,9 +179,9 @@ export function ReviewDialog({ suggestion, csrf, onOpenChange }: Props) {
               )}
               {inventory?.reviews.map((item) => (
                 <div key={item.share} className="flex flex-col items-start gap-2 border-t border-line pt-3">
-                  <p className="wrap-anywhere">{item.excerpt} {item.images > 0 && " · " + item.images + " attached"}</p>
+                  <p className="wrap-anywhere">{item.excerpt}{item.images > 0 && ` (${item.images} attached)`}</p>
                   <p className="text-[13px] text-fg-muted">
-                    {item.canComment ? "Comments allowed" : "View only"} · Expires {until(item.expiresAt)}
+                    {item.canComment ? "Comments allowed." : "View only."} Expires {until(item.expiresAt)}.
                   </p>
                   {item.comments.map((comment, index) => (
                     <blockquote key={index} className="whitespace-pre-wrap wrap-anywhere rounded-xl bg-bg-2 p-3">

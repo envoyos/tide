@@ -97,7 +97,7 @@ const start = Effect.fn("Tide.start")(function*(url: string, pending?: Promise<R
     scopeDones()
     yield* restoreRoute()
     history.replaceState(null, "", "/")
-    document.title = "Tide · Trial"
+    document.title = "Tide trial"
     return root.render(<TrialBoundary initial={trial} close={(reason) => root.render(<Access reason={reason} />)} />)
   }
 

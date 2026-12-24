@@ -46,7 +46,7 @@ export function PageFrame({ page, Component }: { readonly page: DocPage; readonl
   const { meta } = page
 
   useEffect(() => {
-    document.title = `${meta.title} · tide UI`
+    document.title = `${meta.title}, tide UI`
   }, [meta.title])
 
   return (
