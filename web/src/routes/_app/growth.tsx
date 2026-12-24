@@ -1,7 +1,9 @@
+import { cn } from "@envoyos/tide-ui/lib/cn"
 import { createFileRoute, Outlet } from "@tanstack/react-router"
 import * as Option from "effect/Option"
 import * as Schema from "effect/Schema"
 
+import { PAGE_WIDTH } from "../../components/layout/Page.tsx"
 import { GrowthTabs } from "../../features/growth/components/GrowthTabs.tsx"
 import { PostsSearch } from "../../features/growth/model/search.ts"
 
@@ -15,8 +17,13 @@ export const Route = createFileRoute("/_app/growth")({
 function GrowthLayout() {
   const { account } = Route.useSearch()
   return (
-    <div className="mx-auto grid w-full max-w-[1200px] flex-1 grid-cols-[minmax(0,1fr)] content-start gap-4 border-divider px-4 pb-24 md:border-x md:px-5 md:pb-10">
-      <h1 className="pt-4 text-center text-xl font-bold">Growth</h1>
+    <div
+      className={cn(
+        PAGE_WIDTH.wide,
+        "grid flex-1 grid-cols-[minmax(0,1fr)] content-start gap-4 px-4 pb-24 md:px-5 md:pb-10"
+      )}
+    >
+      <h1 className="pt-4 text-xl font-bold">Growth</h1>
       <GrowthTabs account={account} />
       <Outlet />
     </div>

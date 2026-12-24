@@ -41,7 +41,7 @@ export function LibraryScreen({
 
   if (AsyncResult.isFailure(accounts)) {
     return (
-      <Page title="Library">
+      <Page title="Library" width="column">
         <LoadProblem onRetry={retryAccounts}>Couldn't load your accounts.</LoadProblem>
       </Page>
     )

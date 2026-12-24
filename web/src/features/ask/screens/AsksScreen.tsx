@@ -13,6 +13,7 @@ import {
 import { Button } from "@envoyos/tide-ui/button"
 import { Empty } from "@envoyos/tide-ui/empty"
 import { useFormat } from "@envoyos/tide-ui/format-provider"
+import { cn } from "@envoyos/tide-ui/lib/cn"
 import { SegmentedControl, SegmentedControlItem } from "@envoyos/tide-ui/segmented-control"
 import { Skeleton } from "@envoyos/tide-ui/skeleton"
 import { AccountAvatar, type AccountRef } from "@envoyos/tide-ui/tide/account-avatar"
@@ -27,6 +28,7 @@ import { type ChangeEvent, useCallback, useMemo, useState } from "react"
 import { accountsAtom } from "../../../atoms/accounts.ts"
 import { askSheetAtom } from "../../../atoms/askSheet.ts"
 import { AppMark } from "../../../components/Brand.tsx"
+import { PAGE_WIDTH } from "../../../components/layout/Page.tsx"
 import { ListFooter } from "../../../components/ListFooter.tsx"
 import { useAccountRefs } from "../../../hooks/useAccountRef.ts"
 import { useIsolatedWrite } from "../../../hooks/useIsolatedWrite.ts"
@@ -178,7 +180,7 @@ export function AsksScreen() {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-[800px] flex-col gap-5 px-4 pt-5 pb-28 sm:px-8 sm:pt-8">
+    <div className={cn(PAGE_WIDTH.column, "flex flex-1 flex-col gap-5 px-4 pt-5 pb-28 sm:px-8 sm:pt-8")}>
       <header className="flex items-center justify-between gap-3">
         <h1 className="flex items-center gap-2 text-[23px] font-bold tracking-tight">
           <AppMark size={28} className="text-accent" />Ask {appName}

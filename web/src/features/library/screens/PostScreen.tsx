@@ -243,9 +243,5 @@ function PostContent({ id, memory }: {
 }
 
 export function PostScreen(props: Parameters<typeof PostContent>[0]) {
-  return (
-    <div className="mx-auto flex w-full min-w-0 max-w-[1120px] flex-1 border-divider md:border-x">
-      <PostContent {...props} />
-    </div>
-  )
+  return <PostContent {...props} />
 }

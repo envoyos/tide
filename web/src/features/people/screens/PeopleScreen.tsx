@@ -6,6 +6,7 @@ import type { SmartList } from "@envoyos/tide-domain/people/SmartLists"
 import type { XUser } from "@envoyos/tide-domain/x/XUser"
 import { Empty } from "@envoyos/tide-ui/empty"
 import { InputClear, InputGroup, InputGroupInput, InputIcon } from "@envoyos/tide-ui/input"
+import { cn } from "@envoyos/tide-ui/lib/cn"
 import { Skeleton } from "@envoyos/tide-ui/skeleton"
 import { LoadProblem } from "@envoyos/tide-ui/tide/load-problem"
 import { PersonCard } from "@envoyos/tide-ui/tide/people/person-card"
@@ -16,7 +17,7 @@ import { type ChangeEvent, useCallback, useEffect, useMemo, useState } from "rea
 import { scopedAccountsAtom } from "../../../atoms/accounts.ts"
 import { AccountPicker } from "../../../components/AccountPicker.tsx"
 import { CaptureSetup } from "../../../components/CaptureSetup.tsx"
-import { Page } from "../../../components/layout/Page.tsx"
+import { Page, PAGE_WIDTH } from "../../../components/layout/Page.tsx"
 import { ListFooter } from "../../../components/ListFooter.tsx"
 import { WindowList } from "../../../components/WindowList.tsx"
 import { useAccountRef } from "../../../hooks/useAccountRef.ts"
@@ -181,7 +182,7 @@ function PeopleBody({
   const context = useMemo(() => withSearch(search, { account: account.id }), [account.id, search])
   const searching = Boolean(search.q)
   return (
-    <div className="mx-auto grid w-full max-w-[1080px] flex-1 grid-cols-[minmax(0,1fr)] content-start border-divider pb-24 md:border-x md:pb-12">
+    <div className={cn(PAGE_WIDTH.wide, "grid flex-1 grid-cols-[minmax(0,1fr)] content-start pb-24 md:pb-12")}>
       <header className="flex min-w-0 flex-wrap items-center justify-between gap-3 border-b border-divider px-4 py-3">
         <h1 className="text-xl font-bold tracking-tight">People</h1>
         <AccountPicker

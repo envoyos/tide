@@ -132,70 +132,68 @@ function PersonBody({
   ), [latest, person.handle, reply, scoped.length])
 
   return (
-    <div className="mx-auto w-full max-w-[1190px] flex-1 border-divider md:border-x">
-      <Page title={person.name} sub={crumbs}>
-        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] items-start gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
-          <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4">
-            <ProfileHeader
-              person={person}
-              standings={standings}
-              actions={actions}
-              heading="h2"
-              className="[overflow-wrap:anywhere]"
+    <Page title={person.name} sub={crumbs}>
+      <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] items-start gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4">
+          <ProfileHeader
+            person={person}
+            standings={standings}
+            actions={actions}
+            heading="h2"
+            className="[overflow-wrap:anywhere]"
+          />
+          {selected && (
+            <AccountPicker
+              accounts={scoped}
+              picked={selected.id}
+              onPick={pick}
+              className="max-w-full flex-nowrap overflow-x-auto py-1"
             />
+          )}
+          <Tabs defaultValue={selected ? "history" : "posts"} className="min-w-0">
+            <TabsList aria-label="Profile sections" className="w-full border-b border-divider">
+              {selected && <TabsTab className="flex-1" value="history">History</TabsTab>}
+              <TabsTab className="flex-1" value="posts">Posts</TabsTab>
+              <TabsTab className="flex-1" value="notes">Notes</TabsTab>
+            </TabsList>
             {selected && (
-              <AccountPicker
-                accounts={scoped}
-                picked={selected.id}
-                onPick={pick}
-                className="max-w-full flex-nowrap overflow-x-auto py-1"
-              />
-            )}
-            <Tabs defaultValue={selected ? "history" : "posts"} className="min-w-0">
-              <TabsList aria-label="Profile sections" className="w-full border-b border-divider">
-                {selected && <TabsTab className="flex-1" value="history">History</TabsTab>}
-                <TabsTab className="flex-1" value="posts">Posts</TabsTab>
-                <TabsTab className="flex-1" value="notes">Notes</TabsTab>
-              </TabsList>
-              {selected && (
-                <TabsPanel value="history">
-                  <InteractionHistory handle={person.handle} account={selected} detail={detail} />
-                </TabsPanel>
-              )}
-              <TabsPanel value="posts">
-                {AsyncResult.isFailure(posts) ?
-                  <LoadProblem onRetry={retryPosts}>Couldn't load their posts.</LoadProblem> :
-                  !AsyncResult.isSuccess(posts) ?
-                  <Skeleton loading label="Loading their posts">{SAMPLE_POSTS}</Skeleton> :
-                  posts.value.items.length === 0 ?
-                  <p className="px-0.5 text-[14px] text-fg-muted">{appName} hasn't seen a post of theirs yet.</p> :
-                  (
-                    <div className="grid grid-cols-[minmax(0,1fr)] gap-3">
-                      {posts.value.items.map((card) => (
-                        <PersonPost
-                          key={card.post.id}
-                          card={card}
-                          account={preferred}
-                        />
-                      ))}
-                    </div>
-                  )}
+              <TabsPanel value="history">
+                <InteractionHistory handle={person.handle} account={selected} detail={detail} />
               </TabsPanel>
-              <TabsPanel value="notes">{memory}</TabsPanel>
-            </Tabs>
-          </div>
-          <aside aria-label={`About @${person.handle}`} className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4">
-            <PersonAside detail={detail} refs={refs} />
-            {detail.history.length > 1 && (
-              <section aria-label="Followers over time" className="rounded-2xl border border-divider bg-bg-2 p-4">
-                <TimeChart title="Followers" ranges={ranges} empty={EMPTY_CHART} height={160} />
-              </section>
             )}
-          </aside>
+            <TabsPanel value="posts">
+              {AsyncResult.isFailure(posts) ?
+                <LoadProblem onRetry={retryPosts}>Couldn't load their posts.</LoadProblem> :
+                !AsyncResult.isSuccess(posts) ?
+                <Skeleton loading label="Loading their posts">{SAMPLE_POSTS}</Skeleton> :
+                posts.value.items.length === 0 ?
+                <p className="px-0.5 text-[14px] text-fg-muted">{appName} hasn't seen a post of theirs yet.</p> :
+                (
+                  <div className="grid grid-cols-[minmax(0,1fr)] gap-3">
+                    {posts.value.items.map((card) => (
+                      <PersonPost
+                        key={card.post.id}
+                        card={card}
+                        account={preferred}
+                      />
+                    ))}
+                  </div>
+                )}
+            </TabsPanel>
+            <TabsPanel value="notes">{memory}</TabsPanel>
+          </Tabs>
         </div>
-        <DraftReplyDialog target={replying} accounts={scoped} preferred={preferred} onClose={close} />
-      </Page>
-    </div>
+        <aside aria-label={`About @${person.handle}`} className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4">
+          <PersonAside detail={detail} refs={refs} />
+          {detail.history.length > 1 && (
+            <section aria-label="Followers over time" className="rounded-2xl border border-divider bg-bg-2 p-4">
+              <TimeChart title="Followers" ranges={ranges} empty={EMPTY_CHART} height={160} />
+            </section>
+          )}
+        </aside>
+      </div>
+      <DraftReplyDialog target={replying} accounts={scoped} preferred={preferred} onClose={close} />
+    </Page>
   )
 }
 

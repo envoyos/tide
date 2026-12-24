@@ -112,6 +112,7 @@ function TrialWorkspace(props: TrialProps) {
         </aside>
         <main className="min-w-0">
           <Page
+            width="fill"
             title={section}
             sub={account.name}
             actions={writable && (

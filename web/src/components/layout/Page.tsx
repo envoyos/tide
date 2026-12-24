@@ -1,6 +1,16 @@
 import { cn } from "@envoyos/tide-ui/lib/cn"
 import type { ReactNode } from "react"
 
+/**
+ * The two widths a screen takes, centred beside the sidebar between hairlines, so moving from screen to screen keeps
+ * the content's edges in one of two places: `column` for one stream, like X's timeline, and `wide` for a screen with
+ * an aside or a table.
+ */
+export const PAGE_WIDTH = {
+  column: "mx-auto w-full min-w-0 max-w-[720px] border-divider md:border-x",
+  wide: "mx-auto w-full min-w-0 max-w-[1080px] border-divider md:border-x"
+} as const
+
 function PageHeader({ title, sub, actions, className }: {
   readonly title: string
   readonly sub: ReactNode
@@ -24,7 +34,7 @@ export function Page({
   title,
   sub,
   actions,
-  width = "full",
+  width = "wide",
   children
 }: {
   readonly title: string
@@ -32,17 +42,16 @@ export function Page({
   readonly sub?: ReactNode
   /** The screen's own action, at the title's end. */
   readonly actions?: ReactNode
-  /** `column`: one column framed like X's timeline (Suggestions). */
-  readonly width?: "full" | "column"
+  /** One of the `PAGE_WIDTH`s, or `fill` inside a screen that draws its own frame. */
+  readonly width?: keyof typeof PAGE_WIDTH | "fill"
   readonly children: ReactNode
 }) {
   return (
     <div
       className={cn(
         "grid w-full min-w-0 flex-1 grid-cols-[minmax(0,1fr)] content-start gap-5 px-4 pt-4 pb-28 md:pb-12",
-        width === "column" ?
-          "mx-auto max-w-[720px] pt-0 md:border-x md:border-divider" :
-          "md:px-6 md:pt-5 xl:px-8"
+        width === "fill" ? null : PAGE_WIDTH[width],
+        width === "column" ? "pt-0" : "md:px-6 md:pt-5 xl:px-8"
       )}
     >
       <PageHeader title={title} sub={sub} actions={actions} {...(width === "column" ? { className: "pt-4" } : {})} />

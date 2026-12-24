@@ -184,9 +184,5 @@ function ActivityContent({
 }
 
 export function ActivityScreen(props: Parameters<typeof ActivityContent>[0]) {
-  return (
-    <div className="mx-auto flex w-full min-w-0 max-w-[1080px] flex-1 border-divider md:border-x">
-      <ActivityContent {...props} />
-    </div>
-  )
+  return <ActivityContent {...props} />
 }

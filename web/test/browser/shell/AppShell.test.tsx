@@ -34,6 +34,7 @@ const open = async () => {
   // Ahead of the preview panel, where index.html puts the app's root.
   document.body.prepend(host)
   await vi.waitFor(() => page.getByRole("heading", { level: 1, name: "Home" }).element(), { timeout: 4_000 })
+  return router
 }
 
 describe("the shell on a desktop", () => {
@@ -58,6 +59,38 @@ describe("the shell on a desktop", () => {
     await expect.element(page.getByRole("dialog", { name: "Go to" })).toBeVisible()
     await userEvent.keyboard("{Escape}")
   })
+})
+
+describe("the page frame on a desktop", () => {
+  let router: Awaited<ReturnType<typeof open>>
+  beforeAll(async () => {
+    await page.viewport(1440, 900)
+    router = await open()
+  })
+
+  // List and detail share an edge: a stream is one column, a screen with an aside is the wide frame.
+  for (
+    const [to, width] of [
+      ["/home", 1080],
+      ["/people", 1080],
+      ["/activity", 1080],
+      ["/growth", 1080],
+      ["/library/1860000000000005100", 1080],
+      ["/library", 720],
+      ["/suggestions", 720],
+      ["/asks", 720]
+    ] as const
+  ) {
+    it(`${to} sits in the ${width} px frame`, async () => {
+      router.history.push(to)
+      const frame = await vi.waitFor(() => {
+        const heading = document.querySelector("main h1")
+        if (heading === null || router.state.resolvedLocation?.pathname !== to) throw new Error("Not there yet")
+        return heading.closest("main > *")!
+      }, { timeout: 4_000 })
+      expect(Math.round(frame.getBoundingClientRect().width)).toBe(width)
+    })
+  }
 })
 
 describe("the shell on a phone", () => {
