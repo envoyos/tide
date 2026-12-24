@@ -159,26 +159,31 @@ function Calendar({
   const unschedule = useIsolatedWrite(unscheduleAtom)
 
   // Each change resolves once the week read again holds it; a refusal says why and rejects, so the calendar rolls back
-  const scheduleAt = useCallback(async (id: string, at: number, failed: string) => {
-    const exit = await schedule({ id: SuggestionId.make(id), at })
-    if (Exit.isFailure(exit)) {
-      toast.error({ title: failed, description: refusal(exit) })
-      throw new Error(failed)
-    }
-    await held((data) => data.posts.some((post) => post.id === id && post.at === at))
-  }, [held, schedule])
+  const scheduleAt = useCallback(
+    (id: string, at: number, failed: string) =>
+      schedule({ id: SuggestionId.make(id), at }).then((exit) => {
+        if (Exit.isFailure(exit)) {
+          toast.error({ title: failed, description: refusal(exit) })
+          throw new Error(failed)
+        }
+
+        return held((data) => data.posts.some((post) => post.id === id && post.at === at))
+      }),
+    [held, schedule]
+  )
   const onMove = useCallback((id: string, at: number) => scheduleAt(id, at, "Couldn't move it"), [scheduleAt])
   const onSchedule = useCallback((id: string, at: number) => scheduleAt(id, at, "Couldn't schedule it"), [
     scheduleAt
   ])
-  const onUnschedule = useCallback(async (id: string) => {
-    const exit = await unschedule(SuggestionId.make(id))
-    if (Exit.isFailure(exit)) {
-      toast.error({ title: "Couldn't unschedule it", description: refusal(exit) })
-      throw new Error("Couldn't unschedule it")
-    }
-    await held((data) => data.drafts.some((draft: CalendarDraft) => draft.id === id))
-  }, [held, unschedule])
+  const onUnschedule = useCallback((id: string) =>
+    unschedule(SuggestionId.make(id)).then((exit) => {
+      if (Exit.isFailure(exit)) {
+        toast.error({ title: "Couldn't unschedule it", description: refusal(exit) })
+        throw new Error("Couldn't unschedule it")
+      }
+
+      return held((data) => data.drafts.some((draft: CalendarDraft) => draft.id === id))
+    }), [held, unschedule])
 
   // The account is read when the post opens: the sheet stays open while the post moves off the days loaded
   const [opened, setOpened] = useState<{ readonly id: SuggestionId; readonly account: Account } | null>(null)
