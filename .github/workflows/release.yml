@@ -32,10 +32,11 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           path: artifacts
-      - run: cmp artifacts/{amd64,arm64}/manifest.json
+      # Both images and the checked build must declare the same application.
+      - run: cmp artifacts/{amd64,arm64}/declaration.json && cmp artifacts/{check,amd64}/declaration.json
 
   publish:
     needs: checks
@@ -44,25 +45,27 @@ jobs:
     timeout-minutes: 30
     environment: release
     permissions:
-      packages: write
-      contents: write
+      packages: write # push the two images and their index to GHCR
+      contents: write # create the GitHub release and its tag
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           path: artifacts
       - name: Verify platform CLI and compare declarations
         env:
           ENVOYOS_PUBLIC_KEY: ${{ vars.ENVOYOS_PUBLIC_KEY }}
         run: |
+          set -euo pipefail
           bash scripts/fetch-cli.sh "$(jq -er '.dependencies["@envoyos/sdk"]' package.json)"
-          cmp artifacts/{amd64,arm64}/manifest.json
+          cmp artifacts/{amd64,arm64}/declaration.json
+          cmp artifacts/{check,amd64}/declaration.json
           mkdir dist
-          cp artifacts/amd64/manifest.json dist/
-          cp artifacts/amd64/extension.zip .
+          cp artifacts/check/manifest.json dist/
+          cp artifacts/check/extension.zip .
       - name: Publish reviewed images and signed descriptor
         env:
           PUBLISH: "true"

@@ -1,8 +1,12 @@
 name: Workspace setup
 description: Install the pinned toolchain and restore the pnpm store
+inputs:
+  save-store:
+    description: Save the pnpm store on main. One job saves it, so parallel jobs never race for the same key.
+    default: "false"
 outputs:
   cache:
-    description: Whether the pnpm store was restored
+    description: Whether the pnpm store was restored for this exact lockfile
     value: ${{ steps.restore.outputs.cache-hit == 'true' && 'warm' || 'cold' }}
 runs:
   using: composite
@@ -12,19 +16,30 @@ runs:
         node-version-file: .node-version
         package-manager-cache: false
     - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+    # The frozen install fails when a package.json disagrees with the lockfile, so manifests stay out of the key and a
+    # version bump keeps the store warm.
     - id: store
       shell: bash
+      env:
+        INPUTS: ${{ hashFiles('pnpm-lock.yaml', 'pnpm-workspace.yaml', 'patches/**') }}
       run: |
-        echo "path=$(pnpm store path)" >> "$GITHUB_OUTPUT"
-        echo "key=pnpm-${{ runner.os }}-${{ runner.arch }}-$(node -v)-$(pnpm -v)-${{ hashFiles('pnpm-lock.yaml', 'pnpm-workspace.yaml', '**/package.json', '.npmrc') }}" >> "$GITHUB_OUTPUT"
+        prefix="pnpm-$RUNNER_OS-$RUNNER_ARCH-$(node -v)-$(pnpm -v)-"
+        {
+          echo "path=$(pnpm store path)"
+          echo "prefix=$prefix"
+          echo "key=$prefix$INPUTS"
+        } >> "$GITHUB_OUTPUT"
     - id: restore
       uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ${{ steps.store.outputs.path }}
         key: ${{ steps.store.outputs.key }}
+        restore-keys: ${{ steps.store.outputs.prefix }}
+    # Every dependency build is denied in pnpm-workspace.yaml and the workspace has no lifecycle scripts, so this
+    # only makes that explicit.
     - shell: bash
-      run: pnpm install --frozen-lockfile
-    - if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.restore.outputs.cache-hit != 'true'
+      run: pnpm install --frozen-lockfile --ignore-scripts
+    - if: inputs.save-store == 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.restore.outputs.cache-hit != 'true'
       uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ${{ steps.store.outputs.path }}

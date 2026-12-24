@@ -18,17 +18,28 @@ concurrency:
   group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+# No job waits for another: each checks something the others don't read. Pull requests restore caches and never save
+# them; only main saves, so a branch cannot seed what the next main build trusts.
 jobs:
   browser:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup
-      - run: pnpm exec tsc -b
-      - run: pnpm --filter @envoyos/tide-extension exec playwright install --with-deps chromium --only-shell
+      # The runner image ships Google Chrome, so the shell's system libraries are usually there already and the slow apt
+      # step runs only when a launch proves one missing.
+      - name: Install Chromium's headless shell
+        run: |
+          set -euo pipefail
+          playwright() { pnpm --filter @envoyos/tide-extension exec playwright "$@"; }
+          playwright install chromium --only-shell
+          if ! pnpm --filter @envoyos/tide-extension exec node --input-type=module \
+            -e 'import {chromium} from "playwright"; await (await chromium.launch()).close()'; then
+            playwright install-deps chromium
+          fi
       - run: pnpm --filter @envoyos/tide-extension test --project browser
       - run: pnpm --filter @envoyos/tide-ui test --project browser
       - run: pnpm --filter @envoyos/tide-web test --project browser
@@ -43,24 +54,57 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      # Pulls during the install. Tagged so the suite's `docker run` by tag starts this exact image.
+      - name: Pull PostgreSQL in the background
+        env:
+          IMAGE: pgvector/pgvector:1.0.0-pg19-trixie
+          DIGEST: sha256:982950097fbc56a7e66f3e2a064d767c7421bd58cf879d9ea1e4be403e2bb837
+        run: |
+          (docker pull -q "$IMAGE@$DIGEST" && docker tag "$IMAGE@$DIGEST" "$IMAGE"
+            echo $? > "$RUNNER_TEMP/postgres-pulled") > "$RUNNER_TEMP/postgres-pull.log" 2>&1 &
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup
-      - run: pnpm exec tsc -b
+      - name: Wait for PostgreSQL
+        run: |
+          until [[ -f "$RUNNER_TEMP/postgres-pulled" ]]; do sleep 1; done
+          cat "$RUNNER_TEMP/postgres-pull.log"
+          test "$(cat "$RUNNER_TEMP/postgres-pulled")" = 0
       - run: pnpm test:database
 
-  build:
-    runs-on: ${{ matrix.arch == 'amd64' && 'ubuntu-24.04' || 'ubuntu-24.04-arm' }}
-    strategy:
-      matrix:
-        arch: ${{ fromJSON(inputs.release && '["amd64","arm64"]' || '["amd64"]') }}
-    timeout-minutes: 40
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup
+        with:
+          save-store: "true"
+      # tsc -b reuses what the last main build checked and rechecks only what changed. The commit in the key makes main
+      # save a fresh entry each push; the prefix restores the newest one. A release checks from nothing, so what it
+      # ships never depends on cache contents.
+      - id: incremental
+        if: ${{ !inputs.release }}
+        env:
+          INPUTS: ${{ hashFiles('pnpm-lock.yaml', 'tsconfig*.json', '*/tsconfig*.json', 'dprint.json') }}
+        run: echo "prefix=incremental-$RUNNER_OS-$RUNNER_ARCH-$INPUTS-" >> "$GITHUB_OUTPUT"
+      - if: ${{ !inputs.release }}
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cache/dprint
+            dist
+            domain/dist
+            server/dist
+            x/dist
+            domain/tsconfig.tsbuildinfo
+            server/tsconfig.tsbuildinfo
+            x/tsconfig.tsbuildinfo
+          key: ${{ steps.incremental.outputs.prefix }}${{ github.sha }}
+          restore-keys: ${{ steps.incremental.outputs.prefix }}
       - run: pnpm release:check
       - name: Check platform pins
         id: platform
@@ -77,30 +121,89 @@ jobs:
           ENVOYOS_PUBLIC_KEY: ${{ vars.ENVOYOS_PUBLIC_KEY }}
           VERSION: ${{ steps.platform.outputs.version }}
         run: bash scripts/fetch-cli.sh "$VERSION"
-      # The schema range publish.sh signs. Tide reads its migrations at runtime, so the CLI cannot count them.
+      # Runs pnpm check, then pnpm build. The schema range is the one publish.sh signs; Tide reads its migrations at
+      # runtime, so the CLI cannot count them.
       - run: envoyos app release --dry-run --minimum 1 --maximum 1
       - run: node scripts/check-extension.mjs "$(jq -er .version package.json)" < extension/dist/manifest.json
-      - name: Verify native image and cold recovery
-        env:
-          ARCH: ${{ matrix.arch }}
+      - if: ${{ !inputs.release && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cache/dprint
+            dist
+            domain/dist
+            server/dist
+            x/dist
+            domain/tsconfig.tsbuildinfo
+            server/tsconfig.tsbuildinfo
+            x/tsconfig.tsbuildinfo
+          key: ${{ steps.incremental.outputs.prefix }}${{ github.sha }}
+      - name: Save the checked manifest and extension
+        if: inputs.release
         run: |
           set -euo pipefail
-          docker build --label "org.opencontainers.image.revision=$GITHUB_SHA" \
-            --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" -t "tide:$ARCH" .
-          bash scripts/test-image.sh "tide:$ARCH"
-      - name: Save tested artifacts
+          mkdir artifacts
+          cp dist/manifest.json artifacts/
+          node --input-type=module -e 'import {application} from "./dist/app.js"; console.log(JSON.stringify(application))' \
+            > artifacts/declaration.json
+          (cd extension/dist && zip -qr ../../artifacts/extension.zip .)
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: inputs.release
+        with:
+          name: check
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 7
+          path: artifacts
+
+  # Builds from source, not from the check job's output, so it starts at once and tests what ships.
+  image:
+    runs-on: ${{ matrix.arch == 'amd64' && 'ubuntu-24.04' || 'ubuntu-24.04-arm' }}
+    strategy:
+      matrix:
+        arch: ${{ fromJSON(inputs.release && '["amd64","arm64"]' || '["amd64"]') }}
+    timeout-minutes: 10
+    steps:
+      - name: Pull PostgreSQL in the background
+        run: |
+          docker pull -q pgvector/pgvector:1.0.0-pg19-trixie@sha256:982950097fbc56a7e66f3e2a064d767c7421bd58cf879d9ea1e4be403e2bb837 \
+            > "$RUNNER_TEMP/postgres-pull.log" 2>&1 &
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+        with:
+          driver-opts: image=moby/buildkit:v0.35.2@sha256:806a47f64ca083ba5729962932a9a5221cce2caf09948e20e671161835091f0c
+      # Layers come from the last main build of this architecture. A release builds cold, so a published image never
+      # depends on cache contents.
+      - name: Build the native image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          load: true
+          provenance: false
+          sbom: false
+          tags: tide:${{ matrix.arch }}
+          labels: |
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+          cache-from: ${{ !inputs.release && format('type=gha,scope=tide-{0}', matrix.arch) || '' }}
+          cache-to: ${{ !inputs.release && github.event_name == 'push' && github.ref == 'refs/heads/main' && format('type=gha,mode=max,scope=tide-{0}', matrix.arch) || '' }}
+      - name: Verify cold recovery
+        env:
+          ARCH: ${{ matrix.arch }}
+        run: bash scripts/test-image.sh "tide:$ARCH"
+      - name: Save the tested image
         if: inputs.release
         env:
           ARCH: ${{ matrix.arch }}
         run: |
           set -euo pipefail
           mkdir artifacts
-          cp dist/manifest.json artifacts/
+          docker run --rm "tide:$ARCH" node --input-type=module \
+            -e 'import {application} from "./dist/app.js"; console.log(JSON.stringify(application))' > artifacts/declaration.json
           docker save "tide:$ARCH" | gzip > artifacts/image.tar.gz
-          if [[ "$ARCH" == amd64 ]]; then
-            (cd extension/dist && zip -qr ../../artifacts/extension.zip .)
-          fi
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: inputs.release
         with:
           name: ${{ matrix.arch }}
