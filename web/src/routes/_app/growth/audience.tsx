@@ -17,14 +17,14 @@ export const Route = createFileRoute("/_app/growth/audience")({
     Option.getOrElse(Schema.decodeUnknownOption(PostsSearch)(search), () => ({})),
   head: () => ({ meta: [{ title: pageTitle("Audience") }] }),
   loaderDeps: ({ search }) => ({ account: search.account }),
-  loader: async ({ deps }) => {
-    await preload([scopedAccountsAtom, settingsAtom])
-    const accounts = browserRegistry.get(scopedAccountsAtom)
-    if (!AsyncResult.isSuccess(accounts)) return
-    const account = accounts.value.find((entry) => entry.id === deps.account) ?? accounts.value[0]
-    if (account === undefined || account.verifiedAt === null) return
-    await preload([audienceAtom(account.id), closestAtom(account.id), newFollowersAtom(account.id)])
-  },
+  loader: ({ deps }) =>
+    preload([scopedAccountsAtom, settingsAtom]).then(() => {
+      const accounts = browserRegistry.get(scopedAccountsAtom)
+      if (!AsyncResult.isSuccess(accounts)) return
+      const account = accounts.value.find((entry) => entry.id === deps.account) ?? accounts.value[0]
+      if (account === undefined || account.verifiedAt === null) return
+      return preload([audienceAtom(account.id), closestAtom(account.id), newFollowersAtom(account.id)])
+    }),
   component: AudienceRoute
 })
 

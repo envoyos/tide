@@ -8,7 +8,7 @@ import { StandaloneError } from "../features/shell/screens/RouteProblem.tsx"
 import { describeRoute } from "../lib/documentHead.ts"
 
 // Toasts queue from the start and show once the region loads.
-const Toaster = idle(async () => (await import("@envoyos/tide-ui/toaster")).Toaster)
+const Toaster = idle(() => import("@envoyos/tide-ui/toaster").then((module) => module.Toaster))
 
 // Outside the frame, an error gets a page of its own; inside it, the router's default keeps the frame.
 export const Route = createRootRoute({ component: RootComponent, errorComponent: StandaloneError })

@@ -20,15 +20,15 @@ export const Route = createFileRoute("/_app/growth/what-works")({
   }),
   head: () => ({ meta: [{ title: pageTitle("What works") }] }),
   loaderDeps: ({ search }) => ({ account: search.account, days: search.days }),
-  loader: async ({ deps }) => {
-    await preload([scopedAccountsAtom, settingsAtom])
-    const accounts = browserRegistry.get(scopedAccountsAtom)
-    if (!AsyncResult.isSuccess(accounts)) return
-    const account = accounts.value.find((entry) => entry.id === deps.account) ?? accounts.value[0]
-    if (account === undefined || account.verifiedAt === null) return
-    const days = deps.days === 90 ? "90" : "28"
-    await preload([byTagAtom(account.id)(days), sourcesAtom(account.id)(days), bestTimesAtom(account.id)])
-  },
+  loader: ({ deps }) =>
+    preload([scopedAccountsAtom, settingsAtom]).then(() => {
+      const accounts = browserRegistry.get(scopedAccountsAtom)
+      if (!AsyncResult.isSuccess(accounts)) return
+      const account = accounts.value.find((entry) => entry.id === deps.account) ?? accounts.value[0]
+      if (account === undefined || account.verifiedAt === null) return
+      const days = deps.days === 90 ? "90" : "28"
+      return preload([byTagAtom(account.id)(days), sourcesAtom(account.id)(days), bestTimesAtom(account.id)])
+    }),
   component: WhatWorksRoute
 })
 

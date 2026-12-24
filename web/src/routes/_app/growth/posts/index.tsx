@@ -19,19 +19,19 @@ export const Route = createFileRoute("/_app/growth/posts/")({
   head: () => ({ meta: [{ title: pageTitle("Posts") }] }),
   loaderDeps: ({ search }) => ({ account: search.account }),
   // The account's data is read before the screen shows, so its cards land together instead of one by one.
-  loader: async ({ deps }) => {
-    await preload([scopedAccountsAtom, settingsAtom])
-    const accounts = browserRegistry.get(scopedAccountsAtom)
-    if (!AsyncResult.isSuccess(accounts)) return
-    const account = accounts.value.find((entry) => entry.id === deps.account) ?? accounts.value[0]
-    if (account === undefined || account.verifiedAt === null) return
-    await preload([
-      resultPostsAtom(account.id),
-      postedSuggestionsAtom(account.id),
-      patternsAtom(account.id),
-      growthAtom(account.id)
-    ])
-  },
+  loader: ({ deps }) =>
+    preload([scopedAccountsAtom, settingsAtom]).then(() => {
+      const accounts = browserRegistry.get(scopedAccountsAtom)
+      if (!AsyncResult.isSuccess(accounts)) return
+      const account = accounts.value.find((entry) => entry.id === deps.account) ?? accounts.value[0]
+      if (account === undefined || account.verifiedAt === null) return
+      return preload([
+        resultPostsAtom(account.id),
+        postedSuggestionsAtom(account.id),
+        patternsAtom(account.id),
+        growthAtom(account.id)
+      ])
+    }),
   component: PostsRoute
 })
 

@@ -18,14 +18,16 @@ export const Route = createFileRoute("/_app/growth/niche")({
   head: () => ({ meta: [{ title: pageTitle("Niche") }] }),
   loaderDeps: ({ search }) => ({ account: search.account, days: search.days }),
   // The account's data is read before the screen shows, so its cards land together instead of one by one.
-  loader: async ({ deps }) => {
-    await preload([scopedAccountsAtom, settingsAtom])
-    const accounts = browserRegistry.get(scopedAccountsAtom)
-    if (!AsyncResult.isSuccess(accounts)) return
-    const account = accounts.value.find((entry) => entry.id === deps.account) ?? accounts.value[0]
-    const days = MIX_WINDOWS.find((window) => window.days === deps.days)?.days ?? 7
-    if (account !== undefined) await preload(accountFeedAtoms(account.id, days))
-  },
+  loader: ({ deps }) =>
+    preload([scopedAccountsAtom, settingsAtom]).then(() => {
+      const accounts = browserRegistry.get(scopedAccountsAtom)
+      if (!AsyncResult.isSuccess(accounts)) return
+      const account = accounts.value.find((entry) => entry.id === deps.account) ?? accounts.value[0]
+      const days = MIX_WINDOWS.find((window) => window.days === deps.days)?.days ?? 7
+      if (account === undefined) return
+
+      return preload(accountFeedAtoms(account.id, days))
+    }),
   component: NicheRoute
 })
 

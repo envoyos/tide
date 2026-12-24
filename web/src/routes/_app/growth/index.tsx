@@ -24,14 +24,14 @@ export const Route = createFileRoute("/_app/growth/")({
     ),
   head: () => ({ meta: [{ title: pageTitle("Growth") }] }),
   // Every figure lands together instead of one by one.
-  loader: async () => {
-    await preload([scopedAccountsAtom, settingsAtom, scopedGrowthAtom])
-    const accounts = browserRegistry.get(scopedAccountsAtom)
-    if (!AsyncResult.isSuccess(accounts)) return
-    await preload(
-      accounts.value.filter((account) => account.verifiedAt !== null).map((account) => goalAtom(account.id))
-    )
-  },
+  loader: () =>
+    preload([scopedAccountsAtom, settingsAtom, scopedGrowthAtom]).then(() => {
+      const accounts = browserRegistry.get(scopedAccountsAtom)
+      if (!AsyncResult.isSuccess(accounts)) return
+      return preload(
+        accounts.value.filter((account) => account.verifiedAt !== null).map((account) => goalAtom(account.id))
+      )
+    }),
   component: OverviewRoute
 })
 

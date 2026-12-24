@@ -16,14 +16,14 @@ export const Route = createFileRoute("/_app/growth/health")({
     Option.getOrElse(Schema.decodeUnknownOption(PostsSearch)(search), () => ({})),
   head: () => ({ meta: [{ title: pageTitle("Health") }] }),
   loaderDeps: ({ search }) => ({ account: search.account }),
-  loader: async ({ deps }) => {
-    await preload([scopedAccountsAtom, settingsAtom])
-    const accounts = browserRegistry.get(scopedAccountsAtom)
-    if (!AsyncResult.isSuccess(accounts)) return
-    const account = accounts.value.find((entry) => entry.id === deps.account) ?? accounts.value[0]
-    if (account === undefined) return
-    await preload([healthAtom(account.id)])
-  },
+  loader: ({ deps }) =>
+    preload([scopedAccountsAtom, settingsAtom]).then(() => {
+      const accounts = browserRegistry.get(scopedAccountsAtom)
+      if (!AsyncResult.isSuccess(accounts)) return
+      const account = accounts.value.find((entry) => entry.id === deps.account) ?? accounts.value[0]
+      if (account === undefined) return
+      return preload([healthAtom(account.id)])
+    }),
   component: HealthRoute
 })
 
