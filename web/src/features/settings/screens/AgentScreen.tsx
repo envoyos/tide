@@ -60,7 +60,6 @@ const timesWords = (times: ReadonlyArray<string>, format: Format): string => {
 export function AgentScreen() {
   const settings = useAtomValue(settingsAtom)
   const format = useFormat()
-  const timeZone = AsyncResult.isSuccess(settings) ? settings.value.timeZone : "UTC"
   const renderCycles = useCallback(
     (cycles: ReadonlyArray<Cycle>) =>
       cycles.length === 0 ?
@@ -69,8 +68,8 @@ export function AgentScreen() {
             No cycles yet. Run /tide-cycle in T3 Code, or set up the automation below.
           </p>
         ) :
-        cycles.map((cycle) => <CycleRow key={cycle.id} cycle={cycle} timeZone={timeZone} />),
-    [timeZone]
+        cycles.map((cycle) => <CycleRow key={cycle.id} cycle={cycle} />),
+    []
   )
   return (
     <>

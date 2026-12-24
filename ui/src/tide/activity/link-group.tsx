@@ -1,10 +1,10 @@
 import { type ReactNode, useId } from "react"
 
 import type { OpenedLink } from "@envoyos/tide-domain/activity/Activity"
-import { formatDistanceStrict } from "date-fns"
 import * as DateTime from "effect/DateTime"
 import { ExternalLinkIcon } from "lucide-react"
 
+import { useFormat } from "../../format-provider.tsx"
 import { cn } from "../../lib/cn.ts"
 import { LinkCard } from "../post/link-card.tsx"
 
@@ -12,6 +12,7 @@ import { LinkCard } from "../post/link-card.tsx"
 export const domainOf = (href: string): string => URL.parse(href)?.hostname.replace(/^www\./, "") ?? href
 
 function Opened({ link, now }: { readonly link: OpenedLink; readonly now: Date }) {
+  const format = useFormat()
   const author = link.post?.author ?? null
   const at = DateTime.toDate(link.at)
   return (
@@ -32,7 +33,7 @@ function Opened({ link, now }: { readonly link: OpenedLink; readonly now: Date }
       <p className="truncate px-1 text-[13px] leading-[18px] text-fg-muted">
         Opened{" "}
         <time dateTime={at.toISOString()} className="tabular">
-          {formatDistanceStrict(at, now, { addSuffix: true })}
+          {format.ago(at, now)}
         </time>
         {author === null ? "" : `, from @${author.handle}'s post`}
       </p>

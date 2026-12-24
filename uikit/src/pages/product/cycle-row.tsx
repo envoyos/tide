@@ -1,5 +1,6 @@
 import { useState } from "react"
 
+import { FormatProvider } from "@envoyos/tide-ui/format-provider"
 import { CycleRow } from "@envoyos/tide-ui/tide/agent/cycle-row"
 import { SettingsSection } from "@envoyos/tide-ui/tide/settings/settings-section"
 
@@ -15,7 +16,7 @@ export const meta: PageMeta = {
   order: 2,
   lead:
     "One of the agent's cycles: what started it, from which client, when it ran, how it ended, what it wrote and its summary.",
-  uses: ["date-fns"]
+  uses: []
 }
 
 const ZONES = [
@@ -33,12 +34,14 @@ function Cycles() {
       <DemoBar>
         <ChoiceBar label="Time zone" options={ZONES} value={zone} onChange={setZone} />
       </DemoBar>
-      <SettingsSection title="Recent cycles">
-        <CycleRow cycle={CYCLES.running} timeZone={zone} />
-        <CycleRow cycle={CYCLES.finished} timeZone={zone} />
-        <CycleRow cycle={CYCLES.long} timeZone={zone} />
-        <CycleRow cycle={CYCLES.abandoned} timeZone={zone} />
-      </SettingsSection>
+      <FormatProvider settings={{ timeZone: zone, hourCycle: "h23" }}>
+        <SettingsSection title="Recent cycles">
+          <CycleRow cycle={CYCLES.running} />
+          <CycleRow cycle={CYCLES.finished} />
+          <CycleRow cycle={CYCLES.long} />
+          <CycleRow cycle={CYCLES.abandoned} />
+        </SettingsSection>
+      </FormatProvider>
     </div>
   )
 }

@@ -1,11 +1,11 @@
 import { type ReactNode, useCallback, useState } from "react"
 
 import type { XUser } from "@envoyos/tide-domain/x/XUser"
-import { format } from "date-fns"
 import * as DateTime from "effect/DateTime"
 import { CalendarDaysIcon, LinkIcon, LockIcon, type LucideIcon, MapPinIcon } from "lucide-react"
 
 import { Avatar } from "../../avatar.tsx"
+import { useFormat } from "../../format-provider.tsx"
 import { cn } from "../../lib/cn.ts"
 import { Figure } from "../figure.tsx"
 import { avatarSource, bannerSources } from "../post/media-sources.ts"
@@ -66,6 +66,7 @@ export function ProfileHeader({
   readonly heading?: "h1" | "h2"
   readonly className?: string
 }) {
+  const format = useFormat()
   const website = person.website === null ? null : person.website.replace(/^https?:\/\//, "").replace(/\/$/, "")
   return (
     <section
@@ -117,7 +118,7 @@ export function ProfileHeader({
           )}
           {person.joinedAt === null ? null : (
             <Fact icon={CalendarDaysIcon}>
-              Joined {format(DateTime.toDate(person.joinedAt), "MMMM yyyy")}
+              Joined {format.month(DateTime.toDate(person.joinedAt), { year: true })}
             </Fact>
           )}
         </ul>

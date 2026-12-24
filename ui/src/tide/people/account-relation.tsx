@@ -1,10 +1,10 @@
 import type { ReactNode } from "react"
 
 import type { PersonRelation } from "@envoyos/tide-domain/people/Person"
-import { formatDistanceStrict } from "date-fns"
 import * as DateTime from "effect/DateTime"
 
 import { Badge } from "../../badge.tsx"
+import { useFormat } from "../../format-provider.tsx"
 import { cn } from "../../lib/cn.ts"
 import { AccountAvatar, type AccountRef } from "../account-avatar.tsx"
 import { tieOf } from "./relationship-badges.tsx"
@@ -41,6 +41,7 @@ export function AccountRelation({
   readonly now: Date
   readonly className?: string
 }) {
+  const format = useFormat()
   const tie = tieOf(relation)
   const Icon = tie.icon
   return (
@@ -55,7 +56,7 @@ export function AccountRelation({
       </div>
       {change === undefined ? null : (
         <p className="text-[13px] leading-[18px] text-fg-muted">
-          {`${CHANGE[change.change]} ${formatDistanceStrict(change.at, now)} ago`}
+          {`${CHANGE[change.change]} ${format.ago(change.at, now)}`}
         </p>
       )}
       {lists}

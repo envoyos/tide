@@ -1,9 +1,9 @@
 import type { Sighting } from "@envoyos/tide-domain/library/PostCard"
 import type { Surface } from "@envoyos/tide-domain/x/Surface"
-import { format } from "date-fns"
 import * as DateTime from "effect/DateTime"
 
 import { Badge } from "../../badge.tsx"
+import { useFormat } from "../../format-provider.tsx"
 import { cn } from "../../lib/cn.ts"
 import { AccountAvatar, type AccountRef } from "../account-avatar.tsx"
 
@@ -34,6 +34,7 @@ export function PostSightings({
   readonly accounts: ReadonlyMap<string, AccountRef>
   readonly className?: string
 }) {
+  const format = useFormat()
   return (
     <ul data-slot="post-sightings" className={cn("flex flex-col", className)}>
       {sightings.map((sighting, index) => {
@@ -60,7 +61,7 @@ export function PostSightings({
               </span>
             </div>
             <time dateTime={at.toISOString()} className="text-[13px] text-fg-muted tabular whitespace-nowrap">
-              {format(at, "d MMM, HH:mm")}
+              {format.dateTime(at)}
             </time>
           </li>
         )

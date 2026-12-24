@@ -2,12 +2,12 @@ import { type ChangeEvent, type KeyboardEvent, type ReactNode, useCallback, useE
 
 import type { CycleId } from "@envoyos/tide-domain/Ids"
 import type { MemoryEntry } from "@envoyos/tide-domain/memory/Memory"
-import { format } from "date-fns"
 import * as DateTime from "effect/DateTime"
 import { ShieldAlertIcon } from "lucide-react"
 
 import { Badge } from "../../badge.tsx"
 import { Button } from "../../button.tsx"
+import { useFormat } from "../../format-provider.tsx"
 import { cn } from "../../lib/cn.ts"
 import { Textarea } from "../../textarea.tsx"
 import { StandingBadges } from "../people/standing-badges.tsx"
@@ -65,6 +65,7 @@ export function EntryMeta({ entry, weeklyCycles, children }: {
   readonly weeklyCycles?: ReadonlySet<CycleId> | undefined
   readonly children?: ReactNode
 }) {
+  const format = useFormat()
   const seen = (entry.kind === "preference" || entry.kind === "lesson") && entry.seenCount > 1
   const untrusted = entry.evidence.some((item) => item.untrusted === true)
   return (
@@ -73,7 +74,7 @@ export function EntryMeta({ entry, weeklyCycles, children }: {
       {seen ? <span>Seen {entry.seenCount} times</span> : null}
       {entry.expiresAt === null ?
         null :
-        <span>Until {format(DateTime.toDateUtc(entry.expiresAt), "d MMM")}</span>}
+        <span>Until {format.date(DateTime.toDateUtc(entry.expiresAt))}</span>}
       {untrusted ?
         (
           <Badge tone="paused" size="sm">

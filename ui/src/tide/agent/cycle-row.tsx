@@ -1,19 +1,16 @@
 import { useCallback, useLayoutEffect, useRef, useState } from "react"
 
 import type { Cycle, CycleCounts, CycleTrigger } from "@envoyos/tide-domain/cycles/Cycle"
-import { format, isSameDay } from "date-fns"
-import * as DateTime from "effect/DateTime"
 import { CircleCheckIcon, CircleDashedIcon, LoaderCircleIcon } from "lucide-react"
 
 import { Badge } from "../../badge.tsx"
 import { Button } from "../../button.tsx"
+import { useFormat } from "../../format-provider.tsx"
+import type { Format } from "../../format.ts"
 import { cn } from "../../lib/cn.ts"
-import { toWallClock } from "../calendar/time-zone.ts"
 
 export interface CycleRowProps {
   readonly cycle: Cycle
-  /** The owner's time zone, for the start and finish times. */
-  readonly timeZone: string
   readonly className?: string
 }
 
@@ -55,20 +52,22 @@ const countWords = (counts: CycleCounts | null): string | null => {
   ].join(", ")
 }
 
-/** When it ran, in the owner's time zone: "Thu 11 Dec, 08:00 to 08:04", or "Thu 11 Dec, 08:00, still running". */
-const timeWords = (cycle: Cycle, timeZone: string): string => {
-  const started = toWallClock(DateTime.toDateUtc(cycle.startedAt), timeZone)
-  const start = format(started, "EEE d MMM, HH:mm")
+/** When it ran, in the owner's zone and clock: "Thu, Dec 11, 08:00 to 08:04", or "Thu, Dec 11, 08:00, still running". */
+const timeWords = (cycle: Cycle, format: Format): string => {
+  const started = cycle.startedAt.epochMilliseconds
+  const start = format.dateTime(started, { weekday: true })
   if (cycle.finishedAt === null) return cycle.status === "running" ? `${start}, still running` : start
-  const finished = toWallClock(DateTime.toDateUtc(cycle.finishedAt), timeZone)
-  return `${start} to ${format(finished, isSameDay(started, finished) ? "HH:mm" : "EEE d MMM, HH:mm")}`
+  const finished = cycle.finishedAt.epochMilliseconds
+  const sameDay = format.dayKey(started) === format.dayKey(finished)
+  return `${start} to ${sameDay ? format.time(finished) : format.dateTime(finished, { weekday: true })}`
 }
 
 /**
  * One of the agent's cycles: how it ended, what started it and from which client, when it ran, what it wrote, and
  * its summary as plain text with its line breaks, folded past three lines with Show all.
  */
-export function CycleRow({ cycle, timeZone, className }: CycleRowProps) {
+export function CycleRow({ cycle, className }: CycleRowProps) {
+  const format = useFormat()
   const status = STATUSES[cycle.status]
   const counts = countWords(cycle.counts)
   return (
@@ -90,7 +89,7 @@ export function CycleRow({ cycle, timeZone, className }: CycleRowProps) {
           <Badge tone={status.tone} size="sm">{status.label}</Badge>
         </p>
         <p className="text-[13px] leading-[18px] text-fg-muted text-pretty">
-          {timeWords(cycle, timeZone)}, from {cycle.client}
+          {timeWords(cycle, format)}, from {cycle.client}
         </p>
         {counts === null ? null : <p className="text-[13px] leading-[18px] text-fg">{counts}</p>}
         {cycle.summary === null || cycle.summary.trim() === "" ? null : <Summary text={cycle.summary} />}
