@@ -3,7 +3,7 @@ import { InstalledSession } from "@envoyos/runtime/Installed"
 import { AccessDenied } from "@envoyos/sdk/Access"
 import { InstallationId, PrincipalId } from "@envoyos/sdk/Identifiers"
 import { Reservation } from "@envoyos/sdk/Storage"
-import { Effect, Option, Schema } from "effect"
+import { Clock, Effect, Option, Schema } from "effect"
 import { FetchHttpClient } from "effect/http"
 import { createHash, randomUUID } from "node:crypto"
 import { fromUUID } from "typeid-js"
@@ -16,7 +16,7 @@ import { TestDatabase } from "../../../utils/TestStores.ts"
 
 const sha256 = (body: Uint8Array) => createHash("sha256").update(body).digest("hex")
 
-it.live("uploads go straight to Core: reserved and signed per part, published once, and downloaded from Core", () =>
+it.effect("uploads go straight to Core: reserved and signed per part, published once, and downloaded from Core", () =>
   Effect.gen(function*() {
     const owner = randomUUID()
     const prefix = "users/" + fromUUID(owner, "user") + "/"
@@ -71,7 +71,7 @@ it.live("uploads go straight to Core: reserved and signed per part, published on
                 bytes: request.bytes,
                 sha256: request.sha256,
                 partSize,
-                expiresAt: Date.now() + 86_400_000,
+                expiresAt: (yield* Clock.currentTimeMillis) + 86_400_000,
                 state: "pending",
                 received: []
               }
@@ -114,7 +114,8 @@ it.live("uploads go straight to Core: reserved and signed per part, published on
       [1, 2, 3].map((n) => "https://core.example.org/public/files?part=" + n)
     )
     assert.strictEqual(multipart.partSize, 1024)
-    assert.isAtMost(multipart.expiresAt, Date.now() + 5 * 60_000)
+    // The part URLs lapse before the reservation does.
+    assert.strictEqual(multipart.expiresAt, 5 * 60_000)
     assert.strictEqual(attempts.at(-1), prefix + "big.gif")
 
     const upload = yield* storage.reserveUpload(key, { contentType, bytes: body.length, sha256: sha256(body) })
