@@ -1,4 +1,5 @@
 import { Sheet, SheetBody, SheetContent, SheetHeader, SheetTitle } from "@envoyos/tide-ui/sheet"
+
 import { Sidebar } from "./Sidebar.tsx"
 
 /** The phone's menu: the sidebar in a sheet from the left. */

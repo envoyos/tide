@@ -1,6 +1,7 @@
 import { cn } from "@envoyos/tide-ui/lib/cn"
 import { ArrowRightIcon } from "lucide-react"
 import { useCallback, useEffect, useState } from "react"
+
 import { SETTINGS_SECTIONS } from "../../../features/settings/model/sections.ts"
 import type { PreviewStore } from "../../store.ts"
 import { Group, usePreview } from "../controls.tsx"

@@ -2,6 +2,7 @@ import type { AccountXProfile } from "@envoyos/tide-domain/accounts/Account"
 import * as Effect from "effect/Effect"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import * as Atom from "effect/reactivity/Atom"
+
 import { type AccountScope, accountsInScope, ALL_ACCOUNTS } from "../lib/accountScope.ts"
 import { TideApiClient } from "../lib/api/client.ts"
 import { accountsReactivityKey, liveReactivityKey } from "../lib/api/reactivity.ts"

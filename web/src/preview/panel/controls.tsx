@@ -4,6 +4,7 @@ import { Button } from "@envoyos/tide-ui/button"
 import { SegmentedControl, SegmentedControlItem } from "@envoyos/tide-ui/segmented-control"
 import { Switch } from "@envoyos/tide-ui/switch"
 import { type ReactNode, useCallback, useId, useSyncExternalStore } from "react"
+
 import { type PreviewStore, previewStore } from "../store.ts"
 
 /** The store, re-rendering the component whenever the world or a setting changes. */

@@ -5,6 +5,7 @@ import { SettingsSection } from "@envoyos/tide-ui/tide/settings/settings-section
 import * as DateTime from "effect/DateTime"
 import { PlusIcon, PuzzleIcon } from "lucide-react"
 import { useCallback, useMemo, useState } from "react"
+
 import { useNow } from "../../../hooks/useNow.ts"
 import { devicesAtom } from "../atoms/settings.ts"
 import { DeviceRow } from "../components/DeviceRow.tsx"

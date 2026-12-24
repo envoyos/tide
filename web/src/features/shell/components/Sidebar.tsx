@@ -2,6 +2,7 @@ import { cn } from "@envoyos/tide-ui/lib/cn"
 import { Search01Icon } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
 import { Link, useRouterState } from "@tanstack/react-router"
+
 import { Lockup } from "../../../components/Brand.tsx"
 import { appName } from "../../../lib/identity.ts"
 import { isAt, SCREENS } from "../model/navigation.ts"

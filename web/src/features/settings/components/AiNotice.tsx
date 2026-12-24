@@ -3,6 +3,7 @@ import type { ModelsStatus } from "@envoyos/tide-domain/api/ModelsApi"
 import { cn } from "@envoyos/tide-ui/lib/cn"
 import { Link } from "@tanstack/react-router"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
+
 import { modelsStatusAtom } from "../../../atoms/models.ts"
 
 /**

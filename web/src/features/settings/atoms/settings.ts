@@ -2,6 +2,7 @@ import type { AccountChanges } from "@envoyos/tide-domain/accounts/Account"
 import type { AccountId, DeviceId } from "@envoyos/tide-domain/Ids"
 import * as Effect from "effect/Effect"
 import * as Atom from "effect/reactivity/Atom"
+
 import { TideApiClient } from "../../../lib/api/client.ts"
 import {
   accountsReactivityKey,

@@ -1,6 +1,7 @@
 import { duration, ease } from "@envoyos/tide-ui/lib/motion"
 import { motion, useReducedMotion } from "motion/react"
 import type { ReactNode } from "react"
+
 import { AppMark, Lockup } from "../Brand.tsx"
 
 const RISE = { opacity: 0, y: 8 } as const

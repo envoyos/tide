@@ -3,6 +3,7 @@ import type { Account } from "@envoyos/tide-domain/accounts/Account"
 import { Empty } from "@envoyos/tide-ui/empty"
 import { SettingsSection } from "@envoyos/tide-ui/tide/settings/settings-section"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
+
 import { accountsAtom } from "../../../atoms/accounts.ts"
 import { CaptureSetup } from "../../../components/CaptureSetup.tsx"
 import { SAMPLE_ACCOUNTS } from "../../../lib/samples.ts"

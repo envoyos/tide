@@ -7,6 +7,7 @@ import { SegmentedControl, SegmentedControlItem } from "@envoyos/tide-ui/segment
 import { useHotkey } from "@tanstack/react-hotkeys"
 import { SparklesIcon, XIcon } from "lucide-react"
 import { type ComponentType, useCallback, useState } from "react"
+
 import { SCENARIOS } from "../world/cast.ts"
 import { usePreview } from "./controls.tsx"
 import { NetworkSection } from "./sections/NetworkSection.tsx"

@@ -2,6 +2,7 @@ import { useAtomValue } from "@effect/atom-react/Hooks"
 import type { Account } from "@envoyos/tide-domain/accounts/Account"
 import type { AccountRef } from "@envoyos/tide-ui/tide/account-avatar"
 import { useMemo } from "react"
+
 import { accountProfilesAtom } from "../atoms/accounts.ts"
 import { accountRefOf } from "../lib/accountRef.ts"
 

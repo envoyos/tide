@@ -4,6 +4,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger } from "@envoyos/tide-
 import * as Exit from "effect/Exit"
 import * as Schema from "effect/Schema"
 import { useCallback, useMemo, useRef } from "react"
+
 import { useIsolatedWrite } from "../../../hooks/useIsolatedWrite.ts"
 import { updateAccountAtom } from "../atoms/settings.ts"
 import { useAutosave } from "../hooks/useAutosave.ts"

@@ -5,6 +5,7 @@
 import { bindPersistentLayer } from "@ui-sdk/core"
 import { StrictMode } from "react"
 import { createRoot, type Root } from "react-dom/client"
+
 import { blobUrl } from "./blobs.ts"
 import { ReviewPage } from "./share/ReviewPage.tsx"
 import { previewStore } from "./store.ts"

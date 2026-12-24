@@ -12,6 +12,7 @@ import { useHaptics } from "@envoyos/tide-ui/haptics"
 import { AccountAvatar } from "@envoyos/tide-ui/tide/account-avatar"
 import { LayersIcon } from "lucide-react"
 import { type ReactNode, useCallback, useMemo, useState } from "react"
+
 import { accountScopeAtom } from "../../../atoms/accounts.ts"
 import { useAccountRef } from "../../../hooks/useAccountRef.ts"
 import { ALL_ACCOUNTS, toggleScope } from "../../../lib/accountScope.ts"

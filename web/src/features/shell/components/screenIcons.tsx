@@ -9,6 +9,7 @@ import {
   Settings01Icon,
   UserGroupIcon
 } from "@hugeicons/core-free-icons"
+
 import type { ScreenPath } from "../model/navigation.ts"
 
 /** Each screen's icon, wherever the screen is listed. */

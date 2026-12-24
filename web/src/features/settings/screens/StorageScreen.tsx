@@ -4,6 +4,7 @@ import { SettingsRow, SettingsSection } from "@envoyos/tide-ui/tide/settings/set
 import { UsageBar, type UsagePart } from "@envoyos/tide-ui/tide/settings/usage-bar"
 import { ImageIcon, ImagesIcon } from "lucide-react"
 import { useMemo } from "react"
+
 import { appName } from "../../../lib/identity.ts"
 import { storageAtom } from "../atoms/settings.ts"
 import { Loaded } from "../components/Loaded.tsx"

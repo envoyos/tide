@@ -1,4 +1,5 @@
 import { SettingsSection } from "@envoyos/tide-ui/tide/settings/settings-section"
+
 import { appName } from "../../../lib/identity.ts"
 import { TELEGRAM_COMMANDS } from "../model/words.ts"
 

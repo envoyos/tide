@@ -1,5 +1,6 @@
 // A person tide captured, read by their page and by the cards of mentions in posts.
 import * as Atom from "effect/reactivity/Atom"
+
 import { TideApiClient } from "../lib/api/client.ts"
 import { liveReactivityKey, peopleReactivityKey } from "../lib/api/reactivity.ts"
 

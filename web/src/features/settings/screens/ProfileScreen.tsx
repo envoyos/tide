@@ -11,12 +11,12 @@ import * as Option from "effect/Option"
 import * as Schema from "effect/Schema"
 import { UserCogIcon } from "lucide-react"
 import { type ChangeEvent, useCallback } from "react"
+
 import { currentUserAtom } from "../../../atoms/session.ts"
 import { accountUrl } from "../../../lib/api/origins.ts"
 import { sessionReactivityKey } from "../../../lib/api/reactivity.ts"
 import { appName } from "../../../lib/identity.ts"
 import { renameMeAtom } from "../atoms/settings.ts"
-
 import { Loaded } from "../components/Loaded.tsx"
 import { ProfilePhoto } from "../components/ProfilePhoto.tsx"
 import { typedName } from "../components/RenameDialog.tsx"

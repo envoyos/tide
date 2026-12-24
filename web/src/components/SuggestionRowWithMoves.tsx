@@ -8,8 +8,6 @@ import type { Suggestion } from "@envoyos/tide-domain/suggestions/Suggestion"
 import { postLimit } from "@envoyos/tide-domain/text/PostLength"
 import type { EditorImages } from "@envoyos/tide-ui/tide/suggestions/editor-images"
 import type { RowActionHandlers } from "@envoyos/tide-ui/tide/suggestions/row-actions"
-import { deferred } from "./Deferred.tsx"
-
 import type { SkipFeedback } from "@envoyos/tide-ui/tide/suggestions/skip-dialog"
 import type { DraftImage } from "@envoyos/tide-ui/tide/suggestions/suggestion-images"
 import { editsInline, type RowOutcome, SuggestionRow } from "@envoyos/tide-ui/tide/suggestions/suggestion-row"
@@ -22,16 +20,17 @@ import * as Atom from "effect/reactivity/Atom"
 import * as AtomRegistry from "effect/reactivity/AtomRegistry"
 import { type ReactNode, use, useCallback, useMemo, useState } from "react"
 import { flushSync } from "react-dom"
+
 import { askSheetAtom } from "../atoms/askSheet.ts"
 import { draftImagesAtom, removeImageAtom, uploadImageAtom } from "../atoms/draftImages.ts"
 import { targetOfAtom } from "../atoms/posts.ts"
 import { useAccountRef } from "../hooks/useAccountRef.ts"
 import { useIsolatedWrite } from "../hooks/useIsolatedWrite.ts"
-import { SuggestionEditor } from "./DraftEditor.tsx"
-
 import { useSuggestionMoves } from "../hooks/useSuggestionMoves.ts"
 import { apiConnectionAtom } from "../lib/api/client.ts"
 import { uploadProblem } from "../lib/api/imageUpload.ts"
+import { deferred } from "./Deferred.tsx"
+import { SuggestionEditor } from "./DraftEditor.tsx"
 
 const ReviewDialog = deferred(() =>
   import("../features/review/components/ReviewDialog.tsx").then((module) => module.ReviewDialog)

@@ -6,6 +6,7 @@ import {
 } from "@envoyos/tide-ui/tide/post/mention-people"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import type { ReactNode } from "react"
+
 import { personAtom } from "../atoms/people.ts"
 import { PersonLink } from "../components/RouteLinks.tsx"
 

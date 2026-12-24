@@ -17,6 +17,7 @@ import { SettingsRow, SettingsSection } from "@envoyos/tide-ui/tide/settings/set
 import { toast } from "@envoyos/tide-ui/toast"
 import { ClockIcon, GlobeIcon } from "lucide-react"
 import { useCallback, useMemo } from "react"
+
 import { settingsAtom } from "../../../atoms/settings.ts"
 import { ChoiceSelect } from "../../../components/ChoiceSelect.tsx"
 import { Appearance } from "../components/Appearance.tsx"

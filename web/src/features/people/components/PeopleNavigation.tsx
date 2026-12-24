@@ -15,6 +15,7 @@ import {
   UserPlusIcon
 } from "lucide-react"
 import { useCallback } from "react"
+
 import { waitingAtom } from "../../../atoms/waiting.ts"
 import { ChoiceSelect } from "../../../components/ChoiceSelect.tsx"
 import { listCountsAtom } from "../atoms/people.ts"

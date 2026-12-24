@@ -15,6 +15,7 @@ import {
   UserRoundIcon
 } from "lucide-react"
 import { type ChangeEvent, type ReactNode, useCallback, useState } from "react"
+
 import { SETTINGS_SECTIONS, type SettingsPath } from "../model/sections.ts"
 
 const ICONS: Readonly<Record<SettingsPath, ReactNode>> = {

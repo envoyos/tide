@@ -2,6 +2,7 @@ import { useAtomMount, useAtomValue } from "@effect/atom-react/Hooks"
 import { Outlet } from "@tanstack/react-router"
 import type * as Atom from "effect/reactivity/Atom"
 import { type MouseEvent, type ReactNode, useCallback, useRef, useState } from "react"
+
 import { deferred, idle } from "../../../components/Deferred.tsx"
 import { useSendKeptDones } from "../../../hooks/useWaitingDone.ts"
 import { liveEventAtom } from "../../../lib/live.ts"

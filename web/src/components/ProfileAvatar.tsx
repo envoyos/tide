@@ -3,6 +3,7 @@ import { Avatar } from "@envoyos/tide-ui/avatar"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import * as Schema from "effect/Schema"
 import { useMemo } from "react"
+
 import { profilePhotoAtom } from "../atoms/session.ts"
 
 export function ProfileAvatar({ name, size }: { readonly name: string; readonly size: "sm" | "xl" }) {

@@ -10,6 +10,7 @@ import { toast } from "@envoyos/tide-ui/toast"
 import * as DateTime from "effect/DateTime"
 import * as Exit from "effect/Exit"
 import { useCallback, useMemo } from "react"
+
 import { moveSuggestionAtom } from "../atoms/suggestions.ts"
 import type { SuggestionMove } from "../lib/suggestionMoves.ts"
 import { useIsolatedWrite } from "./useIsolatedWrite.ts"

@@ -4,6 +4,7 @@ import { AccountAvatar } from "@envoyos/tide-ui/tide/account-avatar"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { ChevronDownIcon } from "lucide-react"
 import { useMemo, useRef, useState } from "react"
+
 import { accountsAtom, accountScopeAtom } from "../../../atoms/accounts.ts"
 import { idle } from "../../../components/Deferred.tsx"
 import { useAccountRefs } from "../../../hooks/useAccountRef.ts"

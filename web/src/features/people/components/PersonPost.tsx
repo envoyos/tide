@@ -7,6 +7,7 @@ import { PostCard } from "@envoyos/tide-ui/tide/post/post-card"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { ChevronDownIcon } from "lucide-react"
 import { useCallback, useMemo, useState } from "react"
+
 import { PostLink } from "../../../components/RouteLinks.tsx"
 import { useAskAbout } from "../../../hooks/useAskAbout.ts"
 import { personPostsAtom } from "../atoms/people.ts"

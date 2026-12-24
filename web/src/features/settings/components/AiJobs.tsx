@@ -5,6 +5,7 @@ import { Switch } from "@envoyos/tide-ui/switch"
 import { SettingsRow, SettingsSection } from "@envoyos/tide-ui/tide/settings/settings-section"
 import { toast } from "@envoyos/tide-ui/toast"
 import { useCallback, useMemo } from "react"
+
 import type { SettingsChange } from "../hooks/useSettingsChange.ts"
 import { jobGroups, type JobRow } from "../model/ai.ts"
 

@@ -7,6 +7,7 @@ import * as DateTime from "effect/DateTime"
 import * as Exit from "effect/Exit"
 import { BotIcon, KeyRoundIcon, PuzzleIcon, Trash2Icon } from "lucide-react"
 import { useCallback, useState } from "react"
+
 import { useIsolatedWrite } from "../../../hooks/useIsolatedWrite.ts"
 import { renameDeviceAtom, revokeDeviceAtom } from "../atoms/settings.ts"
 import { agoWords, scopeWords } from "../model/words.ts"

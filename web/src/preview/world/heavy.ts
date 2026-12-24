@@ -9,6 +9,7 @@ import { isOriginal } from "@envoyos/tide-domain/suggestions/Kinds"
 import { effectiveDraft, type Priority } from "@envoyos/tide-domain/suggestions/Lifecycle"
 import { Suggestion } from "@envoyos/tide-domain/suggestions/Suggestion"
 import * as DateTime from "effect/DateTime"
+
 import { heavyAsks } from "./asks.ts"
 import { heavyCycles } from "./cycles.ts"
 import { shapeGrowth } from "./growth.ts"

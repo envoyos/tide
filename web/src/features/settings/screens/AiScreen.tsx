@@ -7,6 +7,7 @@ import { SettingsRow, SettingsSection } from "@envoyos/tide-ui/tide/settings/set
 import { toast } from "@envoyos/tide-ui/toast"
 import { KeyRoundIcon, SparklesIcon } from "lucide-react"
 import { useCallback, useEffect } from "react"
+
 import { modelsStatusAtom } from "../../../atoms/models.ts"
 import { settingsAtom } from "../../../atoms/settings.ts"
 import { appName, profilesUrl, providersUrl, setupUrl } from "../../../lib/api/origins.ts"

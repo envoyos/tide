@@ -3,6 +3,7 @@ import { Button } from "@envoyos/tide-ui/button"
 import { duration, ease } from "@envoyos/tide-ui/lib/motion"
 import { AnimatePresence, motion, useReducedMotion } from "motion/react"
 import { useCallback } from "react"
+
 import { appName } from "../../../lib/identity.ts"
 import { connectionAtom } from "../../../lib/live.ts"
 

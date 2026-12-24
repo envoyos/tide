@@ -1,4 +1,5 @@
 import { useHotkey } from "@tanstack/react-hotkeys"
+
 import { PALETTE_HOTKEY } from "../model/navigation.ts"
 
 /** Mod+K toggles the command palette, even while typing; `/` opens it unless a table has its own search. */

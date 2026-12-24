@@ -11,6 +11,7 @@ import { AnsweredPost } from "@envoyos/tide-ui/tide/replies/reply-row"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { CheckIcon, ExternalLinkIcon, SparklesIcon } from "lucide-react"
 import { useCallback, useMemo, useState } from "react"
+
 import { settingsAtom } from "../../../atoms/settings.ts"
 import { openSuggestionsAtom } from "../../../atoms/suggestions.ts"
 import { waitingAtom } from "../../../atoms/waiting.ts"

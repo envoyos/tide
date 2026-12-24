@@ -8,6 +8,7 @@ import { Link, useNavigate } from "@tanstack/react-router"
 import * as Exit from "effect/Exit"
 import { ArchiveRestoreIcon, ChevronRightIcon } from "lucide-react"
 import { useCallback, useMemo } from "react"
+
 import { useAccountRef } from "../../../hooks/useAccountRef.ts"
 import { useIsolatedWrite } from "../../../hooks/useIsolatedWrite.ts"
 import { archiveAccountAtom, restoreAccountAtom } from "../atoms/settings.ts"

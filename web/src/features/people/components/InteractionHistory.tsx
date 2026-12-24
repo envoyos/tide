@@ -1,5 +1,4 @@
 import type { Account } from "@envoyos/tide-domain/accounts/Account"
-
 import type { Interaction, PersonDetail } from "@envoyos/tide-domain/people/Person"
 import { Empty } from "@envoyos/tide-ui/empty"
 import { Skeleton } from "@envoyos/tide-ui/skeleton"

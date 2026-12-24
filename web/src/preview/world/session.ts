@@ -7,6 +7,7 @@ import { MemoryEntry } from "@envoyos/tide-domain/memory/Memory"
 import { textOf } from "@envoyos/tide-domain/suggestions/Draft"
 import { effectiveDraft } from "@envoyos/tide-domain/suggestions/Lifecycle"
 import * as DateTime from "effect/DateTime"
+
 import { defineAction } from "../store.ts"
 import { exampleFor } from "./editorial.ts"
 import { capturedPost, ownPostsOf, proposedOf, replace, unsure } from "./heavy.ts"

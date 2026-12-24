@@ -4,6 +4,7 @@ import { useFormat } from "@envoyos/tide-ui/format-provider"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@envoyos/tide-ui/table"
 import { StackedColumns, type StackedSeries } from "@envoyos/tide-ui/tide/charts/stacked-columns"
 import { useMemo } from "react"
+
 import { useNow } from "../../../hooks/useNow.ts"
 import { dollars, spendByDay, spendByRole } from "../model/ai.ts"
 

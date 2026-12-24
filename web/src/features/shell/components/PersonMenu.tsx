@@ -2,6 +2,7 @@ import { useAtomValue } from "@effect/atom-react/Hooks"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { EllipsisIcon } from "lucide-react"
 import { useRef, useState } from "react"
+
 import { currentUserAtom } from "../../../atoms/session.ts"
 import { idle } from "../../../components/Deferred.tsx"
 import { ProfileAvatar } from "../../../components/ProfileAvatar.tsx"

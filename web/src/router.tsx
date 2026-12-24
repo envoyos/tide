@@ -1,4 +1,5 @@
 import { createRouter, type RouterHistory } from "@tanstack/react-router"
+
 import { ErrorScreen, NotFoundScreen } from "./features/shell/screens/RouteProblem.tsx"
 import { routeTree } from "./routeTree.gen.ts"
 

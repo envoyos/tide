@@ -9,6 +9,7 @@ import { engagedShare, sessionStyle } from "@envoyos/tide-domain/activity/Browsi
 import type { PostCard } from "@envoyos/tide-domain/library/PostCard"
 import type { Mention } from "@envoyos/tide-domain/mentions/Mention"
 import * as DateTime from "effect/DateTime"
+
 import type { Browsing } from "./activityLog.ts"
 import { PEOPLE } from "./people.ts"
 import { rolesOf } from "./roles.ts"

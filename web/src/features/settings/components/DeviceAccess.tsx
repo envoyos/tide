@@ -1,5 +1,6 @@
 import { Forbidden } from "@envoyos/tide-domain/Errors"
 import { Cause } from "effect"
+
 import { accountUrl } from "../../../lib/api/origins.ts"
 
 export function needsVerification(cause: Cause.Cause<unknown>) {

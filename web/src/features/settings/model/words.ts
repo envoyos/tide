@@ -1,10 +1,11 @@
-import { appName } from "../../../lib/identity.ts"
 // How Settings words what it shows: when something last happened, what a device may do, quiet hours, cycles and the
 // alerts Telegram sends.
 import type { Scope } from "@envoyos/tide-domain/Auth"
 import type { CycleTrigger } from "@envoyos/tide-domain/cycles/Cycle"
 import type { AlertKind } from "@envoyos/tide-domain/notifications/Notification"
 import type { Format } from "@envoyos/tide-ui/format"
+
+import { appName } from "../../../lib/identity.ts"
 
 /** How long ago `at` was, as a sentence's end: "just now", "3 hours ago", "2 days ago". */
 export const agoWords = (at: Date, now: Date, format: Format): string =>

@@ -11,6 +11,7 @@ import * as Option from "effect/Option"
 import { Atom } from "effect/reactivity"
 import * as AtomHttpApi from "effect/reactivity/AtomHttpApi"
 import * as Reactivity from "effect/reactivity/Reactivity"
+
 import { sessionReactivityKey } from "./reactivity.ts"
 
 export const apiConnectionAtom = Atom.make<{ readonly origin: string; readonly csrf: string } | null>(null).pipe(

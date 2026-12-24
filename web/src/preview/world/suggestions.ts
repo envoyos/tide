@@ -2,6 +2,7 @@
 import type { DeviceId } from "@envoyos/tide-domain/Ids"
 import type { SuggestionEvent } from "@envoyos/tide-domain/suggestions/Events"
 import type { Suggestion } from "@envoyos/tide-domain/suggestions/Suggestion"
+
 import { previewId } from "./ids.ts"
 
 export interface SuggestionRecord {

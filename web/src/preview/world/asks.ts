@@ -26,6 +26,7 @@ import { MemoryEntry } from "@envoyos/tide-domain/memory/Memory"
 import type * as AgUiSchema from "effect/ai/AgUiSchema"
 import * as DateTime from "effect/DateTime"
 import * as Schema from "effect/Schema"
+
 import { replyFor, VOICE } from "./editorial.ts"
 import { previewId } from "./ids.ts"
 import { nextNumber } from "./sequence.ts"

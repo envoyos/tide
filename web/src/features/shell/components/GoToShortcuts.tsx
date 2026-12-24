@@ -1,6 +1,7 @@
 import { useHotkeys } from "@tanstack/react-hotkeys"
 import { useNavigate } from "@tanstack/react-router"
 import { useMemo } from "react"
+
 import { SCREENS } from "../model/navigation.ts"
 
 /** G then a screen's key (H for Home, C for Calendar, …), outside a text field, goes to that screen. */

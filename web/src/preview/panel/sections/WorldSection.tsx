@@ -1,6 +1,7 @@
 import type { SuggestionKind } from "@envoyos/tide-domain/suggestions/Kinds"
 import { NativeSelect, NativeSelectOption } from "@envoyos/tide-ui/native-select"
 import { type ChangeEvent, useCallback, useState } from "react"
+
 import { finishExperiment, openWindow, raiseHealthFlag, someoneWaits } from "../../world/growthActions.ts"
 import { makeUnsure, missCycles, startCycle } from "../../world/session.ts"
 import {

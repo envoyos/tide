@@ -17,6 +17,7 @@ import { useNavigate } from "@tanstack/react-router"
 import * as Exit from "effect/Exit"
 import * as Schema from "effect/Schema"
 import { type ChangeEvent, type KeyboardEvent, useCallback, useEffect, useMemo, useState } from "react"
+
 import { createSuggestionAtom } from "../atoms/suggestions.ts"
 import { useAccountRef, useAccountRefs } from "../hooks/useAccountRef.ts"
 import { suggestionsReactivityKey } from "../lib/api/reactivity.ts"

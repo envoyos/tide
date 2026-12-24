@@ -19,6 +19,7 @@ import * as DateTime from "effect/DateTime"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { ChevronDownIcon, GaugeIcon, MoonIcon, PauseIcon } from "lucide-react"
 import { useCallback, useMemo } from "react"
+
 import { accountsAtom } from "../../../atoms/accounts.ts"
 import { useAccountRef } from "../../../hooks/useAccountRef.ts"
 import { useNow } from "../../../hooks/useNow.ts"

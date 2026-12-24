@@ -4,6 +4,7 @@ import type { Suggestion } from "@envoyos/tide-domain/suggestions/Suggestion"
 import * as Effect from "effect/Effect"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import * as Atom from "effect/reactivity/Atom"
+
 import { TideApiClient } from "../lib/api/client.ts"
 
 /** The post a reply or quote answers, as tide captured it; `null` when tide never saw it. */

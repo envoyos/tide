@@ -1,10 +1,10 @@
 import { useHaptics } from "@envoyos/tide-ui/haptics"
 import { cn } from "@envoyos/tide-ui/lib/cn"
-
 import { Menu01Icon } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
 import { Link, useRouterState } from "@tanstack/react-router"
 import { useCallback } from "react"
+
 import { isAt, type Screen, VIEWS } from "../model/navigation.ts"
 import { SCREEN_ICONS } from "./screenIcons.tsx"
 

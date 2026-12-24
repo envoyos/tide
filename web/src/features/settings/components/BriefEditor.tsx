@@ -7,18 +7,18 @@ import { Skeleton } from "@envoyos/tide-ui/skeleton"
 import { Textarea } from "@envoyos/tide-ui/textarea"
 import { LoadProblem } from "@envoyos/tide-ui/tide/load-problem"
 import { ProposalRow } from "@envoyos/tide-ui/tide/memory/proposal-row"
-import * as Exit from "effect/Exit"
-import { useAutosave } from "../hooks/useAutosave.ts"
-import { SaveError } from "./SaveError.tsx"
-
 import { format } from "date-fns"
+import * as Exit from "effect/Exit"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { useCallback, useEffect, useId, useMemo, useRef } from "react"
+
 import { memoryListAtom, memoryMoveAtom } from "../../../atoms/memory.ts"
 import { useIsolatedWrite } from "../../../hooks/useIsolatedWrite.ts"
 import { useMemoryMove } from "../../../hooks/useMemoryMove.ts"
 import { useNow } from "../../../hooks/useNow.ts"
+import { useAutosave } from "../hooks/useAutosave.ts"
 import { type BriefValues, briefValuesOf, briefWrites } from "../model/accountForm.ts"
+import { SaveError } from "./SaveError.tsx"
 
 const FIELDS: ReadonlyArray<readonly [BriefField, string, string?]> = [
   ["focus", "Focus"],

@@ -5,6 +5,7 @@ import type { PostCard } from "@envoyos/tide-domain/library/PostCard"
 import { Interaction } from "@envoyos/tide-domain/people/Person"
 import type { PersonSignals } from "@envoyos/tide-domain/people/SmartLists"
 import type * as DateTime from "effect/DateTime"
+
 import { interactionsFromAccount, readsByPerson } from "./activityLog.ts"
 import type { CastAccount } from "./cast.ts"
 import { accountXId, PEOPLE } from "./people.ts"

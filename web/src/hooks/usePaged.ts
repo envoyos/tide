@@ -3,6 +3,7 @@ import { RegistryContext } from "@effect/atom-react/RegistryContext"
 import type * as AsyncResult from "effect/reactivity/AsyncResult"
 import type * as Atom from "effect/reactivity/Atom"
 import { useCallback, useContext, useMemo, useState } from "react"
+
 import { type Loaded, loadedOf, type Page, pageKey, pagesKey } from "../lib/paging.ts"
 
 /** A list paged by keyset: what loaded so far, the next page when asked for, and the failed page again. */

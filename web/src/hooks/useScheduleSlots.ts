@@ -3,6 +3,7 @@ import type { AccountId } from "@envoyos/tide-domain/Ids"
 import type { ScheduleSlot } from "@envoyos/tide-ui/tide/suggestions/schedule-dialog"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { useMemo } from "react"
+
 import { bestTimesAtom } from "../atoms/bestTimes.ts"
 import { settingsAtom } from "../atoms/settings.ts"
 import { activityAt, nextBestSlots } from "../lib/bestTimes.ts"

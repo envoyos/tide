@@ -14,6 +14,7 @@ import { DEFAULT_NOTIFICATIONS, Settings } from "@envoyos/tide-domain/settings/S
 import type { Preferences } from "@envoyos/tide-domain/users/Preferences"
 import { User } from "@envoyos/tide-domain/users/User"
 import * as DateTime from "effect/DateTime"
+
 import type { Browsing } from "./activityLog.ts"
 import { type Cast, type CastAccount, NEW_PERSON } from "./cast.ts"
 import { type Growth, noGrowth } from "./growth.ts"

@@ -4,6 +4,7 @@ import { cn } from "@envoyos/tide-ui/lib/cn"
 import { AccountAvatar } from "@envoyos/tide-ui/tide/account-avatar"
 import { Toggle } from "@envoyos/tide-ui/toggle"
 import { useCallback } from "react"
+
 import { useAccountRef } from "../hooks/useAccountRef.ts"
 
 const CHIP = cn(

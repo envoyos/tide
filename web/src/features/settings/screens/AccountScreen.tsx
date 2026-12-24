@@ -9,6 +9,7 @@ import { SettingsSection } from "@envoyos/tide-ui/tide/settings/settings-section
 import { Link } from "@tanstack/react-router"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { AtSignIcon } from "lucide-react"
+
 import { accountsAtom } from "../../../atoms/accounts.ts"
 import { settingsAtom } from "../../../atoms/settings.ts"
 import { useAccountRef } from "../../../hooks/useAccountRef.ts"

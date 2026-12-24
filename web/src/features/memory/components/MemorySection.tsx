@@ -8,6 +8,7 @@ import { MemoryRow } from "@envoyos/tide-ui/tide/memory/memory-row"
 import { ProposalRow } from "@envoyos/tide-ui/tide/memory/proposal-row"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { type ChangeEvent, useCallback, useMemo, useState } from "react"
+
 import { type MemoryFilters, memoryListAtom } from "../../../atoms/memory.ts"
 import { useMemoryMove } from "../../../hooks/useMemoryMove.ts"
 

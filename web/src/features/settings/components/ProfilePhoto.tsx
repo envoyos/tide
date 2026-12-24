@@ -9,6 +9,7 @@ import * as Exit from "effect/Exit"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { CameraIcon } from "lucide-react"
 import { type ChangeEvent, useCallback, useRef, useState } from "react"
+
 import { profilePhotoAtom } from "../../../atoms/session.ts"
 import { ProfileAvatar } from "../../../components/ProfileAvatar.tsx"
 import { TideApiClient } from "../../../lib/api/client.ts"

@@ -20,6 +20,7 @@ import * as Exit from "effect/Exit"
 import * as Schema from "effect/Schema"
 import { TriangleAlertIcon } from "lucide-react"
 import { type FormEvent, type ReactNode, useCallback, useMemo, useState } from "react"
+
 import { devicesReactivityKey, securityReactivityKey } from "../../../lib/api/reactivity.ts"
 import { appName } from "../../../lib/identity.ts"
 import { createDeviceAtom } from "../atoms/settings.ts"

@@ -4,10 +4,10 @@ import { Link, Outlet, useRouter, useRouterState } from "@tanstack/react-router"
 import { ArrowLeftIcon, XIcon } from "lucide-react"
 import { use, useCallback } from "react"
 import { useMediaQuery } from "usehooks-ts"
-import { AccountLinks, isAccountSection, SettingsList } from "../components/SettingsNav.tsx"
-import { sectionAt } from "../model/sections.ts"
 
+import { AccountLinks, isAccountSection, SettingsList } from "../components/SettingsNav.tsx"
 import { SettingsOrigin } from "../model/origin.ts"
+import { sectionAt } from "../model/sections.ts"
 
 export function SettingsFrame() {
   const router = useRouter()

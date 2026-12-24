@@ -3,6 +3,7 @@ import { SettingsRow, SettingsSection } from "@envoyos/tide-ui/tide/settings/set
 import { UsageBar } from "@envoyos/tide-ui/tide/settings/usage-bar"
 import { CalendarDaysIcon } from "lucide-react"
 import { useMemo } from "react"
+
 import { budgetsUrl } from "../../../lib/api/origins.ts"
 import { dollars, spendWords } from "../model/ai.ts"
 

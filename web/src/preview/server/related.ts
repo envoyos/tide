@@ -6,6 +6,7 @@ import { similarity } from "@envoyos/tide-domain/matching/Similarity"
 import { type Draft, textOf } from "@envoyos/tide-domain/suggestions/Draft"
 import { ageLabel } from "@envoyos/tide-domain/suggestions/Kinds"
 import { effectiveDraft, isOpen } from "@envoyos/tide-domain/suggestions/Lifecycle"
+
 import type { World } from "../world/World.ts"
 
 const ALIKE = 0.5

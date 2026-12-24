@@ -2,6 +2,7 @@ import { useHaptics } from "@envoyos/tide-ui/haptics"
 import { toast } from "@envoyos/tide-ui/toast"
 import * as Exit from "effect/Exit"
 import { useCallback } from "react"
+
 import { type MemoryMove, memoryMoveAtom } from "../atoms/memory.ts"
 import { useIsolatedWrite } from "./useIsolatedWrite.ts"
 

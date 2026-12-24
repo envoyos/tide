@@ -12,6 +12,7 @@ import { ProposalRow } from "@envoyos/tide-ui/tide/memory/proposal-row"
 import { SettingsSection } from "@envoyos/tide-ui/tide/settings/settings-section"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { type ChangeEvent, useCallback, useMemo } from "react"
+
 import { accountsAtom } from "../../../atoms/accounts.ts"
 import { type MemoryFilters, memoryHistoryPages, memoryListPages, memoryQuery } from "../../../atoms/memory.ts"
 import { ListFooter } from "../../../components/ListFooter.tsx"

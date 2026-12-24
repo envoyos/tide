@@ -3,6 +3,7 @@ import type { SignedIn as SignedInUser } from "@envoyos/tide-domain/api/AuthApi"
 import { Button } from "@envoyos/tide-ui/button"
 import { Spinner } from "@envoyos/tide-ui/spinner"
 import { type ReactNode, useCallback } from "react"
+
 import { currentUserAtom } from "../../../atoms/session.ts"
 import { deferred } from "../../../components/Deferred.tsx"
 import { loginUrl } from "../../../lib/api/origins.ts"

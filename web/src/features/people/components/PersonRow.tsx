@@ -5,6 +5,7 @@ import type { AccountRef } from "@envoyos/tide-ui/tide/account-avatar"
 import { PersonCard } from "@envoyos/tide-ui/tide/people/person-card"
 import { StandingBadges } from "@envoyos/tide-ui/tide/people/standing-badges"
 import { useMemo } from "react"
+
 import { PersonLink } from "../../../components/RouteLinks.tsx"
 import type { PeopleSearch } from "../model/lists.ts"
 import { exchangesLine } from "../model/person.ts"

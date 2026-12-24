@@ -2,6 +2,7 @@ import type { Settings } from "@envoyos/tide-domain/settings/Settings"
 import { toast } from "@envoyos/tide-ui/toast"
 import * as Exit from "effect/Exit"
 import { useCallback, useRef, useState } from "react"
+
 import { updateSettingsAtom } from "../../../atoms/settings.ts"
 import { useIsolatedWrite } from "../../../hooks/useIsolatedWrite.ts"
 import {

@@ -1,6 +1,7 @@
-import { appName } from "../../../lib/identity.ts"
 // The app's screens, as the sidebar, the phone's tab bar and the command palette list them.
 import type { HotkeySequence } from "@tanstack/react-hotkeys"
+
+import { appName } from "../../../lib/identity.ts"
 
 /** A screen's path. */
 export type ScreenPath =

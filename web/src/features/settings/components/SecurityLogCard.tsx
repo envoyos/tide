@@ -8,6 +8,7 @@ import * as DateTime from "effect/DateTime"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { AtSignIcon, BadgeCheckIcon, MonitorSmartphoneIcon } from "lucide-react"
 import { type ReactNode, useCallback, useState } from "react"
+
 import { securityLogAtom } from "../atoms/settings.ts"
 import { Loaded } from "./Loaded.tsx"
 

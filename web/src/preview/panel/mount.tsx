@@ -1,5 +1,6 @@
 import { StrictMode } from "react"
 import { createRoot } from "react-dom/client"
+
 import { Panel } from "./Panel.tsx"
 
 export const mountPanel = () => {

@@ -14,6 +14,7 @@ import { Link } from "@tanstack/react-router"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { ArrowRightIcon, SearchIcon, UsersIcon } from "lucide-react"
 import { type ChangeEvent, useCallback, useEffect, useMemo, useState } from "react"
+
 import { scopedAccountsAtom } from "../../../atoms/accounts.ts"
 import { AccountPicker } from "../../../components/AccountPicker.tsx"
 import { CaptureSetup } from "../../../components/CaptureSetup.tsx"

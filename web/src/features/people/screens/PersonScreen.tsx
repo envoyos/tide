@@ -15,20 +15,19 @@ import { Link } from "@tanstack/react-router"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { ChevronRightIcon, ExternalLinkIcon, MessageCircleIcon, UsersIcon } from "lucide-react"
 import { type ReactNode, useCallback, useMemo, useState } from "react"
+
 import { accountsAtom, scopedAccountsAtom } from "../../../atoms/accounts.ts"
 import { personAtom } from "../../../atoms/people.ts"
 import { AccountPicker } from "../../../components/AccountPicker.tsx"
 import { DraftReplyDialog } from "../../../components/DraftReplyDialog.tsx"
 import { Page } from "../../../components/layout/Page.tsx"
-import { appName } from "../../../lib/identity.ts"
-import { PersonPost } from "../components/PersonPost.tsx"
-
 import { useAccountRefs } from "../../../hooks/useAccountRef.ts"
-
+import { appName } from "../../../lib/identity.ts"
 import { SAMPLE_PERSON } from "../../../lib/samples.ts"
 import { personPostsAtom } from "../atoms/people.ts"
 import { InteractionHistory } from "../components/InteractionHistory.tsx"
 import { PersonAside } from "../components/PersonAside.tsx"
+import { PersonPost } from "../components/PersonPost.tsx"
 import type { PeopleSearch } from "../model/lists.ts"
 import { followerPoints } from "../model/person.ts"
 

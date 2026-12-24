@@ -3,6 +3,7 @@ import { Empty } from "@envoyos/tide-ui/empty"
 import { type ErrorComponentProps, Link, useRouter } from "@tanstack/react-router"
 import { CompassIcon, RotateCwIcon, TriangleAlertIcon } from "lucide-react"
 import { lazy, Suspense, useCallback, useEffect } from "react"
+
 import { Page } from "../../../components/layout/Page.tsx"
 
 const NOT_FOUND = "This page doesn't exist"

@@ -4,6 +4,7 @@
 import { Sighting } from "@envoyos/tide-domain/library/PostCard"
 import type { Surface } from "@envoyos/tide-domain/x/Surface"
 import * as DateTime from "effect/DateTime"
+
 import { PEOPLE } from "./people.ts"
 import type { PostRecord } from "./posts.ts"
 
