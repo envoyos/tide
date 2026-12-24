@@ -9,7 +9,8 @@ import { isAt, type Screen, VIEWS } from "../model/navigation.ts"
 import { SCREEN_ICONS } from "./screenIcons.tsx"
 
 const tab =
-  "relative flex h-12 min-w-0 flex-1 items-center justify-center rounded-md outline-none select-none focus-ring active:bg-hover"
+  "relative flex h-[52px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-md outline-none select-none focus-ring active:bg-hover"
+const tabLabel = "max-w-full truncate text-[10px] leading-3 font-medium"
 
 export function BottomTabs(
   { waitingCount, onMenu }: { readonly waitingCount: number | undefined; readonly onMenu: () => void }
@@ -18,7 +19,7 @@ export function BottomTabs(
   return (
     <nav
       aria-label="Views"
-      className="fixed inset-x-0 bottom-0 z-30 flex gap-1 bg-bg/90 h-[calc(52px+env(safe-area-inset-bottom))] px-2 pt-1 pb-[env(safe-area-inset-bottom)] shadow-[inset_0_1px_0_var(--color-hairline)] backdrop-blur-xl md:hidden"
+      className="fixed inset-x-0 bottom-0 z-30 flex gap-1 bg-bg/90 h-[calc(56px+env(safe-area-inset-bottom))] px-2 pt-1 pb-[env(safe-area-inset-bottom)] shadow-[inset_0_1px_0_var(--color-hairline)] backdrop-blur-xl md:hidden"
     >
       {VIEWS.map((screen) => (
         <Tab
@@ -28,8 +29,9 @@ export function BottomTabs(
           count={screen.to === "/suggestions" ? waitingCount : undefined}
         />
       ))}
-      <button type="button" className={tab} aria-label="Menu" onClick={onMenu}>
-        <HugeiconsIcon icon={Menu01Icon} aria-hidden="true" className="size-[22px]" />
+      <button type="button" className={cn(tab, "text-fg-muted")} onClick={onMenu}>
+        <TabIcon icon={Menu01Icon} active={false} />
+        <span className={tabLabel}>Menu</span>
       </button>
     </nav>
   )
@@ -48,7 +50,7 @@ function Tab(
       className={cn(tab, active ? "text-fg" : "text-fg-muted")}
     >
       <TabIcon icon={SCREEN_ICONS[screen.to]} active={active} />
-      <span className="sr-only">{screen.label}</span>
+      <span className={tabLabel}>{screen.label}</span>
       {count === undefined || count === 0 ? null : (
         <span
           aria-label={`${count} waiting`}

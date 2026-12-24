@@ -35,7 +35,7 @@ import { type CalendarSearch, DAYS_SHOWN, firstShown, weeksShown } from "../mode
 
 const FRAME = [
   "flex h-[calc(100dvh-env(safe-area-inset-top))] min-h-0 flex-col bg-bg",
-  "max-md:h-[calc(100dvh-env(safe-area-inset-top)-3.25rem-env(safe-area-inset-bottom))]"
+  "max-md:h-[calc(100dvh-env(safe-area-inset-top)-3.5rem-env(safe-area-inset-bottom))]"
 ].join(" ")
 
 const NONE: ReadonlyArray<never> = []
