@@ -12,13 +12,13 @@ import {
 } from "@envoyos/tide-ui/alert-dialog"
 import { Button } from "@envoyos/tide-ui/button"
 import { Empty } from "@envoyos/tide-ui/empty"
+import { useFormat } from "@envoyos/tide-ui/format-provider"
 import { SegmentedControl, SegmentedControlItem } from "@envoyos/tide-ui/segmented-control"
 import { Skeleton } from "@envoyos/tide-ui/skeleton"
 import { AccountAvatar, type AccountRef } from "@envoyos/tide-ui/tide/account-avatar"
 import { LoadProblem } from "@envoyos/tide-ui/tide/load-problem"
 import { toast } from "@envoyos/tide-ui/toast"
 import { Link } from "@tanstack/react-router"
-import { format, isSameDay, subDays } from "date-fns"
 import * as DateTime from "effect/DateTime"
 import * as Exit from "effect/Exit"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
@@ -85,6 +85,7 @@ function Row(
   }, [conversation.id, remove])
   const title = conversation.title || "Untitled conversation"
   const updated = DateTime.toDate(conversation.updatedAt)
+  const format = useFormat()
   return (
     <li className="group flex min-w-0 items-center rounded-2xl pe-2 hover:bg-hover focus-within:bg-hover">
       <Link
@@ -112,10 +113,10 @@ function Row(
           </span>
           <time
             dateTime={updated.toISOString()}
-            title={format(updated, "PPpp")}
+            title={format.dateTime(updated, { weekday: true, year: "always" })}
             className="col-start-2 row-start-2 sm:row-start-1 self-start text-[13px] leading-5 text-fg-muted tabular"
           >
-            {format(updated, "h:mm a")}
+            {format.time(updated)}
           </time>
         </span>
       </Link>
@@ -151,7 +152,8 @@ export function AsksScreen() {
   const [source, setSource] = useState("outsideX")
   const list = usePaged(conversationsAtom.pages, conversationsAtom.page, source)
   const opening = useAtomSet(askSheetAtom)
-  const now = new Date(useNow(60_000))
+  const now = useNow(60_000)
+  const format = useFormat()
   const start = useCallback(() => opening({ _tag: "New" }), [opening])
   const accounts = useAtomValue(accountsAtom)
   const refs = useAccountRefs(AsyncResult.isSuccess(accounts) ? accounts.value : [])
@@ -159,7 +161,8 @@ export function AsksScreen() {
   const change = useCallback((event: ChangeEvent<HTMLInputElement>) => setSearch(event.currentTarget.value), [])
   const query = search.trim().toLowerCase()
   const groups = new Map<string, Array<Conversation>>()
-  const yesterday = subDays(now, 1)
+  const today = format.dayKey(now)
+  const yesterday = format.dayKey(now - 86_400_000)
   for (const item of list.items ?? []) {
     const account = item.accountId && refs.get(item.accountId)
     if (
@@ -167,9 +170,8 @@ export function AsksScreen() {
         .some((value) => value?.toLowerCase().includes(query))
     ) continue
     const date = DateTime.toDate(item.updatedAt)
-    const label = isSameDay(date, now) ? "Today" : isSameDay(date, yesterday) ?
-      "Yesterday" :
-      format(date, date.getFullYear() === now.getFullYear() ? "MMMM d" : "MMMM d, yyyy")
+    const day = format.dayKey(date)
+    const label = day === today ? "Today" : day === yesterday ? "Yesterday" : format.date(date, { width: "long" })
     const group = groups.get(label)
     if (group) group.push(item)
     else groups.set(label, [item])

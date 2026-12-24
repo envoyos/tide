@@ -1,4 +1,5 @@
 import type { FeedMix } from "@envoyos/tide-domain/feeds/Feeds"
+import { numbers } from "@envoyos/tide-ui/format"
 import { Skeleton } from "@envoyos/tide-ui/skeleton"
 import { RankedBars, type RankedRow } from "@envoyos/tide-ui/tide/charts/ranked-bars"
 import { LoadProblem } from "@envoyos/tide-ui/tide/load-problem"
@@ -9,7 +10,6 @@ import { CardEmpty } from "./CardEmpty.tsx"
 import { DataCard } from "./DataCard.tsx"
 
 const ICON = <HashIcon />
-const PERCENT = new Intl.NumberFormat("en", { maximumFractionDigits: 1 })
 
 const SAMPLE: ReadonlyArray<RankedRow> = ["A topic", "Another topic", "A third", "Everything else"].map((
   label,
@@ -23,7 +23,7 @@ const SAMPLE: ReadonlyArray<RankedRow> = ["A topic", "Another topic", "A third",
 /** The account's pillars, each with its posts in the For You and its share of them; the rest as "Everything else". */
 const rowsOf = (mix: FeedMix): ReadonlyArray<RankedRow> => {
   const onPillars = mix.topics.reduce((sum, topic) => sum + topic.posts, 0)
-  const share = (posts: number) => `${PERCENT.format(mix.posts === 0 ? 0 : (posts / mix.posts) * 100)}% of your feed`
+  const share = (posts: number) => `${numbers.percent(mix.posts === 0 ? 0 : posts / mix.posts)} of your feed`
   return [
     ...mix.topics.map((topic) => ({
       key: topic.topic,

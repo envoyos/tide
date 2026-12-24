@@ -10,6 +10,7 @@ import {
 } from "@envoyos/tide-ui/alert-dialog"
 import { Button } from "@envoyos/tide-ui/button"
 import { Field, FieldDescription, FieldLabel } from "@envoyos/tide-ui/field"
+import { numbers } from "@envoyos/tide-ui/format"
 import { NativeSelect, NativeSelectOption } from "@envoyos/tide-ui/native-select"
 import { Trash2Icon } from "lucide-react"
 import { type ChangeEvent, useCallback, useState } from "react"
@@ -17,7 +18,6 @@ import { ARCHIVE_LIMIT_BYTES } from "../archive/Archive.ts"
 import { ask } from "../shared/Messages.ts"
 import type { KeepLocal, Settings } from "../shared/Settings.ts"
 import type { Status } from "../shared/Status.ts"
-import { sizeOf } from "../shared/Wording.ts"
 import { Section, SettingSwitch, SwitchRow } from "./Section.tsx"
 
 const KEEP: ReadonlyArray<{ readonly value: KeepLocal; readonly label: string }> = [
@@ -65,13 +65,13 @@ export function Storage({
           ))}
         </NativeSelect>
         <FieldDescription>
-          Off by default: uploads are kept in Tide. Up to {sizeOf(ARCHIVE_LIMIT_BYTES)}, the oldest go first.
+          Off by default: uploads are kept in Tide. Up to {numbers.bytes(ARCHIVE_LIMIT_BYTES)}, the oldest go first.
         </FieldDescription>
       </Field>
       <div className="flex items-center justify-between gap-4">
         <p className="text-sm">
-          {status.kept.records.toLocaleString()} captures,{" "}
-          <span className="text-fg-muted">{sizeOf(status.kept.bytes)}</span>
+          {numbers.number(status.kept.records)} captures,{" "}
+          <span className="text-fg-muted">{numbers.bytes(status.kept.bytes)}</span>
         </p>
         <Button
           variant="danger-soft"
@@ -87,8 +87,7 @@ export function Storage({
           <AlertDialogHeader icon={CLEAR_ICON}>
             <AlertDialogTitle>Clear captures kept here?</AlertDialogTitle>
             <AlertDialogDescription>
-              {status.kept.records.toLocaleString()}{" "}
-              captures go from this computer. What already uploaded stays in tide.
+              {numbers.number(status.kept.records)} captures go from this computer. What already uploaded stays in tide.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

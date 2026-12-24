@@ -1,16 +1,18 @@
 import { Chart } from "@envoyos/tide-ui/chart"
+import { defaultFormatSettings, makeFormat } from "@envoyos/tide-ui/format"
 import { Figure } from "@envoyos/tide-ui/tide/figure"
 import { useMemo } from "react"
 import { HOUR_MINUTES } from "../shared/Counts.ts"
 
-const TIME = new Intl.DateTimeFormat("en", { hour: "numeric", minute: "2-digit" })
+// The extension has no owner settings: the browser's zone on the default 24-hour clock.
+const TIME = makeFormat(defaultFormatSettings)
 
 /** Records captured in each of the last 60 minutes, as bars, with the hour's total. */
 export function Activity({ lastHour, now }: { readonly lastHour: ReadonlyArray<number>; readonly now: number }) {
   // Labels change once a minute, not with every read, so the bars only rise when the window moves.
   const minute = Math.floor(now / 60_000)
   const labels = useMemo(
-    () => Array.from({ length: HOUR_MINUTES }, (_, index) => TIME.format((minute - HOUR_MINUTES + 1 + index) * 60_000)),
+    () => Array.from({ length: HOUR_MINUTES }, (_, index) => TIME.time((minute - HOUR_MINUTES + 1 + index) * 60_000)),
     [minute]
   )
   const series = useMemo(() => [{ key: "records", label: "Records", values: lastHour }], [lastHour])

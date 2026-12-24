@@ -11,6 +11,7 @@ import type { Suggestion } from "@envoyos/tide-domain/suggestions/Suggestion"
 import { Button } from "@envoyos/tide-ui/button"
 import { Checkbox } from "@envoyos/tide-ui/checkbox"
 import { Dialog, DialogBody, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@envoyos/tide-ui/dialog"
+import { useFormat } from "@envoyos/tide-ui/format-provider"
 import { Textarea } from "@envoyos/tide-ui/textarea"
 import { DateTime, Effect } from "effect"
 import { useCallback, useEffect, useMemo, useState } from "react"
@@ -23,11 +24,11 @@ type Props = {
   readonly onOpenChange: (open: boolean) => void
 }
 
-const until = (expiresAt: DateTime.Utc) => DateTime.toDate(expiresAt).toLocaleString()
-
 /** @internal */
 export function ReviewDialog({ suggestion, csrf, onOpenChange }: Props) {
   const api = useMemo(() => reviews(suggestion.id, csrf), [suggestion.id, csrf])
+  const format = useFormat()
+  const until = (expiresAt: DateTime.Utc) => format.dateTime(DateTime.toEpochMillis(expiresAt))
   const draft = effectiveDraft(suggestion)
   const text = reviewText(draft)
   const media = [...new Set(mediaOf(draft))]

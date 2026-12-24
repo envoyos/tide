@@ -2,8 +2,8 @@ import { useAtomValue } from "@effect/atom-react/Hooks"
 import { AuditEvent, type AuditEventKind } from "@envoyos/tide-domain/audit/AuditEvent"
 import { AuditEventId } from "@envoyos/tide-domain/Ids"
 import { Button } from "@envoyos/tide-ui/button"
+import { useFormat } from "@envoyos/tide-ui/format-provider"
 import { SettingsRow, SettingsSection } from "@envoyos/tide-ui/tide/settings/settings-section"
-import { format } from "date-fns"
 import * as DateTime from "effect/DateTime"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { AtSignIcon, BadgeCheckIcon, MonitorSmartphoneIcon } from "lucide-react"
@@ -84,14 +84,18 @@ function LogPage({ token, last, onMore }: {
 
 function renderEvents(page: { readonly items: ReadonlyArray<AuditEvent> }) {
   if (page.items.length === 0) return <p className="py-5 text-[14px] text-fg-muted">Nothing yet.</p>
-  return page.items.map((event) => (
+  return page.items.map((event) => <EventRow key={event.id} event={event} />)
+}
+
+function EventRow({ event }: { readonly event: AuditEvent }) {
+  const format = useFormat()
+  return (
     <SettingsRow
-      key={event.id}
       icon={ICONS[event.kind]}
       title={event.summary}
       description={`${event.from === "" ? "" : `From ${event.from}, `}${
-        format(DateTime.toDateUtc(event.at), "d MMM yyyy, HH:mm")
+        format.dateTime(DateTime.toEpochMillis(event.at), { year: "always" })
       }`}
     />
-  ))
+  )
 }

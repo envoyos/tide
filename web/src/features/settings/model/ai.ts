@@ -1,10 +1,12 @@
 // Settings → AI in words: the budget, each job grouped by when it stops, and spend by day and by role.
 import type { ModelsStatus, SpendRow } from "@envoyos/tide-domain/api/ModelsApi"
 import { JOBS, type JobTier, type ModelJob, type SpendCheck } from "@envoyos/tide-domain/models/Jobs"
+import { numbers } from "@envoyos/tide-ui/format"
 
 const MICROS = 1_000_000
 const DAY_MS = 86_400_000
-const USD = new Intl.NumberFormat("en", { style: "currency", currency: "USD" })
+// Dollars and cents, as "$1,234.50".
+const usd = (dollars: number) => "$" + numbers.number(dollars, { fractionDigits: 2, minimumFractionDigits: 2 })
 
 /**
  * Micro-dollars as people read money: whole cents under a dollar ("42¢"), "under 1¢" for a sliver, dollars and cents
@@ -14,12 +16,12 @@ export const dollars = (micros: number): string => {
   if (micros <= 0) return "$0"
   if (micros < 10_000) return "under 1¢"
   if (micros < MICROS) return `${Math.round(micros / 10_000)}¢`
-  return USD.format(micros / MICROS)
+  return usd(micros / MICROS)
 }
 
 /** A cap as typed in dollars: "$8", "$150", "$0.50". */
 export const capDollars = (micros: number): string =>
-  micros % MICROS === 0 ? `$${micros / MICROS}` : USD.format(micros / MICROS)
+  micros % MICROS === 0 ? `$${micros / MICROS}` : usd(micros / MICROS)
 
 const spendPeriod = ({ spentMicros, capMicros }: ModelsStatus["day"]) =>
   dollars(spentMicros) + (capMicros === null ? "" : " of " + capDollars(capMicros))

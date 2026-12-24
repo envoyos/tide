@@ -3,6 +3,7 @@
 // it was.
 import { EXTENSION_SCOPES } from "@envoyos/tide-domain/Auth"
 import type { PairingCode } from "@envoyos/tide-domain/devices/Pairing"
+import { numbers } from "@envoyos/tide-ui/format"
 import * as Context from "effect/Context"
 import * as Effect from "effect/Effect"
 import type * as HttpClientError from "effect/http/HttpClientError"
@@ -259,7 +260,9 @@ export class Uploader extends Context.Service<Uploader, {
           if (setAside) yield* queue.setAside(batch.batchId)
           yield* fail(
             setAside
-              ? `Tide failed on ${batch.records.length.toLocaleString()} captures ${times} times, so they were set aside. Upload now to send them again.`
+              ? `Tide failed on ${
+                numbers.number(batch.records.length)
+              } captures ${times} times, so they were set aside. Upload now to send them again.`
               : "Tide couldn't take an upload.",
             state.failures + 1,
             "failing"

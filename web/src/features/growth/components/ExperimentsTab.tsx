@@ -12,12 +12,13 @@ import {
   AlertDialogHeader,
   AlertDialogTitle
 } from "@envoyos/tide-ui/alert-dialog"
+import { numbers } from "@envoyos/tide-ui/format"
+import { useFormat } from "@envoyos/tide-ui/format-provider"
 import { Skeleton } from "@envoyos/tide-ui/skeleton"
 import { type ExperimentArmView, ExperimentCard } from "@envoyos/tide-ui/tide/growth/experiment-card"
 import { LoadProblem } from "@envoyos/tide-ui/tide/load-problem"
 import { toast } from "@envoyos/tide-ui/toast"
 import { Link } from "@tanstack/react-router"
-import { format } from "date-fns"
 import * as DateTime from "effect/DateTime"
 import * as Exit from "effect/Exit"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
@@ -31,7 +32,6 @@ import { CardEmpty } from "./CardEmpty.tsx"
 
 const ICON = <FlaskConicalIcon />
 const STOP = <CircleSlashIcon />
-const MEDIAN = new Intl.NumberFormat("en", { maximumFractionDigits: 1, minimumFractionDigits: 1 })
 
 const armsOf = (detail: ExperimentDetail): ReadonlyArray<ExperimentArmView> => {
   const { experiment, state } = detail
@@ -45,7 +45,9 @@ const armsOf = (detail: ExperimentDetail): ReadonlyArray<ExperimentArmView> => {
       posts: seen?.posts ?? 0,
       target: experiment.minPerArm,
       open: seen?.open ?? 0,
-      median: median === null ? null : `${MEDIAN.format(median)}× your median`,
+      median: median === null
+        ? null
+        : `${numbers.number(median, { fractionDigits: 1, minimumFractionDigits: 1 })}× your median`,
       interval: index === 0 ? null : intervalWords(arm.name, first, seen?.interval ?? null)
     }
   })
@@ -60,6 +62,7 @@ function LessonLink({ experiment }: { readonly experiment: Experiment }) {
 }
 
 function Card({ experiment, now }: { readonly experiment: Experiment; readonly now: number }) {
+  const format = useFormat()
   const detail = useAtomValue(experimentAtom(experiment.id))
   const retry = useAtomRefresh(experimentAtom(experiment.id))
   const abandon = useAtomSet(abandonExperimentAtom, { mode: "promiseExit" })
@@ -95,7 +98,7 @@ function Card({ experiment, now }: { readonly experiment: Experiment; readonly n
     daysLeftWords(experiment.endsAt.epochMilliseconds, now) :
     finished === null
     ? ""
-    : `${phase === "done" ? "Finished" : "Stopped"} ${format(finished, "d MMM")}`
+    : `${phase === "done" ? "Finished" : "Stopped"} ${format.date(finished)}`
   return (
     <>
       <ExperimentCard

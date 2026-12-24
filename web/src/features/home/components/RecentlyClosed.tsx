@@ -4,8 +4,9 @@ import type { Account } from "@envoyos/tide-domain/accounts/Account"
 import { restorable } from "@envoyos/tide-domain/suggestions/Lifecycle"
 import type { Suggestion } from "@envoyos/tide-domain/suggestions/Suggestion"
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "@envoyos/tide-ui/collapsible"
+import { useFormat } from "@envoyos/tide-ui/format-provider"
 import { ClosedRow } from "@envoyos/tide-ui/tide/suggestions/closed-row"
-import { format, startOfDay } from "date-fns"
+import { startOfDay } from "date-fns"
 import * as DateTime from "effect/DateTime"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { useAccountRef } from "../../../hooks/useAccountRef.ts"
@@ -25,6 +26,7 @@ function ClosedItem({ suggestion, account, timeZone, now }: {
   readonly now: number
 }) {
   const ref = useAccountRef(account)
+  const format = useFormat()
   const { restore, unpost } = useSuggestionMoves(suggestion, account, timeZone)
   // A skip can be undone for a week; a post always, back to where it was.
   const undo = suggestion.status === "skipped" && restorable(suggestion.updatedAt, DateTime.makeUnsafe(now))
@@ -37,7 +39,7 @@ function ClosedItem({ suggestion, account, timeZone, now }: {
       suggestion={suggestion}
       account={ref}
       status={STATUS[suggestion.status] ?? "Closed"}
-      time={format(new TZDate(suggestion.updatedAt.epochMilliseconds, timeZone), "h:mm a")}
+      time={format.time(suggestion.updatedAt.epochMilliseconds)}
       onUndo={undo}
     />
   )

@@ -58,6 +58,7 @@ import {
   DropdownMenuTrigger
 } from "./dropdown-menu.tsx"
 import { Empty } from "./empty.tsx"
+import { numbers } from "./format.ts"
 import { useHaptics } from "./haptics.tsx"
 import { Kbd } from "./kbd.tsx"
 import { cn } from "./lib/cn.ts"
@@ -585,7 +586,7 @@ export function DataTable<TData extends RowData>({
                       </label>
                       <span className="px-1 text-sm text-fg-muted tabular">
                         <TextMorph>
-                          {`${filteredCount.toLocaleString()} ${filteredCount === 1 ? "row" : "rows"}`}
+                          {`${numbers.number(filteredCount)} ${filteredCount === 1 ? "row" : "rows"}`}
                         </TextMorph>
                       </span>
                     </>
@@ -796,9 +797,9 @@ export function DataTable<TData extends RowData>({
             (
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <span className="text-sm text-fg-muted tabular">
-                  {`${(start + 1).toLocaleString()}–${
-                    Math.min(start + page.pageSize, filteredCount).toLocaleString()
-                  } of ${filteredCount.toLocaleString()}`}
+                  {`${numbers.number(start + 1)}–${numbers.number(Math.min(start + page.pageSize, filteredCount))} of ${
+                    numbers.number(filteredCount)
+                  }`}
                 </span>
                 <Pagination
                   page={page.pageIndex + 1}

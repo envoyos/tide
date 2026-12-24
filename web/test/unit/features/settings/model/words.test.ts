@@ -1,4 +1,5 @@
 import { assert, describe, it } from "@effect/vitest"
+import { makeFormat } from "@envoyos/tide-ui/format"
 import {
   agoWords,
   cycleLength,
@@ -16,7 +17,7 @@ describe("agoWords", () => {
     ["hours", new Date(Date.UTC(2026, 11, 10, 9, 0)), "3 hours ago"],
     ["days", new Date(Date.UTC(2026, 11, 7, 12, 0)), "3 days ago"]
   ])("%s", (_, at, expected) => {
-    assert.strictEqual(agoWords(at, NOW), expected)
+    assert.strictEqual(agoWords(at, NOW, makeFormat({ locale: "en-US", hourCycle: "h23" })), expected)
   })
 })
 

@@ -2,10 +2,10 @@
 // follows marked on the day they went out.
 import type { Growth } from "@envoyos/tide-domain/results/Results"
 import { unescapeText } from "@envoyos/tide-domain/x/XPost"
+import { numbers } from "@envoyos/tide-ui/format"
 import type { TimePoint, TimeRange } from "@envoyos/tide-ui/tide/charts/time-chart"
 
 const DAY = 86_400_000
-const COUNT = new Intl.NumberFormat("en")
 
 const dayFormat = (timeZone: string, weekday: boolean) =>
   new Intl.DateTimeFormat("en-GB", {
@@ -45,7 +45,7 @@ export const growthRanges = (growth: Growth, timeZone: string): ReadonlyArray<Ti
     const posted = card.post.createdAt.epochMilliseconds
     const index = days.findLastIndex((day) => day <= posted)
     if (index === -1 || markers.has(index)) continue
-    markers.set(index, `${openingOf(card.post.text, 48)} (+${COUNT.format(follows)} follows)`)
+    markers.set(index, `${openingOf(card.post.text, 48)} (+${numbers.number(follows)} follows)`)
   }
 
   const points: ReadonlyArray<TimePoint & { readonly at: number }> = growth.followers.map((point, index) => {

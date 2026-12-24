@@ -1,4 +1,5 @@
 import type { Patterns } from "@envoyos/tide-domain/results/Results"
+import { numbers } from "@envoyos/tide-ui/format"
 import { Skeleton } from "@envoyos/tide-ui/skeleton"
 import { Figure } from "@envoyos/tide-ui/tide/figure"
 import { LoadProblem } from "@envoyos/tide-ui/tide/load-problem"
@@ -10,7 +11,6 @@ import { CardEmpty } from "./CardEmpty.tsx"
 import { PostsTable } from "./PostsTable.tsx"
 
 const ICON = <EyeIcon />
-const PERCENT = new Intl.NumberFormat("en", { style: "percent", maximumFractionDigits: 1 })
 const NO_ROWS: ReadonlyArray<PostRow> = []
 
 interface Summary {
@@ -25,7 +25,7 @@ const SAMPLE: Summary = { posts: 30, median: 2_400, rate: 0.031, best: 12_000 }
 const statsOf = (summary: Summary): ReadonlyArray<Stat> => [
   { label: "Posts", value: <Figure value={summary.posts} compact={false} />, detail: "Last 90 days" },
   { label: "Median reach", value: <Figure value={summary.median} />, detail: "Impressions per post" },
-  { label: "Engagement", value: PERCENT.format(summary.rate), detail: "Median rate" },
+  { label: "Engagement", value: numbers.percent(summary.rate), detail: "Median rate" },
   { label: "Best post", value: <Figure value={summary.best} />, detail: "Impressions" }
 ]
 

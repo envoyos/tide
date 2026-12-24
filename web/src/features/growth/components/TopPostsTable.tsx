@@ -1,11 +1,10 @@
 import { useTablePreferences } from "@envoyos/react/TablePreferences"
 import { DataTable, dataTableColumns } from "@envoyos/tide-ui/data-table"
+import { numbers } from "@envoyos/tide-ui/format"
 import { compactCount } from "@envoyos/tide-ui/tide/figure"
 import { Link } from "@tanstack/react-router"
 import { useMemo } from "react"
 import type { TopPost } from "../model/growth.ts"
-
-const PERCENT = new Intl.NumberFormat("en", { style: "percent", maximumFractionDigits: 1 })
 
 function PostTitle({ row }: { readonly row: TopPost }) {
   const params = useMemo(() => ({ postId: row.id }), [row.id])
@@ -65,7 +64,7 @@ const COLUMNS = helper.columns([
     cell: ({ getValue }) =>
       getValue() < 0 ?
         <span className="text-fg-subtle">–</span> :
-        <span className="tabular">{PERCENT.format(getValue())}</span>
+        <span className="tabular">{numbers.percent(getValue())}</span>
   })
 ])
 

@@ -32,13 +32,13 @@ describe("sourceWords", () => {
 
   it("words an entry from Ask with its local day", () => {
     const entry = memoryEntry({
-      // Local noon, so the day is 11 December in whatever zone runs the test.
-      createdAt: DateTime.makeUnsafe(new Date(2026, 11, 11, 12)),
+      // Local noon this year, so the day is 11 December, with no year, in whatever zone runs the test.
+      createdAt: DateTime.makeUnsafe(new Date(new Date().getFullYear(), 11, 11, 12)),
       source: "chat",
       author: { kind: "ask", conversationId: "conversation_01jf8zq3m27ab8c4d5e6f7g8h1" as ConversationId, model: "m" }
     })
 
-    assert.strictEqual(sourceWords(entry), "From Ask, 11 Dec")
+    assert.strictEqual(sourceWords(entry), "From Ask, Dec 11")
   })
 
   it("words an imported entry", () => {
@@ -52,7 +52,7 @@ describe("fieldWords", () => {
   it("words a goal's data", () => {
     const goal = { _tag: "goal", followers: 5000, by: DateTime.makeUnsafe("2027-06-30T00:00:00Z") } as const
 
-    assert.strictEqual(fieldWords("goal", goal), "5,000 followers by 30 June 2027")
+    assert.strictEqual(fieldWords("goal", goal), "5,000 followers by June 30, 2027")
   })
 
   it("words pillars as a list", () => {

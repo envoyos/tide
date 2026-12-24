@@ -1,13 +1,12 @@
-import { TZDate } from "@date-fns/tz"
 import type { Account } from "@envoyos/tide-domain/accounts/Account"
 import type { XPostId } from "@envoyos/tide-domain/Ids"
 import type { Draft } from "@envoyos/tide-domain/suggestions/Draft"
 import { isOriginal } from "@envoyos/tide-domain/suggestions/Kinds"
 import type { Suggestion } from "@envoyos/tide-domain/suggestions/Suggestion"
+import { useFormat } from "@envoyos/tide-ui/format-provider"
 import { useHaptics } from "@envoyos/tide-ui/haptics"
 import type { SkipFeedback } from "@envoyos/tide-ui/tide/suggestions/skip-dialog"
 import { toast } from "@envoyos/tide-ui/toast"
-import { format } from "date-fns"
 import * as DateTime from "effect/DateTime"
 import * as Exit from "effect/Exit"
 import { useCallback, useMemo } from "react"
@@ -63,6 +62,7 @@ export interface SuggestionMoves {
 export function useSuggestionMoves(suggestion: Suggestion, account: Account, timeZone: string): SuggestionMoves {
   const { id } = suggestion
   const haptic = useHaptics()
+  const format = useFormat()
   const move = useIsolatedWrite(useCallback(() => moveSuggestionAtom(account.id), [account.id]))
 
   const run = useCallback(async (next: SuggestionMove) => {
@@ -104,7 +104,7 @@ export function useSuggestionMoves(suggestion: Suggestion, account: Account, tim
         const warnings = await run({ _tag: "Schedule", id, timeZone, at: DateTime.fromDateUnsafe(at) })
         if (warnings === undefined) return false
         toast.success({
-          title: `Scheduled for ${format(new TZDate(at, timeZone), "EEE d MMM, HH:mm")}`,
+          title: `Scheduled for ${format.dateTime(at, { weekday: true })}`,
           ...(warnings.length === 0 ? {} : { description: warnings.map((warning) => warning.message).join(" ") }),
           action: { label: "Unschedule", onAction: () => void unschedule() }
         })
@@ -151,5 +151,5 @@ export function useSuggestionMoves(suggestion: Suggestion, account: Account, tim
         return true
       }
     }
-  }, [id, run, suggestion.kind, suggestion.postedPostId, timeZone])
+  }, [format, id, run, suggestion.kind, suggestion.postedPostId, timeZone])
 }

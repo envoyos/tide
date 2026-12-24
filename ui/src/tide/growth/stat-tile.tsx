@@ -1,10 +1,9 @@
 import { ArrowDownRightIcon, ArrowUpRightIcon, MinusIcon } from "lucide-react"
 
 import { Sparkline } from "../../chart.tsx"
+import { numbers } from "../../format.ts"
 import { cn } from "../../lib/cn.ts"
 import { Figure } from "../figure.tsx"
-
-const PERCENT = new Intl.NumberFormat("en", { style: "percent", maximumFractionDigits: 1, signDisplay: "exceptZero" })
 
 const DIRECTION = {
   up: { Icon: ArrowUpRightIcon, tone: "text-valid-fg" },
@@ -18,7 +17,7 @@ function PercentChange({ change }: { readonly change: number }) {
   return (
     <span className={cn("inline-flex items-center gap-0.5 text-[13px] leading-[18px] font-medium tabular", tone)}>
       <Icon aria-hidden="true" className="size-3.5 shrink-0" strokeWidth={2.25} />
-      {PERCENT.format(change)}
+      {numbers.percent(change, { signed: true })}
     </span>
   )
 }

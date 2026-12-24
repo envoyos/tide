@@ -1,6 +1,6 @@
 import type { Rebuild } from "@envoyos/tide-domain/capture/Rebuild"
+import { useFormat } from "@envoyos/tide-ui/format-provider"
 import { SettingsRow } from "@envoyos/tide-ui/tide/settings/settings-section"
-import { format } from "date-fns"
 import * as DateTime from "effect/DateTime"
 import { CircleCheckIcon, FlaskConicalIcon, LoaderCircleIcon, TriangleAlertIcon } from "lucide-react"
 import { rebuildWords, reportWords, restoreWords } from "../model/captures.ts"
@@ -15,7 +15,8 @@ const RUNNING = <LoaderCircleIcon className="text-accent-700 dark:text-accent" /
  * why it stopped.
  */
 export function RebuildRow({ rebuild }: { readonly rebuild: Rebuild }) {
-  const started = format(DateTime.toDateUtc(rebuild.startedAt), "EEE d MMM, HH:mm")
+  const format = useFormat()
+  const started = format.dateTime(DateTime.toEpochMillis(rebuild.startedAt), { weekday: true })
   const restore = rebuild.kind === "restore"
   const progress = !restore ?
     rebuildWords(rebuild) :

@@ -1,6 +1,7 @@
 import { RegistryContext } from "@effect/atom-react/RegistryContext"
 import { afterEach, describe, expect, it, vi } from "@effect/vitest"
 import type { AccountId } from "@envoyos/tide-domain/Ids"
+import { FormatProvider } from "@envoyos/tide-ui/format-provider"
 import * as AtomRegistry from "effect/reactivity/AtomRegistry"
 import { act } from "react"
 import { page } from "vitest/browser"
@@ -54,7 +55,9 @@ const render = async (registry = appRegistry()) => {
   await act(async () =>
     mount(document.createElement("div")).render(
       <RegistryContext.Provider value={registry}>
-        <TimelineView account={account} kinds={undefined} timeZone="UTC" onShowEverything={() => {}} />
+        <FormatProvider settings={{ timeZone: "UTC", hourCycle: "h23" }}>
+          <TimelineView account={account} kinds={undefined} onShowEverything={() => {}} />
+        </FormatProvider>
       </RegistryContext.Provider>
     )
   )

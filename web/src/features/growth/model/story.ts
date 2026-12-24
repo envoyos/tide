@@ -1,6 +1,7 @@
 // One post's story as the detail screen tells it: a figure over the hours since posting as chart ranges, and how the
 // post compares with the account's median.
 import { type AnalyticsPoint, CHECKPOINT_DELAY_MS } from "@envoyos/tide-domain/results/Results"
+import { numbers } from "@envoyos/tide-ui/format"
 import type { TimeRange } from "@envoyos/tide-ui/tide/charts/time-chart"
 import { type Metric, metricOf } from "./table.ts"
 
@@ -71,14 +72,12 @@ export const storyRanges = (
   ]
 }
 
-const TIMES = new Intl.NumberFormat("en", { maximumFractionDigits: 1 })
-
 /** Impressions against the account's median: "2.4 times your median", "Half your median", "About your median". */
 export const againstMedian = (impressions: number | null, median: number): string | null => {
   if (impressions === null || median <= 0) return null
   const ratio = impressions / median
   if (ratio >= 0.9 && ratio <= 1.1) return "About your median"
-  if (ratio > 1) return `${TIMES.format(ratio)} times your median`
+  if (ratio > 1) return `${numbers.number(ratio, { fractionDigits: 1 })} times your median`
   return `${Math.round(ratio * 100)}% of your median`
 }
 

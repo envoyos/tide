@@ -1,5 +1,5 @@
 import { assert, describe, it } from "@effect/vitest"
-import { driftOf, retryWords, sizeOf, stateOf, whenOf } from "../../../src/shared/Wording.ts"
+import { driftOf, retryWords, stateOf, whenOf } from "../../../src/shared/Wording.ts"
 
 describe("whenOf", () => {
   const now = Date.UTC(2026, 11, 9, 12)
@@ -9,21 +9,9 @@ describe("whenOf", () => {
     [now - 2 * 60_000, "2 minutes ago"],
     [now + 5 * 60_000, "in 5 minutes"],
     [now - 3 * 3_600_000, "3 hours ago"],
-    [now - 26 * 3_600_000, "yesterday"]
+    [now - 26 * 3_600_000, "1 day ago"]
   ])("%i: %s", (at, expected) => {
     assert.strictEqual(whenOf(at, now), expected)
-  })
-})
-
-describe("sizeOf", () => {
-  it.each([
-    [512, "512 B"],
-    [3_400, "3.4 KB"],
-    [820_000, "820 KB"],
-    [3_400_000, "3.4 MB"],
-    [2_000_000_000, "2.0 GB"]
-  ])("%i: %s", (bytes, expected) => {
-    assert.strictEqual(sizeOf(bytes), expected)
   })
 })
 

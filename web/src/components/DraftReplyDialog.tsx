@@ -5,6 +5,7 @@ import type { PostCard } from "@envoyos/tide-domain/library/PostCard"
 import { postLimit, PREMIUM_POST_LIMIT } from "@envoyos/tide-domain/text/PostLength"
 import { Button } from "@envoyos/tide-ui/button"
 import { Dialog, DialogClose, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@envoyos/tide-ui/dialog"
+import { numbers } from "@envoyos/tide-ui/format"
 import { useHaptics } from "@envoyos/tide-ui/haptics"
 import { cn } from "@envoyos/tide-ui/lib/cn"
 import { AccountAvatar } from "@envoyos/tide-ui/tide/account-avatar"
@@ -161,7 +162,7 @@ function Composer({
             id="draft-reply-count"
             className={cn("shrink-0 tabular", left < 0 ? "font-medium text-warning-fg" : "text-fg-muted")}
           >
-            {left < 0 ? `${-left} over ${limit.toLocaleString()}` : `${left} left`}
+            {left < 0 ? `${numbers.number(-left)} over ${numbers.number(limit)}` : `${left} left`}
           </span>
         </div>
       </div>

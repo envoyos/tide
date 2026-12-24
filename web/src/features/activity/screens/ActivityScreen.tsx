@@ -3,10 +3,10 @@ import type { Account } from "@envoyos/tide-domain/accounts/Account"
 import type { ActivityKind } from "@envoyos/tide-domain/activity/Activity"
 import type { AccountId } from "@envoyos/tide-domain/Ids"
 import { Empty } from "@envoyos/tide-ui/empty"
+import { useFormat } from "@envoyos/tide-ui/format-provider"
 import { Skeleton } from "@envoyos/tide-ui/skeleton"
 import { Tabs, TabsList, TabsPanel, TabsTab } from "@envoyos/tide-ui/tabs"
 import { LoadProblem } from "@envoyos/tide-ui/tide/load-problem"
-import { formatDistanceStrict } from "date-fns"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { MousePointerIcon } from "lucide-react"
 import { useCallback, useMemo } from "react"
@@ -37,20 +37,19 @@ const SAMPLE_TABS = (
 function LastSeen({ account }: { readonly account: AccountId }) {
   const sessions = useAtomValue(sessionsAtom(account))
   const now = useNow(60_000)
+  const format = useFormat()
   const latest = AsyncResult.isSuccess(sessions) ? sessions.value.items[0] : undefined
   return latest === undefined ?
     " " :
-    `Last on X ${formatDistanceStrict(latest.endedAt.epochMilliseconds, now, { addSuffix: true })}`
+    `Last on X ${format.ago(latest.endedAt.epochMilliseconds, now)}`
 }
 
 function ActivityBody({
   accounts,
-  timeZone,
   search,
   onSearch
 }: {
   readonly accounts: ReadonlyArray<Account>
-  readonly timeZone: string
   readonly search: ActivitySearch
   readonly onSearch: (search: ActivitySearch) => void
 }) {
@@ -107,7 +106,6 @@ function ActivityBody({
                     <TimelineView
                       account={account}
                       kinds={search.kinds}
-                      timeZone={timeZone}
                       onShowEverything={everything}
                     />
                   </>
@@ -181,9 +179,8 @@ function ActivityContent({
       </Page>
     )
   }
-  return (
-    <ActivityBody accounts={accounts.value} timeZone={settings.value.timeZone} search={search} onSearch={onSearch} />
-  )
+  // The owner's zone is loaded by now, so the timeline's days and times read on it.
+  return <ActivityBody accounts={accounts.value} search={search} onSearch={onSearch} />
 }
 
 export function ActivityScreen(props: Parameters<typeof ActivityContent>[0]) {

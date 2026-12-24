@@ -1,5 +1,6 @@
 import { Badge } from "@envoyos/tide-ui/badge"
 import { Button } from "@envoyos/tide-ui/button"
+import { numbers } from "@envoyos/tide-ui/format"
 import { Label } from "@envoyos/tide-ui/label"
 import { Switch } from "@envoyos/tide-ui/switch"
 import { Lockup } from "@envoyos/tide-ui/tide/logo"
@@ -11,7 +12,7 @@ import { ask } from "../shared/Messages.ts"
 import { readSettings, writeSettings } from "../shared/Settings.ts"
 import { needsPairing, type Status } from "../shared/Status.ts"
 import { useStatus } from "../shared/useStatus.ts"
-import { driftOf, sizeOf, stateOf, whenOf } from "../shared/Wording.ts"
+import { driftOf, stateOf, whenOf } from "../shared/Wording.ts"
 import { Accounts } from "./Accounts.tsx"
 import { Activity } from "./Activity.tsx"
 import { Connect } from "./Connect.tsx"
@@ -23,14 +24,14 @@ const openDownload = () => void chrome.tabs.create({ url: chrome.runtime.getURL(
 
 // What happens to captures, in a sentence: kept here while offline, else what waits and when the last upload was.
 const uploadsOf = (status: Status, now: number): string => {
-  const kept = `${status.kept.records.toLocaleString()} captures kept here, ${sizeOf(status.kept.bytes)}.`
+  const kept = `${numbers.number(status.kept.records)} captures kept here, ${numbers.bytes(status.kept.bytes)}.`
   if (status.offline) return kept
   const waiting = status.queued.records === 0
     ? "Nothing waiting to upload."
-    : `${status.queued.records.toLocaleString()} waiting to upload.`
+    : `${numbers.number(status.queued.records)} waiting to upload.`
   const setAside = status.setAside === 0
     ? ""
-    : ` ${status.setAside.toLocaleString()} set aside after failing; Upload now sends them again.`
+    : ` ${numbers.number(status.setAside)} set aside after failing; Upload now sends them again.`
   const last = status.lastUpload === null ? "" : ` Last upload ${whenOf(status.lastUpload.at, now)}.`
   return `${waiting}${setAside}${last}`
 }

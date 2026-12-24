@@ -1,5 +1,6 @@
 import { useMemo } from "react"
 
+import { numbers } from "../../format.ts"
 import { cn } from "../../lib/cn.ts"
 
 /** The chart series a part is drawn in, in fixed order: the same part keeps its colour whatever else is shown. */
@@ -19,7 +20,6 @@ const LABEL: Readonly<Record<SeriesSlot, string>> = {
   2: "text-[#0b0b0b]",
   3: "text-[#0b0b0b]"
 }
-const COUNT = new Intl.NumberFormat("en")
 
 /** A part's share of the whole, rounded to a whole percent. */
 export const shareOf = (value: number, total: number): number => (total === 0 ? 0 : Math.round((value / total) * 100))
@@ -79,7 +79,7 @@ export function ShareBar({
             <i className={cn("size-2.5 rounded-[3px]", FILL[part.slot])} />
             <span className="text-fg">{part.label}</span>
             <span className="text-fg-muted tabular">
-              {COUNT.format(part.value)} ({shareOf(part.value, total)}%)
+              {numbers.number(part.value)} ({shareOf(part.value, total)}%)
             </span>
           </li>
         ))}

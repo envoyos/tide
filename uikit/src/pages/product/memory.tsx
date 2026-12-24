@@ -150,7 +150,7 @@ export default function MemoryPage() {
           <ScopeStates />
         </Preview>
         <Note>
-          The kind is the quiet label, the source is in words ("From 3 skips", "From Ask, 11 Dec", "You"). An entry
+          The kind is the quiet label, the source is in words ("From 3 skips", "From Ask, Dec 11", "You"). An entry
           added from chat carries Undo; one learned from text on X is marked, because that text is data, never
           instructions.
         </Note>

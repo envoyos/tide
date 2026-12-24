@@ -6,6 +6,7 @@ import { extensionId } from "@envoyos/tide-domain/Contract"
 import { AccountId, RebuildId } from "@envoyos/tide-domain/Ids"
 import type { Settings } from "@envoyos/tide-domain/settings/Settings"
 import { Badge } from "@envoyos/tide-ui/badge"
+import { useFormat } from "@envoyos/tide-ui/format-provider"
 import { Select, SelectContent, SelectItem, SelectTrigger } from "@envoyos/tide-ui/select"
 import { AccountAvatar } from "@envoyos/tide-ui/tide/account-avatar"
 import { CopyField } from "@envoyos/tide-ui/tide/settings/copy-field"
@@ -296,12 +297,13 @@ function HealthRow({ account, health, now }: {
   readonly now: number
 }) {
   const ref = useAccountRef(account)
+  const format = useFormat()
   const avatar = useMemo(() => <AccountAvatar account={ref} size="md" />, [ref])
   const last = health.lastCaptureAt === null ? null : DateTime.toDateUtc(health.lastCaptureAt)
   const stale = last !== null && now - last.getTime() > DAY
   const description = last === null ?
     "Never captured. Open X signed in as this account with the extension on." :
-    `Last capture ${agoWords(last, new Date(now))}, ${health.captures} ${
+    `Last capture ${agoWords(last, new Date(now), format)}, ${health.captures} ${
       health.captures === 1 ? "batch" : "batches"
     } this week.`
 

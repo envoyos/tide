@@ -164,7 +164,7 @@ export function GrowthScreen(
         {(shown: GrowthView) => <GrowthBody view={shown} days={days} timeZone={timeZone} />}
       </Skeleton>
       <HealthBanners picked={picked} />
-      <GoalCards picked={picked} timeZone={timeZone} />
+      <GoalCards picked={picked} />
     </>
   )
 }

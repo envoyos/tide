@@ -1,5 +1,6 @@
 import type { Device } from "@envoyos/tide-domain/devices/Device"
 import { Badge } from "@envoyos/tide-ui/badge"
+import { useFormat } from "@envoyos/tide-ui/format-provider"
 import { SettingsRow } from "@envoyos/tide-ui/tide/settings/settings-section"
 import { toast } from "@envoyos/tide-ui/toast"
 import * as DateTime from "effect/DateTime"
@@ -21,6 +22,7 @@ const TOKEN = <KeyRoundIcon />
 
 /** One device token: what it may do and when it was last used, renamed or revoked from its menu. */
 export function DeviceRow({ device, now }: { readonly device: Device; readonly now: number }) {
+  const format = useFormat()
   const rename = useIsolatedWrite(renameDeviceAtom)
   const revoke = useIsolatedWrite(revokeDeviceAtom)
   const [renaming, setRenaming] = useState(false)
@@ -46,10 +48,10 @@ export function DeviceRow({ device, now }: { readonly device: Device; readonly n
 
   const lastUsed = device.lastUsedAt === null ?
     "never used" :
-    `used ${agoWords(DateTime.toDateUtc(device.lastUsedAt), new Date(now))}`
+    `used ${agoWords(DateTime.toDateUtc(device.lastUsedAt), new Date(now), format)}`
 
   const expiration = device.expiresAt
-    ? " Expires " + DateTime.toDateUtc(device.expiresAt).toLocaleDateString() + "."
+    ? " Expires " + format.date(DateTime.toEpochMillis(device.expiresAt), { year: "always" }) + "."
     : ""
 
   return (

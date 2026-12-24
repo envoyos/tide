@@ -3,6 +3,7 @@ import { type Account, type AccountChanges, AccountRole } from "@envoyos/tide-do
 import { Cadence, cadenceLine } from "@envoyos/tide-domain/cadence/Cadence"
 import type { AccountId } from "@envoyos/tide-domain/Ids"
 import type { AccountBrief, BriefField, MemoryData, MemoryInput } from "@envoyos/tide-domain/memory/Memory"
+import { numbers } from "@envoyos/tide-ui/format"
 import * as DateTime from "effect/DateTime"
 import * as Option from "effect/Option"
 import * as Schema from "effect/Schema"
@@ -142,7 +143,7 @@ export const briefWrites = (
     const same = brief.goal !== null && brief.goal.followers === followers &&
       DateTime.formatIsoDateUtc(brief.goal.by) === by
     if (!same) {
-      write("goal", `${followers.toLocaleString("en-GB")} followers by ${by}`, {
+      write("goal", `${numbers.number(followers)} followers by ${by}`, {
         _tag: "goal",
         followers,
         by: end.value

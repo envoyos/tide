@@ -4,6 +4,7 @@ import { TideApi } from "@envoyos/tide-domain/Api"
 import { BriefFacts, type BriefSection } from "@envoyos/tide-domain/brief/Brief"
 import type { AccountId } from "@envoyos/tide-domain/Ids"
 import { type Day, dayOf } from "@envoyos/tide-domain/time/LocalClock"
+import { numbers } from "@envoyos/tide-ui/format"
 import * as Effect from "effect/Effect"
 import * as HttpApiBuilder from "effect/http-api/HttpApiBuilder"
 import type { World } from "../world/World.ts"
@@ -38,7 +39,7 @@ const factsOf = (world: World, account: AccountId, day: Day): BriefFacts => {
       kind: "results",
       title: "Your posts",
       items: best === undefined ? [] : [{
-        text: `Your best post this week reached ${(best.card.post.counts.views ?? 0).toLocaleString("en")} people.`,
+        text: `Your best post this week reached ${numbers.number(best.card.post.counts.views ?? 0)} people.`,
         postId: best.card.post.id
       }]
     },

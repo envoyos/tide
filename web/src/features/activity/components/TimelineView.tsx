@@ -2,6 +2,7 @@ import type { ActivityItem, ActivityKind, BrowsingSession } from "@envoyos/tide-
 import type { AccountId } from "@envoyos/tide-domain/Ids"
 import { Button } from "@envoyos/tide-ui/button"
 import { Empty } from "@envoyos/tide-ui/empty"
+import { useFormat } from "@envoyos/tide-ui/format-provider"
 import { Skeleton } from "@envoyos/tide-ui/skeleton"
 import { SessionBlock } from "@envoyos/tide-ui/tide/activity/session-block"
 import { LoadProblem } from "@envoyos/tide-ui/tide/load-problem"
@@ -131,15 +132,14 @@ function useCoveringSessions(account: AccountId, items: ReadonlyArray<ActivityIt
 export function TimelineView({
   account,
   kinds,
-  timeZone,
   onShowEverything
 }: {
   readonly account: AccountId
   readonly kinds: ReadonlyArray<ActivityKind> | undefined
-  readonly timeZone: string
   readonly onShowEverything: () => void
 }) {
   const now = useNow(60_000)
+  const format = useFormat()
   const query = JSON.stringify(kinds === undefined ? { account } : { account, kinds })
   const list = usePaged(timelinePages.pages, timelinePages.page, query)
   const sessions = useCoveringSessions(account, list.items)
@@ -148,8 +148,8 @@ export function TimelineView({
     () =>
       list.items === undefined || sessions.items === undefined ?
         undefined :
-        timelineLines(groupBySession(list.items, sessions.items), now, timeZone),
-    [list.items, now, sessions.items, timeZone]
+        timelineLines(groupBySession(list.items, sessions.items), now, format),
+    [format, list.items, now, sessions.items]
   )
   const renderLine = useCallback((line: TimelineLine) => <Line line={line} />, [])
   const showAll = useMemo(

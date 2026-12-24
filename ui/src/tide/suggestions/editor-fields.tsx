@@ -11,6 +11,7 @@ import {
 import { ArrowDownIcon, ArrowUpIcon, PlusIcon, Trash2Icon } from "lucide-react"
 
 import { Button } from "../../button.tsx"
+import { numbers } from "../../format.ts"
 import { Input } from "../../input.tsx"
 import { cn } from "../../lib/cn.ts"
 import { Textarea } from "../../textarea.tsx"
@@ -28,7 +29,7 @@ export function Count({ length, limit }: { readonly length: number; readonly lim
         over > 0 ? "font-medium text-danger" : limit - length <= 20 ? "text-warning" : "text-fg-subtle"
       )}
     >
-      {over > 0 ? `${over.toLocaleString()} over` : `${length.toLocaleString()} / ${limit.toLocaleString()}`}
+      {over > 0 ? `${numbers.number(over)} over` : `${numbers.number(length)} / ${numbers.number(limit)}`}
     </span>
   )
 }

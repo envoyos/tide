@@ -1,5 +1,6 @@
 import type { ListedPerson } from "@envoyos/tide-domain/people/Person"
 import type { XUser } from "@envoyos/tide-domain/x/XUser"
+import { useFormat } from "@envoyos/tide-ui/format-provider"
 import type { AccountRef } from "@envoyos/tide-ui/tide/account-avatar"
 import { PersonCard } from "@envoyos/tide-ui/tide/people/person-card"
 import { StandingBadges } from "@envoyos/tide-ui/tide/people/standing-badges"
@@ -29,7 +30,8 @@ export function ListedPersonRow({
     () => [{ account, follows: listed.follows, followedBy: listed.followedBy }],
     [account, listed.followedBy, listed.follows]
   )
-  const line = exchangesLine(listed, now)
+  const format = useFormat()
+  const line = exchangesLine(listed, now, format)
   const { circle, reply } = listed.standing
   const standing = circle !== null || (reply !== null && reply !== "always")
   return (

@@ -9,8 +9,6 @@ import { cn } from "../../lib/cn.ts"
 import { sessionLength } from "./activity-words.ts"
 import { SESSION_STYLE } from "./session-summary.tsx"
 
-const PERCENT = new Intl.NumberFormat("en", { style: "percent", maximumFractionDigits: 0 })
-
 /**
  * One browsing session with what was done in it: when and how long, how it went, a bar of the posts read against
  * those engaged with, then its rows (`ActivityRow`s) as a list. Its times read on the owner's clock.
@@ -57,7 +55,7 @@ export function SessionBlock({
             <span>{session.read} read</span>
             <span className="text-accent-700 dark:text-accent">
               {session.engaged} engaged
-              {session.engagedShare === null ? "" : ` (${PERCENT.format(session.engagedShare)})`}
+              {session.engagedShare === null ? "" : ` (${format.percent(session.engagedShare, { fractionDigits: 0 })})`}
             </span>
           </p>
         </div>

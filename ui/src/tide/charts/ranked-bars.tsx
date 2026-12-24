@@ -1,5 +1,6 @@
 import { type ReactNode, useMemo } from "react"
 
+import { numbers } from "../../format.ts"
 import { cn } from "../../lib/cn.ts"
 
 export interface RankedRow {
@@ -12,8 +13,7 @@ export interface RankedRow {
   readonly detail?: ReactNode
 }
 
-const COUNT = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 })
-const formatCount = (value: number) => COUNT.format(value)
+const formatCount = (value: number) => numbers.compact(value)
 
 function Track({ value, max }: { readonly value: number; readonly max: number }) {
   const style = useMemo(() => ({ width: `${max === 0 ? 0 : Math.max(2, (value / max) * 100)}%` }), [max, value])

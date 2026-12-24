@@ -1,6 +1,7 @@
 import type { UnknownOperation } from "@envoyos/tide-domain/capture/CaptureHealth"
 import type { OperationDrift } from "@envoyos/tide-domain/capture/Drift"
 import { Badge } from "@envoyos/tide-ui/badge"
+import { useFormat } from "@envoyos/tide-ui/format-provider"
 import { Link } from "@tanstack/react-router"
 import * as DateTime from "effect/DateTime"
 
@@ -21,6 +22,7 @@ export function CaptureDrift({ drift, unknown, now }: {
   readonly unknown: ReadonlyArray<UnknownOperation>
   readonly now: number
 }) {
+  const format = useFormat()
   if (drift.length === 0 && unknown.length === 0) return null
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-1 py-3.5 not-last:shadow-[inset_0_-1px_0_var(--color-hairline)]">
@@ -43,7 +45,7 @@ export function CaptureDrift({ drift, unknown, now }: {
                     {operation.streak > 1 ? `, ${operation.streak} in a row` : ""}
                     {operation.since === null ?
                       "" :
-                      `, since ${agoWords(DateTime.toDateUtc(operation.since), new Date(now))}`}
+                      `, since ${agoWords(DateTime.toDateUtc(operation.since), new Date(now), format)}`}
                   </span>
                 </span>
                 {operation.firstFailure === null ?
@@ -81,7 +83,7 @@ export function CaptureDrift({ drift, unknown, now }: {
                   <span className="text-fg-muted tabular">
                     {operation.count} {operation.count === 1 ? "time" : "times"} on{" "}
                     {operation.pageKinds.join(", ")}, last{" "}
-                    {agoWords(DateTime.toDateUtc(operation.lastSeenAt), new Date(now))}
+                    {agoWords(DateTime.toDateUtc(operation.lastSeenAt), new Date(now), format)}
                   </span>
                 </span>
                 <span className="truncate font-mono text-[12px] text-fg-muted" title={operation.pagePaths.join(" ")}>

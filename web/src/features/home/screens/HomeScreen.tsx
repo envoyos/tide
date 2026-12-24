@@ -5,11 +5,12 @@ import { UPCOMING } from "@envoyos/tide-domain/api/SuggestionsApi"
 import { textOf } from "@envoyos/tide-domain/suggestions/Draft"
 import { effectiveDraft } from "@envoyos/tide-domain/suggestions/Lifecycle"
 import { Empty } from "@envoyos/tide-ui/empty"
+import { useFormat } from "@envoyos/tide-ui/format-provider"
 import { Skeleton } from "@envoyos/tide-ui/skeleton"
 import { AccountAvatar } from "@envoyos/tide-ui/tide/account-avatar"
 import { LoadProblem } from "@envoyos/tide-ui/tide/load-problem"
 import { Link } from "@tanstack/react-router"
-import { format, isSameDay } from "date-fns"
+import { isSameDay } from "date-fns"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { CalendarDaysIcon, ChevronRightIcon, InboxIcon, MessageCircleIcon, UsersIcon } from "lucide-react"
 import { useMemo } from "react"
@@ -73,8 +74,6 @@ const loadingSchedule = (
 )
 const link =
   "inline-flex min-h-10 items-center gap-1 rounded-sm text-sm font-medium text-accent-700 hover:underline focus-ring"
-const number = new Intl.NumberFormat("en")
-const signed = new Intl.NumberFormat("en", { signDisplay: "exceptZero" })
 
 export function HomeScreen() {
   const accounts = useAtomValue(scopedAccountsAtom)
@@ -82,11 +81,12 @@ export function HomeScreen() {
   const retryAccounts = useAtomRefresh(accountsAtom)
   const retrySettings = useAtomRefresh(settingsAtom)
   const now = useNow(30_000)
+  const format = useFormat()
   const date = AsyncResult.isSuccess(settings) ? new TZDate(now, settings.value.timeZone) : undefined
   return (
     <Page
       title="Home"
-      sub={date ? format(date, "EEEE, MMMM d") : loadingDate}
+      sub={date ? format.date(now, { weekday: true, width: "long" }) : loadingDate}
     >
       {AsyncResult.isFailure(accounts) || AsyncResult.isFailure(settings) ?
         (
@@ -131,6 +131,7 @@ function Overview(
   const retryWaiting = useAtomRefresh(scopedWaitingAtom)
   const retrySummaries = useAtomRefresh(scopedSummariesAtom)
   const now = date.getTime()
+  const format = useFormat()
   const summary = AsyncResult.isSuccess(summaries) ? [...summaries.value.values()] : undefined
   const review = summary?.reduce((sum, each) => sum + each.review, 0)
   const first = summary && inOrder(summary.flatMap((each) => each.next ?? []), "priority")[0]
@@ -151,7 +152,7 @@ function Overview(
     summary.flatMap((each) => each.upcoming).flatMap((item) => {
       if (!item.scheduledAt || item.scheduledAt.epochMilliseconds < now) return []
       const at = new TZDate(item.scheduledAt.epochMilliseconds, zone)
-      return [{ item, at, search: { week: format(at, "yyyy-MM-dd"), view: "day" as const } }]
+      return [{ item, at, search: { week: format.dayKey(at), view: "day" as const } }]
     }).toSorted((a, b) => a.at.getTime() - b.at.getTime()).slice(0, UPCOMING) :
     undefined
   return (
@@ -212,14 +213,14 @@ function Overview(
                       <p className="text-[13px] text-fg-muted">Followers</p>
                       <div className="flex items-baseline gap-2 tabular">
                         <strong className="text-[28px] leading-9 tracking-tight">
-                          {followers == null ? "—" : number.format(followers)}
+                          {followers == null ? "—" : format.number(followers)}
                         </strong>
                         {change !== null && (
                           <span
                             className={"text-[13px] font-medium " +
                               (change > 0 ? "text-valid-fg" : change < 0 ? "text-danger-fg" : "text-fg-muted")}
                           >
-                            {signed.format(change)} in 7d
+                            {format.number(change, { signed: true })} in 7d
                           </span>
                         )}
                       </div>
@@ -289,7 +290,7 @@ function Overview(
                   {first && (
                     <h3 className="flex items-center gap-2 pb-1 pt-4 text-sm font-semibold text-fg-muted">
                       <CalendarDaysIcon className="size-4" />
-                      {isSameDay(at, date) ? "Today" : format(at, "EEEE, MMM d")}
+                      {isSameDay(at, date) ? "Today" : format.date(at, { weekday: true, width: "long" })}
                     </h3>
                   )}
                   <Link
@@ -298,7 +299,7 @@ function Overview(
                     className="group flex min-w-0 items-start gap-3 rounded-lg py-4 focus-ring"
                   >
                     <time dateTime={at.toISOString()} className="mt-1 shrink-0 text-sm font-semibold tabular">
-                      {format(at, "HH:mm")}
+                      {format.time(at)}
                     </time>
                     <div className="grid min-w-0 flex-1 gap-1.5">
                       <span className="flex items-center gap-2 text-sm font-medium text-fg-muted">

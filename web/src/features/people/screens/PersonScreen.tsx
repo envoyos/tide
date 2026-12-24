@@ -4,6 +4,7 @@ import type { PostCard as PostCardData } from "@envoyos/tide-domain/library/Post
 import type { PersonDetail } from "@envoyos/tide-domain/people/Person"
 import { Button, buttonVariants } from "@envoyos/tide-ui/button"
 import { Empty } from "@envoyos/tide-ui/empty"
+import { useFormat } from "@envoyos/tide-ui/format-provider"
 import { cn } from "@envoyos/tide-ui/lib/cn"
 import { Skeleton } from "@envoyos/tide-ui/skeleton"
 import { Tabs, TabsList, TabsPanel, TabsTab } from "@envoyos/tide-ui/tabs"
@@ -16,7 +17,6 @@ import { ChevronRightIcon, ExternalLinkIcon, MessageCircleIcon, UsersIcon } from
 import { type ReactNode, useCallback, useMemo, useState } from "react"
 import { accountsAtom, scopedAccountsAtom } from "../../../atoms/accounts.ts"
 import { personAtom } from "../../../atoms/people.ts"
-import { settingsAtom } from "../../../atoms/settings.ts"
 import { AccountPicker } from "../../../components/AccountPicker.tsx"
 import { DraftReplyDialog } from "../../../components/DraftReplyDialog.tsx"
 import { Page } from "../../../components/layout/Page.tsx"
@@ -70,17 +70,16 @@ function PersonBody({
   search,
   accounts,
   scoped,
-  timeZone,
   memory
 }: {
   readonly search: PeopleSearch
   readonly detail: PersonDetail
   readonly accounts: ReadonlyArray<Account>
   readonly scoped: ReadonlyArray<Account>
-  readonly timeZone: string
   readonly memory: ReactNode
 }) {
   const person = detail.profile
+  const format = useFormat()
   const crumbs = useMemo(() => <Crumbs handle={person.handle} search={search} />, [person.handle, search])
   const refs = useAccountRefs(accounts)
   const posts = useAtomValue(personPostsAtom(person.handle))
@@ -99,8 +98,8 @@ function PersonBody({
     [detail.relations, refs]
   )
   const ranges = useMemo((): ReadonlyArray<TimeRange> => [
-    { id: "All", description: `Since ${appName} first saw them`, points: followerPoints(detail.history, timeZone) }
-  ], [detail.history, timeZone])
+    { id: "All", description: `Since ${appName} first saw them`, points: followerPoints(detail.history, format) }
+  ], [detail.history, format])
   // The account that replies first: one that follows them, or the first shown.
   const [picked, pick] = useState(search.account ?? detail.relations.find((relation) => relation.follows)?.accountId)
   const selected = scoped.find((account) => account.id === picked) ?? scoped[0]
@@ -224,7 +223,6 @@ export function PersonScreen(
   const detail = useAtomValue(personAtom(handle))
   const accounts = useAtomValue(accountsAtom)
   const scoped = useAtomValue(scopedAccountsAtom)
-  const settings = useAtomValue(settingsAtom)
   const retry = useAtomRefresh(personAtom(handle))
   const crumbs = useMemo(() => <Crumbs handle={handle} search={search} />, [handle, search])
 
@@ -267,7 +265,6 @@ export function PersonScreen(
       detail={detail.value}
       accounts={AsyncResult.isSuccess(accounts) ? accounts.value : NO_ACCOUNTS}
       scoped={AsyncResult.isSuccess(scoped) ? scoped.value : NO_ACCOUNTS}
-      timeZone={AsyncResult.isSuccess(settings) ? settings.value.timeZone : "UTC"}
       memory={memory}
     />
   )

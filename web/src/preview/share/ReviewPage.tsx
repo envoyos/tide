@@ -1,6 +1,7 @@
 // The page a reviewer sees behind a share link, as Core serves it: the approved copy, its images and, when the owner
 // allowed them, the comments and a box to add one. Preview draws it over the app instead of opening a real host.
 import { Button } from "@envoyos/tide-ui/button"
+import { useFormat } from "@envoyos/tide-ui/format-provider"
 import { Textarea } from "@envoyos/tide-ui/textarea"
 import { type FormEvent, useCallback, useEffect, useId, useState } from "react"
 import { blobUrl } from "../blobs.ts"
@@ -9,6 +10,7 @@ import { commentOnReview, reviewAt } from "../world/reviews.ts"
 
 export function ReviewPage({ url, onClose }: Readonly<{ url: string; onClose: () => void }>) {
   const store = usePreview()
+  const format = useFormat()
   const review = reviewAt(store.world, url, Date.now())
   const [comment, setComment] = useState("")
   const links = useBlobLinks(review?.previews.length === 0 ? review.media : [])
@@ -40,7 +42,7 @@ export function ReviewPage({ url, onClose }: Readonly<{ url: string; onClose: ()
             <p className="text-[13px] text-fg-muted">
               {review === undefined ?
                 "Preview of the review page" :
-                `Preview of the review page. The link expires ${new Date(review.expiresAt).toLocaleString()}.`}
+                `Preview of the review page. The link expires ${format.dateTime(review.expiresAt)}.`}
             </p>
           </div>
           <Button variant="secondary" size="sm" onClick={onClose}>Back to Tide</Button>

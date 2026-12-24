@@ -1,5 +1,6 @@
 import type { GoalProgress as Progress } from "@envoyos/tide-domain/accounts/GoalProgress"
 import { EmptyIcon } from "@envoyos/tide-ui/empty"
+import { useFormat } from "@envoyos/tide-ui/format-provider"
 import { Skeleton } from "@envoyos/tide-ui/skeleton"
 import { LoadProblem } from "@envoyos/tide-ui/tide/load-problem"
 import { GoalProgress } from "@envoyos/tide-ui/tide/results/goal-progress"
@@ -43,13 +44,12 @@ const SAMPLE: Shown = {
  */
 export function GoalCard({
   goal,
-  timeZone,
   onRetry
 }: {
   readonly goal: AsyncResult.AsyncResult<Progress | null, unknown>
-  readonly timeZone: string
   readonly onRetry: () => void
 }) {
+  const format = useFormat()
   const render = useCallback(({ progress }: Shown) => {
     if (progress === null) {
       return (
@@ -61,8 +61,7 @@ export function GoalCard({
         </div>
       )
     }
-    const by = new Intl.DateTimeFormat("en-GB", { timeZone, day: "numeric", month: "short", year: "numeric" })
-      .format(progress.goal.by.epochMilliseconds)
+    const by = format.date(progress.goal.by.epochMilliseconds, { year: "always" })
     return (
       <GoalProgress
         current={progress.current}
@@ -73,7 +72,7 @@ export function GoalCard({
         onTrack={progress.onTrack}
       />
     )
-  }, [timeZone])
+  }, [format])
 
   const data = useMemo(() => (AsyncResult.isSuccess(goal) ? { progress: goal.value } : undefined), [goal])
   return (

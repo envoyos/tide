@@ -4,12 +4,12 @@ import { MAX_MESSAGE_LENGTH } from "@envoyos/tide-domain/ask/Conversation"
 import { ArrowUpIcon, SquareIcon } from "lucide-react"
 
 import { Button } from "../../button.tsx"
+import { numbers } from "../../format.ts"
 import { cn } from "../../lib/cn.ts"
 import { Textarea } from "../../textarea.tsx"
 
 // The count shows once a message nears the limit.
 const COUNT_FROM = MAX_MESSAGE_LENGTH - 400
-const COUNT = new Intl.NumberFormat("en")
 const NO_FOLLOW_UPS: ReadonlyArray<string> = []
 
 export interface AskComposerProps {
@@ -101,8 +101,8 @@ export function AskComposer({
           className={cn("px-3.5 text-[12px] leading-4 tabular", over ? "text-danger-fg" : "text-fg-muted")}
         >
           {over ?
-            `${COUNT.format(text.length - MAX_MESSAGE_LENGTH)} characters over the limit. Make it shorter to send.` :
-            `${COUNT.format(MAX_MESSAGE_LENGTH - text.length)} characters left.`}
+            `${numbers.number(text.length - MAX_MESSAGE_LENGTH)} characters over the limit. Make it shorter to send.` :
+            `${numbers.number(MAX_MESSAGE_LENGTH - text.length)} characters left.`}
         </p>
       )}
     </form>

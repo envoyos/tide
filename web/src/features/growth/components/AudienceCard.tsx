@@ -1,4 +1,5 @@
 import { Audience } from "@envoyos/tide-domain/results/Results"
+import { numbers } from "@envoyos/tide-ui/format"
 import { Skeleton } from "@envoyos/tide-ui/skeleton"
 import { RankedBars } from "@envoyos/tide-ui/tide/charts/ranked-bars"
 import { WeekHeatmap } from "@envoyos/tide-ui/tide/charts/week-heatmap"
@@ -23,8 +24,7 @@ const choices = {
   ProfilePic: "Profile clicks"
 }
 const ICON = <GlobeIcon />
-const PERCENT = new Intl.NumberFormat("en", { maximumFractionDigits: 1 })
-const formatPercent = (value: number) => `${PERCENT.format(value)}%`
+const formatPercent = (value: number) => numbers.percent(value / 100)
 
 // The shape the skeleton is measured from.
 const SAMPLE = new Audience({

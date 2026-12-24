@@ -5,11 +5,11 @@ import type { Scope } from "@envoyos/tide-domain/Auth"
 import type { CycleTrigger } from "@envoyos/tide-domain/cycles/Cycle"
 import type { AlertKind } from "@envoyos/tide-domain/notifications/Notification"
 import type { QuietHours } from "@envoyos/tide-domain/settings/Settings"
-import { formatDistanceStrict } from "date-fns"
+import type { Format } from "@envoyos/tide-ui/format"
 
 /** How long ago `at` was, as a sentence's end: "just now", "3 hours ago", "2 days ago". */
-export const agoWords = (at: Date, now: Date): string =>
-  now.getTime() - at.getTime() < 60_000 ? "just now" : formatDistanceStrict(at, now, { addSuffix: true })
+export const agoWords = (at: Date, now: Date, format: Format): string =>
+  now.getTime() - at.getTime() < 60_000 ? "just now" : format.ago(at, now)
 
 const SCOPE_WORDS: Readonly<Record<Scope, string>> = {
   read: "reads",

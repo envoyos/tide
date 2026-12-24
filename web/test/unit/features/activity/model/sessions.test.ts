@@ -1,5 +1,6 @@
 import { assert, describe, it } from "@effect/vitest"
 import { type ActivityItem, BrowsingSession } from "@envoyos/tide-domain/activity/Activity"
+import { makeFormat } from "@envoyos/tide-ui/format"
 import * as DateTime from "effect/DateTime"
 import {
   clickRuns,
@@ -12,6 +13,7 @@ import {
 const MINUTE = 60_000
 // Tuesday 8 December 2026, 12:00 UTC.
 const NOON = Date.UTC(2026, 11, 8, 12)
+const utc = makeFormat({ locale: "en-US", timeZone: "UTC", hourCycle: "h23" })
 
 const session = new BrowsingSession({
   startedAt: DateTime.makeUnsafe(NOON - 30 * MINUTE),
@@ -69,14 +71,17 @@ describe("dayLabel", () => {
     [
       ["the same day", NOON - 60 * MINUTE, "Today"],
       ["the day before", NOON - 24 * 60 * MINUTE, "Yesterday"],
-      ["earlier", NOON - 3 * 24 * 60 * MINUTE, "Saturday 5 December"]
+      ["earlier", NOON - 3 * 24 * 60 * MINUTE, "Saturday, December 5"]
     ] as const
   )("%s: %s", (_, at, expected) => {
-    assert.strictEqual(dayLabel(at, NOON, "UTC"), expected)
+    assert.strictEqual(dayLabel(at, NOON, utc), expected)
   })
 
   it("counts days in the user's time zone: 19:00 UTC on the 7th is already the 8th in Kolkata", () => {
-    assert.strictEqual(dayLabel(Date.UTC(2026, 11, 7, 19), NOON, "Asia/Kolkata"), "Today")
+    assert.strictEqual(
+      dayLabel(Date.UTC(2026, 11, 7, 19), NOON, makeFormat({ timeZone: "Asia/Kolkata", hourCycle: "h23" })),
+      "Today"
+    )
   })
 })
 
@@ -84,7 +89,7 @@ describe("timelineLines", () => {
   it("a day's heading once, before its first group", () => {
     const loose = { key: "loose", session: null, items: [later] }
     const read = { key: "read", session, items: [inside] }
-    assert.deepStrictEqual(timelineLines([loose, read], NOON + 3 * 60 * MINUTE, "UTC"), [
+    assert.deepStrictEqual(timelineLines([loose, read], NOON + 3 * 60 * MINUTE, utc), [
       { _tag: "Day", key: "day-Today", label: "Today" },
       { _tag: "Session", key: "loose", group: loose },
       { _tag: "Session", key: "read", group: read }
@@ -94,7 +99,7 @@ describe("timelineLines", () => {
   it("a new heading where the day changes", () => {
     const yesterday = { key: "old", session: null, items: [searchAt(NOON - 24 * 60 * MINUTE, "old")] }
     const today = { key: "new", session: null, items: [inside] }
-    assert.deepStrictEqual(timelineLines([today, yesterday], NOON, "UTC"), [
+    assert.deepStrictEqual(timelineLines([today, yesterday], NOON, utc), [
       { _tag: "Day", key: "day-Today", label: "Today" },
       { _tag: "Session", key: "new", group: today },
       { _tag: "Day", key: "day-Yesterday", label: "Yesterday" },

@@ -1,3 +1,4 @@
+import { numbers } from "@envoyos/tide-ui/format"
 import { compactCount } from "@envoyos/tide-ui/tide/figure"
 import { useMemo, useState } from "react"
 import { ChoiceSelect } from "../../../components/ChoiceSelect.tsx"
@@ -64,7 +65,7 @@ export function DailyActivity({ rows }: { readonly rows: ReturnType<typeof activ
       <div>
         <ol aria-label={METRICS[selected]} className="flex h-36 items-end gap-px border-b border-divider sm:gap-1">
           {points.map(({ date: label, value }) => {
-            const text = `${label}, ${value?.toLocaleString("en") ?? "no report"}`
+            const text = `${label}, ${value === undefined ? "no report" : numbers.number(value)}`
             return (
               <li
                 key={label}

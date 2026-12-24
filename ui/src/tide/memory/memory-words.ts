@@ -1,12 +1,13 @@
 import type { CycleId } from "@envoyos/tide-domain/Ids"
 import type { MemoryData, MemoryEntry, MemoryField, MemoryKind } from "@envoyos/tide-domain/memory/Memory"
 import type { Origin } from "@envoyos/tide-domain/Origin"
-import { format } from "date-fns"
 import * as DateTime from "effect/DateTime"
 
-const COUNT = new Intl.NumberFormat("en")
+import { defaultFormatSettings, makeFormat, numbers } from "../../format.ts"
+
 // A goal's date is a day, kept at midnight UTC: read in UTC so no time zone moves it a day.
-const GOAL_DAY = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })
+const GOAL_DAY = makeFormat({ ...defaultFormatSettings, timeZone: "UTC" })
+const LOCAL = makeFormat(defaultFormatSettings)
 const NO_CYCLES: ReadonlySet<CycleId> = new Set()
 
 const plural = (count: number, one: string, many: string) => count === 1 ? one : `${count} ${many}`
@@ -15,7 +16,7 @@ const plural = (count: number, one: string, many: string) => count === 1 ? one :
 const listWords = (values: ReadonlyArray<string>): string =>
   values.length <= 1 ? values.join("") : `${values.slice(0, -1).join(", ")} and ${values.at(-1)}`
 
-const dayOf = (at: DateTime.Utc) => format(DateTime.toDateUtc(at), "d MMM")
+const dayOf = (at: DateTime.Utc) => LOCAL.date(DateTime.toDateUtc(at))
 
 /**
  * Where an entry came from, in a few words:
@@ -118,7 +119,9 @@ export const fieldWords = (field: MemoryField, data: MemoryData | null): string 
     case "avoid":
       return listWords(data.values)
     case "goal":
-      return `${COUNT.format(data.followers)} followers by ${GOAL_DAY.format(DateTime.toDateUtc(data.by))}`
+      return `${numbers.number(data.followers)} followers by ${
+        GOAL_DAY.date(DateTime.toDateUtc(data.by), { width: "long", year: "always" })
+      }`
     case "cadence": {
       const daily = [
         data.posts === 0 ? null : plural(data.posts, "1 post", "posts"),

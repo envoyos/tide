@@ -3,11 +3,11 @@ import type { Account } from "@envoyos/tide-domain/accounts/Account"
 import { postUrl } from "@envoyos/tide-domain/notifications/Messages"
 import type { WaitingPerson } from "@envoyos/tide-domain/people/Person"
 import { Button, buttonVariants } from "@envoyos/tide-ui/button"
+import { waitingWords } from "@envoyos/tide-ui/format"
 import { Skeleton } from "@envoyos/tide-ui/skeleton"
 import { LoadProblem } from "@envoyos/tide-ui/tide/load-problem"
 import { StandingBadges } from "@envoyos/tide-ui/tide/people/standing-badges"
 import { AnsweredPost } from "@envoyos/tide-ui/tide/replies/reply-row"
-import { formatDistanceStrict } from "date-fns"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { CheckIcon, ExternalLinkIcon, SparklesIcon } from "lucide-react"
 import { useCallback, useMemo, useState } from "react"
@@ -51,7 +51,7 @@ function Conversation(
   return (
     <article className="grid min-w-0 gap-3 border-b border-divider px-4 py-4">
       <div className="flex flex-wrap items-center gap-2 text-[13px] text-fg-muted">
-        <span>Waiting {formatDistanceStrict(waiting.waitingSince.epochMilliseconds, now)}</span>
+        <span>{waitingWords(waiting.waitingSince.epochMilliseconds, now)}</span>
         <StandingBadges circle={circle} reply={reply} />
         <PersonLink
           handle={waiting.person.handle}

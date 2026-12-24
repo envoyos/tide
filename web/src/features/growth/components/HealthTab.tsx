@@ -1,6 +1,7 @@
 import { useAtomRefresh, useAtomValue } from "@effect/atom-react/Hooks"
 import type { Account } from "@envoyos/tide-domain/accounts/Account"
 import { flagLine, type HealthDay } from "@envoyos/tide-domain/health/Health"
+import { numbers } from "@envoyos/tide-ui/format"
 import { Skeleton } from "@envoyos/tide-ui/skeleton"
 import { TimeChart, type TimeRange } from "@envoyos/tide-ui/tide/charts/time-chart"
 import { LoadProblem } from "@envoyos/tide-ui/tide/load-problem"
@@ -15,8 +16,7 @@ import { DataCard } from "./DataCard.tsx"
 
 const ICON = <HeartPulseIcon />
 const CARD = "rounded-[14px] bg-bg p-5 shadow-card dark:bg-bg-2"
-const SIGNED = new Intl.NumberFormat("en", { signDisplay: "exceptZero" })
-const signed = (value: number) => SIGNED.format(value).replace("-", "−")
+const signed = (value: number) => numbers.number(value, { signed: true }).replace("-", "−")
 const EMPTY_REACH = { title: "Reach shows after a few posts", line: "The median of each week's posts, day by day." }
 const EMPTY_FOLLOWERS = { title: "Followers show after a few captures", line: "What each week gained or lost." }
 
@@ -34,7 +34,7 @@ function Charts({ days }: { readonly days: ReadonlyArray<HealthDay> }) {
         <TimeChart title="Weekly median impressions" ranges={reach} height={160} empty={EMPTY_REACH} />
         {usual === null ? null : (
           <p className="mt-2 text-[13px] leading-[18px] text-fg-muted tabular">
-            {`Usual over 28 days: ${Math.round(usual).toLocaleString("en")} impressions a post`}
+            {`Usual over 28 days: ${numbers.number(Math.round(usual))} impressions a post`}
           </p>
         )}
       </div>

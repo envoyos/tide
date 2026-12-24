@@ -1,6 +1,7 @@
 import { Alert } from "@envoyos/tide-ui/alert"
 import { Button } from "@envoyos/tide-ui/button"
 import { Field, FieldLabel } from "@envoyos/tide-ui/field"
+import { numbers } from "@envoyos/tide-ui/format"
 import { Input } from "@envoyos/tide-ui/input"
 import { NativeSelect, NativeSelectOption } from "@envoyos/tide-ui/native-select"
 import { SegmentedControl, SegmentedControlItem } from "@envoyos/tide-ui/segmented-control"
@@ -13,7 +14,6 @@ import { exportFileName, exportRecords } from "../archive/Export.ts"
 import { type RangeChoice, rangeOf, type TimeRange } from "../archive/Ranges.ts"
 import { offsetAt } from "../shared/Day.ts"
 import type { Status } from "../shared/Status.ts"
-import { sizeOf } from "../shared/Wording.ts"
 import { Section } from "./Section.tsx"
 
 // The archive is read here, in the page, straight from IndexedDB: a large range never passes through messages.
@@ -74,7 +74,7 @@ export function Download({ status }: { readonly status: Status }) {
       save(exported.blob, exportFileName(exported.first, exported.last))
       setOutcome({
         tone: "success",
-        message: `Saved ${exported.records.toLocaleString()} captures, ${sizeOf(exported.blob.size)}.`
+        message: `Saved ${numbers.number(exported.records)} captures, ${numbers.bytes(exported.blob.size)}.`
       })
     } catch {
       // Reading the archive or compressing it failed (a full disk, a damaged profile): nothing was saved, and the

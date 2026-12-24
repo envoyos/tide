@@ -1,4 +1,5 @@
 import type { PostStory } from "@envoyos/tide-domain/results/Results"
+import { numbers } from "@envoyos/tide-ui/format"
 import { Figure } from "@envoyos/tide-ui/tide/figure"
 import { type Stat, StatStrip } from "@envoyos/tide-ui/tide/overview/stat-strip"
 import { useMemo } from "react"
@@ -6,7 +7,6 @@ import { againstMedian, checkpoints } from "../model/story.ts"
 import { metricOf, rateOf } from "../model/table.ts"
 import { DataCard } from "./DataCard.tsx"
 
-const PERCENT = new Intl.NumberFormat("en", { style: "percent", maximumFractionDigits: 1 })
 const DASH = <span className="text-fg-subtle">–</span>
 
 const figure = (value: number | null) => (value === null ? DASH : <Figure value={value} />)
@@ -27,7 +27,7 @@ export function CheckpointsCard({ story, median }: { readonly story: PostStory; 
       ...marks.map(({ detail, impressions, label }) => ({ label, value: figure(impressions), detail })),
       {
         label: "Engaged",
-        value: rate === null ? DASH : PERCENT.format(rate),
+        value: rate === null ? DASH : numbers.percent(rate),
         detail: `${metricOf(latest, "profileVisits") ?? 0} visits, ${metricOf(latest, "follows") ?? 0} follows`
       }
     ]

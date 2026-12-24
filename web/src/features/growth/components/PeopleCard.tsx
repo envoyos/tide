@@ -1,13 +1,15 @@
 import { ListedPerson } from "@envoyos/tide-domain/people/Person"
+import type { Format } from "@envoyos/tide-ui/format"
+import { useFormat } from "@envoyos/tide-ui/format-provider"
 import { Skeleton } from "@envoyos/tide-ui/skeleton"
 import { Tabs, TabsList, TabsPanel, TabsPanels, TabsTab } from "@envoyos/tide-ui/tabs"
 import { LoadProblem } from "@envoyos/tide-ui/tide/load-problem"
 import { PersonRow } from "@envoyos/tide-ui/tide/results/person-row"
-import { formatDistanceToNowStrict } from "date-fns"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { UserPlusIcon, UsersIcon } from "lucide-react"
 import { type ReactNode, useCallback } from "react"
 import { PersonLink } from "../../../components/RouteLinks.tsx"
+import { useNow } from "../../../hooks/useNow.ts"
 import { samplePerson } from "../model/samplePeople.ts"
 import { CardEmpty } from "./CardEmpty.tsx"
 import { DataCard } from "./DataCard.tsx"
@@ -30,10 +32,10 @@ const interactions = (person: ListedPerson) => {
   const count = person.fromThem + person.fromAccount
   return count === 1 ? "1 interaction" : `${count} interactions`
 }
-const followedWhen = (person: ListedPerson) =>
+const followedWhen = (person: ListedPerson, format: Format, now: number) =>
   person.lastInteractionAt === null ?
     (person.follows ? "You follow back" : "New") :
-    `${formatDistanceToNowStrict(person.lastInteractionAt.epochMilliseconds)} ago`
+    format.ago(person.lastInteractionAt.epochMilliseconds, now)
 
 function List({
   result,
@@ -103,6 +105,9 @@ export function PeopleCard({
   readonly onRetryClosest: () => void
   readonly onRetryNew: () => void
 }) {
+  const format = useFormat()
+  const now = useNow(60_000)
+  const followed = useCallback((person: ListedPerson) => followedWhen(person, format, now), [format, now])
   return (
     <DataCard title="People">
       <Tabs defaultValue="closest" className="gap-3">
@@ -124,7 +129,7 @@ export function PeopleCard({
             <List
               result={newFollowers}
               label="your new followers"
-              trailing={followedWhen}
+              trailing={followed}
               onRetry={onRetryNew}
               empty={NEW_EMPTY}
             />

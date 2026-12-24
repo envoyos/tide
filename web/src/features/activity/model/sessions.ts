@@ -1,7 +1,6 @@
 // The timeline grouped the way people remember browsing: by day, then by session.
-import { TZDate } from "@date-fns/tz"
 import type { ActivityItem, BrowsingSession } from "@envoyos/tide-domain/activity/Activity"
-import { differenceInCalendarDays, format } from "date-fns"
+import type { Format } from "@envoyos/tide-ui/format"
 
 /** A session and what was done in it; `session` is `null` for things done outside any session tide saw. */
 export interface SessionGroup {
@@ -55,24 +54,25 @@ export const groupBySession = (
   return groups
 }
 
-/** A day as the timeline heads it: "Today", "Yesterday", then "Monday 7 December". */
-export const dayLabel = (at: number, now: number, timeZone: string): string => {
-  const day = new TZDate(at, timeZone)
-  const days = differenceInCalendarDays(new TZDate(now, timeZone), day)
-  return days === 0 ? "Today" : days === 1 ? "Yesterday" : format(day, "EEEE d MMMM")
+/** A day as the timeline heads it, in the format's zone: "Today", "Yesterday", then "Monday, December 7". */
+export const dayLabel = (at: number, now: number, format: Format): string => {
+  const day = format.dayKey(at)
+  if (day === format.dayKey(now)) return "Today"
+  if (day === format.dayKey(now - 86_400_000)) return "Yesterday"
+  return format.date(at, { weekday: true, width: "long" })
 }
 
 /** The groups as lines, each day's heading before its first group. */
 export const timelineLines = (
   groups: ReadonlyArray<SessionGroup>,
   now: number,
-  timeZone: string
+  format: Format
 ): ReadonlyArray<TimelineLine> => {
   const lines: Array<TimelineLine> = []
   let day: string | null = null
   for (const group of groups) {
     const at = group.session?.endedAt.epochMilliseconds ?? group.items[0]!.at.epochMilliseconds
-    const label = dayLabel(at, now, timeZone)
+    const label = dayLabel(at, now, format)
     if (label !== day) {
       lines.push({ _tag: "Day", key: `day-${label}`, label })
       day = label

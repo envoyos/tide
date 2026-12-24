@@ -1,3 +1,5 @@
+import { numbers } from "../format.ts"
+
 export interface Point {
   readonly x: number
   readonly y: number
@@ -77,7 +79,5 @@ export function sparseLabels(count: number, max: number): ReadonlySet<number> {
 }
 
 export function compactNumber(value: number): string {
-  return new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 }).format(
-    value
-  )
+  return numbers.compact(value)
 }

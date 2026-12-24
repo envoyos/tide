@@ -17,8 +17,6 @@ export const SESSION_STYLE = {
   engaging: { label: "Engaging", tone: "live" }
 } as const
 
-const PERCENT = new Intl.NumberFormat("en", { style: "percent", maximumFractionDigits: 0 })
-
 /**
  * A browsing session at a glance: when (on the owner's clock) and how long, how it went, and what was
  * opened, read and engaged with.
@@ -37,7 +35,9 @@ export function SessionSummary({ session, className }: {
     {
       label: "Engaged",
       value: <Figure value={session.engaged} />,
-      ...(session.engagedShare === null ? {} : { detail: `${PERCENT.format(session.engagedShare)} of reads` })
+      ...(session.engagedShare === null
+        ? {}
+        : { detail: `${format.percent(session.engagedShare, { fractionDigits: 0 })} of reads` })
     }
   ], [session])
 

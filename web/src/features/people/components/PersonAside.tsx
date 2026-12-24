@@ -1,8 +1,8 @@
 import type { PersonDetail } from "@envoyos/tide-domain/people/Person"
 import { Badge } from "@envoyos/tide-ui/badge"
+import { useFormat } from "@envoyos/tide-ui/format-provider"
 import type { AccountRef } from "@envoyos/tide-ui/tide/account-avatar"
 import { AccountRelation, relationChangeOf } from "@envoyos/tide-ui/tide/people/account-relation"
-import { format } from "date-fns"
 import * as DateTime from "effect/DateTime"
 import { type ReactNode, useId, useMemo } from "react"
 import { useNow } from "../../../hooks/useNow.ts"
@@ -89,6 +89,7 @@ export function PersonAside({
   readonly refs: ReadonlyMap<string, AccountRef>
 }) {
   const now = new Date(useNow(60_000))
+  const format = useFormat()
   const about = detail.about
 
   return (
@@ -116,12 +117,16 @@ export function PersonAside({
                   {about.handleChanges === 0 ? "None" : about.handleChanges}
                   {about.lastHandleChange === null ?
                     "" :
-                    `, last ${format(DateTime.toDate(about.lastHandleChange), "MMM yyyy")}`}
+                    `, last ${format.month(DateTime.toDate(about.lastHandleChange), { year: true })}`}
                 </Fact>
               )}
               {about.verifiedSince === null ?
                 null :
-                <Fact label="Verified since">{format(DateTime.toDate(about.verifiedSince), "MMMM yyyy")}</Fact>}
+                (
+                  <Fact label="Verified since">
+                    {format.month(DateTime.toDate(about.verifiedSince), { width: "long", year: true })}
+                  </Fact>
+                )}
             </dl>
           </AsideCard>
         )}

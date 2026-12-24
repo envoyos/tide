@@ -1,31 +1,13 @@
-// How the popup and options pages say times, sizes and where the extension stands.
+// How the popup and options pages say times and where the extension stands.
+import { defaultFormatSettings, makeFormat } from "@envoyos/tide-ui/format"
 import type { Status } from "./Status.ts"
 
-const relative = new Intl.RelativeTimeFormat("en", { numeric: "auto" })
+// The extension has no owner settings, so it writes in the browser's locale on the default 24-hour clock.
+const format = makeFormat(defaultFormatSettings)
 
-/** `at` relative to `now`, as people say it: "just now", "2 minutes ago", "in 5 minutes", "yesterday". */
-export const whenOf = (at: number, now: number): string => {
-  const seconds = Math.round((at - now) / 1000)
-  if (Math.abs(seconds) < 45) return "just now"
-  const minutes = Math.round(seconds / 60)
-  if (Math.abs(minutes) < 60) return relative.format(minutes, "minute")
-  const hours = Math.round(minutes / 60)
-  if (Math.abs(hours) < 24) return relative.format(hours, "hour")
-  return relative.format(Math.round(hours / 24), "day")
-}
-
-/** A size in bytes, in the largest unit under a thousand: "820 KB", "3.4 MB". */
-export const sizeOf = (bytes: number): string => {
-  if (bytes < 1000) return `${bytes} B`
-  const units = ["KB", "MB", "GB"]
-  let value = bytes / 1000
-  let unit = 0
-  while (value >= 1000 && unit < units.length - 1) {
-    value /= 1000
-    unit += 1
-  }
-  return `${value < 10 ? value.toFixed(1) : Math.round(value)} ${units[unit]}`
-}
+/** `at` relative to `now`, as people say it: "just now", "2 minutes ago", "in 5 minutes", "1 day ago". */
+export const whenOf = (at: number, now: number): string =>
+  Math.abs(at - now) < 45_000 ? "just now" : format.ago(at, now)
 
 /** The badge tones a state is shown in (`@envoyos/tide-ui/badge`). */
 export type StateTone = "live" | "paused" | "neutral" | "danger" | "info"
@@ -88,7 +70,7 @@ export const stateOf = (
 export const driftOf = (counts: { readonly failures: number; readonly unknown: number }): string | null => {
   if (counts.failures === 0) return null
 
-  return `tide couldn't read ${counts.failures.toLocaleString()} ${
+  return `tide couldn't read ${format.number(counts.failures)} ${
     counts.failures === 1 ? "item" : "items"
   } today. See Settings, Extension for details.`
 }

@@ -7,6 +7,8 @@ import {
   DialogHeader,
   DialogTitle
 } from "@envoyos/tide-ui/dialog"
+import { parseClockValue } from "@envoyos/tide-ui/format"
+import { useFormat } from "@envoyos/tide-ui/format-provider"
 import { CopyField } from "@envoyos/tide-ui/tide/settings/copy-field"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { settingsAtom } from "../../../atoms/settings.ts"
@@ -24,9 +26,12 @@ export function RunCycleDialog(
 ) {
   const settings = useAtomValue(settingsAtom)
   const now = useNow(60_000)
-  const next = AsyncResult.isSuccess(settings)
+  const format = useFormat()
+  const time = AsyncResult.isSuccess(settings)
     ? nextCycleTime(settings.value.agent.cycleTimes, new Date(now), settings.value.timeZone)
     : null
+  const minutes = time === null ? undefined : parseClockValue(time)
+  const next = minutes === undefined ? null : format.clock(minutes)
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>

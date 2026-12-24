@@ -1,5 +1,6 @@
 import { useMemo } from "react"
 
+import { numbers } from "../../format.ts"
 import { cn } from "../../lib/cn.ts"
 
 /**
@@ -16,14 +17,15 @@ export interface LiftRow {
 
 // Bars run on a log scale, so twice as much and half as much are the same length either side; ¼× to 4× fill the side.
 const REACH = 2
-const PERCENT = new Intl.NumberFormat("en", { maximumFractionDigits: 0, signDisplay: "exceptZero" })
 
 const sideOf = (lift: number) => (lift <= 0 ? 1 : Math.min(1, Math.abs(Math.log2(lift)) / REACH))
 
 /** "+42%", "−18%", or "Median" for a lift that rounds to none. */
 export const liftWords = (lift: number): string => {
   const percent = Math.round((lift - 1) * 100)
-  return percent === 0 ? "Median" : `${PERCENT.format(percent).replace("-", "−")}%`
+  return percent === 0
+    ? "Median"
+    : numbers.percent(percent / 100, { fractionDigits: 0, signed: true }).replace("-", "−")
 }
 
 function Bar({ lift }: { readonly lift: number }) {

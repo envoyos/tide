@@ -10,6 +10,7 @@ import { odometer } from "torph/plugins/odometer"
 import { TextMorph } from "torph/react"
 import { useResizeObserver } from "usehooks-ts"
 
+import { numbers } from "../../format.ts"
 import { cn } from "../../lib/cn.ts"
 import { compactNumber } from "../../lib/data-chart.ts"
 import { SegmentedControl, SegmentedControlItem } from "../../segmented-control.tsx"
@@ -50,9 +51,7 @@ const LINE = "var(--color-chart-1)"
 const GRID = "color-mix(in srgb, var(--color-ink) 7%, transparent)"
 const CROSSHAIR = "color-mix(in srgb, var(--color-ink) 26%, transparent)"
 const ODOMETER = [odometer()]
-const FULL = new Intl.NumberFormat("en")
-const PERCENT = new Intl.NumberFormat("en", { maximumFractionDigits: 1, signDisplay: "exceptZero" })
-const formatFull = (value: number) => FULL.format(value)
+const formatFull = (value: number) => numbers.number(value)
 
 // A made-up rise for the frame to show while it loads or waits: drawn in a 400 by 100 box, stretched to the plot.
 const GHOST = "M0 78 C30 74 48 62 78 66 S128 80 160 60 S214 30 246 42 S300 58 330 34 S376 18 400 14"
@@ -327,7 +326,11 @@ export function TimeChart({
                       <Change value={delta} className="text-[13px]" />
                       {percent === null ?
                         null :
-                        <span className="font-medium tabular">({PERCENT.format(percent)}%)</span>}
+                        (
+                          <span className="font-medium tabular">
+                            ({numbers.percent(percent / 100, { signed: true })})
+                          </span>
+                        )}
                     </>
                   )}
                   <span>{focused === null ? range?.description : current?.label}</span>

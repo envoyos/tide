@@ -1,4 +1,5 @@
 import type { trialAccounts } from "@envoyos/tide-domain/trial/Fixtures"
+import { numbers } from "@envoyos/tide-ui/format"
 import { Input } from "@envoyos/tide-ui/input"
 import { HeartIcon } from "lucide-react"
 import { useState } from "react"
@@ -63,7 +64,7 @@ export function Growth({ account }: { readonly account: Account }) {
     <section className="rounded-2xl border border-divider p-5">
       <h2 className="text-sm font-medium text-fg-muted">Followers</h2>
       <p className="flex flex-wrap items-baseline gap-x-2">
-        <strong className="text-3xl tabular-nums">{account.followers.toLocaleString()}</strong>
+        <strong className="text-3xl tabular-nums">{numbers.number(account.followers)}</strong>
         <span className="text-sm text-accent-700">
           +{account.gains.reduce((sum, n) => sum + n, 0)} in the sample week
         </span>
