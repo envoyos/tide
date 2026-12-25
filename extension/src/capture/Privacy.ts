@@ -2,8 +2,7 @@
 // to, a private page. The hook and the relay already never record there; this is checked again wherever records are
 // kept or leave the browser, so records captured before that (an older build's, in the queue or the archive) never do.
 import { isPrivatePage, isPrivateUrl } from "@envoyos/tide-x/Pages"
-import type { CaptureRecord } from "../background/Queue.ts"
-import type { PageRecord } from "./PageRecord.ts"
+import type { CaptureRecord, PageRecord } from "./PageRecord.ts"
 
 /**
  * `record` without what names a private page: `undefined` when the record itself does, and a `seen` record without the

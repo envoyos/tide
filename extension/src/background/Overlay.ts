@@ -11,6 +11,7 @@ import * as Request from "effect/Request"
 import * as RequestResolver from "effect/RequestResolver"
 import * as Schema from "effect/Schema"
 import * as Stream from "effect/Stream"
+import { readSettings, serverOrigin } from "../platform/Settings.ts"
 import type {
   CheckAnswer,
   CheckRequest,
@@ -23,8 +24,7 @@ import type {
   ResumeRequest,
   Turn,
   View
-} from "../shared/Overlay.ts"
-import { readSettings, serverOrigin } from "../shared/Settings.ts"
+} from "../protocol/Overlay.ts"
 import { signedInViewer } from "./Recorder.ts"
 import { Tide } from "./Tide.ts"
 import { Uploader } from "./Uploader.ts"

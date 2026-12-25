@@ -3,10 +3,10 @@
 // and script time come from the DevTools protocol; the difference is the overlay's, scaled to a minute.
 import { assert, it } from "@effect/vitest"
 import { cdp } from "vitest/browser"
-import { mount } from "../../src/overlay/Mount.tsx"
-import type { View } from "../../src/shared/Overlay.ts"
-import { TIDE_HOST } from "../../src/shared/PostDom.ts"
-import { DEFAULT_SETTINGS } from "../../src/shared/Settings.ts"
+import { mount } from "../../src/content/overlay/Mount.tsx"
+import { TIDE_HOST } from "../../src/content/PostDom.ts"
+import { DEFAULT_SETTINGS } from "../../src/platform/Settings.ts"
+import type { View } from "../../src/protocol/Overlay.ts"
 
 const STEPS = 100
 const STEP_MS = 50

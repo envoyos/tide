@@ -20,7 +20,7 @@ Device tokens expire after 30 days. Revoke a lost browser under **Devices**. Pai
 
 **Pause** stops new captures. **Offline** also disables uploads and the overlay. Offline captures remain on the computer until you clear them. Under **Keep captures here**, choose a retention period for a local copy. It is off by default and holds at most 256 MB; the oldest captures go first. Use **Download** in the options page to save a compressed file with one JSON record per line. Treat exports as private.
 
-[The hook](src/page/Hook.ts) checks [operation rules](../x/src/Operations.ts) before reading a response. Direct messages, credentials, and payments are excluded. Nothing is recorded on [private pages](../x/src/Pages.ts) such as messages, Grok, settings, sign-in, or payments: no responses, page visits, seen posts, clicks, or copied links. The background drops any record that names a private page, and the queue and the export skip such records kept by older builds. The [relay](src/relay.ts) records visible posts and interface activity. The background reads the signed-in account ID from X's `twid` cookie. It keeps the handle the page shows only when the page was opened as that same account, so a tab left open after switching accounts in another tab can't name the wrong account.
+[The hook](src/content/page/Hook.ts) checks [operation rules](../x/src/Operations.ts) before reading a response. Direct messages, credentials, and payments are excluded. Nothing is recorded on [private pages](../x/src/Pages.ts) such as messages, Grok, settings, sign-in, or payments: no responses, page visits, seen posts, clicks, or copied links. The background drops any record that names a private page, and the queue and the export skip such records kept by older builds. The [relay](src/content/relay.ts) records visible posts and interface activity. The background reads the signed-in account ID from X's `twid` cookie. It keeps the handle the page shows only when the page was opened as that same account, so a tab left open after switching accounts in another tab can't name the wrong account.
 
 [The queue](src/background/Queue.ts) stores batches in IndexedDB and preserves their IDs across retries. If the queue exceeds 512 MB, the oldest records expire. A batch Tide fails on five times in a row is set aside, so later batches can go. **Upload now** sends it again. A receipt this build can't read counts as stored, since Tide stores each batch ID once. For an upload failure, check the API address, device status, and pending count before clearing local records.
 
@@ -34,7 +34,7 @@ Choose **Download** to export one account or all accounts for a time range. The 
 
 - **Dots** identify posts with suggestions or matches. **Badges** show relationship details on profiles.
 - **Ask** sends your question, account, and post ID to Tide. **Keep** saves a suggestion. **Use** attempts to insert it into the composer. Check the account before posting.
-- **Check** sends draft text when you request a review. Review the [composer integration](src/overlay/Composer.ts) and [selectors](src/overlay/Selectors.ts) when X changes its interface.
+- **Check** sends draft text when you request a review. Review the [composer integration](src/content/overlay/Composer.ts) and [selectors](src/content/overlay/Selectors.ts) when X changes its interface.
 
 Run `pnpm --filter @envoyos/tide-extension test --project unit` for capture and queue rules. Run `pnpm --filter @envoyos/tide-extension test --project browser` for extension checks in Chromium.
 

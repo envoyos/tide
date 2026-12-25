@@ -1,5 +1,5 @@
 // The time ranges a download offers, as epoch ms, both ends included.
-import { startOfDay } from "../shared/Day.ts"
+import { startOfDay } from "../capture/Day.ts"
 
 /** A download's range: the last hour, today, everything kept, or from one minute to another. */
 export type RangeChoice = "hour" | "today" | "all" | "custom"

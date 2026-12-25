@@ -8,7 +8,7 @@ import { Queue } from "../../../src/background/Queue.ts"
 import { Tide } from "../../../src/background/Tide.ts"
 import { Uploader } from "../../../src/background/Uploader.ts"
 import { openUploaderState } from "../../../src/background/UploaderState.ts"
-import { stateOf } from "../../../src/shared/Wording.ts"
+import { stateOf } from "../../../src/pages/Wording.ts"
 import { opened } from "../../utils/Records.ts"
 import { freshQueue } from "../../utils/TestQueue.ts"
 

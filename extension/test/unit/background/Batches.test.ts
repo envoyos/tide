@@ -1,6 +1,6 @@
 import { assert, describe, it } from "@effect/vitest"
 import { fitsInBatch, isWanted, recordBytes, retryDelay } from "../../../src/background/Batches.ts"
-import { DEFAULT_SETTINGS } from "../../../src/shared/Settings.ts"
+import { DEFAULT_SETTINGS } from "../../../src/platform/Settings.ts"
 import { fixtureResponse } from "../../fixtures/Responses.ts"
 
 describe("isWanted", () => {

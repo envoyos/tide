@@ -1,8 +1,8 @@
 // Where uploads stand, and every connection records were queued under with its device token. It lives in the
 // extension's own IndexedDB, which the scripts tide runs in X's pages can't open: `chrome.storage.local`, which they
 // can read, never holds a token.
-import { committed, openDatabase, result } from "../shared/IndexedDb.ts"
-import type { Connection as ConnectionState, Identity, UploadStatus } from "../shared/Status.ts"
+import { committed, openDatabase, result } from "../platform/IndexedDb.ts"
+import type { Connection as ConnectionState, Identity, UploadStatus } from "../protocol/Status.ts"
 import type { Connection } from "./Tide.ts"
 
 export interface UploaderState {

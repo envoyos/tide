@@ -1,7 +1,7 @@
 import { assert, describe, it } from "@effect/vitest"
 import type { XPostId, XUserId } from "@envoyos/tide-domain/Ids"
 import { contentsOf } from "../../../src/background/Contents.ts"
-import type { CaptureRecord } from "../../../src/background/Queue.ts"
+import type { CaptureRecord } from "../../../src/capture/PageRecord.ts"
 import { fixtureResponse } from "../../fixtures/Responses.ts"
 
 const NO_IDS = { posts: [], people: [], articles: [], media: [], notifications: [], searches: [] }

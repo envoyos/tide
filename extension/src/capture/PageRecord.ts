@@ -1,6 +1,11 @@
 // What the page sends the background: a capture record before it is stamped with when, as whom and by which build (the
 // background adds `capturedAt`, `viewerId`, `viewerHandle`, `extensionVersion` and `recordVersion`).
-import type { BrowsingRecord, ResponseRecord, UnknownOperationRecord } from "@envoyos/tide-domain/capture/Capture"
+import type {
+  BrowsingRecord,
+  CaptureBatch,
+  ResponseRecord,
+  UnknownOperationRecord
+} from "@envoyos/tide-domain/capture/Capture"
 
 type Stamped = "capturedAt" | "viewerId" | "viewerHandle" | "extensionVersion" | "recordVersion"
 
@@ -14,3 +19,6 @@ export type PageResponse = Unstamped<ResponseRecord>
 
 /** A report of a request tide doesn't read, as the page made it. */
 export type PageUnknown = Unstamped<UnknownOperationRecord>
+
+/** A record as uploaded: stamped with when it was captured and as which X account. */
+export type CaptureRecord = CaptureBatch["records"][number]

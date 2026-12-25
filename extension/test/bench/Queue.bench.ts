@@ -5,7 +5,8 @@ import { it } from "@effect/vitest"
 import * as Effect from "effect/Effect"
 import { cdp } from "vitest/browser"
 import { BATCH_LIMITS } from "../../src/background/Batches.ts"
-import { type CaptureRecord, Queue } from "../../src/background/Queue.ts"
+import { Queue } from "../../src/background/Queue.ts"
+import type { CaptureRecord } from "../../src/capture/PageRecord.ts"
 
 const RECORD_CHARS = 300_000
 const RECORDS = 1_700

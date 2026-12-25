@@ -1,7 +1,7 @@
 // The relay's side of the hook's channel, in the test page: offers the port as the relay does, and hands over what
 // arrives on it, in order.
 import type { PageRecord } from "../../src/capture/PageRecord.ts"
-import { CHANNEL_KEY } from "../../src/page/Channel.ts"
+import { CHANNEL_KEY } from "../../src/content/page/Channel.ts"
 
 export const openRelay = (page: Window) => {
   const channel = new MessageChannel()

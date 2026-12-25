@@ -1,8 +1,8 @@
 import { assert, describe, it } from "@effect/vitest"
 import type { XUserId } from "@envoyos/tide-domain/Ids"
 import * as Effect from "effect/Effect"
-import type { CaptureRecord } from "../../../src/background/Queue.ts"
 import { Tally } from "../../../src/background/Tally.ts"
+import type { CaptureRecord } from "../../../src/capture/PageRecord.ts"
 import { freshTally } from "../../utils/TestStores.ts"
 
 const capturedAt = Date.UTC(2026, 11, 9, 10, 0, 30)

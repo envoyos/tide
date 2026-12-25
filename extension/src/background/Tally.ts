@@ -4,6 +4,9 @@
 import * as Context from "effect/Context"
 import * as Effect from "effect/Effect"
 import * as Layer from "effect/Layer"
+import { dayOf } from "../capture/Day.ts"
+import type { CaptureRecord } from "../capture/PageRecord.ts"
+import { committed, openDatabase, result } from "../platform/IndexedDb.ts"
 import {
   addCounts,
   type Counts,
@@ -11,11 +14,8 @@ import {
   type MinuteCounts,
   NO_COUNTS,
   type Viewer
-} from "../shared/Counts.ts"
-import { dayOf } from "../shared/Day.ts"
-import { committed, openDatabase, result } from "../shared/IndexedDb.ts"
+} from "../protocol/Counts.ts"
 import { type Contents, contentsOf } from "./Contents.ts"
-import type { CaptureRecord } from "./Queue.ts"
 
 interface MinuteRow extends MinuteCounts {
   readonly key: string

@@ -3,16 +3,13 @@
 // formed, with its id, so a retry sends the same batch and tide stores it once. A queued record that names a private
 // page (an older build's) never goes up: it leaves the queue when the next batch is formed. A batch tide keeps failing
 // on is set aside, with its id, so the ones after it can go; "Upload now" queues it again.
-import type { CaptureBatch } from "@envoyos/tide-domain/capture/Capture"
 import * as Context from "effect/Context"
 import * as Effect from "effect/Effect"
 import * as Layer from "effect/Layer"
+import type { CaptureRecord } from "../capture/PageRecord.ts"
 import { publicPartOf } from "../capture/Privacy.ts"
-import { committed, openDatabase, result } from "../shared/IndexedDb.ts"
+import { committed, openDatabase, result } from "../platform/IndexedDb.ts"
 import { fitsInBatch, recordBytes } from "./Batches.ts"
-
-/** A record as uploaded: stamped with when it was captured and as which X account. */
-export type CaptureRecord = CaptureBatch["records"][number]
 
 /** A batch waiting to be uploaded, under the connection its records were captured with. */
 export interface PendingBatch {

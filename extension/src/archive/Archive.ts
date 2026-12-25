@@ -6,9 +6,9 @@ import * as Context from "effect/Context"
 import * as Effect from "effect/Effect"
 import * as Layer from "effect/Layer"
 import { recordBytes } from "../background/Batches.ts"
-import type { CaptureRecord } from "../background/Queue.ts"
+import type { CaptureRecord } from "../capture/PageRecord.ts"
 import { publicPartOf } from "../capture/Privacy.ts"
-import { committed, openDatabase, result } from "../shared/IndexedDb.ts"
+import { committed, openDatabase, result } from "../platform/IndexedDb.ts"
 
 interface ArchivedRow {
   readonly seq?: number

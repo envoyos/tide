@@ -1,7 +1,7 @@
 import { assert, describe, it } from "@effect/vitest"
 import * as Effect from "effect/Effect"
 import { Archive } from "../../../src/archive/Archive.ts"
-import type { CaptureRecord } from "../../../src/background/Queue.ts"
+import type { CaptureRecord } from "../../../src/capture/PageRecord.ts"
 import { opened } from "../../utils/Records.ts"
 import { freshArchive } from "../../utils/TestStores.ts"
 

@@ -2,9 +2,8 @@
 // waits after a failed upload.
 import { MAX_BATCH_RECORDS } from "@envoyos/tide-domain/capture/Capture"
 import { isAnalytics } from "@envoyos/tide-x/Operations"
-import type { PageRecord } from "../capture/PageRecord.ts"
-import type { Settings } from "../shared/Settings.ts"
-import type { CaptureRecord } from "./Queue.ts"
+import type { CaptureRecord, PageRecord } from "../capture/PageRecord.ts"
+import type { Settings } from "../platform/Settings.ts"
 
 /** A batch's limits: tide takes at most 5000 records and 8 MB gzipped; JSON gzips to a tenth or less. */
 export const BATCH_LIMITS = { records: MAX_BATCH_RECORDS, bytes: 16_000_000 } as const

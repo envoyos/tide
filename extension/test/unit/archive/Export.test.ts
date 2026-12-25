@@ -1,7 +1,7 @@
 import { assert, describe, it } from "@effect/vitest"
 import { gunzipSync } from "node:zlib"
 import { exportFileName, exportRecords } from "../../../src/archive/Export.ts"
-import type { CaptureRecord } from "../../../src/background/Queue.ts"
+import type { CaptureRecord } from "../../../src/capture/PageRecord.ts"
 
 const opened = (url: string, capturedAt: number) =>
   ({ kind: "nav", url, how: "pushState", capturedAt, viewerId: "42" }) as CaptureRecord

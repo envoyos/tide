@@ -10,9 +10,9 @@ const { version } = JSON.parse(readFileSync(new URL("./package.json", import.met
 // relay and the background are each built alone as one classic script, after the pages, into the same `dist/`. The
 // manifest is written with them.
 const SCRIPTS = {
-  hook: "src/hook.ts",
-  relay: "src/relay.ts",
-  overlay: "src/overlay.ts",
+  hook: "src/content/hook.ts",
+  relay: "src/content/relay.ts",
+  overlay: "src/content/overlay.ts",
   background: "src/background/main.ts"
 }
 

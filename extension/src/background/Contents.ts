@@ -7,8 +7,8 @@ import { notificationsOf } from "@envoyos/tide-x/Notifications"
 import { canonicalOperation, captureRule, isAnalytics } from "@envoyos/tide-x/Operations"
 import { pageKindOf } from "@envoyos/tide-x/Pages"
 import { parseResponse } from "@envoyos/tide-x/Responses"
-import type { Counts, DistinctKind, Viewer } from "../shared/Counts.ts"
-import type { CaptureRecord } from "./Queue.ts"
+import type { CaptureRecord } from "../capture/PageRecord.ts"
+import type { Counts, DistinctKind, Viewer } from "../protocol/Counts.ts"
 
 /** A record's ids, by kind, each once, and the counts it adds whatever came before. */
 export interface Contents {

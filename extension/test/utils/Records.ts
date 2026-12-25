@@ -1,5 +1,5 @@
 // Capture records for the background's tests: small, stamped as the background stamps them.
-import type { CaptureRecord } from "../../src/background/Queue.ts"
+import type { CaptureRecord } from "../../src/capture/PageRecord.ts"
 
 /** A page opened at `url` by X account `viewerId`. */
 export const opened = (url: string, viewerId: string | null = "42"): CaptureRecord =>
