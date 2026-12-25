@@ -1,5 +1,6 @@
 import { playwright } from "@vitest/browser-playwright"
 import { defineConfig } from "vitest/config"
+import { ownFrame } from "./test/browser/commands/ownFrame.ts"
 
 export default defineConfig({
   test: {
@@ -15,8 +16,26 @@ export default defineConfig({
         optimizeDeps: {
           entries: ["test/browser/**/*.test.{ts,tsx}"],
           include: [
+            "@effect/atom-react/Hooks",
+            "@effect/atom-react/RegistryContext",
+            "@envoyos/tide-ui > @tanstack/charts",
+            "@envoyos/tide-ui > @tanstack/charts/crosshair",
+            "@envoyos/tide-ui > @tanstack/charts/react/tooltip",
+            "@envoyos/tide-ui > @tanstack/charts/scales/band",
+            "@envoyos/tide-ui > @tanstack/charts/scales/linear",
+            "@envoyos/tide-ui > @tanstack/charts/scales/point",
+            "@envoyos/tide-ui > @tanstack/charts/tooltip",
+            "@envoyos/tide-ui > @ui-sdk/react/alert-dialog",
+            "@envoyos/tide-ui > @ui-sdk/react/field",
+            "@envoyos/tide-ui > @ui-sdk/react/input",
+            "@envoyos/tide-ui > @ui-sdk/react/label",
+            "@envoyos/tide-ui > @ui-sdk/react/switch",
+            "effect/Cause",
             "effect/Clock",
             "effect/Duration",
+            "effect/Fiber",
+            "effect/FiberHandle",
+            "effect/Schedule",
             "effect/Semaphore",
             "effect/Struct",
             "effect/ai/AgUiSchema",
@@ -33,13 +52,23 @@ export default defineConfig({
             "effect/http/FetchHttpClient",
             "effect/http/HttpClient",
             "effect/http/HttpClientRequest",
+            "effect/reactivity/AsyncResult",
+            "effect/reactivity/Atom",
+            "effect/reactivity/AtomRegistry",
             "effect/testing/TestClock"
           ]
         },
         test: {
           name: "browser",
           include: ["test/browser/**/*.test.{ts,tsx}"],
-          browser: { enabled: true, provider: playwright(), headless: true, instances: [{ browser: "chromium" }] }
+          setupFiles: ["test/browser/ownFrame.ts"],
+          browser: {
+            enabled: true,
+            provider: playwright(),
+            headless: true,
+            instances: [{ browser: "chromium" }],
+            commands: { ownFrame }
+          }
         }
       }
     ]
