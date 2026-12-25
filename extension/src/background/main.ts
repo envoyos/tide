@@ -1,15 +1,20 @@
-// The background service worker: wires Chrome's events to the recorder and the uploader. A sync and a sweep run every
-// 30 seconds (Chrome's shortest alarm), a sync also when much is queued and when the popup asks.
-import { pairingCodeOf } from "@envoyos/tide-domain/devices/Pairing"
+/**
+ * The background service worker: wires Chrome's events to the recorder and the uploader. A sync and a sweep run every
+ * 30 seconds (Chrome's shortest alarm), a sync also when much is queued and when the popup asks.
+ *
+ * Chrome wakes the worker only for listeners added as it starts, so every listener is added here at once and its work
+ * runs on the one runtime.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import * as Effect from "effect/Effect"
 import * as FetchHttpClient from "effect/http/FetchHttpClient"
 import * as Layer from "effect/Layer"
 import * as ManagedRuntime from "effect/ManagedRuntime"
-import * as Option from "effect/Option"
 import { Archive } from "../archive/Archive.ts"
-import { onSettingsChanged, readSettings, serverOrigin } from "../platform/Settings.ts"
-import type { Message } from "../protocol/Messages.ts"
-import type { Turn } from "../protocol/Overlay.ts"
+import { eraseOldTokens, onSettingsChanged, SettingsStore } from "../platform/Settings.ts"
+import { ASK_PORT } from "../protocol/Overlay.ts"
+import { answer, converse, originOf } from "./Answers.ts"
 import { Overlay } from "./Overlay.ts"
 import { Queue } from "./Queue.ts"
 import { Recorder } from "./Recorder.ts"
@@ -17,109 +22,77 @@ import { Tally } from "./Tally.ts"
 import { Tide } from "./Tide.ts"
 import { Uploader } from "./Uploader.ts"
 
-const TideLive = Tide.layer.pipe(Layer.provide(FetchHttpClient.layer))
-const UploaderLive = Uploader.layer.pipe(Layer.provideMerge(Layer.mergeAll(Queue.layer, TideLive)))
+const ALARM = "sync"
 
 const runtime = ManagedRuntime.make(
   Layer.merge(Recorder.layer, Overlay.layer).pipe(
-    Layer.provideMerge(Layer.mergeAll(UploaderLive, Archive.layer, Tally.layer))
+    Layer.provideMerge(Layer.merge(Uploader.layer, Layer.merge(Archive.layer, Tally.layer))),
+    Layer.provideMerge(Layer.mergeAll(Queue.layer, SettingsStore.layer, Tide.layer)),
+    Layer.provide(FetchHttpClient.layer)
   )
 )
 
-const configure = () =>
-  readSettings().then((settings) =>
-    runtime.runPromise(Effect.gen(function*() {
-      yield* (yield* Uploader).configure(settings)
-    }))
-  )
+// Runs an event's work. No one waits for it, so what it fails with is logged here.
+const run = <E>(
+  event: string,
+  work: Effect.Effect<unknown, E, ManagedRuntime.ManagedRuntime.Services<typeof runtime>>
+) => runtime.runFork(Effect.catchCause(work, (cause) => Effect.logError(`The background failed on ${event}`, cause)))
+
+const sweep = Effect.flatMap(Recorder, (recorder) => recorder.sweep)
+
+// Chrome may drop alarms when it restarts: without this one, uploads would wait for the popup.
+run(
+  "start",
+  Effect.tryPromise(async () => {
+    if (await chrome.alarms.get(ALARM) === undefined) await chrome.alarms.create(ALARM, { periodInMinutes: 0.5 })
+  })
+)
+// Nothing more to do: being listened to is what starts the worker with the browser.
+chrome.runtime.onStartup.addListener(() => {})
 
 chrome.runtime.onInstalled.addListener(() => {
-  chrome.alarms.create("sync", { periodInMinutes: 0.5 })
-  void configure()
+  run(
+    "install",
+    Effect.gen(function*() {
+      yield* eraseOldTokens
+      yield* (yield* Uploader).configure(yield* (yield* SettingsStore).read)
+    })
+  )
 })
-chrome.alarms.onAlarm.addListener((alarm) => {
-  if (alarm.name !== "sync") return
-  void runtime.runPromise(Effect.gen(function*() {
-    yield* (yield* Uploader).sync(false)
-    yield* (yield* Recorder).sweep
-  }))
+
+chrome.alarms.onAlarm.addListener(({ name }) => {
+  if (name !== ALARM) return
+  run("sync", Effect.flatMap(Uploader, (uploader) => uploader.sync(false)))
+  run("sweep", sweep)
 })
-onSettingsChanged((settings) =>
-  void runtime.runPromise(Effect.gen(function*() {
-    yield* (yield* Uploader).configure(settings)
-    // A shorter keep-local duration applies at once.
-    yield* (yield* Recorder).sweep
-  }))
-)
 
-const answer = (message: Message, sender: chrome.runtime.MessageSender): Promise<unknown> => {
-  switch (message.type) {
-    case "askHistory":
-      return runtime.runPromise(Effect.flatMap(Overlay, (overlay) => overlay.history(message)))
-    case "overlayRead":
-      return runtime.runPromise(Effect.flatMap(Overlay, (overlay) => overlay.read(message)))
-    case "askCheck":
-      return runtime.runPromise(Effect.flatMap(Overlay, (overlay) => overlay.check(message)))
-    case "keepAngle":
-      return runtime.runPromise(Effect.flatMap(Overlay, (overlay) => overlay.keep(message)))
-    case "captured":
-      // Only the extension's own scripts in a tab capture.
-      if (sender.tab === undefined || sender.id !== chrome.runtime.id) return Promise.resolve(null)
-      return runtime.runPromise(Effect.gen(function*() {
-        yield* (yield* Recorder).capture(message.records, message.viewerHandle, message.pageViewerId ?? null)
-        return null
-      }))
-    case "status":
-      return runtime.runPromise(Effect.gen(function*() {
-        return yield* (yield* Recorder).status
-      }))
-    case "sync":
-      return configure().then(() =>
-        runtime.runPromise(Effect.gen(function*() {
-          yield* (yield* Uploader).sync(true)
-          return yield* (yield* Recorder).status
-        }))
-      )
-    case "pair": {
-      const serverUrl = serverOrigin(message.serverUrl)
-      const code = pairingCodeOf(message.code)
-      if (serverUrl === undefined) return Promise.resolve({ outcome: "unreachable" })
-      if (Option.isNone(code)) return Promise.resolve({ outcome: "unknownCode" })
-      return runtime.runPromise(Effect.gen(function*() {
-        return yield* (yield* Uploader).pair(serverUrl, code.value)
-      }))
-    }
-    case "clear":
-      return runtime.runPromise(Effect.gen(function*() {
-        yield* (yield* Archive).clear
-        return yield* (yield* Recorder).status
-      }))
-  }
-}
+onSettingsChanged((settings) => {
+  run("a settings change", Effect.flatMap(Uploader, (uploader) => uploader.follow(settings)))
+  // A shorter keep-local duration applies at once.
+  run("sweep", sweep)
+})
 
-chrome.runtime.onMessage.addListener((message: Message, sender, respond) => {
-  answer(message, sender).then(respond, (error: unknown) => {
-    runtime.runFork(Effect.logError("The background failed to answer", { type: message.type, error }))
-    respond(null)
-  })
+chrome.runtime.onMessage.addListener((message: unknown, sender, respond) => {
+  runtime.runFork(Effect.map(answer(message, sender), respond))
+  // The answer comes later: Chrome keeps the channel open, and the worker alive, until `respond` is called.
   return true
 })
 
 chrome.runtime.onConnect.addListener((port) => {
-  if (port.name !== "ask" || port.sender?.id !== chrome.runtime.id || !port.sender.tab) return
-  const controller = new AbortController()
-  port.onDisconnect.addListener(() => controller.abort())
-  const start = (input: Turn) => {
+  if (port.name !== ASK_PORT || originOf(port.sender) !== "tab") return
+
+  // The panel closing its port stops the answer.
+  const closed = new AbortController()
+  port.onDisconnect.addListener(() => closed.abort())
+
+  const start = (turn: unknown) => {
     port.onMessage.removeListener(start)
-    void runtime.runPromise(
-      Effect.flatMap(Overlay, (overlay) =>
-        overlay.turn(input, (reply) => {
-          if (!controller.signal.aborted) port.postMessage(reply)
-        })),
-      { signal: controller.signal }
-    ).catch(() => {
-      if (!controller.signal.aborted) port.disconnect()
-    })
+    runtime.runFork(
+      converse(turn, (reply) => {
+        if (!closed.signal.aborted) port.postMessage(reply)
+      }),
+      { signal: closed.signal }
+    )
   }
   port.onMessage.addListener(start)
 })

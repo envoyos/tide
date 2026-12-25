@@ -1,10 +1,18 @@
+/**
+ * tide's interface on the page X shows: Ask and dots on posts, badges on people, Check in the composer, and the panel.
+ * @stability unstable
+ * @since 0.0.1
+ */
 import type { XPostId } from "@envoyos/tide-domain/Ids"
 import { PersonBadges } from "@envoyos/tide-ui/tide/overlay/person-badges"
 import { isPrivatePage, pageKindOf } from "@envoyos/tide-x/Pages"
+import * as Effect from "effect/Effect"
+import type * as Fiber from "effect/Fiber"
+import * as FiberHandle from "effect/FiberHandle"
 import { createElement, type ReactNode } from "react"
 import type { OverlaySettings } from "../../platform/Settings.ts"
-import { ask } from "../../protocol/Messages.ts"
-import type { View } from "../../protocol/Overlay.ts"
+import { ask, problemWords } from "../../protocol/Background.ts"
+import type { OverlayRead, View } from "../../protocol/Overlay.ts"
 import { authorOf, TIDE_HOST } from "../PostDom.ts"
 import { Actions } from "./Actions.tsx"
 import { AskPanel } from "./AskPanel.tsx"
@@ -68,7 +76,10 @@ const isInert = (nodes: NodeList) =>
 /** How long the overlay lets X's changes settle before it looks again. */
 const SETTLE_MS = 150
 
-export const mount = (settings: OverlaySettings) => {
+/** Runs an effect in place of the one it ran before, which is interrupted. */
+type Replace = (effect: Effect.Effect<void>) => Fiber.Fiber<void>
+
+const place = (settings: OverlaySettings, reading: Replace, opening: Replace) => {
   const hosts = new Map<Element, ReturnType<typeof hostAt>>()
   // What each host last rendered: a host re-renders only when that changes.
   const rendered = new Map<Element, string>()
@@ -76,13 +87,10 @@ export const mount = (settings: OverlaySettings) => {
   const visible = new Set<Element>()
   const watched = new Set<Element>()
   let panel: ReturnType<typeof hostAt> | undefined
-  let controller: AbortController | undefined
   let view: View | null = null
-  let timer: number | undefined
   let pending: number | undefined
   let previous = ""
   let stopped = false
-  let revision = 0
 
   let panelPost: XPostId | undefined
   const hide = () => {
@@ -92,7 +100,7 @@ export const mount = (settings: OverlaySettings) => {
   }
   const close = () => {
     panelPost = undefined
-    controller?.abort()
+    opening(Effect.void)
     panel?.remove()
     panel = undefined
   }
@@ -121,22 +129,15 @@ export const mount = (settings: OverlaySettings) => {
     }
     close()
     panelPost = postId
-    controller = new AbortController()
     panel = hostAt(document.body)
     dock()
-    const { signal } = controller
     const { root } = panel
-    const show = (result: View | null) => {
-      if (signal.aborted || isPrivatePage(location.pathname)) return
-      if (result) {
-        root.render(<AskPanel postId={postId} view={result} close={hide} signal={signal} />)
-        return
-      }
-
+    const show = (result: View) => root.render(<AskPanel postId={postId} view={result} close={hide} />)
+    const explain = (problem: string) => {
       panelPost = undefined
       root.render(
         <div className="rounded-xl border border-border bg-bg p-4 text-sm text-fg shadow-menu">
-          <p role="alert">Couldn’t connect to tide. Check the extension connection.</p>
+          <p role="alert">{problem}</p>
           <div className="mt-3 flex gap-4">
             <button type="button" onClick={() => open(postId)}>Try again</button>
             <button type="button" onClick={close}>Close</button>
@@ -148,7 +149,19 @@ export const mount = (settings: OverlaySettings) => {
     if (view) return show(view)
 
     root.render(<p role="status" className="rounded-xl bg-bg p-4 text-sm text-fg">Connecting to tide…</p>)
-    void ask({ type: "overlayRead", postIds: [], handles: [] }).then(show, () => show(null))
+    opening(
+      ask({ type: "overlayRead", postIds: [], handles: [] }).pipe(
+        Effect.match({
+          onFailure: (error) => problemWords(error),
+          onSuccess: (result) => result ?? "Couldn’t connect to tide. Check the extension connection."
+        }),
+        Effect.map((result) => {
+          if (isPrivatePage(location.pathname)) return
+          if (typeof result === "string") explain(result)
+          else show(result)
+        })
+      )
+    )
   }
 
   // Renders `node` in the host at `anchor` unless that host already shows what `key` names.
@@ -277,32 +290,27 @@ export const mount = (settings: OverlaySettings) => {
     const key = visible.size === 0 ? "" : JSON.stringify(request)
     if (previous === key) return
     previous = key
-    const mine = ++revision
-    clearTimeout(timer)
-    if (!key) return
-    timer = window.setTimeout(() => {
-      if (stopped || isPrivatePage(location.pathname)) return
-      void ask(request).then((answer) => {
-        if (stopped || mine !== revision || isPrivatePage(location.pathname)) return
-        view = answer
-        schedule()
-      }, () => {
-        if (stopped || mine !== revision) return
-        view = null
-        schedule()
-      })
-    }, 300)
+    reading(key ? read(request) : Effect.void)
   }
+  // Waits for the scrolling to stop, then asks what tide knows. While it can't answer, the page shows what needs none.
+  const read = (request: OverlayRead) =>
+    Effect.gen(function*() {
+      yield* Effect.sleep("300 millis")
+      if (isPrivatePage(location.pathname)) return
+      const answer = yield* ask(request).pipe(Effect.orElseSucceed(() => null))
+      if (isPrivatePage(location.pathname)) return
+      view = answer
+      schedule()
+    })
   // X changes the page many times a second while scrolling: the overlay looks once they settle.
   const schedule = () => {
     if (!stopped && pending === undefined) pending = window.setTimeout(refresh, SETTLE_MS)
   }
   const clear = () => {
-    revision++
     previous = ""
     view = null
     close()
-    clearTimeout(timer)
+    reading(Effect.void)
     for (const host of hosts.values()) host.remove()
     hosts.clear()
     rendered.clear()
@@ -374,3 +382,19 @@ export const mount = (settings: OverlaySettings) => {
     clear()
   }
 }
+
+/**
+ * Shows what `settings` turn on in X's page until the scope closes, then leaves the page as X made it. On private pages
+ * nothing is read, shown or sent.
+ * @stability unstable
+ * @category constructors
+ * @since 0.0.1
+ */
+export const mount = Effect.fnUntraced(function*(settings: OverlaySettings) {
+  const reading = yield* FiberHandle.makeRuntime<never>()
+  const opening = yield* FiberHandle.makeRuntime<never>()
+  yield* Effect.acquireRelease(
+    Effect.sync(() => place(settings, reading, opening)),
+    (remove) => Effect.sync(remove)
+  )
+})

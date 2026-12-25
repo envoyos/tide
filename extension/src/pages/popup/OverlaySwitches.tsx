@@ -1,34 +1,36 @@
+import { useAtom } from "@effect/atom-react/Hooks"
 import { Label } from "@envoyos/tide-ui/label"
 import { Switch } from "@envoyos/tide-ui/switch"
-import { useCallback, useEffect, useState } from "react"
-import { type OverlaySettings, readSettings, writeSettings } from "../../platform/Settings.ts"
+import { useCallback } from "react"
+import type { OverlaySettings } from "../../platform/Settings.ts"
+import { changeSettingsAtom } from "../atoms.ts"
+import { Problem } from "../Problem.tsx"
 
 const PARTS = { on: "tide in X", dots: "Dots", ask: "Ask", check: "Check", badges: "Badges" } as const
 
-export function OverlaySwitches({ offline }: { readonly offline: boolean }) {
-  const [settings, setSettings] = useState<OverlaySettings | null>(null)
-  useEffect(() => {
-    void readSettings().then(({ overlay }) => setSettings(overlay))
-  }, [])
-  const change = useCallback((name: keyof OverlaySettings, on: boolean) => {
-    if (settings === null) return
-    const overlay = { ...settings, [name]: on }
-    setSettings(overlay)
-    void writeSettings({ overlay })
-  }, [settings])
+/** What tide shows inside X, piece by piece; all off while offline. */
+export function OverlaySwitches({ overlay, offline }: {
+  readonly overlay: OverlaySettings
+  readonly offline: boolean
+}) {
+  const [changed, setSettings] = useAtom(changeSettingsAtom("overlay"))
+  const change = useCallback(
+    (name: keyof OverlaySettings, on: boolean) => setSettings({ overlay: { [name]: on } }),
+    [setSettings]
+  )
 
-  if (settings === null) return null
   return (
     <section aria-label="tide in X" className="flex flex-wrap gap-x-3 gap-y-2">
       {(Object.keys(PARTS) as Array<keyof OverlaySettings>).map((name) => (
         <OverlaySwitch
           key={name}
           name={name}
-          checked={!offline && settings.on && settings[name]}
-          disabled={offline || (name !== "on" && !settings.on)}
+          checked={!offline && overlay.on && overlay[name]}
+          disabled={offline || (name !== "on" && !overlay.on)}
           onChange={change}
         />
       ))}
+      <Problem title="That change wasn't saved" result={changed} />
     </section>
   )
 }

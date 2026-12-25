@@ -1,42 +1,26 @@
+import { useAtom } from "@effect/atom-react/Hooks"
 import type { DraftNote } from "@envoyos/tide-domain/api/AskApi"
 import { Button } from "@envoyos/tide-ui/button"
 import { CheckNotes } from "@envoyos/tide-ui/tide/overlay/check-notes"
+import * as Option from "effect/Option"
+import * as AsyncResult from "effect/reactivity/AsyncResult"
+import * as Atom from "effect/reactivity/Atom"
 import { useCallback, useState } from "react"
-import { ask } from "../../protocol/Messages.ts"
-import { allowed, editorFor } from "./Selectors.ts"
+import { checkDraft } from "./DraftCheck.ts"
+import { problemOf } from "./Problem.ts"
 
 export function Check({ button }: { readonly button: Element }) {
-  const [notes, setNotes] = useState<ReadonlyArray<DraftNote>>([])
-  const [busy, setBusy] = useState(false)
-  const [status, setStatus] = useState("")
-  const dismiss = useCallback((index: number) => setNotes((all) => all.filter((_, i) => i !== index)), [])
-  const clear = useCallback(() => setStatus(""), [])
-  const check = useCallback(async () => {
-    if (!allowed(button)) return
-    const editor = editorFor(button)
-    if (!editor) return
-    const text = editor.innerText.trim()
-    setNotes([])
-    if (!text) return setStatus("Write something first.")
-    if (text.length > 25000) return setStatus("Check up to 25,000 characters at a time.")
-    setBusy(true)
-    setStatus("")
-    try {
-      const view = await ask({ type: "overlayRead", postIds: [], handles: [] })
-      if (!allowed(button) || !allowed(editor)) return
-      const account = view?.viewer ?? (view?.accounts.length === 1 ? view.accounts[0]?.id : null)
-      if (!account) return setStatus("Open the account in tide before checking this draft.")
-      const answer = await ask({ type: "askCheck", account, text })
-      if (!answer) return setStatus("Couldn't reach tide.")
-      if ("problem" in answer) return setStatus(answer.problem)
-      setNotes(answer.notes)
-      if (!answer.notes.length) setStatus("No notes on this draft.")
-    } catch {
-      setStatus("Couldn't reach tide.")
-    } finally {
-      setBusy(false)
-    }
-  }, [button])
+  const [checkAtom] = useState(() => Atom.fn(checkDraft))
+  const [result, run] = useAtom(checkAtom)
+  const [dismissed, setDismissed] = useState<ReadonlySet<DraftNote>>(new Set())
+  const busy = result.waiting
+  const checked = busy ? null : Option.getOrNull(AsyncResult.value(result))
+  const problem = problemOf(result)
+  const status = problem ?? checked?.status
+  const notes = problem === null ? (checked?.notes ?? []).filter((note) => !dismissed.has(note)) : []
+  const dismiss = (index: number) => setDismissed(new Set([...dismissed, ...notes.slice(index, index + 1)]))
+  const clear = useCallback(() => run(Atom.Reset), [run])
+  const check = useCallback(() => run(button), [button, run])
   return (
     <div className="relative mr-2">
       <Button size="sm" variant="outline" onClick={check} disabled={busy}>

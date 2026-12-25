@@ -8,7 +8,8 @@ import * as Layer from "effect/Layer"
 import { recordBytes } from "../background/Batches.ts"
 import type { CaptureRecord } from "../capture/PageRecord.ts"
 import { publicPartOf } from "../capture/Privacy.ts"
-import { committed, openDatabase, result } from "../platform/IndexedDb.ts"
+import { advance, database, result } from "../platform/IndexedDb.ts"
+import type { StorageError } from "../platform/StorageError.ts"
 
 interface ArchivedRow {
   readonly seq?: number
@@ -44,23 +45,25 @@ const STATS = "stats"
 const NO_TOTALS: TotalsRow = { key: "totals", records: 0, bytes: 0 }
 
 const open = (name: string) =>
-  openDatabase(name, 1, (db) => {
+  database(name, 1, (db) => {
     db.createObjectStore(RECORDS, { keyPath: "seq", autoIncrement: true }).createIndex("capturedAt", "capturedAt")
     db.createObjectStore(STATS, { keyPath: "key" })
   })
 
-/** The local archive. As with the queue, failures of IndexedDB itself are defects. */
+/** The local archive. As with the queue, a change that fails with a `StorageError` changed nothing. */
 export class Archive extends Context.Service<Archive, {
   /** Keeps `records`; `pinned` ones (captured offline) outlive the keep-local duration. */
-  readonly add: (records: ReadonlyArray<CaptureRecord>, pinned: boolean) => Effect.Effect<void>
+  readonly add: (records: ReadonlyArray<CaptureRecord>, pinned: boolean) => Effect.Effect<void, StorageError>
   /**
    * Removes the records that aren't pinned and were captured before `before`, then the oldest of the rest until the
    * archive holds at most `maxBytes` (or only pinned records), and returns how many went.
    */
-  readonly prune: (limits: { readonly before: number; readonly maxBytes: number }) => Effect.Effect<number>
+  readonly prune: (
+    limits: { readonly before: number; readonly maxBytes: number }
+  ) => Effect.Effect<number, StorageError>
   /** Removes every record. */
-  readonly clear: Effect.Effect<void>
-  readonly totals: Effect.Effect<{ readonly records: number; readonly bytes: number }>
+  readonly clear: Effect.Effect<void, StorageError>
+  readonly totals: Effect.Effect<{ readonly records: number; readonly bytes: number }, StorageError>
   /**
    * The records captured from `from` to `to` (inclusive), oldest first, starting after `after`: up to `limit` read,
    * of which only X account `viewerId`'s when one is given, and never what names a private page (so a page can be
@@ -72,26 +75,14 @@ export class Archive extends Context.Service<Archive, {
     readonly viewerId: string | null
     readonly after: ArchivePosition | null
     readonly limit: number
-  }) => Effect.Effect<ArchivePage>
+  }) => Effect.Effect<ArchivePage, StorageError>
 }>()("@envoyos/tide-extension/Archive") {
   /** The archive in IndexedDB database `name` (`tide-archive` in the extension; a fresh one per test). */
   static readonly layerAt = (name: string) =>
     Layer.effect(
       Archive,
       Effect.gen(function*() {
-        const db = yield* Effect.promise(() => open(name))
-        yield* Effect.addFinalizer(() => Effect.sync(() => db.close()))
-
-        const transact = <A>(
-          stores: ReadonlyArray<string>,
-          mode: IDBTransactionMode,
-          run: (transaction: IDBTransaction) => Promise<A>
-        ) =>
-          Effect.promise(async () => {
-            const transaction = db.transaction([...stores], mode)
-            const [value] = await Promise.all([run(transaction), committed(transaction)])
-            return value
-          })
+        const { transact } = yield* open(name)
 
         const totalsOf = async (stats: IDBObjectStore) =>
           ((await result(stats.get("totals"))) as TotalsRow | undefined) ?? NO_TOTALS
@@ -129,8 +120,7 @@ export class Archive extends Context.Service<Archive, {
                   dropped += 1
                   bytes -= row.bytes
                 }
-                cursor.continue()
-                cursor = await result(cursor.request as IDBRequest<IDBCursorWithValue | null>)
+                cursor = await advance(cursor)
               }
               if (dropped > 0) stats.put({ ...totals, records: totals.records - dropped, bytes })
               return dropped
@@ -179,8 +169,7 @@ export class Archive extends Context.Service<Archive, {
                 ? publicPartOf(row.record)
                 : undefined
               if (record !== undefined) records.push(record)
-              cursor.continue()
-              cursor = await result(cursor.request as IDBRequest<IDBCursorWithValue | null>)
+              cursor = await advance(cursor)
             }
             return { records, next: cursor === null ? null : last }
           })

@@ -1,6 +1,7 @@
 import { afterEach, assert, beforeEach, describe, it, vi } from "@effect/vitest"
 import { AngleId } from "@envoyos/tide-domain/ask/Angles"
 import type { XPostId } from "@envoyos/tide-domain/Ids"
+import * as Effect from "effect/Effect"
 import { fill } from "../../../../src/content/overlay/Composer.ts"
 import home from "../../../fixtures/x/home.html?raw"
 import reply from "../../../fixtures/x/reply.html?raw"
@@ -13,31 +14,35 @@ beforeEach(() => {
 afterEach(() => page.remove())
 
 describe("Use", () => {
-  it("copies the angle if X refuses the insertion", async () => {
-    const copied = vi.spyOn(navigator.clipboard, "writeText")
-    try {
-      page.querySelector("[data-testid='reply']")!.addEventListener("click", () => {
-        page.insertAdjacentHTML("beforeend", reply)
-        page.querySelector("[role=dialog] [contenteditable]")!.addEventListener(
-          "beforeinput",
-          (event) => event.preventDefault()
-        )
-      })
-      await fill(
-        "42" as XPostId,
-        { kind: "reply", id: AngleId.make("call_1:0"), text: "Copy me.", why: "An example" },
-        new AbortController().signal
-      )
-      assert.deepStrictEqual(copied.mock.calls, [["Copy me."]])
-      assert.strictEqual(page.querySelector("[role=dialog] [contenteditable]")!.textContent, "")
-    } finally {
-      copied.mockRestore()
-    }
-  })
+  it.live(
+    "copies the angle if X refuses the insertion",
+    Effect.fnUntraced(function*() {
+      const copied = vi.spyOn(navigator.clipboard, "writeText")
+      try {
+        page.querySelector("[data-testid='reply']")!.addEventListener("click", () => {
+          page.insertAdjacentHTML("beforeend", reply)
+          page.querySelector("[role=dialog] [contenteditable]")!.addEventListener(
+            "beforeinput",
+            (event) => event.preventDefault()
+          )
+        })
+        yield* fill("42" as XPostId, {
+          kind: "reply",
+          id: AngleId.make("call_1:0"),
+          text: "Copy me.",
+          why: "An example"
+        })
+        assert.deepStrictEqual(copied.mock.calls, [["Copy me."]])
+        assert.strictEqual(page.querySelector("[role=dialog] [contenteditable]")!.textContent, "")
+      } finally {
+        copied.mockRestore()
+      }
+    })
+  )
 
-  it.each(["reply", "quote"] as const)(
+  it.live.each(["reply", "quote"] as const)(
     "fills a new %s, leaving the existing draft and all submit buttons alone",
-    async (kind) => {
+    Effect.fnUntraced(function*(kind) {
       const controller = new AbortController()
       const submitted: Array<string> = []
       const open = () => page.insertAdjacentHTML("beforeend", reply)
@@ -55,11 +60,7 @@ describe("Use", () => {
         quote.addEventListener("click", open)
       })
 
-      await fill(
-        "42" as XPostId,
-        { kind, id: AngleId.make("call_1:0"), text: "Here is one way.", why: "An example" },
-        controller.signal
-      )
+      yield* fill("42" as XPostId, { kind, id: AngleId.make("call_1:0"), text: "Here is one way.", why: "An example" })
       controller.abort()
 
       assert.deepStrictEqual(
@@ -67,6 +68,6 @@ describe("Use", () => {
         ["My own draft", "Private", "Here is one way."]
       )
       assert.deepStrictEqual(submitted, [])
-    }
+    })
   )
 })

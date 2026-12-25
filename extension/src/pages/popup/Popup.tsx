@@ -1,26 +1,23 @@
+import { useAtomValue } from "@effect/atom-react/Hooks"
 import { Badge } from "@envoyos/tide-ui/badge"
-import { Button } from "@envoyos/tide-ui/button"
 import { numbers } from "@envoyos/tide-ui/format"
-import { Label } from "@envoyos/tide-ui/label"
-import { Switch } from "@envoyos/tide-ui/switch"
 import { Lockup } from "@envoyos/tide-ui/tide/logo"
-import { DownloadIcon, ExternalLinkIcon, Link2Icon, RefreshCwIcon, SettingsIcon, TriangleAlertIcon } from "lucide-react"
-import { useCallback, useEffect, useState } from "react"
-import { readSettings, writeSettings } from "../../platform/Settings.ts"
+import * as Option from "effect/Option"
+import * as AsyncResult from "effect/reactivity/AsyncResult"
+import { TriangleAlertIcon } from "lucide-react"
+import { useState } from "react"
 import { allOf } from "../../protocol/Counts.ts"
-import { ask } from "../../protocol/Messages.ts"
 import { needsPairing, type Status } from "../../protocol/Status.ts"
+import { pageAtom, repairingAtom } from "../atoms.ts"
 import { installation } from "../Installation.ts"
-import { useStatus } from "../useStatus.ts"
+import { CaptureProblem, Problem } from "../Problem.tsx"
 import { driftOf, stateOf, whenOf } from "../Wording.ts"
 import { Accounts } from "./Accounts.tsx"
 import { Activity } from "./Activity.tsx"
 import { Connect } from "./Connect.tsx"
 import { Figures } from "./Figures.tsx"
+import { Footer } from "./Footer.tsx"
 import { OverlaySwitches } from "./OverlaySwitches.tsx"
-
-const openSettings = () => void chrome.runtime.openOptionsPage()
-const openDownload = () => void chrome.tabs.create({ url: chrome.runtime.getURL("options.html#download") })
 
 // What happens to captures, in a sentence: kept here while offline, else what waits and when the last upload was.
 const uploadsOf = (status: Status, now: number): string => {
@@ -37,43 +34,20 @@ const uploadsOf = (status: Status, now: number): string => {
 }
 
 export function Popup() {
-  const [read, update] = useStatus()
-  const [serverUrl, setServerUrl] = useState<string | null>(null)
-  const [syncing, setSyncing] = useState(false)
-  // Pairing again, by choice: another address, or a new code. On a phone there may be no options page to do it in.
-  const [repairing, setRepairing] = useState(false)
+  const page = useAtomValue(pageAtom)
+  const repairing = useAtomValue(repairingAtom)
   // The X account whose numbers show: `undefined` for all of them.
   const [selected, setSelected] = useState<string | null | undefined>(undefined)
 
-  useEffect(() => {
-    void readSettings().then((settings) => setServerUrl(settings.serverUrl))
-  }, [])
-
-  const sync = useCallback(() => {
-    setSyncing(true)
-    ask({ type: "sync" }).then(update).finally(() => setSyncing(false))
-  }, [update])
-
-  const set = useCallback(
-    (changes: { readonly paused?: boolean; readonly offline?: boolean }) =>
-      void writeSettings(changes).then(() => ask({ type: "status" })).then(update),
-    [update]
-  )
-  const pause = useCallback((paused: boolean) => set({ paused }), [set])
-  const identity = installation(read && !read.status.offline && read.status.identity ? serverUrl : null)
-  const openTide = useCallback(() => {
-    if (identity) void chrome.tabs.create({ url: identity.origin })
-  }, [identity])
-  const goOffline = useCallback((offline: boolean) => set({ offline }), [set])
-  const repair = useCallback(() => setRepairing((now) => !now), [])
-  const paired = useCallback(() => {
-    setRepairing(false)
-    void readSettings().then((settings) => setServerUrl(settings.serverUrl))
-    void ask({ type: "status" }).then(update)
-  }, [update])
-
-  if (read === null) return <main className="h-[520px] w-[380px] max-w-full bg-bg" />
-  const { now, status } = read
+  const ready = Option.getOrNull(AsyncResult.value(page))
+  if (ready === null) {
+    return (
+      <main className="h-[520px] w-[380px] max-w-full bg-bg p-4 text-fg">
+        <Problem result={page} />
+      </main>
+    )
+  }
+  const { read: { now, status }, settings } = ready
 
   const state = stateOf(status, now)
   const account = status.today.find((today) => today.viewerId === selected)
@@ -81,9 +55,12 @@ export function Popup() {
   const connected = status.connection !== "none"
   const pairing = repairing || (needsPairing(status) && !status.offline)
   const drift = driftOf(shown.counts)
+  const identity = installation(!status.offline && status.identity ? settings.serverUrl : null)
 
   return (
     <main className="flex w-[380px] max-w-full flex-col gap-4 bg-bg p-4 text-fg">
+      <CaptureProblem reason={status.captureFailure} />
+
       <header className="flex flex-col gap-1.5">
         <div className="flex items-center justify-between gap-3">
           <Lockup size="sm" />
@@ -93,10 +70,10 @@ export function Popup() {
         {state.detail !== null && <p className="text-[13px] text-fg-muted">{state.detail}</p>}
       </header>
 
-      {pairing && serverUrl !== null && (
+      {pairing && (
         <section aria-labelledby="connect-heading" className="flex flex-col gap-3 rounded-xl p-4 shadow-hairline">
           <h2 id="connect-heading" className="text-[15px] font-semibold">Connect to tide</h2>
-          <Connect serverUrl={serverUrl} onPaired={paired} />
+          <Connect serverUrl={settings.serverUrl} />
         </section>
       )}
 
@@ -124,56 +101,9 @@ export function Popup() {
 
       <p className="text-[13px] text-fg-muted">{uploadsOf(status, now)}</p>
 
-      {connected && <OverlaySwitches offline={status.offline} />}
+      {connected && <OverlaySwitches overlay={settings.overlay} offline={settings.offline} />}
 
-      <footer className="-mx-4 -mb-4 flex items-center justify-between gap-2 border-t border-border px-4 py-2.5">
-        <div className="flex items-center gap-4">
-          <Label className="text-[13px]">
-            <Switch checked={status.paused} onCheckedChange={pause} size="sm" />
-            Pause
-          </Label>
-          <Label className="text-[13px]">
-            <Switch checked={status.offline} onCheckedChange={goOffline} size="sm" />
-            Offline
-          </Label>
-        </div>
-        <div className="flex items-center">
-          <Button variant="ghost" size="icon-sm" aria-label="Download" onClick={openDownload}>
-            <DownloadIcon />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label="Upload now"
-            disabled={syncing || !connected || status.offline}
-            onClick={sync}
-          >
-            <RefreshCwIcon className={syncing ? "motion-safe:animate-spin" : undefined} />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label="Pair again"
-            aria-pressed={repairing}
-            onClick={repair}
-          >
-            <Link2Icon />
-          </Button>
-          <Button variant="ghost" size="icon-sm" aria-label="Settings" onClick={openSettings}>
-            <SettingsIcon />
-          </Button>
-          {identity && connected && (
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label={"Open " + identity.app}
-              onClick={openTide}
-            >
-              <ExternalLinkIcon />
-            </Button>
-          )}
-        </div>
-      </footer>
+      <Footer settings={settings} connected={connected} identity={identity} />
     </main>
   )
 }

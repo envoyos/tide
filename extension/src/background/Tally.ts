@@ -6,7 +6,8 @@ import * as Effect from "effect/Effect"
 import * as Layer from "effect/Layer"
 import { dayOf } from "../capture/Day.ts"
 import type { CaptureRecord } from "../capture/PageRecord.ts"
-import { committed, openDatabase, result } from "../platform/IndexedDb.ts"
+import { database, result } from "../platform/IndexedDb.ts"
+import type { StorageError } from "../platform/StorageError.ts"
 import {
   addCounts,
   type Counts,
@@ -37,7 +38,7 @@ const KINDS: ReadonlyArray<DistinctKind> = ["posts", "people", "articles", "medi
 const minuteKey = (minute: number) => String(minute).padStart(10, "0")
 
 const open = (name: string) =>
-  openDatabase(name, 1, (db) => {
+  database(name, 1, (db) => {
     db.createObjectStore(MINUTES, { keyPath: "key" })
     db.createObjectStore(IDS)
     db.createObjectStore(VIEWERS, { keyPath: "viewerId" })
@@ -66,32 +67,20 @@ export class Tally extends Context.Service<Tally, {
     records: ReadonlyArray<CaptureRecord>,
     handle: string | null,
     offsetMinutes: number
-  ) => Effect.Effect<void>
+  ) => Effect.Effect<void, StorageError>
   /** Every minute counted from `from` on. */
-  readonly since: (from: number) => Effect.Effect<ReadonlyArray<MinuteCounts>>
+  readonly since: (from: number) => Effect.Effect<ReadonlyArray<MinuteCounts>, StorageError>
   /** Each X account signed in that a capture named: its own profile in a response, or the handle the page showed. */
-  readonly viewers: Effect.Effect<ReadonlyMap<string, Viewer>>
+  readonly viewers: Effect.Effect<ReadonlyMap<string, Viewer>, StorageError>
   /** Forgets the minutes before `before`, and the ids of days before `day` (`YYYY-MM-DD`). */
-  readonly prune: (before: number, day: string) => Effect.Effect<void>
+  readonly prune: (before: number, day: string) => Effect.Effect<void, StorageError>
 }>()("@envoyos/tide-extension/Tally") {
   /** The tally in IndexedDB database `name` (`tide-tally` in the extension; a fresh one per test). */
   static readonly layerAt = (name: string) =>
     Layer.effect(
       Tally,
       Effect.gen(function*() {
-        const db = yield* Effect.promise(() => open(name))
-        yield* Effect.addFinalizer(() => Effect.sync(() => db.close()))
-
-        const transact = <A>(
-          stores: ReadonlyArray<string>,
-          mode: IDBTransactionMode,
-          run: (transaction: IDBTransaction) => Promise<A>
-        ) =>
-          Effect.promise(async () => {
-            const transaction = db.transaction([...stores], mode)
-            const [value] = await Promise.all([run(transaction), committed(transaction)])
-            return value
-          })
+        const { transact } = yield* open(name)
 
         const add = Effect.fn("Tally.add")(function*(
           records: ReadonlyArray<CaptureRecord>,

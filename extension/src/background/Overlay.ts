@@ -11,7 +11,8 @@ import * as Request from "effect/Request"
 import * as RequestResolver from "effect/RequestResolver"
 import * as Schema from "effect/Schema"
 import * as Stream from "effect/Stream"
-import { readSettings, serverOrigin } from "../platform/Settings.ts"
+import { serverOrigin, SettingsStore } from "../platform/Settings.ts"
+import type { StorageError } from "../platform/StorageError.ts"
 import type {
   CheckAnswer,
   CheckRequest,
@@ -54,10 +55,10 @@ const problemOf = (error: { readonly _tag: string }) => {
 const off = "tide in X is off or disconnected."
 
 export class Overlay extends Context.Service<Overlay, {
-  readonly history: (input: ResumeRequest) => Effect.Effect<ResumeAnswer>
-  readonly read: (query: OverlayRead) => Effect.Effect<View | null>
-  readonly check: (input: CheckRequest) => Effect.Effect<CheckAnswer>
-  readonly keep: (input: KeepRequest) => Effect.Effect<KeepAnswer>
+  readonly history: (input: ResumeRequest) => Effect.Effect<ResumeAnswer, StorageError>
+  readonly read: (query: OverlayRead) => Effect.Effect<View | null, StorageError>
+  readonly check: (input: CheckRequest) => Effect.Effect<CheckAnswer, StorageError>
+  readonly keep: (input: KeepRequest) => Effect.Effect<KeepAnswer, StorageError>
   readonly turn: (input: Turn, send: (reply: Reply) => void) => Effect.Effect<void>
 }>()("@envoyos/tide-extension/Overlay") {
   static readonly layer = Layer.effect(
@@ -65,8 +66,9 @@ export class Overlay extends Context.Service<Overlay, {
     Effect.gen(function*() {
       const uploader = yield* Uploader
       const tide = yield* Tide
+      const settingsStore = yield* SettingsStore
       const enabled = Effect.fnUntraced(function*(part: "read" | "ask" | "check") {
-        const settings = yield* Effect.promise(readSettings)
+        const settings = yield* settingsStore.read
         if (settings.offline || !settings.overlay.on || (part !== "read" && !settings.overlay[part])) return null
         const paired = yield* uploader.current
         if (
@@ -77,7 +79,8 @@ export class Overlay extends Context.Service<Overlay, {
 
       // The key includes the pairing id. Even a change of owner during the batch delay can't mix two users' reads.
       const cache = yield* RequestResolver.make<Lookup>(Effect.fnUntraced(function*(entries) {
-        const current = yield* enabled("read")
+        // The read that asked has just checked the same settings: failing now shows as nothing known.
+        const current = yield* Effect.orElseSucceed(enabled("read"), () => null)
         const active = entries.filter(({ request }) => request.connection === current?.id)
         let answer: OverlayAnswer | null = null
         if (current && active.length) {
@@ -86,7 +89,8 @@ export class Overlay extends Context.Service<Overlay, {
             active.filter(({ request }) => request.kind === kind).map(({ request }) => request.value)
           const query = { postIds: values("post").filter(Schema.is(XPostId)), handles: values("person") }
           answer = yield* client.overlay.read({ query }).pipe(
-            Effect.catch(() => Effect.succeed(null))
+            Effect.tapError((error) => Effect.logDebug("tide didn't answer what the overlay asked", error)),
+            Effect.orElseSucceed(() => null)
           )
         }
         for (const entry of entries) {
@@ -216,12 +220,12 @@ export class Overlay extends Context.Service<Overlay, {
       })
 
       const turn = Effect.fn("Overlay.turn")(function*(input: Turn, send: (reply: Reply) => void) {
-        const current = yield* enabled("ask")
-        if (!current) return send({ type: "problem", problem: off })
-        yield* uploader.sync(true)
-        if ((yield* enabled("ask"))?.id !== current.id) return send({ type: "problem", problem: off })
-        const client = yield* tide.client(current.connection)
         yield* Effect.gen(function*() {
+          const current = yield* enabled("ask")
+          if (!current) return send({ type: "problem", problem: off })
+          yield* uploader.sync(true)
+          if ((yield* enabled("ask"))?.id !== current.id) return send({ type: "problem", problem: off })
+          const client = yield* tide.client(current.connection)
           const id = input.conversationId ??
             (yield* client.ask.start({
               payload: { surface: "extension", account: input.account, subject: { _tag: "Post", postId: input.postId } }

@@ -1,6 +1,6 @@
 import { Switch } from "@envoyos/tide-ui/switch"
 import { type ReactNode, useCallback } from "react"
-import type { Settings } from "../../platform/Settings.ts"
+import type { Settings, SettingsChanges } from "../../platform/Settings.ts"
 
 /** One of the options page's sections: a heading and its rows on a card. */
 export function Section(
@@ -39,7 +39,7 @@ export function SettingSwitch({
 }: {
   readonly settings: Settings
   readonly name: SwitchSetting
-  readonly onChange: (changes: Partial<Settings>) => void
+  readonly onChange: (changes: SettingsChanges) => void
 }) {
   const change = useCallback((on: boolean) => onChange({ [name]: on }), [name, onChange])
   return <Switch checked={settings[name]} onCheckedChange={change} />

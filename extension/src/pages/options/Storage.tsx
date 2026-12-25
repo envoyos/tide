@@ -1,3 +1,4 @@
+import { useAtom } from "@effect/atom-react/Hooks"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -16,8 +17,9 @@ import { Trash2Icon } from "lucide-react"
 import { type ChangeEvent, useCallback, useState } from "react"
 import { ARCHIVE_LIMIT_BYTES } from "../../archive/Archive.ts"
 import type { KeepLocal, Settings } from "../../platform/Settings.ts"
-import { ask } from "../../protocol/Messages.ts"
 import type { Status } from "../../protocol/Status.ts"
+import { changeSettingsAtom, clearAtom } from "../atoms.ts"
+import { CaptureProblem, Problem } from "../Problem.tsx"
 import { Section, SettingSwitch, SwitchRow } from "./Section.tsx"
 
 const KEEP: ReadonlyArray<{ readonly value: KeepLocal; readonly label: string }> = [
@@ -32,30 +34,23 @@ const CLEAR_ICON = <Trash2Icon />
 const isKeepLocal = (value: string): value is KeepLocal => KEEP.some((keep) => keep.value === value)
 
 /** Offline mode, how long captures stay on this computer, and what they take up. */
-export function Storage({
-  settings,
-  status,
-  onChange,
-  onStatus
-}: {
-  readonly settings: Settings
-  readonly status: Status
-  readonly onChange: (changes: Partial<Settings>) => void
-  readonly onStatus: (status: Status) => void
-}) {
+export function Storage({ settings, status }: { readonly settings: Settings; readonly status: Status }) {
+  const [changed, change] = useAtom(changeSettingsAtom("storage"))
+  const [cleared, startClear] = useAtom(clearAtom)
   const [confirming, setConfirming] = useState(false)
 
   const keep = useCallback((event: ChangeEvent<HTMLSelectElement>) => {
-    if (isKeepLocal(event.target.value)) onChange({ keepLocal: event.target.value })
-  }, [onChange])
+    if (isKeepLocal(event.target.value)) change({ keepLocal: event.target.value })
+  }, [change])
 
   const confirm = useCallback(() => setConfirming(true), [])
-  const clear = useCallback(() => ask({ type: "clear" }).then(onStatus), [onStatus])
+  const clear = useCallback(() => startClear(), [startClear])
 
   return (
     <Section title="On this computer">
+      <CaptureProblem reason={status.captureFailure} />
       <SwitchRow label="Offline" detail="Upload nothing. Keep every capture here until cleared.">
-        <SettingSwitch settings={settings} name="offline" onChange={onChange} />
+        <SettingSwitch settings={settings} name="offline" onChange={change} />
       </SwitchRow>
       <Field>
         <FieldLabel>Keep captures here</FieldLabel>
@@ -68,6 +63,7 @@ export function Storage({
           Off by default: uploads are kept in Tide. Up to {numbers.bytes(ARCHIVE_LIMIT_BYTES)}, the oldest go first.
         </FieldDescription>
       </Field>
+      <Problem title="That change wasn't saved" result={changed} />
       <div className="flex items-center justify-between gap-4">
         <p className="text-sm">
           {numbers.number(status.kept.records)} captures,{" "}
@@ -76,12 +72,13 @@ export function Storage({
         <Button
           variant="danger-soft"
           size="sm"
-          disabled={status.kept.records === 0}
+          disabled={cleared.waiting || status.kept.records === 0}
           onClick={confirm}
         >
           Clear
         </Button>
       </div>
+      <Problem title="Nothing was cleared" result={cleared} />
       <AlertDialog open={confirming} onOpenChange={setConfirming}>
         <AlertDialogContent>
           <AlertDialogHeader icon={CLEAR_ICON}>

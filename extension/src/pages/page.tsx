@@ -1,5 +1,6 @@
 // Mounts one of the extension's pages: the system's light or dark theme (extension pages can't run an inline boot
-// script), and the page itself.
+// script), the registry its atoms live in, and the page itself.
+import { RegistryProvider } from "@effect/atom-react/RegistryContext"
 import { type ReactNode, StrictMode } from "react"
 import { createRoot } from "react-dom/client"
 import "./styles.css"
@@ -12,5 +13,9 @@ export const mount = (page: ReactNode) => {
   }
   apply()
   dark.addEventListener("change", apply)
-  createRoot(document.getElementById("app")!).render(<StrictMode>{page}</StrictMode>)
+  createRoot(document.getElementById("app")!).render(
+    <StrictMode>
+      <RegistryProvider>{page}</RegistryProvider>
+    </StrictMode>
+  )
 }

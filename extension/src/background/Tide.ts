@@ -9,21 +9,27 @@ import * as FetchHttpClient from "effect/http/FetchHttpClient"
 import * as HttpClient from "effect/http/HttpClient"
 import * as HttpClientRequest from "effect/http/HttpClientRequest"
 import * as Layer from "effect/Layer"
+import type * as Redacted from "effect/Redacted"
+import * as Schema from "effect/Schema"
 
 /** Where tide is and the device token to call it with. */
-export interface Connection {
-  readonly serverUrl: string
-  readonly token: string
-}
+export const Connection = Schema.Struct({
+  serverUrl: Schema.String,
+  token: Schema.RedactedFromValue(Schema.String, { label: "device token" })
+})
 
-const makeClient = (serverUrl: string, token: string | null) =>
+export type Connection = typeof Connection.Type
+
+const makeClient = (serverUrl: string, token: Redacted.Redacted<string> | null) =>
   HttpApiClient.make(TideApi, {
     baseUrl: serverUrl,
-    transformClient: HttpClient.mapRequest(HttpClientRequest.setHeaders({
-      ...(token === null ? {} : { authorization: `Bearer ${token}` }),
-      ...(typeof chrome === "undefined" ? {} : { "x-tide-extension": "chrome-extension://" + chrome.runtime.id }),
-      [contractVersionHeader]: String(ContractVersion)
-    }))
+    transformClient: HttpClient.mapRequest((request) => {
+      const versioned = HttpClientRequest.setHeaders(request, {
+        ...(typeof chrome === "undefined" ? {} : { "x-tide-extension": "chrome-extension://" + chrome.runtime.id }),
+        [contractVersionHeader]: String(ContractVersion)
+      })
+      return token === null ? versioned : HttpClientRequest.bearerToken(versioned, token)
+    })
   })
 
 /** A typed client of tide's API. */

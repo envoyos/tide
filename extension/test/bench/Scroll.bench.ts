@@ -2,6 +2,9 @@
 // with its action row, counts that tick), scrolled for about five seconds with the overlay off and then on. Chrome's own task
 // and script time come from the DevTools protocol; the difference is the overlay's, scaled to a minute.
 import { assert, it } from "@effect/vitest"
+import * as Effect from "effect/Effect"
+import * as Exit from "effect/Exit"
+import * as Scope from "effect/Scope"
 import { cdp } from "vitest/browser"
 import { mount } from "../../src/content/overlay/Mount.tsx"
 import { TIDE_HOST } from "../../src/content/PostDom.ts"
@@ -81,7 +84,8 @@ const run = async (overlay: boolean) => {
   timeline.dataset["testid"] = "primaryColumn"
   document.body.append(timeline)
   window.scrollTo(0, 0)
-  const stop = overlay ? mount(DEFAULT_SETTINGS.overlay) : undefined
+  const shown = Scope.makeUnsafe()
+  if (overlay) Effect.runSync(Scope.provide(mount(DEFAULT_SETTINGS.overlay), shown))
   const before = await metrics()
   const started = performance.now()
   await scroll(timeline)
@@ -89,7 +93,7 @@ const run = async (overlay: boolean) => {
   const after = await metrics()
   // A broken overlay would cost nothing: it must have placed Ask on the posts on screen.
   if (overlay) assert.isAbove(timeline.querySelectorAll(`[${TIDE_HOST}]`).length, 0)
-  stop?.()
+  Effect.runSync(Scope.close(shown, Exit.void))
   timeline.remove()
   // Seconds of main-thread time per minute of scrolling, in ms.
   const perMinute = (seconds: number) => Math.round((seconds * 60_000 * 1000) / elapsed)
@@ -102,8 +106,10 @@ it("the overlay's main-thread time on a scrolling timeline", async () => {
     chrome: {
       runtime: {
         id: "bench",
-        sendMessage: async (message: { readonly type: string; readonly postIds?: ReadonlyArray<string> }) =>
-          message.type === "overlayRead" ? view(message.postIds ?? []) : null
+        sendMessage: async (message: { readonly type: string; readonly postIds?: ReadonlyArray<string> }) => ({
+          ok: true,
+          value: message.type === "overlayRead" ? view(message.postIds ?? []) : null
+        })
       }
     }
   })

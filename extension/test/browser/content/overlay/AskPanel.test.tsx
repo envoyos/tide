@@ -1,150 +1,179 @@
-import { assert, it } from "@effect/vitest"
+import { RegistryProvider } from "@effect/atom-react/RegistryContext"
+import { afterEach, assert, beforeEach, it, vi } from "@effect/vitest"
 import { AngleId } from "@envoyos/tide-domain/ask/Angles"
 import type { AccountId, ConversationId, XPostId } from "@envoyos/tide-domain/Ids"
-import { act, createElement } from "react"
-import { createRoot } from "react-dom/client"
+import type { ReactNode } from "react"
+import { createRoot, type Root } from "react-dom/client"
+import { page, userEvent } from "vitest/browser"
 import { Actions } from "../../../../src/content/overlay/Actions.tsx"
 import { AskPanel } from "../../../../src/content/overlay/AskPanel.tsx"
 import { DEFAULT_SETTINGS } from "../../../../src/platform/Settings.ts"
-import type { Reply, Turn, View } from "../../../../src/protocol/Overlay.ts"
-
-Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
+import type { Answer, Message } from "../../../../src/protocol/Messages.ts"
+import type { View } from "../../../../src/protocol/Overlay.ts"
+import { stubPorts } from "./Ports.ts"
 
 const id = "account_01m9d3xr80f8dr5gymwqvafe69" as AccountId
-const postId = "42" as XPostId
-const otherThread = "conversation_01m9d3xr80f8dr5gymwqvafe70" as ConversationId
 const other = "account_01m9d3xr80f8dr5gymwqvafe70" as AccountId
+const postId = "42" as XPostId
+const thread = "conversation_01m9d3xr80f8dr5gymwqvafe69" as ConversationId
+const otherThread = "conversation_01m9d3xr80f8dr5gymwqvafe70" as ConversationId
 const view: View = {
   accounts: [{ id, handle: "sam", colour: "#112233" }, { id: other, handle: "alex", colour: "#332211" }],
   viewer: id,
   posts: [{ postId, open: { accountId: id, angle: "A new angle" }, posted: null }],
   people: []
 }
+const empty = { conversationId: null, turns: [], post: null }
+const angle = { id: AngleId.make("angle:1"), kind: "reply", text: "The second option.", why: "Short." } as const
+
+let host: HTMLElement
+let root: Root
+beforeEach(() => {
+  host = document.body.appendChild(document.createElement("div"))
+  root = createRoot(host)
+})
+afterEach(() => {
+  root.unmount()
+  host.remove()
+  vi.unstubAllGlobals()
+})
+
+// The background, answering each message with `answer`, and the ports questions go over.
+const background = (answer: (message: Message) => Answer<unknown>) => {
+  const { connect, ports } = stubPorts()
+  vi.stubGlobal("chrome", { runtime: { connect, sendMessage: async (message: Message) => answer(message) } })
+  return ports
+}
+const render = (node: ReactNode) => root.render(<RegistryProvider>{node}</RegistryProvider>)
+const noop = () => undefined
+const button = (name: string) => page.getByRole("button", { name, exact: true })
+const shows = (text: string) => vi.waitFor(() => assert.include(host.innerText, text))
 
 it("marks only a matching post and opens its Ask panel until Escape", async () => {
-  const host = document.body.appendChild(document.createElement("div"))
-  const root = createRoot(host)
-  const previous = globalThis.chrome
-  Object.assign(globalThis, {
-    chrome: {
-      runtime: {
-        sendMessage: async () => ({
-          conversationId: "prior",
-          turns: [{ id: "1", question: "Saved question", text: "Last answer", angles: [] }],
-          post: null
-        })
-      }
+  background(() => ({
+    ok: true,
+    value: {
+      conversationId: "prior",
+      turns: [{ id: "1", question: "Saved question", text: "Last answer", angles: [] }],
+      post: null
     }
-  })
-  const controller = new AbortController()
-  const close = () => root.render(null)
+  }))
   const onOpen = (selected: XPostId) =>
-    root.render(createElement(AskPanel, { postId: selected, view, close, signal: controller.signal }))
+    render(<AskPanel postId={selected} view={view} close={() => root.render(null)} />)
   const settings = DEFAULT_SETTINGS.overlay
-  try {
-    await act(async () =>
-      root.render(
-        <>
-          {createElement(Actions, { postId, view, settings, onOpen })}
-          {createElement(Actions, { postId: "43" as XPostId, view, settings, onOpen })}
-        </>
-      )
-    )
-    const dots = host.querySelectorAll<HTMLButtonElement>("[data-slot=post-dot] button")
-    assert.deepStrictEqual([...dots].map((dot) => dot.ariaLabel), ["tide suggests answering for @sam: A new angle"])
-    await act(async () => dots[0]!.click())
-    assert.strictEqual(host.querySelector("aside")?.ariaLabel, "Ask tide")
-    assert.include(host.innerText, "Last answer")
-    const picker = host.querySelector<HTMLButtonElement>("[aria-label='Ask as @sam']")!
-    await act(async () => picker.click())
-    assert.strictEqual(picker.ariaExpanded, "true")
-    await act(async () => {
-      window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }))
-    })
-    assert.strictEqual(picker.ariaExpanded, "false")
-    await act(async () => {
-      window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }))
-    })
-    assert.isNull(host.querySelector("aside"))
-  } finally {
-    Object.assign(globalThis, { chrome: previous })
-    act(() => root.unmount())
-    host.remove()
-  }
+  render(
+    <>
+      <Actions postId={postId} view={view} settings={settings} onOpen={onOpen} />
+      <Actions postId={"43" as XPostId} view={view} settings={settings} onOpen={onOpen} />
+    </>
+  )
+  await button("tide suggests answering for @sam: A new angle").click()
+  await shows("Last answer")
+  assert.strictEqual(host.querySelector("aside")?.ariaLabel, "Ask tide")
+  await button("Ask as @sam").click()
+  const picker = host.querySelector("[aria-label='Ask as @sam']")!
+  await vi.waitFor(() => assert.strictEqual(picker.ariaExpanded, "true"))
+  await userEvent.keyboard("{Escape}")
+  await vi.waitFor(() => assert.strictEqual(picker.ariaExpanded, "false"))
+  await userEvent.keyboard("{Escape}")
+  await vi.waitFor(() => assert.isNull(host.querySelector("aside")))
 })
 
 it("shows a partial answer as it streams, then the angle returned by the extension port", async () => {
-  const previous = globalThis.chrome
-  const host = document.body.appendChild(document.createElement("div"))
-  const root = createRoot(host)
-  const turns: Array<Turn> = []
-  const messages = new EventTarget()
-  const deliver = (reply: Reply) => {
-    messages.dispatchEvent(new CustomEvent("reply", { detail: reply }))
-  }
-  Object.assign(globalThis, {
-    chrome: {
-      runtime: {
-        sendMessage: async ({ account }: { account: AccountId }) =>
-          account === other ?
-            ({
-              conversationId: otherThread,
-              turns: [{ id: "2", question: "Earlier question", text: "Earlier reply", angles: [] }],
-              post: null
-            }) :
-            ({ conversationId: null, turns: [], post: { handle: "author", text: "From tide" } }),
-        connect: () => ({
-          onDisconnect: { addListener: () => undefined },
-          onMessage: {
-            addListener: (f: (reply: Reply) => void) =>
-              messages.addEventListener("reply", (event) => f((event as CustomEvent<Reply>).detail))
-          },
-          postMessage: (turn: Turn) => turns.push(turn),
-          disconnect: () => undefined
-        })
+  const ports = background((message) => ({
+    ok: true,
+    value: message.type === "askHistory" && message.account === other
+      ? {
+        conversationId: otherThread,
+        turns: [{ id: "2", question: "Earlier question", text: "Earlier reply", angles: [] }],
+        post: null
       }
-    }
-  })
-  try {
-    await act(async () =>
-      root.render(
-        createElement(AskPanel, { postId, view, close: () => root.render(null), signal: new AbortController().signal })
-      )
-    )
-    await act(async () =>
-      [...host.querySelectorAll("button")].find((b) => b.textContent === "Suggest two replies")!.click()
-    )
-    assert.deepStrictEqual(turns, [{
+      : { conversationId: null, turns: [], post: { handle: "author", text: "From tide" } }
+  }))
+  render(<AskPanel postId={postId} view={view} close={noop} />)
+  await button("Suggest two replies").click()
+  await vi.waitFor(() =>
+    assert.deepStrictEqual(ports.map((port) => port.turn), [{
       account: id,
       postId,
       conversationId: null,
       message: "Suggest two ways to answer this post."
     }])
-    await act(async () => {
-      deliver({ type: "started", id: "conversation_01m9d3xr80f8dr5gymwqvafe69" as ConversationId })
-      deliver({ type: "text", delta: "Try this" })
+  )
+  ports[0]!.deliver({ type: "started", id: thread }, { type: "text", delta: "Try this" })
+  await shows("Try this")
+  ports[0]!.deliver({ type: "text", delta: " angle." }, { type: "angles", angles: [angle] }, { type: "done" })
+  await shows("Try this angle.")
+  await shows("The second option.")
+  assert.include(host.innerText, "From tide")
+
+  await button("Ask as @sam").click()
+  await button("@alex").click()
+  await shows("Earlier reply")
+  assert.notInclude(host.innerText, "Try this angle.")
+  await button("Shorter").click()
+  await vi.waitFor(() =>
+    assert.deepStrictEqual(ports[1]?.turn, {
+      account: other,
+      postId,
+      conversationId: otherThread,
+      message: "Shorter"
     })
-    assert.include(host.innerText, "Try this")
-    await act(async () => {
-      deliver({ type: "text", delta: " angle." })
-      deliver({
-        type: "angles",
-        angles: [{ id: AngleId.make("angle:1"), kind: "reply", text: "The second option.", why: "Short." }]
-      })
-      deliver({ type: "done" })
-    })
-    assert.include(host.innerText, "From tide")
-    assert.include(host.innerText, "Try this angle.")
-    assert.include(host.querySelector("[data-slot=angle-card]")!.textContent, "The second option.")
-    await act(async () => host.querySelector<HTMLButtonElement>("[aria-label='Ask as @sam']")!.click())
-    await act(async () => [...host.querySelectorAll("button")].find((b) => b.textContent?.includes("@alex"))!.click())
-    assert.notInclude(host.innerText, "Try this angle.")
-    assert.include(host.innerText, "Earlier reply")
-    await act(async () => [...host.querySelectorAll("button")].find((b) => b.textContent === "Shorter")!.click())
-    assert.deepStrictEqual(turns.at(-1), { account: other, postId, conversationId: otherThread, message: "Shorter" })
-  } finally {
-    act(() => root.unmount())
-    Object.assign(globalThis, { chrome: previous })
-    host.remove()
-  }
+  )
+})
+
+it("closes the port when the panel is closed mid-answer, and offers the question again", async () => {
+  const ports = background(() => ({ ok: true, value: empty }))
+  const close = vi.fn()
+  render(<AskPanel postId={postId} view={view} close={close} />)
+  await button("Suggest two replies").click()
+  await vi.waitFor(() => assert.lengthOf(ports, 1))
+  ports[0]!.deliver({ type: "started", id: thread }, { type: "text", delta: "Half an" })
+  await shows("Half an")
+  assert.isFalse(ports[0]!.closed)
+
+  await button("Close").click()
+  await vi.waitFor(() => assert.isTrue(ports[0]!.closed))
+  assert.strictEqual(close.mock.calls.length, 1)
+  // Closing only hides the panel: what arrived is there when it comes back.
+  await shows("tide stopped answering when you closed this.")
+  assert.include(host.innerText, "Half an")
+  await button("Edit question").click()
+  await button("Send").click()
+  await vi.waitFor(() => assert.strictEqual(ports[1]?.turn?.message, "Suggest two ways to answer this post."))
+})
+
+it("says the connection was lost when the port closes before the answer ends", async () => {
+  const ports = background(() => ({ ok: true, value: empty }))
+  render(<AskPanel postId={postId} view={view} close={noop} />)
+  await button("Suggest two replies").click()
+  await vi.waitFor(() => assert.lengthOf(ports, 1))
+  ports[0]!.deliver({ type: "started", id: thread }, { type: "text", delta: "Half an" })
+  ports[0]!.drop()
+  await shows("Lost the connection to tide.")
+  assert.include(host.innerText, "Half an")
+})
+
+it("says why history and Keep failed, and each works when tried again", async () => {
+  const failed = new Set<string>()
+  const ports = background(({ type }) => {
+    if (!failed.has(type)) {
+      failed.add(type)
+      return { ok: false, reason: "diskFull" }
+    }
+    return { ok: true, value: type === "keepAngle" ? { kept: true } : empty }
+  })
+  render(<AskPanel postId={postId} view={view} close={noop} />)
+  await shows("This computer's disk is full.")
+  await button("Retry").click()
+  await button("Suggest two replies").click()
+  await vi.waitFor(() => assert.lengthOf(ports, 1))
+  assert.notInclude(host.innerText, "disk is full")
+  ports[0]!.deliver({ type: "started", id: thread }, { type: "angles", angles: [angle] }, { type: "done" })
+
+  await button("Keep").click()
+  await shows("This computer's disk is full.")
+  await button("Keep").click()
+  await shows("Kept")
+  assert.notInclude(host.innerText, "disk is full")
 })

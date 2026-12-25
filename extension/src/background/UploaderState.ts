@@ -1,29 +1,78 @@
-// Where uploads stand, and every connection records were queued under with its device token. It lives in the
-// extension's own IndexedDB, which the scripts tide runs in X's pages can't open: `chrome.storage.local`, which they
-// can read, never holds a token.
-import { committed, openDatabase, result } from "../platform/IndexedDb.ts"
-import type { Connection as ConnectionState, Identity, UploadStatus } from "../protocol/Status.ts"
-import type { Connection } from "./Tide.ts"
+/**
+ * Where uploads stand, and every connection records were queued under with its device token. It lives in the
+ * extension's own IndexedDB, which the scripts tide runs in X's pages can't open: `chrome.storage.local`, which they
+ * can read, never holds a token.
+ * @stability unstable
+ * @since 0.0.1
+ */
+import { Scope } from "@envoyos/tide-domain/Auth"
+import { AccountId } from "@envoyos/tide-domain/Ids"
+import * as Effect from "effect/Effect"
+import * as Schema from "effect/Schema"
+import type * as EffectScope from "effect/Scope"
+import { database, result } from "../platform/IndexedDb.ts"
+import type { StorageError } from "../platform/StorageError.ts"
+import { Connection } from "./Tide.ts"
 
-export interface UploaderState {
+const Identity = Schema.Struct({
+  userName: Schema.String,
+  deviceName: Schema.String,
+  scopes: Schema.Array(Scope),
+  accounts: Schema.Array(Schema.Struct({
+    id: AccountId,
+    handle: Schema.String,
+    xUserId: Schema.NullOr(Schema.String),
+    verified: Schema.Boolean
+  }))
+})
+
+/**
+ * The uploader's state. Read from the store it is checked, and encoded again to be stored.
+ * @stability unstable
+ * @category schemas
+ * @since 0.0.1
+ */
+export const UploaderState = Schema.Struct({
   /** Every connection records were queued under, by id; `current` is the one new records go to. */
-  readonly connections: Record<string, Connection>
-  readonly current: string | null
+  connections: Schema.Record(Schema.String, Connection),
+  current: Schema.NullOr(Schema.String),
   /** Connections tide refused the token of: nothing is uploaded with them. */
-  readonly rejected: ReadonlyArray<string>
-  readonly connection: ConnectionState
-  readonly identity: Identity | null
-  readonly failures: number
-  readonly retryAt: number | null
-  readonly lastUpload: UploadStatus["lastUpload"]
-  readonly lastError: UploadStatus["lastError"]
+  rejected: Schema.Array(Schema.String),
+  connection: Schema.Literals([
+    "storageFull",
+    "rateLimited",
+    "failing",
+    "none",
+    "checking",
+    "connected",
+    "rejected",
+    "unreachable"
+  ]),
+  identity: Schema.NullOr(Identity),
+  failures: Schema.Int,
+  retryAt: Schema.NullOr(Schema.Number),
+  lastUpload: Schema.NullOr(Schema.Struct({ at: Schema.Number, kept: Schema.Int })),
+  lastError: Schema.NullOr(Schema.Struct({ at: Schema.Number, message: Schema.String })),
   /** After tide found a batch too large, the next batches hold at most this many records. */
-  readonly batchRecords: number | null
+  batchRecords: Schema.NullOr(Schema.Int),
   /** The batch tide failed on (not unreachable, not refused) the last time, and how many times in a row. */
-  readonly failing: { readonly batchId: string; readonly times: number } | null
-}
+  failing: Schema.NullOr(Schema.Struct({ batchId: Schema.String, times: Schema.Int }))
+})
 
-const NO_STATE: UploaderState = {
+/**
+ * @stability unstable
+ * @category schemas
+ * @since 0.0.1
+ */
+export type UploaderState = typeof UploaderState.Type
+
+/**
+ * The state before anything was paired.
+ * @stability unstable
+ * @category constants
+ * @since 0.0.1
+ */
+export const NO_STATE: UploaderState = {
   connections: {},
   current: null,
   rejected: [],
@@ -40,36 +89,51 @@ const NO_STATE: UploaderState = {
 const STORE = "state"
 const KEY = "uploader"
 
-const stateOf = (stored: Partial<UploaderState> | undefined): UploaderState => ({ ...NO_STATE, ...stored })
+const encode = Schema.encodeSync(UploaderState)
+const decode = Schema.decodeUnknownResult(UploaderState)
 
-/** The uploader's state in IndexedDB database `name` (`tide-uploader` in the extension; a fresh one per test). */
-export const openUploaderState = async (name: string) => {
-  const db = await openDatabase(name, 1, (db) => db.createObjectStore(STORE))
-  const write = async (state: UploaderState) => {
-    const transaction = db.transaction(STORE, "readwrite")
-    transaction.objectStore(STORE).put(state, KEY)
-    await committed(transaction)
-  }
-  return {
-    read: async () =>
-      stateOf(await result(db.transaction(STORE).objectStore(STORE).get(KEY)) as Partial<UploaderState> | undefined),
-    write,
-    close: () => db.close(),
-    /**
-     * Builds before this one kept this state, and the settings the current token, in `chrome.storage.local`: both move
-     * here, so the queued records still go up with the token they were captured under.
-     */
-    moveFromStorage: async () => {
-      const stored = await chrome.storage.local.get(["uploader", "settings"])
-      const before = stored["uploader"] as Partial<UploaderState> | undefined
-      const settings = stored["settings"] as { readonly token?: string | null } | undefined
-      if (before === undefined && settings?.token === undefined) return
-      if (before !== undefined) await write(stateOf(before))
-      if (settings?.token !== undefined) {
-        const { token, ...rest } = settings
-        await chrome.storage.local.set({ settings: { ...rest, paired: token !== null } })
-      }
-      await chrome.storage.local.remove("uploader")
-    }
-  }
+// Nothing stored, or a state this build can't read: as before pairing, and the person pairs again.
+const stateOf = (stored: unknown): UploaderState => {
+  const decoded = decode(stored)
+  return decoded._tag === "Success" ? decoded.success : NO_STATE
 }
+
+/**
+ * Reads and changes the state. A change reads and writes in one transaction, so an upload, a pairing and a settings
+ * change at the same time never undo each other.
+ * @stability unstable
+ * @category models
+ * @since 0.0.1
+ */
+export interface UploaderStateStore {
+  readonly read: Effect.Effect<UploaderState, StorageError>
+  /** Applies `change` to the state as it is now and succeeds with the outcome. */
+  readonly update: (change: (state: UploaderState) => UploaderState) => Effect.Effect<UploaderState, StorageError>
+}
+
+/**
+ * The uploader's state in IndexedDB database `name` (`tide-uploader` in the extension; a fresh one per test).
+ * @stability unstable
+ * @category constructors
+ * @since 0.0.1
+ */
+export const uploaderState = Effect.fnUntraced(function*(
+  name: string
+): Effect.fn.Return<UploaderStateStore, never, EffectScope.Scope> {
+  const { transact } = yield* database(name, 1, (db) => db.createObjectStore(STORE))
+
+  return {
+    read: transact(
+      [STORE],
+      "readonly",
+      async (transaction) => stateOf(await result(transaction.objectStore(STORE).get(KEY)))
+    ),
+    update: (change) =>
+      transact([STORE], "readwrite", async (transaction) => {
+        const store = transaction.objectStore(STORE)
+        const state = change(stateOf(await result(store.get(KEY))))
+        store.put(encode(state), KEY)
+        return state
+      })
+  }
+})

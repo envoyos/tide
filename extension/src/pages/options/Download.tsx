@@ -1,3 +1,4 @@
+import { useAtom } from "@effect/atom-react/Hooks"
 import { Alert } from "@envoyos/tide-ui/alert"
 import { Button } from "@envoyos/tide-ui/button"
 import { Field, FieldLabel } from "@envoyos/tide-ui/field"
@@ -5,47 +6,51 @@ import { numbers } from "@envoyos/tide-ui/format"
 import { Input } from "@envoyos/tide-ui/input"
 import { NativeSelect, NativeSelectOption } from "@envoyos/tide-ui/native-select"
 import { SegmentedControl, SegmentedControlItem } from "@envoyos/tide-ui/segmented-control"
-import * as Effect from "effect/Effect"
-import * as ManagedRuntime from "effect/ManagedRuntime"
+import * as Cause from "effect/Cause"
+import * as Option from "effect/Option"
+import * as AsyncResult from "effect/reactivity/AsyncResult"
+import type * as Atom from "effect/reactivity/Atom"
 import { DownloadIcon } from "lucide-react"
 import { type ChangeEvent, useCallback, useState } from "react"
-import { Archive, type ArchivePosition } from "../../archive/Archive.ts"
-import { exportFileName, exportRecords } from "../../archive/Export.ts"
-import { type RangeChoice, rangeOf, type TimeRange } from "../../archive/Ranges.ts"
-import { offsetAt } from "../../capture/Day.ts"
+import { type RangeChoice, rangeOf } from "../../archive/Ranges.ts"
+import { problemWords } from "../../protocol/Background.ts"
 import type { Status } from "../../protocol/Status.ts"
+import { downloadAtom } from "./downloads.ts"
 import { Section } from "./Section.tsx"
-
-// The archive is read here, in the page, straight from IndexedDB: a large range never passes through messages.
-const archive = ManagedRuntime.make(Archive.layer)
-
-const PAGE_RECORDS = 500
-
-async function* pagesOf(range: TimeRange, viewerId: string | null) {
-  let after: ArchivePosition | null = null
-  do {
-    const page = await archive.runPromise(Effect.gen(function*() {
-      return yield* (yield* Archive).page({ ...range, viewerId, after, limit: PAGE_RECORDS })
-    }))
-    yield page.records
-    after = page.next
-  } while (after !== null)
-}
-
-const save = (blob: Blob, name: string) => {
-  const url = URL.createObjectURL(blob)
-  const link = Object.assign(document.createElement("a"), { href: url, download: name })
-  link.click()
-  // The browser reads the file after the click returns: the URL stays valid a while.
-  setTimeout(() => URL.revokeObjectURL(url), 60_000)
-}
 
 const timeOf = (value: string): number | null => {
   const at = new Date(value).getTime()
   return Number.isNaN(at) ? null : at
 }
 
-type Outcome = { readonly tone: "success" | "neutral" | "danger"; readonly message: string }
+interface Outcome {
+  readonly tone: "success" | "neutral" | "danger"
+  readonly message: string
+}
+
+const outcomeOf = (result: Atom.Type<typeof downloadAtom>): Outcome | null => {
+  if (result.waiting || AsyncResult.isInterrupted(result)) return null
+  switch (result._tag) {
+    case "Initial":
+      return null
+    case "Success":
+      return result.value === null
+        ? { tone: "neutral", message: "Nothing was kept from then." }
+        : {
+          tone: "success",
+          message: `Saved ${numbers.number(result.value.records)} captures, ${numbers.bytes(result.value.bytes)}.`
+        }
+    case "Failure": {
+      const error = Option.getOrUndefined(Cause.findErrorOption(result.cause))
+      return {
+        tone: "danger",
+        message: error?._tag === "StorageError"
+          ? problemWords(error)
+          : "The download couldn't be prepared. Try again, or a shorter range."
+      }
+    }
+  }
+}
 
 /** Downloads kept captures as a `.ndjson.gz` file, one record per line: a range, and one account or all. */
 export function Download({ status }: { readonly status: Status }) {
@@ -53,37 +58,16 @@ export function Download({ status }: { readonly status: Status }) {
   const [from, setFrom] = useState("")
   const [to, setTo] = useState("")
   const [viewerId, setViewerId] = useState<string | null>(null)
-  const [busy, setBusy] = useState(false)
-  const [outcome, setOutcome] = useState<Outcome | null>(null)
+  const [downloaded, start] = useAtom(downloadAtom)
+  const outcome = outcomeOf(downloaded)
 
   // Whether the range can be downloaded doesn't depend on the time: only a custom one can be incomplete.
   const complete = rangeOf(choice, 0, 0, { from: timeOf(from), to: timeOf(to) }) !== undefined
 
-  const download = useCallback(async () => {
-    const at = Date.now()
-    const chosen = rangeOf(choice, at, offsetAt(at), { from: timeOf(from), to: timeOf(to) })
-    if (chosen === undefined) return
-    setBusy(true)
-    setOutcome(null)
-    try {
-      const exported = await exportRecords(pagesOf(chosen, viewerId))
-      if (exported === undefined) {
-        setOutcome({ tone: "neutral", message: "Nothing was kept from then." })
-        return
-      }
-      save(exported.blob, exportFileName(exported.first, exported.last))
-      setOutcome({
-        tone: "success",
-        message: `Saved ${numbers.number(exported.records)} captures, ${numbers.bytes(exported.blob.size)}.`
-      })
-    } catch {
-      // Reading the archive or compressing it failed (a full disk, a damaged profile): nothing was saved, and the
-      // page says so.
-      setOutcome({ tone: "danger", message: "The download couldn't be prepared. Try again, or a shorter range." })
-    } finally {
-      setBusy(false)
-    }
-  }, [choice, from, to, viewerId])
+  const download = useCallback(
+    () => start({ range: choice, custom: { from: timeOf(from), to: timeOf(to) }, viewerId }),
+    [choice, from, start, to, viewerId]
+  )
 
   const chooseAccount = useCallback(
     (event: ChangeEvent<HTMLSelectElement>) => setViewerId(event.target.value === "" ? null : event.target.value),
@@ -126,9 +110,13 @@ export function Download({ status }: { readonly status: Status }) {
       )}
       {outcome !== null && <Alert tone={outcome.tone}>{outcome.message}</Alert>}
       <div>
-        <Button variant="accent" disabled={busy || !complete || status.kept.records === 0} onClick={download}>
+        <Button
+          variant="accent"
+          disabled={downloaded.waiting || !complete || status.kept.records === 0}
+          onClick={download}
+        >
           <DownloadIcon />
-          {busy ? "Preparing" : "Download"}
+          {downloaded.waiting ? "Preparing" : "Download"}
         </Button>
       </div>
       {status.kept.records === 0 && (

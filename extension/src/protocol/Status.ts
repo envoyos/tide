@@ -61,6 +61,8 @@ export interface Status extends UploadStatus {
   readonly today: ReadonlyArray<AccountToday>
   /** Every X account a page showed the handle of, for choosing one to download. */
   readonly handles: ReadonlyArray<{ readonly viewerId: string; readonly handle: string }>
+  /** Why the last capture couldn't be stored on this computer; `null` once one is stored again. */
+  readonly captureFailure: "diskFull" | "unavailable" | null
 }
 
 /** What testing a connection came to: tide's answer for that address and token. */

@@ -9,14 +9,18 @@ import * as Context from "effect/Context"
 import * as Effect from "effect/Effect"
 import type * as HttpClientError from "effect/http/HttpClientError"
 import * as Layer from "effect/Layer"
+import * as Random from "effect/Random"
+import * as Redacted from "effect/Redacted"
+import * as Ref from "effect/Ref"
 import * as Semaphore from "effect/Semaphore"
 import type { CaptureRecord } from "../capture/PageRecord.ts"
-import { readSettings, serverOrigin, type Settings, writeSettings } from "../platform/Settings.ts"
+import { serverOrigin, type Settings, SettingsStore } from "../platform/Settings.ts"
+import type { StorageError } from "../platform/StorageError.ts"
 import type { Identity, PairOutcome, TestOutcome, UploadStatus } from "../protocol/Status.ts"
 import { BATCH_LIMITS, QUEUE_LIMIT_BYTES, retryDelay } from "./Batches.ts"
 import { type PendingBatch, Queue } from "./Queue.ts"
 import { type Connection, Tide } from "./Tide.ts"
-import { openUploaderState, type UploaderState } from "./UploaderState.ts"
+import { type UploaderState, uploaderState } from "./UploaderState.ts"
 
 /** Uploading starts early once this much is queued, rather than waiting for the next alarm. */
 const UPLOAD_EARLY_BYTES = 2_000_000
@@ -32,26 +36,31 @@ const isUnreachable = (error: HttpClientError.HttpClientError) =>
   error.reason._tag === "TransportError" ||
   (error.reason._tag === "StatusCodeError" && [502, 503, 504].includes(error.reason.response.status))
 
+// Compressing text held in memory has no failure of its own to report.
 const gzip = (text: string) =>
-  Effect.promise(async () =>
-    new Uint8Array(
-      await new Response(new Blob([text]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer()
-    )
-  )
+  Effect.tryPromise(() =>
+    new Response(new Blob([text]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer()
+  ).pipe(Effect.map((buffer) => new Uint8Array(buffer)), Effect.orDie)
+
+// What of the settings the connection depends on: no other change asks tide about the token again.
+const connectionPartOf = ({ offline, paired, serverUrl }: Settings) => `${paired} ${offline} ${serverUrl}`
 
 export class Uploader extends Context.Service<Uploader, {
-  /** Queues stamped records under the current connection; none without one. */
-  readonly enqueue: (records: ReadonlyArray<CaptureRecord>) => Effect.Effect<void>
+  /** Queues stamped records under the current connection; none without one. When it fails, none were queued. */
+  readonly enqueue: (records: ReadonlyArray<CaptureRecord>) => Effect.Effect<void, StorageError>
   /** Uploads what is queued, unless offline; `force` ignores a pending retry delay (the popup's "Upload now"). */
-  readonly sync: (force: boolean) => Effect.Effect<void>
+  readonly sync: (force: boolean) => Effect.Effect<void, StorageError>
   /** Takes up the settings: a new server or token is a new connection, checked against tide at once unless offline. */
-  readonly configure: (settings: Settings) => Effect.Effect<void>
+  readonly configure: (settings: Settings) => Effect.Effect<void, StorageError>
+  /** Takes up settings that changed: as `configure`, when the change is one the connection depends on. */
+  readonly follow: (settings: Settings) => Effect.Effect<void, StorageError>
   /** Redeems a pairing code at `serverUrl`: the token it gives becomes the connection, and what is queued goes up. */
-  readonly pair: (serverUrl: string, code: PairingCode) => Effect.Effect<PairOutcome>
-  readonly status: Effect.Effect<UploadStatus>
+  readonly pair: (serverUrl: string, code: PairingCode) => Effect.Effect<PairOutcome, StorageError>
+  readonly status: Effect.Effect<UploadStatus, StorageError>
   /** The connection in use and whose it is, once tide took its token; `null` before, or once tide refused it. */
   readonly current: Effect.Effect<
-    { readonly id: string; readonly connection: Connection; readonly identity: Identity } | null
+    { readonly id: string; readonly connection: Connection; readonly identity: Identity } | null,
+    StorageError
   >
 }>()("@envoyos/tide-extension/Uploader") {
   /** The uploader, its state in IndexedDB database `name` (`tide-uploader` in the extension; a fresh one per test). */
@@ -59,13 +68,9 @@ export class Uploader extends Context.Service<Uploader, {
     Layer.effect(
       Uploader,
       Effect.gen(function*() {
-        const store = yield* Effect.acquireRelease(
-          Effect.promise(() => openUploaderState(name)),
-          (store) => Effect.sync(store.close)
-        )
-        yield* Effect.promise(store.moveFromStorage)
-        const readState = Effect.promise(store.read)
-        const writeState = (state: UploaderState) => Effect.promise(() => store.write(state))
+        const { read: readState, update } = yield* uploaderState(name)
+        const settingsStore = yield* SettingsStore
+        const configured = yield* Ref.make("")
         const queue = yield* Queue
         const tide = yield* Tide
         const syncing = yield* Semaphore.make(1)
@@ -104,56 +109,64 @@ export class Uploader extends Context.Service<Uploader, {
 
         const check = Effect.fn("Uploader.check")(function*(id: string, connection: Connection) {
           const outcome = yield* test(connection)
-          const state = yield* readState
-          if (state.current !== id) return
-          yield* writeState({
-            ...state,
-            connection: outcome.connection,
-            // Unreachable says nothing new about whose token it is: the last answer stands.
-            identity: outcome.connection === "connected"
-              ? outcome.identity
-              : outcome.connection === "rejected"
-              ? null
-              : state.identity,
-            rejected: outcome.connection === "rejected"
-              ? [...new Set([...state.rejected, id])]
-              : state.rejected.filter((rejected) => rejected !== id)
-          })
+          yield* update((state) =>
+            state.current !== id ? state : {
+              ...state,
+              connection: outcome.connection,
+              // Unreachable says nothing new about whose token it is: the last answer stands.
+              identity: outcome.connection === "connected"
+                ? outcome.identity
+                : outcome.connection === "rejected"
+                ? null
+                : state.identity,
+              rejected: outcome.connection === "rejected"
+                ? [...new Set([...state.rejected, id])]
+                : state.rejected.filter((rejected) => rejected !== id)
+            }
+          )
         })
 
         // A token pairing gave becomes the current connection: the one kept for that server and token, or a new one.
-        const connect = Effect.fnUntraced(function*(serverUrl: string, token: string) {
-          const state = yield* readState
-          const existing = Object.entries(state.connections).find(([, connection]) =>
-            connection.serverUrl === serverUrl && connection.token === token
-          )?.[0]
-          const id = existing ?? crypto.randomUUID()
-          yield* writeState({
-            ...state,
-            connections: { ...state.connections, [id]: { serverUrl, token } },
-            current: id,
-            identity: id === state.current ? state.identity : null
+        const connect = (serverUrl: string, token: Redacted.Redacted<string>) =>
+          update((state) => {
+            const existing = Object.entries(state.connections).find(([, connection]) =>
+              connection.serverUrl === serverUrl && Redacted.value(connection.token) === Redacted.value(token)
+            )?.[0]
+            const id = existing ?? crypto.randomUUID()
+            return {
+              ...state,
+              connections: { ...state.connections, [id]: { serverUrl, token } },
+              current: id,
+              identity: id === state.current ? state.identity : null
+            }
           })
-        })
 
         const configure = Effect.fn("Uploader.configure")(function*(settings: Settings) {
-          const state = yield* readState
-          const connection = state.current === null ? undefined : state.connections[state.current]
-          if (
-            !settings.paired || connection === undefined || connection.serverUrl !== serverOrigin(settings.serverUrl)
-          ) {
-            return yield* writeState({ ...state, current: null, connection: "none", identity: null })
-          }
-          yield* writeState({ ...state, connection: "checking", failures: 0, retryAt: null, lastError: null })
+          yield* Ref.set(configured, connectionPartOf(settings))
+          const { connections, current } = yield* update((state) => {
+            const connection = state.current === null ? undefined : state.connections[state.current]
+            return settings.paired && connection?.serverUrl === serverOrigin(settings.serverUrl)
+              ? { ...state, connection: "checking", failures: 0, retryAt: null, lastError: null }
+              : { ...state, current: null, connection: "none", identity: null }
+          })
+          const connection = current === null ? undefined : connections[current]
           // Offline sends nothing, not even this check: it runs when offline is turned off.
-          if (!settings.offline) yield* check(state.current!, connection)
+          if (current !== null && connection !== undefined && !settings.offline) yield* check(current, connection)
+        })
+
+        const follow = Effect.fn("Uploader.follow")(function*(settings: Settings) {
+          if ((yield* Ref.get(configured)) !== connectionPartOf(settings)) yield* configure(settings)
         })
 
         const enqueue = Effect.fn("Uploader.enqueue")(function*(records: ReadonlyArray<CaptureRecord>) {
           const state = yield* readState
           if (state.current === null || records.length === 0) return
           yield* queue.add(state.current, records)
-          if ((yield* queue.totals).bytes >= UPLOAD_EARLY_BYTES) yield* sync(false)
+          // The records are kept by now: a failure from here on is the upload's, and the next alarm tries again.
+          yield* queue.totals.pipe(
+            Effect.flatMap(({ bytes }) => bytes >= UPLOAD_EARLY_BYTES ? sync(false) : Effect.void),
+            Effect.catch((error) => Effect.logWarning("An early upload failed", error))
+          )
         })
 
         // Uploads one batch and records what came of it; `false` when uploading should stop for now.
@@ -162,7 +175,7 @@ export class Uploader extends Context.Service<Uploader, {
           const rejected = state.rejected.includes(batch.connection)
           // Records under a token tide refused, from before the next pairing, can never go up.
           if (
-            connection === undefined || !connection.token.startsWith("tide_extension_") ||
+            connection === undefined || !Redacted.value(connection.token).startsWith("tide_extension_") ||
             (rejected && batch.connection !== state.current)
           ) {
             yield* queue.complete(batch.batchId)
@@ -179,8 +192,8 @@ export class Uploader extends Context.Service<Uploader, {
             Effect.flatMap((receipt) =>
               Effect.gen(function*() {
                 yield* queue.complete(batch.batchId)
-                yield* writeState({
-                  ...(yield* readState),
+                yield* update((state) => ({
+                  ...state,
                   failures: 0,
                   retryAt: null,
                   lastError: null,
@@ -188,7 +201,7 @@ export class Uploader extends Context.Service<Uploader, {
                   failing: null,
                   connection: batch.connection === state.current ? "connected" : state.connection,
                   lastUpload: { at: now, kept: receipt.kept }
-                })
+                }))
                 return true
               })
             ),
@@ -201,7 +214,7 @@ export class Uploader extends Context.Service<Uploader, {
                 refuse(batch.connection, "This device can't upload captures. Pair it again with a new code."),
               Conflict: () =>
                 Effect.as(
-                  fail("Free space in Tide and try uploading again.", state.failures + 1, "storageFull"),
+                  fail("Free space in Tide and try uploading again.", "storageFull"),
                   false
                 ),
               InvalidRequest: (error) =>
@@ -212,7 +225,12 @@ export class Uploader extends Context.Service<Uploader, {
                   : Effect.as(
                     Effect.andThen(
                       queue.complete(batch.batchId),
-                      fail("tide couldn't read a batch, so it was dropped.", 0)
+                      update((state) => ({
+                        ...state,
+                        failures: 0,
+                        retryAt: null,
+                        lastError: { at: now, message: "tide couldn't read a batch, so it was dropped." }
+                      }))
                     ),
                     true
                   ),
@@ -221,7 +239,6 @@ export class Uploader extends Context.Service<Uploader, {
                 Effect.as(
                   fail(
                     "tide is taking fewer uploads for now.",
-                    state.failures + 1,
                     "rateLimited",
                     error.retryAfter
                   ),
@@ -231,8 +248,8 @@ export class Uploader extends Context.Service<Uploader, {
               SchemaError: () =>
                 Effect.gen(function*() {
                   yield* queue.complete(batch.batchId)
-                  yield* writeState({
-                    ...(yield* readState),
+                  yield* update((state) => ({
+                    ...state,
                     failures: 0,
                     retryAt: null,
                     failing: null,
@@ -241,22 +258,23 @@ export class Uploader extends Context.Service<Uploader, {
                       at: now,
                       message: "Tide took an upload but answered in a newer way. Update the extension."
                     }
-                  })
+                  }))
                   return true
                 }),
-              Unavailable: () => Effect.as(fail("Can't reach tide.", state.failures + 1), false),
+              Unavailable: () => Effect.as(fail("Can't reach tide."), false),
               HttpClientError: (error) =>
                 isUnreachable(error)
-                  ? Effect.as(fail("Can't reach tide.", state.failures + 1), false)
-                  : Effect.as(failOn(batch, state), false),
-              Internal: () => Effect.as(failOn(batch, state), false),
-              NotFound: () => Effect.as(failOn(batch, state), false)
+                  ? Effect.as(fail("Can't reach tide."), false)
+                  : Effect.as(failOn(batch), false),
+              Internal: () => Effect.as(failOn(batch), false),
+              NotFound: () => Effect.as(failOn(batch), false)
             })
           )
         })
 
         // Tide failed on the batch: it waits as after any failure, and after `SET_ASIDE_AFTER` in a row is set aside.
-        const failOn = Effect.fnUntraced(function*(batch: PendingBatch, state: UploaderState) {
+        const failOn = Effect.fnUntraced(function*(batch: PendingBatch) {
+          const state = yield* readState
           const times = state.failing?.batchId === batch.batchId ? state.failing.times + 1 : 1
           const setAside = times >= SET_ASIDE_AFTER
           if (setAside) yield* queue.setAside(batch.batchId)
@@ -266,54 +284,48 @@ export class Uploader extends Context.Service<Uploader, {
                 numbers.number(batch.records.length)
               } captures ${times} times, so they were set aside. Upload now to send them again.`
               : "Tide couldn't take an upload.",
-            state.failures + 1,
             "failing"
           )
-          yield* writeState({ ...(yield* readState), failing: setAside ? null : { batchId: batch.batchId, times } })
+          yield* update((state) => ({ ...state, failing: setAside ? null : { batchId: batch.batchId, times } }))
         })
 
         // The batch goes back to the queue, and the next ones hold half as many records.
         const halve = Effect.fnUntraced(function*(batch: PendingBatch) {
           yield* queue.release(batch.batchId)
-          const latest = yield* readState
-          yield* writeState({ ...latest, batchRecords: Math.max(1, Math.floor(batch.records.length / 2)) })
+          yield* update((state) => ({ ...state, batchRecords: Math.max(1, Math.floor(batch.records.length / 2)) }))
         })
 
         // `retryAfterSeconds`: how long tide asked to wait, when it said; never sooner than the usual backoff.
         const fail = Effect.fnUntraced(
           function*(
             message: string,
-            failures: number,
             connection: "unreachable" | "storageFull" | "rateLimited" | "failing" = "unreachable",
             retryAfterSeconds?: number
           ) {
             const now = yield* Clock.currentTimeMillis
-            const delay = Math.max(retryDelay(failures, Math.random()), (retryAfterSeconds ?? 0) * 1000)
-            yield* writeState({
-              ...(yield* readState),
-              failures,
-              retryAt: failures === 0 ? null : now + delay,
-              lastError: { at: now, message },
-              ...(failures === 0 ? {} : { connection })
+            const random = yield* Random.next
+            yield* update((state) => {
+              const failures = state.failures + 1
+              const delay = Math.max(retryDelay(failures, random), (retryAfterSeconds ?? 0) * 1000)
+              return { ...state, failures, retryAt: now + delay, lastError: { at: now, message }, connection }
             })
           }
         )
 
         const refuse = Effect.fnUntraced(function*(connection: string, message: string) {
-          const state = yield* readState
           const now = yield* Clock.currentTimeMillis
-          yield* writeState({
+          const { current } = yield* update((state) => ({
             ...state,
             rejected: [...new Set([...state.rejected, connection])],
-            ...(connection === state.current ? { connection: "rejected" as const, identity: null } : {}),
+            ...(connection === state.current ? { connection: "rejected", identity: null } : {}),
             lastError: { at: now, message }
-          })
-          return connection !== state.current
+          }))
+          return connection !== current
         })
 
         const sync = (force: boolean) =>
           syncing.withPermits(1)(Effect.gen(function*() {
-            if ((yield* Effect.promise(readSettings)).offline) return
+            if ((yield* settingsStore.read).offline) return
             // "Upload now" is how a batch set aside is sent again.
             if (force) yield* queue.requeueSetAside
             yield* queue.trim(QUEUE_LIMIT_BYTES)
@@ -327,21 +339,20 @@ export class Uploader extends Context.Service<Uploader, {
             }
 
             // An earlier pairing's token is kept only while records captured under it wait to go up.
+            const paired = Object.keys((yield* readState).connections)
             const waiting = yield* queue.connections
-            const kept = yield* readState
-            const forgotten = Object.keys(kept.connections).filter((id) => id !== kept.current && !waiting.has(id))
-            if (forgotten.length > 0) {
-              yield* writeState({
-                ...kept,
+            const state = yield* update((state) => {
+              const forgotten = paired.filter((id) => id !== state.current && !waiting.has(id))
+              return forgotten.length === 0 ? state : {
+                ...state,
                 connections: Object.fromEntries(
-                  Object.entries(kept.connections).filter(([id]) => !forgotten.includes(id))
+                  Object.entries(state.connections).filter(([id]) => !forgotten.includes(id))
                 ),
-                rejected: kept.rejected.filter((id) => !forgotten.includes(id))
-              })
-            }
+                rejected: state.rejected.filter((id) => !forgotten.includes(id))
+              }
+            })
 
             // An upload can identify and verify the user's accounts: their standing is read again after one.
-            const state = yield* readState
             const connection = state.current === null ? undefined : state.connections[state.current]
             if (state.lastUpload?.at !== before && connection !== undefined) yield* check(state.current!, connection)
           })).pipe(Effect.withSpan("Uploader.sync"))
@@ -378,8 +389,11 @@ export class Uploader extends Context.Service<Uploader, {
           // A token of a kind this build doesn't know.
           if (!redeemed.startsWith("tide_extension_")) return { outcome: "outdated" } satisfies PairOutcome
 
-          yield* connect(serverUrl, redeemed)
-          yield* configure(yield* Effect.promise(() => writeSettings({ serverUrl, paired: true })))
+          yield* connect(serverUrl, Redacted.make(redeemed, { label: "device token" }))
+          const settings = { ...(yield* settingsStore.read), serverUrl, paired: true }
+          // Set first, so the change of settings that follows isn't taken up a second time.
+          yield* Ref.set(configured, connectionPartOf(settings))
+          yield* configure(yield* settingsStore.update({ serverUrl, paired: true }))
           yield* sync(true)
           return { outcome: "paired", identity: (yield* readState).identity } satisfies PairOutcome
         })
@@ -393,7 +407,7 @@ export class Uploader extends Context.Service<Uploader, {
           return { id: state.current, connection, identity: state.identity }
         })
 
-        return Uploader.of({ enqueue, sync, configure, pair, status, current })
+        return Uploader.of({ enqueue, sync, configure, follow, pair, status, current })
       })
     )
 

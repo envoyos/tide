@@ -1,33 +1,36 @@
+import { useAtom, useAtomValue } from "@effect/atom-react/Hooks"
 import { Lockup } from "@envoyos/tide-ui/tide/logo"
-import { useCallback, useEffect, useState } from "react"
-import { readSettings, type Settings, writeSettings } from "../../platform/Settings.ts"
+import * as Option from "effect/Option"
+import * as AsyncResult from "effect/reactivity/AsyncResult"
+import { useEffect } from "react"
+import { changeSettingsAtom, pageAtom } from "../atoms.ts"
 import { installation } from "../Installation.ts"
 import { Connect } from "../popup/Connect.tsx"
-import { useStatus } from "../useStatus.ts"
+import { Problem } from "../Problem.tsx"
 import { Download } from "./Download.tsx"
 import { Section, SettingSwitch, SwitchRow } from "./Section.tsx"
 import { Storage } from "./Storage.tsx"
 
 export function Options() {
-  const [settings, setSettings] = useState<Settings | null>(null)
-  const [read, update] = useStatus()
+  const page = useAtomValue(pageAtom)
+  const [changed, change] = useAtom(changeSettingsAtom("capture"))
 
-  useEffect(() => {
-    void readSettings().then(setSettings)
-  }, [])
-
-  const ready = settings !== null && read !== null
+  const ready = Option.getOrNull(AsyncResult.value(page))
+  const shown = ready !== null
   // The popup's download button opens this page at `#download`: it is scrolled to once it has rendered.
   useEffect(() => {
-    if (ready && location.hash === "#download") document.getElementById("download")?.scrollIntoView()
-  }, [ready])
+    if (shown && location.hash === "#download") document.getElementById("download")?.scrollIntoView()
+  }, [shown])
 
-  const change = useCallback((changes: Partial<Settings>) => void writeSettings(changes).then(setSettings), [])
-  const paired = useCallback(() => void readSettings().then(setSettings), [])
-
-  const identity = installation(ready && !read.status.offline && read.status.identity ? settings.serverUrl : null)
-
-  if (!ready) return null
+  if (ready === null) {
+    return (
+      <main className="mx-auto min-h-screen max-w-xl bg-bg px-4 py-10 text-fg">
+        <Problem result={page} />
+      </main>
+    )
+  }
+  const { read: { status }, settings } = ready
+  const identity = installation(!status.offline && status.identity ? settings.serverUrl : null)
 
   return (
     <main className="mx-auto flex min-h-screen max-w-xl flex-col gap-8 bg-bg px-4 py-10 text-fg">
@@ -41,13 +44,13 @@ export function Options() {
             {identity.app} on {identity.name}
           </a>
         )}
-        {read.status.identity !== null && (
+        {status.identity !== null && (
           <p className="text-sm">
-            Paired as {read.status.identity.deviceName} for {read.status.identity.userName}.{" "}
+            Paired as {status.identity.deviceName} for {status.identity.userName}.{" "}
             <span className="text-fg-muted">A new code pairs it again, here or at another address.</span>
           </p>
         )}
-        <Connect serverUrl={settings.serverUrl} onPaired={paired} />
+        <Connect serverUrl={settings.serverUrl} />
       </Section>
 
       <Section title="Capture">
@@ -60,11 +63,12 @@ export function Options() {
         <SwitchRow label="Pause" detail="Capture nothing.">
           <SettingSwitch settings={settings} name="paused" onChange={change} />
         </SwitchRow>
+        <Problem title="That change wasn't saved" result={changed} />
       </Section>
 
-      <Storage settings={settings} status={read.status} onChange={change} onStatus={update} />
+      <Storage settings={settings} status={status} />
 
-      <Download status={read.status} />
+      <Download status={status} />
 
       <p className="text-[13px] text-fg-muted">
         Never captured: messages, chat, passwords, tokens, cookies, settings, sign-in or payments. Requests to X that

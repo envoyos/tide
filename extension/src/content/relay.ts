@@ -3,7 +3,7 @@
 // every ten seconds and when the tab is hidden or left.
 import type { PageRecord } from "../capture/PageRecord.ts"
 import { twidOf, viewerIdOf } from "../capture/Viewer.ts"
-import { ask, type Captured } from "../protocol/Messages.ts"
+import { makeDeliveries } from "./Deliveries.ts"
 import { CHANNEL_KEY } from "./page/Channel.ts"
 import { viewerHandleOf, watchInterface } from "./page/Interface.ts"
 import { watchSeen } from "./page/Seen.ts"
@@ -22,17 +22,25 @@ const stop = () => {
   lifetime.abort()
   channel.port1.close()
   pending.length = 0
+  deliveries.clear()
 }
+
+const deliveries = makeDeliveries(
+  (message) => chrome.runtime.sendMessage(message),
+  (records) => {
+    if (!chrome.runtime?.id) return stop()
+    window.console.warn(`tide could not deliver ${records} captures to the extension`)
+  }
+)
 
 const send = (records: ReadonlyArray<PageRecord>) => {
   if (records.length === 0 || lifetime.signal.aborted) return
   if (!chrome.runtime?.id) return stop()
-  const message: Captured = { type: "captured", records, viewerHandle: viewerHandleOf(document), pageViewerId }
-  // A background restarting (an update, a reload) can drop a message: capturing never interrupts X for it.
-  void ask(message).catch(() => {
-    if (!chrome.runtime?.id) return stop()
-
-    window.console.warn("tide could not deliver a capture to the extension")
+  void deliveries.deliver({
+    records,
+    viewerHandle: viewerHandleOf(document),
+    pageViewerId,
+    delayed: { capturedAt: Date.now(), viewerId: viewerIdOf(twidOf(document.cookie)) }
   })
 }
 
@@ -50,6 +58,7 @@ const start = () => {
 
   const flush = () => {
     if (!chrome.runtime?.id) return stop()
+    void deliveries.resend()
     const posts = seen.take()
     if (posts.length > 0) pending.push({ kind: "seen", posts })
     send(pending.splice(0))
