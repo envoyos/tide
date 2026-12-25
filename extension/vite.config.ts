@@ -1,6 +1,6 @@
 import tailwindcss from "@tailwindcss/vite"
 import viteReact from "@vitejs/plugin-react"
-import { readFileSync } from "node:fs"
+import { readFileSync, statSync } from "node:fs"
 import { build, defineConfig, type Plugin } from "vite"
 import { manifest } from "./manifest.ts"
 
@@ -15,6 +15,9 @@ const SCRIPTS = {
   overlay: "src/content/overlay.ts",
   background: "src/background/main.ts"
 }
+
+// These two run on every page of X before it loads: a heavy import in either fails the build.
+const MAX_BYTES: Partial<Record<string, number>> = { hook: 12_000, relay: 12_000 }
 
 const extension = (mode: string): Plugin => ({
   name: "tide-extension",
@@ -35,6 +38,11 @@ const extension = (mode: string): Plugin => ({
           lib: { entry, formats: ["iife"], name: `tide_${name}`, fileName: () => `${name}.js` }
         }
       })
+      const { size } = statSync(`dist/${name}.js`)
+      const limit = MAX_BYTES[name]
+      if (mode === "production" && limit !== undefined && size > limit) {
+        throw new Error(`${name}.js is ${size} bytes, over its ${limit}`)
+      }
     }
   },
   generateBundle() {
