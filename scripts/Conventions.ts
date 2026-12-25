@@ -1,7 +1,7 @@
 /**
  * Counts conventions lint can't see: display formatting outside `@envoyos/tide-ui/format`, middle dots or bullets
- * used as separators, tests that run effects by hand or read the wall clock, and web modules without a module TSDoc
- * block. Each file's count may only shrink from `conventions.baseline.json`; run with `--write` to record a smaller
+ * used as separators, tests that run effects by hand or read the wall clock, web modules without a module TSDoc
+ * block, and promises the extension leaves to fail unseen. Each file's count may only shrink from `conventions.baseline.json`; run with `--write` to record a smaller
  * one.
  * @internal
  */
@@ -9,7 +9,13 @@ import { globSync, readFileSync, writeFileSync } from "node:fs"
 import { argv, exit } from "node:process"
 
 /** The rules this check counts. */
-export type Rule = "local-formatter" | "middle-dot" | "effect-run-in-test" | "date-now-in-test" | "module-since"
+export type Rule =
+  | "local-formatter"
+  | "middle-dot"
+  | "effect-run-in-test"
+  | "date-now-in-test"
+  | "module-since"
+  | "loose-promise"
 
 /** Each rule's hits per workspace-relative file; a file with none is left out. */
 export type Counts = Readonly<Record<Rule, Readonly<Record<string, number>>>>
@@ -40,6 +46,11 @@ const moduleDocScope = /^web\/src\/.*\.tsx?$/
 const moduleDocExempt = new Set(["web/src/routeTree.gen.ts"])
 const moduleDoc = /^\/\*\*(?:(?!\*\/)[\s\S])*@since\b/
 
+// In the extension a failure no one handles is a capture or an answer lost without a word: Promises become effects with
+// typed errors where they are made. The scripts inside X's page have no Effect to use.
+const promiseScope = /^extension\/src\/(?!content\/(?:page\/|hook\.ts$))/
+const loosePromise = /\bEffect\.promise\(|\.then\(|\bvoid [a-z]\w*[.(]/g
+
 const hits = (text: string, pattern: RegExp) => text.match(pattern)?.length ?? 0
 
 /** Counts each rule's hits in a map of workspace-relative paths to source text. */
@@ -49,7 +60,8 @@ export function countConventions(sources: ReadonlyMap<string, string>): Counts {
     "middle-dot": {},
     "effect-run-in-test": {},
     "date-now-in-test": {},
-    "module-since": {}
+    "module-since": {},
+    "loose-promise": {}
   }
   for (const [file, text] of [...sources].toSorted(([a], [b]) => a.localeCompare(b))) {
     if (formatterScope.test(file) && !formatterExempt.has(file)) {
@@ -61,6 +73,8 @@ export function countConventions(sources: ReadonlyMap<string, string>): Counts {
     if (moduleDocScope.test(file) && !moduleDocExempt.has(file) && !moduleDoc.test(text)) {
       counts["module-since"][file] = 1
     }
+    const promises = promiseScope.test(file) ? hits(text, loosePromise) : 0
+    if (promises > 0) counts["loose-promise"][file] = promises
     if (!testScope.test(file)) continue
     const runs = runExempt.has(file) ? 0 : hits(text, effectRun)
     if (runs > 0) counts["effect-run-in-test"][file] = runs
@@ -87,7 +101,9 @@ const advice: Record<Rule, string> = {
   "middle-dot": "Write separators as words, not middle dots or bullets.",
   "effect-run-in-test": "Run a test's effects with it.effect or layer from @effect/vitest, not Effect.run*.",
   "date-now-in-test": "Read a test's time from TestClock, vi.setSystemTime or a fixed constant, not Date.now().",
-  "module-since": "Open each web module with a TSDoc block that has @stability and @since."
+  "module-since": "Open each web module with a TSDoc block that has @stability and @since.",
+  "loose-promise":
+    "Turn the Promise into an effect with a typed error (Effect.tryPromise) and handle it, not Effect.promise, .then or void."
 }
 
 if (import.meta.main) {

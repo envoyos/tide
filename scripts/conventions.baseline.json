@@ -25,5 +25,8 @@
     "server/test/integration/modules/trial/Workspace.test.ts": 1,
     "server/test/utils/TestIssuer.ts": 1
   },
-  "module-since": {}
+  "module-since": {},
+  "loose-promise": {
+    "extension/src/content/relay.ts": 2
+  }
 }

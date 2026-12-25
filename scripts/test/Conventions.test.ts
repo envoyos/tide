@@ -34,6 +34,18 @@ describe("conventions", () => {
     assert.deepStrictEqual(now["module-since"], { "web/src/Row.tsx": 1 })
   })
 
+  it("counts promises the extension leaves to fail unseen, but not in X's page or other workspaces", () => {
+    const loose =
+      "Effect.promise(read)\nread().then(show)\nvoid runtime.runPromise(read)\nconst isVoid: void = undefined"
+    const now = counts({
+      "extension/src/pages/atoms.ts": loose,
+      "extension/src/content/page/Hook.ts": loose,
+      "web/src/open.ts": "// .then(show)"
+    })
+
+    assert.deepStrictEqual(now["loose-promise"], { "extension/src/pages/atoms.ts": 3 })
+  })
+
   it("passes while each file stays at or under its baseline", () => {
     const baseline = counts({ "ui/src/chart.tsx": "a.toLocaleString() b.toLocaleString()" })
 
