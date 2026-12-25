@@ -12,6 +12,7 @@
     "bench": "vitest run --config vitest.bench.ts"
   },
   "dependencies": {
+    "@effect/atom-react": "catalog:",
     "@envoyos/tide-domain": "workspace:*",
     "@envoyos/tide-ui": "workspace:*",
     "@envoyos/tide-x": "workspace:*",
