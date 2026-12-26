@@ -110,6 +110,12 @@ export const RawArticle = Schema.Struct({
   content_state: opt(Schema.Struct({ blocks: opt(Schema.Array(Schema.Struct({ text: opt(Schema.String) }))) }))
 })
 
+const RawNote = Schema.Struct({ text: Schema.String, entity_set: opt(Entities) })
+
+// X leaves a long post's text out where it is quoted within a quote, and its entities then lack their places. Only
+// the short text beside the note is there to read.
+const SlimNote = Schema.Struct({ text: opt(Schema.Never) })
+
 const Reference = Schema.Struct({ rest_id: opt(Schema.String), result: opt(Schema.Unknown) })
 
 const UserReference = Schema.Struct({
@@ -193,10 +199,7 @@ export const RawTweet = Schema.Struct({
   views: opt(Schema.Struct({ count: opt(Schema.String) })),
   note_tweet: opt(Schema.Struct({
     note_tweet_results: Schema.Struct({
-      result: Schema.Struct({
-        text: Schema.String,
-        entity_set: opt(Entities)
-      })
+      result: Schema.Union([RawNote, SlimNote])
     })
   })),
   edit_control: opt(Schema.Struct({

@@ -62,6 +62,8 @@ describe("X's newer action names", () => {
       ["BookmarkAdd", "bookmark", { tweetId: "7" }],
       ["BookmarkDelete", "unbookmark", { tweetId: "7" }],
       ["retweetButtonUnretweetMutation", "unrepost", { sourceTweetId: "7" }],
+      ["likeButtonControlUnfavoriteMutation", "unlike", { tweet_id: "7" }],
+      ["deleteTweetMutation", "deletePost", { tweet_id: "7" }],
       ["shareButtonCreateShareLinkMutation", "share", { url: "https://x.com/someone/status/7" }]
     ] as const
   )("%s reads as a %s of the post", (operation, kind, variables) => {
@@ -72,11 +74,59 @@ describe("X's newer action names", () => {
     )
   })
 
+  it("a long post created under its newer name keeps the post X answered with", () => {
+    const response = {
+      operation: "createTweetNoteTweetMutation",
+      variables: { tweet_text: "a long post" },
+      body: { data: { notetweet_create: { tweet_results: { result: post("7") } } } }
+    }
+    assert.deepStrictEqual(
+      [actionOf(response)?.kind, actionOf(response)?.created?.post.id, actionFailureOf(response)],
+      ["post", "7", undefined]
+    )
+  })
+
   it("a newer action whose request names no post is a failure", () => {
     assert.strictEqual(
       actionFailureOf({ operation: "BookmarkAdd", variables: { postRestId: "7" }, body: {} })?.path,
       "variables"
     )
+  })
+})
+
+describe("posts X serves in part", () => {
+  const note = (result: Record<string, unknown>) => ({ note_tweet: { note_tweet_results: { result } } })
+  // The mention has no `indices`, as in the notes X serves without their text.
+  const slim = post(
+    "1",
+    { full_text: "a long…" },
+    note({ entity_set: { user_mentions: [{ screen_name: "someone" }] } })
+  )
+  const full = post("1", { full_text: "a long…" }, note({ text: "a long post, whole" }))
+
+  it("a long post without its long text is read by its short one", () => {
+    const parsed = parseResponse("HomeTimeline", [slim])
+    assert.deepStrictEqual([parsed.posts.map(({ post }) => post.text), parsed.failures], [["a long…"], []])
+  })
+
+  it.each([["first", [slim, full]], ["last", [full, slim]]] as const)(
+    "the long text wins when the copy without it comes %s",
+    (_, copies) => {
+      assert.deepStrictEqual(
+        parseResponse("HomeTimeline", copies).posts.map(({ post }) => [post.text, post.isLong]),
+        [["a long post, whole", true]]
+      )
+    }
+  )
+
+  it("a long text that isn't text is a failure", () => {
+    assert.lengthOf(parseResponse("HomeTimeline", [post("1", {}, note({ text: 5 }))]).failures, 1)
+  })
+
+  it("a replied-to post with neither id nor text is neither a post nor a failure", () => {
+    const stub = { __typename: "Tweet", core: AUTHOR, details: { display_text_range: [0, 9] } }
+    const parsed = parseResponse("HomeTimeline", [post("1", {}, { reply_to_results: { result: stub } })])
+    assert.deepStrictEqual([parsed.posts.map(({ post }) => post.id), parsed.failures], [["1"], []])
   })
 })
 

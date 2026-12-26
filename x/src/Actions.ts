@@ -58,13 +58,15 @@ const decodeTweet = Schema.decodeUnknownResult(RawTweet)
 const decodeUser = Schema.decodeUnknownResult(RawUser)
 
 // The post a `CreateTweet` answered with: `data.create_tweet.tweet_results.result` in X's older answers, camel-cased in
-// case its newer ones follow its newer request names.
+// case its newer ones follow its newer request names, and under `notetweet_create` for a long post.
 const createdResult = (body: unknown): unknown => {
   const data = Predicate.hasProperty(body, "data") ? body.data : undefined
   const created = Predicate.hasProperty(data, "create_tweet")
     ? data.create_tweet
     : Predicate.hasProperty(data, "createTweet")
     ? data.createTweet
+    : Predicate.hasProperty(data, "notetweet_create")
+    ? data.notetweet_create
     : undefined
   const results = Predicate.hasProperty(created, "tweet_results")
     ? created.tweet_results

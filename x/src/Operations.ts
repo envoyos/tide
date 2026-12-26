@@ -125,6 +125,18 @@ const OPERATIONS: Readonly<Record<string, Rule | Renamed>> = {
   retweetButtonUnretweetMutation: { renamed: "DeleteRetweet" },
   shareButtonCreateShareLinkMutation: { renamed: "CreateShareLink" },
 
+  // More of the newer client's names. Unlikes and photo tabs were seen in the owner's captures on 2026-12-27; the rest
+  // are in the web client X served that day, with variables tide already reads.
+  likeButtonControlUnfavoriteMutation: { renamed: "UnfavoriteTweet" },
+  deleteTweetMutation: { renamed: "DeleteTweet" },
+  useRetweetMutation: { renamed: "CreateRetweet" },
+  createTweetNoteTweetMutation: { renamed: "CreateTweet" },
+  UserPhotoTimeline: { renamed: "UserMedia" },
+  ListTimeline: { renamed: "ListLatestTweetsTimeline" },
+  communityTimelineQuery: { renamed: "CommunityTweetsTimeline" },
+  communityTimelineRankedQuery: { renamed: "CommunityTweetsTimeline" },
+  communityTimelineMediaQuery: { renamed: "CommunityTweetsTimeline" },
+
   // X's background requests looked at (2026-12-11) and not wanted: badge counts, the viewer's client context and
   // flows, feature switches and education prompts, sports and live streams, Premium and money, the compose audience
   // menu, recent searches and typeahead, topic snoozing and pinned lists. Neither kept nor reported as unknown, so the
@@ -134,6 +146,8 @@ const OPERATIONS: Readonly<Record<string, Rule | Renamed>> = {
   "/1.1/graphql/viewer_context.json": BACKGROUND,
   "/1.1/flow/timeline.json": BACKGROUND,
   "/1.1/hashflags.json": BACKGROUND,
+  // `POST /graphql/ces/p2`, seen on the home timeline on 2026-12-27: its answer is too small to hold a post.
+  p2: BACKGROUND,
   earlyActiveUserRequestQuery: BACKGROUND,
   grokTabEducationQuery: BACKGROUND,
   videoPreferencesQuery: BACKGROUND,

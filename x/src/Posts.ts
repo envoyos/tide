@@ -219,14 +219,16 @@ const postIdIn = (url: string | undefined) => url?.match(/\/status\/(\d+)/)?.[1]
 
 /**
  * Whether `value` (a `Tweet`) holds a post rather than a reference to one: it has `details` (current shape) or a
- * `legacy` with something in it (older shape).
+ * `legacy` with something in it (older shape). A replied-to post can come with only its author and a text range: with
+ * neither an id nor a text there is no post to read.
  *
  * @stability unstable
  * @category guards
  * @since 0.0.1
  */
 export const holdsPost = (value: object): boolean =>
-  Predicate.hasProperty(value, "details") ||
+  (Predicate.hasProperty(value, "details") &&
+    (Predicate.hasProperty(value, "rest_id") || Predicate.hasProperty(value.details, "full_text"))) ||
   (Predicate.hasProperty(value, "legacy") && Predicate.isObject(value.legacy) && Object.keys(value.legacy).length > 0)
 
 /**
@@ -240,7 +242,9 @@ export const holdsPost = (value: object): boolean =>
  */
 export const parsePost = (raw: RawTweet): Result.Result<ParsedPost, string> => {
   const legacy: NonNullable<RawTweet["legacy"]> = raw.legacy ?? {}
-  const note = raw.note_tweet?.note_tweet_results.result
+  const given = raw.note_tweet?.note_tweet_results.result
+  // A note without its text is a slim copy: read as the short text, so a merge keeps the full one seen elsewhere.
+  const note = given?.text === undefined ? undefined : given
   const shortText = raw.details?.full_text ?? legacy.full_text
   if (shortText === undefined) return Result.fail("no full_text in details or legacy")
   const text = note?.text ?? shortText

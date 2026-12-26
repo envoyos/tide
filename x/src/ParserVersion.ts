@@ -15,9 +15,11 @@
  *   notifications), a date that isn't one failing only its item, v1 users with `null` fields, organic and news trends'
  *   context lines, a post served twice in one response merged (TweetDetail's focal post), a missing bookmark count
  *   unknown rather than 0.
+ * - 4: a long post quoted within a quote read by its short text, a replied-to post without id or text no longer a
+ *   failure, X's newer names for unlikes, deletions, reposts, long posts, photo tabs, lists and communities.
  *
  * @stability unstable
  * @category constants
  * @since 0.0.1
  */
-export const PARSER_VERSION = 3
+export const PARSER_VERSION = 4
