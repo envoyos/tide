@@ -4,10 +4,11 @@
  *
  * @since 0.0.1
  */
-import type { XPostId, XUserId } from "@envoyos/tide-domain/Ids"
+import { XPostId, XUserId } from "@envoyos/tide-domain/Ids"
 import * as DateTime from "effect/DateTime"
 import * as Option from "effect/Option"
 import * as Predicate from "effect/Predicate"
+import * as Schema from "effect/Schema"
 
 /**
  * What a notification was about, from X's icon: someone liked, reposted or followed; X recommends a post or a person;
@@ -48,6 +49,9 @@ export interface XNotification {
   readonly actorIds: ReadonlyArray<XUserId>
   readonly postIds: ReadonlyArray<XPostId>
 }
+
+const isPostId = Schema.is(XPostId)
+const isUserId = Schema.is(XUserId)
 
 const textAt = (value: unknown, ...path: ReadonlyArray<string>): string | undefined => {
   let current = value
@@ -108,11 +112,11 @@ export const notificationsOf = (body: unknown): ReadonlyArray<XNotification> => 
           at,
           actorIds: listAt(template, "from_users").flatMap((ref) => {
             const userId = idOf(ref, "user_results")
-            return userId === undefined ? [] : [userId as XUserId]
+            return isUserId(userId) ? [userId] : []
           }),
           postIds: listAt(template, "target_objects").flatMap((ref) => {
             const postId = idOf(ref, "tweet_results")
-            return postId === undefined ? [] : [postId as XPostId]
+            return isPostId(postId) ? [postId] : []
           })
         })
       }

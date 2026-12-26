@@ -4,10 +4,11 @@
  *
  * @since 0.0.1
  */
-import type { XPostId } from "@envoyos/tide-domain/Ids"
+import { XPostId } from "@envoyos/tide-domain/Ids"
 import * as DateTime from "effect/DateTime"
 import * as Option from "effect/Option"
 import * as Predicate from "effect/Predicate"
+import * as Schema from "effect/Schema"
 
 /**
  * A post's metrics as X's analytics give them (`Impressions`, `Likes`, `Engagements`, `ProfileVisits`, `UrlClicks`,
@@ -59,6 +60,8 @@ export interface AudiencePoint extends SeriesPoint {
   readonly value: string
 }
 
+const isPostId = Schema.is(XPostId)
+
 const at = (value: unknown, ...path: ReadonlyArray<string>): unknown => {
   let current = value
   for (const key of path) current = Predicate.hasProperty(current, key) ? current[key] : undefined
@@ -90,14 +93,14 @@ const numberOf = (value: unknown) => Predicate.isNumber(value) ? value : Predica
 export const postMetricsOf = (body: unknown): ReadonlyArray<PostMetrics> =>
   list(user(body), "tweets_results").flatMap((entry) => {
     const postId = at(entry, "rest_id")
-    if (!Predicate.isString(postId)) return []
+    if (!isPostId(postId)) return []
     const metrics = Object.fromEntries(
       list(entry, "result", "organic_metrics_total").flatMap((metric) => {
         const type = at(metric, "metric_type")
         return Predicate.isString(type) ? [[type, numberOf(at(metric, "metric_value"))]] : []
       })
     )
-    return [{ postId: postId as XPostId, metrics }]
+    return [{ postId, metrics }]
   })
 
 /**

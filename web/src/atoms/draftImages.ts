@@ -3,7 +3,7 @@
  * @stability unstable
  * @since 0.0.1
  */
-import type { MediaId, SuggestionId } from "@envoyos/tide-domain/Ids"
+import { MediaId, type SuggestionId } from "@envoyos/tide-domain/Ids"
 import * as Effect from "effect/Effect"
 import * as Exit from "effect/Exit"
 import * as Atom from "effect/reactivity/Atom"
@@ -21,11 +21,10 @@ import { storageReactivityKey, suggestionsReactivityKey } from "../lib/api/react
 export const draftImagesAtom = Atom.family((ids: string) =>
   TideApiClient.runtime.atom(
     TideApiClient.use((client) =>
-      Effect.forEach(ids.split(","), (id) =>
-        Effect.map(
-          client.media.link({ params: { id: id as MediaId } }),
-          (link) => ({ id: id as MediaId, url: link.url })
-        ))
+      Effect.forEach(ids.split(","), (joined) => {
+        const id = MediaId.make(joined)
+        return Effect.map(client.media.link({ params: { id } }), (link) => ({ id, url: link.url }))
+      })
     )
   )
 )

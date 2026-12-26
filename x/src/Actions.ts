@@ -5,7 +5,7 @@
  *
  * @since 0.0.1
  */
-import type { XPostId, XUserId } from "@envoyos/tide-domain/Ids"
+import { XPostId, type XUserId } from "@envoyos/tide-domain/Ids"
 import type { ActionKind } from "@envoyos/tide-domain/x/XAction"
 import * as Predicate from "effect/Predicate"
 import * as Result from "effect/Result"
@@ -41,7 +41,7 @@ export interface ActionResponse {
   readonly body: unknown
 }
 
-const POST_ID = /^[0-9]{1,20}$/
+const isPostId = Schema.is(XPostId)
 
 const stringAt = (value: unknown, ...path: ReadonlyArray<string>): string | undefined => {
   let current = value
@@ -49,7 +49,7 @@ const stringAt = (value: unknown, ...path: ReadonlyArray<string>): string | unde
   return Predicate.isString(current) ? current : undefined
 }
 
-const postIdOf = (value: string | undefined) => value !== undefined && POST_ID.test(value) ? value as XPostId : null
+const postIdOf = (value: string | undefined) => isPostId(value) ? value : null
 
 // A post's id from its link: `https://x.com/<handle>/status/<id>`.
 const postIdInUrl = (url: string | undefined) => postIdOf(url?.match(/\/status\/(\d+)/)?.[1])

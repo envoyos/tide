@@ -4,7 +4,7 @@
  * @since 0.0.1
  */
 import { useAtomValue } from "@effect/atom-react/Hooks"
-import type { XPostId, XUserId } from "@envoyos/tide-domain/Ids"
+import { XPostId, XUserId } from "@envoyos/tide-domain/Ids"
 import type { MemoryData, MemoryEntry } from "@envoyos/tide-domain/memory/Memory"
 import { Button } from "@envoyos/tide-ui/button"
 import { NativeSelect, NativeSelectOption } from "@envoyos/tide-ui/native-select"
@@ -189,7 +189,9 @@ export function MemorySection(props: MemoryTarget) {
   const id = props.scope === "person" ? props.xUserId : props.postId
   const target = useMemo(
     (): MemoryTarget =>
-      props.scope === "person" ? { scope: "person", xUserId: id as XUserId } : { scope: "post", postId: id as XPostId },
+      props.scope === "person"
+        ? { scope: "person", xUserId: XUserId.make(id) }
+        : { scope: "post", postId: XPostId.make(id) },
     [id, props.scope]
   )
   const filters = useMemo(

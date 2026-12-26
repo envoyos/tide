@@ -3,7 +3,7 @@
  * @stability unstable
  * @since 0.0.1
  */
-import type { XPostId } from "@envoyos/tide-domain/Ids"
+import { XPostId } from "@envoyos/tide-domain/Ids"
 import type { PostCard } from "@envoyos/tide-domain/library/PostCard"
 import type { Suggestion } from "@envoyos/tide-domain/suggestions/Suggestion"
 import * as Effect from "effect/Effect"
@@ -51,6 +51,6 @@ export const targetOfAtom = (suggestion: Pick<Suggestion, "targetPostId">) =>
 export const targetsReadAtom = Atom.family((ids: string) =>
   Atom.make((get) =>
     ids === "" ||
-    ids.split(",").map((id) => get(targetPostAtom(id as XPostId))).every((post) => !AsyncResult.isInitial(post))
+    ids.split(",").map((id) => get(targetPostAtom(XPostId.make(id)))).every((post) => !AsyncResult.isInitial(post))
   )
 )

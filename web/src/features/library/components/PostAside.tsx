@@ -3,7 +3,6 @@
  * @stability unstable
  * @since 0.0.1
  */
-import type { AccountId } from "@envoyos/tide-domain/Ids"
 import type { PostDetail } from "@envoyos/tide-domain/library/PostCard"
 import { numbers } from "@envoyos/tide-ui/format"
 import { AccountAvatar, type AccountRef } from "@envoyos/tide-ui/tide/account-avatar"
@@ -68,7 +67,7 @@ export function PostAside({
     [detail.sightings]
   )
   const states = detail.states.flatMap((state) => {
-    const account = refs.get(state.accountId as AccountId)
+    const account = refs.get(state.accountId)
 
     return account === undefined ? [] : [{ ...state, account }]
   })

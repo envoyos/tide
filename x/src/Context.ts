@@ -4,7 +4,7 @@
  *
  * @since 0.0.1
  */
-import type { XUserId } from "@envoyos/tide-domain/Ids"
+import { XUserId } from "@envoyos/tide-domain/Ids"
 import * as DateTime from "effect/DateTime"
 import * as Option from "effect/Option"
 import * as Predicate from "effect/Predicate"
@@ -44,6 +44,8 @@ export interface XAbout {
   readonly lastHandleChange: DateTime.Utc | null
   readonly verifiedSince: DateTime.Utc | null
 }
+
+const isUserId = Schema.is(XUserId)
 
 const at = (value: unknown, ...path: ReadonlyArray<string>): unknown => {
   let current = value
@@ -100,10 +102,10 @@ export const aboutOf = (body: unknown): XAbout | undefined => {
   const result = at(body, "data", "user_result_by_screen_name", "result")
   const userId = at(result, "rest_id")
   const about = at(result, "about_profile")
-  if (!Predicate.isString(userId) || about === undefined) return undefined
+  if (!isUserId(userId) || about === undefined) return undefined
   const changes = at(about, "username_changes", "count")
   return {
-    userId: userId as XUserId,
+    userId,
     basedIn: text(at(about, "account_based_in")),
     source: text(at(about, "source")),
     handleChanges: Predicate.isString(changes) || Predicate.isNumber(changes) ? Number(changes) : null,

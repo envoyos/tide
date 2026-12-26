@@ -5,7 +5,7 @@
  */
 import { useAtomValue } from "@effect/atom-react/Hooks"
 import type { Account } from "@envoyos/tide-domain/accounts/Account"
-import type { XPostId } from "@envoyos/tide-domain/Ids"
+import { XPostId } from "@envoyos/tide-domain/Ids"
 import type { Suggestion } from "@envoyos/tide-domain/suggestions/Suggestion"
 import { type MatchCandidate, MatchQuestion } from "@envoyos/tide-ui/tide/suggestions/match-question"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
@@ -24,7 +24,7 @@ const candidatesAtom = Atom.family((key: string) =>
     const pairs = key.split(",").map((pair) => pair.split("=") as [string, string])
 
     return AsyncResult.map(
-      AsyncResult.all(pairs.map(([id]) => get(targetPostAtom(id as XPostId)))),
+      AsyncResult.all(pairs.map(([id]) => get(targetPostAtom(XPostId.make(id))))),
       (cards): ReadonlyArray<MatchCandidate> =>
         cards.flatMap((card, index) => card === null ? [] : [{ card, similarity: Number(pairs[index]![1]) }])
     )

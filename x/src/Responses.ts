@@ -5,7 +5,7 @@
  *
  * @since 0.0.1
  */
-import type { XPostId } from "@envoyos/tide-domain/Ids"
+import { XPostId } from "@envoyos/tide-domain/Ids"
 import { mergeSightings } from "@envoyos/tide-domain/posts/Sightings"
 import type { Surface } from "@envoyos/tide-domain/x/Surface"
 import * as Predicate from "effect/Predicate"
@@ -60,6 +60,7 @@ export interface ParsedResponse {
   readonly timeline: boolean
 }
 
+const isPostId = Schema.is(XPostId)
 const decodeTweet = Schema.decodeUnknownResult(RawTweet)
 const decodeUser = Schema.decodeUnknownResult(RawUser)
 
@@ -165,10 +166,10 @@ export const parseResponse = (operation: string, body: unknown): ParsedResponse 
         textAt(entry, "content", "header", "social_context", "text")
       for (const itemContent of itemsOf(entry)) {
         const postId = itemPostId(itemContent)
-        if (postId === undefined || placed.has(postId)) continue
+        if (!isPostId(postId) || placed.has(postId)) continue
         placed.add(postId)
         entries.push({
-          postId: postId as XPostId,
+          postId,
           position: entries.length + 1,
           promoted: Predicate.hasProperty(itemContent, "promotedMetadata") || entryId.startsWith("promoted"),
           socialContext: textAt(itemContent, "socialContext", "text") ??
