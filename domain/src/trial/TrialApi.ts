@@ -9,8 +9,7 @@ import * as HttpApiEndpoint from "effect/http-api/HttpApiEndpoint"
 import * as HttpApiGroup from "effect/http-api/HttpApiGroup"
 import * as HttpApiSchema from "effect/http-api/HttpApiSchema"
 import * as Schema from "effect/Schema"
-import { DefectReporting } from "../Contract.ts"
-import { PayloadTooLarge } from "../Errors.ts"
+import { DefectReporting, RequestLimits } from "../Contract.ts"
 import { TrialSession, Write } from "./Workspace.ts"
 
 /**
@@ -87,8 +86,7 @@ export class TrialGroup extends HttpApiGroup.make("trial").add(
     error: [
       ...refusals,
       TrialChanged.pipe(HttpApiSchema.asNoContent({ decode: () => new TrialChanged() })),
-      TrialFull.pipe(HttpApiSchema.asNoContent({ decode: () => new TrialFull() })),
-      PayloadTooLarge
+      TrialFull.pipe(HttpApiSchema.asNoContent({ decode: () => new TrialFull() }))
     ]
   }).annotate(HttpApi.PayloadParseOptions, { onExcessProperty: "error" })
 ) {}
@@ -98,4 +96,7 @@ export class TrialGroup extends HttpApiGroup.make("trial").add(
  * @category api
  * @since 0.1.0
  */
-export class TrialApi extends HttpApi.make("tide-trial").add(TrialGroup).middleware(DefectReporting) {}
+export class TrialApi extends HttpApi.make("tide-trial").add(TrialGroup)
+  .middleware(RequestLimits)
+  .middleware(DefectReporting)
+{}

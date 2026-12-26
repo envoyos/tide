@@ -1,6 +1,6 @@
 import { ContractCheck, DefectReporting, MalformedIds, RequestLimits } from "@envoyos/tide-domain/Contract"
 import { ContractVersion, contractVersionHeader } from "@envoyos/tide-domain/ContractVersion"
-import { ClientOutdated, Internal, NotFound, Unavailable } from "@envoyos/tide-domain/Errors"
+import { ClientOutdated, Internal, NotFound, PayloadTooLarge, Unavailable } from "@envoyos/tide-domain/Errors"
 import * as Effect from "effect/Effect"
 import * as HttpApiMiddleware from "effect/http-api/HttpApiMiddleware"
 import * as HttpRouter from "effect/http/HttpRouter"
@@ -9,6 +9,7 @@ import * as Layer from "effect/Layer"
 import { randomUUID } from "node:crypto"
 
 import { outageOf } from "../Outage.ts"
+import { isBodyTooLarge } from "./BodyLimit.ts"
 
 /**
  * @stability unstable
@@ -55,13 +56,16 @@ export const MalformedIdsLive = HttpApiMiddleware.layerSchemaErrorTransform(
 
 /**
  * The request limits run in front of the API (`withRequestLimits` in `roles/Api.ts`), so a refused request never
- * reaches it: inside, the middleware only passes the request on.
+ * reaches it. Inside, only a body sent without its length is left: it is found too large while the endpoint reads it.
  *
  * @stability unstable
  * @category operations
  * @since 0.1.0
  */
-export const RequestLimitsLive = Layer.succeed(RequestLimits, (httpEffect) => httpEffect)
+export const RequestLimitsLive = Layer.succeed(RequestLimits, (httpEffect) =>
+  httpEffect.pipe(
+    Effect.catchDefect((defect) => isBodyTooLarge(defect) ? Effect.fail(new PayloadTooLarge()) : Effect.die(defect))
+  ))
 
 /**
  * Answers a defect: one that an outage of the database, Core or storage caused (`outageOf`) as `Unavailable`, so the

@@ -64,8 +64,9 @@ export class MalformedIds extends HttpApiMiddleware.Service<MalformedIds>()(
 
 /**
  * The refusals any request can get before its endpoint runs: too many requests of its kind ({@link RateLimited}) or a
- * body over its route's limit ({@link PayloadTooLarge}). The server answers them in front of the API; declaring them
- * here puts them in every endpoint's errors, so typed clients decode them.
+ * body over its route's limit ({@link PayloadTooLarge}). The server answers most of them in front of the API; declaring
+ * them here puts them in every endpoint's errors, so typed clients decode them. An API applies it before
+ * {@link DefectReporting}, which would answer a body found too large while it is read as {@link Internal}.
  *
  * @stability unstable
  * @category middleware

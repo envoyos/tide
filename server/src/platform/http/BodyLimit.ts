@@ -6,6 +6,7 @@ import * as ByteSize from "effect/ByteSize"
 import * as Effect from "effect/Effect"
 import * as HttpIncomingMessage from "effect/http/HttpIncomingMessage"
 import * as HttpRouter from "effect/http/HttpRouter"
+import * as HttpServerError from "effect/http/HttpServerError"
 import * as HttpServerRequest from "effect/http/HttpServerRequest"
 import * as HttpServerResponse from "effect/http/HttpServerResponse"
 import * as Schema from "effect/Schema"
@@ -47,6 +48,17 @@ export const tooLarge = HttpServerResponse.jsonUnsafe(
   Schema.encodeSync(PayloadTooLarge)(new PayloadTooLarge()),
   { status: 413 }
 )
+
+/**
+ * Whether `error` is a body that went over its limit while it was read.
+ *
+ * @stability unstable
+ * @category predicates
+ * @since 0.1.0
+ */
+export const isBodyTooLarge = (error: unknown): boolean =>
+  HttpServerError.isHttpServerError(error) && error.reason._tag === "RequestParseError" &&
+  error.reason.reason === "BodyTooLarge"
 
 /**
  * The limit, for every route: refuses a declared length over it, and caps reading at it.

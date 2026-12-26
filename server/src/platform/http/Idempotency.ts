@@ -23,7 +23,7 @@ import { createHash } from "node:crypto"
 import { Database } from "../db/Database.ts"
 import { type DatabaseError, mapDatabaseErrors } from "../db/DatabaseError.ts"
 import { measuredCron } from "../engine/Measured.ts"
-import { bodyLimitOf, tooLarge } from "./BodyLimit.ts"
+import { bodyLimitOf, isBodyTooLarge, tooLarge } from "./BodyLimit.ts"
 import { Callers } from "./Caller.ts"
 import { idempotencyKeys } from "./tables.ts"
 
@@ -216,9 +216,7 @@ export const IdempotencyMiddleware = HttpRouter.middleware(
           Effect.result
         )
         if (read._tag === "Failure") {
-          const { reason } = read.failure
-          const oversized = reason._tag === "RequestParseError" && reason.reason === "BodyTooLarge"
-          return oversized ? tooLarge : HttpServerResponse.empty({ status: 400 })
+          return isBodyTooLarge(read.failure) ? tooLarge : HttpServerResponse.empty({ status: 400 })
         }
         const hash = createHash("sha256")
           .update(`${request.method} ${request.url}\n`)

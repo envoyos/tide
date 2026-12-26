@@ -1,6 +1,7 @@
 import { assert, it } from "@effect/vitest"
 import { TideApi } from "@envoyos/tide-domain/Api"
 import { Authentication } from "@envoyos/tide-domain/Auth"
+import { DefectReporting, RequestLimits } from "@envoyos/tide-domain/Contract"
 import * as Errors from "@envoyos/tide-domain/Errors"
 import * as HttpApi from "effect/http-api/HttpApi"
 import * as HttpApiEndpoint from "effect/http-api/HttpApiEndpoint"
@@ -120,6 +121,9 @@ it("declares every endpoint typed, authenticated or listed as public, and with d
       if (!middlewares.includes(Authentication)) {
         found.public.add(name)
         if (!publicEndpoints.has(name)) problems.push(name + " has no Authentication middleware")
+      }
+      if (middlewares.indexOf(RequestLimits) > middlewares.indexOf(DefectReporting)) {
+        problems.push(name + " answers a body over its limit as Internal")
       }
 
       const foreign = [...endpoint.error].filter((schema) => !errorResponses.has(schema)).concat(

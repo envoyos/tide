@@ -6,7 +6,7 @@ import { Effect, Layer, Schema } from "effect"
 import * as HttpApiBuilder from "effect/http-api/HttpApiBuilder"
 
 import { BodyLimitMiddleware } from "../../platform/http/BodyLimit.ts"
-import { DefectReportingLive } from "../../platform/http/Contract.ts"
+import { DefectReportingLive, RequestLimitsLive } from "../../platform/http/Contract.ts"
 import { workspace } from "./Workspace.ts"
 
 const isRefusal = Schema.is(Schema.Union([TrialEnded, TrialChanged, TrialFull, Unavailable]))
@@ -36,7 +36,7 @@ const TrialHandlers = HttpApiBuilder.group(TrialApi, "trial", (handlers) =>
 export const trialRoutes = (auth: Pick<Effect.Success<ReturnType<typeof installed>>, "protectWith">) =>
   HttpApiBuilder.layer(TrialApi).pipe(
     Layer.provide(TrialHandlers),
-    Layer.provide(DefectReportingLive),
+    Layer.provide([DefectReportingLive, RequestLimitsLive]),
     Layer.provide(BodyLimitMiddleware),
     Layer.provide(auth.protectWith((request, actor) =>
       actor.kind === "guest"
