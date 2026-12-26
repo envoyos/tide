@@ -9,10 +9,12 @@ import { initializeTheme } from "@envoyos/tide-ui/theme"
 import { RouterProvider } from "@tanstack/react-router"
 import { Effect, Option, Schema } from "effect"
 import { StrictMode } from "react"
+import { flushSync } from "react-dom"
 import { createRoot } from "react-dom/client"
 
 import { accountScopeAtom } from "./atoms/accounts.ts"
 import { Access } from "./components/Access.tsx"
+import { openTrial } from "./features/trial/api/trial.ts"
 import { bind, browserRegistry, discardGrant } from "./lib/atomRegistry.ts"
 import { watchGrant } from "./lib/grantWatch.ts"
 import { scopeDones } from "./lib/heldDones.ts"
@@ -92,22 +94,15 @@ const start = Effect.fn("Tide.start")(function*(url: string, pending?: Promise<R
   if (typeof session === "string") {
     if (session !== "guest" && session !== "signedOut") return root.render(<Access reason={session} />)
 
-    const response = yield* Effect.tryPromise((signal) => fetch("/trial/workspace", {
-      signal: AbortSignal.any([signal, AbortSignal.timeout(10000)]),
-      cache: "no-store",
-      credentials: "same-origin",
-      redirect: "error"
-    }))
-
-    if (!response.ok) {
-      const reason = response.status === 401 ? "signedOut" : response.status === 403 ? "guest" : "unavailable"
-      return root.render(<Access reason={reason} />)
-    }
-
-    const { openTrial, TrialBoundary } = yield* Effect.tryPromise(() =>
-      import("./features/trial/screens/TrialBoundary.tsx")
+    const trial = yield* openTrial.pipe(
+      Effect.catchTags({
+        TrialSignedOut: () => Effect.succeed("signedOut" as const),
+        TrialEnded: () => Effect.succeed("guest" as const)
+      })
     )
-    const trial = yield* openTrial(response)
+    if (typeof trial === "string") return root.render(<Access reason={trial} />)
+
+    const { TrialBoundary } = yield* Effect.tryPromise(() => import("./features/trial/screens/TrialBoundary.tsx"))
 
     scopeDones()
     yield* restoreRoute()
@@ -122,32 +117,39 @@ const start = Effect.fn("Tide.start")(function*(url: string, pending?: Promise<R
   yield* restoreRoute([session.installation, session.actor.id, session.revision].join(":"))
   yield* mount(session.actor.id, session.csrf, session.installation + ":" + session.revision, code, session)
 
-  watchGrant(readIdentity(url), session, {
+  const watch = watchGrant(readIdentity(url), session, {
     end: (reason) => {
       discardGrant()
       document.title = appName
       history.replaceState(null, "", "/")
-      root.render(<Access reason={reason} />)
+      // The tab shows again as soon as this returns, and never with the last owner's screen.
+      flushSync(() => root.render(<Access reason={reason} />))
     },
     reload: () => {
       discardGrant()
       location.replace("/")
     }
   })
+
+  // Runs on after the app has opened, for as long as the page does.
+  yield* Effect.forkDetach(watch)
 })
 
 // The static title names the Home page; until the router owns it, the tab names the app, as Access does.
 document.title = appName
 
 /**
- * Starts the app for the bootstrap `url`, reusing the early `pending` response when there is one. Any failure on the
- * way shows the access screen as unavailable. Call it once per document.
+ * Starts the app for the bootstrap `url`, reusing the early `pending` response when there is one. Anything that goes
+ * wrong on the way is logged and shows the access screen as unavailable. Call it once per document.
  * @stability unstable
  * @category components
  * @since 0.0.1
  */
 export function openWorkspace(url: string, pending?: Promise<Response | null>) {
   Effect.runFork(
-    start(url, pending).pipe(Effect.catch(() => Effect.sync(() => root.render(<Access reason="unavailable" />))))
+    start(url, pending).pipe(
+      Effect.tapCause((cause) => Effect.logError("Tide couldn’t open", cause)),
+      Effect.catchCause(() => Effect.sync(() => root.render(<Access reason="unavailable" />)))
+    )
   )
 }

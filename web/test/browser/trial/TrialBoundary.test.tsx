@@ -1,6 +1,6 @@
 import { afterEach, assert, beforeEach, describe, expect, it, vi } from "@effect/vitest"
 import { act } from "react"
-import { page } from "vitest/browser"
+import { page, userEvent } from "vitest/browser"
 
 import { TrialBoundary } from "../../../src/features/trial/screens/TrialBoundary.tsx"
 import { holdDate, NOW } from "../../utils/FixedTime.ts"
@@ -53,6 +53,12 @@ const open = async () => {
   return close
 }
 
+const writeDraft = async (text: string) => {
+  await userEvent.click(page.getByRole("button", { name: "New draft" }))
+  await userEvent.fill(page.getByRole("textbox", { name: "Draft text" }), text)
+  await userEvent.click(page.getByRole("button", { name: "Save draft" }))
+}
+
 describe("TrialBoundary", () => {
   it("a check the network drops: says it is reconnecting, tries again and keeps the trial", async () => {
     await serve("/auth/session", null, session)
@@ -72,5 +78,30 @@ describe("TrialBoundary", () => {
 
     window.dispatchEvent(new Event("focus"))
     await expect.poll(() => close.mock.calls).toStrictEqual([["signedOut"]])
+  })
+
+  it("an invitation revoked while the guest writes: ends the trial when they save", async () => {
+    await serve("/auth/session", session)
+    await serve("/trial/workspace", { status: 403 })
+    const close = await open()
+
+    await writeDraft("Low tide at noon.")
+
+    await expect.poll(() => close.mock.calls).toStrictEqual([["guest"]])
+  })
+
+  it("a save the server can't take now: keeps the text and says to try again", async () => {
+    await serve("/auth/session", session)
+    await serve("/trial/workspace", {
+      status: 503,
+      body: { _tag: "Unavailable", dependency: "database", retryAfterSeconds: null }
+    })
+    const close = await open()
+
+    await writeDraft("Low tide at noon.")
+
+    await expect.element(page.getByText("Your text is still here", { exact: false })).toBeVisible()
+    await expect.element(page.getByRole("textbox", { name: "Draft text" })).toHaveValue("Low tide at noon.")
+    assert.strictEqual(close.mock.calls.length, 0)
   })
 })

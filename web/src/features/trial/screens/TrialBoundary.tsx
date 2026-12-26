@@ -3,45 +3,25 @@
  * @stability unstable
  * @since 0.0.1
  */
-import { BrowserSession } from "@envoyos/sdk/Installation"
-import { type Change, TrialSession } from "@envoyos/tide-domain/trial/Workspace"
-import { Effect, Schema } from "effect"
+import { TrialEnded, TrialSignedOut } from "@envoyos/tide-domain/trial/TrialApi"
+import type { Change } from "@envoyos/tide-domain/trial/Workspace"
+import * as Duration from "effect/Duration"
+import * as Effect from "effect/Effect"
 import { useEffect, useRef, useState } from "react"
 
+import { type Checked, revalidate } from "../../../lib/revalidation.ts"
+import { readSession, saveDraft, type Session } from "../api/trial.ts"
+import { saveProblem } from "../model/problems.ts"
 import { TrialScreen } from "./TrialScreen.tsx"
-
-const endpoint = "/trial/workspace"
-
-const send = (url: string, init?: RequestInit) => Effect.tryPromise((signal) => fetch(url, {
-  ...init,
-  credentials: "same-origin",
-  cache: "no-store",
-  redirect: "error",
-  signal: AbortSignal.any([signal, AbortSignal.timeout(10000)])
-}))
-
-/**
- * Decodes a trial session from a server response. Fails when the body isn't JSON or doesn't match `TrialSession`.
- * @stability unstable
- * @category constructors
- * @since 0.0.1
- */
-export const openTrial = (response: Response) =>
-  Effect.tryPromise(() => response.json()).pipe(Effect.flatMap(Schema.decodeUnknownEffect(TrialSession)))
 
 type Reason = "signedOut" | "guest"
 
 // Expiry has its own timer, so the check looks only for a revoked grant: on each return to the tab, and now and then.
-const CHECK_MS = 60_000
-const FIRST_RETRY_MS = 1_000
-const LAST_RETRY_MS = 30_000
-
-type Session = typeof TrialSession.Type
+const CHECK_EVERY = Duration.minutes(1)
 
 /**
- * Rechecks the grant without reading or caching any owner data: on focus, on return to the tab, when back online and
- * every minute. Ends the trial through `close` when the session signs out, the grant changes or the trial expires. A
- * check that fails on the way is tried again with backoff, up to 30 seconds.
+ * Rechecks the grant without reading or caching any owner data: whenever the guest comes back to the tab, and every
+ * minute. Ends the trial through `close` when the session signs out, the grant changes or the trial expires.
  * @stability unstable
  * @category components
  * @since 0.0.1
@@ -61,83 +41,44 @@ export function TrialBoundary({ initial, close }: { initial: Session; close: (re
   }
 
   useEffect(() => {
-    const controller = new AbortController()
-    const { signal } = controller
-    let pending = false
-    let retry: number | undefined
-    let backoff = FIRST_RETRY_MS
-
-    // Only the server's answer ends the trial. A check that fails on the way is tried again.
-    const reconnect = () => {
-      setReconnecting(true)
-      window.clearTimeout(retry)
-      retry = window.setTimeout(check, backoff)
-      backoff = Math.min(backoff * 2, LAST_RETRY_MS)
+    const over = (reason: Reason): Checked => {
+      stop(reason)
+      return "over"
     }
 
-    const verify = Effect.gen(function*() {
-      const response = yield* send("/auth/session")
-      if (response.status === 401) return stop("signedOut")
-      if (response.status === 403) return stop("guest")
-      if (!response.ok) return reconnect()
+    const check = readSession.pipe(
+      Effect.map((current): Checked => {
+        if (
+          current.actor.kind !== "guest" || !current.grant?.tester || current.grant.id !== initial.workspace.id ||
+          current.installation !== initial.installation || current.actor.id !== initial.actor ||
+          current.csrf !== initial.csrf ||
+          current.grant.revision !== initial.grantRevision || current.grant.expires <= Date.now()
+        ) return over("guest")
 
-      const current = yield* Effect.tryPromise(() => response.json()).pipe(
-        Effect.flatMap(Schema.decodeUnknownEffect(BrowserSession))
-      )
-
-      if (
-        current.actor.kind !== "guest" || !current.grant?.tester || current.grant.id !== initial.workspace.id ||
-        current.installation !== initial.installation || current.actor.id !== initial.actor ||
-        current.csrf !== initial.csrf ||
-        current.grant.revision !== initial.grantRevision || current.grant.expires <= Date.now()
-      ) return stop("guest")
-
-      backoff = FIRST_RETRY_MS
-      setReconnecting(false)
-      if (!document.hidden && active.current) document.body.hidden = false
-    }).pipe(
-      Effect.catch(() => Effect.sync(reconnect)),
-      Effect.ensuring(Effect.sync(() => {
-        pending = false
-      }))
+        return "current"
+      }),
+      // Only the server's answer ends the trial.
+      Effect.catch((failure) =>
+        Effect.sync(() =>
+          failure._tag === "Unauthorized"
+            ? over("signedOut")
+            : failure._tag === "Forbidden"
+            ? over("guest")
+            : "unanswered"
+        )
+      ),
+      Effect.tap((checked) => Effect.sync(() => setReconnecting(checked === "unanswered")))
     )
 
-    function check() {
-      if (document.hidden) {
-        document.body.hidden = true
-        return
-      }
+    const expiry = Effect.suspend(() => Effect.sleep(Math.max(0, initial.workspace.expires - Date.now()))).pipe(
+      Effect.andThen(Effect.sync(() => stop("guest")))
+    )
 
-      if (pending || !active.current) return
-
-      pending = true
-      window.clearTimeout(retry)
-      Effect.runFork(verify, { signal })
-    }
-
-    const expire = () => {
-      const left = initial.workspace.expires - Date.now()
-      if (left <= 0) return stop("guest")
-      expiry = window.setTimeout(expire, Math.min(left, 2147483647))
-    }
-
-    let expiry: number | undefined
-    expire()
-
-    const timer = window.setInterval(check, CHECK_MS)
-    window.addEventListener("focus", check, { signal })
-    window.addEventListener("online", check, { signal })
-    document.addEventListener("visibilitychange", check, { signal })
-    window.addEventListener("pagehide", () => {
-      document.body.hidden = true
-    }, { signal })
-    window.addEventListener("pageshow", check, { signal })
+    const controller = new AbortController()
+    Effect.runFork(Effect.raceFirst(revalidate(check, { every: CHECK_EVERY }), expiry), { signal: controller.signal })
 
     return () => {
       controller.abort()
-      window.clearTimeout(expiry)
-      window.clearTimeout(retry)
-      window.clearInterval(timer)
       document.body.hidden = false
     }
   }, [initial, close])
@@ -149,30 +90,22 @@ export function TrialBoundary({ initial, close }: { initial: Session; close: (re
     setError("")
 
     Effect.runFork(
-      Effect.gen(function*() {
-        const response = yield* send(endpoint, {
-          method: "POST",
-          headers: { "content-type": "application/json", "x-csrf": initial.csrf },
-          body: JSON.stringify({ id: workspace.id, revision: workspace.revision, change })
-        })
+      saveDraft(initial.csrf, { id: workspace.id, revision: workspace.revision, change }).pipe(
+        Effect.match({
+          onSuccess: (next) => {
+            if (
+              next.workspace.id !== workspace.id || next.grantRevision !== initial.grantRevision ||
+              next.actor !== initial.actor || next.installation !== initial.installation || next.csrf !== initial.csrf
+            ) return stop("guest")
 
-        if (response.status === 401) return stop("signedOut")
-        if (response.status === 403) return stop("guest")
-        if (response.status === 409) {
-          return setError("Another tab changed these drafts. Copy your text and reload to see the latest version.")
-        }
-        if (response.status === 422) return setError("You can keep up to 80 drafts. Delete one before adding another.")
-        if (!response.ok) return setError("Couldn’t save this draft. Check the text and time, then try again.")
-
-        const next = yield* openTrial(response)
-        if (
-          next.workspace.id !== workspace.id || next.grantRevision !== initial.grantRevision ||
-          next.actor !== initial.actor || next.installation !== initial.installation || next.csrf !== initial.csrf
-        ) return stop("guest")
-
-        if (active.current) setWorkspace(next.workspace)
-      }).pipe(
-        Effect.catch(() => Effect.sync(() => setError("Couldn’t confirm the save. Reload to check your drafts."))),
+            if (active.current) setWorkspace(next.workspace)
+          },
+          onFailure: (failure) => {
+            if (failure instanceof TrialSignedOut) return stop("signedOut")
+            if (failure instanceof TrialEnded) return stop("guest")
+            setError(saveProblem(failure))
+          }
+        }),
         Effect.ensuring(Effect.sync(() => setBusy(false)))
       )
     )

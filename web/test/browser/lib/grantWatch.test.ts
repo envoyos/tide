@@ -31,7 +31,8 @@ let stop = () => {}
 const watch = (effect: Effect.Effect<Identity>) => {
   const end = vi.fn<(reason: GrantEnd) => void>()
   const reload = vi.fn<() => void>()
-  stop = watchGrant(effect, session, { end, reload })
+  const watching = Effect.runFork(watchGrant(effect, session, { end, reload }))
+  stop = () => watching.interruptUnsafe()
   return { end, reload }
 }
 
@@ -61,6 +62,17 @@ describe("watchGrant", () => {
     await expect.poll(() => document.body.hidden, { timeout: 3_000 }).toBe(false)
     assert.strictEqual(reads(), 2)
     assert.strictEqual(end.mock.calls.length + reload.mock.calls.length, 0)
+  })
+
+  it("returning to a tab whose session ended: shows the screen that says so", async () => {
+    const { effect } = serve("signedOut")
+    const { end } = watch(effect)
+
+    leaveTab()
+    returnToTab()
+
+    await expect.poll(() => end.mock.calls).toStrictEqual([["signedOut"]])
+    assert.isFalse(document.body.hidden)
   })
 
   it("a new release for the same owner: Dones still in their Undo time go to the next page, unsent", async () => {
