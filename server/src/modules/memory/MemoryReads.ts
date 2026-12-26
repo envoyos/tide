@@ -1,7 +1,7 @@
 import { MemoryChange } from "@envoyos/tide-domain/api/MemoryApi"
 import type { InvalidRequest } from "@envoyos/tide-domain/Errors"
 import type { AccountId, UserId, XPostId, XUserId } from "@envoyos/tide-domain/Ids"
-import { type AccountBrief, briefOf } from "@envoyos/tide-domain/memory/Memory"
+import { type AccountBrief, briefOf } from "@envoyos/tide-domain/memory/Brief"
 import type { PersonStanding } from "@envoyos/tide-domain/people/Person"
 import { and, count, desc, eq, inArray, isNull, max, or, sql } from "drizzle-orm"
 import * as Context from "effect/Context"

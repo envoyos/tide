@@ -7,7 +7,7 @@
  */
 import { NotFound } from "@envoyos/tide-domain/Errors"
 import type { AccountId, SuggestionId } from "@envoyos/tide-domain/Ids"
-import { briefOf } from "@envoyos/tide-domain/memory/Memory"
+import { briefOf } from "@envoyos/tide-domain/memory/Brief"
 import type { ActivitySlot } from "@envoyos/tide-domain/results/BestTimes"
 import { isOriginal } from "@envoyos/tide-domain/suggestions/Kinds"
 import * as Effect from "effect/Effect"

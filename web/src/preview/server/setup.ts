@@ -15,7 +15,7 @@ import { Pairing, PAIRING_MINUTES, pairingCodeFrom } from "@envoyos/tide-domain/
 import { Conflict, NotFound } from "@envoyos/tide-domain/Errors"
 import type { CaptureId, DeviceId } from "@envoyos/tide-domain/Ids"
 import { MediaLink } from "@envoyos/tide-domain/media/StoredMedia"
-import { briefOf } from "@envoyos/tide-domain/memory/Memory"
+import { briefOf } from "@envoyos/tide-domain/memory/Brief"
 import { OverlayAnswer } from "@envoyos/tide-domain/overlay/Overlay"
 import * as DateTime from "effect/DateTime"
 import * as Effect from "effect/Effect"

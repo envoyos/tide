@@ -1,6 +1,6 @@
 import type { Account } from "@envoyos/tide-domain/accounts/Account"
 import type { UserId, XPostId } from "@envoyos/tide-domain/Ids"
-import type { AccountBrief } from "@envoyos/tide-domain/memory/Memory"
+import type { AccountBrief } from "@envoyos/tide-domain/memory/Brief"
 import type { Mention } from "@envoyos/tide-domain/mentions/Mention"
 import { and, eq, inArray } from "drizzle-orm"
 import type * as Prompt from "effect/ai/Prompt"

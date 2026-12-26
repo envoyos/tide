@@ -1,7 +1,7 @@
 import { assert, describe, it } from "@effect/vitest"
 import { Account, Handle } from "@envoyos/tide-domain/accounts/Account"
 import { AccountId, UserId } from "@envoyos/tide-domain/Ids"
-import { briefOf } from "@envoyos/tide-domain/memory/Memory"
+import { briefOf } from "@envoyos/tide-domain/memory/Brief"
 import * as DateTime from "effect/DateTime"
 import {
   briefValuesOf,
