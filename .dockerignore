@@ -6,6 +6,7 @@
 !tsconfig*.json
 !app.ts
 !domain/**
+!preview/**
 !server/**
 !skills/**
 !ui/**
@@ -13,7 +14,6 @@
 !x/**
 # The image builds none of these, but the install needs every workspace manifest.
 !extension/package.json
-!preview/package.json
 !uikit/package.json
 **/research
 **/node_modules
