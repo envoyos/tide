@@ -145,6 +145,7 @@ export class SuggestionMedia extends Context.Service<SuggestionMedia, {
                 ? { draft: withMedia(current.draft, mediaId, part) ?? current.draft }
                 : { yourDraft: withMedia(current.yourDraft ?? current.draft, mediaId, part) ?? current.yourDraft },
             event: () => undefined
+            // Allowed in every status, and the status and target stay: nothing can refuse it.
           }).pipe(Effect.catchTag("Conflict", Effect.die))
         }
       )

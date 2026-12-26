@@ -9,10 +9,10 @@ import * as Layer from "effect/Layer"
 import * as Option from "effect/Option"
 import * as Predicate from "effect/Predicate"
 import * as Schema from "effect/Schema"
-import { gunzipSync } from "node:zlib"
 import { Database } from "../../platform/db/Database.ts"
 import { ObjectStorage } from "../../platform/storage/ObjectStorage.ts"
 import { ModelJobs } from "../ai/ModelJobs.ts"
+import { gunzipText } from "../capture/Gzip.ts"
 import { captureOperations, captures, parseFailures } from "../capture/tables.ts"
 import { Notifications } from "../notifications/Notifications.ts"
 
@@ -99,10 +99,12 @@ export class DriftTriage extends Context.Service<DriftTriage, {
         const object = yield* storage.get(row.storageKey).pipe(Effect.orDie)
         if (Option.isNone(object)) return null
         // A batch that doesn't read leaves the triage to the failures alone.
-        const batch = yield* Effect.try(() => JSON.parse(gunzipSync(object.value.body).toString("utf8")) as unknown)
-          .pipe(
-            Effect.orElseSucceed(() => null)
+        const batch = yield* gunzipText(object.value.body).pipe(
+          Effect.flatMap((text) => Effect.try(() => JSON.parse(text) as unknown)),
+          Effect.catch((error) =>
+            Effect.as(Effect.logWarning("A stored capture couldn't be read for drift triage", error), null)
           )
+        )
         const records = Predicate.hasProperty(batch, "records") && Array.isArray(batch.records) ? batch.records : []
         const response = records.find((record: unknown) =>
           Predicate.hasProperty(record, "kind") && record.kind === "response" &&

@@ -442,6 +442,7 @@ export class Suggestions extends Context.Service<Suggestions, {
             allowed: () => true,
             changes: () => ({ lastNote: text }),
             event: () => ({ kind: "noted", text })
+            // Allowed in every status, and the status and target stay: nothing can refuse it.
           }).pipe(Effect.catchTag("Conflict", Effect.die))
       )
 

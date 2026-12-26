@@ -204,7 +204,9 @@ export class PersonSummaries extends Context.Service<PersonSummaries, {
             }).pipe(Effect.orDie)
             // One proposal per person waits for the owner: the newer replaces the older.
             if (last?.status === "proposed") {
-              yield* memory.reject(userId, by, last.id, "A newer summary replaces it.").pipe(Effect.ignore)
+              yield* memory.reject(userId, by, last.id, "A newer summary replaces it.").pipe(
+                Effect.catch((error) => Effect.logWarning("A replaced summary kept its proposal", error))
+              )
             }
             proposed++
           }

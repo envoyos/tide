@@ -259,7 +259,10 @@ export class Ask extends Context.Service<Ask, {
           const document = yield* context.context(userId, {
             ...(conversation.accountId === null ? {} : { account: conversation.accountId }),
             people: author === null ? [] : [author]
-          }).pipe(Effect.map((made) => made.text), Effect.orElseSucceed(() => ""))
+          }).pipe(
+            Effect.map((made) => made.text),
+            Effect.catch((error) => Effect.as(Effect.logWarning("Ask answered without its memory", error), ""))
+          )
           const prompt = Prompt.concat(
             // The instructions are the same for everyone, so the cache keeps them (with the tools) for an hour.
             Prompt.make([

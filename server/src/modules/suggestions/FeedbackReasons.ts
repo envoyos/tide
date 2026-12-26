@@ -33,6 +33,9 @@ const Changes = Schema.Struct({
   })
 })
 
+// The explanation is kept on the event either way: a lesson that wasn't learned waits for the next one.
+const unlearned = (error: unknown) => Effect.logWarning("Feedback proposed no lesson", error)
+
 type Pending = {
   readonly userId: UserId
   readonly id: SuggestionEventId
@@ -99,7 +102,7 @@ export class FeedbackReasons extends Context.Service<FeedbackReasons, {
           entry.evidence.some((each) => each.type === "stat" && each.id === key)
         )
         if (existing !== undefined) {
-          yield* memory.reinforce(event.userId, by, existing.id, evidence).pipe(Effect.ignore)
+          yield* memory.reinforce(event.userId, by, existing.id, evidence).pipe(Effect.catch(unlearned))
           return
         }
         yield* memory.write(event.userId, by, {
@@ -109,7 +112,7 @@ export class FeedbackReasons extends Context.Service<FeedbackReasons, {
           text,
           source: event.kind === "skipped" ? "skip" : "edit",
           evidence: [{ type: "stat", id: key }, ...evidence]
-        }).pipe(Effect.ignore)
+        }).pipe(Effect.catch(unlearned))
       })
 
       const explain = Effect.fnUntraced(function*(event: Pending, draft: Draft) {

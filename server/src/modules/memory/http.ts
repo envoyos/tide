@@ -52,6 +52,7 @@ export const MemoryHandlers = HttpApiBuilder.group(
       accept: Effect.fn(function*({ params }) {
         const [user, owner] = yield* writer
         const { entry } = yield* memory.get(user.id, params.id)
+        // Neither refusal can reach the owner: only an agent needs signals to promote, or a reason to retire.
         if (entry.status === "proposed") {
           return yield* memory.promote(user.id, owner, params.id).pipe(Effect.catchTag("NotEnoughSignals", Effect.die))
         }
