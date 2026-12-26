@@ -14,7 +14,6 @@ import { createRoot } from "react-dom/client"
 
 import { accountScopeAtom } from "./atoms/accounts.ts"
 import { Access } from "./components/Access.tsx"
-import { openTrial } from "./features/trial/api/trial.ts"
 import { watchGrant } from "./lib/grantWatch.ts"
 import { forgetKeptDones } from "./lib/heldDones.ts"
 import { appName, readIdentity } from "./lib/identity.ts"
@@ -101,6 +100,8 @@ const start = Effect.fn("Tide.start")(function*(url: string, pending?: Promise<R
   if (typeof signedIn === "string") {
     if (signedIn !== "guest" && signedIn !== "signedOut") return root.render(<Access reason={signedIn} />)
 
+    // Only a tester's page downloads the trial.
+    const { openTrial } = yield* Effect.tryPromise(() => import("./features/trial/api/trial.ts"))
     const trial = yield* openTrial.pipe(
       Effect.catchTags({
         TrialSignedOut: () => Effect.succeed("signedOut" as const),
