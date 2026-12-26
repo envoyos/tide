@@ -13,17 +13,17 @@ import { reviewsReactivityKey } from "../../../lib/api/reactivity.ts"
 import { previewImage } from "../model/previewImage.ts"
 
 /**
- * A draft's approved copies and what reviewers said, read each time the dialog opens and dropped when it closes.
+ * Builds an atom of a draft's approved copies and what reviewers said. Make a fresh one each time the dialog opens: a
+ * kept one would show it without the comments left since.
  * @stability unstable
  * @category queries
  * @since 0.1.0
  */
 export const reviewsAtom = (suggestion: SuggestionId) =>
-  TideApiClient.query("reviews", "list", {
-    params: { suggestion },
-    reactivityKeys: [reviewsReactivityKey],
-    timeToLive: 0
-  })
+  TideApiClient.runtime.atom(Effect.gen(function*() {
+    const client = yield* TideApiClient
+    return yield* client.reviews.list({ params: { suggestion } })
+  })).pipe(Atom.setIdleTTL(0), TideApiClient.runtime.factory.withReactivity([reviewsReactivityKey]))
 
 /**
  * One of the draft's images, drawn as the JPEG the owner approves. Closing the dialog cancels it.
