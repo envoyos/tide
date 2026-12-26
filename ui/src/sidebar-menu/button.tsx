@@ -1,0 +1,120 @@
+import { type ComponentProps, type MouseEvent, type ReactNode, use, useCallback, useMemo } from "react"
+
+import { CollapsibleTrigger } from "@ui-sdk/react/collapsible"
+import { mergeProps, renderElement, type RenderProp } from "@ui-sdk/react/primitive"
+import { ChevronRightIcon } from "lucide-react"
+
+import { cn } from "../lib/cn.ts"
+import { useSidebar } from "../lib/sidebar-state.ts"
+import { Tooltip, TooltipContent, TooltipTrigger } from "../tooltip.tsx"
+import { ActivePill } from "./active-pill.tsx"
+import { ItemContext } from "./item.tsx"
+
+const menuButton = cn(
+  "peer/menu-button relative isolate flex w-full min-w-0 items-center gap-3 overflow-hidden text-left font-medium whitespace-nowrap text-fg-muted outline-none select-none",
+  "transition-[color,background-color] duration-150 ease-out hover:bg-hover hover:text-fg focus-ring active:bg-pressed",
+  "data-active:text-accent-700 data-active:hover:bg-transparent dark:data-active:text-accent",
+  "disabled:pointer-events-none disabled:opacity-45 aria-disabled:pointer-events-none aria-disabled:opacity-45",
+  "[&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:text-icon [&>svg]:transition-colors hover:[&>svg]:text-fg data-active:[&>svg]:text-current",
+  "[&>span]:min-w-0 [&>span]:truncate [&>span]:transition-opacity [&>span]:duration-150 group-data-[collapsible=icon]/sidebar:[&>span]:opacity-0",
+  "group-has-[[data-slot=sidebar-menu-badge]]/menu-item:pe-10 group-has-[[data-slot=sidebar-menu-action]]/menu-item:pe-9"
+)
+
+const MENU_SIZES = {
+  sm: "h-8 rounded-[10px] px-3 text-sm",
+  // Phones get 44px rows, a comfortable touch target.
+  md:
+    "h-9 rounded-[10px] px-3 text-[15px] group-data-[mobile]/sidebar:h-11 group-data-[mobile]/sidebar:rounded-md group-data-[mobile]/sidebar:text-base",
+  lg: "h-12 rounded-md px-3 text-base [&>svg]:size-5"
+} as const
+
+export type SidebarMenuButtonProps = Omit<ComponentProps<"button">, "children"> & {
+  readonly children?: ReactNode
+  /** Render a link instead, like `<Link to="/inbox" />`. It receives the button's props. */
+  readonly render?: RenderProp
+  /** The current page or view: ink text on a grey pill that glides between items. */
+  readonly isActive?: boolean
+  /** Shown beside the button in the icon rail, where its text is hidden. */
+  readonly tooltip?: ReactNode
+  readonly size?: keyof typeof MENU_SIZES
+}
+
+/**
+ * The row's button or link: an icon, then the text in a `<span>`. Active items get
+ * `aria-current="page"` when they render a link, and on phones pressing one closes the sheet.
+ */
+export function SidebarMenuButton({
+  render,
+  isActive = false,
+  tooltip,
+  size = "md",
+  className,
+  children,
+  onClick,
+  ...props
+}: SidebarMenuButtonProps) {
+  const { collapsed, isMobile, setOpenMobile, pillId } = useSidebar()
+  const item = use(ItemContext)
+  const press = useCallback(
+    (event: MouseEvent<HTMLButtonElement>) => {
+      onClick?.(event)
+      if (isMobile && !item.collapsible && !event.defaultPrevented) setOpenMobile(false)
+    },
+    [isMobile, item.collapsible, onClick, setOpenMobile]
+  )
+  const own = useMemo(
+    () => ({
+      "data-slot": "sidebar-menu-button",
+      "data-size": size,
+      "data-active": isActive ? "" : undefined,
+      "aria-current": isActive && render ? "page" : undefined,
+      className: cn(menuButton, MENU_SIZES[size], className),
+      onClick: press
+    }),
+    [className, isActive, press, render, size]
+  )
+  const content = useMemo(
+    () => (
+      <>
+        {isActive ? <ActivePill pillId={pillId} /> : null}
+        {children}
+        {item.collapsible ?
+          (
+            <ChevronRightIcon
+              aria-hidden="true"
+              strokeWidth={2.25}
+              className="ms-auto size-3.5! text-icon transition-[rotate,opacity] duration-300 ease-snappy group-data-open/menu-item:rotate-90 group-data-[collapsible=icon]/sidebar:opacity-0"
+            />
+          ) :
+          null}
+      </>
+    ),
+    [children, isActive, item.collapsible, pillId]
+  )
+  // The tooltip trigger's props (when there's a tooltip) merge in last, so it can find the button.
+  const build = useCallback(
+    (part: Record<string, unknown>) =>
+      item.collapsible ?
+        (
+          <CollapsibleTrigger {...mergeProps(props, own, part)} {...(render ? { render } : {})}>
+            {content}
+          </CollapsibleTrigger>
+        ) :
+        renderElement(
+          "button",
+          { type: render ? undefined : "button", ...mergeProps(props, own, part), children: content },
+          render
+        ),
+    [content, item.collapsible, own, props, render]
+  )
+
+  if (tooltip === undefined) return build({})
+  return (
+    <Tooltip disabled={!collapsed} type="label">
+      <TooltipTrigger render={build} />
+      <TooltipContent side="right" sideOffset={10}>
+        {tooltip}
+      </TooltipContent>
+    </Tooltip>
+  )
+}
