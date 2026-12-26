@@ -19,6 +19,7 @@ import { Textarea } from "@envoyos/tide-ui/textarea"
 import { format } from "date-fns"
 import { useEffect, useState } from "react"
 
+import { browserZone } from "../../../lib/browserZone.ts"
 import { confirmed } from "../model/confirmation.ts"
 
 /**
@@ -121,7 +122,7 @@ export function DraftEditor({ draft, account, workspace, save, busy, error, clos
                 </label>
                 {invalidTime && <p role="alert" className="text-sm text-danger-fg">Choose a valid local time.</p>}
                 <p className="text-sm text-fg-muted">
-                  Times use {Intl.DateTimeFormat().resolvedOptions().timeZone}. Nothing is published from this trial.
+                  Times use {browserZone()}. Nothing is published from this trial.
                 </p>
               </>
             )}

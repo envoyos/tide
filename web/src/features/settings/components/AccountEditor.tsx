@@ -13,11 +13,9 @@ import { useCallback, useMemo, useRef } from "react"
 import { useIsolatedWrite } from "../../../hooks/useIsolatedWrite.ts"
 import { updateAccountAtom } from "../atoms/settings.ts"
 import { useAutosave } from "../hooks/useAutosave.ts"
-import { AccountForm, type AccountFormValues, changesOf, formOf, ROLES } from "../model/accountForm.ts"
+import { AccountForm, type AccountFormValues, changesOf, formOf, roleLabel, ROLES } from "../model/accountForm.ts"
 import { ColourField } from "./ColourField.tsx"
 import { SaveError } from "./SaveError.tsx"
-
-const ROLE_LABEL = new Map(ROLES)
 
 function RoleField({ value, onChange }: {
   readonly value: AccountRole
@@ -29,7 +27,7 @@ function RoleField({ value, onChange }: {
     <Field>
       <FieldLabel>Role</FieldLabel>
       <Select value={value} onValueChange={pick}>
-        <SelectTrigger aria-label="Role" className="w-[160px]">{ROLE_LABEL.get(value)}</SelectTrigger>
+        <SelectTrigger aria-label="Role" className="w-[160px]">{roleLabel(value)}</SelectTrigger>
         <SelectContent>
           {ROLES.map(([role, label]) => <SelectItem key={role} value={role}>{label}</SelectItem>)}
         </SelectContent>

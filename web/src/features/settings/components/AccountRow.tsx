@@ -17,9 +17,7 @@ import { useCallback, useMemo } from "react"
 import { useAccountRef } from "../../../hooks/useAccountRef.ts"
 import { useIsolatedWrite } from "../../../hooks/useIsolatedWrite.ts"
 import { archiveAccountAtom, restoreAccountAtom } from "../atoms/settings.ts"
-import { ROLES } from "../model/accountForm.ts"
-
-const ROLE_LABEL = new Map(ROLES)
+import { roleLabel } from "../model/accountForm.ts"
 
 /**
  * Shows an account in the list with its avatar, handle, role and name, linking to its settings page. An unverified
@@ -45,7 +43,7 @@ export function AccountRow({ account }: { readonly account: Account }) {
           {account.verifiedAt === null && <Badge tone="paused" size="sm">Not verified</Badge>}
         </div>
         <span className="truncate text-sm text-fg-muted">
-          {ROLE_LABEL.get(account.role)}
+          {roleLabel(account.role)}
           {ref.name && ref.name !== account.handle ? ", " + ref.name : null}
         </span>
       </div>

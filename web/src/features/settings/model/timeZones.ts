@@ -33,14 +33,6 @@ export const zoneOffset = (zone: string, at: Date): string => {
 }
 
 /**
- * The zone this browser is on.
- * @stability unstable
- * @category getters
- * @since 0.0.1
- */
-export const browserZone = (): string => new Intl.DateTimeFormat().resolvedOptions().timeZone
-
-/**
  * Every zone the browser knows, with UTC, sorted by name; offsets as of `at` (now by default).
  * @stability unstable
  * @category getters

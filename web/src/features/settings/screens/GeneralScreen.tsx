@@ -25,11 +25,12 @@ import { useCallback, useMemo } from "react"
 
 import { settingsAtom } from "../../../atoms/settings.ts"
 import { ChoiceSelect } from "../../../components/ChoiceSelect.tsx"
+import { browserZone } from "../../../lib/browserZone.ts"
 import { Appearance } from "../components/Appearance.tsx"
 import { Loaded } from "../components/Loaded.tsx"
 import { useSettingsChange } from "../hooks/useSettingsChange.ts"
 import { SAMPLE_SETTINGS } from "../model/sampleSettings.ts"
-import { browserZone, zoneOptions } from "../model/timeZones.ts"
+import { zoneOptions } from "../model/timeZones.ts"
 
 const ZONE = <GlobeIcon />
 const CLOCK = <ClockIcon />

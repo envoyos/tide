@@ -25,6 +25,16 @@ export const ROLES: ReadonlyArray<readonly [AccountRole, string]> = [
   ["personal", "Personal"]
 ]
 
+const labels = new Map(ROLES)
+
+/**
+ * A role's label, as the form offers it.
+ * @stability unstable
+ * @category getters
+ * @since 0.1.0
+ */
+export const roleLabel = (role: AccountRole) => labels.get(role)
+
 /**
  * The account form's values: its colour and its role.
  * @stability unstable

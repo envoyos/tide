@@ -23,6 +23,7 @@ import {
 import { useState } from "react"
 
 import { Page } from "../../../components/layout/Page.tsx"
+import { browserZone } from "../../../lib/browserZone.ts"
 import { DraftEditor, type TrialProps } from "../components/DraftEditor.tsx"
 import { Directory, Growth } from "../components/Examples.tsx"
 
@@ -173,7 +174,7 @@ function TrialWorkspace(props: TrialProps) {
                 )}
                 {calendar && (
                   <p className="text-sm text-fg-muted">
-                    Your trial agenda in {Intl.DateTimeFormat().resolvedOptions().timeZone}. Nothing will be published.
+                    Your trial agenda in {browserZone()}. Nothing will be published.
                   </p>
                 )}
                 {!shown.length && (
