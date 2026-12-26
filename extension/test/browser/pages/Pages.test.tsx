@@ -164,6 +164,22 @@ describe("pairing", () => {
 })
 
 describe("options", () => {
+  it.live("paired: the pairing form waits for Pair again", () =>
+    Effect.gen(function*() {
+      const paired = { ...STATUS, identity: { deviceName: "Chrome on macOS", userName: "Owner" } }
+      yield* show(<Options />, { status: () => ({ ok: true, value: paired }) })
+      yield* shows("Paired as Chrome on macOS for Owner.")
+      assert.notInclude(document.body.innerText, "Pairing code")
+
+      const again = yield* button("Pair again")
+      again.click()
+      yield* shows("Pairing code")
+
+      const cancel = yield* button("Cancel")
+      cancel.click()
+      yield* eventually(() => assert.notInclude(document.body.innerText, "Pairing code"))
+    }))
+
   it.live("Clear fails in the background: says so and stays open", () =>
     Effect.gen(function*() {
       yield* show(<Options />, { clear: () => FAILED })

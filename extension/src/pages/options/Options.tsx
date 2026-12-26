@@ -1,9 +1,11 @@
 import { useAtom, useAtomValue } from "@effect/atom-react/Hooks"
+import { Button } from "@envoyos/tide-ui/button"
 import { Lockup } from "@envoyos/tide-ui/tide/logo"
 import * as Option from "effect/Option"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
-import { useEffect } from "react"
-import { changeSettingsAtom, pageAtom } from "../atoms.ts"
+import { useCallback, useEffect } from "react"
+import { needsPairing } from "../../protocol/Status.ts"
+import { changeSettingsAtom, pageAtom, repairingAtom } from "../atoms.ts"
 import { installation } from "../Installation.ts"
 import { Connect } from "../popup/Connect.tsx"
 import { Problem } from "../Problem.tsx"
@@ -14,6 +16,8 @@ import { Storage } from "./Storage.tsx"
 export function Options() {
   const page = useAtomValue(pageAtom)
   const [changed, change] = useAtom(changeSettingsAtom("capture"))
+  const [repairing, setRepairing] = useAtom(repairingAtom)
+  const repair = useCallback(() => setRepairing((now) => !now), [setRepairing])
 
   const ready = Option.getOrNull(AsyncResult.value(page))
   const shown = ready !== null
@@ -30,6 +34,7 @@ export function Options() {
     )
   }
   const { read: { status }, settings } = ready
+  const unpaired = needsPairing(status)
   const identity = installation(!status.offline && status.identity ? settings.serverUrl : null)
 
   return (
@@ -46,11 +51,15 @@ export function Options() {
         )}
         {status.identity !== null && (
           <p className="text-sm">
-            Paired as {status.identity.deviceName} for {status.identity.userName}.{" "}
-            <span className="text-fg-muted">A new code pairs it again, here or at another address.</span>
+            Paired as {status.identity.deviceName} for {status.identity.userName}.
           </p>
         )}
-        <Connect serverUrl={settings.serverUrl} />
+        {(unpaired || repairing) && <Connect serverUrl={settings.serverUrl} />}
+        {!unpaired && (
+          <div>
+            <Button variant="secondary" size="sm" onClick={repair}>{repairing ? "Cancel" : "Pair again"}</Button>
+          </div>
+        )}
       </Section>
 
       <Section title="Capture">
