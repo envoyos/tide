@@ -1,11 +1,8 @@
 import type { ActivityItem, ActivityKind } from "@envoyos/tide-domain/activity/Activity"
 import { BrowsingSession, OpenedLink, ReadPost, SearchDone, VideoWatched } from "@envoyos/tide-domain/activity/Activity"
 import { engagedShare, sessionStyle } from "@envoyos/tide-domain/activity/BrowsingSessions"
-import type { InvalidRequest, NotFound } from "@envoyos/tide-domain/Errors"
-import type { AccountId, UserId, XPostId, XUserId } from "@envoyos/tide-domain/Ids"
-import type { PostCard } from "@envoyos/tide-domain/library/PostCard"
-import type { ActionKind, ClickKind } from "@envoyos/tide-domain/x/XAction"
-import { and, asc, desc, eq, gte, inArray, lt, lte, type SQL, sql } from "drizzle-orm"
+import type { UserId, XPostId } from "@envoyos/tide-domain/Ids"
+import { and, asc, desc, eq, gte, inArray, lt, lte, sql } from "drizzle-orm"
 import { alias } from "drizzle-orm/pg-core"
 import * as Context from "effect/Context"
 import * as DateTime from "effect/DateTime"
@@ -13,27 +10,11 @@ import * as Duration from "effect/Duration"
 import * as Effect from "effect/Effect"
 import * as Layer from "effect/Layer"
 import { Database } from "../../platform/db/Database.ts"
-import { before, type Cursor, cursorOf, DEFAULT_PAGE_SIZE, type Page, pageOf } from "../../platform/db/Keyset.ts"
-import { Accounts } from "../accounts/Accounts.ts"
-import { PostCards } from "../posts/PostCards.ts"
+import { before, type Page, pageOf } from "../../platform/db/Keyset.ts"
 import { posts } from "../posts/tables.ts"
+import { type ActivityFailure, type ActivityQuery, activityReads, millis } from "./ActivityReads.ts"
+import { activityTimeline } from "./ActivityTimeline.ts"
 import { actions, browsingSessions, clicks, searches, videoWatches, views } from "./tables.ts"
-
-/**
- * A read of one account's activity: from `since`, a page at a time.
- *
- * @stability unstable
- * @category models
- * @since 0.0.1
- */
-export interface ActivityQuery {
-  readonly account: AccountId
-  readonly since?: DateTime.Utc | undefined
-  readonly pageSize?: number | undefined
-  readonly pageToken?: string | undefined
-}
-
-type Failure = NotFound | InvalidRequest
 
 /**
  * Posts read for at least this long by default count as lingered on.
@@ -58,8 +39,6 @@ const others = alias(views, "others")
 
 const ENGAGING = ["like", "repost", "reply", "quote", "bookmark", "share"]
 
-const millis = (at: unknown) => DateTime.makeUnsafe(at as Date | string).epochMilliseconds
-
 /**
  * What the user did on X with one of their accounts, newest first: every kind in one timeline, sessions (pieces of a
  * session captured in separate uploads joined), posts lingered on, links opened, searches with what they opened, and
@@ -73,177 +52,22 @@ export class ActivityLog extends Context.Service<ActivityLog, {
   readonly timeline: (
     userId: UserId,
     query: ActivityQuery & { readonly kinds?: ReadonlyArray<ActivityKind> | undefined }
-  ) => Effect.Effect<Page<ActivityItem>, Failure>
-  readonly sessions: (userId: UserId, query: ActivityQuery) => Effect.Effect<Page<BrowsingSession>, Failure>
+  ) => Effect.Effect<Page<ActivityItem>, ActivityFailure>
+  readonly sessions: (userId: UserId, query: ActivityQuery) => Effect.Effect<Page<BrowsingSession>, ActivityFailure>
   readonly reading: (
     userId: UserId,
     query: ActivityQuery & { readonly minDwell?: number | undefined }
-  ) => Effect.Effect<Page<ReadPost>, Failure>
-  readonly links: (userId: UserId, query: ActivityQuery) => Effect.Effect<Page<OpenedLink>, Failure>
-  readonly searches: (userId: UserId, query: ActivityQuery) => Effect.Effect<Page<SearchDone>, Failure>
-  readonly videos: (userId: UserId, query: ActivityQuery) => Effect.Effect<Page<VideoWatched>, Failure>
+  ) => Effect.Effect<Page<ReadPost>, ActivityFailure>
+  readonly links: (userId: UserId, query: ActivityQuery) => Effect.Effect<Page<OpenedLink>, ActivityFailure>
+  readonly searches: (userId: UserId, query: ActivityQuery) => Effect.Effect<Page<SearchDone>, ActivityFailure>
+  readonly videos: (userId: UserId, query: ActivityQuery) => Effect.Effect<Page<VideoWatched>, ActivityFailure>
 }>()("@envoyos/tide-server/ActivityLog") {
   static readonly layer = Layer.effect(
     ActivityLog,
     Effect.gen(function*() {
       const db = yield* Database
-      const accounts = yield* Accounts
-      const cards = yield* PostCards
-
-      // The account (`NotFound` when it isn't the user's), the cursor and the page size of a read.
-      const start = Effect.fnUntraced(function*(userId: UserId, query: ActivityQuery) {
-        yield* accounts.get(userId, query.account)
-        return {
-          owner: userId,
-          account: query.account,
-          cursor: yield* cursorOf(query.pageToken),
-          size: query.pageSize ?? DEFAULT_PAGE_SIZE
-        }
-      })
-
-      const cardsOf = (userId: UserId, ids: ReadonlyArray<XPostId | null>) =>
-        cards.cards(userId, ids.flatMap((id) => id === null ? [] : [id]))
-
-      const timeline = Effect.fn("ActivityLog.timeline")(function*(
-        userId: UserId,
-        query: ActivityQuery & { readonly kinds?: ReadonlyArray<ActivityKind> | undefined }
-      ) {
-        const { account, cursor, owner, size } = yield* start(userId, query)
-        const wanted = new Set(query.kinds ?? ["action", "read", "click", "search", "video"])
-        // Each kind's newest rows before the cursor in one shape, read in its index's order and cut at the page: the
-        // page is the newest of what every kind returns. The union names the columns (any kind may come first).
-        const newest = (
-          table: typeof actions | typeof views | typeof clicks | typeof searches | typeof videoWatches,
-          key: SQL,
-          columns: SQL
-        ) =>
-          sql`(select ${columns} from ${table} where ${
-            and(
-              eq(table.userId, owner),
-              eq(table.accountId, account),
-              query.since === undefined ? undefined : gte(table.at, query.since),
-              before(table.at, key, cursor)
-            )
-          } order by ${table.at} desc, ${key} desc limit ${size + 1})`
-        const parts: Array<SQL> = []
-        if (wanted.has("action")) {
-          const key = sql`${actions.captureId}::text || ':' || ${actions.record}`
-          parts.push(newest(
-            actions,
-            key,
-            sql`'action' as kind, ${actions.at} as at, ${key} as key, ${actions.kind} as detail,
-            ${actions.xPostId} as post_id, ${actions.xUserId} as person_id, ${actions.text} as text, null::int as dwell,
-            null::text as href, null::text as label, null::int as plays, null::real as furthest, null::real as duration,
-            null::boolean as ended`
-          ))
-        }
-        if (wanted.has("read")) {
-          const key = sql`${views.captureId}::text || ':' || ${views.record} || ':' || ${views.xPostId}`
-          parts.push(newest(
-            views,
-            key,
-            sql`'read', ${views.at}, ${key}, null, ${views.xPostId}, null, null, ${views.dwellMs}, null, null, null, null,
-            null, null`
-          ))
-        }
-        if (wanted.has("click")) {
-          const key = sql`${clicks.captureId}::text || ':' || ${clicks.record}`
-          parts.push(newest(
-            clicks,
-            key,
-            sql`'click', ${clicks.at}, ${key}, ${clicks.kind}, ${clicks.xPostId}, null, null, null, ${clicks.href},
-            ${clicks.label}, null, null, null, null`
-          ))
-        }
-        if (wanted.has("search")) {
-          const key = sql`${searches.captureId}::text || ':' || ${searches.record}`
-          parts.push(newest(
-            searches,
-            key,
-            sql`'search', ${searches.at}, ${key}, ${searches.product}, null, null, ${searches.query}, null, null, null,
-            null, null, null, null`
-          ))
-        }
-        if (wanted.has("video")) {
-          const key = sql`${videoWatches.captureId}::text || ':' || ${videoWatches.xPostId}`
-          parts.push(newest(
-            videoWatches,
-            key,
-            sql`'video', ${videoWatches.at}, ${key}, null, ${videoWatches.xPostId}, null, null, null, null, null,
-            ${videoWatches.plays}, ${videoWatches.furthestS}, ${videoWatches.durationS}, ${videoWatches.ended}`
-          ))
-        }
-        if (parts.length === 0) return { items: [], nextPageToken: null }
-
-        const { rows } = yield* db.execute<{
-          kind: ActivityKind
-          at: Date | string
-          key: string
-          detail: string | null
-          post_id: XPostId | null
-          person_id: XUserId | null
-          text: string | null
-          dwell: number | null
-          href: string | null
-          label: string | null
-          plays: number | null
-          furthest: number | null
-          duration: number | null
-          ended: boolean | null
-        }>(
-          sql`select * from (${sql.join(parts, sql` union all `)}) as items(kind, at, key, detail, post_id, person_id,
-            text, dwell, href, label, plays, furthest, duration, ended)
-          order by at desc, key desc limit ${size + 1}`
-        ).pipe(Effect.orDie)
-
-        const posts = yield* cardsOf(userId, rows.map((row) => row.post_id))
-        const people = yield* cards.people(userId, rows.flatMap((row) => row.person_id === null ? [] : [row.person_id]))
-        const card = (id: XPostId | null): PostCard | null => id === null ? null : posts.get(id) ?? null
-
-        return pageOf(
-          rows,
-          size,
-          (row): Cursor => ({ at: millis(row.at), key: row.key }),
-          (page) =>
-            page.map((row): ActivityItem => {
-              const at = DateTime.makeUnsafe(row.at)
-              switch (row.kind) {
-                case "action":
-                  return {
-                    kind: "action",
-                    at,
-                    action: row.detail as ActionKind,
-                    post: card(row.post_id),
-                    person: row.person_id === null ? null : people.get(row.person_id) ?? null,
-                    text: row.text
-                  }
-                case "read":
-                  return { kind: "read", at, dwellMs: row.dwell ?? 0, post: card(row.post_id) }
-                case "click":
-                  return {
-                    kind: "click",
-                    at,
-                    click: row.detail as ClickKind,
-                    post: card(row.post_id),
-                    href: row.href,
-                    label: row.label
-                  }
-                case "search":
-                  return { kind: "search", at, query: row.text ?? "", product: row.detail }
-                case "video":
-                  return {
-                    kind: "video",
-                    at,
-                    post: card(row.post_id),
-                    plays: row.plays ?? 0,
-                    furthestS: row.furthest ?? 0,
-                    durationS: row.duration,
-                    ended: row.ended ?? false
-                  }
-              }
-            })
-        )
-      })
+      const { cardsOf, start } = yield* activityReads
+      const timeline = yield* activityTimeline
 
       const sessions = Effect.fn("ActivityLog.sessions")(function*(userId: UserId, query: ActivityQuery) {
         const { account, cursor, owner, size } = yield* start(userId, query)
