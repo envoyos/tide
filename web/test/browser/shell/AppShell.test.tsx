@@ -73,10 +73,11 @@ describe("the page frame on a desktop", () => {
     router = await open()
   })
 
-  // List and detail share an edge: a stream is one column, a screen with an aside is the wide frame.
+  // List and detail share an edge: a stream is one column, a screen with an aside is the wide frame. Home fills the
+  // window beside the 252 px sidebar.
   for (
     const [to, width] of [
-      ["/home", 1080],
+      ["/home", 1188],
       ["/people", 1080],
       ["/activity", 1080],
       ["/growth", 1080],

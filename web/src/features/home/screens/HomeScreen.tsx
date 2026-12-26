@@ -101,6 +101,7 @@ export function HomeScreen() {
   return (
     <Page
       title="Home"
+      width="fill"
       sub={date
         ? format.date(now, { weekday: true, width: "long" })
         : AsyncResult.isFailure(settings)

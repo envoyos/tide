@@ -57,7 +57,7 @@ export function Page({
   readonly sub?: ReactNode
   /** The screen's own action, at the title's end. */
   readonly actions?: ReactNode
-  /** One of the `PAGE_WIDTH`s, or `fill` inside a screen that draws its own frame. */
+  /** One of the `PAGE_WIDTH`s, or `fill` for the whole space it is given, without hairlines. */
   readonly width?: keyof typeof PAGE_WIDTH | "fill"
   readonly children: ReactNode
 }) {

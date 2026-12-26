@@ -24,7 +24,7 @@ import { type ReactNode, useCallback, useState } from "react"
 import { accountUrl } from "../../../lib/api/origins.ts"
 import { type MenuHandoff, standInFocused } from "./MenuStandIn.tsx"
 
-const NAMES: Readonly<Record<ThemePreference, string>> = { system: "Match system", light: "Light", dark: "Dark" }
+const NAMES: Readonly<Record<ThemePreference, string>> = { system: "System", light: "Light", dark: "Dark" }
 const SETTINGS = <SettingsIcon />
 const SUN_MOON = <SunMoonIcon />
 const MONITOR = <MonitorIcon />
@@ -72,7 +72,7 @@ export function PersonMenuContent({ onNavigate, triggerClassName, children, ...h
           <DropdownMenuSub>
             <DropdownMenuSubTrigger icon={SUN_MOON}>
               Appearance
-              <span className="ms-auto font-normal text-fg-subtle">
+              <span className="flex-1 text-end font-normal text-fg-subtle">
                 {NAMES[preference]}
               </span>
             </DropdownMenuSubTrigger>
