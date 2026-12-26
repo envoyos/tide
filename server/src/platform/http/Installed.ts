@@ -19,15 +19,10 @@ import { ingress } from "./Ingress.ts"
  * @category constructors
  * @since 0.0.1
  */
-export const tideHttp = Effect.fn("Tide.http")(function*(manifest: Manifest) {
+export const tideHttp = Effect.fn("Tide.http")(function*(manifest: Manifest, origin: string) {
   const testers = yield* Config.Boolean("TIDE_TESTERS").pipe(Config.withDefault(false))
   const auth = yield* installed(manifest, { allowGuests: testers })
-  const origin = yield* Config.NonEmptyString("ENVOYOS_ORIGIN")
-  const extension = yield* Config.schema(
-    Schema.String.check(Schema.isPattern(/^chrome-extension:\/\/[a-p]{32}$/)),
-    "TIDE_EXTENSION_ORIGIN"
-  ).pipe(Config.withDefault(""))
-  const { preflight, middleware } = ingress(origin, extension, auth)
+  const { preflight, middleware } = ingress(origin, auth)
 
   const images = HttpRouter.add(
     "GET",

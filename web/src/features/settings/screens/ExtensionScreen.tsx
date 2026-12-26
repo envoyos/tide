@@ -131,19 +131,8 @@ export function ExtensionScreen() {
           <Step n={3} title="Check the extension ID">
             <p>
               The ID in Chromium must match{" "}
-              <code className="font-mono text-fg">{extensionId}</code>. EnvoyOS Console sets the trusted origin when it
-              installs Tide.
+              <code className="font-mono text-fg">{extensionId}</code>. Tide refuses requests from any other extension.
             </p>
-            <details>
-              <summary className="cursor-pointer rounded-sm font-medium text-fg focus-ring">
-                Manual installation
-              </summary>
-              <p className="my-2">Set this value on the Tide server and restart it.</p>
-              <CopyField
-                value={"TIDE_EXTENSION_ORIGIN=chrome-extension://" + extensionId}
-                label="the extension origin"
-              />
-            </details>
           </Step>
           <Step n={4} title="Pair it">
             <p>

@@ -110,10 +110,9 @@ it.live(
           ENVOYOS_ORIGIN: origin,
           ENVOYOS_INSTALLATION: installation,
           ENVOYOS_CREDENTIAL: credential,
-          TIDE_AUDIT_IP_SALT: randomUUID(),
           ...(enabled ? { TIDE_TESTERS: "true" } : {})
         }))
-        const { routes, access } = yield* tideHttp(application).pipe(
+        const { routes, access } = yield* tideHttp(application, origin).pipe(
           Effect.provideService(HttpClient.HttpClient, client),
           Effect.provide(config)
         )

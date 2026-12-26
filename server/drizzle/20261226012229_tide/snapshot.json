@@ -2,7 +2,7 @@
   "type": "base",
   "version": "10",
   "dialect": "postgres",
-  "id": "214cd4ea-88c0-4744-91bb-1078e2e18fb0",
+  "id": "078db5e3-9cf4-4b0e-a262-859961de60a7",
   "prevIds": [
     "00000000-0000-0000-0000-000000000000"
   ],
@@ -6727,19 +6727,6 @@
       "schema": "public",
       "table": "audit_events",
       "name": "from",
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "entityType": "columns"
-    },
-    {
-      "schema": "public",
-      "table": "audit_events",
-      "name": "ip_hash",
       "type": "text",
       "typeSchema": null,
       "notNull": true,

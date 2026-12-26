@@ -5,8 +5,7 @@ import { dateTimeUtc, typeId } from "../../platform/db/columns.ts"
 import { userId } from "../users/tables.ts"
 
 /**
- * Each user's security log, written in the transaction of what it records (`AuditLog.record`). The client's address
- * is kept only as a salted hash (`TIDE_AUDIT_IP_SALT`).
+ * Each user's security log, written in the transaction of what it records (`AuditLog.record`).
  *
  * @stability unstable
  * @category operations
@@ -19,6 +18,5 @@ export const auditEvents = pgTable("audit_events", {
   summary: text("summary").notNull(),
   /** The browser ("Chrome on Mac") or device ("T3 on the VPS") it came from. */
   from: text("from").notNull(),
-  ipHash: text("ip_hash").notNull(),
   at: dateTimeUtc("at").notNull()
 }, (table) => [primaryKey({ columns: [table.userId, table.id] })])

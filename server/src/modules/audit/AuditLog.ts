@@ -1,6 +1,6 @@
 // The security log: what happened to a user's devices and X accounts, written in the transaction of the change
-// (`record`), so a change never lands without its entry. The client is a salted hash of its address and what it was
-// ("Chrome on Mac", or the device's name), never the address itself.
+// (`record`), so a change never lands without its entry. An entry names the client ("Chrome on Mac", or the device's
+// name) and never its address.
 import { AuditEvent, type AuditEventKind } from "@envoyos/tide-domain/audit/AuditEvent"
 import { AuditEventId, type UserId } from "@envoyos/tide-domain/Ids"
 import { and, desc, eq, lt } from "drizzle-orm"
@@ -9,30 +9,25 @@ import * as DateTime from "effect/DateTime"
 import * as Effect from "effect/Effect"
 import * as HttpServerRequest from "effect/http/HttpServerRequest"
 import * as Layer from "effect/Layer"
-import * as Redacted from "effect/Redacted"
 import * as Schema from "effect/Schema"
-import { createHash } from "node:crypto"
 import { typeid } from "typeid-js"
-import { AppConfig } from "../../config/AppConfig.ts"
 import { Database, type Executor } from "../../platform/db/Database.ts"
-import { Callers } from "../../platform/http/Caller.ts"
 import { deviceOf } from "../auth/UserAgents.ts"
 import { auditEvents } from "./tables.ts"
 
 /**
- * Where a change came from: the client's address, and what it was.
+ * What a change came from: "Chrome on Mac", or the device's name.
  *
  * @stability unstable
  * @category models
  * @since 0.0.1
  */
 export interface Client {
-  readonly address: string
   readonly from: string
 }
 
 /**
- * The browser making the current request, as the log names it: its address and "Chrome on Mac".
+ * The browser making the current request, as the log names it: "Chrome on Mac".
  *
  * @stability unstable
  * @category operations
@@ -40,8 +35,7 @@ export interface Client {
  */
 export const requestClient = Effect.gen(function*() {
   const request = yield* HttpServerRequest.HttpServerRequest
-  const callers = yield* Callers
-  return { address: callers.claimed(request).address, from: deviceOf(request.headers["user-agent"]) } satisfies Client
+  return { from: deviceOf(request.headers["user-agent"]) } satisfies Client
 })
 
 /**
@@ -81,8 +75,6 @@ export class AuditLog extends Context.Service<AuditLog, {
     AuditLog,
     Effect.gen(function*() {
       const db = yield* Database
-      const salt = Redacted.value((yield* AppConfig).auditIpSalt)
-      const ipHash = (address: string) => createHash("sha256").update(`${salt}:${address}`).digest("hex").slice(0, 32)
 
       const record = Effect.fn("AuditLog.record")(function*(executor: Executor, entry: {
         readonly userId: UserId
@@ -96,7 +88,6 @@ export class AuditLog extends Context.Service<AuditLog, {
           kind: entry.kind,
           summary: entry.summary,
           from: entry.client.from,
-          ipHash: ipHash(entry.client.address),
           at: yield* DateTime.now
         })
       }, Effect.orDie)

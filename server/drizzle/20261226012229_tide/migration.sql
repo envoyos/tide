@@ -96,7 +96,6 @@ CREATE TABLE "audit_events" (
 	"kind" text NOT NULL,
 	"summary" text NOT NULL,
 	"from" text NOT NULL,
-	"ip_hash" text NOT NULL,
 	"at" timestamp with time zone NOT NULL,
 	CONSTRAINT "audit_events_pkey" PRIMARY KEY("user_id","id")
 );

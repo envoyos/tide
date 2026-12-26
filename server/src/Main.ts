@@ -33,9 +33,9 @@ import { Intents } from "./roles/Intents.ts"
 const program = Effect.gen(function*() {
   const journal = verify(application.id, yield* history)
   yield* journal.pipe(Effect.timeout("5 seconds"))
-  const { routes, access, background } = yield* tideHttp(application)
   const issuer = yield* Config.NonEmptyString("ENVOYOS_ISSUER")
   const origin = yield* Config.NonEmptyString("ENVOYOS_ORIGIN")
+  const { routes, access, background } = yield* tideHttp(application, origin)
   const services = FeaturesLive.pipe(
     Layer.provideMerge([
       Intents.layer(),

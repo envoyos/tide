@@ -1,8 +1,6 @@
 import { assert, describe, layer } from "@effect/vitest"
-import { eq } from "drizzle-orm"
 import * as Effect from "effect/Effect"
 import { AuditLog } from "../../../../src/modules/audit/AuditLog.ts"
-import { auditEvents } from "../../../../src/modules/audit/tables.ts"
 import { Database } from "../../../../src/platform/db/Database.ts"
 import { ownerFixture, testClient } from "../../../fixtures/Users.ts"
 import { TestFeatures } from "../../../utils/TestFeatures.ts"
@@ -40,19 +38,6 @@ layer(TestFeatures)("AuditLog", (it) => {
         })
 
         assert.deepStrictEqual((yield* audit.list(other.user.id, { size: 10 })).items, [])
-      }))
-
-    it.effect("keeps no address, only its hash", () =>
-      Effect.gen(function*() {
-        const audit = yield* AuditLog
-        const db = yield* Database
-        const { user } = yield* ownerFixture
-        yield* audit.record(db, { userId: user.id, kind: "accountVerified", summary: "s", client: testClient })
-
-        const rows = yield* db.select().from(auditEvents).where(eq(auditEvents.userId, user.id))
-
-        assert.match(rows[0]!.ipHash, /^[0-9a-f]{32}$/)
-        assert.notInclude(JSON.stringify(rows), testClient.address)
       }))
   })
 })

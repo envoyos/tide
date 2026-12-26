@@ -63,7 +63,7 @@ Connect an OAuth client to the workspace MCP URL and approve its Tide permission
 - Resources cover safety, X ranking and suggestion formats. The `tide.guide` tool can also read these guides and all three skill files.
 - Prompts include `draft-post` (account and topic), `review-mentions` and `weekly-review` (account). They ask for a response in chat using read tools.
 
-Before applying a CLI installation, put raw settings in `state/applications/<project>/<installation-id>/settings.env` with owner-only access. On a manual installation set them on the application container. Set `TIDE_EXTENSION_ORIGIN` to `chrome-extension://jcbcablfcefaegbmofdcnejcilajdpif` for the new unpacked Chromium extension. Older builds use the ID shown in `chrome://extensions`. Until then extension access is disabled. Keep `TIDE_AUDIT_IP_SALT` private and stable. The account limit defaults to ten. Override it with `TIDE_LIMIT_ACCOUNTS_PER_USER`. Manage recurring work in EnvoyOS Console. This beta requires a fresh Tide database and a Core build supporting durable jobs, timers and app recovery.
+Before applying a CLI installation, put raw settings in `state/applications/<project>/<installation-id>/settings.env` with owner-only access. On a manual installation set them on the application container. Tide has no required settings. The account limit defaults to ten. Override it with `TIDE_LIMIT_ACCOUNTS_PER_USER`. Manage recurring work in EnvoyOS Console. This beta requires a fresh Tide database and a Core build supporting durable jobs, timers and app recovery.
 
 Open Tide and sign in through Home. For a separate landing page, set `OS_HOME_SUBDOMAIN=home` on the EnvoyOS server and edge before enrolling your first passkey. Tide follows the configured Home address automatically.
 

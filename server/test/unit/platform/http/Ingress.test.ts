@@ -1,5 +1,6 @@
 import { assert, it } from "@effect/vitest"
 import { installed, InstalledSession, IssuerUnavailable } from "@envoyos/runtime/Installed"
+import { extensionId } from "@envoyos/tide-domain/Contract"
 import { ContractVersion, contractVersionHeader } from "@envoyos/tide-domain/ContractVersion"
 import { Unavailable } from "@envoyos/tide-domain/Errors"
 import { DeviceId, UserId } from "@envoyos/tide-domain/Ids"
@@ -21,9 +22,9 @@ it.effect("checks extension origin, protocol and credentials before dispatching 
     const key = manifest(application.version).key
     const digest = createHash("sha256").update(Buffer.from(key, "base64")).digest("hex").slice(0, 32)
     const id = digest.replace(/./g, (digit) => String.fromCharCode(97 + parseInt(digit, 16)))
-    const field = application.settings?.find((field) => field.key === "TIDE_EXTENSION_ORIGIN")
 
-    assert.strictEqual(field?.extensionId, id)
+    // The server knows its extension without a setting, so its constant has to follow the manifest's key.
+    assert.strictEqual(extensionId, id)
     const extension = "chrome-extension://" + id
     const owner = randomUUID()
     const auth = yield* installed(application).pipe(
@@ -36,7 +37,7 @@ it.effect("checks extension origin, protocol and credentials before dispatching 
       })))
     )
     const serve = (dependencies: Pick<typeof auth, "owner" | "background">) => {
-      const { preflight, middleware } = ingress(origin, extension, dependencies)
+      const { preflight, middleware } = ingress(origin, dependencies)
       const routes = Layer.mergeAll(
         HttpRouter.add("POST", "/tide/devices/pair", Effect.succeed(HttpServerResponse.empty({ status: 201 }))),
         HttpRouter.add("POST", "/tide/ingest", Effect.succeed(HttpServerResponse.empty({ status: 201 }))),

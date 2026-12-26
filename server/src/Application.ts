@@ -5,7 +5,7 @@
  */
 import { Manifest } from "@envoyos/sdk/Manifest"
 
-import { extensionId, TideRelease } from "@envoyos/tide-domain/Contract"
+import { TideRelease } from "@envoyos/tide-domain/Contract"
 import { NotificationKind } from "@envoyos/tide-domain/notifications/Notification"
 import { Schema } from "effect"
 
@@ -30,8 +30,6 @@ export const application = Schema.decodeUnknownSync(Manifest)({
   settings: [
     { key: "TIDE_TESTERS", kind: "boolean", label: "Accept trial invitations", required: false },
     { key: "TIDE_DRAFT_REVIEWS", kind: "boolean", label: "Allow draft reviews", required: false },
-    { key: "TIDE_EXTENSION_ORIGIN", kind: "extension-origin", extensionId, label: "Extension origin", required: true },
-    { key: "TIDE_AUDIT_IP_SALT", kind: "secret", label: "Audit address salt", required: true, generated: true },
     { key: "TIDE_LIMIT_ACCOUNTS_PER_USER", kind: "number", label: "Account limit", required: false },
     { key: "TIDE_TRUSTED_PROXY_HOPS", kind: "number", label: "Trusted proxy hops", required: false }
   ],
