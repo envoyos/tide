@@ -6,6 +6,7 @@ import { focusLater } from "./focus-later.ts"
 import { atMinutes, minutesOfDay, SNAP_MINUTES } from "./layout.ts"
 import { dayKey } from "./period.ts"
 import type { BlockPost } from "./post-block.tsx"
+import { toWallClock } from "./time-zone.ts"
 
 const ALT_MOVES: Readonly<Record<string, number>> = {
   ArrowUp: -SNAP_MINUTES,
@@ -20,7 +21,10 @@ export interface BlockKeysInput {
   readonly dayEndHour: number
   readonly columnsRef: RefObject<HTMLElement | null>
   readonly onOpen: (id: string) => void
-  readonly onMove: (post: BlockPost, at: Date) => void
+  readonly timeZone: string | undefined
+  /** The instant a post put at a time on the calendar's clock is for. */
+  readonly instantAt: (post: BlockPost, at: Date) => number
+  readonly onMove: (post: BlockPost, at: number) => void
   readonly onUnschedule: (id: string) => void
   /** Shows the day a post moved to, off screen until then. */
   readonly onReveal: (date: Date) => void
@@ -28,7 +32,8 @@ export interface BlockKeysInput {
 
 /** A focused post's keys: Enter opens it, Delete sends it back to the tray, Alt and an arrow moves it. */
 export function useBlockKeys(input: BlockKeysInput) {
-  const { columnsRef, dayEndHour, dayStartHour, days, onMove, onOpen, onReveal, onUnschedule } = input
+  const { columnsRef, dayEndHour, dayStartHour, days, instantAt, onMove, onOpen, onReveal, onUnschedule, timeZone } =
+    input
   return useCallback((event: KeyboardEvent<HTMLElement>, post: BlockPost) => {
     if (event.key === "Enter") return onOpen(post.id)
     if (post.state !== "scheduled") return
@@ -48,10 +53,20 @@ export function useBlockKeys(input: BlockKeysInput) {
       dayStartHour * 60,
       Math.min(minutesOfDay(post.start) + minutes, dayEndHour * 60 - SNAP_MINUTES)
     )
-    const next = byDay ? addDays(post.start, Math.sign(minutes)) : atMinutes(post.start, clock)
-    if (!byDay && Math.sign(next.getTime() - post.start.getTime()) !== Math.sign(minutes)) return
-    onMove(post, next)
+    // A step that stays on the day and inside the hours is real time, so it passes a clock change either way.
+    const stepped = post.at + minutes * 60_000
+    const reads = toWallClock(new Date(stepped), timeZone)
+    const inside = dayKey(reads) === dayKey(post.start) && minutesOfDay(reads) >= dayStartHour * 60 &&
+      minutesOfDay(reads) <= dayEndHour * 60 - SNAP_MINUTES
+    const at = byDay
+      ? instantAt(post, addDays(post.start, Math.sign(minutes)))
+      : inside
+      ? stepped
+      : instantAt(post, atMinutes(post.start, clock))
+    if (Math.sign(at - post.at) !== Math.sign(minutes)) return
+    onMove(post, at)
+    const next = toWallClock(new Date(at), timeZone)
     if (!days.some((day) => dayKey(day) === dayKey(next))) onReveal(next)
     focusLater(columnsRef, `[data-post-id="${CSS.escape(post.id)}"]`)
-  }, [columnsRef, dayEndHour, dayStartHour, days, onMove, onOpen, onReveal, onUnschedule])
+  }, [columnsRef, dayEndHour, dayStartHour, days, instantAt, onMove, onOpen, onReveal, onUnschedule, timeZone])
 }

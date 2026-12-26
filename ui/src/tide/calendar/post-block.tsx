@@ -29,8 +29,8 @@ import { avatarSource } from "../post/media-sources.ts"
 import { minutesOfDay } from "./layout.ts"
 import type { CalendarAccount, CalendarPost } from "./model.ts"
 
-/** A post as a block: its time on the calendar's clock. */
-export interface BlockPost extends Omit<CalendarPost, "at"> {
+/** A post as a block: its instant, and its time on the calendar's clock. */
+export interface BlockPost extends CalendarPost {
   readonly start: Date
 }
 

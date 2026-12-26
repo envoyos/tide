@@ -7,6 +7,8 @@
 
 import { isSameDay, startOfDay } from "date-fns"
 
+import { wallTime } from "./time-zone.ts"
+
 /** How tall a block is drawn, in minutes: a post has no length, so this is only room for its text. */
 export const BLOCK_MINUTES = 30
 
@@ -45,7 +47,7 @@ export const minutesOfDay = (date: Date): number => date.getHours() * 60 + date.
 
 /** `minutes` after midnight on `day`, by the clock. */
 export const atMinutes = (day: Date, minutes: number): Date =>
-  new Date(day.getFullYear(), day.getMonth(), day.getDate(), 0, minutes)
+  wallTime(day.getFullYear(), day.getMonth(), day.getDate(), minutes)
 
 const overlap = (a: Placeable, b: Placeable, blockMinutes: number) =>
   Math.abs(a.start.getTime() - b.start.getTime()) < blockMinutes * 60_000

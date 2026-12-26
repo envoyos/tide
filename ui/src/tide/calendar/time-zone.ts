@@ -1,6 +1,8 @@
 // Adapted from calendarcn (src/lib/time-zones.ts), MIT License, Copyright (c) 2026 Victor Nogueira.
 // https://github.com/vmnog/calendarcn
 
+import { TZDate } from "@date-fns/tz"
+
 const DAY_MS = 86_400_000
 
 const formatters = new Map<string, Intl.DateTimeFormat>()
@@ -25,30 +27,32 @@ export const offsetMinutes = (date: Date, timeZone: string): number => {
 
 const wallClockOf = (date: Date, timeZone: string): number => date.getTime() + offsetMinutes(date, timeZone) * 60_000
 
-/**
- * `date` as a calendar drawn in `timeZone` shows it: a Date whose local time (`getHours()`, date-fns `format`) reads
- * the clock in `timeZone` at that instant. `date` itself without a zone.
- */
-export const toWallClock = (date: Date, timeZone?: string): Date => {
-  if (!timeZone) return date
-  const wall = new Date(wallClockOf(date, timeZone))
-  return new Date(
-    wall.getUTCFullYear(),
-    wall.getUTCMonth(),
-    wall.getUTCDate(),
-    wall.getUTCHours(),
-    wall.getUTCMinutes(),
-    wall.getUTCSeconds(),
-    wall.getUTCMilliseconds()
-  )
-}
+const zoneOf = (timeZone: string | undefined): string => timeZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone
 
 /**
- * The instant a clock in `timeZone` reads the local time of `date`: the inverse of `toWallClock`. A time the zone's
- * clocks skip lands after the gap, and one they show twice is the first of the two.
+ * A time on the calendar's clock: a Date whose local time (`getHours()`, date-fns `format`) reads that clock. It is held
+ * in UTC, which has no clock changes, so it reads any time the clock can show, even one the browser's own zone skips,
+ * and every day is 24 hours long. It names no instant by itself: `fromWallClock` finds that.
  */
-export const fromWallClock = (date: Date, timeZone?: string): Date => {
-  if (!timeZone) return date
+export const wallTime = (year: number, month: number, day: number, minutes = 0): Date =>
+  new TZDate(year, month, day, 0, minutes, "UTC")
+
+/** The day `date` reads by its local time, as midnight on the calendar's clock. */
+export const wallDay = (date: Date): Date => wallTime(date.getFullYear(), date.getMonth(), date.getDate())
+
+/** `date`'s time value (`getTime()`), as the time on the calendar's clock it came from. */
+export const wallTimeAt = (time: number): Date => new TZDate(time, "UTC")
+
+/** What a clock in `timeZone` (the viewer's without one) reads at the instant `date`. */
+export const toWallClock = (date: Date, timeZone?: string): Date => wallTimeAt(wallClockOf(date, zoneOf(timeZone)))
+
+/**
+ * The instant a clock in `timeZone` (the viewer's without one) reads the local time of `date`: the inverse of
+ * `toWallClock`. A time the zone's clocks skip lands after the gap. One they show twice is the first of the two, or the
+ * one on the same side of the change as `from`, the instant it was moved from.
+ */
+export const fromWallClock = (date: Date, timeZone?: string, from?: number): Date => {
+  const zone = zoneOf(timeZone)
   const wall = Date.UTC(
     date.getFullYear(),
     date.getMonth(),
@@ -59,11 +63,12 @@ export const fromWallClock = (date: Date, timeZone?: string): Date => {
     date.getMilliseconds()
   )
   // The offsets a day before and a day after: each one that reads back as `wall` gives an instant
-  const before = offsetMinutes(new Date(wall - DAY_MS), timeZone)
-  const after = offsetMinutes(new Date(wall + DAY_MS), timeZone)
+  const before = offsetMinutes(new Date(wall - DAY_MS), zone)
+  const after = offsetMinutes(new Date(wall + DAY_MS), zone)
   const instants = [before, after]
     .map((offset) => wall - offset * 60_000)
-    .filter((instant) => wallClockOf(new Date(instant), timeZone) === wall)
-  if (instants.length > 0) return new Date(Math.min(...instants))
-  return new Date(wall - before * 60_000)
+    .filter((instant) => wallClockOf(new Date(instant), zone) === wall)
+  if (instants.length === 0) return new Date(wall - before * 60_000)
+  const kept = from === undefined ? undefined : wall - offsetMinutes(new Date(from), zone) * 60_000
+  return new Date(kept !== undefined && instants.includes(kept) ? kept : Math.min(...instants))
 }

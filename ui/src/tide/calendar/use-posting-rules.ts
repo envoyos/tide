@@ -45,23 +45,30 @@ export function usePostingRules(input: PostingRulesInput) {
     // The pointer's minutes run past midnight-relative time only within one day: resist that day's clock
     return (minutes: number) => resistQuiet(minutes, quiet, grid)
   }, [quiet, dayStartHour, dayEndHour])
+  // A post moved within an hour the clocks repeat stays on its side of the change.
+  const instantAt = useCallback(
+    (item: { readonly id: string }, at: Date) =>
+      fromWallClock(at, timeZone, posts.find((post) => post.id === item.id)?.at).getTime(),
+    [posts, timeZone]
+  )
   const full = useMemo(() => fullDays(posts, zone), [posts, zone])
 
-  /** What the rules say about putting `item` at `at`: its spacing, quiet hours, and why it is amber or resists. */
+  /** What the rules say about putting `item` at `at`: the instant that is, its spacing, quiet hours, and why it is amber or resists. */
   const rulesAt = useCallback((item: Pick<CalendarDraft, "id" | "accountId" | "original">, at: Date) => {
-    const epoch = fromWallClock(at, timeZone).getTime()
+    const epoch = instantAt(item, at)
     const spacing = spacingOf(posts, { ...item, at: epoch }, zone)
     const quiet = isQuiet({ timeZone: zone, quietHours: quietHours ?? null }, DateTime.makeUnsafe(epoch))
     const tooClose = spacing.tooClose.length > 0
     return {
+      at: epoch,
       spacing,
       quiet,
       warn: tooClose || spacing.dayFull,
       note: noteOf([tooClose && "too close", spacing.dayFull && "day full", quiet && "quiet hours"])
     }
-  }, [quietHours, posts, timeZone, zone])
+  }, [instantAt, quietHours, posts, zone])
 
-  return { shade, quiet, resist, full, rulesAt }
+  return { shade, quiet, resist, full, instantAt, rulesAt }
 }
 
 export type RulesAt = ReturnType<typeof usePostingRules>["rulesAt"]

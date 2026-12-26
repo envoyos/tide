@@ -22,7 +22,7 @@ import type { BlockPost } from "./post-block.tsx"
 import { ShortcutsDialog } from "./shortcuts-dialog.tsx"
 import { SlotPicker } from "./slot-picker.tsx"
 import { TimeGrid } from "./time-grid.tsx"
-import { fromWallClock, toWallClock } from "./time-zone.ts"
+import { toWallClock, wallDay, wallTimeAt } from "./time-zone.ts"
 import { useBlockKeys } from "./use-block-keys.ts"
 import { useControllable } from "./use-controllable.ts"
 import { useDragLook } from "./use-drag-look.ts"
@@ -98,7 +98,8 @@ export function PostCalendar(props: PostCalendarProps) {
   const phone = props.phone ?? narrow
   const now = useNow(timeZone)
   const haptic = useHaptics()
-  const [date, setDate] = useControllable(props.date, () => now, props.onDateChange)
+  const [shownDate, setDate] = useControllable(props.date, () => now, props.onDateChange)
+  const date = useMemo(() => wallDay(shownDate), [shownDate])
   const [chosenView, setView] = useControllable(props.view, () => "3day" as CalendarView, props.onViewChange)
   const view: CalendarView = phone && chosenView === "week" ? "3day" : chosenView
   const [slot, setSlot] = useState<Date | null>(null)
@@ -114,7 +115,7 @@ export function PostCalendar(props: PostCalendarProps) {
   const size = useResizeObserver({ ref: scrollRef as RefObject<HTMLDivElement> })
 
   const first = periodStart(date, view).getTime()
-  const days = useMemo(() => periodDays(new Date(first), view), [first, view])
+  const days = useMemo(() => periodDays(wallTimeAt(first), view), [first, view])
   const start = days[0]!
   const today = dayKey(now)
   const gridDays = useMemo(() => days.map((day) => ({ date: day, isToday: dayKey(day) === today })), [days, today])
@@ -126,10 +127,10 @@ export function PostCalendar(props: PostCalendarProps) {
   const { refused, run, settled, shown } = usePendingChanges(props.posts, props.drafts)
   const accountsById = useMemo(() => new Map(accounts.map((account) => [account.id, account])), [accounts])
   const blocks = useMemo<ReadonlyArray<BlockPost>>(
-    () => shown.posts.map(({ at, ...post }) => ({ ...post, start: toWallClock(new Date(at), timeZone) })),
+    () => shown.posts.map((post) => ({ ...post, start: toWallClock(new Date(post.at), timeZone) })),
     [shown.posts, timeZone]
   )
-  const { full, quiet, resist, rulesAt, shade } = usePostingRules({
+  const { full, instantAt, quiet, resist, rulesAt, shade } = usePostingRules({
     posts: shown.posts,
     accounts,
     quietHours: props.quietHours,
@@ -151,10 +152,9 @@ export function PostCalendar(props: PostCalendarProps) {
     view
   ])
 
-  const commitMove = useCallback((post: { readonly id: string }, at: Date) => {
-    const epoch = fromWallClock(at, timeZone).getTime()
-    run({ kind: "move", id: post.id, at: epoch }, () => props.onMove(post.id, epoch))
-    setAnnouncement(`Moved to ${when(at)}`)
+  const commitMove = useCallback((post: { readonly id: string }, at: number) => {
+    run({ kind: "move", id: post.id, at }, () => props.onMove(post.id, at))
+    setAnnouncement(`Moved to ${when(toWallClock(new Date(at), timeZone))}`)
   }, [props, run, timeZone, when])
 
   const unschedule = useCallback((id: string) => {
@@ -167,13 +167,13 @@ export function PostCalendar(props: PostCalendarProps) {
   const onDrop = useCallback((item: DragItem, target: { kind: "grid"; start: Date } | { kind: "tray" }) => {
     haptic("selection")
     if (target.kind === "tray") return unschedule(item.id)
-    if (item.origin === "grid") return commitMove(item, target.start)
+    if (item.origin === "grid") return commitMove(item, instantAt(item, target.start))
     const draft = props.drafts.find((candidate) => candidate.id === item.id)
     if (!draft) return
-    const at = fromWallClock(target.start, timeZone).getTime()
+    const at = instantAt(draft, target.start)
     run({ kind: "schedule", draft, at }, () => props.onSchedule(draft.id, at))
     setAnnouncement(`Scheduled for ${when(target.start)}`)
-  }, [commitMove, haptic, props, run, timeZone, unschedule, when])
+  }, [commitMove, haptic, instantAt, props, run, unschedule, when])
 
   const { onOpen } = props
   const open = useCallback((id: string) => onOpen?.(id), [onOpen])
@@ -234,6 +234,8 @@ export function PostCalendar(props: PostCalendarProps) {
     dayStartHour,
     dayEndHour,
     columnsRef,
+    timeZone,
+    instantAt,
     onOpen: open,
     onMove: commitMove,
     onUnschedule: unschedule,

@@ -60,7 +60,7 @@ describe("PostCalendar", () => {
     assert.deepStrictEqual(
       Array.from(
         host.querySelectorAll<HTMLElement>("[data-day]"),
-        (column) => new Date(Number(column.dataset.day)).getDate()
+        (column) => new Date(Number(column.dataset.day)).getUTCDate()
       ),
       [10, 11, 12]
     )
@@ -407,6 +407,35 @@ describe("PostCalendar", () => {
     )
     assert.deepStrictEqual(checked, ["List"])
     assert.include(host.textContent, "Launch thread")
+  })
+
+  it.each([
+    ["Alt+ArrowUp from 03:00 passes the skipped hour", [7, 0], "{Alt>}{ArrowUp}", [6, 45], "01:45"],
+    ["Alt+ArrowDown from 01:45 passes the skipped hour", [6, 45], "{Alt>}{ArrowDown}", [7, 0], "03:00"]
+  ])("%s", async (_, [hour, minute], keys, [toHour, toMinute], said) => {
+    const host = document.body.appendChild(document.createElement("div"))
+    const onMove = vi.fn((_id: string, _at: number) => Promise.resolve())
+    // New York's clocks go from 02:00 to 03:00 on this day, at 07:00Z.
+    const post: CalendarPost = { ...NINE, at: Date.UTC(2027, 2, 14, hour, minute) }
+    await act(async () =>
+      mount(host).render(
+        <PostCalendar
+          {...CALENDAR}
+          posts={[post]}
+          date={new Date(2027, 2, 14)}
+          timeZone="America/New_York"
+          dayStartHour={0}
+          dayEndHour={4}
+          onMove={onMove}
+        />
+      )
+    )
+
+    host.querySelector<HTMLElement>("[data-post-id=post]")!.focus()
+    await act(async () => userEvent.keyboard(keys))
+
+    assert.deepStrictEqual(onMove.mock.calls, [["post", Date.UTC(2027, 2, 14, toHour, toMinute)]])
+    assert.include(host.querySelector("[aria-live=polite].sr-only")!.textContent, said)
   })
 
   it("a post in the repeated hour after a clock change is spaced by its real time", async () => {

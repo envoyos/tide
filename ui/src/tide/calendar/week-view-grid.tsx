@@ -20,6 +20,7 @@ import { type CalendarLink, type LinkSegment, linkSegments } from "./links.ts"
 import type { CalendarAccount } from "./model.ts"
 import { blockColors, BlockFace, type BlockPost, DropPlaceholder, PostBlock } from "./post-block.tsx"
 import type { Span } from "./rules.ts"
+import { wallTimeAt } from "./time-zone.ts"
 import { useDoubleClick } from "./use-double-click.ts"
 import type { DragState } from "./use-post-drag.ts"
 
@@ -146,7 +147,7 @@ export function WeekViewGrid({
         dayStartHour * 60,
         Math.min(Math.floor(raw / snapMinutes) * snapMinutes, dayEndHour * 60 - snapMinutes)
       )
-      ;(onSlotClick ?? onSlotDoubleClick)(atMinutes(new Date(Number(day)), minutes))
+      ;(onSlotClick ?? onSlotDoubleClick)(atMinutes(wallTimeAt(Number(day)), minutes))
     }
     element.addEventListener("click", onClick)
     return () => element.removeEventListener("click", onClick)

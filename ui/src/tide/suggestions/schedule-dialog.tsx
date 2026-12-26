@@ -12,7 +12,7 @@ import type { HourCycle } from "../../format.ts"
 import { cn } from "../../lib/cn.ts"
 import { Skeleton } from "../../skeleton.tsx"
 import { TimePicker } from "../../time-picker.tsx"
-import { fromWallClock, toWallClock } from "../calendar/time-zone.ts"
+import { fromWallClock, toWallClock, wallTime } from "../calendar/time-zone.ts"
 import { type Submit, SubmitProblem, useSubmit } from "./feedback-submit.tsx"
 import { whenPhrase, whenWords } from "./schedule-words.ts"
 
@@ -43,7 +43,7 @@ const choiceOf = (at: Date, timeZone: string | undefined): Choice => {
 
 const instantOf = (day: string, minutes: number, timeZone: string | undefined): Date => {
   const [year = 0, month = 1, date = 1] = day.split("-").map(Number)
-  return fromWallClock(new Date(year, month - 1, date, Math.floor(minutes / 60), minutes % 60), timeZone)
+  return fromWallClock(wallTime(year, month - 1, date, minutes), timeZone)
 }
 
 function SlotOption({

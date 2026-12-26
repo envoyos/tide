@@ -49,7 +49,7 @@ export function useDragLook({ drag, hourCycle, now, placing, rulesAt, x, y }: Dr
       placing: shown.placing,
       x,
       y,
-      post: { ...item, start: at, state: "scheduled" },
+      post: { ...item, at: rules.at, start: at, state: "scheduled" },
       warn: onGrid && rules.warn,
       quiet: onGrid && rules.quiet,
       note: onGrid ? rules.note : undefined,
