@@ -16,7 +16,7 @@ import * as Schedule from "effect/Schedule"
 import * as Stream from "effect/Stream"
 
 import { TideApiClient } from "./api/client.ts"
-import { keysOfChange, liveReactivityKey, type ReactivityKey, sessionReactivityKey } from "./api/reactivity.ts"
+import { keysOfChange, liveReactivityKey, type ReactivityKey } from "./api/reactivity.ts"
 
 /**
  * The stream's state, for whatever shows it: `outdated` means this build must reload, `signedOut` that the session
@@ -78,11 +78,8 @@ export const liveEventAtom = TideApiClient.runtime.atom((get) => {
     Stream.concat(Stream.fail(new StreamClosed())),
     Stream.catch((error) =>
       error instanceof ClientOutdated || error instanceof Unauthenticated
-        ? Stream.fromEffect(
-          error instanceof ClientOutdated
-            ? setConnection("outdated")
-            : Effect.andThen(setConnection("signedOut"), Reactivity.invalidate([sessionReactivityKey]))
-        ).pipe(
+        // The client already has the session read again on a 401.
+        ? Stream.fromEffect(setConnection(error instanceof ClientOutdated ? "outdated" : "signedOut")).pipe(
           Stream.drain,
           Stream.concat(Stream.never)
         )
