@@ -15,8 +15,8 @@ import * as Reactivity from "effect/reactivity/Reactivity"
 import * as Schedule from "effect/Schedule"
 import * as Stream from "effect/Stream"
 
-import { TideApiClient } from "./api/client.ts"
-import { keysOfChange, liveReactivityKey, type ReactivityKey } from "./api/reactivity.ts"
+import { TideApiClient } from "../../../lib/api/client.ts"
+import { keysOfChange, liveReactivityKey, type ReactivityKey } from "../../../lib/api/reactivity.ts"
 
 /**
  * The stream's state, for whatever shows it: `outdated` means this build must reload, `signedOut` that the session

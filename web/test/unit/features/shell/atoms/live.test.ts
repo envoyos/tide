@@ -9,11 +9,11 @@ import * as AtomRegistry from "effect/reactivity/AtomRegistry"
 import * as Stream from "effect/Stream"
 import * as TestClock from "effect/testing/TestClock"
 
-import { accountsAtom } from "../../../src/atoms/accounts.ts"
-import { type Connection, connectionAtom, liveEventAtom } from "../../../src/lib/live.ts"
-import type { LiveMode } from "../../../src/preview/store.ts"
-import { PreviewApi } from "../../utils/PreviewApi.ts"
-import { PreviewAtoms } from "../../utils/PreviewAtoms.ts"
+import { accountsAtom } from "../../../../../src/atoms/accounts.ts"
+import { type Connection, connectionAtom, liveEventAtom } from "../../../../../src/features/shell/atoms/live.ts"
+import type { LiveMode } from "../../../../../src/preview/store.ts"
+import { PreviewApi } from "../../../../utils/PreviewApi.ts"
+import { PreviewAtoms } from "../../../../utils/PreviewAtoms.ts"
 
 // Every atom runtime reads its clock from here, and each test points it at its own test clock.
 let clock: TestClock.TestClock | undefined
