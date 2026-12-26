@@ -1,9 +1,5 @@
-import type { Account } from "@envoyos/tide-domain/accounts/Account"
-import { maxNewSuggestionsOf } from "@envoyos/tide-domain/cadence/Cadence"
 import {
-  type AccountNews,
   Cycle,
-  type CycleCounts,
   CycleStarted,
   type CycleTrigger,
   isMissed,
@@ -11,11 +7,10 @@ import {
   startDecision
 } from "@envoyos/tide-domain/cycles/Cycle"
 import { Conflict, CycleRunning, NotFound } from "@envoyos/tide-domain/Errors"
-import { type AccountId, CycleId, type DeviceId, type UserId } from "@envoyos/tide-domain/Ids"
+import { CycleId, type DeviceId, type UserId } from "@envoyos/tide-domain/Ids"
 import { escapeMarkdown, missedCycleMessage } from "@envoyos/tide-domain/notifications/Messages"
-import { WAITING_DAYS } from "@envoyos/tide-domain/people/Waiting"
 import { learnedMessage } from "@envoyos/tide-domain/telegram/Messages"
-import { and, count, desc, eq, gte, inArray, isNull, ne, notInArray, or, sql } from "drizzle-orm"
+import { and, desc, eq, gte, inArray, ne, sql } from "drizzle-orm"
 import * as Context from "effect/Context"
 import * as DateTime from "effect/DateTime"
 import * as Duration from "effect/Duration"
@@ -25,16 +20,11 @@ import { typeid } from "typeid-js"
 import { Database } from "../../platform/db/Database.ts"
 import { isUniqueViolation } from "../../platform/db/DatabaseError.ts"
 import { Accounts } from "../accounts/Accounts.ts"
-import { views } from "../activity/tables.ts"
-import { interactions } from "../engagement/tables.ts"
-import { ExperimentArms } from "../experiments/ExperimentArms.ts"
 import { memory, memoryEvents } from "../memory/tables.ts"
 import { Notifications } from "../notifications/Notifications.ts"
-import { peopleStats } from "../people/tables.ts"
 import { UserSettings } from "../settings/UserSettings.ts"
-import { suggestionEvents, suggestions } from "../suggestions/tables.ts"
 import { Users } from "../users/Users.ts"
-import { replyWindows } from "../windows/tables.ts"
+import { CycleCounting } from "./CycleCounts.ts"
 import { cycles } from "./tables.ts"
 
 /** Cycles whose summary goes to Telegram: a conversation's stays in the conversation. */
@@ -102,7 +92,7 @@ export class Cycles extends Context.Service<Cycles, {
       const settings = yield* UserSettings
       const users = yield* Users
       const notifications = yield* Notifications
-      const arms = yield* ExperimentArms
+      const { countsOf, newsOf } = yield* CycleCounting
       const mine = (userId: UserId) => eq(cycles.userId, userId)
 
       const running = (userId: UserId) =>
@@ -126,115 +116,6 @@ export class Cycles extends Context.Service<Cycles, {
           eq(cycles.trigger, "fallback"),
           last?.finishedAt == null ? undefined : gte(cycles.startedAt, last.finishedAt)
         )
-
-      const newsOf = Effect.fnUntraced(function*(userId: UserId, account: Account, since: DateTime.Utc) {
-        const id = account.id
-        const total = (rows: Effect.Effect<Array<{ n: number }>, unknown>) =>
-          rows.pipe(Effect.map(([row]) => row?.n ?? 0), Effect.orDie)
-
-        // Only originals count against the cycle's budget; replies follow conversations.
-        const proposed = yield* total(
-          db.select({ n: count() }).from(suggestions).where(and(
-            eq(suggestions.userId, userId),
-            eq(suggestions.accountId, id),
-            eq(suggestions.status, "proposed"),
-            notInArray(suggestions.kind, ["reply", "mentionReply"])
-          ))
-        )
-        const openSuggestions = yield* total(
-          db.select({ n: count() }).from(suggestions).where(and(
-            eq(suggestions.userId, userId),
-            eq(suggestions.accountId, id),
-            inArray(suggestions.status, ["proposed", "kept", "scheduled"])
-          ))
-        )
-        const feedPosts = yield* total(
-          db.select({ n: count() }).from(views).where(and(
-            eq(views.userId, userId),
-            eq(views.accountId, id),
-            gte(views.at, since)
-          ))
-        )
-        const mentions = yield* total(
-          db.select({ n: count() }).from(interactions).where(and(
-            eq(interactions.userId, userId),
-            eq(interactions.accountId, id),
-            inArray(interactions.kind, ["replied", "mentioned", "quoted"]),
-            gte(interactions.at, since)
-          ))
-        )
-        const peopleWaiting = yield* total(
-          db.select({ n: count() }).from(peopleStats).where(and(
-            eq(peopleStats.userId, userId),
-            eq(peopleStats.accountId, id),
-            gte(peopleStats.waitingSince, DateTime.subtractDuration(yield* DateTime.now, Duration.days(WAITING_DAYS)))
-          ))
-        )
-        const openWindows = yield* total(
-          db.select({ n: count() }).from(replyWindows).innerJoin(
-            suggestions,
-            and(eq(suggestions.userId, replyWindows.userId), eq(suggestions.id, replyWindows.suggestionId))
-          ).where(and(
-            eq(replyWindows.userId, userId),
-            eq(replyWindows.accountId, id),
-            eq(replyWindows.decision, "ping"),
-            inArray(suggestions.status, ["proposed", "kept", "scheduled"])
-          ))
-        )
-        const answers = yield* db.select({ kind: suggestionEvents.kind, n: count() }).from(suggestionEvents)
-          .innerJoin(
-            suggestions,
-            and(eq(suggestions.userId, suggestionEvents.userId), eq(suggestions.id, suggestionEvents.suggestionId))
-          ).where(and(
-            eq(suggestionEvents.userId, userId),
-            eq(suggestions.accountId, id),
-            inArray(suggestionEvents.kind, ["posted", "skipped", "edited", "noted"]),
-            gte(suggestionEvents.at, since)
-          )).groupBy(suggestionEvents.kind).pipe(Effect.orDie)
-        const answered = (kind: string) => answers.find((row) => row.kind === kind)?.n ?? 0
-        const proposedMemory = yield* total(
-          db.select({ n: count() }).from(memory).where(and(
-            eq(memory.userId, userId),
-            eq(memory.status, "proposed"),
-            or(eq(memory.accountId, id), isNull(memory.accountId))
-          ))
-        )
-        const running = yield* arms.running(userId, account.id)
-        const [cadence] = yield* db.select({ data: memory.data }).from(memory).where(and(
-          eq(memory.userId, userId),
-          eq(memory.accountId, id),
-          eq(memory.kind, "brief"),
-          eq(memory.field, "cadence"),
-          eq(memory.status, "active")
-        )).pipe(Effect.orDie)
-
-        return {
-          accountId: account.id,
-          handle: account.handle,
-          openSuggestions,
-          feedPosts,
-          mentions,
-          peopleWaiting,
-          openWindows,
-          posted: answered("posted"),
-          skipped: answered("skipped"),
-          edited: answered("edited"),
-          noted: answered("noted"),
-          proposedMemory,
-          maxNewSuggestions: maxNewSuggestionsOf(cadence?.data?._tag === "cadence" ? cadence.data : null, proposed),
-          experiment: running === null ? null : {
-            id: running.experiment.id,
-            question: running.experiment.question,
-            variable: running.experiment.variable,
-            arms: running.experiment.arms.map((arm) => ({
-              ...arm,
-              count: running.counts.find(([name]) => name === arm.name)?.[1] ?? 0
-            })),
-            nextArm: running.nextArm,
-            due: running.due
-          }
-        } satisfies AccountNews
-      })
 
       const open = Effect.fnUntraced(function*(
         userId: UserId,
@@ -319,54 +200,6 @@ export class Cycles extends Context.Service<Cycles, {
           // The owner's agent is at work after all.
           Effect.catchTag("CycleRunning", () => Effect.succeed(null))
         )
-      })
-
-      // What a cycle wrote, from the events labelled with its id, per account.
-      const countsOf = Effect.fnUntraced(function*(userId: UserId, id: CycleId) {
-        const suggestionRows = yield* db.select({
-          accountId: suggestions.accountId,
-          kind: suggestionEvents.kind,
-          n: count()
-        }).from(suggestionEvents).innerJoin(
-          suggestions,
-          and(eq(suggestions.userId, suggestionEvents.userId), eq(suggestions.id, suggestionEvents.suggestionId))
-        ).where(and(
-          eq(suggestionEvents.userId, userId),
-          sql`${suggestionEvents.by}->>'cycleId' = ${id}`,
-          inArray(suggestionEvents.kind, ["created", "updated", "withdrawn"])
-        )).groupBy(suggestions.accountId, suggestionEvents.kind).pipe(Effect.orDie)
-        const memoryRows = yield* db.select({ accountId: memory.accountId, kind: memoryEvents.kind, n: count() })
-          .from(memoryEvents).innerJoin(
-            memory,
-            and(eq(memory.userId, memoryEvents.userId), eq(memory.id, memoryEvents.memoryId))
-          ).where(and(
-            eq(memoryEvents.userId, userId),
-            sql`${memoryEvents.by}->>'cycleId' = ${id}`,
-            inArray(memoryEvents.kind, ["created", "promoted", "retired"])
-          )).groupBy(memory.accountId, memoryEvents.kind).pipe(Effect.orDie)
-
-        const accountIds = [...new Set([...suggestionRows, ...memoryRows].map((row) => row.accountId))]
-          // Memory for every account first, then each account in a fixed order.
-          .sort((a, b) => (a ?? "").localeCompare(b ?? ""))
-        const n = (
-          rows: ReadonlyArray<{ accountId: AccountId | null; kind: string; n: number }>,
-          accountId: AccountId | null,
-          kind: string
-        ) => rows.find((row) => row.accountId === accountId && row.kind === kind)?.n ?? 0
-        const accountsCounted: CycleCounts["accounts"] = accountIds.map((accountId) => ({
-          accountId,
-          suggestions: {
-            created: n(suggestionRows, accountId, "created"),
-            updated: n(suggestionRows, accountId, "updated"),
-            withdrawn: n(suggestionRows, accountId, "withdrawn")
-          },
-          memory: {
-            written: n(memoryRows, accountId, "created"),
-            promoted: n(memoryRows, accountId, "promoted"),
-            retired: n(memoryRows, accountId, "retired")
-          }
-        }))
-        return { accounts: accountsCounted }
       })
 
       const finish = Effect.fn("Cycles.finish")(function*(
