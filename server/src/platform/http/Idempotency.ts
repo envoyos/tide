@@ -17,7 +17,6 @@ import * as HttpRouter from "effect/http/HttpRouter"
 import * as HttpServerRequest from "effect/http/HttpServerRequest"
 import * as HttpServerResponse from "effect/http/HttpServerResponse"
 import * as Layer from "effect/Layer"
-import * as Option from "effect/Option"
 import * as Schema from "effect/Schema"
 import { createHash } from "node:crypto"
 
@@ -211,12 +210,16 @@ export const IdempotencyMiddleware = HttpRouter.middleware(
         const limit = bodyLimitOf(path)
         const read = yield* request.arrayBuffer.pipe(
           Effect.provideService(HttpIncomingMessage.MaxBodySize, ByteSize.bytes(limit)),
-          Effect.option
+          Effect.result
         )
-        if (Option.isNone(read)) return tooLarge
+        if (read._tag === "Failure") {
+          const { reason } = read.failure
+          const oversized = reason._tag === "RequestParseError" && reason.reason === "BodyTooLarge"
+          return oversized ? tooLarge : HttpServerResponse.empty({ status: 400 })
+        }
         const hash = createHash("sha256")
           .update(`${request.method} ${request.url}\n`)
-          .update(new Uint8Array(read.value))
+          .update(new Uint8Array(read.success))
           .digest("hex")
 
         const claimed = yield* Effect.result(idempotency.claim(caller, key, hash))

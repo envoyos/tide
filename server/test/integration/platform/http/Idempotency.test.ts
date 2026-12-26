@@ -9,6 +9,7 @@ import { fromUUID } from "typeid-js"
 
 import { Database } from "../../../../src/platform/db/Database.ts"
 import { DatabaseError, mapDatabaseErrors } from "../../../../src/platform/db/DatabaseError.ts"
+import { BODY_LIMIT_BYTES } from "../../../../src/platform/http/BodyLimit.ts"
 import { Callers, LiveCredentials } from "../../../../src/platform/http/Caller.ts"
 import { Idempotency, IDEMPOTENCY_TTL } from "../../../../src/platform/http/Idempotency.ts"
 import { idempotencyKeys } from "../../../../src/platform/http/tables.ts"
@@ -48,17 +49,20 @@ const serve = (
   return Effect.acquireRelease(
     Effect.sync(() => HttpRouter.toWebHandler(routes, { disableLogger: true })),
     ({ dispose }) => Effect.promise(dispose)
-  ).pipe(Effect.map(({ handler }) => (key: string, body = "{}") =>
-    Effect.promise(() =>
-      handler(
-        new Request("https://tide.example.org/tide/notes", {
-          method: "POST",
-          body,
-          headers: { authorization: "Bearer device", "idempotency-key": key }
-        })
+  ).pipe(
+    Effect.map(({ handler }) => (key: string, body: string | ReadableStream = "{}") =>
+      Effect.promise(() =>
+        handler(
+          new Request("https://tide.example.org/tide/notes", {
+            method: "POST",
+            body,
+            duplex: "half",
+            headers: { authorization: "Bearer device", "idempotency-key": key }
+          })
+        )
       )
     )
-  ))
+  )
 }
 
 it.effect("replays a kept reply and refuses the key for another body", () =>
@@ -135,6 +139,23 @@ it.effect("answers Unavailable when the keys can't be read, and the reply when i
     })
     assert.strictEqual(answered.status, 201)
     assert.strictEqual(yield* Effect.promise(() => answered.text()), "run 1")
+  }))
+
+it.effect("answers PayloadTooLarge only for a body over its limit, not for one that broke off", () =>
+  Effect.gen(function*() {
+    let runs = 0
+    const post = yield* serve(Effect.sync(() => HttpServerResponse.text(`run ${++runs}`, { status: 201 })))
+
+    // Streamed, so neither request declares its length up front.
+    const broken = yield* post(
+      "a",
+      new ReadableStream({ start: (controller) => controller.error(new Error("connection reset")) })
+    )
+    const oversized = yield* post("b", new Blob([new Uint8Array(BODY_LIMIT_BYTES + 1)]).stream())
+
+    assert.strictEqual(broken.status, 400)
+    assert.strictEqual(oversized.status, 413)
+    assert.strictEqual(runs, 0)
   }))
 
 layer(TestIdempotency)("Idempotency", (it) => {
