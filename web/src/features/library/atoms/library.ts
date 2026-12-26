@@ -10,69 +10,44 @@ import * as Atom from "effect/reactivity/Atom"
 
 import { TideApiClient } from "../../../lib/api/client.ts"
 import { libraryReactivityKey, liveReactivityKey } from "../../../lib/api/reactivity.ts"
-import { pageOfKey, pagesFamily } from "../../../lib/paging.ts"
+import { pagedList } from "../../../lib/paging.ts"
 import { type LibrarySearch, searchQuery } from "../model/search.ts"
-
-/**
- * A search's page key query: the URL's search and the accounts the sidebar shows, when it shows some, not all.
- * @stability unstable
- * @category models
- * @since 0.0.1
- */
-export interface SearchKey {
-  readonly search: LibrarySearch
-  readonly scoped?: ReadonlyArray<AccountId>
-}
 
 const PAGE_SIZE = 25
 // A parsed capture adds posts and sightings; a reconnect reads everything again.
 const keys = [libraryReactivityKey, liveReactivityKey]
 
-// Each read dates "past day" and the rest from when it runs: a query fixed when the atom was made would keep
-// yesterday's cutoff through every refetch of a tab left open.
-const searchPageAtom = Atom.family((key: string) => {
-  const { query, token } = pageOfKey(key)
-  const { search, scoped } = JSON.parse(query) as SearchKey
-
-  return TideApiClient.runtime.atom(
+/**
+ * The posts a search finds, page by page: the URL's search, and the accounts the sidebar shows when it shows some, not
+ * all. Each read dates the `since` filter from when it runs, so a tab left open never keeps an old cutoff.
+ * @stability unstable
+ * @category queries
+ * @since 0.0.1
+ */
+export const searchPages = pagedList((
+  { scoped, search }: { readonly search: LibrarySearch; readonly scoped?: ReadonlyArray<AccountId> },
+  token
+) =>
+  TideApiClient.runtime.atom(
     TideApiClient.use((client) =>
-      Effect.flatMap(Clock.currentTimeMillis, (now) =>
-        client.library.search({
-          query: {
-            ...searchQuery(search, now, scoped),
-            pageSize: PAGE_SIZE,
-            ...(token === "" ? {} : { pageToken: token })
-          }
-        }))
+      Effect.flatMap(
+        Clock.currentTimeMillis,
+        (now) =>
+          client.library.search({ query: { ...searchQuery(search, now, scoped), pageSize: PAGE_SIZE, ...token } })
+      )
     )
   ).pipe(TideApiClient.runtime.factory.withReactivity(keys))
-})
+)
 
 /**
- * The search's page atom and its pages read together, for `usePaged`. Pages hold 25 posts, and each read dates
- * the `since` filter from when it runs, so a tab left open never keeps an old cutoff.
+ * The saved posts, page by page: one list, so its query is `null`.
  * @stability unstable
  * @category queries
  * @since 0.0.1
  */
-export const searchPages = { page: searchPageAtom, pages: pagesFamily(searchPageAtom) }
-
-const savedPageAtom = Atom.family((key: string) => {
-  const { token } = pageOfKey(key)
-
-  return TideApiClient.query("library", "saved", {
-    query: { pageSize: PAGE_SIZE, ...(token === "" ? {} : { pageToken: token }) },
-    reactivityKeys: keys
-  })
-})
-
-/**
- * The saved posts, for `usePaged`.
- * @stability unstable
- * @category queries
- * @since 0.0.1
- */
-export const savedPages = { page: savedPageAtom, pages: pagesFamily(savedPageAtom) }
+export const savedPages = pagedList((_: null, token) =>
+  TideApiClient.query("library", "saved", { query: { pageSize: PAGE_SIZE, ...token }, reactivityKeys: keys })
+)
 
 /**
  * A post in full: its counts over time, sightings, the accounts' states and its growth.

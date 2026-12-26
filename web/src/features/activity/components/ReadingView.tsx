@@ -65,8 +65,7 @@ export function ReadingView({
   readonly dwell: Dwell
   readonly unengaged: boolean
 }) {
-  const query = JSON.stringify({ account, minDwell: dwell * 1000 })
-  const list = usePaged(readingPages.pages, readingPages.page, query)
+  const list = usePaged(readingPages, { account, minDwell: dwell * 1000 })
   const shown = useMemo(
     () => unengaged ? list.items?.filter((read) => !read.engaged) : list.items,
     [list.items, unengaged]

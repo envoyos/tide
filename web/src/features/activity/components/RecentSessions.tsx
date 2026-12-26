@@ -11,7 +11,7 @@ import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { BookmarkIcon, HeartIcon, MessageCircleIcon } from "lucide-react"
 import { useMemo } from "react"
 
-import { sessionsAtom } from "../atoms/activity.ts"
+import { sessionPages } from "../atoms/activity.ts"
 
 const shortcuts = [
   ["liked", "Liked posts", HeartIcon],
@@ -20,7 +20,7 @@ const shortcuts = [
 ] as const
 
 function Summary({ account }: { readonly account: AccountId }) {
-  const sessions = useAtomValue(sessionsAtom(account))
+  const sessions = useAtomValue(sessionPages.page(account))
   if (AsyncResult.isFailure(sessions)) return null
 
   const recent = AsyncResult.isSuccess(sessions) ? sessions.value.items.slice(0, 5) : undefined

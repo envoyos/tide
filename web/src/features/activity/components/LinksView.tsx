@@ -43,7 +43,7 @@ const MORE = <Skeleton loading label="Loading more links">{SAMPLE}</Skeleton>
  */
 export function LinksView({ account }: { readonly account: AccountId }) {
   const now = new Date(useNow(60_000))
-  const list = usePaged(linksPages.pages, linksPages.page, JSON.stringify({ account }))
+  const list = usePaged(linksPages, { account })
   const groups = useMemo(() => list.items === undefined ? undefined : byDomain(list.items), [list.items])
 
   if (list.failed) return <LoadProblem onRetry={list.retry}>Couldn't load your links.</LoadProblem>

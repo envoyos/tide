@@ -1,14 +1,29 @@
 import { assert, describe, it } from "@effect/vitest"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
-import { loadedOf, type Page, pageKey, pageOfKey } from "../../../src/lib/paging.ts"
+import * as Atom from "effect/reactivity/Atom"
+import * as AtomRegistry from "effect/reactivity/AtomRegistry"
 
-describe("pageKey", () => {
-  it("reads back as its query and token", () => {
-    assert.deepStrictEqual(pageOfKey(pageKey(`{"account":"a"}`, "40")), { query: `{"account":"a"}`, token: "40" })
+import { loadedOf, type Page, pagedList } from "../../../src/lib/paging.ts"
+
+describe("pagedList", () => {
+  const asked: Array<unknown> = []
+  const list = pagedList((query: { readonly account: string; readonly kinds?: ReadonlyArray<string> }, token) => {
+    asked.push({ ...query, ...token })
+    return Atom.make(AsyncResult.initial<Page<number>>())
   })
 
-  it("the first page has an empty token", () => {
-    assert.deepStrictEqual(pageOfKey(pageKey("q", "")), { query: "q", token: "" })
+  it("queries with the same values: one atom, whatever order they are written in", () => {
+    const page = list.page({ account: "a", kinds: ["search"] })
+
+    assert.strictEqual(list.page({ kinds: ["search"], account: "a" }), page)
+    assert.notStrictEqual(list.page({ account: "a", kinds: ["video"] }), page)
+  })
+
+  it("pages read together: the first asks without a token, the next with its own", () => {
+    asked.length = 0
+    AtomRegistry.make().get(list.pages({ account: "b" }, ["", "2"]))
+
+    assert.deepStrictEqual(asked, [{ account: "b" }, { account: "b", pageToken: "2" }])
   })
 })
 

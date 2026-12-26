@@ -63,7 +63,7 @@ function History({ handle, account }: {
   readonly account: Account
 }) {
   const ref = useAccountRef(account)
-  const history = usePaged(historyPages.pages, historyPages.page, JSON.stringify({ handle, account: account.id }))
+  const history = usePaged(historyPages, { handle, account: account.id })
 
   if (history.failed) return <LoadProblem onRetry={history.retry}>Couldn't load what passed between you.</LoadProblem>
   if (history.items === undefined) return LOADING

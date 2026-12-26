@@ -19,7 +19,7 @@ import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { type ChangeEvent, useCallback, useMemo } from "react"
 
 import { accountsAtom } from "../../../atoms/accounts.ts"
-import { type MemoryFilters, memoryHistoryPages, memoryListPages, memoryQuery } from "../../../atoms/memory.ts"
+import { type MemoryFilters, memoryHistoryPages, memoryListPages } from "../../../atoms/memory.ts"
 import { ListFooter } from "../../../components/ListFooter.tsx"
 import { useMemoryMove } from "../../../hooks/useMemoryMove.ts"
 import { usePaged } from "../../../hooks/usePaged.ts"
@@ -135,8 +135,7 @@ function Filters({ search, accounts, onSearch }: {
 }
 
 function History({ account }: { readonly account: AccountId | undefined }) {
-  const query = useMemo(() => JSON.stringify(account === undefined ? {} : { account }), [account])
-  const history = usePaged(memoryHistoryPages.pages, memoryHistoryPages.page, query)
+  const history = usePaged(memoryHistoryPages, account === undefined ? {} : { account })
 
   if (history.failed) return <LoadProblem onRetry={history.retry}>Couldn't load memory's history.</LoadProblem>
   if (history.items === undefined) return LOADING
@@ -178,7 +177,7 @@ export function MemoryScreen({ search, onSearch }: {
     ...(search.status === undefined ? {} : { status: [search.status] })
   }), [search])
 
-  const entries = usePaged(memoryListPages.pages, memoryListPages.page, memoryQuery(filters))
+  const entries = usePaged(memoryListPages, filters)
   const items = entries.items
   const proposals = items?.filter((entry) => entry.status === "proposed" || entry.retireProposal !== null) ?? []
   const settled = items?.filter((entry) => !proposals.includes(entry)) ?? []

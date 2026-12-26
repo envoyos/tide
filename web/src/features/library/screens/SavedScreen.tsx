@@ -38,7 +38,7 @@ const contextOf = (saved: SavedPost) => (
  * @since 0.0.1
  */
 export function SavedScreen() {
-  const list = usePaged(savedPages.pages, savedPages.page, "{}")
+  const list = usePaged(savedPages, null)
 
   const [source, setSource] = useState<typeof SOURCES[number][0]>("all")
   const shown = list.items?.filter((post) =>

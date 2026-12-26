@@ -22,7 +22,7 @@ import { AccountPicker } from "../../../components/AccountPicker.tsx"
 import { CaptureSetup } from "../../../components/CaptureSetup.tsx"
 import { Page } from "../../../components/layout/Page.tsx"
 import { useNow } from "../../../hooks/useNow.ts"
-import { sessionsAtom } from "../atoms/activity.ts"
+import { sessionPages } from "../atoms/activity.ts"
 import { KindFilters, ReadingFilters } from "../components/ActivityFilters.tsx"
 import { LinksView } from "../components/LinksView.tsx"
 import { ReadingView } from "../components/ReadingView.tsx"
@@ -52,7 +52,7 @@ const VIEW_TABS = (
 
 /** When the account was last on X, from its latest session: "Last on X 2 hours ago". */
 function LastSeen({ account }: { readonly account: AccountId }) {
-  const sessions = useAtomValue(sessionsAtom(account))
+  const sessions = useAtomValue(sessionPages.page(account))
   const now = useNow(60_000)
   const format = useFormat()
   const latest = AsyncResult.isSuccess(sessions) ? sessions.value.items[0] : undefined

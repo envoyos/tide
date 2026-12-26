@@ -134,7 +134,7 @@ function useCoveringSessions(account: AccountId, items: ReadonlyArray<ActivityIt
   readonly failed: boolean
   readonly retry: () => void
 } {
-  const sessions = usePaged(sessionPages.pages, sessionPages.page, JSON.stringify(account))
+  const sessions = usePaged(sessionPages, account)
   const { more, loadMore } = sessions
   const oldest = items?.at(-1)?.at.epochMilliseconds
   const reached = items !== undefined && sessions.items !== undefined &&
@@ -172,8 +172,7 @@ export function TimelineView({
 }) {
   const now = useNow(60_000)
   const format = useFormat()
-  const query = JSON.stringify(kinds === undefined ? { account } : { account, kinds })
-  const list = usePaged(timelinePages.pages, timelinePages.page, query)
+  const list = usePaged(timelinePages, kinds === undefined ? { account } : { account, kinds })
   const sessions = useCoveringSessions(account, list.items)
 
   const lines = useMemo(

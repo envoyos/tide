@@ -18,51 +18,47 @@ export interface Page<A> {
   readonly nextPageToken: string | null
 }
 
-// Neither shows up in a query's JSON or in a page token.
-const QUERY_END = "\u0000"
-const TOKEN_END = "\u0001"
-
 /**
- * Builds the key of one page of a list: its query (as JSON) and the page's token, empty for the first.
+ * A list read page by page, for `usePaged`. Queries that hold the same values share their atoms.
  * @stability unstable
- * @category constructors
- * @since 0.0.1
+ * @category models
+ * @since 0.1.0
  */
-export const pageKey = (query: string, token: string): string => `${query}${QUERY_END}${token}`
-
-/**
- * Splits a page key into its query and token; a key without a token is the first page's.
- * @stability unstable
- * @category getters
- * @since 0.0.1
- */
-export const pageOfKey = (key: string): { readonly query: string; readonly token: string } => {
-  const at = key.indexOf(QUERY_END)
-  return at === -1 ? { query: key, token: "" } : { query: key.slice(0, at), token: key.slice(at + 1) }
+export interface PagedList<Query, A, E> {
+  /** One page: the first, or the one `token` names. */
+  readonly page: (query: Query, token?: string) => Atom.Atom<AsyncResult.AsyncResult<Page<A>, E>>
+  /** The pages `tokens` name, read together: one result each, in order. The first page's token is empty. */
+  readonly pages: (
+    query: Query,
+    tokens: ReadonlyArray<string>
+  ) => Atom.Atom<ReadonlyArray<AsyncResult.AsyncResult<Page<A>, E>>>
 }
 
 /**
- * Builds the key of the pages loaded so far: the query, then each page's token in order.
+ * Builds a paged list from `read`, which reads the page of `query` that the token's query field asks for. The first
+ * page asks with none.
  * @stability unstable
  * @category constructors
- * @since 0.0.1
+ * @since 0.1.0
  */
-export const pagesKey = (query: string, tokens: ReadonlyArray<string>): string =>
-  `${query}${QUERY_END}${tokens.join(TOKEN_END)}`
+export const pagedList = <Query, A, E>(
+  read: (
+    query: Query,
+    token: { readonly pageToken?: string }
+  ) => Atom.Atom<AsyncResult.AsyncResult<Page<A>, E>>
+): PagedList<Query, A, E> => {
+  const pageFamily = Atom.family(({ query, token }: { readonly query: Query; readonly token: string }) =>
+    read(query, token === "" ? {} : { pageToken: token })
+  )
+  const page = (query: Query, token = "") => pageFamily({ query, token })
 
-/**
- * Builds the family that reads a list's pages together, from its page atoms: one result per token, in order.
- * @stability unstable
- * @category constructors
- * @since 0.0.1
- */
-export const pagesFamily = <A, E>(page: (key: string) => Atom.Atom<AsyncResult.AsyncResult<Page<A>, E>>) =>
-  Atom.family((key: string) => {
-    const { query, token } = pageOfKey(key)
-    const tokens = token.split(TOKEN_END)
+  const pagesFamily = Atom.family(
+    ({ query, tokens }: { readonly query: Query; readonly tokens: ReadonlyArray<string> }) =>
+      Atom.make((get) => tokens.map((token) => get(page(query, token))))
+  )
 
-    return Atom.make((get) => tokens.map((each) => get(page(pageKey(query, each)))))
-  })
+  return { page, pages: (query, tokens) => pagesFamily({ query, tokens }) }
+}
 
 /**
  * Where a list stands: what has loaded, and whether more is loading, failed, waiting to be asked for, or done.

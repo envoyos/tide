@@ -17,7 +17,7 @@ import * as Atom from "effect/reactivity/Atom"
 
 import { TideApiClient } from "../lib/api/client.ts"
 import { liveReactivityKey, memoryReactivityKey } from "../lib/api/reactivity.ts"
-import { pageOfKey, pagesFamily } from "../lib/paging.ts"
+import { pagedList } from "../lib/paging.ts"
 
 /**
  * What a memory list filters by; active and proposed entries without `status`.
@@ -37,14 +37,6 @@ export interface MemoryFilters {
 
 const KEYS = [memoryReactivityKey, liveReactivityKey]
 
-// Keyed by the filters as text, so two screens asking the same share one atom.
-const listFamily = Atom.family((filters: string) =>
-  TideApiClient.query("memory", "list", {
-    query: { ...(JSON.parse(filters) as MemoryFilters), pageSize: 100 },
-    reactivityKeys: KEYS
-  })
-)
-
 /**
  * Selects the atom of memory entries matching `filters`, newest change first, the first 100. Equal filters share one
  * atom.
@@ -52,33 +44,18 @@ const listFamily = Atom.family((filters: string) =>
  * @category queries
  * @since 0.0.1
  */
-export const memoryListAtom = (filters: MemoryFilters) => listFamily(memoryQuery(filters))
-
-const listPageAtom = Atom.family((key: string) => {
-  const { query, token } = pageOfKey(key)
-
-  return TideApiClient.query("memory", "list", {
-    query: { ...(JSON.parse(query) as MemoryFilters), pageSize: 50, ...(token === "" ? {} : { pageToken: token }) },
-    reactivityKeys: KEYS
-  })
-})
+export const memoryListAtom = (filters: MemoryFilters) =>
+  TideApiClient.query("memory", "list", { query: { ...filters, pageSize: 100 }, reactivityKeys: KEYS })
 
 /**
- * Memory entries page by page, newest change first, for `usePaged`; the query is `memoryQuery(filters)`.
+ * Memory entries matching the filters, page by page, newest change first.
  * @stability unstable
  * @category queries
  * @since 0.0.1
  */
-export const memoryListPages = { page: listPageAtom, pages: pagesFamily(listPageAtom) }
-
-/**
- * Builds the `usePaged` query for memory entries matching `filters`: the same filters give the same text, whatever
- * their key order.
- * @stability unstable
- * @category constructors
- * @since 0.0.1
- */
-export const memoryQuery = (filters: MemoryFilters): string => JSON.stringify(filters, Object.keys(filters).toSorted())
+export const memoryListPages = pagedList((filters: MemoryFilters, token) =>
+  TideApiClient.query("memory", "list", { query: { ...filters, pageSize: 50, ...token }, reactivityKeys: KEYS })
+)
 
 const historyFamily = Atom.family((account: AccountId | "all") =>
   TideApiClient.query("memory", "history", {
@@ -95,27 +72,15 @@ const historyFamily = Atom.family((account: AccountId | "all") =>
  */
 export const memoryHistoryAtom = (account: AccountId | undefined) => historyFamily(account ?? "all")
 
-const historyPageAtom = Atom.family((key: string) => {
-  const { query, token } = pageOfKey(key)
-  const { account } = JSON.parse(query) as { readonly account?: AccountId }
-
-  return TideApiClient.query("memory", "history", {
-    query: {
-      ...(account === undefined ? {} : { account }),
-      pageSize: 30,
-      ...(token === "" ? {} : { pageToken: token })
-    },
-    reactivityKeys: KEYS
-  })
-})
-
 /**
- * Memory's history page by page, for `usePaged`; the query is `{ account? }` as JSON.
+ * Memory's history page by page, newest first; with an account, only its entries'.
  * @stability unstable
  * @category queries
  * @since 0.0.1
  */
-export const memoryHistoryPages = { page: historyPageAtom, pages: pagesFamily(historyPageAtom) }
+export const memoryHistoryPages = pagedList((query: { readonly account?: AccountId }, token) =>
+  TideApiClient.query("memory", "history", { query: { ...query, pageSize: 30, ...token }, reactivityKeys: KEYS })
+)
 
 /**
  * A change to memory, as the owner makes it.

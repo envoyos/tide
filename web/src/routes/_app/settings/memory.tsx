@@ -7,14 +7,11 @@ import { createFileRoute } from "@tanstack/react-router"
 import { useCallback } from "react"
 
 import { accountsAtom } from "../../../atoms/accounts.ts"
-import { memoryListPages, memoryQuery } from "../../../atoms/memory.ts"
+import { memoryListPages } from "../../../atoms/memory.ts"
 import { type MemorySearch, memorySearchOf } from "../../../features/memory/model/filters.ts"
 import { MemoryScreen } from "../../../features/memory/screens/MemoryScreen.tsx"
 import { pageTitle } from "../../../lib/documentHead.ts"
-import { pageKey } from "../../../lib/paging.ts"
 import { preload } from "../../../lib/preload.ts"
-
-const CURRENT = {}
 
 /**
  * Validates the memory filters, and loads the accounts and the first page of current memory before showing. A filter
@@ -26,7 +23,7 @@ const CURRENT = {}
 export const Route = createFileRoute("/_app/settings/memory")({
   validateSearch: memorySearchOf,
   head: () => ({ meta: [{ title: pageTitle("Memory") }] }),
-  loader: ({ context }) => preload(context, [accountsAtom, memoryListPages.page(pageKey(memoryQuery(CURRENT), ""))]),
+  loader: ({ context }) => preload(context, [accountsAtom, memoryListPages.page({})]),
   component: MemoryRoute
 })
 

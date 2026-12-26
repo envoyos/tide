@@ -49,7 +49,7 @@ function Row({ video }: { readonly video: VideoWatched }) {
  * @since 0.0.1
  */
 export function VideosView({ account }: { readonly account: AccountId }) {
-  const list = usePaged(videosPages.pages, videosPages.page, JSON.stringify({ account }))
+  const list = usePaged(videosPages, { account })
 
   if (list.failed) return <LoadProblem onRetry={list.retry}>Couldn't load your videos.</LoadProblem>
   if (list.items === undefined) return <Skeleton loading label="Loading your videos">{SAMPLE}</Skeleton>

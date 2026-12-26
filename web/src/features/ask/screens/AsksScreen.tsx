@@ -44,7 +44,7 @@ import { usePaged } from "../../../hooks/usePaged.ts"
 import { appName } from "../../../lib/identity.ts"
 import { AiNotice } from "../../settings/components/AiNotice.tsx"
 import { askRestriction } from "../../settings/model/ai.ts"
-import { conversationsAtom, deleteAtom } from "../atoms/ask.ts"
+import { askSources, conversationsAtom, deleteAtom } from "../atoms/ask.ts"
 
 const ICON = <MessagesSquareIcon />
 const TRASH = <Trash2Icon />
@@ -169,8 +169,8 @@ const askWords = (status: ModelsStatus) => askRestriction(status)?.message ?? nu
  * @since 0.0.1
  */
 export function AsksScreen() {
-  const [source, setSource] = useState("outsideX")
-  const list = usePaged(conversationsAtom.pages, conversationsAtom.page, source)
+  const [source, setSource] = useState<typeof askSources[number]>("outsideX")
+  const list = usePaged(conversationsAtom, source)
   const opening = useAtomSet(askSheetAtom)
   const now = useNow(60_000)
   const format = useFormat()
@@ -212,7 +212,8 @@ export function AsksScreen() {
         aria-label="Conversation source"
         value={source}
         onValueChange={(value) => {
-          if (value) setSource(value)
+          const next = askSources.find((each) => each === value)
+          if (next) setSource(next)
         }}
         className="self-start"
       >

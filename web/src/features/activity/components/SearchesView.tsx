@@ -58,7 +58,7 @@ function Row({ search }: { readonly search: SearchDone }) {
  * @since 0.0.1
  */
 export function SearchesView({ account }: { readonly account: AccountId }) {
-  const list = usePaged(searchesPages.pages, searchesPages.page, JSON.stringify({ account }))
+  const list = usePaged(searchesPages, { account })
 
   if (list.failed) return <LoadProblem onRetry={list.retry}>Couldn't load your searches.</LoadProblem>
   if (list.items === undefined) return <Skeleton loading label="Loading your searches">{SAMPLE}</Skeleton>

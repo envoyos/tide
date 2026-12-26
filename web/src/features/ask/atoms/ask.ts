@@ -10,7 +10,6 @@ import type { AccountId, ConversationId } from "@envoyos/tide-domain/Ids"
 import type { Draft } from "@envoyos/tide-domain/suggestions/Draft"
 import type * as AgUiSchema from "effect/ai/AgUiSchema"
 import * as Effect from "effect/Effect"
-import * as Atom from "effect/reactivity/Atom"
 import * as Stream from "effect/Stream"
 
 import { TideApiClient } from "../../../lib/api/client.ts"
@@ -22,28 +21,28 @@ import {
   storageReactivityKey,
   suggestionsReactivityKey
 } from "../../../lib/api/reactivity.ts"
-import { pageOfKey, pagesFamily } from "../../../lib/paging.ts"
-
-const conversationsPageAtom = Atom.family((key: string) => {
-  const { query, token } = pageOfKey(key)
-
-  return TideApiClient.query("ask", "conversations", {
-    query: {
-      pageSize: 30,
-      ...(query === "outsideX" || query === "extension" ? { source: query } : {}),
-      ...(token ? { pageToken: token } : {})
-    },
-    reactivityKeys: [askReactivityKey, liveReactivityKey]
-  })
-})
+import { pagedList } from "../../../lib/paging.ts"
 
 /**
- * Past conversations, newest first, page by page, for `usePaged` by origin.
+ * Where the listed conversations started: tide or Telegram, the extension on X, or anywhere.
+ * @stability unstable
+ * @category constants
+ * @since 0.1.0
+ */
+export const askSources = ["outsideX", "extension", "all"] as const
+
+/**
+ * Past conversations, newest first, page by page: every one, or those of one origin.
  * @stability unstable
  * @category queries
  * @since 0.0.1
  */
-export const conversationsAtom = { page: conversationsPageAtom, pages: pagesFamily(conversationsPageAtom) }
+export const conversationsAtom = pagedList((source: typeof askSources[number], token) =>
+  TideApiClient.query("ask", "conversations", {
+    query: { pageSize: 30, ...(source === "all" ? {} : { source }), ...token },
+    reactivityKeys: [askReactivityKey, liveReactivityKey]
+  })
+)
 
 /**
  * A conversation with every message, read once when it opens; a run then adds to it as it streams.

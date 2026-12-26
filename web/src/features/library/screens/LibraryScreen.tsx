@@ -17,7 +17,7 @@ import { accountsAtom, accountScopeAtom } from "../../../atoms/accounts.ts"
 import { CaptureSetup } from "../../../components/CaptureSetup.tsx"
 import { usePaged } from "../../../hooks/usePaged.ts"
 import { type AccountScope, accountsInScope } from "../../../lib/accountScope.ts"
-import { type SearchKey, searchPages } from "../atoms/library.ts"
+import { searchPages } from "../atoms/library.ts"
 import { LibraryLayout } from "../components/LibraryLayout.tsx"
 import { LibraryToolbar } from "../components/LibraryToolbar.tsx"
 import { PostResults, POSTS_LOADING } from "../components/PostResults.tsx"
@@ -86,8 +86,7 @@ function LibraryResults({
   )
   const kept = useMemo(() => scopedSearch(search, scoped), [search, scoped])
 
-  const key: SearchKey = scoped === undefined ? { search: kept } : { search: kept, scoped }
-  const list = usePaged(searchPages.pages, searchPages.page, JSON.stringify(key))
+  const list = usePaged(searchPages, scoped === undefined ? { search: kept } : { search: kept, scoped })
   const change = useCallback(
     (next: Parameters<typeof withSearch>[1]) => onSearch(withSearch(kept, next)),
     [onSearch, kept]

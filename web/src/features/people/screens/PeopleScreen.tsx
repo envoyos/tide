@@ -30,7 +30,7 @@ import { useAccountRef } from "../../../hooks/useAccountRef.ts"
 import { useNow } from "../../../hooks/useNow.ts"
 import { usePaged } from "../../../hooks/usePaged.ts"
 import { SAMPLE_PERSON } from "../../../lib/samples.ts"
-import { listFirstPageAtom, listPages, listQuery, searchPages } from "../atoms/people.ts"
+import { listPages, searchPages } from "../atoms/people.ts"
 import { PeopleNavigation } from "../components/PeopleNavigation.tsx"
 import { FoundPersonRow, ListedPersonRow } from "../components/PersonRow.tsx"
 import { ReplyQueue } from "../components/ReplyQueue.tsx"
@@ -60,7 +60,7 @@ const foundKey = (person: XUser) => person.id
 function ListView(
   { account, list, search }: { readonly search: PeopleSearch; readonly account: Account; readonly list: SmartList }
 ) {
-  const people = usePaged(listPages.pages, listPages.page, listQuery(account.id, list))
+  const people = usePaged(listPages, { account: account.id, list })
   const ref = useAccountRef(account)
   const now = useNow(60_000)
 
@@ -90,7 +90,7 @@ function ListView(
 }
 
 function Reconnect({ account, search }: { readonly account: Account; readonly search: PeopleSearch }) {
-  const page = useAtomValue(listFirstPageAtom(account.id, "goingCold"))
+  const page = useAtomValue(listPages.page({ account: account.id, list: "goingCold" }))
   const ref = useAccountRef(account)
   const now = useNow(60000)
   const target = useMemo(() => withSearch(search, { list: "goingCold" }), [search])
@@ -119,7 +119,7 @@ function Reconnect({ account, search }: { readonly account: Account; readonly se
 
 function SearchView({ words, search }: { readonly words: string; readonly search: PeopleSearch }) {
   const renderFound = useCallback((person: XUser) => <FoundPersonRow person={person} search={search} />, [search])
-  const found = usePaged(searchPages.pages, searchPages.page, words)
+  const found = usePaged(searchPages, words)
 
   if (found.failed) return <LoadProblem onRetry={found.retry}>Couldn't search people.</LoadProblem>
   if (found.items === undefined) return LOADING

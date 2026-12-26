@@ -24,7 +24,6 @@ import { searchPages } from "../../../src/features/library/atoms/library.ts"
 import { listCountsAtom } from "../../../src/features/people/atoms/people.ts"
 import { writeIsolated } from "../../../src/lib/isolatedWrite.ts"
 import { liveEventAtom } from "../../../src/lib/live.ts"
-import { pageKey } from "../../../src/lib/paging.ts"
 import { someoneWaits } from "../../../src/preview/world/growthActions.ts"
 import { createAccount } from "../../../src/preview/world/setup.ts"
 import { arriveSuggestion, setCapture } from "../../../src/preview/world/toggles.ts"
@@ -168,7 +167,7 @@ describe("a Library search over the past day", () => {
   it.effect("dates each read from when it runs", () =>
     Effect.gen(function*() {
       const { registry, requests } = yield* PreviewAtoms
-      const page = searchPages.page(pageKey(JSON.stringify({ search: { since: "day" } }), ""))
+      const page = searchPages.page({ search: { since: "day" } })
       const fromOf = () => requests.findLast((url) => url.pathname.endsWith("/library/posts"))?.searchParams.get("from")
       yield* AtomRegistry.mount(registry, page)
       yield* AtomRegistry.getResult(registry, page)
