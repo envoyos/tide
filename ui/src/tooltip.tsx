@@ -9,7 +9,7 @@ import {
 } from "@ui-sdk/react/tooltip"
 
 import { cn } from "./lib/cn.ts"
-import { tooltipSurface } from "./lib/overlays-styles.ts"
+import { tooltipSurface } from "./lib/overlay-styles.ts"
 
 export type TooltipProps = ComponentProps<typeof TooltipRoot>
 

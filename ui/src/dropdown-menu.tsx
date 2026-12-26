@@ -23,7 +23,7 @@ import { CheckIcon, ChevronRightIcon } from "lucide-react"
 import { buttonVariants } from "./button.tsx"
 import { useHaptics } from "./haptics.tsx"
 import { cn } from "./lib/cn.ts"
-import { menuItem, menuLabel, menuSeparator, menuSurface, sheetPresentation } from "./lib/overlays-styles.ts"
+import { menuItem, menuLabel, menuSeparator, menuSurface, sheetPresentation } from "./lib/overlay-styles.ts"
 
 /**
  * `theme` follows the page (white in light, raised grey in dark). `dark` keeps the menu dark in both

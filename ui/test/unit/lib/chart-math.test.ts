@@ -1,6 +1,6 @@
 import { assert, describe, it } from "@effect/vitest"
 
-import { axisTicks } from "../../../src/lib/data-chart.ts"
+import { axisTicks } from "../../../src/lib/chart-math.ts"
 
 const labels = (low: number, high: number, count: number, integers = false) => {
   const ticks = axisTicks(low, high, count, integers)

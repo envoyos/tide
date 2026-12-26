@@ -8,7 +8,7 @@ import {
 } from "@ui-sdk/react/hover-card"
 
 import { cn } from "./lib/cn.ts"
-import { floatingSurface } from "./lib/overlays-styles.ts"
+import { floatingSurface } from "./lib/overlay-styles.ts"
 
 export type HoverCardProps = ComponentProps<typeof HoverCardRoot>
 

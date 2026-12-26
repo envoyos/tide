@@ -25,7 +25,7 @@ import { TextMorph } from "torph/react"
 import { buttonVariants } from "./button.tsx"
 import { useHaptics } from "./haptics.tsx"
 import { cn } from "./lib/cn.ts"
-import { backdrop, dialogSurface } from "./lib/overlays-styles.ts"
+import { backdrop, dialogSurface } from "./lib/overlay-styles.ts"
 
 export { createAlertDialogController, createConfirm } from "@ui-sdk/react/alert-dialog"
 

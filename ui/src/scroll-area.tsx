@@ -9,7 +9,7 @@ import {
 } from "@ui-sdk/react/scroll-area"
 
 import { cn } from "./lib/cn.ts"
-import type { WithClass } from "./lib/display-types.ts"
+import type { WithClass } from "./lib/part-props.ts"
 
 export type ScrollAreaProps = WithClass<Omit<ComponentProps<typeof ScrollAreaRoot>, "children">> & {
   readonly children: ReactNode

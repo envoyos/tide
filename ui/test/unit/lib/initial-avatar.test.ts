@@ -1,6 +1,6 @@
 import { assert, describe, it } from "@effect/vitest"
 
-import { DARK_INK, inkOn } from "../../../src/lib/display-types.ts"
+import { DARK_INK, inkOn } from "../../../src/lib/initial-avatar.ts"
 
 describe("inkOn", () => {
   it.each([

@@ -1,7 +1,7 @@
 // What every chart shares: the page theme, the grid lines and the smoothing.
 import type { ChartCurve, ChartTheme } from "@tanstack/charts"
 
-import { type Point, smoothPath } from "../lib/data-chart.ts"
+import { type Point, smoothPath } from "../lib/chart-math.ts"
 import { CHART_COLORS } from "./colors.ts"
 
 /**

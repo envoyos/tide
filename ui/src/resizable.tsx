@@ -7,7 +7,7 @@ import {
 } from "@ui-sdk/react/resizable"
 
 import { cn } from "./lib/cn.ts"
-import type { WithClass } from "./lib/display-types.ts"
+import type { WithClass } from "./lib/part-props.ts"
 
 export function Resizable({
   className,

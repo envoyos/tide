@@ -1,6 +1,6 @@
 import { cva } from "class-variance-authority"
 
-import { menuLabel, menuSeparator, menuSurface, sheetPresentation } from "./overlays-styles.ts"
+import { menuLabel, menuSeparator, menuSurface, sheetPresentation } from "./overlay-styles.ts"
 
 /**
  * Shared by Select, Combobox, Autocomplete and Date Picker so every list popup reads like a menu: the

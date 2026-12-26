@@ -14,7 +14,7 @@ import { XIcon } from "lucide-react"
 
 import { buttonVariants } from "./button.tsx"
 import { cn } from "./lib/cn.ts"
-import { floatingSurface, iconCloseButton, sheetPresentation } from "./lib/overlays-styles.ts"
+import { floatingSurface, iconCloseButton, sheetPresentation } from "./lib/overlay-styles.ts"
 
 type ButtonLook = VariantProps<typeof buttonVariants>
 

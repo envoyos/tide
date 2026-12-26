@@ -11,8 +11,8 @@ import { TextMorph } from "torph/react"
 import { useResizeObserver } from "usehooks-ts"
 
 import { numbers } from "../../format.ts"
+import { axisTicks } from "../../lib/chart-math.ts"
 import { cn } from "../../lib/cn.ts"
-import { axisTicks } from "../../lib/data-chart.ts"
 import { SegmentedControl, SegmentedControlItem } from "../../segmented-control.tsx"
 import { Change } from "../figure.tsx"
 

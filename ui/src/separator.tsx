@@ -3,7 +3,7 @@ import type { ComponentProps, ReactNode } from "react"
 import { Separator as SeparatorPrimitive } from "@ui-sdk/react/separator"
 
 import { cn } from "./lib/cn.ts"
-import type { WithClass } from "./lib/display-types.ts"
+import type { WithClass } from "./lib/part-props.ts"
 
 export type SeparatorProps = WithClass<ComponentProps<typeof SeparatorPrimitive>> & {
   /** Text in the middle of a horizontal rule, like "or". */

@@ -13,7 +13,7 @@ import { CalendarIcon, XIcon } from "lucide-react"
 import { CalendarBody } from "./calendar.tsx"
 import { useHaptics } from "./haptics.tsx"
 import { cn } from "./lib/cn.ts"
-import { floatingSurface } from "./lib/overlays-styles.ts"
+import { floatingSurface } from "./lib/overlay-styles.ts"
 import { fieldFocusWithin, fieldHover } from "./lib/select-styles.ts"
 
 type RootProps = ComponentProps<typeof DatePickerRoot>

@@ -8,8 +8,8 @@ import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 
 import { TextMorph } from "torph/react"
 
 import { CHART_COLORS, type ChartColor } from "./chart.tsx"
+import { compactNumber } from "./lib/chart-math.ts"
 import { cn } from "./lib/cn.ts"
-import { compactNumber } from "./lib/data-chart.ts"
 import { cssBezier, ease, INSTANT } from "./lib/motion.ts"
 
 export interface DonutSegment {

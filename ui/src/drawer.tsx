@@ -27,7 +27,7 @@ import { XIcon } from "lucide-react"
 
 import { buttonVariants } from "./button.tsx"
 import { cn } from "./lib/cn.ts"
-import { iconCloseButton, sheetSurface } from "./lib/overlays-styles.ts"
+import { iconCloseButton, sheetSurface } from "./lib/overlay-styles.ts"
 
 export { createDrawerController } from "@ui-sdk/react/drawer"
 

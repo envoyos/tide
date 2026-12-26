@@ -13,7 +13,7 @@ import {
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react"
 
 import { cn } from "./lib/cn.ts"
-import type { WithClass, WithNode } from "./lib/display-types.ts"
+import type { WithClass, WithNode } from "./lib/part-props.ts"
 
 export function Carousel({ className, ...props }: WithClass<ComponentProps<typeof CarouselRoot>>) {
   return <CarouselRoot {...props} className={cn("group/carousel relative flex w-full flex-col gap-4", className)} />

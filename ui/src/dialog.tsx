@@ -14,7 +14,7 @@ import { XIcon } from "lucide-react"
 
 import { buttonVariants } from "./button.tsx"
 import { cn } from "./lib/cn.ts"
-import { backdrop, dialogSurface, iconCloseButton } from "./lib/overlays-styles.ts"
+import { backdrop, dialogSurface, iconCloseButton } from "./lib/overlay-styles.ts"
 import { MorphHeight } from "./morph.tsx"
 
 type ButtonLook = VariantProps<typeof buttonVariants>

@@ -8,7 +8,7 @@ import {
 import { ChevronDownIcon } from "lucide-react"
 
 import { cn } from "./lib/cn.ts"
-import type { WithClass, WithNode } from "./lib/display-types.ts"
+import type { WithClass, WithNode } from "./lib/part-props.ts"
 
 export function Collapsible({
   className,

@@ -11,8 +11,8 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { AnimatePresence, motion, MotionConfig } from "motion/react"
 
 import { cn } from "./lib/cn.ts"
-import type { WithClass } from "./lib/display-types.ts"
 import { ease } from "./lib/motion.ts"
+import type { WithClass } from "./lib/part-props.ts"
 import { Spinner } from "./spinner.tsx"
 
 const trackVariants = cva("relative w-full overflow-hidden rounded-full bg-field-2", {

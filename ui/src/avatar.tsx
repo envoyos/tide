@@ -4,7 +4,7 @@ import { Avatar as AvatarRoot, AvatarFallback, AvatarImage } from "@ui-sdk/react
 import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "./lib/cn.ts"
-import { colorFor, initialsOf, inkOn } from "./lib/display-types.ts"
+import { colorFor, initialsOf, inkOn } from "./lib/initial-avatar.ts"
 
 export const avatarVariants = cva(
   "relative inline-grid shrink-0 place-items-center overflow-hidden rounded-full font-semibold text-white select-none",

@@ -23,7 +23,7 @@ import {
 import { Avatar } from "../../avatar.tsx"
 import type { HourCycle } from "../../format.ts"
 import { cn } from "../../lib/cn.ts"
-import { initialsOf } from "../../lib/display-types.ts"
+import { initialsOf } from "../../lib/initial-avatar.ts"
 import { ease } from "../../lib/motion.ts"
 import { avatarSource } from "../post/media-sources.ts"
 import { minutesOfDay } from "./layout.ts"
