@@ -85,7 +85,12 @@ export function DataTableBody<TData extends RowData>({ table, drawn, focused, se
       {loading ?
         (
           SKELETON_WIDTHS.map((width, index) => (
-            <tr key={width + String(index)} role="row" className={cn(ROW, selectable && SELECTABLE_ROW)}>
+            <tr
+              key={width + String(index)}
+              role="row"
+              aria-hidden="true"
+              className={cn(ROW, selectable && SELECTABLE_ROW)}
+            >
               {table.getVisibleLeafColumns().map((column) => {
                 const role = cellRole(column.id, titleId)
                 return (

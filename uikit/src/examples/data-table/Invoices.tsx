@@ -347,6 +347,7 @@ export default function Invoices() {
         label="Invoices"
         searchPlaceholder="Search invoices and customers"
         selectable
+        rowLabel={getRowId}
         bulkActions={bulkActions}
         initialSorting={INITIAL_SORT}
         pageSize={6}

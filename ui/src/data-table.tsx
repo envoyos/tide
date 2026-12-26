@@ -54,8 +54,6 @@ export type DataTableProps<TData extends RowData> = {
   readonly searchPlaceholder?: string
   /** `false` drops the search and the row count, for a short table that reads at a glance. */
   readonly searchable?: boolean
-  /** Adds a checkbox column and the bulk-action bar. */
-  readonly selectable?: boolean
   /** Renders in the floating bar while rows are selected. */
   readonly bulkActions?: (rows: ReadonlyArray<DataTableRow<TData>>) => ReactNode
   /** Virtualize every row in a scroller this tall instead of paginating. */
@@ -72,7 +70,16 @@ export type DataTableProps<TData extends RowData> = {
   readonly initialHidden?: ReadonlyArray<string>
   readonly toolbar?: ReactNode
   readonly className?: string
-}
+} & DataTableSelection<TData>
+
+/** Selection adds a checkbox column and the bulk-action bar. */
+export type DataTableSelection<TData extends RowData> =
+  | { readonly selectable?: false; readonly rowLabel?: (row: TData) => string }
+  | {
+    readonly selectable: true
+    /** The row's name for its checkbox ("Select INV-204"), such as the invoice's number. Pass a stable function. */
+    readonly rowLabel: (row: TData) => string
+  }
 
 /**
  * Sorting, debounced search, column visibility, selection, pagination or virtual scroll. Keys work while
@@ -86,6 +93,7 @@ export function DataTable<TData extends RowData>({
   searchPlaceholder = "Search",
   searchable = true,
   selectable = false,
+  rowLabel,
   bulkActions,
   virtualHeight,
   pageSize = 8,
@@ -126,8 +134,8 @@ export function DataTable<TData extends RowData>({
   const edges = useScrollEdges(scroller)
 
   const allColumns = useMemo(
-    () => (selectable ? [selectionColumn<TData>(), ...columns] : columns),
-    [columns, selectable]
+    () => (selectable && rowLabel ? [selectionColumn(rowLabel), ...columns] : columns),
+    [columns, rowLabel, selectable]
   )
   const rows = useMemo(() => [...data], [data])
   const virtual = virtualHeight !== undefined
@@ -305,6 +313,7 @@ export function DataTable<TData extends RowData>({
                   table ones strips the implicit roles in Safari, so every part names its role. */}
               <table
                 role="table"
+                aria-busy={loading || undefined}
                 className="w-full border-separate border-spacing-0 text-left text-[15px] max-sm:block sm:min-w-[640px]"
               >
                 <DataTableHeader table={table} />

@@ -1,4 +1,4 @@
-import { afterEach, assert, describe, it, vi } from "@effect/vitest"
+import { afterEach, assert, describe, expect, it, vi } from "@effect/vitest"
 import { act } from "react"
 import { page, userEvent } from "vitest/browser"
 
@@ -17,6 +17,7 @@ interface Row {
 const COLUMNS = [dataTableColumns<Row>().accessor("name", { header: "Name" })]
 const ROWS: ReadonlyArray<Row> = [{ id: "a", name: "Alpha" }, { id: "b", name: "Beta" }]
 const rowId = (row: Row) => row.id
+const rowName = (row: Row) => row.name
 
 const renderBulk = async (props: { readonly pageSize?: number }) => {
   let acted: ReadonlyArray<string> = []
@@ -29,6 +30,7 @@ const renderBulk = async (props: { readonly pageSize?: number }) => {
         getRowId={rowId}
         label="Rows"
         selectable
+        rowLabel={rowName}
         {...props}
         bulkActions={(rows) => {
           acted = rows.map((row) => row.original.id)
@@ -44,9 +46,11 @@ describe("DataTable", () => {
   it("keeps keyboard focus in the table when the bulk bar clears the selection", async () => {
     const host = document.createElement("div")
     await act(async () =>
-      mount(host).render(<DataTable data={ROWS} columns={COLUMNS} getRowId={rowId} label="Rows" selectable />)
+      mount(host).render(
+        <DataTable data={ROWS} columns={COLUMNS} getRowId={rowId} label="Rows" selectable rowLabel={rowName} />
+      )
     )
-    await userEvent.click(host.querySelector<HTMLElement>("[aria-label='Select row']")!)
+    await userEvent.click(host.querySelector<HTMLElement>("[aria-label='Select Alpha']")!)
     host.querySelector<HTMLElement>("[aria-label='Clear selection']")!.focus()
 
     await userEvent.keyboard("{Enter}")
@@ -66,7 +70,7 @@ describe("DataTable", () => {
   it("leaves rows the search hides out of the bulk action", async () => {
     const { acted } = await renderBulk({})
 
-    await userEvent.click(page.getByRole("checkbox", { name: "Select row" }).nth(1).element())
+    await userEvent.click(page.getByRole("checkbox", { name: "Select Beta" }).element())
     await userEvent.fill(page.getByRole("textbox", { name: "Search" }).element(), "Alpha")
     await vi.waitFor(() => assert.strictEqual(document.querySelectorAll("tbody tr").length, 1))
     await userEvent.click(page.getByRole("checkbox", { name: "Select all rows" }).element())
@@ -79,8 +83,8 @@ describe("DataTable", () => {
     await act(async () =>
       mount(host).render(
         <>
-          <DataTable data={ROWS} columns={COLUMNS} getRowId={rowId} label="First" selectable />
-          <DataTable data={ROWS} columns={COLUMNS} getRowId={rowId} label="Second" selectable />
+          <DataTable data={ROWS} columns={COLUMNS} getRowId={rowId} label="First" selectable rowLabel={rowName} />
+          <DataTable data={ROWS} columns={COLUMNS} getRowId={rowId} label="Second" selectable rowLabel={rowName} />
         </>
       )
     )
@@ -92,10 +96,22 @@ describe("DataTable", () => {
     await userEvent.keyboard("x")
 
     const checked = (table: HTMLElement) =>
-      [...table.querySelectorAll("[aria-label='Select row']")].map((box) =>
+      [...table.querySelectorAll("[aria-label='Select Alpha'], [aria-label='Select Beta']")].map((box) =>
         box.matches(":checked, [aria-checked=true], [data-checked]")
       )
     assert.deepStrictEqual([checked(first!), checked(second!)], [[true, false], [false, false]])
+  })
+
+  it("reads out nothing of the skeleton rows while loading", async () => {
+    const host = document.createElement("div")
+    await act(async () =>
+      mount(host).render(<DataTable data={[]} columns={COLUMNS} getRowId={rowId} label="Rows" loading />)
+    )
+
+    assert.isAbove(host.querySelectorAll("tbody tr").length, 0)
+    await expect.element(page.getByRole("table")).toHaveAttribute("aria-busy", "true")
+    // The header's row only.
+    assert.strictEqual(page.getByRole("row").elements().length, 1)
   })
 
   // Phones lay the rows out as cards; Safari drops the implicit roles once the parts change `display`.

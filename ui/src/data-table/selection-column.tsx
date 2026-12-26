@@ -26,14 +26,16 @@ function SelectAll<TData extends RowData>({
   )
 }
 
-function SelectRow<TData extends RowData>({ row }: CellContext<DataTableFeatures, TData, unknown>) {
+function SelectRow<TData extends RowData>(
+  { row, label }: CellContext<DataTableFeatures, TData, unknown> & { readonly label: string }
+) {
   const toggle = useCallback(
     (checked: boolean | "indeterminate") => row.toggleSelected(checked === true),
     [row]
   )
   return (
     <Checkbox
-      aria-label="Select row"
+      aria-label={`Select ${label}`}
       checked={row.getIsSelected()}
       onCheckedChange={toggle}
       disabled={!row.getCanSelect()}
@@ -41,12 +43,12 @@ function SelectRow<TData extends RowData>({ row }: CellContext<DataTableFeatures
   )
 }
 
-/** The checkbox column of a selectable table. */
-export function selectionColumn<TData extends RowData>() {
+/** The checkbox column of a selectable table, each row's named "Select <rowLabel>" for screen readers. */
+export function selectionColumn<TData extends RowData>(rowLabel: (row: TData) => string) {
   return dataTableColumns<TData>().display({
     id: "select",
     header: SelectAll,
-    cell: SelectRow,
+    cell: (context) => <SelectRow {...context} label={rowLabel(context.row.original)} />,
     enableSorting: false,
     enableHiding: false,
     enableGlobalFilter: false

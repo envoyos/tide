@@ -122,6 +122,7 @@ export default function TenThousandRows() {
       label="Ten thousand generated invoices"
       searchPlaceholder="Search 10,000 invoices"
       selectable
+      rowLabel={getRowId}
       initialSorting={INITIAL_SORT}
       initialHidden={HIDDEN}
       virtualHeight={480}

@@ -73,6 +73,11 @@ const PROPS = [
     description: "Checkbox column and the floating bulk bar."
   },
   {
+    name: "rowLabel",
+    type: "(row) => string",
+    description: "Names a row's checkbox for screen readers, like \"Select INV-204\". Required with selectable."
+  },
+  {
     name: "bulkActions",
     type: "(rows) => ReactNode",
     description: "Buttons in the bulk bar; use DataTableAction."
