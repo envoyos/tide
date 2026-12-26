@@ -9,8 +9,9 @@ import { SqlClient } from "effect/sql"
 import { TestClock } from "effect/testing"
 import { gunzipSync } from "node:zlib"
 import { Accounts } from "../../../../src/modules/accounts/Accounts.ts"
-import { CaptureParsing, UNREADABLE_RECORDS } from "../../../../src/modules/capture/CaptureParsing.ts"
+import { CaptureParsing } from "../../../../src/modules/capture/CaptureParsing.ts"
 import { Captures } from "../../../../src/modules/capture/Captures.ts"
+import { UNREADABLE_RECORDS } from "../../../../src/modules/capture/CaptureWrites.ts"
 import {
   captureOperations,
   captures as capturesTable,
