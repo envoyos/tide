@@ -10,7 +10,7 @@ import { PreferenceContext } from "@envoyos/react/Preferences"
 import { DEFAULT_CLOCK } from "@envoyos/tide-domain/time/Clock"
 import { Preference } from "@envoyos/tide-domain/users/Preferences"
 import { FormatProvider } from "@envoyos/tide-ui/format-provider"
-import { bindTheme } from "@envoyos/tide-ui/theme"
+import { bindTheme, showAccent } from "@envoyos/tide-ui/theme"
 import { toast } from "@envoyos/tide-ui/toast"
 import { Exit, Schema } from "effect"
 import { AsyncResult } from "effect/reactivity"
@@ -57,12 +57,15 @@ export function Preferences({ children }: { children: ReactNode }) {
 
   const store = useMemo(() => ({ values: AsyncResult.isSuccess(result) ? result.value : {}, set }), [result, set])
 
-  useEffect(() => {
-    const { accent, theme } = store.values
-    document.documentElement.dataset.accent = typeof accent === "string" ? accent : "blue"
+  // Until the account's choices are read, the page keeps the theme and accent the last visit cached.
+  const loaded = AsyncResult.isSuccess(result)
 
-    return bindTheme(typeof theme === "string" ? theme : "system", (value) => set("theme", value))
-  }, [set, store])
+  useEffect(() => {
+    if (!loaded) return
+    showAccent(store.values.accent ?? "blue")
+
+    return bindTheme(store.values.theme ?? "system", (value) => set("theme", value))
+  }, [loaded, set, store])
 
   const format = useMemo(() => ({
     timeZone: AsyncResult.isSuccess(settings) ? settings.value.timeZone : undefined,

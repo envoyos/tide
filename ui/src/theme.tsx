@@ -45,6 +45,21 @@ export function bindTheme(value: string, change: (value: string) => void) {
   }
 }
 
+/**
+ * Show the account's accent, a swatch name such as "pink". It is also cached in local storage, so the boot script paints
+ * it on the next load before the account arrives.
+ * @stability unstable
+ */
+export function showAccent(accent: string) {
+  document.documentElement.dataset.accent = accent
+
+  try {
+    localStorage.setItem(ACCENT_STORAGE_KEY, accent)
+  } catch {
+    // Without storage the next load starts blue.
+  }
+}
+
 function readStored(): ThemePreference | undefined {
   try {
     const stored = localStorage.getItem(THEME_STORAGE_KEY)
