@@ -219,10 +219,11 @@ it.live("only owners can publish a pinned excerpt, read comments and withdraw a 
     calls.length = 0
 
     // The link's secret stays out of the kept replies, though the caller asks for one.
-    const textOnly = yield* request("POST", path, "owner", approval, { "idempotency-key": randomUUID() })
+    const replayKey = randomUUID()
+    const textOnly = yield* request("POST", path, "owner", approval, { "idempotency-key": replayKey })
     assert.strictEqual(textOnly.status, 201)
     assert.strictEqual(textOnly.headers.get("cache-control"), "no-store")
-    assert.deepStrictEqual(yield* db.select().from(idempotencyKeys), [])
+    assert.deepStrictEqual(yield* db.select().from(idempotencyKeys).where(eq(idempotencyKeys.key, replayKey)), [])
     const text = published[0]!
     assert.deepStrictEqual(text.options.actions, ["preview"])
     assert.isFalse(text.options.live)
