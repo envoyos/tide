@@ -1,16 +1,6 @@
-import { type ReactNode, useCallback, useMemo } from "react"
+import { useCallback, useMemo } from "react"
 
-import {
-  areaY,
-  barY,
-  type ChartCurve,
-  type ChartTheme,
-  defineChart,
-  dot,
-  group,
-  lineY,
-  whenFocused
-} from "@tanstack/charts"
+import { areaY, barY, defineChart, dot, group, lineY, whenFocused } from "@tanstack/charts"
 import { crosshair } from "@tanstack/charts/crosshair"
 import { Chart as ChartSurface, type ChartTooltipBodyRenderContext } from "@tanstack/charts/react/tooltip"
 import { scaleBand } from "@tanstack/charts/scales/band"
@@ -18,32 +8,15 @@ import { scaleLinear } from "@tanstack/charts/scales/linear"
 import { scalePoint } from "@tanstack/charts/scales/point"
 import { tooltip } from "@tanstack/charts/tooltip"
 
-import { TextMorph } from "torph/react"
-
-import { Badge } from "./badge.tsx"
+import { CHART_COLORS, type ChartColor, DOT_CLASS } from "./chart/colors.ts"
+import { CROSSHAIR_LINE, GRID_LINE, HOVER_BAND, SMOOTH, THEME } from "./chart/surface.ts"
+import { type Row, TooltipBody } from "./chart/tooltip.tsx"
 import { cn } from "./lib/cn.ts"
-import { compactNumber, type Point, smoothPath } from "./lib/data-chart.ts"
-import { cssBezier, ease } from "./lib/motion.ts"
+import { compactNumber } from "./lib/data-chart.ts"
 
-export type ChartColor = "accent" | "sky" | "leaf" | "sun" | "ember" | "ink"
-
-export const CHART_COLORS: Record<ChartColor, string> = {
-  accent: "var(--color-accent)",
-  sky: "var(--color-sky)",
-  leaf: "var(--color-leaf)",
-  sun: "var(--color-sun)",
-  ember: "var(--color-ember)",
-  ink: "var(--color-ink)"
-}
-
-const DOT_CLASS: Record<ChartColor, string> = {
-  accent: "bg-accent",
-  sky: "bg-sky",
-  leaf: "bg-leaf",
-  sun: "bg-sun",
-  ember: "bg-ember",
-  ink: "bg-ink"
-}
+export { ChartCard, type ChartCardProps, type Trend } from "./chart/card.tsx"
+export { CHART_COLORS, type ChartColor } from "./chart/colors.ts"
+export { Sparkline, type SparklineProps } from "./chart/sparkline.tsx"
 
 export interface ChartSeries {
   readonly key: string
@@ -52,49 +25,8 @@ export interface ChartSeries {
   readonly color?: ChartColor
 }
 
-interface Row {
-  readonly id: string
-  readonly label: string
-  readonly key: string
-  readonly series: string
-  readonly value: number
-  readonly color: string
-}
-
-const SNAPPY = cssBezier(ease.snappy)
-
-/**
- * Lines are `ink` at low alpha rather than the opaque light hairline, so the grid sits on any
- * surface and flips with the theme (black on light, white on dark).
- */
-const GRID_LINE = "color-mix(in srgb, var(--color-ink) 10%, transparent)"
-const CROSSHAIR_LINE = "color-mix(in srgb, var(--color-ink) 22%, transparent)"
-const HOVER_BAND = "color-mix(in srgb, var(--color-ink) 8%, transparent)"
-
-const THEME: Partial<ChartTheme> = {
-  foreground: "var(--color-fg)",
-  muted: "var(--color-fg-subtle)",
-  grid: GRID_LINE,
-  background: "transparent",
-  palette: [CHART_COLORS.accent, CHART_COLORS.sky, CHART_COLORS.leaf, CHART_COLORS.sun]
-}
-
 const GRID = { stroke: GRID_LINE, strokeOpacity: 1, strokeWidth: 1 } as const
 const TICK_LABELS = { fontSize: 12, thin: { minGap: 18 } } as const
-
-/** Monotone smoothing that never overshoots a data point, so a flat run stays flat. */
-const SMOOTH: ChartCurve = {
-  line: (points) => smoothPath(toPoints(points)),
-  area: (top, bottom) => {
-    const upper = smoothPath(toPoints(top))
-    const lower = toPoints(bottom).toReversed()
-    return `${upper}${lower.map((point) => `L${point.x},${point.y}`).join("")}Z`
-  }
-}
-
-function toPoints(points: ReadonlyArray<readonly [number, number]>): Array<Point> {
-  return points.map(([x, y]) => ({ x, y }))
-}
 
 function toRows(labels: ReadonlyArray<string>, series: ReadonlyArray<ChartSeries>): Array<Row> {
   return series.flatMap((entry) =>
@@ -282,205 +214,6 @@ export function Chart({
         {...(description ? { ariaDescription: description } : {})}
         renderTooltipBody={renderTooltipBody}
       />
-    </div>
-  )
-}
-
-function isRow(value: unknown): value is Row {
-  return typeof value === "object" && value !== null && "series" in value && "value" in value
-}
-
-function TooltipBody({
-  points,
-  format
-}: {
-  readonly points: ReadonlyArray<{ readonly datum: unknown }>
-  readonly format: (value: number) => string
-}) {
-  const rows = points.map((point) => point.datum).filter(isRow)
-  const first = rows[0]
-  if (!first) {
-    return null
-  }
-  return (
-    <div className="flex min-w-[140px] flex-col gap-0.5 rounded-[10px] bg-popover px-3 py-2 text-[13px] leading-[18px] text-fg shadow-popover">
-      <p className="mb-0.5 font-medium text-fg-subtle">{first.label}</p>
-      {rows.map((row) => (
-        <p key={row.id} className="flex items-center gap-2">
-          <ColorDot color={row.color} />
-          <span className="text-fg-muted">{row.series}</span>
-          <span className="ml-auto pl-3 font-semibold tabular">
-            <TextMorph ease={SNAPPY} duration={200}>
-              {format(row.value)}
-            </TextMorph>
-          </span>
-        </p>
-      ))}
-    </div>
-  )
-}
-
-const DOT_BY_VALUE = new Map(
-  (Object.keys(CHART_COLORS) as Array<ChartColor>).map((key) => [CHART_COLORS[key], key] as const)
-)
-
-function ColorDot({ color }: { readonly color: string }) {
-  const key = DOT_BY_VALUE.get(color) ?? "accent"
-  return (
-    <span
-      className={cn("size-2 shrink-0 rounded-full", DOT_CLASS[key])}
-    />
-  )
-}
-
-export type Trend = "up" | "down" | "flat"
-
-export type ChartCardProps = {
-  readonly title: string
-  readonly value: string
-  readonly delta?: string
-  readonly trend?: Trend
-  /** Range picker or other controls, top right. */
-  readonly actions?: ReactNode
-  readonly children: ReactNode
-  readonly className?: string
-}
-
-/** Title, a big figure that morphs when the range changes, a delta badge and the chart. */
-export function ChartCard({
-  title,
-  value,
-  delta,
-  trend = "up",
-  actions,
-  children,
-  className
-}: ChartCardProps) {
-  return (
-    <section
-      aria-label={title}
-      className={cn(
-        "flex w-full flex-col gap-5 rounded-2xl bg-bg p-5 shadow-card sm:p-6",
-        className
-      )}
-    >
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex flex-col gap-1">
-          <h3 className="text-[15px] font-medium text-fg-muted">{title}</h3>
-          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-            <span className="font-display text-[34px] leading-10 font-semibold tracking-[-0.03em] text-ink tabular">
-              <TextMorph ease={SNAPPY}>{value}</TextMorph>
-            </span>
-            {delta ?
-              (
-                <Badge
-                  tone={trend === "down" ? "danger" : trend === "flat" ? "neutral" : "live"}
-                  size="sm"
-                >
-                  <TextMorph ease={SNAPPY}>{delta}</TextMorph>
-                </Badge>
-              ) :
-              null}
-          </div>
-        </div>
-        {actions}
-      </div>
-      {children}
-    </section>
-  )
-}
-
-export type SparklineProps = {
-  readonly values: ReadonlyArray<number>
-  readonly color?: ChartColor
-  readonly height?: number
-  readonly label: string
-  readonly className?: string
-}
-
-interface SparkRow {
-  readonly index: number
-  readonly value: number
-}
-
-const NO_AXIS = { axis: false } as const
-
-/**
- * A small area line with the latest point marked and pulsing. Fewer than two values draw an empty surface of the same
- * height, so a loading or empty trend keeps the layout and callers need no guard.
- */
-export function Sparkline({
-  values,
-  color = "accent",
-  height = 44,
-  label,
-  className
-}: SparklineProps) {
-  const surface = cn("w-full overflow-visible", className)
-  const definition = useMemo(() => {
-    if (values.length < 2) {
-      return null
-    }
-    const stroke = CHART_COLORS[color]
-    const rows: Array<SparkRow> = values.map((value, index) => ({ index, value }))
-    const last = rows.slice(-1)
-    const fill = `spark-${color}`
-    // The area fills down to the lowest value, not zero, so a small move on a large number still shows its shape.
-    const floor = Math.min(...values)
-    return defineChart({
-      marks: [
-        areaY(rows, {
-          x: "index",
-          y1: floor,
-          y2: "value",
-          fill: `url(#${fill})`,
-          fillOpacity: 1,
-          curve: SMOOTH
-        }),
-        lineY(rows, { x: "index", y: "value", stroke, strokeWidth: 2, curve: SMOOTH }),
-        dot(last, { x: "index", y: "value", r: 7, fill: stroke, fillOpacity: 0.2 }),
-        dot(last, {
-          x: "index",
-          y: "value",
-          r: 3.5,
-          fill: stroke,
-          stroke: "var(--color-bg)",
-          strokeWidth: 1.5
-        })
-      ],
-      scales: {
-        x: { scale: scaleLinear, ...NO_AXIS },
-        y: { scale: scaleLinear, ...NO_AXIS }
-      },
-      gradients: [
-        {
-          id: fill,
-          x1: 0,
-          y1: 0,
-          x2: 0,
-          y2: 1,
-          stops: [
-            { offset: 0, color: stroke, opacity: 0.2 },
-            { offset: 1, color: stroke, opacity: 0 }
-          ]
-        }
-      ],
-      margin: 4,
-      theme: THEME,
-      pointer: false,
-      keyboard: false,
-      tooltip: false,
-      svgAnimation: false
-    })
-  }, [color, values])
-
-  if (!definition) {
-    return <div aria-hidden="true" className={surface} style={{ height }} />
-  }
-
-  return (
-    <div className={surface}>
-      <ChartSurface definition={definition} height={height} ariaLabel={label} />
     </div>
   )
 }
