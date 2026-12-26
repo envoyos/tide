@@ -10,10 +10,10 @@ import { type ReactNode, useMemo } from "react"
 
 import { ListFooter } from "../../../components/ListFooter.tsx"
 import { PostLink } from "../../../components/RouteLinks.tsx"
+import { SAMPLE_POST } from "../../../components/skeletonSamples.ts"
 import { WindowList } from "../../../components/WindowList.tsx"
 import { useAskAbout } from "../../../hooks/useAskAbout.ts"
 import type { Paged } from "../../../hooks/usePaged.ts"
-import { SAMPLE_POST } from "../../../lib/samples.ts"
 
 const SAMPLE_CARD = <PostCard card={SAMPLE_POST} />
 const MORE = <Skeleton loading label="Loading more posts">{SAMPLE_CARD}</Skeleton>

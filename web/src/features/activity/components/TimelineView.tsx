@@ -15,10 +15,10 @@ import { FunnelIcon, MousePointerIcon } from "lucide-react"
 import { Fragment, useCallback, useEffect, useMemo, useState } from "react"
 
 import { ListFooter } from "../../../components/ListFooter.tsx"
+import { SAMPLE_SESSION } from "../../../components/skeletonSamples.ts"
 import { WindowList } from "../../../components/WindowList.tsx"
 import { useNow } from "../../../hooks/useNow.ts"
 import { usePaged } from "../../../hooks/usePaged.ts"
-import { SAMPLE_SESSION } from "../../../lib/samples.ts"
 import { sessionPages, timelinePages } from "../atoms/activity.ts"
 import {
   clickRuns,

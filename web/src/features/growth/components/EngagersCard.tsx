@@ -10,7 +10,7 @@ import { HeartIcon } from "lucide-react"
 import { useCallback } from "react"
 
 import { PersonLink } from "../../../components/RouteLinks.tsx"
-import { SAMPLE_POST } from "../../../lib/samples.ts"
+import { SAMPLE_POST } from "../../../components/skeletonSamples.ts"
 import { samplePerson } from "../model/samplePeople.ts"
 import { sinceWords } from "../model/story.ts"
 import { CardEmpty } from "./CardEmpty.tsx"

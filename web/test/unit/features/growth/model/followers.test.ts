@@ -3,8 +3,8 @@ import { PostCard } from "@envoyos/tide-domain/library/PostCard"
 import { Growth } from "@envoyos/tide-domain/results/Results"
 import { XPost } from "@envoyos/tide-domain/x/XPost"
 import * as DateTime from "effect/DateTime"
+import { SAMPLE_POST } from "../../../../../src/components/skeletonSamples.ts"
 import { growthRanges, openingOf } from "../../../../../src/features/growth/model/followers.ts"
-import { SAMPLE_POST } from "../../../../../src/lib/samples.ts"
 
 const DAY = 86_400_000
 const END = Date.UTC(2026, 11, 10)

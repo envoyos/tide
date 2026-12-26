@@ -11,7 +11,7 @@ import * as AsyncResult from "effect/reactivity/AsyncResult"
 
 import { accountsAtom } from "../../../atoms/accounts.ts"
 import { CaptureSetup } from "../../../components/CaptureSetup.tsx"
-import { SAMPLE_ACCOUNTS } from "../../../lib/samples.ts"
+import { SAMPLE_ACCOUNTS } from "../../../components/skeletonSamples.ts"
 import { archivedAccountsAtom } from "../atoms/settings.ts"
 import { AccountRow, ArchivedRow } from "../components/AccountRow.tsx"
 import { Loaded } from "../components/Loaded.tsx"

@@ -6,7 +6,7 @@
 import { XUserId } from "@envoyos/tide-domain/Ids"
 import { XUser } from "@envoyos/tide-domain/x/XUser"
 
-import { SAMPLE_PERSON } from "../../../lib/samples.ts"
+import { SAMPLE_PERSON } from "../../../components/skeletonSamples.ts"
 
 /**
  * The sample person, as the `index`th of a list.

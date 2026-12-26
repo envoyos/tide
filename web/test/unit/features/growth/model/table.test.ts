@@ -2,8 +2,8 @@ import { assert, describe, it } from "@effect/vitest"
 import { XPostId } from "@envoyos/tide-domain/Ids"
 import { AnalyticsPoint, PostResult } from "@envoyos/tide-domain/results/Results"
 import * as DateTime from "effect/DateTime"
+import { SAMPLE_POST } from "../../../../../src/components/skeletonSamples.ts"
 import { metricOf, rateOf, rowsOf } from "../../../../../src/features/growth/model/table.ts"
-import { SAMPLE_POST } from "../../../../../src/lib/samples.ts"
 
 const point = new AnalyticsPoint({
   at: DateTime.makeUnsafe(0),
