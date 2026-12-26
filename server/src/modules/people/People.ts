@@ -1,5 +1,5 @@
 import { changesOf } from "@envoyos/tide-domain/capture/ChangeHistory"
-import type { AccountId, CaptureId, UserId, XUserId } from "@envoyos/tide-domain/Ids"
+import type { AccountId, UserId, XUserId } from "@envoyos/tide-domain/Ids"
 import { type XAbout, type XRelationship, XUser } from "@envoyos/tide-domain/x/XUser"
 import { PARSER_VERSION } from "@envoyos/tide-x/ParserVersion"
 import { and, eq, inArray, sql } from "drizzle-orm"
@@ -9,6 +9,7 @@ import * as DateTime from "effect/DateTime"
 import * as Effect from "effect/Effect"
 import * as Layer from "effect/Layer"
 import type { Executor } from "../../platform/db/Database.ts"
+import type { RecommendationSeen, RelationshipSeen, SeenPerson } from "./SeenPeople.ts"
 import {
   people,
   peopleSnapshots,
@@ -17,47 +18,6 @@ import {
   relationshipHistory,
   relationships
 } from "./tables.ts"
-
-/**
- * A person as a capture showed them, at `seenAt`; `unknown` is what the capture didn't hold of their profile.
- *
- * @stability unstable
- * @category models
- * @since 0.0.1
- */
-export interface SeenPerson {
-  readonly user: XUser
-  readonly seenAt: DateTime.Utc
-  readonly unknown?: ReadonlyArray<keyof XUser> | undefined
-}
-
-/**
- * How a person stood towards one of the user's accounts, as of `seenAt`.
- *
- * @stability unstable
- * @category models
- * @since 0.0.1
- */
-export interface RelationshipSeen {
-  readonly accountId: AccountId
-  readonly xUserId: XUserId
-  readonly relationship: XRelationship
-  readonly seenAt: DateTime.Utc
-}
-
-/**
- * A person X recommended to one of the user's accounts, in one capture.
- *
- * @stability unstable
- * @category models
- * @since 0.0.1
- */
-export interface RecommendationSeen {
-  readonly accountId: AccountId
-  readonly captureId: CaptureId
-  readonly xUserId: XUserId
-  readonly at: DateTime.Utc
-}
 
 // Postgres takes at most 65,535 parameters a statement: rows go in chunks well under that.
 const CHUNK = 500

@@ -8,7 +8,7 @@ import type { ObjectId } from "@envoyos/sdk/Identifiers"
 import { Effect, Schema, Stream } from "effect"
 import { createHash } from "node:crypto"
 
-import type { StoredObject } from "./ObjectStorage.ts"
+import type { StoredObject } from "./StoredObject.ts"
 import type { files } from "./tables.ts"
 
 /** @internal */

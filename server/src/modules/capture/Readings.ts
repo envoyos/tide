@@ -19,7 +19,7 @@ import * as DateTime from "effect/DateTime"
 import * as Predicate from "effect/Predicate"
 import * as Result from "effect/Result"
 import * as Schema from "effect/Schema"
-import type { SeenPerson } from "../people/People.ts"
+import type { SeenPerson } from "../people/SeenPeople.ts"
 import type { SeenPost } from "../posts/Posts.ts"
 
 /**

@@ -1,28 +1,23 @@
 // The rows a read capture gives about the user's accounts, once each record's account is known: where feeds served
 // posts, what the accounts had done to them, relationships, actions, browsing, engagement, analytics and trends.
-import type { BrowsingRecord } from "@envoyos/tide-domain/capture/Capture"
 import type { AccountId, CaptureId, XPostId, XUserId } from "@envoyos/tide-domain/Ids"
 import type { XPost } from "@envoyos/tide-domain/x/XPost"
 import { actionOf } from "@envoyos/tide-x/Actions"
 import { audienceOf, dailyEngagementOf, postMetricsOf, videoMetricsOf } from "@envoyos/tide-x/Analytics"
-import { type BrowsingMoment, clickOf, isNotInterested, sessionsOf, watchesOf } from "@envoyos/tide-x/Browsing"
+import type { BrowsingMoment } from "@envoyos/tide-x/Browsing"
 import { restUsersOf, trendsOf } from "@envoyos/tide-x/Context"
 import { notificationsOf } from "@envoyos/tide-x/Notifications"
 import { canonicalOperation } from "@envoyos/tide-x/Operations"
 import type { ParseFailure } from "@envoyos/tide-x/Responses"
-import { groupBy } from "effect/Array"
-import * as DateTime from "effect/DateTime"
+import type * as DateTime from "effect/DateTime"
 import * as Result from "effect/Result"
 import type { ActivityRows } from "../activity/Activity.ts"
 import type { AnalyticsRows } from "../analytics/Analytics.ts"
 import type { EngagementRows } from "../engagement/Engagement.ts"
-import type { RecommendationSeen, RelationshipSeen } from "../people/People.ts"
+import type { RecommendationSeen, RelationshipSeen } from "../people/SeenPeople.ts"
 import type { PostStateSeen, ServedPost } from "../posts/Posts.ts"
+import { browsingRows } from "./BrowsingRows.ts"
 import type { ReadCapture } from "./Readings.ts"
-
-type UiRecord = Extract<BrowsingRecord, { readonly kind: "ui" }>
-
-const at = (millis: number) => DateTime.makeUnsafe(millis)
 
 /**
  * One of the user's accounts as reading a capture needs it: its id, its X id, whether verified.
@@ -289,91 +284,8 @@ export const accountRows = (
   }
 
   // What was on screen and done in the interface.
-  const ui: Array<{ readonly index: number; readonly record: UiRecord }> = []
-  for (const { index, record } of read.browsing) {
-    moments.push({
-      viewerId: record.viewerId,
-      at: record.capturedAt,
-      ...(record.kind === "nav" ? { page: true } : {})
-    })
-    const accountId = accountFor(record.viewerId)
-    if (accountId === undefined) continue
-    if (record.kind === "seen") {
-      for (const post of record.posts) {
-        rows.activity.views.push({
-          accountId,
-          captureId,
-          record: index,
-          xPostId: post.postId,
-          dwellMs: post.dwellMs,
-          pageUrl: post.pageUrl ?? null,
-          at: at(post.at)
-        })
-        moments.push({ viewerId: record.viewerId, at: post.at, read: post.postId })
-      }
-    }
-    if (record.kind === "ui") {
-      ui.push({ index, record })
-      if (isNotInterested(record) && record.post !== undefined) {
-        rows.activity.actions.push({
-          accountId,
-          captureId,
-          record: index,
-          kind: "notInterested",
-          xPostId: record.post.id,
-          xUserId: null,
-          text: null,
-          madePostId: null,
-          at: at(record.at ?? record.capturedAt)
-        })
-        continue
-      }
-      const click = clickOf(record)
-      if (click !== undefined) {
-        rows.activity.clicks.push({
-          accountId,
-          captureId,
-          record: index,
-          kind: click.kind,
-          xPostId: click.postId,
-          handle: click.handle,
-          href: click.href,
-          label: click.label,
-          at: at(record.at ?? record.capturedAt)
-        })
-      }
-    }
-  }
-  for (const [viewerId, records] of Object.entries(groupBy(ui, ({ record }) => record.viewerId ?? ""))) {
-    const accountId = accountFor(viewerId === "" ? null : viewerId)
-    if (accountId === undefined || records === undefined) continue
-    const lastAt = Math.max(...records.map(({ record }) => record.capturedAt))
-    for (const watch of watchesOf(records.map(({ record }) => record))) {
-      rows.activity.watches.push({
-        accountId,
-        captureId,
-        xPostId: watch.postId,
-        plays: watch.plays,
-        furthestS: watch.furthestS,
-        durationS: watch.durationS,
-        ended: watch.ended,
-        at: at(lastAt)
-      })
-    }
-  }
-  for (const session of sessionsOf(moments)) {
-    const accountId = accountFor(session.viewerId)
-    if (accountId === undefined) continue
-    rows.activity.sessions.push({
-      accountId,
-      captureId,
-      startedAt: at(session.start),
-      endedAt: at(session.end),
-      pages: session.pages,
-      read: session.read.length,
-      engaged: session.engaged.length
-    })
-  }
+  const { actions, ...browsed } = browsingRows(read.browsing, captureId, accountFor, moments)
+  rows.activity = { ...rows.activity, ...browsed, actions: [...rows.activity.actions, ...actions] }
 
   // Who replied to, quoted or mentioned the user's accounts, wherever the capture saw their posts.
   for (const { post } of read.posts) {

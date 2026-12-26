@@ -5,19 +5,26 @@
  */
 import { InstalledSession } from "@envoyos/runtime/Installed"
 import * as Storage from "@envoyos/runtime/Storage"
-import { type ObjectId, PrincipalId } from "@envoyos/sdk/Identifiers"
+import { PrincipalId } from "@envoyos/sdk/Identifiers"
 import { StorageFailure } from "@envoyos/sdk/Storage"
 import { and, eq, sql } from "drizzle-orm"
 import { Clock, Context, Duration, Effect, Layer, Option } from "effect"
 import { HttpClient } from "effect/http"
 import { createHash, randomUUID } from "node:crypto"
 import { fromString, toUUID } from "typeid-js"
-import { capabilities } from "../Capabilities.ts"
-
 import { AppConfig } from "../../config/AppConfig.ts"
+import { capabilities } from "../Capabilities.ts"
 import { Database } from "../db/Database.ts"
 import { read, write } from "./Bytes.ts"
 import { StorageError } from "./StorageError.ts"
+import type {
+  ListedObject,
+  ObjectHead,
+  PendingUpload,
+  Publication,
+  PublishedFile,
+  StoredObject
+} from "./StoredObject.ts"
 import { files, fileWrites } from "./tables.ts"
 
 export { StorageError }
@@ -41,86 +48,6 @@ const observeStorage = <A, E, R>(request: Effect.Effect<A, E, R>) =>
       })
     )
   )
-
-/**
- * An object: its bytes and their media type.
- *
- * @stability unstable
- * @category models
- * @since 0.0.1
- */
-export interface StoredObject {
-  readonly body: Uint8Array
-  readonly contentType: string
-}
-
-/**
- * What the store says about an object without reading it: its size and media type.
- *
- * @stability unstable
- * @category models
- * @since 0.0.1
- */
-export interface ObjectHead {
-  readonly bytes: number
-  readonly contentType: string
-}
-
-/**
- * An object in a listing: its key and size in bytes.
- *
- * @stability unstable
- * @category models
- * @since 0.0.1
- */
-export interface ListedObject {
-  readonly key: string
-  readonly bytes: number
-}
-
-/**
- * A file as Core keeps it, found without Tide's key index: its Core id, name (the last segment of its key), size,
- * digest and media type.
- *
- * @stability unstable
- * @category models
- * @since 0.1.0
- */
-export interface PublishedFile {
-  readonly id: ObjectId
-  readonly name: string
-  readonly bytes: number
-  readonly sha256: string
-  readonly contentType: string
-}
-
-/**
- * An upload Core holds room for: its id, the signed PUT URL of each part in order, the size of every part but the
- * last, and when the URLs stop working (epoch milliseconds).
- *
- * @stability unstable
- * @category models
- * @since 0.1.0
- */
-export interface PendingUpload {
-  readonly id: string
-  readonly parts: readonly [string, ...Array<string>]
-  readonly partSize: number
-  readonly expiresAt: number
-}
-
-/**
- * What publishing an upload found: a part not sent yet or a reservation that expired (`Missing`), bytes that don't
- * match the declared size and digest (`Rejected`), or the published object.
- *
- * @stability unstable
- * @category models
- * @since 0.1.0
- */
-export type Publication =
-  | { readonly _tag: "Missing" }
-  | { readonly _tag: "Rejected" }
-  | ({ readonly _tag: "Published" } & ObjectHead)
 
 /**
  * The object store, by key (`users/<userId>/suggestions/<suggestionId>/<mediaId>.png`).

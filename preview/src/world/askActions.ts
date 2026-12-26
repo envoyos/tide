@@ -12,16 +12,8 @@ import type { AccountId } from "@envoyos/tide-domain/Ids"
 import * as DateTime from "effect/DateTime"
 
 import { actionTime, defineAction } from "../store.ts"
-import {
-  addProposal,
-  CANNED_WORDS,
-  type CannedTurn,
-  cannedTurn,
-  failedTurn,
-  newConversation,
-  wordsTurn,
-  yourMessage
-} from "./asks.ts"
+import { addProposal, CANNED_WORDS, type CannedTurn, cannedTurn, failedTurn, wordsTurn } from "./asks.ts"
+import { newConversation, yourMessage } from "./conversations.ts"
 import type { AskRecord, World } from "./World.ts"
 
 /**
