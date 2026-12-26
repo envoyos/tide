@@ -1,6 +1,6 @@
 /**
  * What draft review sharing needs from the page beyond `fetch`: the Review dialog's thumbnails point at the server's
- * `/reviews/…/images/…` route, which an `<img>` loads without `fetch`, so they are pointed at the world's copy of the
+ * `/tide/reviews/…/images/…` route, which an `<img>` loads without `fetch`, so they are pointed at the world's copy of the
  * image instead; and a share link, which would open Core's review page on another host, opens the preview's own review
  * page over the app.
  * @stability unstable
@@ -15,7 +15,7 @@ import { ReviewPage } from "./share/ReviewPage.tsx"
 import { previewStore } from "./store.ts"
 import { REVIEW_ORIGIN } from "./world/reviews.ts"
 
-const IMAGE = /^\/reviews\/[^/]+\/images\/([^/?#]+)$/
+const IMAGE = /^\/tide\/reviews\/[^/]+\/images\/([^/?#]+)$/
 
 let installed = false
 

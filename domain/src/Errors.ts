@@ -80,8 +80,8 @@ export class InvalidRequest extends Schema.TaggedError<InvalidRequest>("@envoyos
  * field, a person's reply rule) taken by another active entry written at the same moment (`fieldTaken`: retry), a
  * suggestion already open for the same account and post (`openTarget`, with that one's `existingId`), an author's
  * revision of a suggestion the owner edited (`editedByOwner`), a skip older than the restore window
- * (`restoreWindowPassed`), or a rebuild or restore of captures while one runs (`rebuildRunning`, with that one's
- * `existingId`).
+ * (`restoreWindowPassed`), a rebuild or restore of captures while one runs (`rebuildRunning`, with that one's
+ * `existingId`), or a draft with as many approved copies as it can have (`reviewLimit`).
  *
  * @stability unstable
  * @category errors
@@ -105,7 +105,8 @@ export class Conflict extends Schema.TaggedError<Conflict>("@envoyos/tide-domain
       "editedByOwner",
       "restoreWindowPassed",
       "experimentRunning",
-      "rebuildRunning"
+      "rebuildRunning",
+      "reviewLimit"
     ]),
     existingId: Schema.optionalKey(Schema.Union([SuggestionId, ExperimentId, RebuildId]))
   },
@@ -207,6 +208,20 @@ export class ModelsOff extends Schema.TaggedError<ModelsOff>("@envoyos/tide-doma
   "ModelsOff",
   { message: Schema.String },
   { httpApiStatus: 503 }
+) {}
+
+/**
+ * Sharing a draft for review is off: on this server (`disabled`), or because EnvoyOS doesn't grant Tide document
+ * sharing (`notGranted`).
+ *
+ * @stability unstable
+ * @category errors
+ * @since 0.1.0
+ */
+export class ReviewsOff extends Schema.TaggedError<ReviewsOff>("@envoyos/tide-domain/Errors/ReviewsOff")(
+  "ReviewsOff",
+  { reason: Schema.Literals(["disabled", "notGranted"]) },
+  { httpApiStatus: 403 }
 ) {}
 
 /**

@@ -24,6 +24,7 @@ import { OverlayHandlers } from "../modules/overlay/http.ts"
 import { PeopleHandlers } from "../modules/people/http.ts"
 import { PlanHandlers } from "../modules/plan/http.ts"
 import { ResultsHandlers } from "../modules/results/http.ts"
+import { ReviewsHandlers } from "../modules/review/http.ts"
 import { SettingsHandlers } from "../modules/settings/http.ts"
 import { SuggestionsHandlers } from "../modules/suggestions/http.ts"
 import { SystemHandlers } from "../modules/system/http.ts"
@@ -66,7 +67,8 @@ const ApiHandlers = Layer.mergeAll(
   AskHandlers,
   WindowsHandlers,
   ExperimentsHandlers,
-  OverlayHandlers
+  OverlayHandlers,
+  ReviewsHandlers
 ).pipe(
   Layer.provideMerge(Layer.mergeAll(ContractCheckLive, MalformedIdsLive, RequestLimitsLive, AuthenticationLive))
 )

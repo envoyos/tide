@@ -7,7 +7,7 @@ import { fromUUID } from "typeid-js"
 
 import { bootstrapRoute } from "../../modules/auth/Bootstrap.ts"
 import { StoredMedia } from "../../modules/media/StoredMedia.ts"
-import { reviewRoutes } from "../../modules/review/Routes.ts"
+import { reviewResolver } from "../../modules/review/Resolver.ts"
 import { trialRoutes } from "../../modules/trial/Routes.ts"
 import { ApiRoutes } from "../../roles/Api.ts"
 import { DefectReportingLive } from "./Contract.ts"
@@ -53,7 +53,7 @@ export const tideHttp = Effect.fn("Tide.http")(function*(manifest: Manifest, ori
       bootstrapRoute(auth.owner),
       images,
       trialRoutes(auth),
-      reviewRoutes(auth.owner),
+      reviewResolver,
       preflight,
       ApiRoutes.pipe(Layer.provide(middleware))
     ),

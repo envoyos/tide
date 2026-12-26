@@ -23,6 +23,7 @@ import { PeopleGroupLive } from "./people.ts"
 import { PlanGroupLive } from "./plan.ts"
 import { Preview } from "./Preview.ts"
 import { ResultsHandlers } from "./results.ts"
+import { ReviewsGroupLive } from "./reviews.ts"
 import { SecurityGroupsLive } from "./security.ts"
 import { SetupGroupsLive } from "./setup.ts"
 import { SuggestionsGroupLive } from "./suggestions.ts"
@@ -54,7 +55,8 @@ export const mockApi = (store: PreviewStore) => {
     AiGroupLive,
     AskGroupLive,
     WindowsGroupLive,
-    ExperimentsGroupLive
+    ExperimentsGroupLive,
+    ReviewsGroupLive
   )
 
   const app = HttpApiBuilder.layer(TideApi).pipe(

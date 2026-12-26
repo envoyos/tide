@@ -80,7 +80,7 @@ const start = Effect.fn("Tide.start")(function*(url: string, pending?: Promise<R
       const { install } = yield* Effect.tryPromise(() => import("./preview/install.ts"))
       install(scenario)
 
-      // A made-up CSRF token: the mock ignores it, and the Review dialog shows only with one.
+      // A made-up CSRF token: the mock ignores it.
       return yield* mount("preview", "preview", scenario, yield* routerCode)
     }
 

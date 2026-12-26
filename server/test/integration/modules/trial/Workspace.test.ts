@@ -159,8 +159,7 @@ it.live(
       }
       for (
         const [route, method, status] of [
-          ["/images/media_01jd0w43k7ey5bkc3d4sygx3qx", "GET", 401],
-          ["/reviews/private", "GET", 403]
+          ["/images/media_01jd0w43k7ey5bkc3d4sygx3qx", "GET", 401]
         ] as const
       ) assert.strictEqual((yield* request(route, method)).status, status, route)
       // The runtime reuses a decision for its one millisecond lifetime. Outlive it after each change.

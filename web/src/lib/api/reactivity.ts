@@ -160,6 +160,14 @@ export const postTagsReactivityKey = "postTags" as const
  */
 export const libraryReactivityKey = "library" as const
 
+/**
+ * A draft's approved copies and the links to them.
+ * @stability unstable
+ * @category constants
+ * @since 0.1.0
+ */
+export const reviewsReactivityKey = "reviews" as const
+
 const reactivityKeys = [
   sessionReactivityKey,
   liveReactivityKey,
@@ -179,7 +187,8 @@ const reactivityKeys = [
   askReactivityKey,
   peopleReactivityKey,
   postTagsReactivityKey,
-  libraryReactivityKey
+  libraryReactivityKey,
+  reviewsReactivityKey
 ] as const
 
 /**

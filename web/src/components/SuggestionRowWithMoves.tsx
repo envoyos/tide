@@ -32,7 +32,6 @@ import { targetOfAtom } from "../atoms/posts.ts"
 import { useAccountRef } from "../hooks/useAccountRef.ts"
 import { useIsolatedWrite } from "../hooks/useIsolatedWrite.ts"
 import { useSuggestionMoves } from "../hooks/useSuggestionMoves.ts"
-import { apiConnectionAtom } from "../lib/api/client.ts"
 import { uploadProblem } from "../lib/api/imageUpload.ts"
 import { deferred } from "./Deferred.tsx"
 import { SuggestionEditor } from "./DraftEditor.tsx"
@@ -75,7 +74,6 @@ export function SuggestionRowWithMoves(
     readonly timer?: ReactNode
   }
 ) {
-  const csrf = useAtomValue(apiConnectionAtom)?.csrf
   const ref = useAccountRef(account)
   const target = useAtomValue(targetOfAtom(suggestion))
   const moves = useSuggestionMoves(suggestion, account, timeZone)
@@ -156,12 +154,12 @@ export function SuggestionRowWithMoves(
     },
     onEdit: show("edit"),
     onNote: show("note"),
-    onReview: csrf ? show("review") : undefined,
+    onReview: show("review"),
     onSkip: show("skip"),
     onAsk: targetPostId === null ?
       undefined :
       () => openAsk({ _tag: "New", subject: { _tag: "Post", postId: targetPostId }, account: account.id })
-  }), [account.id, away, csrf, keep, openAsk, posted, show, suggestion.kind, targetPostId, unschedule])
+  }), [account.id, away, keep, openAsk, posted, show, suggestion.kind, targetPostId, unschedule])
 
   const scheduleAt = useCallback((at: Date) => {
     away("done")
@@ -217,7 +215,7 @@ export function SuggestionRowWithMoves(
         {...(editing && inline ? { editor } : {})}
       />
       {editing && !inline ? editor : null}
-      {open === "review" && csrf && <ReviewDialog suggestion={suggestion} csrf={csrf} onOpenChange={toggle} />}
+      {open === "review" && <ReviewDialog suggestion={suggestion} onOpenChange={toggle} />}
       {open === "schedule" && (
         <ScheduleDialog
           open

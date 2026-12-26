@@ -28,6 +28,7 @@ import { OverlayApi } from "./api/OverlayApi.ts"
 import { PeopleApi } from "./api/PeopleApi.ts"
 import { PlanApi } from "./api/PlanApi.ts"
 import { ResultsApi } from "./api/ResultsApi.ts"
+import { ReviewsApi } from "./api/ReviewsApi.ts"
 import { SecurityApi } from "./api/SecurityApi.ts"
 import { SettingsApi } from "./api/SettingsApi.ts"
 import { SuggestionsApi } from "./api/SuggestionsApi.ts"
@@ -75,6 +76,7 @@ export class TideApi extends HttpApi.make("tide")
   .add(WindowsApi)
   .add(ExperimentsApi)
   .add(OverlayApi)
+  .add(ReviewsApi)
   .middleware(DefectReporting)
   .middleware(MalformedIds)
   .middleware(ContractCheck)

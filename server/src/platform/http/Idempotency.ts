@@ -166,6 +166,9 @@ export const IdempotencySweep = measuredCron({
 
 const MUTATING = new Set(["POST", "PUT", "PATCH", "DELETE"])
 
+// Routes whose replies hold a secret: a device token, a pairing code, a chat's link, a draft review's share link.
+const SECRETS = ["/tide/devices", "/tide/telegram", "/tide/reviews"]
+
 // Refusals that ask the client to come back later (`RateLimited`, `Unavailable`). Keeping them would answer every retry
 // with the same refusal for a day.
 const RETRY_LATER = new Set([429, 503])
@@ -201,8 +204,8 @@ export const IdempotencyMiddleware = HttpRouter.middleware(
         if (!MUTATING.has(request.method) || key === undefined || key === "") return yield* httpEffect
 
         const path = new URL(request.url, "http://local").pathname
-        // A token must only leave this process once, including when a client supplies a replay key.
-        if (path.startsWith("/tide/devices") || path.startsWith("/tide/telegram")) return yield* httpEffect
+        // A token or a share link must only leave this process once, including when a client supplies a replay key.
+        if (SECRETS.some((prefix) => path.startsWith(prefix))) return yield* httpEffect
 
         const verified = yield* callers.verified(request)
         const caller = verified.device ?? verified.session

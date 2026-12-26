@@ -10,9 +10,9 @@ import * as DateTime from "effect/DateTime"
 import * as Effect from "effect/Effect"
 import * as Schema from "effect/Schema"
 
-import { reviewsHandler } from "../../../../src/preview/server/reviews.ts"
 import { CANNED_WORDS, cannedTurn, failedTurn, newConversation, wordsTurn } from "../../../../src/preview/world/asks.ts"
 import { openWindow, raiseHealthFlag, someoneWaits } from "../../../../src/preview/world/growthActions.ts"
+import { REVIEW_LIMIT } from "../../../../src/preview/world/reviews.ts"
 import { arriveSuggestion } from "../../../../src/preview/world/toggles.ts"
 import { NOW } from "../../../utils/FixedTime.ts"
 import { PreviewApi } from "../../../utils/PreviewApi.ts"
@@ -381,30 +381,32 @@ describe("the heavy world", () => {
       assert.strictEqual(store.world.suggestions.length, before + 1)
     }).pipe(Effect.provide(heavy)))
 
-  it.effect("answers draft reviews with the server's statuses", () =>
+  it.effect("answers draft reviews with the server's refusals", () =>
     Effect.gen(function*() {
-      const { store } = yield* PreviewApi
-      const reviews = reviewsHandler(store)
+      const { client, store } = yield* PreviewApi
       const draft =
         store.world.suggestions.find(({ suggestion }) =>
           suggestion.status === "proposed" && reviewText(effectiveDraft(suggestion)).length > 20
         )!.suggestion
       const text = reviewText(effectiveDraft(draft))
-      const send = (path: string, body?: unknown, method = body === undefined ? "GET" : "POST") =>
-        reviews(new Request(`http://preview.test/reviews/${path}`, { method, body: JSON.stringify(body) }))
+      const params = { suggestion: draft.id }
       const approve = (content: string) =>
-        Effect.map(send(draft.id, { approved: true, content, images: [], comments: false }), (each) => each.status)
+        client.reviews.publish({ params, payload: { approved: true, content, images: [], comments: false } })
+      const refused = <E extends { readonly _tag: string; readonly reason?: unknown }>(
+        request: Effect.Effect<unknown, E>
+      ) => Effect.map(Effect.flip(request), ({ _tag, reason }) => [_tag, reason])
 
-      const statuses = yield* Effect.all([
-        ...Array.from({ length: 6 }, () => approve(text.slice(0, 20))),
-        approve("Not in the draft"),
-        Effect.map(send("suggestion_unknown"), (each) => each.status),
-        Effect.sync(() => store.set("reviewsOff", true)).pipe(Effect.andThen(approve(text)))
-      ])
-      const listed = yield* send(draft.id)
-      const inventory = yield* Effect.promise(() => listed.json())
+      yield* Effect.replicateEffect(approve(text.slice(0, 20)), REVIEW_LIMIT)
+      const full = yield* refused(approve(text))
+      const changed = yield* refused(approve("Not in the draft"))
+      store.set("reviewsOff", true)
+      const off = yield* refused(approve(text))
+      const inventory = yield* client.reviews.list({ params })
 
-      assert.deepStrictEqual(statuses, [201, 201, 201, 201, 201, 409, 409, 404, 403])
+      assert.deepStrictEqual(
+        [full, changed, off],
+        [["Conflict", "reviewLimit"], ["Conflict", "staleUpdate"], ["ReviewsOff", "disabled"]]
+      )
       assert.deepStrictEqual([inventory.enabled, inventory.remaining, inventory.reviews.length], [false, 0, 5])
     }).pipe(Effect.provide(heavy)))
 })

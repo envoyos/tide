@@ -1,25 +1,28 @@
 import { assert, it } from "@effect/vitest"
-import { installed } from "@envoyos/runtime/Installed"
 import { PrincipalId } from "@envoyos/sdk/Identifiers"
 import { Exchange } from "@envoyos/sdk/Installation"
 import { Inventory, ReviewId, ReviewLink } from "@envoyos/tide-domain/review/Review"
 import { eq } from "drizzle-orm"
 import { ConfigProvider, DateTime, Effect, Layer, Schema } from "effect"
-import { HttpClient, type HttpClientRequest, HttpClientResponse, HttpRouter } from "effect/http"
+import { layerWebCrypto } from "effect/crypto/Digest"
+import { HttpClient, type HttpClientRequest, HttpClientResponse, HttpRouter, HttpServer } from "effect/http"
 import { createHash, createHmac, randomUUID } from "node:crypto"
 import { fromString, toUUID } from "typeid-js"
 
 import { application } from "../../../../src/Application.ts"
 import { Accounts } from "../../../../src/modules/accounts/Accounts.ts"
+import { Devices } from "../../../../src/modules/devices/Devices.ts"
 import { expireReviews, resolveReview } from "../../../../src/modules/review/Reviews.ts"
-import { reviewRoutes } from "../../../../src/modules/review/Routes.ts"
 import { draftReviews } from "../../../../src/modules/review/tables.ts"
 import { SuggestionMedia } from "../../../../src/modules/suggestions/SuggestionMedia.ts"
 import { Suggestions } from "../../../../src/modules/suggestions/Suggestions.ts"
 import { Database } from "../../../../src/platform/db/Database.ts"
-import { ObjectStorage } from "../../../../src/platform/storage/ObjectStorage.ts"
+import { Idempotency } from "../../../../src/platform/http/Idempotency.ts"
+import { tideHttp } from "../../../../src/platform/http/Installed.ts"
+import { idempotencyKeys } from "../../../../src/platform/http/tables.ts"
+import { RateLimiterLive } from "../../../../src/platform/ratelimit/RateLimits.ts"
 import { accountInput } from "../../../fixtures/Accounts.ts"
-import { ownerFixture } from "../../../fixtures/Users.ts"
+import { ownerFixture, testClient } from "../../../fixtures/Users.ts"
 import { TestFeatures } from "../../../utils/TestFeatures.ts"
 import { IMAGE } from "../../../utils/TestHttp.ts"
 import { authorization, proofKey, watch } from "../../../utils/TestIssuer.ts"
@@ -41,13 +44,18 @@ const publish = Schema.Struct({
   revision: Schema.String,
   options: Schema.Struct({ actions: Schema.Array(Schema.String), live: Schema.Boolean, expiresAt: Schema.Int })
 })
+// A refusal's own fields, which tell the owner what to do about it.
+const refusal = (response: Response) =>
+  Effect.promise(async (): Promise<Record<string, unknown>> => ({
+    status: response.status,
+    ...await response.json() as object
+  }))
 const decode = <A, I>(response: Response, schema: Schema.Codec<A, I>) =>
   Effect.promise(() => response.json()).pipe(Effect.flatMap(Schema.decodeUnknownEffect(Schema.toCodecJson(schema))))
 
 it.live("only owners can publish a pinned excerpt, read comments and withdraw a review", () =>
   Effect.gen(function*() {
     const db = yield* Database
-    const storage = yield* ObjectStorage
     const { user } = yield* ownerFixture
     const account = yield* (yield* Accounts).create(user.id, accountInput("private123"))
     const suggestions = yield* Suggestions
@@ -67,7 +75,7 @@ it.live("only owners can publish a pinned excerpt, read comments and withdraw a 
     })
     yield* (yield* CoreFiles).send(upload, IMAGE)
     yield* media.confirm(user.id, author, made.id, upload.mediaId, 0)
-    const path = "/reviews/" + made.id
+    const path = "/tide/reviews/" + made.id
     const image = path + "/images/" + upload.mediaId
     const userId = toUUID(fromString(user.id, "user"))
     const sessions = {
@@ -77,6 +85,7 @@ it.live("only owners can publish a pinned excerpt, read comments and withdraw a 
     } as const
     const published: Array<typeof publish.Type> = []
     let allowed = false
+    let coreDown = false
     const calls: Array<string> = []
     const files = (yield* CoreFiles).session(PrincipalId.make(userId))
     const client = HttpClient.make((request) => {
@@ -117,6 +126,7 @@ it.live("only owners can publish a pinned excerpt, read comments and withdraw a 
       assert.strictEqual(input.resource, "draft")
       const { action } = Schema.decodeUnknownSync(Schema.Struct({ action: Schema.String }))(input.payload)
       calls.push(action)
+      if (coreDown) return HttpClientResponse.fromWeb(request, new Response(null, { status: 502 }))
       if (action === "publish") {
         published.push(Schema.decodeUnknownSync(publish)(input.payload))
         return reply({ allowed, value: { id: share, token, url } })
@@ -134,13 +144,14 @@ it.live("only owners can publish a pinned excerpt, read comments and withdraw a 
         ENVOYOS_CREDENTIAL: credential,
         ...(enabled ? { TIDE_DRAFT_REVIEWS: "true" } : {})
       }))
-      const auth = yield* installed(application, { allowGuests: true }).pipe(
+      const { access, routes } = yield* tideHttp(application, origin).pipe(
         Effect.provideService(HttpClient.HttpClient, client),
         Effect.provide(config)
       )
-      const { handler, dispose } = HttpRouter.toWebHandler(
-        reviewRoutes(auth.owner).pipe(
-          Layer.provideMerge([Layer.succeed(Database, db), Layer.succeed(ObjectStorage, storage), config])
+      const { dispose, handler } = HttpRouter.toWebHandler(
+        routes.pipe(
+          Layer.provideMerge([access, RateLimiterLive, Idempotency.layer]),
+          Layer.provideMerge([TestFeatures, config, layerWebCrypto, HttpServer.layerServices])
         ),
         { disableLogger: true }
       )
@@ -161,26 +172,57 @@ it.live("only owners can publish a pinned excerpt, read comments and withdraw a 
     const off = yield* serve(false)
     const content = "Approved sentence."
     const approval = { approved: true, content, comments: false, images: [] }
-    assert.strictEqual((yield* request("GET", path, "guest")).status, 403)
-    assert.strictEqual((yield* request("GET", image, "guest")).status, 403)
-    assert.strictEqual((yield* request("POST", path, "guest", approval)).status, 403)
-    assert.strictEqual((yield* request("POST", path, "owner", approval, { "x-csrf": "wrong" })).status, 403)
+    assert.strictEqual((yield* request("GET", path, "guest")).status, 401)
+    assert.strictEqual((yield* request("GET", image, "guest")).status, 401)
+    assert.strictEqual((yield* request("POST", path, "guest", approval)).status, 401)
+    assert.strictEqual((yield* request("POST", path, "owner", approval, { "x-csrf": "wrong" })).status, 401)
     assert.strictEqual(
       (yield* request("POST", path, "", approval, { authorization: "Bearer tide_extension_example" })).status,
       403
     )
-    assert.strictEqual((yield* request("POST", path, "owner", approval)).status, 403)
+    const device = yield* (yield* Devices).create(user.id, { name: "Agent", scopes: ["read", "write"] }, testClient)
+    assert.deepStrictEqual(
+      yield* refusal(
+        yield* request("POST", path, "", approval, { authorization: "Bearer " + device.token })
+      ),
+      { status: 403, _tag: "Forbidden", reason: "sessionRequired" }
+    )
+    assert.deepStrictEqual(yield* refusal(yield* request("POST", path, "owner", approval)), {
+      status: 403,
+      _tag: "ReviewsOff",
+      reason: "notGranted"
+    })
     allowed = true
-    assert.strictEqual((yield* off("POST", path, "owner", approval)).status, 403)
+    assert.deepStrictEqual(yield* refusal(yield* off("POST", path, "owner", approval)), {
+      status: 403,
+      _tag: "ReviewsOff",
+      reason: "disabled"
+    })
     assert.strictEqual((yield* request("POST", path, "other", approval)).status, 404)
     assert.strictEqual((yield* request("GET", image, "other")).status, 404)
     assert.strictEqual((yield* request("POST", path, "owner", { ...approval, approved: false })).status, 400)
-    assert.strictEqual((yield* request("POST", path, "owner", { ...approval, content: draft.brief })).status, 409)
+    assert.deepStrictEqual(
+      yield* refusal(yield* request("POST", path, "owner", { ...approval, content: draft.brief })),
+      { status: 409, _tag: "Conflict", reason: "staleUpdate" }
+    )
     assert.strictEqual((yield* request("POST", path, "owner", { ...approval, extra: "private" })).status, 400)
     assert.deepStrictEqual(calls, [])
 
-    const textOnly = yield* request("POST", path, "owner", approval)
+    coreDown = true
+    assert.deepStrictEqual(yield* refusal(yield* request("POST", path, "owner", approval)), {
+      status: 503,
+      _tag: "Unavailable",
+      dependency: "platform",
+      retryAfterSeconds: null
+    })
+    coreDown = false
+    calls.length = 0
+
+    // The link's secret stays out of the kept replies, though the caller asks for one.
+    const textOnly = yield* request("POST", path, "owner", approval, { "idempotency-key": randomUUID() })
     assert.strictEqual(textOnly.status, 201)
+    assert.strictEqual(textOnly.headers.get("cache-control"), "no-store")
+    assert.deepStrictEqual(yield* db.select().from(idempotencyKeys), [])
     const text = published[0]!
     assert.deepStrictEqual(text.options.actions, ["preview"])
     assert.isFalse(text.options.live)
@@ -192,6 +234,8 @@ it.live("only owners can publish a pinned excerpt, read comments and withdraw a 
     assert.isUndefined(yield* resolveReview("files", text.id))
     const preview = yield* request("GET", image, "owner")
     assert.strictEqual(preview.status, 200)
+    assert.strictEqual(preview.headers.get("content-type"), "image/png")
+    assert.strictEqual(preview.headers.get("content-security-policy"), "default-src 'none'; sandbox")
     assert.deepStrictEqual(new Uint8Array(yield* Effect.promise(() => preview.arrayBuffer())), IMAGE)
     // An 8×8 black square from the browser canvas.
     const jpeg =
@@ -245,8 +289,18 @@ it.live("only owners can publish a pinned excerpt, read comments and withdraw a 
     assert.strictEqual(inventory.remaining, 3)
     assert.strictEqual(inventory.reviews[0]?.excerpt, content)
     assert.deepStrictEqual(inventory.reviews[0]?.comments, ["Looks good."])
+    // Two are active, so three more fill the draft.
+    for (let copy = 0; copy < 3; copy++) {
+      assert.strictEqual((yield* request("POST", path, "owner", approval)).status, 201)
+    }
+    assert.deepStrictEqual(yield* refusal(yield* request("POST", path, "owner", approval)), {
+      status: 409,
+      _tag: "Conflict",
+      reason: "reviewLimit"
+    })
+
     const remove = path + "/" + reviewId + "/" + share
-    assert.strictEqual((yield* request("DELETE", remove, "guest")).status, 403)
+    assert.strictEqual((yield* request("DELETE", remove, "guest")).status, 401)
     assert.strictEqual((yield* request("DELETE", remove, "other")).status, 404)
     yield* media.remove(user.id, made.id, upload.mediaId)
     assert.isUndefined(yield* resolveReview("draft", reviewId))
@@ -256,7 +310,7 @@ it.live("only owners can publish a pinned excerpt, read comments and withdraw a 
     assert.strictEqual((yield* resolveReview("draft", text.id))?.content, content)
     yield* suggestions.skip(user.id, author, made.id, [], undefined)
     assert.isUndefined(yield* resolveReview("draft", text.id))
-    yield* db.update(draftReviews).set({ expiresAt: DateTime.makeUnsafe(0) }).where(eq(draftReviews.id, text.id))
+    yield* db.update(draftReviews).set({ expiresAt: DateTime.makeUnsafe(0) }).where(eq(draftReviews.userId, user.id))
     yield* expireReviews
     assert.deepStrictEqual(
       yield* db.select().from(draftReviews).where(eq(draftReviews.userId, user.id)),
