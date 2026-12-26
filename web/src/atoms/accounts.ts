@@ -12,8 +12,8 @@ import * as Atom from "effect/reactivity/Atom"
 import { type AccountScope, accountsInScope, ALL_ACCOUNTS } from "../lib/accountScope.ts"
 import { TideApiClient } from "../lib/api/client.ts"
 import { accountsReactivityKey, liveReactivityKey } from "../lib/api/reactivity.ts"
-import { duringRefresh, take } from "../lib/launch.ts"
 import { retryable } from "../lib/retryable.ts"
+import { duringRefresh, take } from "../lib/session/launch.ts"
 
 /**
  * The user's active X accounts, oldest first. The first read takes the value the launch summary carried; later reads

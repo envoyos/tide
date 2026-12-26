@@ -14,12 +14,12 @@ import { createRoot } from "react-dom/client"
 
 import { accountScopeAtom } from "./atoms/accounts.ts"
 import { Access } from "./components/Access.tsx"
-import { watchGrant } from "./lib/grantWatch.ts"
-import { forgetKeptDones } from "./lib/heldDones.ts"
-import { appName, readIdentity } from "./lib/identity.ts"
-import { seed } from "./lib/launch.ts"
-import { restoreRoute } from "./lib/returnRoute.ts"
-import { openSession, type Owner, routeScope } from "./lib/session.ts"
+import { watchGrant } from "./lib/session/grantWatch.ts"
+import { forgetKeptDones } from "./lib/session/heldDones.ts"
+import { appName, readIdentity } from "./lib/session/identity.ts"
+import { seed } from "./lib/session/launch.ts"
+import { restoreRoute } from "./lib/session/returnRoute.ts"
+import { openSession, type Owner, routeScope } from "./lib/session/session.ts"
 import { Preferences } from "./providers/Preferences.tsx"
 
 type SignedIn = Exclude<Effect.Success<ReturnType<typeof readIdentity>>, string>

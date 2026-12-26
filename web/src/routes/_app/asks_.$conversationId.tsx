@@ -10,8 +10,8 @@ import * as Schema from "effect/Schema"
 import { accountsAtom } from "../../atoms/accounts.ts"
 import { ConversationScreen } from "../../features/ask/screens/ConversationScreen.tsx"
 import { pageTitle } from "../../lib/documentHead.ts"
-import { appName } from "../../lib/identity.ts"
 import { preload } from "../../lib/preload.ts"
+import { appName } from "../../lib/session/identity.ts"
 
 const isConversationId = Schema.is(ConversationId)
 

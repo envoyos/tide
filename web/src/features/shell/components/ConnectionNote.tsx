@@ -9,8 +9,8 @@ import { duration, ease } from "@envoyos/tide-ui/lib/motion"
 import { AnimatePresence, motion, useReducedMotion } from "motion/react"
 import { useCallback } from "react"
 
-import { appName } from "../../../lib/identity.ts"
 import { connectionAtom } from "../../../lib/live.ts"
+import { appName } from "../../../lib/session/identity.ts"
 
 const HIDDEN = { opacity: 0, y: -6, scale: 0.96 } as const
 const SHOWN = { opacity: 1, y: 0, scale: 1 } as const

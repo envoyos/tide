@@ -8,7 +8,7 @@ import * as Atom from "effect/reactivity/Atom"
 
 import { TideApiClient } from "../lib/api/client.ts"
 import { liveReactivityKey, preferencesReactivityKey, sessionReactivityKey } from "../lib/api/reactivity.ts"
-import { duringRefresh, take } from "../lib/launch.ts"
+import { duringRefresh, take } from "../lib/session/launch.ts"
 
 /**
  * Who is signed in; fails with `Unauthenticated` when nobody is (signed out, expired, or signed out elsewhere). The

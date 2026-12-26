@@ -7,8 +7,8 @@ import { User } from "@envoyos/tide-domain/users/User"
 import { Cause, DateTime, Effect, Option, Schema } from "effect"
 import { AsyncResult, AtomRegistry } from "effect/reactivity"
 
-import { readIdentity } from "../../../src/lib/identity.ts"
-import { duringRefresh, seed, take } from "../../../src/lib/launch.ts"
+import { readIdentity } from "../../../../src/lib/session/identity.ts"
+import { duringRefresh, seed, take } from "../../../../src/lib/session/launch.ts"
 
 const current = new SignedIn({
   user: new User({

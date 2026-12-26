@@ -21,7 +21,7 @@ import { scopedAccountsAtom } from "../../../atoms/accounts.ts"
 import { settingsAtom } from "../../../atoms/settings.ts"
 import { useAccountRef } from "../../../hooks/useAccountRef.ts"
 import { useNow } from "../../../hooks/useNow.ts"
-import { appName } from "../../../lib/identity.ts"
+import { appName } from "../../../lib/session/identity.ts"
 import { healthTodayAtom } from "../atoms/health.ts"
 import { bannerOf } from "../model/health.ts"
 

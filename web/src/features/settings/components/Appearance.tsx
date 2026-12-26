@@ -12,7 +12,7 @@ import { type ChangeEvent, useCallback } from "react"
 
 import { currentUserAtom } from "../../../atoms/session.ts"
 import { ProfileAvatar } from "../../../components/ProfileAvatar.tsx"
-import { appName } from "../../../lib/identity.ts"
+import { appName } from "../../../lib/session/identity.ts"
 
 const colors = Accent.literals
 const themes = [["light", "Light"], ["dark", "Dark"], ["system", "Match system"]] as const

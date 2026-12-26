@@ -12,7 +12,7 @@ import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { AppWindowIcon } from "lucide-react"
 import { useCallback } from "react"
 
-import { appName } from "../../../lib/identity.ts"
+import { appName } from "../../../lib/session/identity.ts"
 import { mixLine, mixParts } from "../model/mix.ts"
 import { CardEmpty } from "./CardEmpty.tsx"
 import { DataCard } from "./DataCard.tsx"

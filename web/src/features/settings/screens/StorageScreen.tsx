@@ -10,7 +10,7 @@ import { UsageBar, type UsagePart } from "@envoyos/tide-ui/tide/settings/usage-b
 import { ImageIcon, ImagesIcon } from "lucide-react"
 import { useMemo } from "react"
 
-import { appName } from "../../../lib/identity.ts"
+import { appName } from "../../../lib/session/identity.ts"
 import { storageAtom } from "../atoms/settings.ts"
 import { Loaded } from "../components/Loaded.tsx"
 

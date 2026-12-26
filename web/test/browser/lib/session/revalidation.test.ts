@@ -4,7 +4,7 @@ import * as Effect from "effect/Effect"
 import * as Fiber from "effect/Fiber"
 import * as TestClock from "effect/testing/TestClock"
 
-import { type Checked, revalidate } from "../../../src/lib/revalidation.ts"
+import { type Checked, revalidate } from "../../../../src/lib/session/revalidation.ts"
 
 const comeBack = Effect.sync(() => window.dispatchEvent(new Event("focus"))).pipe(Effect.andThen(Effect.yieldNow))
 

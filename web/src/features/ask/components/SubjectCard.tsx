@@ -17,7 +17,7 @@ import { type ReactNode, useMemo, useState } from "react"
 
 import { draftImagesAtom } from "../../../atoms/draftImages.ts"
 import { targetPostAtom } from "../../../atoms/posts.ts"
-import { appName } from "../../../lib/identity.ts"
+import { appName } from "../../../lib/session/identity.ts"
 
 const FRAME = "flex min-h-[72px] items-center gap-3 rounded-2xl bg-field px-3.5 py-3"
 const LINK = <LinkIcon />

@@ -1,7 +1,7 @@
 import { afterEach, assert, describe, expect, it, vi } from "@effect/vitest"
 import { Effect } from "effect"
-import { type GrantEnd, watchGrant } from "../../../src/lib/grantWatch.ts"
-import type { Session } from "../../../src/lib/session.ts"
+import { type GrantEnd, watchGrant } from "../../../../src/lib/session/grantWatch.ts"
+import type { Session } from "../../../../src/lib/session/session.ts"
 
 type Signed = Parameters<typeof watchGrant>[1]
 type Identity = Signed | GrantEnd | "unavailable"

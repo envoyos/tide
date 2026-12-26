@@ -16,7 +16,7 @@ import * as Atom from "effect/reactivity/Atom"
 import { useCallback, useMemo, useRef, useState } from "react"
 
 import type { AskOpening } from "../../../atoms/askSheet.ts"
-import { appName } from "../../../lib/identity.ts"
+import { appName } from "../../../lib/session/identity.ts"
 import { cancelRunAtom, runAtom, startAtom, threadAtom } from "../atoms/ask.ts"
 import { applyEvent, emptyTurn, interrupt, type TideTurn, type Turn, turnsOf } from "../model/thread.ts"
 

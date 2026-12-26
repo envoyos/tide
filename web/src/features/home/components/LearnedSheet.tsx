@@ -14,7 +14,7 @@ import { useCallback } from "react"
 
 import { memoryListAtom } from "../../../atoms/memory.ts"
 import { useMemoryMove } from "../../../hooks/useMemoryMove.ts"
-import { appName } from "../../../lib/identity.ts"
+import { appName } from "../../../lib/session/identity.ts"
 
 const EVERY_STATUS = { status: ["active", "proposed", "retired"] } as const
 

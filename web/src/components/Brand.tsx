@@ -6,7 +6,7 @@
 import { DropMark, Lockup as TideLockup } from "@envoyos/tide-ui/tide/logo"
 import type { ComponentProps } from "react"
 
-import { appName, brand } from "../lib/identity.ts"
+import { appName, brand } from "../lib/session/identity.ts"
 
 /**
  * Shows the installation's own mark, with its dark variant when it has one, or tide's drop when it has none.

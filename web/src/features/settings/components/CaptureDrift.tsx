@@ -10,7 +10,7 @@ import { useFormat } from "@envoyos/tide-ui/format-provider"
 import { Link } from "@tanstack/react-router"
 import * as DateTime from "effect/DateTime"
 
-import { appName } from "../../../lib/identity.ts"
+import { appName } from "../../../lib/session/identity.ts"
 import { agoWords } from "../model/words.ts"
 import { REBUILD_ANCHOR } from "./RebuildControls.tsx"
 

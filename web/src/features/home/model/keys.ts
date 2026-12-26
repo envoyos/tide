@@ -3,7 +3,7 @@
  * @stability unstable
  * @since 0.0.1
  */
-import { appName } from "../../../lib/identity.ts"
+import { appName } from "../../../lib/session/identity.ts"
 
 /**
  * J and K move between suggestions; the other keys act on the one in focus.

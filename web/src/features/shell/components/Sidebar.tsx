@@ -9,7 +9,7 @@ import { HugeiconsIcon } from "@hugeicons/react"
 import { Link, useRouterState } from "@tanstack/react-router"
 
 import { Lockup } from "../../../components/Brand.tsx"
-import { appName } from "../../../lib/identity.ts"
+import { appName } from "../../../lib/session/identity.ts"
 import { isAt, SCREENS } from "../model/navigation.ts"
 import { PersonMenu } from "./PersonMenu.tsx"
 import { ScopePicker } from "./ScopePicker.tsx"

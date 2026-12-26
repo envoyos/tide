@@ -19,7 +19,7 @@ import { PencilIcon } from "lucide-react"
 import { type ChangeEvent, type FormEvent, useCallback, useMemo, useState } from "react"
 
 import { useIsolatedWrite } from "../../../hooks/useIsolatedWrite.ts"
-import { appName } from "../../../lib/identity.ts"
+import { appName } from "../../../lib/session/identity.ts"
 import { setPostTagsAtom } from "../atoms/whatWorks.ts"
 import { tagWords } from "../model/byTag.ts"
 import { DataCard } from "./DataCard.tsx"

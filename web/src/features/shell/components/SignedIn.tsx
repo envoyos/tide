@@ -12,8 +12,8 @@ import { type ReactNode, useCallback } from "react"
 import { currentUserAtom } from "../../../atoms/session.ts"
 import { deferred } from "../../../components/Deferred.tsx"
 import { loginUrl } from "../../../lib/api/origins.ts"
-import { appName } from "../../../lib/identity.ts"
-import { sessionAtom } from "../../../lib/session.ts"
+import { appName } from "../../../lib/session/identity.ts"
+import { sessionAtom } from "../../../lib/session/session.ts"
 import { sessionView } from "../model/sessionView.ts"
 
 // Only a session that ended, or never began, shows these pages; Home never waits for their motion.

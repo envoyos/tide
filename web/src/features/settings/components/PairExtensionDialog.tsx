@@ -24,7 +24,7 @@ import * as Schema from "effect/Schema"
 import { type FormEvent, type ReactNode, useCallback, useState } from "react"
 
 import { apiOrigin } from "../../../lib/api/origins.ts"
-import { appName } from "../../../lib/identity.ts"
+import { appName } from "../../../lib/session/identity.ts"
 import { pairingAtom } from "../atoms/settings.ts"
 import { extensionDeviceName } from "../model/pairing.ts"
 import { needsVerification, VerifyAccess } from "./DeviceAccess.tsx"

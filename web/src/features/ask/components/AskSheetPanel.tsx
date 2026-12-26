@@ -14,7 +14,7 @@ import { accountsAtom, scopedAccountsAtom } from "../../../atoms/accounts.ts"
 import { type AskOpening, askSheetAtom } from "../../../atoms/askSheet.ts"
 import { AppMark } from "../../../components/Brand.tsx"
 import { deferred } from "../../../components/Deferred.tsx"
-import { appName } from "../../../lib/identity.ts"
+import { appName } from "../../../lib/session/identity.ts"
 
 const AskConversation = deferred(() => import("./AskConversation.tsx").then((module) => module.AskConversation))
 

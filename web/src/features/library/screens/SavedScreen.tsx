@@ -11,7 +11,7 @@ import { useState } from "react"
 
 import { ChoiceSelect } from "../../../components/ChoiceSelect.tsx"
 import { usePaged } from "../../../hooks/usePaged.ts"
-import { appName } from "../../../lib/identity.ts"
+import { appName } from "../../../lib/session/identity.ts"
 import { savedPages } from "../atoms/library.ts"
 import { LibraryLayout } from "../components/LibraryLayout.tsx"
 import { PostResults, POSTS_LOADING } from "../components/PostResults.tsx"

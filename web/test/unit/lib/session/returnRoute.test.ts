@@ -1,7 +1,7 @@
 import { afterEach, assert, beforeEach, describe, it, vi } from "@effect/vitest"
 import * as Effect from "effect/Effect"
 
-import { rememberRoute, restoreRoute } from "../../../src/lib/returnRoute.ts"
+import { rememberRoute, restoreRoute } from "../../../../src/lib/session/returnRoute.ts"
 
 const origin = "https://tide.example.org"
 const route = `${origin}/library?q=private`

@@ -7,8 +7,8 @@
 import { createRuntime } from "@envoyos/react/Runtime"
 import * as Atom from "effect/reactivity/Atom"
 
-import { apiConnectionAtom } from "./api/client.ts"
-import { apiOrigin } from "./api/origins.ts"
+import { apiConnectionAtom } from "../api/client.ts"
+import { apiOrigin } from "../api/origins.ts"
 import { holdDones } from "./heldDones.ts"
 import { rememberRoute } from "./returnRoute.ts"
 

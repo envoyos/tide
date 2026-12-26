@@ -14,7 +14,7 @@ import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { HeartPulseIcon } from "lucide-react"
 import { useMemo } from "react"
 
-import { appName } from "../../../lib/identity.ts"
+import { appName } from "../../../lib/session/identity.ts"
 import { healthAtom } from "../atoms/health.ts"
 import { dayWords, followerPoints, reachPoints } from "../model/health.ts"
 import { CardEmpty } from "./CardEmpty.tsx"

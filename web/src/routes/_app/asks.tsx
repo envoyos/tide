@@ -7,7 +7,7 @@ import { createFileRoute } from "@tanstack/react-router"
 
 import { AsksScreen } from "../../features/ask/screens/AsksScreen.tsx"
 import { pageTitle } from "../../lib/documentHead.ts"
-import { appName } from "../../lib/identity.ts"
+import { appName } from "../../lib/session/identity.ts"
 
 /**
  * Lists past Ask conversations. It loads nothing before showing; the list pages in on its own.

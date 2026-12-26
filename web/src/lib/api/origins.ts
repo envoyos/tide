@@ -17,7 +17,7 @@ const appQuery = local ? "?preview=workspace&app=tide" : "?app=tide"
  * @category constants
  * @since 0.0.1
  */
-export { appName } from "../identity.ts"
+export { appName } from "../session/identity.ts"
 
 /**
  * The API's origin, which is the page's own.

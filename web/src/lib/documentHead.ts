@@ -3,7 +3,7 @@
  * @stability unstable
  * @since 0.0.1
  */
-import { appName, brand } from "./identity.ts"
+import { appName, brand } from "./session/identity.ts"
 
 /**
  * Builds a tab title from the page's name, with `count` in brackets when it is above zero. Home takes the brand's SEO

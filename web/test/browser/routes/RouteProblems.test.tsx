@@ -3,7 +3,7 @@ import { createMemoryHistory, RouterProvider } from "@tanstack/react-router"
 import { act } from "react"
 import { page } from "vitest/browser"
 
-import { openSession } from "../../../src/lib/session.ts"
+import { openSession } from "../../../src/lib/session/session.ts"
 import { install } from "../../../src/preview/install.ts"
 import { previewId } from "../../../src/preview/world/ids.ts"
 import { getRouter } from "../../../src/router.tsx"

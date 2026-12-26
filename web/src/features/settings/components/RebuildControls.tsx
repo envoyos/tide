@@ -18,7 +18,7 @@ import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { ArchiveRestoreIcon, RefreshCwIcon } from "lucide-react"
 import { useCallback, useEffect, useMemo, useState } from "react"
 
-import { appName } from "../../../lib/identity.ts"
+import { appName } from "../../../lib/session/identity.ts"
 import { devicesAtom, rebuildsAtom, startRebuildAtom, startRestoreAtom } from "../atoms/settings.ts"
 import { reportWords } from "../model/captures.ts"
 import { ConfirmDialog } from "./ConfirmDialog.tsx"

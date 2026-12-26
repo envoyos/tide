@@ -9,7 +9,7 @@ import type { CycleTrigger } from "@envoyos/tide-domain/cycles/Cycle"
 import type { AlertKind } from "@envoyos/tide-domain/notifications/Notification"
 import type { Format } from "@envoyos/tide-ui/format"
 
-import { appName } from "../../../lib/identity.ts"
+import { appName } from "../../../lib/session/identity.ts"
 
 /**
  * How long ago `at` was, as a sentence's end: "just now", "3 hours ago", "2 days ago".

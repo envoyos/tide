@@ -27,7 +27,7 @@ import { TriangleAlertIcon } from "lucide-react"
 import { type FormEvent, type ReactNode, useCallback, useMemo, useState } from "react"
 
 import { devicesReactivityKey, securityReactivityKey } from "../../../lib/api/reactivity.ts"
-import { appName } from "../../../lib/identity.ts"
+import { appName } from "../../../lib/session/identity.ts"
 import { createDeviceAtom } from "../atoms/settings.ts"
 import { needsVerification, VerifyAccess } from "./DeviceAccess.tsx"
 import { typedName } from "./RenameDialog.tsx"

@@ -5,7 +5,7 @@
  */
 import type { HotkeySequence } from "@tanstack/react-hotkeys"
 
-import { appName } from "../../../lib/identity.ts"
+import { appName } from "../../../lib/session/identity.ts"
 
 /**
  * Path of a top-level screen.

@@ -12,9 +12,9 @@ import type * as AtomRegistry from "effect/reactivity/AtomRegistry"
 import { use, useCallback, useEffect } from "react"
 
 import { leavingWaitingAtom, markDoneAtom, waitingKey } from "../atoms/waiting.ts"
-import type { HeldDone } from "../lib/heldDones.ts"
 import { writeIsolated } from "../lib/isolatedWrite.ts"
-import { heldDonesAtom } from "../lib/session.ts"
+import type { HeldDone } from "../lib/session/heldDones.ts"
+import { heldDonesAtom } from "../lib/session/session.ts"
 
 // The server can't take a Done back, so it is told only once Undo is no longer offered: the toast's time, and a little.
 const UNDO_MS = 6_000

@@ -1,7 +1,7 @@
 import { afterEach, assert, beforeEach, describe, it, vi } from "@effect/vitest"
 import { AccountId, XUserId } from "@envoyos/tide-domain/Ids"
 
-import { type HeldDones, holdDones } from "../../../src/lib/heldDones.ts"
+import { type HeldDones, holdDones } from "../../../../src/lib/session/heldDones.ts"
 
 const done = {
   accountId: AccountId.make("account_01jf8zq3m27ab8c4d5e6f7g8ha"),

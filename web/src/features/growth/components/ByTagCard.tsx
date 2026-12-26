@@ -12,7 +12,7 @@ import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { TagsIcon } from "lucide-react"
 import { useCallback, useId, useMemo, useState } from "react"
 
-import { appName } from "../../../lib/identity.ts"
+import { appName } from "../../../lib/session/identity.ts"
 import { DIMENSIONS, tagRowsOf } from "../model/byTag.ts"
 import { CardEmpty } from "./CardEmpty.tsx"
 import { DataCard } from "./DataCard.tsx"

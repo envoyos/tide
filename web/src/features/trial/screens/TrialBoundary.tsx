@@ -9,7 +9,7 @@ import * as Duration from "effect/Duration"
 import * as Effect from "effect/Effect"
 import { useEffect, useRef, useState } from "react"
 
-import { type Checked, revalidate } from "../../../lib/revalidation.ts"
+import { type Checked, revalidate } from "../../../lib/session/revalidation.ts"
 import { readSession, saveDraft, type Session } from "../api/trial.ts"
 import { saveProblem } from "../model/problems.ts"
 import { TrialScreen } from "./TrialScreen.tsx"
