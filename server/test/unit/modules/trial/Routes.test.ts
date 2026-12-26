@@ -19,7 +19,7 @@ const guest = {
     workspace: "test-" + grant,
     tester: true,
     actions: ["trial.read"],
-    expires: Date.now() + 60_000,
+    expires: Date.UTC(2100, 0, 1),
     revision: 1
   }
 } as unknown as InstalledSession["Service"]
