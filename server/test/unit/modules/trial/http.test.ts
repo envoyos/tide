@@ -7,7 +7,7 @@ import { HttpRouter, HttpServer } from "effect/http"
 import * as SqlError from "effect/sql/SqlError"
 import { randomUUID } from "node:crypto"
 
-import { trialRoutes } from "../../../../src/modules/trial/Routes.ts"
+import { trialRoutes } from "../../../../src/modules/trial/http.ts"
 import { Database } from "../../../../src/platform/db/Database.ts"
 
 const grant = randomUUID()
