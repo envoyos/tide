@@ -2,6 +2,7 @@ import { assert, describe, layer } from "@effect/vitest"
 import { Handle } from "@envoyos/tide-domain/accounts/Account"
 import { DeviceId, XPostId } from "@envoyos/tide-domain/Ids"
 import { and, eq } from "drizzle-orm"
+import * as DateTime from "effect/DateTime"
 import * as Effect from "effect/Effect"
 import * as Exit from "effect/Exit"
 import * as Layer from "effect/Layer"
@@ -12,6 +13,7 @@ import { Accounts } from "../../../../src/modules/accounts/Accounts.ts"
 import { CaptureParsing } from "../../../../src/modules/capture/CaptureParsing.ts"
 import { Captures } from "../../../../src/modules/capture/Captures.ts"
 import { captureOperations, captures } from "../../../../src/modules/capture/tables.ts"
+import { people } from "../../../../src/modules/people/tables.ts"
 import { PostCards } from "../../../../src/modules/posts/PostCards.ts"
 import { postMetrics } from "../../../../src/modules/posts/tables.ts"
 import { Suggestions } from "../../../../src/modules/suggestions/Suggestions.ts"
@@ -181,6 +183,50 @@ layer(TestFeatures)("CaptureParsing", (it) => {
         )).orderBy(postMetrics.capturedAt)
 
         assert.deepStrictEqual(history.map((row) => row.likes), [33, 34])
+      }))
+
+    it.effect("two captures of the same new people parsed at once: merged, as one after the other", () =>
+      Effect.gen(function*() {
+        const db = yield* Database
+        const sql = yield* SqlClient.SqlClient
+        const { user } = yield* ownerFixture
+        // Its account already added: adding one from a capture takes the user's turn on its own.
+        yield* (yield* Accounts).create(user.id, accountInput(VIEWER.handle))
+        const seen = [10, 11].map((hour) => DateTime.makeUnsafe(Date.UTC(2026, 11, 9, hour)))
+        const receipts = yield* Effect.forEach(
+          seen,
+          (at) =>
+            Effect.flatMap(Captures, ({ receive }) =>
+              receive(
+                user.id,
+                DEVICE,
+                upload([
+                  responseRecord("HomeTimeline", { capturedAt: at.epochMilliseconds })
+                ])
+              ))
+        )
+        // Each person is slow to write, so both parses would read them as new before either writes.
+        const name = sql.literal("slow_" + receipts[0]!.captureId)
+        yield* asSuperuser((owner) =>
+          Effect.gen(function*() {
+            yield* owner`CREATE FUNCTION ${name}() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN
+              PERFORM pg_sleep(0.05); RETURN NEW; END $$`
+            yield* owner`CREATE TRIGGER ${name} BEFORE INSERT ON people FOR EACH ROW
+              WHEN (NEW.user_id = '${sql.literal(toUUID(fromString(user.id, "user")))}') EXECUTE FUNCTION ${name}()`
+          })
+        )
+
+        yield* Effect.forEach(
+          receipts,
+          ({ captureId }) => Effect.flatMap(CaptureParsing, ({ parse }) => parse(user.id, captureId)),
+          { concurrency: "unbounded" }
+        ).pipe(
+          Effect.ensuring(asSuperuser((owner) => owner`DROP FUNCTION ${name}() CASCADE`).pipe(Effect.orDie))
+        )
+        const spans = yield* db.selectDistinct({ from: people.firstSeenAt, to: people.updatedAt }).from(people)
+          .where(eq(people.userId, user.id))
+
+        assert.deepStrictEqual(spans, [{ from: seen[0], to: seen[1] }])
       }))
 
     it.effect("an X account the user hasn't added: added, verified, with the first colour, and the capture its own", () =>

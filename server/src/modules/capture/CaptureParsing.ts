@@ -209,6 +209,10 @@ export class CaptureParsing extends Context.Service<CaptureParsing, {
       ) {
         const { read, stored } = loaded
         const { handles } = attribution
+        // One parse of the user at a time. Row locks can't hold a post or person no parse has written yet, so two that
+        // met the same new one would each keep only what they saw, and views would miss the author the other brought.
+        yield* tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${"captures:" + userId}, 0))`)
+
         // A copy: the accounts adopted here go with the transaction if it rolls back.
         const found = new Map(attribution.found)
         const known = (yield* accounts.list(userId)).map((account) => ({
@@ -374,7 +378,7 @@ export class CaptureParsing extends Context.Service<CaptureParsing, {
           return { ...written, status }
         })).pipe(
           mapDatabaseErrors,
-          // Parses of captures holding the same posts and people lock them in different orders: a lost deadlock rolls
+          // A parse can meet another writer of the same rows, such as an account being removed: a lost deadlock rolls
           // this one back whole, so it runs again.
           Effect.retry({ while: (error) => error.reason === "contention", times: 3 }),
           Effect.orDie
