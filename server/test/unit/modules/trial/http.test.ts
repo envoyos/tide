@@ -1,9 +1,10 @@
 import { assert, it } from "@effect/vitest"
 import { InstalledSession } from "@envoyos/runtime/Installed"
+import { maxBodySize } from "@envoyos/runtime/Server"
 import { PrincipalId } from "@envoyos/sdk/Identifiers"
 import { EffectDrizzleQueryError } from "drizzle-orm/effect-core"
 import { Cause, Effect, Layer, Logger } from "effect"
-import { HttpRouter, HttpServer } from "effect/http"
+import { HttpIncomingMessage, HttpRouter, HttpServer } from "effect/http"
 import * as SqlError from "effect/sql/SqlError"
 import { randomUUID } from "node:crypto"
 
@@ -35,7 +36,9 @@ const serve = Effect.fnUntraced(
         Layer.provideMerge([
           Layer.succeed(Database, { transaction } as unknown as Database["Service"]),
           Logger.layer([logger]),
-          HttpServer.layerServices
+          HttpServer.layerServices,
+          // The runtime's server sets its own, larger limit, which the route's must win over.
+          Layer.succeed(HttpIncomingMessage.MaxBodySize, maxBodySize)
         ])
       ),
       { disableLogger: true }

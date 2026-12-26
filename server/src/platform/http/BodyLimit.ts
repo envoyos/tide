@@ -1,10 +1,9 @@
 // How large a request's body may be: 256 KiB, more than any of the API's payloads, raised only for the routes that
-// need it (the extension's capture batches, a draft review's previews) and lowered for a tester's. A body declared larger is refused with 413 before anything
-// reads it; one sent without its length is cut off at the limit while it is read.
+// need it (the extension's capture batches, a draft review's previews) and lowered for a tester's. A body declared
+// larger is refused with 413 before anything reads it; one sent without its length is cut off at the limit while the
+// endpoint reads it (`RequestLimitsLive`).
 import { PayloadTooLarge } from "@envoyos/tide-domain/Errors"
-import * as ByteSize from "effect/ByteSize"
 import * as Effect from "effect/Effect"
-import * as HttpIncomingMessage from "effect/http/HttpIncomingMessage"
 import * as HttpRouter from "effect/http/HttpRouter"
 import * as HttpServerError from "effect/http/HttpServerError"
 import * as HttpServerRequest from "effect/http/HttpServerRequest"
@@ -61,7 +60,7 @@ export const isBodyTooLarge = (error: unknown): boolean =>
   error.reason.reason === "BodyTooLarge"
 
 /**
- * The limit, for every route: refuses a declared length over it, and caps reading at it.
+ * The limit, for every route: refuses a declared length over it.
  *
  * @stability unstable
  * @category operations
@@ -74,6 +73,6 @@ export const BodyLimitMiddleware = HttpRouter.middleware(
       const limit = bodyLimitOf(new URL(request.url, "http://local").pathname)
       const length = Number(request.headers["content-length"] ?? "0")
       if (!Number.isFinite(length) || length > limit) return tooLarge
-      return yield* httpEffect.pipe(Effect.provideService(HttpIncomingMessage.MaxBodySize, ByteSize.bytes(limit)))
+      return yield* httpEffect
     })
 ).layer

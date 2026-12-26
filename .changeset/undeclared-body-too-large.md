@@ -3,4 +3,4 @@
 "@envoyos/tide-server": patch
 ---
 
-A request over its size limit that didn't declare its length is answered 413 `PayloadTooLarge`, not 500. The trial's API declares `RateLimited` and `PayloadTooLarge` as the main one does.
+A request that doesn't declare its length is held to its route's size limit, not the server's 8 MiB, and answered 413 `PayloadTooLarge` past it, not 500. The trial's API declares `RateLimited` and `PayloadTooLarge` as the main one does.
