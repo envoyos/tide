@@ -3,7 +3,7 @@
  * @stability unstable
  * @since 0.0.1
  */
-import { useAtomSet } from "@effect/atom-react/Hooks"
+import { useAtomRefresh, useAtomSet, useAtomValue } from "@effect/atom-react/Hooks"
 import type { Subject } from "@envoyos/tide-domain/ask/Conversation"
 import { NotFound } from "@envoyos/tide-domain/Errors"
 import type { AccountId, ConversationId } from "@envoyos/tide-domain/Ids"
@@ -11,7 +11,9 @@ import { toast } from "@envoyos/tide-ui/toast"
 import type * as AgUiSchema from "effect/ai/AgUiSchema"
 import * as Cause from "effect/Cause"
 import * as Option from "effect/Option"
-import { useCallback, useEffect, useRef, useState } from "react"
+import * as AsyncResult from "effect/reactivity/AsyncResult"
+import * as Atom from "effect/reactivity/Atom"
+import { useCallback, useMemo, useRef, useState } from "react"
 
 import type { AskOpening } from "../../../atoms/askSheet.ts"
 import { appName } from "../../../lib/identity.ts"
@@ -44,23 +46,44 @@ const COULD_NOT_START = `Ask ${appName} couldn't start just now. Try again in a 
 const CONNECTION_LOST = "The connection dropped before the answer finished. Try again."
 const STILL_RUNNING = "The last answer is still on its way. Try again once it finishes."
 
-const fresh = (opening: AskOpening, account: AccountId | null): AskState =>
-  opening._tag === "Past" ?
-    { conversationId: opening.id, account: null, subject: null, load: "loading", turns: [], runId: null } :
-    {
-      conversationId: null,
-      account: opening.account ?? account,
-      subject: opening.subject ?? null,
+// What this screen adds to the past thread, if there is one: the choices for a new conversation, and each turn since.
+type Added = Pick<AskState, "conversationId" | "account" | "subject" | "turns" | "runId">
+
+const fresh = (opening: AskOpening, account: AccountId | null): Added => ({
+  conversationId: opening._tag === "Past" ? opening.id : null,
+  account: opening._tag === "Past" ? null : opening.account ?? account,
+  subject: opening._tag === "Past" ? null : opening.subject ?? null,
+  turns: [],
+  runId: null
+})
+
+type Thread = Atom.Type<ReturnType<typeof threadAtom>>
+
+const NO_THREAD: ReturnType<typeof threadAtom> = Atom.make(AsyncResult.initial())
+
+const pastOf = (thread: Thread) => {
+  if (AsyncResult.isSuccess(thread)) {
+    const { conversation, messages } = thread.value
+
+    return {
       load: "ready",
-      turns: [],
-      runId: null
-    }
+      title: conversation.title ?? "Untitled conversation",
+      account: conversation.accountId,
+      subject: conversation.subject,
+      turns: turnsOf(messages)
+    } as const
+  }
 
-const updateLast = (state: AskState, update: (turn: TideTurn) => TideTurn): AskState => {
-  const last = state.turns.at(-1)
-  if (last?._tag !== "Tide") return state
+  if (!AsyncResult.isFailure(thread) || thread.waiting) return { load: "loading" } as const
 
-  return { ...state, turns: [...state.turns.slice(0, -1), update(last)] }
+  return { load: Cause.squash(thread.cause) instanceof NotFound ? "missing" : "failed" } as const
+}
+
+const updateLast = (added: Added, update: (turn: TideTurn) => TideTurn): Added => {
+  const last = added.turns.at(-1)
+  if (last?._tag !== "Tide") return added
+
+  return { ...added, turns: [...added.turns.slice(0, -1), update(last)] }
 }
 
 /**
@@ -72,56 +95,33 @@ const updateLast = (state: AskState, update: (turn: TideTurn) => TideTurn): AskS
  * @since 0.0.1
  */
 export function useAsk(opening: AskOpening, defaultAccount: AccountId | null) {
-  const loadThread = useAtomSet(threadAtom, { mode: "promise" })
   const start = useAtomSet(startAtom, { mode: "promiseExit" })
   const run = useAtomSet(runAtom, { mode: "promiseExit" })
   const cancelRun = useAtomSet(cancelRunAtom, { mode: "promiseExit" })
-  const [state, setState] = useState(() => fresh(opening, defaultAccount))
+  const pastId = opening._tag === "Past" ? opening.id : null
+  const pastAtom = useMemo(() => pastId === null ? NO_THREAD : threadAtom(pastId), [pastId])
+  const thread = useAtomValue(pastAtom)
+  const reload = useAtomRefresh(pastAtom)
+  const past = useMemo(() => pastId === null ? null : pastOf(thread), [pastId, thread])
+
+  const [added, setAdded] = useState(() => fresh(opening, defaultAccount))
   const lastText = useRef<string | null>(null)
 
-  useEffect(() => {
-    if (state.load !== "loading" || state.conversationId === null) return
-    const id = state.conversationId
-    let current = true
-    loadThread(id).then(
-      (thread) => {
-        if (!current) return
-        setState((now) =>
-          now.conversationId === id ?
-            {
-              ...now,
-              load: "ready",
-              title: thread.conversation.title ?? "Untitled conversation",
-              account: thread.conversation.accountId,
-              subject: thread.conversation.subject,
-              turns: turnsOf(thread.messages)
-            } :
-            now
-        )
-      },
-      (error: unknown) => {
-        const load = error instanceof NotFound ? "missing" : "failed"
-        if (current) setState((now) => now.conversationId === id ? { ...now, load } : now)
-      }
-    )
-
-    return () => {
-      current = false
-    }
-  }, [state.load, state.conversationId, loadThread])
+  const turns = useMemo(() => [...past?.turns ?? [], ...added.turns], [added.turns, past])
+  const state: AskState = { ...added, load: "ready", ...past, turns }
 
   const send = useCallback((text: string) => {
     if (state.runId !== null) return
 
     lastText.current = text
     const runId = crypto.randomUUID()
-    setState((now) => ({
+    setAdded((now) => ({
       ...now,
       runId,
       turns: [...now.turns, { _tag: "You", id: `you-${runId}`, text }, emptyTurn(`turn-${runId}`)]
     }))
     const fail = (message: string) =>
-      setState((now) => ({ ...updateLast(now, (turn) => interrupt(turn, message)), runId: null }))
+      setAdded((now) => ({ ...updateLast(now, (turn) => interrupt(turn, message)), runId: null }))
 
     const stream = (threadId: ConversationId) => {
       let opened = false
@@ -139,10 +139,10 @@ export function useAsk(opening: AskOpening, defaultAccount: AccountId | null) {
         onEvent: (event) => {
           opened = true
           if (event.type === "RUN_FINISHED" || event.type === "RUN_ERROR") ended = true
-          setState((now) => updateLast(now, (turn) => applyEvent(turn, event)))
+          setAdded((now) => updateLast(now, (turn) => applyEvent(turn, event)))
         }
       }).then((exit) => {
-        if (ended) return setState((now) => ({ ...now, runId: null }))
+        if (ended) return setAdded((now) => ({ ...now, runId: null }))
         if (exit._tag === "Success" || opened) return fail(CONNECTION_LOST)
 
         const error = Cause.findErrorOption(exit.cause)
@@ -164,7 +164,7 @@ export function useAsk(opening: AskOpening, defaultAccount: AccountId | null) {
       if (started._tag === "Failure") return fail(COULD_NOT_START)
 
       const id = started.value.id
-      setState((now) => ({ ...now, conversationId: id }))
+      setAdded((now) => ({ ...now, conversationId: id }))
 
       return stream(id)
     })
@@ -187,15 +187,13 @@ export function useAsk(opening: AskOpening, defaultAccount: AccountId | null) {
     if (lastText.current !== null) send(lastText.current)
   }, [send])
 
-  const reload = useCallback(() => setState((now) => ({ ...now, load: "loading" })), [])
-
   /** Who the conversation is for, and what it's about, can change until it starts. */
   const chooseAccount = useCallback(
-    (account: AccountId) => setState((now) => now.conversationId === null ? { ...now, account } : now),
+    (account: AccountId) => setAdded((now) => now.conversationId === null ? { ...now, account } : now),
     []
   )
   const chooseSubject = useCallback(
-    (subject: Subject | null) => setState((now) => now.conversationId === null ? { ...now, subject } : now),
+    (subject: Subject | null) => setAdded((now) => now.conversationId === null ? { ...now, subject } : now),
     []
   )
 

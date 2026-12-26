@@ -10,6 +10,7 @@ import type { AccountId, ConversationId } from "@envoyos/tide-domain/Ids"
 import type { Draft } from "@envoyos/tide-domain/suggestions/Draft"
 import type * as AgUiSchema from "effect/ai/AgUiSchema"
 import * as Effect from "effect/Effect"
+import * as Atom from "effect/reactivity/Atom"
 import * as Stream from "effect/Stream"
 
 import { TideApiClient } from "../../../lib/api/client.ts"
@@ -45,18 +46,18 @@ export const conversationsAtom = pagedList((source: typeof askSources[number], t
 )
 
 /**
- * A conversation with every message, read once when it opens; a run then adds to it as it streams.
+ * Builds an atom of a conversation with every message. Make a fresh one each time a conversation opens: it is read once,
+ * and the turns streamed after it are added to what it read, so one read again would show them twice.
  * @stability unstable
  * @category queries
  * @since 0.0.1
  */
-export const threadAtom = TideApiClient.runtime.fn(
-  Effect.fnUntraced(function*(id: ConversationId) {
+export const threadAtom = (id: ConversationId) =>
+  TideApiClient.runtime.atom(Effect.gen(function*() {
     const client = yield* TideApiClient
 
     return yield* client.ask.thread({ params: { id } })
-  })
-)
+  })).pipe(Atom.setIdleTTL(0))
 
 /**
  * Starts a conversation on the web, about a subject and for an account when given.
