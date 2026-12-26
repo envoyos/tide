@@ -6,6 +6,8 @@
  */
 import { ContractVersion } from "@envoyos/tide-domain/ContractVersion"
 
+import type * as Client from "./client.tsx"
+
 // The response belongs to this document only. Preview has its own in-memory session.
 const url = location.origin + "/auth/bootstrap?contract=" + ContractVersion
 const pending = import.meta.env.PROD ?
@@ -35,4 +37,9 @@ const showFailure = () => {
   document.getElementById("root")!.replaceChildren(notice)
 }
 
-import("./client.tsx").then(({ openWorkspace }) => openWorkspace(url, pending), showFailure)
+// EnvoyOS's recovery script shows its own notice for a failed download, and the import then resolves to nothing. It
+// rejects when that script didn't download either.
+import("./client.tsx").then(
+  (client: typeof Client | undefined) => client?.openWorkspace(url, pending),
+  showFailure
+)
