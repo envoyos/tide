@@ -1,14 +1,12 @@
-import type { Account } from "@envoyos/tide-domain/accounts/Account"
 import { type InvalidRequest, NotFound } from "@envoyos/tide-domain/Errors"
 import type { AccountId, UserId, XPostId } from "@envoyos/tide-domain/Ids"
 import { MetricSnapshot } from "@envoyos/tide-domain/library/PostCard"
-import { bestTimesOf } from "@envoyos/tide-domain/results/BestTimes"
 import { patternsOf, type PostOutcome } from "@envoyos/tide-domain/results/Patterns"
 import {
   AnalyticsPoint,
-  Audience,
+  type Audience,
   CHECKPOINT_DELAY_MS,
-  Growth,
+  type Growth,
   Patterns,
   PostResult,
   PostStory
@@ -18,32 +16,25 @@ import { partsOf } from "@envoyos/tide-domain/time/LocalClock"
 import type { XCounts } from "@envoyos/tide-domain/x/XPost"
 import { and, asc, desc, eq, gte, inArray, isNull, sql } from "drizzle-orm"
 import * as Context from "effect/Context"
-import * as DateTime from "effect/DateTime"
-import * as Duration from "effect/Duration"
+import type * as DateTime from "effect/DateTime"
 import * as Effect from "effect/Effect"
 import * as Layer from "effect/Layer"
 import { Database } from "../../platform/db/Database.ts"
 import { before, cursorOf, DEFAULT_PAGE_SIZE, type Page, pageOf } from "../../platform/db/Keyset.ts"
 import { Accounts } from "../accounts/Accounts.ts"
-import { accountDaily, audienceBreakdown, audienceHourly, postAnalytics, videoDaily } from "../analytics/tables.ts"
+import { postAnalytics } from "../analytics/tables.ts"
 import { interactions } from "../engagement/tables.ts"
 import { MemoryReads } from "../memory/MemoryReads.ts"
-import { peopleSnapshots } from "../people/tables.ts"
 import { PostCards } from "../posts/PostCards.ts"
 import { postMetrics, posts } from "../posts/tables.ts"
 import { UserSettings } from "../settings/UserSettings.ts"
 import { postTags } from "../tags/tables.ts"
 import { Topics } from "../topics/Topics.ts"
+import { accountTrends } from "./AccountTrends.ts"
+import { ownId, windowStart } from "./OwnResults.ts"
 
-const DEFAULT_DAYS = { patterns: 90, audience: 28, growth: 90 }
+const DEFAULT_DAYS = 90
 const HOUR = 3_600_000
-/** The best hours to post: three, at least three hours apart. */
-const BEST_TIMES = { count: 3, gapHours: 3 }
-/** The posts that brought the most follows, at most. */
-const MARKERS = 5
-/** X's audience heatmap counts likes by hour; its breakdowns are read by impressions ("Displayed"). */
-const HEATMAP_METRIC = "Likes"
-const BREAKDOWN_METRIC = "Displayed"
 
 /** What a post's format is read from. */
 interface Shape {
@@ -105,9 +96,7 @@ export class Results extends Context.Service<Results, {
       const cards = yield* PostCards
       const topics = yield* Topics
       const settings = yield* UserSettings
-
-      // The account's X id when it is verified: only then are posts by that id the user's own.
-      const ownId = (account: Account) => account.verifiedAt === null ? null : account.xUserId
+      const { audience, growth } = yield* accountTrends
 
       const analyticsOf = Effect.fnUntraced(function*(userId: UserId, account: AccountId, ids: ReadonlyArray<XPostId>) {
         if (ids.length === 0) return new Map<XPostId, Array<AnalyticsPoint>>()
@@ -124,9 +113,6 @@ export class Results extends Context.Service<Results, {
         }
         return byPost
       })
-
-      const windowStart = (days: number) =>
-        Effect.map(DateTime.now, (now) => DateTime.subtractDuration(now, Duration.days(days)))
 
       const postsOf = Effect.fn("Results.posts")(function*(userId: UserId, query: {
         readonly account: AccountId
@@ -255,7 +241,7 @@ export class Results extends Context.Service<Results, {
           eq(posts.userId, userId),
           eq(posts.authorXUserId, me),
           isNull(posts.deletedAt),
-          gte(posts.createdAt, yield* windowStart(query.days ?? DEFAULT_DAYS.patterns)),
+          gte(posts.createdAt, yield* windowStart(query.days ?? DEFAULT_DAYS)),
           sql`${posts.post}->>'repostOf' is null`
         )).orderBy(desc(posts.createdAt)).pipe(Effect.orDie)
         // Without analytics, a post's views and counts stand in for them.
@@ -274,145 +260,6 @@ export class Results extends Context.Service<Results, {
           }
         })
         return new Patterns(patternsOf(outcomes))
-      })
-
-      const audience = Effect.fn("Results.audience")(function*(
-        userId: UserId,
-        query: { readonly account: AccountId; readonly days?: number | undefined }
-      ) {
-        yield* accounts.get(userId, query.account)
-        const account = query.account
-        const since = yield* windowStart(query.days ?? DEFAULT_DAYS.audience)
-        const { timeZone } = yield* settings.get(userId)
-
-        const hourly = yield* db.select().from(audienceHourly).where(and(
-          eq(audienceHourly.userId, userId),
-          eq(audienceHourly.accountId, account),
-          eq(audienceHourly.metric, HEATMAP_METRIC),
-          gte(audienceHourly.hour, since)
-        )).pipe(Effect.orDie)
-        // Each hour of the week's average over the times it was seen.
-        const slots = new Map<string, { weekday: number; hour: number; total: number; seen: number }>()
-        for (const row of hourly) {
-          const parts = partsOf(row.hour, timeZone)
-          const key = `${parts.weekDay}:${parts.hour}`
-          const slot = slots.get(key) ?? { weekday: parts.weekDay, hour: parts.hour, total: 0, seen: 0 }
-          slot.total += row.count
-          slot.seen += 1
-          slots.set(key, slot)
-        }
-        const heatmap = [...slots.values()].map(({ hour, seen, total, weekday }) => ({
-          weekday,
-          hour,
-          activity: total / seen
-        }))
-          .sort((a, b) => a.weekday - b.weekday || a.hour - b.hour)
-
-        const { dimension, metric, value } = audienceBreakdown
-        const breakdown = yield* db.select({
-          dimension,
-          metric,
-          value,
-          count: sql<number>`sum(${audienceBreakdown.count})`.mapWith(Number)
-        })
-          .from(audienceBreakdown).where(and(
-            eq(audienceBreakdown.userId, userId),
-            eq(audienceBreakdown.accountId, account),
-            inArray(metric, [BREAKDOWN_METRIC, "Fav", "Share", "Bookmark", "Follow", "Reply", "Retweet", "ProfilePic"]),
-            gte(audienceBreakdown.day, since)
-          )).groupBy(dimension, metric, value).pipe(Effect.orDie)
-        const parts = breakdown.filter((row) => row.metric === BREAKDOWN_METRIC).map(({ dimension, value, count }) => ({
-          dimension,
-          value,
-          count
-        }))
-
-        return new Audience({
-          timeZone,
-          heatmap,
-          bestTimes: bestTimesOf(heatmap, BEST_TIMES),
-          byMetric: breakdown.filter((row) => row.metric !== BREAKDOWN_METRIC),
-          breakdown: parts.sort((a, b) => a.dimension.localeCompare(b.dimension) || b.count - a.count)
-        })
-      })
-
-      const growth = Effect.fn("Results.growth")(function*(
-        userId: UserId,
-        query: { readonly account: AccountId; readonly days?: number | undefined }
-      ) {
-        const account = yield* accounts.get(userId, query.account)
-        const me = ownId(account)
-        if (me === null) return new Growth({ followers: [], markers: [] })
-        const since = yield* windowStart(query.days ?? DEFAULT_DAYS.growth)
-
-        const id = query.account
-        const activity = yield* db.select({
-          day: accountDaily.day,
-          metric: accountDaily.metric,
-          count: accountDaily.count
-        })
-          .from(accountDaily).where(and(
-            eq(accountDaily.userId, userId),
-            eq(accountDaily.accountId, id),
-            gte(accountDaily.day, since)
-          )).pipe(Effect.orDie)
-        const playback = yield* db.select({ day: videoDaily.day, metric: videoDaily.metric, count: videoDaily.count })
-          .from(videoDaily).where(and(
-            eq(videoDaily.userId, userId),
-            eq(videoDaily.accountId, id),
-            gte(videoDaily.day, since)
-          )).pipe(Effect.orDie)
-        // The overview splits each day's counts by verified status. The video series has its own metric names.
-        const daily = new Map<number, { day: DateTime.Utc; metrics: Record<string, number> }>()
-        for (const { count, day, metric } of [...activity, ...playback]) {
-          const row = daily.get(day.epochMilliseconds) ??
-            { day, metrics: Object.create(null) as Record<string, number> }
-          row.metrics[metric] = (row.metrics[metric] ?? 0) + count
-          daily.set(day.epochMilliseconds, row)
-        }
-
-        const snapshots = yield* db.select({ at: peopleSnapshots.capturedAt, followers: peopleSnapshots.followers })
-          .from(
-            peopleSnapshots
-          ).where(and(
-            eq(peopleSnapshots.userId, userId),
-            eq(peopleSnapshots.xUserId, me),
-            gte(peopleSnapshots.capturedAt, since)
-          )).orderBy(asc(peopleSnapshots.capturedAt)).pipe(Effect.orDie)
-        // A day's count is the last one seen that day (UTC).
-        const days = new Map<string, { day: DateTime.Utc; followers: number }>()
-        for (const snapshot of snapshots) {
-          const day = DateTime.startOf(snapshot.at, "day")
-          days.set(DateTime.formatIso(day), { day, followers: snapshot.followers })
-        }
-
-        // The own posts that brought the most follows, by their latest analytics: only those leave the database.
-        const latest = db.select({
-          impressions: postAnalytics.impressions,
-          follows: sql<number>`coalesce((${postAnalytics.metrics}->>'Follows')::float8, 0)`.as("follows")
-        }).from(postAnalytics).where(and(
-          eq(postAnalytics.userId, userId),
-          eq(postAnalytics.accountId, account.id),
-          eq(postAnalytics.xPostId, posts.xPostId)
-        )).orderBy(desc(postAnalytics.capturedAt)).limit(1).as("latest")
-        const ranked = yield* db.select({ id: posts.xPostId, follows: latest.follows, impressions: latest.impressions })
-          .from(posts).innerJoinLateral(latest, sql`true`).where(and(
-            eq(posts.userId, userId),
-            eq(posts.authorXUserId, me),
-            isNull(posts.deletedAt),
-            gte(posts.createdAt, since),
-            sql`${latest.follows} <> 0`
-          )).orderBy(desc(latest.follows), desc(posts.createdAt)).limit(MARKERS).pipe(Effect.orDie)
-        const found = yield* cards.cards(userId, ranked.map((marker) => marker.id))
-
-        return new Growth({
-          daily: [...daily.values()].sort((a, b) => a.day.epochMilliseconds - b.day.epochMilliseconds),
-          followers: [...days.values()],
-          markers: ranked.flatMap(({ follows, id, impressions }) => {
-            const card = found.get(id)
-            return card === undefined ? [] : [{ card, follows, impressions }]
-          })
-        })
       })
 
       return Results.of({ posts: postsOf, post, patterns, audience, growth })
