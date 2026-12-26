@@ -8,6 +8,11 @@
  */
 import { type Clock, clockText, DEFAULT_CLOCK } from "@envoyos/tide-domain/time/Clock"
 
+import { type Instant, millisecondsOf } from "./lib/instant.ts"
+
+export { mediaTime, timeLeft, waitingWords } from "./lib/durations.ts"
+export type { Instant } from "./lib/instant.ts"
+
 /**
  * The clock for displayed times: `"h23"` reads "21:30", `"h12"` reads "9:30 PM".
  * @stability unstable
@@ -35,14 +40,6 @@ export interface FormatSettings {
  * @since 0.1.0
  */
 export const defaultFormatSettings: FormatSettings = { hourCycle: DEFAULT_CLOCK }
-
-/**
- * A point in time, as Unix milliseconds or a `Date`.
- * @stability unstable
- * @category formatting
- * @since 0.1.0
- */
-export type Instant = number | Date
 
 /**
  * How a number is written: at most `fractionDigits` decimals (the kind's default otherwise), at least
@@ -126,13 +123,6 @@ const relativeUnits = [
   ["month", 30.4375 * dayMilliseconds, 12],
   ["year", 365.25 * dayMilliseconds, Infinity]
 ] as const
-
-// The Date range is ±8.64e15 ms. A finite instant outside it would make Intl throw, so it counts as invalid.
-const millisecondsOf = (at: Instant) => {
-  const milliseconds = typeof at === "number" ? at : at.getTime()
-
-  return Math.abs(milliseconds) > 8.64e15 ? Number.NaN : milliseconds
-}
 
 // A malformed locale or an unknown zone from a setting would throw on the first format, inside render, so it falls
 // back to the device's own.
@@ -376,56 +366,6 @@ export const zoneName = (zone: string): string => {
   const city = parts.at(-1) ?? zone
 
   return parts.length === 1 ? city : `${city}, ${parts.slice(0, -1).join(", ")}`
-}
-
-/**
- * What is left until `end`, in its two largest units: "2d 4h", "3h 12m", "12m", "45s"; `null` once it has passed.
- * @stability unstable
- * @category formatting
- * @since 0.1.0
- */
-export const timeLeft = (now: Instant, end: Instant): string | null => {
-  const seconds = Math.floor((millisecondsOf(end) - millisecondsOf(now)) / 1000)
-  if (!(seconds > 0)) return null
-
-  const days = Math.floor(seconds / 86_400)
-  const hours = Math.floor(seconds % 86_400 / 3600)
-  const minutes = Math.floor(seconds % 3600 / 60)
-  if (days > 0) return hours > 0 ? `${days}d ${hours}h` : `${days}d`
-  if (hours > 0) return `${hours}h ${minutes}m`
-
-  return minutes > 0 ? `${minutes}m` : `${seconds}s`
-}
-
-/**
- * How long someone has waited for an answer, as a badge says it: "Waiting" for a moment, then "Waiting 12m",
- * "Waiting 5h" within a day, then whole days ("Waiting 2d").
- * @stability unstable
- * @category formatting
- * @since 0.1.0
- */
-export const waitingWords = (since: Instant, now: Instant): string => {
-  const seconds = Math.floor((millisecondsOf(now) - millisecondsOf(since)) / 1000)
-  if (seconds >= 86_400) return `Waiting ${Math.floor(seconds / 86_400)}d`
-  if (seconds >= 3600) return `Waiting ${Math.floor(seconds / 3600)}h`
-  if (seconds >= 60) return `Waiting ${Math.floor(seconds / 60)}m`
-
-  return seconds >= 5 ? `Waiting ${seconds}s` : "Waiting"
-}
-
-/**
- * A media time as a player shows it: "0:05", "12:40", "1:02:03".
- * @stability unstable
- * @category formatting
- * @since 0.1.0
- */
-export const mediaTime = (totalSeconds: number): string => {
-  const whole = Number.isFinite(totalSeconds) ? Math.max(0, Math.floor(totalSeconds)) : 0
-  const hours = Math.floor(whole / 3600)
-  const minutes = Math.floor(whole % 3600 / 60)
-  const seconds = twoDigits(whole % 60)
-
-  return hours > 0 ? `${hours}:${twoDigits(minutes)}:${seconds}` : `${minutes}:${seconds}`
 }
 
 /**

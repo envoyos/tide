@@ -1,12 +1,10 @@
 import { type PointerEvent, type RefObject, useCallback, useId, useMemo, useRef, useState } from "react"
 
-import type { QuietHours } from "@envoyos/tide-domain/settings/Settings"
 import { clockText } from "@envoyos/tide-domain/time/Clock"
 import { addDays, format } from "date-fns"
 import { useMediaQuery, useResizeObserver } from "usehooks-ts"
 
 import { useFormat } from "../../format-provider.tsx"
-import type { HourCycle } from "../../format.ts"
 import { useHaptics } from "../../haptics.tsx"
 import { cn } from "../../lib/cn.ts"
 import { AgendaView } from "./agenda-view.tsx"
@@ -15,8 +13,7 @@ import { CalendarKeys } from "./calendar-keys.tsx"
 import { DraftTray } from "./draft-tray.tsx"
 import { focusLater } from "./focus-later.ts"
 import { minutesOfDay, SNAP_MINUTES } from "./layout.ts"
-import type { CalendarLink } from "./links.ts"
-import type { CalendarAccount, CalendarDraft, CalendarPost, CalendarView } from "./model.ts"
+import type { CalendarDraft, CalendarView, PostCalendarProps } from "./model.ts"
 import { dayKey, DAYS_OF, periodDays, periodStart, rangeLabel } from "./period.ts"
 import type { BlockPost } from "./post-block.tsx"
 import { ShortcutsDialog } from "./shortcuts-dialog.tsx"
@@ -35,47 +32,7 @@ import { usePostingRules } from "./use-posting-rules.ts"
 import { TIME_AXIS_WIDTH } from "./week-view-time-axis.tsx"
 
 export type { CalendarLink } from "./links.ts"
-export type { CalendarAccount, CalendarDraft, CalendarPost, CalendarView } from "./model.ts"
-
-export interface PostCalendarProps {
-  readonly posts: ReadonlyArray<CalendarPost>
-  /** Accepted drafts with no time yet: the tray. */
-  readonly drafts: ReadonlyArray<CalendarDraft>
-  readonly accounts: ReadonlyArray<CalendarAccount>
-  readonly quietHours?: QuietHours | null
-  /** The user's time zone; the viewer's without one. */
-  readonly timeZone?: string
-  /** The clock times are named on; the nearest `FormatProvider`'s without one. */
-  readonly hourCycle?: HourCycle
-  readonly dayStartHour?: number
-  readonly dayEndHour?: number
-  readonly loading?: boolean
-  /** Said over the grid when the period on screen holds no post (and nothing is loading). */
-  readonly emptyLabel?: string
-  /** Any day of the period on screen, on the calendar's clock; today without one. */
-  readonly date?: Date
-  readonly onDateChange?: (date: Date) => void
-  readonly view?: CalendarView
-  readonly onViewChange?: (view: CalendarView) => void
-  /** Single-key shortcuts on the whole page; off when several calendars share one. */
-  readonly shortcuts?: boolean
-  /** The phone layout (a swipeable grid or a list; the tray as a bottom sheet). Follows the screen's width unless given. */
-  readonly phone?: boolean
-  /** Whether the drafts' panel starts open. */
-  readonly defaultTrayOpen?: boolean
-  /** Moves a scheduled post. Resolve once `posts` holds the new time; reject to roll the move back. */
-  readonly onMove: (id: string, at: number) => Promise<void>
-  /** Schedules a draft from the tray. Resolve once `posts` holds it. */
-  readonly onSchedule: (draftId: string, at: number) => Promise<void>
-  /** Sends a scheduled post back to the tray. Resolve once `drafts` holds it. */
-  readonly onUnschedule: (id: string) => Promise<void>
-  readonly onOpen?: (id: string) => void
-  /** Posts planned together (by id): a line joins them on the week, and the list shows them one after the other. */
-  readonly links?: ReadonlyArray<CalendarLink>
-  /** How good a time is for an account to post, 0 to 1: the week's hours are tinted by the best of the accounts. */
-  readonly shading?: (accountId: string, at: number) => number
-  readonly className?: string
-}
+export type { CalendarAccount, CalendarDraft, CalendarPost, CalendarView, PostCalendarProps } from "./model.ts"
 
 const MIN_HOUR_HEIGHT = 64
 const DESKTOP_VIEWS: ReadonlyArray<CalendarView> = ["week", "3day", "day", "agenda"]
