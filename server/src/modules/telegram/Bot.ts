@@ -29,6 +29,8 @@ import { Messenger } from "./Messenger.ts"
 import { TelegramLinks } from "./TelegramLinks.ts"
 
 /**
+ * The bot's buttons and commands, routed by `ChatInteraction.Handler`. Built once: each click brings its own session.
+ *
  * @stability experimental
  * @category operations
  * @since 0.0.1
@@ -160,14 +162,14 @@ export const runCommand = Effect.fn("Tide.Telegram.dispatch")(function*(assignme
       handler.click(
         ChatInteraction.ButtonClicked.make({ ...origin, id, value, messageId: assignment.id })
       )
-    ).pipe(Effect.provide(BotInteractionsLive))
+    )
   } else {
     const id = command === "home" ? "tide" : command
     const reply = yield* ChatInteraction.Handler.use((handler) =>
       handler.command(
         ChatInteraction.CommandInvoked.make({ ...origin, id, text })
       )
-    ).pipe(Effect.provide(BotInteractionsLive))
+    )
 
     if (reply._tag === "Respond") yield* chat.post(thread, reply)
   }

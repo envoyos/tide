@@ -1,4 +1,6 @@
 import * as Toolkit from "effect/ai/Toolkit"
+import * as Context from "effect/Context"
+import type * as Effect from "effect/Effect"
 import * as Layer from "effect/Layer"
 
 import { References } from "./References.ts"
@@ -27,8 +29,7 @@ export const ReadTools = Toolkit.merge(CycleReads, MemoryReads, ReadToolkit, Sug
  */
 export const WriteTools = Toolkit.merge(CycleWrites, MemoryWrites, SuggestionWrites, MediaWrites, ExperimentWrites)
 
-/** @internal */
-export const Handlers = Layer.mergeAll(
+const Handlers = Layer.mergeAll(
   CycleHandlers,
   MemoryHandlers,
   ReadHandlers,
@@ -38,3 +39,18 @@ export const Handlers = Layer.mergeAll(
 ).pipe(
   Layer.provide(References.layer)
 )
+
+const catalogue = Toolkit.merge(ReadTools, WriteTools)
+
+/**
+ * Every tool with its handler, built once for the process. Who calls comes with each call (`McpCaller`).
+ *
+ * @stability unstable
+ * @category services
+ * @since 0.1.0
+ */
+export class McpTools
+  extends Context.Service<McpTools, Effect.Success<typeof catalogue>>()("@envoyos/tide-server/McpTools")
+{
+  static readonly layer = Layer.effect(McpTools, catalogue).pipe(Layer.provide(Handlers))
+}

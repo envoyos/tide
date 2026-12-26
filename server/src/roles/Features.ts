@@ -37,6 +37,7 @@ import { Feeds } from "../modules/feeds/Feeds.ts"
 import { HealthDaily } from "../modules/health/HealthDaily.ts"
 import { HealthExplain } from "../modules/health/HealthExplain.ts"
 import { Library } from "../modules/library/Library.ts"
+import { McpTools } from "../modules/mcp/Toolkit.ts"
 import { PendingMedia } from "../modules/media/PendingMedia.ts"
 import { StoredMedia } from "../modules/media/StoredMedia.ts"
 import { Memory } from "../modules/memory/Memory.ts"
@@ -71,6 +72,7 @@ import { SuggestionTags } from "../modules/suggestions/SuggestionTags.ts"
 import { Tagger } from "../modules/tags/Tagger.ts"
 import { Tags } from "../modules/tags/Tags.ts"
 import { AskChat } from "../modules/telegram/AskChat.ts"
+import { BotInteractionsLive } from "../modules/telegram/Bot.ts"
 import { BotReplies } from "../modules/telegram/BotReplies.ts"
 import { MatchAsk } from "../modules/telegram/Matches.ts"
 import { TelegramActions } from "../modules/telegram/TelegramActions.ts"
@@ -138,7 +140,8 @@ const ModelJobsLive = Layer.mergeAll(
 
 // The bot consumes the same Ask, spend and growth services as the web app. Notifications only need the
 // outbound chat adapter, so a model job can send an alert without depending on the bot that handles replies.
-const NotifyFeaturesLive = Layer.mergeAll(BotReplies.layer, AskChat.layer).pipe(
+const NotifyFeaturesLive = BotInteractionsLive.pipe(
+  Layer.provideMerge(Layer.mergeAll(BotReplies.layer, AskChat.layer)),
   Layer.provideMerge(Layer.mergeAll(Alerts.layer, DriftAlerts.layer, ModelJobsLive)),
   // The morning brief carries the last cycle's summary.
   Layer.provideMerge(MorningBrief.layer),
@@ -158,7 +161,7 @@ const NotifyFeaturesLive = Layer.mergeAll(BotReplies.layer, AskChat.layer).pipe(
  * @since 0.0.1
  */
 export const FeaturesLive = Layer.mergeAll(
-  NotifyFeaturesLive,
+  McpTools.layer.pipe(Layer.provideMerge(NotifyFeaturesLive)),
   // Who calls, their session or device checked by the auth module.
   Callers.layer.pipe(Layer.provideMerge(LiveCredentialsLive))
 ).pipe(

@@ -7,11 +7,10 @@ import { type Assignment, make } from "@envoyos/sdk/Jobs"
 import { Forbidden } from "@envoyos/tide-domain/Errors"
 import { riskOf, TideTools, TOOL_NAMES } from "@envoyos/tide-domain/tools/Toolkit"
 import { Effect, JsonSchema, Option, Schema, SchemaRepresentation, Stream } from "effect"
-import { Toolkit } from "effect/ai"
 
 import { Guide, readGuide } from "./Guide.ts"
 import { callerContext } from "./McpCaller.ts"
-import { Handlers, ReadTools, WriteTools } from "./Toolkit.ts"
+import { McpTools } from "./Toolkit.ts"
 
 /**
  * The operations Tide provides to the owner's MCP clients. MCP names each one `tide.<name>`.
@@ -80,8 +79,6 @@ export const toolJobs = tools.map(({ job, risk }, index) => {
   })
 })
 
-const catalogue = Toolkit.merge(ReadTools, WriteTools)
-
 /**
  * Trust only the client and risk the broker bound to the approved run.
  * @stability unstable
@@ -100,7 +97,7 @@ export const runTool = Effect.fn("Tide.Mcp.run")(function*(assignment: typeof As
   if (entry.name === "guide") return { text: yield* readGuide(input), failed: false }
 
   const caller = yield* callerContext(owner, tool.client)
-  const toolkit = yield* catalogue.pipe(Effect.provide(Handlers))
+  const toolkit = yield* McpTools
   const result = yield* toolkit.handle(TOOL_NAMES[index], input, id, { onExcessProperty: "error" }).pipe(
     Effect.flatMap(Stream.runLast),
     Effect.provide(caller)

@@ -4,7 +4,6 @@ import * as Chat from "effect/chat/Chat"
 import * as ChatTest from "effect/chat/ChatTest"
 import * as DateTime from "effect/DateTime"
 import * as Effect from "effect/Effect"
-import * as Layer from "effect/Layer"
 import { SqlClient } from "effect/sql"
 import { Accounts } from "../../../../src/modules/accounts/Accounts.ts"
 import { Memory } from "../../../../src/modules/memory/Memory.ts"
@@ -12,7 +11,6 @@ import { People } from "../../../../src/modules/people/People.ts"
 import { PeopleStats } from "../../../../src/modules/people/PeopleStats.ts"
 import { Posting } from "../../../../src/modules/suggestions/Posting.ts"
 import { Suggestions } from "../../../../src/modules/suggestions/Suggestions.ts"
-import { BotInteractionsLive } from "../../../../src/modules/telegram/Bot.ts"
 import { TelegramActions } from "../../../../src/modules/telegram/TelegramActions.ts"
 import { Database } from "../../../../src/platform/db/Database.ts"
 import { accountInput } from "../../../fixtures/Accounts.ts"
@@ -24,7 +22,7 @@ import { savePosts } from "../../../utils/TestCaptures.ts"
 import { TestFeatures } from "../../../utils/TestFeatures.ts"
 import { asSuperuser } from "../../../utils/TestStores.ts"
 
-layer(BotInteractionsLive.pipe(Layer.provideMerge(TestFeatures)))("Telegram remote", (it) => {
+layer(TestFeatures)("Telegram remote", (it) => {
   it.effect("/waiting offers a reply for the person waiting on this account", () =>
     Effect.gen(function*() {
       const { thread, user } = yield* linkedUser

@@ -15,7 +15,7 @@ import { Notifications } from "../../../../src/modules/notifications/Notificatio
 import { notificationLog } from "../../../../src/modules/notifications/tables.ts"
 import { UserSettings } from "../../../../src/modules/settings/UserSettings.ts"
 import { AskChat } from "../../../../src/modules/telegram/AskChat.ts"
-import { runCommand } from "../../../../src/modules/telegram/Bot.ts"
+import { BotInteractionsLive, runCommand } from "../../../../src/modules/telegram/Bot.ts"
 import { Messenger } from "../../../../src/modules/telegram/Messenger.ts"
 import { telegramThreads } from "../../../../src/modules/telegram/tables.ts"
 import { TelegramLinks } from "../../../../src/modules/telegram/TelegramLinks.ts"
@@ -66,6 +66,7 @@ layer(TestFeatures)("TelegramLinks", (it) => {
         assert.include(JSON.stringify(messages), "Open Suggestions")
         assert.lengthOf(yield* db.select().from(telegramThreads).where(eq(telegramThreads.link, previous)), 0)
       }).pipe(
+        Effect.provide(Layer.fresh(BotInteractionsLive)),
         Effect.provide(TelegramLinks.layer),
         Effect.provide(Messenger.layer),
         Effect.provideService(InstalledSession, {
@@ -193,6 +194,7 @@ layer(TestFeatures)("TelegramLinks", (it) => {
         assert.deepStrictEqual(yield* press(choices[0]!.key), { handled: true })
         assert.include(sent.map((alert) => alert.summary).join("\n"), PRESSED.skipWhy)
       }).pipe(
+        Effect.provide(Layer.fresh(BotInteractionsLive)),
         Effect.provide(Layer.fresh(Notifications.layer)),
         Effect.provide(TelegramLinks.layer),
         Effect.provide(Messenger.layer),
