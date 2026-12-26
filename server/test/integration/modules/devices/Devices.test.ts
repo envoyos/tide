@@ -1,6 +1,6 @@
 import { assert, layer } from "@effect/vitest"
 import { eq, sql } from "drizzle-orm"
-import { Effect, Option } from "effect"
+import { Effect, Option, Redacted } from "effect"
 import { TestClock } from "effect/testing"
 import { DEVICE_LIMIT, Devices } from "../../../../src/modules/devices/Devices.ts"
 import { devicePairings } from "../../../../src/modules/devices/tables.ts"
@@ -28,9 +28,9 @@ layer(TestFeatures)("Owner credentials", (it) => {
 
         const { token, device } = result.success
         assert.match(token, /^tide_extension_/)
-        assert.strictEqual(Option.getOrThrow(yield* devices.live(token)).userId, user.id)
+        assert.strictEqual(Option.getOrThrow(yield* devices.live(Redacted.make(token))).userId, user.id)
         yield* devices.revoke(user.id, device.id, testClient)
-        assert.isTrue(Option.isNone(yield* devices.live(token)))
+        assert.isTrue(Option.isNone(yield* devices.live(Redacted.make(token))))
       }
     }))
 
@@ -53,10 +53,10 @@ layer(TestFeatures)("Owner credentials", (it) => {
       const devices = yield* Devices
       const { user } = yield* ownerFixture
       const { token } = yield* devices.create(user.id, { name: "Reader", scopes: ["read"] }, testClient)
-      assert.isTrue(Option.isSome(yield* devices.live(token)))
+      assert.isTrue(Option.isSome(yield* devices.live(Redacted.make(token))))
 
       yield* TestClock.adjust("31 days")
-      assert.isTrue(Option.isNone(yield* devices.live(token)))
+      assert.isTrue(Option.isNone(yield* devices.live(Redacted.make(token))))
     }))
 
   it.effect("a token in use renews itself, and the list drops a device a month after it stopped", () =>
@@ -69,7 +69,7 @@ layer(TestFeatures)("Owner credentials", (it) => {
       // Sixty days of use, each call within thirty days of the one before.
       for (const _ of [1, 2, 3]) {
         yield* TestClock.adjust("20 days")
-        assert.isTrue(Option.isSome(yield* devices.live(token)))
+        assert.isTrue(Option.isSome(yield* devices.live(Redacted.make(token))))
       }
       yield* devices.revoke(user.id, device.id, testClient)
       yield* TestClock.adjust("29 days")

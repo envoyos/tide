@@ -10,6 +10,7 @@ import * as Duration from "effect/Duration"
 import * as Effect from "effect/Effect"
 import * as Layer from "effect/Layer"
 import * as Option from "effect/Option"
+import * as Redacted from "effect/Redacted"
 import { createHash, randomBytes } from "node:crypto"
 import { typeid } from "typeid-js"
 import { Database, type Transaction } from "../../platform/db/Database.ts"
@@ -97,7 +98,7 @@ export class Devices extends Context.Service<Devices, {
    * The live device behind `token`; marks it used and renews it for 30 days, at most once a minute. Fails with
    * `DatabaseError` when the database can't answer, so a middleware can tell an outage from a bad token.
    */
-  readonly live: (token: string) => Effect.Effect<Option.Option<LiveDevice>, DatabaseError>
+  readonly live: (token: Redacted.Redacted) => Effect.Effect<Option.Option<LiveDevice>, DatabaseError>
 }>()("@envoyos/tide-server/Devices") {
   static readonly layer = Layer.effect(
     Devices,
@@ -250,10 +251,10 @@ export class Devices extends Context.Service<Devices, {
         if (revoked === 0) return yield* new NotFound({ resource: "device", id })
       })
 
-      const live = Effect.fn("Devices.live")(function*(token: string) {
+      const live = Effect.fn("Devices.live")(function*(token: Redacted.Redacted) {
         const now = yield* DateTime.now
         const [row] = yield* db.select().from(devices)
-          .where(and(eq(devices.tokenDigest, digest(token)), active(now)))
+          .where(and(eq(devices.tokenDigest, digest(Redacted.value(token))), active(now)))
 
         if (!row) return Option.none<LiveDevice>()
 

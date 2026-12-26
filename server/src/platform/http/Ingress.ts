@@ -9,7 +9,7 @@ import { sessionCookie } from "@envoyos/tide-domain/Auth"
 import { extensionId } from "@envoyos/tide-domain/Contract"
 import { ContractVersion, contractVersionHeader } from "@envoyos/tide-domain/ContractVersion"
 import { Unavailable } from "@envoyos/tide-domain/Errors"
-import { Effect, Schema, Stream } from "effect"
+import { Effect, Redacted, Schema, Stream } from "effect"
 import { HttpBody, HttpRouter, HttpServerRequest, HttpServerResponse } from "effect/http"
 import { fromString, toUUID } from "typeid-js"
 
@@ -134,7 +134,7 @@ export const ingress = (
         const revoked = Effect.gen(function*() {
           while (true) {
             yield* Effect.sleep("5 seconds")
-            const current = yield* Effect.result(devices.live(authorization.slice("Bearer ".length)))
+            const current = yield* Effect.result(devices.live(Redacted.make(authorization.slice("Bearer ".length))))
             // Nothing can revoke a device while the database is down: keep streaming and check again.
             if (current._tag === "Failure") {
               yield* Effect.logWarning("A streaming device couldn't be checked", current.failure)

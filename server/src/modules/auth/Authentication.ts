@@ -6,6 +6,7 @@ import * as Effect from "effect/Effect"
 import { HttpServerRequest } from "effect/http"
 import * as Layer from "effect/Layer"
 import * as Option from "effect/Option"
+import * as Redacted from "effect/Redacted"
 import { LiveCredentials } from "../../platform/http/Caller.ts"
 import { Devices } from "../devices/Devices.ts"
 import { Users } from "../users/Users.ts"
@@ -42,7 +43,7 @@ export const LiveCredentialsLive = Layer.effect(
       }
 
       if (!authorization?.startsWith("Bearer ")) return yield* new Unauthenticated()
-      const device = yield* devices.live(authorization.slice("Bearer ".length))
+      const device = yield* devices.live(Redacted.make(authorization.slice("Bearer ".length)))
       if (Option.isNone(device)) return yield* new Unauthenticated()
 
       return {
