@@ -33,6 +33,9 @@ export interface Positioned<A extends Placeable> {
   readonly column: number
 }
 
+/** The step a post moves by on the grid, in minutes. */
+export const SNAP_MINUTES = 15
+
 /** Rounds a minute offset to the nearest `snapMinutes` step. */
 export const snapToGrid = (minutes: number, snapMinutes: number): number =>
   Math.round(minutes / snapMinutes) * snapMinutes

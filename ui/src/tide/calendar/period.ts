@@ -5,6 +5,9 @@ import { addDays, format, isSameMonth, isSameYear, startOfDay, startOfWeek } fro
 
 import type { CalendarView } from "./model.ts"
 
+/** A day as a key: two times on one day share it. */
+export const dayKey = (date: Date): string => format(date, "yyyy-MM-dd")
+
 /** Days each view shows, and moves by. */
 export const DAYS_OF: Record<CalendarView, number> = { week: 7, "3day": 3, day: 1, agenda: 14 }
 

@@ -1,7 +1,7 @@
-import { format } from "date-fns"
 import { useCallback, useEffect, useState } from "react"
 
 import type { CalendarDraft } from "./model.ts"
+import { dayKey } from "./period.ts"
 import { firstSlot, type PlacementGrid, stepSlot } from "./placement.ts"
 
 /** A draft placed without a drag, and the slot it would take. */
@@ -9,8 +9,6 @@ export interface Placing {
   readonly draft: CalendarDraft
   readonly start: Date
 }
-
-const dayKey = (date: Date) => format(date, "yyyy-MM-dd")
 
 const CONTROLS =
   "button, a[href], select, summary, [role=button], [role=link], [role=tab], [role=radio], [role=menuitem]"
