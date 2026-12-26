@@ -1,7 +1,6 @@
 // Uploading: queueing what the recorder stamped, uploading it in batches, checking the token, and where uploads
 // stand. Its state lives in IndexedDB (`UploaderState`), so the service worker can stop at any time and pick up where
 // it was.
-import { EXTENSION_SCOPES } from "@envoyos/tide-domain/Auth"
 import type { PairingCode } from "@envoyos/tide-domain/devices/Pairing"
 import { numbers } from "@envoyos/tide-ui/format"
 import * as Clock from "effect/Clock"
@@ -16,8 +15,9 @@ import * as Semaphore from "effect/Semaphore"
 import type { CaptureRecord } from "../capture/PageRecord.ts"
 import { serverOrigin, type Settings, SettingsStore } from "../platform/Settings.ts"
 import type { StorageError } from "../platform/StorageError.ts"
-import type { Identity, PairOutcome, TestOutcome, UploadStatus } from "../protocol/Status.ts"
+import type { Identity, PairOutcome, UploadStatus } from "../protocol/Status.ts"
 import { BATCH_LIMITS, QUEUE_LIMIT_BYTES, retryDelay } from "./Batches.ts"
+import { deviceToken } from "./DeviceToken.ts"
 import { type PendingBatch, Queue } from "./Queue.ts"
 import { type Connection, Tide } from "./Tide.ts"
 import { type UploaderState, uploaderState } from "./UploaderState.ts"
@@ -73,39 +73,10 @@ export class Uploader extends Context.Service<Uploader, {
         const configured = yield* Ref.make("")
         const queue = yield* Queue
         const tide = yield* Tide
+        const { redeem, test } = yield* deviceToken
         const syncing = yield* Semaphore.make(1)
         const manifest = chrome.runtime.getManifest()
         const version = manifest.version_name ?? manifest.version
-
-        const test = Effect.fn("Uploader.test")(function*(connection: Connection) {
-          const client = yield* tide.client(connection)
-          return yield* client.devices.me().pipe(
-            Effect.map((identity): TestOutcome =>
-              !EXTENSION_SCOPES.every((scope) => identity.device.scopes.includes(scope)) ?
-                { connection: "rejected" } :
-                ({
-                  connection: "connected",
-                  identity: {
-                    userName: identity.user.name,
-                    deviceName: identity.device.name,
-                    scopes: identity.device.scopes,
-                    accounts: identity.accounts.map(({ handle, id, verified, xUserId }) => ({
-                      id,
-                      handle,
-                      verified,
-                      xUserId
-                    }))
-                  }
-                })
-            ),
-            Effect.catchTags({
-              ClientOutdated: () => Effect.succeed<TestOutcome>({ connection: "rejected" }),
-              Unauthenticated: () => Effect.succeed<TestOutcome>({ connection: "rejected" }),
-              Forbidden: () => Effect.succeed<TestOutcome>({ connection: "rejected" })
-            }),
-            Effect.catch(() => Effect.succeed<TestOutcome>({ connection: "unreachable" }))
-          )
-        })
 
         const check = Effect.fn("Uploader.check")(function*(id: string, connection: Connection) {
           const outcome = yield* test(connection)
@@ -373,18 +344,7 @@ export class Uploader extends Context.Service<Uploader, {
         })
 
         const pair = Effect.fn("Uploader.pair")(function*(serverUrl: string, code: PairingCode) {
-          const client = yield* tide.anonymous(serverUrl)
-          const redeemed = yield* client.pairing.pair({ payload: { code } }).pipe(
-            Effect.map((device) => device.token),
-            Effect.catchTags({
-              ClientOutdated: () => Effect.succeed<PairOutcome>({ outcome: "outdated" }),
-              NotFound: () => Effect.succeed<PairOutcome>({ outcome: "unknownCode" }),
-              Conflict: () => Effect.succeed<PairOutcome>({ outcome: "deviceLimit" }),
-              // Once an address has tried too many codes.
-              RateLimited: () => Effect.succeed<PairOutcome>({ outcome: "tooManyTries" })
-            }),
-            Effect.catch(() => Effect.succeed<PairOutcome>({ outcome: "unreachable" }))
-          )
+          const redeemed = yield* redeem(serverUrl, code)
           if (typeof redeemed !== "string") return redeemed
           // A token of a kind this build doesn't know.
           if (!redeemed.startsWith("tide_extension_")) return { outcome: "outdated" } satisfies PairOutcome
