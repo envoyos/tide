@@ -8,7 +8,7 @@ Keep the EnvoyOS and Tide checkouts side by side. From the EnvoyOS root, run the
 
 ```sh
 pnpm install --frozen-lockfile
-pnpm dev --app ../tide --full --seed
+pnpm dev --app ../tide --seed
 ```
 
 Enroll the owner on the printed Home URL, then open Tide from Home. The local HTTPS site uses real sessions and saves changes in Tide's database. Edit `web/src` or `ui/src` for live UI changes. For an isolated browser preview, run `pnpm preview` in Tide instead.
