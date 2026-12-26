@@ -132,10 +132,11 @@ const start = Effect.fn("Tide.start")(function*(url: string, pending?: Promise<R
 
   const watch = watchGrant(readIdentity(url), signedIn, session, {
     end: (reason) => {
+      // The tab shows again as soon as this returns, and never with the last owner's screen. The router goes with it, or
+      // it would follow the address to Home.
+      flushSync(() => root.render(<Access reason={reason} />))
       document.title = appName
       history.replaceState(null, "", "/")
-      // The tab shows again as soon as this returns, and never with the last owner's screen.
-      flushSync(() => root.render(<Access reason={reason} />))
     },
     reload: () => location.replace("/")
   })
