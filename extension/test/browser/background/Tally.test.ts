@@ -1,5 +1,6 @@
 import { assert, describe, it } from "@effect/vitest"
 import type { XUserId } from "@envoyos/tide-domain/Ids"
+import { PARSER_VERSION } from "@envoyos/tide-x/ParserVersion"
 import * as Effect from "effect/Effect"
 import { Tally } from "../../../src/background/Tally.ts"
 import type { CaptureRecord } from "../../../src/capture/PageRecord.ts"
@@ -18,6 +19,26 @@ const search = (rawQuery: string, viewerId = "42", at = capturedAt) =>
     capturedAt: at,
     viewerId: viewerId as XUserId
   }) as CaptureRecord
+
+// Marks the stored minutes as an earlier version of the parser's.
+const readByOlderParser = (name: string) =>
+  Effect.promise(() =>
+    new Promise<void>((resolve, reject) => {
+      const opening = indexedDB.open(name)
+      opening.onerror = () => reject(opening.error)
+      opening.onsuccess = () => {
+        const transaction = opening.result.transaction("minutes", "readwrite")
+        const minutes = transaction.objectStore("minutes")
+        const rows = minutes.getAll()
+        rows.onsuccess = () => rows.result.forEach((row) => minutes.put({ ...row, parser: PARSER_VERSION - 1 }))
+        transaction.onerror = () => reject(transaction.error)
+        transaction.oncomplete = () => {
+          opening.result.close()
+          resolve()
+        }
+      }
+    })
+  )
 
 describe("Tally", () => {
   it.effect("the same search twice in a day: two records, one search", () =>
@@ -66,6 +87,24 @@ describe("Tally", () => {
 
       assert.deepStrictEqual([row?.counts.records, row?.counts.failures, row?.counts.searches], [2, 1, 1])
     }).pipe(Effect.provide(freshTally())))
+
+  it.effect("a record an older parser couldn't read: no longer a failure, and still counted as a record", () => {
+    const name = `tide-tally-test-${crypto.randomUUID()}`
+    const unreadable = { kind: "seen", capturedAt, viewerId: "42" } as unknown as CaptureRecord
+    return Effect.gen(function*() {
+      const tally = yield* Tally
+      yield* tally.add([unreadable, search("tide")], null, 0)
+      yield* readByOlderParser(name)
+      const [before] = yield* tally.since(capturedAt)
+      yield* tally.add([unreadable], null, 0)
+      const [after] = yield* tally.since(capturedAt)
+
+      assert.deepStrictEqual(
+        [before, after].map((row) => [row?.counts.records, row?.counts.failures, row?.counts.searches]),
+        [[2, 0, 1], [3, 1, 1]]
+      )
+    }).pipe(Effect.provide(Tally.layerAt(name)))
+  })
 
   it.effect("a handle the page showed: kept for its account", () =>
     Effect.gen(function*() {

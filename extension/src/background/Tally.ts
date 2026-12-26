@@ -1,6 +1,7 @@
 // The counts the popup shows, kept in IndexedDB as records arrive: per X account and per minute, with each post,
 // person, article, medium, notification and search counted once a day per account. Independent of the queue and the
 // archive, so the numbers stay right whether records upload, stay local or neither.
+import { PARSER_VERSION } from "@envoyos/tide-x/ParserVersion"
 import * as Context from "effect/Context"
 import * as Effect from "effect/Effect"
 import * as Layer from "effect/Layer"
@@ -18,9 +19,15 @@ import {
 } from "../protocol/Counts.ts"
 import { type Contents, contentsOf } from "./Contents.ts"
 
+// `parser` read the minute's records; rows written before it was kept have none.
 interface MinuteRow extends MinuteCounts {
   readonly key: string
+  readonly parser?: number
 }
+
+// What an older parser couldn't read says nothing about what this one reads, so an update that fixes it clears it.
+const currentCounts = ({ counts, parser }: MinuteRow): Counts =>
+  parser === PARSER_VERSION ? counts : { ...counts, failures: 0, unknown: 0 }
 
 // Rows written before avatars were kept have no `avatarUrl`.
 interface ViewerRow {
@@ -117,13 +124,14 @@ export class Tally extends Context.Service<Tally, {
               const distinct: Partial<Counts> = Object.fromEntries(
                 KINDS.map((kind, at) => [kind, keyed[index]![at]!.filter((id) => counted.has(id)).length])
               )
-              const before = byMinute.get(key) ?? { key, minute, viewerId: record.viewerId, counts: NO_COUNTS }
+              const before = byMinute.get(key) ??
+                { key, minute, viewerId: record.viewerId, counts: NO_COUNTS, parser: PARSER_VERSION }
               byMinute.set(key, { ...before, counts: addCounts(addCounts(before.counts, contents.counts), distinct) })
             })
             const stored = await Promise.all([...byMinute.keys()].map((key) => result(minutes.get(key))))
             ;[...byMinute.values()].forEach((row, index) => {
               const before = stored[index] as MinuteRow | undefined
-              minutes.put(before === undefined ? row : { ...row, counts: addCounts(before.counts, row.counts) })
+              minutes.put(before === undefined ? row : { ...row, counts: addCounts(currentCounts(before), row.counts) })
             })
 
             // The account's own profile in a response names it best; the page's handle only when none did.
@@ -158,7 +166,11 @@ export class Tally extends Context.Service<Tally, {
             result(
               transaction.objectStore(MINUTES).getAll(IDBKeyRange.lowerBound(minuteKey(Math.floor(from / 60_000))))
             ))
-          return (rows as Array<MinuteRow>).map(({ counts, minute, viewerId }) => ({ minute, viewerId, counts }))
+          return (rows as Array<MinuteRow>).map((row) => ({
+            minute: row.minute,
+            viewerId: row.viewerId,
+            counts: currentCounts(row)
+          }))
         })
 
         const viewers = transact([VIEWERS], "readonly", async (transaction) => {
