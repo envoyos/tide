@@ -94,7 +94,7 @@ describe("ReviewDialog", () => {
       }
       return answer()
     })
-    const write = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue()
+    const write = vi.spyOn(navigator.clipboard, "writeText")
 
     await approve()
     await userEvent.keyboard("{Escape}")
