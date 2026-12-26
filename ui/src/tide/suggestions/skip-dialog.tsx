@@ -61,6 +61,8 @@ function ReasonChip({ reason, label, picked, onToggle }: {
 export interface SkipDialogProps extends FeedbackProps {
   /** Skips it with what was picked and written. The dialog closes once it resolves `true` (`Submit`). */
   readonly onSkip: Submit<SkipFeedback>
+  /** What it opens with: the feedback of a skip that failed after the dialog left the page. */
+  readonly initial?: SkipFeedback | undefined
   /** "Skip this reply", "Skip this post". */
   readonly title?: string
 }
@@ -71,7 +73,7 @@ export interface SkipDialogProps extends FeedbackProps {
  */
 export function SkipDialog({ open, onOpenChange, anchor, ...props }: SkipDialogProps) {
   const close = useCallback(() => onOpenChange(false), [onOpenChange])
-  // The content leaves the page while closed, so each opening starts afresh.
+  // The content leaves the page while closed, so each opening starts from `initial`.
   return (
     <FeedbackPopover
       open={open}
@@ -84,12 +86,11 @@ export function SkipDialog({ open, onOpenChange, anchor, ...props }: SkipDialogP
   )
 }
 
-function SkipBody({ onSkip, onClose }: {
-  readonly onSkip: SkipDialogProps["onSkip"]
+function SkipBody({ onSkip, initial, onClose }: Pick<SkipDialogProps, "onSkip" | "initial"> & {
   readonly onClose: () => void
 }) {
-  const [picked, setPicked] = useState<ReadonlyArray<SkipReason>>([])
-  const [why, setWhy] = useState("")
+  const [picked, setPicked] = useState<ReadonlyArray<SkipReason>>(initial?.reasons ?? [])
+  const [why, setWhy] = useState(initial?.note ?? "")
   const whyId = useId()
   const chips = useRef<HTMLFieldSetElement>(null)
   useEffect(() => chips.current?.querySelector("button")?.focus(), [])

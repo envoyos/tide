@@ -29,6 +29,7 @@ import { flushSync } from "react-dom"
 import { askSheetAtom } from "../atoms/askSheet.ts"
 import { draftImagesAtom, removeImageAtom, uploadImageAtom } from "../atoms/draftImages.ts"
 import { targetOfAtom } from "../atoms/posts.ts"
+import { unsentSkipAtom } from "../atoms/suggestions.ts"
 import { useAccountRef } from "../hooks/useAccountRef.ts"
 import { useIsolatedWrite } from "../hooks/useIsolatedWrite.ts"
 import { useSuggestionMoves } from "../hooks/useSuggestionMoves.ts"
@@ -166,10 +167,14 @@ export function SuggestionRowWithMoves(
     return schedule(at)
   }, [away, schedule])
 
+  const unsent = useAtomValue(unsentSkipAtom(id))
   const skipWith = useCallback((feedback: SkipFeedback) => {
     away("skipped")
-    return skip(feedback)
-  }, [away, skip])
+    return skip(feedback).then((skipped) => {
+      registry.set(unsentSkipAtom(id), skipped ? undefined : feedback)
+      return skipped
+    })
+  }, [away, id, registry, skip])
 
   const save = useCallback((draft: Draft) =>
     edit(draft).then((saved) => {
@@ -228,7 +233,7 @@ export function SuggestionRowWithMoves(
           title={isOriginal(suggestion.kind) ? "Schedule it" : "Schedule a reminder"}
         />
       )}
-      {open === "skip" && <SkipDialog anchor={anchor} open onOpenChange={toggle} onSkip={skipWith} />}
+      {open === "skip" && <SkipDialog anchor={anchor} open onOpenChange={toggle} onSkip={skipWith} initial={unsent} />}
       {open === "note" && (
         <NoteDialog
           anchor={anchor}

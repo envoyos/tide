@@ -3,8 +3,9 @@
  * @stability unstable
  * @since 0.0.1
  */
-import type { AccountId } from "@envoyos/tide-domain/Ids"
+import type { AccountId, SuggestionId } from "@envoyos/tide-domain/Ids"
 import type { Suggestion } from "@envoyos/tide-domain/suggestions/Suggestion"
+import type { SkipFeedback } from "@envoyos/tide-ui/tide/suggestions/skip-dialog"
 import * as Effect from "effect/Effect"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import * as Atom from "effect/reactivity/Atom"
@@ -93,6 +94,17 @@ export const moveSuggestionAtom = (account: AccountId) =>
       { reactivityKeys: [suggestionsReactivityKey, planReactivityKey] }
     )
   })
+
+/**
+ * Why the owner skipped a suggestion, while the server hasn't taken it; `undefined` otherwise. A skip takes the row and
+ * its dialog off the page at once, so a failed one keeps what was picked and written here for the row that comes back.
+ * @stability unstable
+ * @category atoms
+ * @since 0.0.1
+ */
+export const unsentSkipAtom = Atom.family((_: SuggestionId) =>
+  Atom.make<SkipFeedback | undefined>(undefined).pipe(Atom.keepAlive)
+)
 
 /**
  * Every open suggestion of the accounts shown, in one list; a failure of any account's list fails it.

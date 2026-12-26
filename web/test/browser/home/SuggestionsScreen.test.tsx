@@ -5,7 +5,7 @@ import { PreferenceContext } from "@envoyos/react/Preferences"
 import { createMemoryHistory, createRootRoute, createRouter, RouterProvider } from "@tanstack/react-router"
 import * as AtomRegistry from "effect/reactivity/AtomRegistry"
 import { act } from "react"
-import { page } from "vitest/browser"
+import { page, userEvent } from "vitest/browser"
 
 import type { HomeSearch } from "../../../src/features/home/model/search.ts"
 import { SuggestionsScreen } from "../../../src/features/home/screens/SuggestionsScreen.tsx"
@@ -43,10 +43,17 @@ const keptStore = () => {
 
 const PREFERENCES = { values: {}, set: () => {} }
 
-const render = async (store: PreviewStore, search: HomeSearch) => {
+const render = async (
+  store: PreviewStore,
+  search: HomeSearch,
+  answer?: (request: Request) => Promise<Response> | undefined
+) => {
   const api = mockApi(store)
   disposals.push(() => api.dispose())
-  vi.stubGlobal("fetch", (input: RequestInfo | URL, init?: RequestInit) => api.handler(new Request(input, init)))
+  vi.stubGlobal("fetch", (input: RequestInfo | URL, init?: RequestInit) => {
+    const request = new Request(input, init)
+    return answer?.(request) ?? api.handler(request)
+  })
   const registry = AtomRegistry.make()
   registry.set(apiConnectionAtom, { origin: "http://tide.test", csrf: "csrf" })
   const router = createRouter({
@@ -77,5 +84,30 @@ describe("SuggestionsScreen", () => {
     await render(keptStore(), { show: "kept" })
 
     await expect.element(page.getByText("Kept for later", { exact: false }), { timeout: 5_000 }).toBeVisible()
+  })
+  it("a skip that fails keeps its reasons and note for the next try", async () => {
+    let fail = () => {}
+    const refused = new Promise<Response>((_, reject) => {
+      fail = () => reject(new TypeError("Failed to fetch"))
+    })
+    await render(
+      keptStore(),
+      { show: "kept" },
+      (request) => request.url.endsWith("/skip") ? refused : undefined
+    )
+    const row = page.getByRole("article")
+    const dialog = page.getByRole("dialog")
+
+    await userEvent.click(row.getByRole("button", { name: "Skip" }))
+    await userEvent.click(dialog.getByRole("button", { name: "Too long" }))
+    await userEvent.fill(dialog.getByRole("textbox"), "Half as long.")
+    await userEvent.click(dialog.getByRole("button", { name: "Skip" }))
+    // The row leaves with its dialog before the server answers, and comes back once it fails.
+    await expect.element(row).not.toBeInTheDocument()
+    fail()
+
+    await userEvent.click(row.getByRole("button", { name: "Skip" }))
+    await expect.element(dialog.getByRole("textbox")).toHaveValue("Half as long.")
+    await expect.element(dialog.getByRole("button", { name: "Too long" })).toHaveAttribute("aria-pressed", "true")
   })
 })

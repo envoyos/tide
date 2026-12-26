@@ -41,6 +41,11 @@ const KEPT_AS_IT_WAS: Readonly<Partial<Record<SuggestionMove["_tag"], string>>> 
   Note: "Your note is still here."
 }
 
+const keptAsItWas = (move: SuggestionMove) =>
+  move._tag === "Skip" && (move.reasons.length > 0 || move.note !== undefined)
+    ? "It's back where it was, with your reasons."
+    : KEPT_AS_IT_WAS[move._tag] ?? "It's back where it was."
+
 /**
  * Every move on a suggestion, as a row, the calendar, a person's page or Ask offers them.
  * @stability unstable
@@ -90,7 +95,7 @@ export function useSuggestionMoves(suggestion: Suggestion, account: Account, tim
       haptic("error")
       toast.error({
         title: FAILED[next._tag],
-        description: `${KEPT_AS_IT_WAS[next._tag] ?? "It's back where it was."} ${AGAIN}`
+        description: `${keptAsItWas(next)} ${AGAIN}`
       })
       return undefined
     }), [haptic, move])
