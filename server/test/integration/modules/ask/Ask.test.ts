@@ -5,6 +5,7 @@ import { type ConversationId, type UserId, XPostId, XUserId } from "@envoyos/tid
 import * as Effect from "effect/Effect"
 import * as Stream from "effect/Stream"
 import { Ask, SAY } from "../../../../src/modules/ask/Ask.ts"
+import { AskSubjects } from "../../../../src/modules/ask/AskSubjects.ts"
 import { Conversations } from "../../../../src/modules/ask/Conversations.ts"
 import { Screenshots } from "../../../../src/modules/ask/Screenshots.ts"
 import { UserSettings } from "../../../../src/modules/settings/UserSettings.ts"
@@ -127,5 +128,16 @@ layer(TestFeatures)("Ask", (it) => {
       yield* (yield* CoreFiles).send(upload, IMAGE)
       assert.deepStrictEqual(yield* down(screenshots.confirm(user.id, upload.mediaId)), unavailable)
       yield* screenshots.confirm(user.id, upload.mediaId)
+
+      // Ask says storage is down instead of blaming the screenshot.
+      const subject = { _tag: "Screenshot", mediaId: upload.mediaId } as const
+      const reading = yield* Effect.sync(() => (outage.down = true)).pipe(
+        Effect.andThen((yield* AskSubjects).read(user.id, subject)),
+        Effect.ensuring(Effect.sync(() => (outage.down = false)))
+      )
+      assert.deepStrictEqual(reading, {
+        _tag: "Answer",
+        words: "Screenshots can't be opened right now. Try again in a moment, or paste the post's text."
+      })
     }))
 })

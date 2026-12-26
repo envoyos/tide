@@ -91,9 +91,7 @@ export class AskAngles extends Context.Service<AskAngles, {
           },
           { dryRun: false, conversationId }
         )
-        const kept = yield* suggestions.keep(userId, OWNER, suggestion.id).pipe(
-          Effect.catchTag("NotFound", Effect.die)
-        )
+        const kept = yield* suggestions.keep(userId, OWNER, suggestion.id)
         return new KeptAngle({ suggestion: kept, intentUrl: options.open ? intentUrl(draft, target) : null })
       })
 

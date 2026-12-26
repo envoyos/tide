@@ -226,6 +226,15 @@ export const STILL_ANSWERING = "Still answering your last message."
 export const SEND_A_PHOTO = "Send it as a photo under 5 MB."
 
 /**
+ * A photo that couldn't be fetched or stored just now: nothing is wrong with the photo.
+ *
+ * @stability unstable
+ * @category replies
+ * @since 0.1.0
+ */
+export const PHOTO_LATER = "I couldn't get that photo just now. Send it again in a moment."
+
+/**
  * An angle from a chat, as its own message: its text, then why, in italics.
  *
  * @stability unstable

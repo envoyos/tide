@@ -22,6 +22,8 @@ import { telegramThreads } from "./tables.ts"
 import { TelegramActions } from "./TelegramActions.ts"
 import { TelegramLinks } from "./TelegramLinks.ts"
 
+const CONVERSATION_GONE = "That conversation or account is gone. Send /app tide ask to start again."
+
 interface Turn {
   readonly thread: ChatThread.ChatThread
   readonly userId: UserId
@@ -97,7 +99,7 @@ export class AskChat extends Context.Service<AskChat, {
         }
         const found = yield* conversationOf(input).pipe(Effect.option)
         if (Option.isNone(found)) {
-          yield* say("That conversation or account is gone. Send /app tide ask to start again.")
+          yield* say(CONVERSATION_GONE)
           return
         }
         const { id: conversationId, subject } = found.value
@@ -107,16 +109,17 @@ export class AskChat extends Context.Service<AskChat, {
           messages: [{ id: randomUUID(), role: "user", content: input.text }],
           tools: [],
           context: []
-        }).pipe(Effect.option)
-        if (Option.isNone(run)) {
-          yield* say(STILL_ANSWERING)
+        }).pipe(Effect.result)
+        if (run._tag === "Failure") {
+          // The message's length was checked above, so the only request refused is one sent while a turn runs.
+          yield* say(run.failure._tag === "NotFound" ? CONVERSATION_GONE : STILL_ANSWERING)
           return
         }
 
         yield* remember(input.userId, conversationId)
         const angles: Array<typeof AnglesEvent.Type["angles"][number]> = []
         const failed: Array<string> = []
-        const deltas = run.value.pipe(
+        const deltas = run.success.pipe(
           Stream.tap((event: AgUiSchema.Event) =>
             Effect.sync(() => {
               if (event.type === "CUSTOM" && event.name === ANGLES_EVENT) {

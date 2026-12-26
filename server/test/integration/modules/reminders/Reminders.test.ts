@@ -366,7 +366,7 @@ layer(TestFeatures)("Reminders", (it) => {
         ])
       }))
 
-    it.effect("another user's reminder: null, and nothing changes for its owner", () =>
+    it.effect("another user's reminder: NotFound, and nothing changes for its owner", () =>
       Effect.gen(function*() {
         const lifecycle = yield* Suggestions
         const reminders = yield* Reminders
@@ -383,68 +383,12 @@ layer(TestFeatures)("Reminders", (it) => {
         yield* lifecycle.schedule(owner.id, ME, made.id, DateTime.makeUnsafe(MINUTE))
         const [pending] = yield* reminders.ofSuggestion(owner.id, made.id)
 
-        const at = yield* reminders.move(other.id, pending!.id, "hour")
+        const refused = yield* Effect.flip(reminders.move(other.id, pending!.id, "hour"))
 
-        assert.strictEqual(at, null)
+        assert.strictEqual(refused._tag, "NotFound")
         assert.deepStrictEqual((yield* reminders.ofSuggestion(owner.id, made.id)).map((reminder) => reminder.status), [
           "pending"
         ])
-      }))
-  })
-
-  describe("skip", () => {
-    it.effect("a reminder's draft: dismissed with the reason, and the reminder cancelled", () =>
-      Effect.gen(function*() {
-        const lifecycle = yield* Suggestions
-        const reminders = yield* Reminders
-        const { user } = yield* linkedUser
-        const account = yield* (yield* Accounts).create(user.id, accountInput("sample123"))
-        const made = (yield* lifecycle.create(
-          user.id,
-          ME,
-          { account: account.id, kind: "post", draft: { kind: "post", text: "Typed errors" } },
-          { dryRun: false }
-        )).suggestion
-        yield* lifecycle.keep(user.id, ME, made.id)
-        yield* lifecycle.schedule(user.id, ME, made.id, DateTime.makeUnsafe(MINUTE))
-        const [pending] = yield* reminders.ofSuggestion(user.id, made.id)
-
-        const skipped = yield* reminders.skip(user.id, pending!.id, "tooLate")
-        const { events, suggestion } = yield* lifecycle.get(user.id, made.id)
-
-        assert.strictEqual(skipped, true)
-        assert.deepStrictEqual(
-          [suggestion.status, events.at(-1)?.data],
-          ["skipped", {
-            kind: "skipped",
-            reasons: ["tooLate"],
-            note: null
-          }]
-        )
-        assert.strictEqual((yield* reminders.ofSuggestion(user.id, made.id))[0]!.status, "cancelled")
-      }))
-
-    it.effect("another user's reminder: false, and its draft stays scheduled", () =>
-      Effect.gen(function*() {
-        const lifecycle = yield* Suggestions
-        const reminders = yield* Reminders
-        const owner = (yield* linkedUser).user
-        const other = (yield* linkedUser).user
-        const account = yield* (yield* Accounts).create(owner.id, accountInput("sample123"))
-        const made = (yield* lifecycle.create(
-          owner.id,
-          ME,
-          { account: account.id, kind: "post", draft: { kind: "post", text: "Typed errors" } },
-          { dryRun: false }
-        )).suggestion
-        yield* lifecycle.keep(owner.id, ME, made.id)
-        yield* lifecycle.schedule(owner.id, ME, made.id, DateTime.makeUnsafe(MINUTE))
-        const [pending] = yield* reminders.ofSuggestion(owner.id, made.id)
-
-        const skipped = yield* reminders.skip(other.id, pending!.id, "other")
-
-        assert.strictEqual(skipped, false)
-        assert.strictEqual((yield* lifecycle.get(owner.id, made.id)).suggestion.status, "scheduled")
       }))
   })
 

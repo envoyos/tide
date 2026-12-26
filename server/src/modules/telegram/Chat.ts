@@ -1,7 +1,7 @@
 import { MAX_MESSAGE_LENGTH } from "@envoyos/tide-domain/ask/Conversation"
 import { postIdOfLink } from "@envoyos/tide-domain/ask/Subjects"
 import type { UserId } from "@envoyos/tide-domain/Ids"
-import { SEND_A_PHOTO } from "@envoyos/tide-domain/telegram/Messages"
+import { PHOTO_LATER, SEND_A_PHOTO } from "@envoyos/tide-domain/telegram/Messages"
 import type * as ChatThread from "effect/chat/ChatThread"
 import * as Effect from "effect/Effect"
 import * as Option from "effect/Option"
@@ -11,6 +11,13 @@ import { Messenger } from "./Messenger.ts"
 
 /** @internal */
 export const NOT_LINKED = "Connect Telegram in Console to use Tide."
+
+// Why a photo wasn't stored: no room for it, not a photo Tide takes, or storage down.
+const UNSAVED = {
+  Conflict: "Your storage is full. Remove a file before sending another photo.",
+  InvalidRequest: SEND_A_PHOTO,
+  Unavailable: PHOTO_LATER
+} as const
 
 /**
  * Text continues the conversation. A photo or a post link starts a new one.
@@ -35,19 +42,16 @@ export const askMessage = Effect.fn("Tide.Telegram.ask")(function*(
   }
 
   if (photo) {
-    const bytes = yield* Effect.option(photo)
-    if (Option.isNone(bytes)) {
-      yield* say(SEND_A_PHOTO)
+    const bytes = yield* Effect.result(photo)
+    if (bytes._tag === "Failure") {
+      yield* Effect.logWarning("A Telegram photo couldn't be downloaded", bytes.failure)
+      yield* say(PHOTO_LATER)
       return
     }
     const screenshots = yield* Screenshots
-    const saved = yield* Effect.result(screenshots.put(userId, bytes.value))
+    const saved = yield* Effect.result(screenshots.put(userId, bytes.success))
     if (saved._tag === "Failure") {
-      yield* say(
-        saved.failure._tag === "Conflict"
-          ? "Your storage is full. Remove a file before sending another photo."
-          : SEND_A_PHOTO
-      )
+      yield* say(UNSAVED[saved.failure._tag])
       return
     }
     return yield* ask.turn({

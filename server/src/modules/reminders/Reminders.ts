@@ -1,7 +1,7 @@
-import type { Unavailable } from "@envoyos/tide-domain/Errors"
+import { type Conflict, NotFound, type Unavailable } from "@envoyos/tide-domain/Errors"
 import type { Origin } from "@envoyos/tide-domain/Origin"
 import { mediaOf, partTexts, textOf } from "@envoyos/tide-domain/suggestions/Draft"
-import { effectiveDraft, type SkipReason } from "@envoyos/tide-domain/suggestions/Lifecycle"
+import { effectiveDraft } from "@envoyos/tide-domain/suggestions/Lifecycle"
 import type { Suggestion } from "@envoyos/tide-domain/suggestions/Suggestion"
 
 import type { MediaId, ReminderId, SuggestionId, UserId } from "@envoyos/tide-domain/Ids"
@@ -67,12 +67,14 @@ export class Reminders extends Context.Service<Reminders, {
   >
   /** The suggestion of one of the user's reminders, `null` when it isn't theirs. */
   readonly suggestionOf: (userId: UserId, id: ReminderId) => Effect.Effect<SuggestionId | null>
-  /** The reminder again later: in an hour, or at its time tomorrow. The time it moved to, `null` when it can't. */
-  readonly move: (userId: UserId, id: ReminderId, to: "hour" | "tomorrow") => Effect.Effect<DateTime.Utc | null>
-  /** The reminder's draft skipped with a reason; `false` when it can't be. */
-  readonly skip: (userId: UserId, id: ReminderId, reason: SkipReason) => Effect.Effect<boolean>
-  /** The reminder's draft posted, as the owner says, its post found later; `false` when it can't be. */
-  readonly posted: (userId: UserId, id: ReminderId) => Effect.Effect<boolean>
+  /** The reminder again later: in an hour, or at its time tomorrow. The time it moved to. */
+  readonly move: (
+    userId: UserId,
+    id: ReminderId,
+    to: "hour" | "tomorrow"
+  ) => Effect.Effect<DateTime.Utc, NotFound | Conflict>
+  /** The reminder's draft posted, as the owner says, its post found later. */
+  readonly posted: (userId: UserId, id: ReminderId) => Effect.Effect<void, NotFound | Conflict>
   /** A time as the user's clock reads it: `14:30`, `tomorrow at 09:00`. */
   readonly timeLabel: (userId: UserId, at: DateTime.Utc) => Effect.Effect<string>
 }>()("@envoyos/tide-server/Reminders") {
@@ -235,7 +237,7 @@ export class Reminders extends Context.Service<Reminders, {
 
       const move = Effect.fn("Reminders.move")(function*(userId: UserId, id: ReminderId, to: "hour" | "tomorrow") {
         const reminder = yield* find(userId, id)
-        if (reminder === undefined) return null
+        if (reminder === undefined) return yield* new NotFound({ resource: "reminder", id })
         const now = yield* DateTime.now
         const tomorrow = DateTime.add(reminder.at, { days: 1 })
         const at = to === "hour"
@@ -243,39 +245,21 @@ export class Reminders extends Context.Service<Reminders, {
           : DateTime.isGreaterThan(tomorrow, now)
           ? tomorrow
           : DateTime.add(now, { days: 1 })
-        const moved = yield* suggestions.schedule(userId, BY_OWNER, reminder.suggestionId, at).pipe(
-          Effect.option
-        )
-        return Option.isSome(moved) ? at : null
+        yield* suggestions.schedule(userId, BY_OWNER, reminder.suggestionId, at)
+        return at
       })
-
-      const skip = Effect.fn("Reminders.skip")(
-        function*(userId: UserId, id: ReminderId, reason: SkipReason) {
-          const reminder = yield* find(userId, id)
-          if (reminder === undefined) return false
-          const skipped = yield* suggestions.skip(
-            userId,
-            BY_OWNER,
-            reminder.suggestionId,
-            [reason],
-            undefined
-          ).pipe(Effect.option)
-          return Option.isSome(skipped)
-        }
-      )
 
       const posted = Effect.fn("Reminders.posted")(function*(userId: UserId, id: ReminderId) {
         const reminder = yield* find(userId, id)
-        if (reminder === undefined) return false
-        const done = yield* posting.post(userId, BY_OWNER, reminder.suggestionId, {
+        if (reminder === undefined) return yield* new NotFound({ resource: "reminder", id })
+        yield* posting.post(userId, BY_OWNER, reminder.suggestionId, {
           postId: null,
           postedAt: null,
           match: { by: "owner", similarity: null, confidence: "sure" }
-        }).pipe(Effect.option)
-        return Option.isSome(done)
+        })
       })
 
-      return Reminders.of({ ofSuggestion, slot, deliver, render, suggestionOf, move, skip, posted, timeLabel })
+      return Reminders.of({ ofSuggestion, slot, deliver, render, suggestionOf, move, posted, timeLabel })
     })
   )
 }

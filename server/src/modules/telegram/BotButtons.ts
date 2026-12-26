@@ -124,18 +124,15 @@ export class BotButtons extends Context.Service<BotButtons, {
               const id = action.reminderId
               const rendered = yield* reminders.render(userId, id)
               if (rendered === null) return yield* edit(click, reminderOutcome({ _tag: "Gone" }))
-              const outcome = Effect.fnUntraced(function*() {
+              const outcome = yield* Effect.gen(function*() {
                 if (action._tag === "reminderPosted") {
-                  return (yield* reminders.posted(userId, id))
-                    ? reminderOutcome({ _tag: "Posted" })
-                    : reminderOutcome({ _tag: "Gone" })
+                  yield* reminders.posted(userId, id)
+                  return reminderOutcome({ _tag: "Posted" })
                 }
                 const at = yield* reminders.move(userId, id, action._tag === "reminderLater" ? "hour" : "tomorrow")
-                return at === null
-                  ? reminderOutcome({ _tag: "Gone" })
-                  : reminderOutcome({ _tag: "Moved", time: yield* reminders.timeLabel(userId, at) })
-              })
-              return yield* edit(click, `${rendered.markdown}\n\n_${yield* outcome()}_`)
+                return reminderOutcome({ _tag: "Moved", time: yield* reminders.timeLabel(userId, at) })
+              }).pipe(Effect.catchIf(isGone, () => Effect.succeed(reminderOutcome({ _tag: "Gone" }))))
+              return yield* edit(click, `${rendered.markdown}\n\n_${outcome}_`)
             }
             case "matchYes":
               yield* posting.confirmPost(userId, OWNER, action.suggestionId, action.postId)

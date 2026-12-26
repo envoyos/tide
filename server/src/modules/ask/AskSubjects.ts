@@ -15,6 +15,7 @@ const THREAD_POSTS = 12
 
 const UNSEEN = "I haven't seen this post yet. Send a screenshot or paste its text."
 const UNREADABLE = "I couldn't read that screenshot. Paste the post's text instead."
+const READ_LATER = "Screenshots can't be opened right now. Try again in a moment, or paste the post's text."
 
 /**
  * What a subject came to: the post from X as the model reads it (with its author when known), or an answer in words.
@@ -26,6 +27,8 @@ const UNREADABLE = "I couldn't read that screenshot. Paste the post's text inste
 export type SubjectReading =
   | { readonly _tag: "Read"; readonly text: string; readonly author: XUserId | null }
   | { readonly _tag: "Answer"; readonly words: string }
+
+const answer = (words: string) => ({ _tag: "Answer", words }) as const
 
 const wrap = (card: PostCard, role: string) =>
   `<x_post author="@${
@@ -62,14 +65,14 @@ export class AskSubjects extends Context.Service<AskSubjects, {
 
       const post = Effect.fnUntraced(function*(userId: UserId, postId: XPostId) {
         const thread = yield* library.thread(userId, postId).pipe(Effect.option)
-        if (Option.isNone(thread)) return { _tag: "Answer", words: UNSEEN } as const
+        if (Option.isNone(thread)) return answer(UNSEEN)
         // The library page is chronological. A late reply and its parents can fall outside it.
         const known = new Map<string, PostCard>(thread.value.posts.map((card) => [card.post.id, card]))
         const lookup = Effect.fnUntraced(function*(id: XPostId) {
           return known.get(id) ?? (yield* cards.cards(userId, [id])).get(id)
         })
         const subject = yield* lookup(postId)
-        if (subject === undefined) return { _tag: "Answer", words: UNSEEN } as const
+        if (subject === undefined) return answer(UNSEEN)
         const included = new Set([postId])
         const context: Array<string> = []
         let parentId = subject.post.replyTo?.postId
@@ -103,7 +106,7 @@ export class AskSubjects extends Context.Service<AskSubjects, {
           case "Post":
           case "Link": {
             const postId = postIdOf(subject)
-            return postId === null ? { _tag: "Answer", words: UNSEEN } as const : yield* post(userId, postId)
+            return postId === null ? answer(UNSEEN) : yield* post(userId, postId)
           }
           case "Text":
             return {
@@ -112,18 +115,26 @@ export class AskSubjects extends Context.Service<AskSubjects, {
               author: null
             } as const
           case "Screenshot": {
-            const outcome = yield* screenshots.read(userId, subject.mediaId).pipe(Effect.option)
-            if (Option.isNone(outcome)) return { _tag: "Answer", words: UNREADABLE } as const
-            if (outcome.value._tag === "Skipped") {
-              const { check } = outcome.value
+            const outcome = yield* screenshots.read(userId, subject.mediaId).pipe(
+              Effect.catchTags({
+                NotFound: () => Effect.succeed(answer(UNREADABLE)),
+                Unavailable: () => Effect.succeed(answer(READ_LATER))
+              }),
+              Effect.catch((error) =>
+                Effect.as(Effect.logWarning("The model couldn't read a screenshot", error), answer(UNREADABLE))
+              )
+            )
+            if (outcome._tag === "Answer") return outcome
+            if (outcome._tag === "Skipped") {
+              const { check } = outcome
               const words = check._tag === "Off" ?
                 "Turn on Reading screenshots in Settings → AI usage or paste the text." :
                 check.until === "nextMonth"
                 ? "This month’s AI budget is spent."
                 : "Today’s AI budget is spent."
-              return { _tag: "Answer", words } as const
+              return answer(words)
             }
-            const shot = outcome.value.value
+            const shot = outcome.value
             const quoted = shot.quoted === undefined ? "" : `\n\nQuoting: ${shot.quoted}`
             return {
               _tag: "Read",

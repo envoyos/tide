@@ -1,19 +1,18 @@
 import { assert, describe, layer } from "@effect/vitest"
+import { IssuerUnavailable } from "@envoyos/runtime/Installed"
 import { DeviceId } from "@envoyos/tide-domain/Ids"
 import { PAUSE_HOW } from "@envoyos/tide-domain/notifications/Messages"
-import { ASK_WHAT, SEND_A_PHOTO } from "@envoyos/tide-domain/telegram/Messages"
+import { ASK_WHAT, PHOTO_LATER, SEND_A_PHOTO } from "@envoyos/tide-domain/telegram/Messages"
 import * as Chat from "effect/chat/Chat"
 import * as ChatTest from "effect/chat/ChatTest"
 import * as DateTime from "effect/DateTime"
 import * as Effect from "effect/Effect"
-import * as Layer from "effect/Layer"
 import { Conversations } from "../../../../src/modules/ask/Conversations.ts"
 import { Memory } from "../../../../src/modules/memory/Memory.ts"
 import { Reminders } from "../../../../src/modules/reminders/Reminders.ts"
 import { UserSettings } from "../../../../src/modules/settings/UserSettings.ts"
 import { Suggestions } from "../../../../src/modules/suggestions/Suggestions.ts"
-import { BotInteractionsLive } from "../../../../src/modules/telegram/Bot.ts"
-import { NOT_LINKED } from "../../../../src/modules/telegram/Chat.ts"
+import { askMessage, NOT_LINKED } from "../../../../src/modules/telegram/Chat.ts"
 import { TelegramActions } from "../../../../src/modules/telegram/TelegramActions.ts"
 import { TelegramLinks } from "../../../../src/modules/telegram/TelegramLinks.ts"
 import { Users } from "../../../../src/modules/users/Users.ts"
@@ -21,11 +20,12 @@ import { botSays, directThread, linkedUser, LINKER, scheduledPost, sendInChat } 
 import { RecordedModel } from "../../../utils/RecordedModel.ts"
 import { TestFeatures } from "../../../utils/TestFeatures.ts"
 import { IMAGE } from "../../../utils/TestHttp.ts"
+import { StorageOutage } from "../../../utils/TestStores.ts"
 
 const MINUTE = 60_000
 const HOUR = 60 * MINUTE
 
-layer(BotInteractionsLive.pipe(Layer.provideMerge(TestFeatures)))("Bot", (it) => {
+layer(TestFeatures)("Bot", (it) => {
   describe("/tide", () => {
     it.effect("a chat that is not linked: how to link one", () =>
       Effect.gen(function*() {
@@ -180,6 +180,25 @@ layer(BotInteractionsLive.pipe(Layer.provideMerge(TestFeatures)))("Bot", (it) =>
         assert.deepStrictEqual((yield* (yield* Conversations).list(user.id, {})).items, [])
       }))
 
+    it.effect("a photo that can't be fetched or stored just now: send it again, and no conversation", () =>
+      Effect.gen(function*() {
+        const chat = yield* ChatTest.ChatTest
+        const outage = yield* StorageOutage
+        const { thread, user } = yield* linkedUser
+
+        yield* askMessage(thread, user.id, "", Effect.fail(new IssuerUnavailable()))
+        yield* Effect.sync(() => (outage.down = true)).pipe(
+          Effect.andThen(sendInChat(user.id, thread, { command: "ask", text: "" }, IMAGE)),
+          Effect.ensuring(Effect.sync(() => (outage.down = false)))
+        )
+
+        assert.deepStrictEqual((yield* chat.messages(thread)).map((message) => message.text), [
+          PHOTO_LATER,
+          PHOTO_LATER
+        ])
+        assert.deepStrictEqual((yield* (yield* Conversations).list(user.id, {})).items, [])
+      }))
+
     it.effect("Use on an angle keeps the text on the only account and opens no post itself", () =>
       Effect.gen(function*() {
         const chat = yield* ChatTest.ChatTest
@@ -274,6 +293,24 @@ layer(BotInteractionsLive.pipe(Layer.provideMerge(TestFeatures)))("Bot", (it) =>
             Effect.map((error) => error._tag === "NoSuchElement")
           )
         )
+      }))
+
+    it.effect("Posted once the post was skipped elsewhere: no longer scheduled, and nothing changes", () =>
+      Effect.gen(function*() {
+        const chat = yield* ChatTest.ChatTest
+        const reminders = yield* Reminders
+        const suggestions = yield* Suggestions
+        const { thread, user } = yield* linkedUser
+        const { reminder, suggestion } = yield* scheduledPost(user.id, "Typed errors", DateTime.makeUnsafe(MINUTE))
+        yield* reminders.deliver(user.id, reminder.id)
+        const [message] = yield* chat.messages(thread)
+        yield* suggestions.skip(user.id, { kind: "owner" }, suggestion.id, ["notNow"], undefined)
+
+        yield* chat.interact(yield* chat.click(message!.id, "rp", { userId: LINKER }))
+        const [edited] = yield* chat.messages(thread)
+
+        assert.include(edited!.text, "_This one is no longer scheduled, so there's nothing to do._")
+        assert.strictEqual((yield* suggestions.get(user.id, suggestion.id)).suggestion.status, "skipped")
       }))
 
     it.effect("+1h: the reminder moves to an hour from now, and the message says when", () =>
