@@ -5,8 +5,11 @@ import { isAnalytics } from "@envoyos/tide-x/Operations"
 import type { CaptureRecord, PageRecord } from "../capture/PageRecord.ts"
 import type { Settings } from "../platform/Settings.ts"
 
-/** A batch's limits: tide takes at most 5000 records and 8 MB gzipped; JSON gzips to a tenth or less. */
-export const BATCH_LIMITS = { records: MAX_BATCH_RECORDS, bytes: 16_000_000 } as const
+/**
+ * A batch's limits. tide takes 5000 records and 8 MB gzipped, far more JSON than 4 MB, but it reads a batch in one go
+ * and answers nobody meanwhile: about 9 ms for this many bytes, 33 ms for four times as many.
+ */
+export const BATCH_LIMITS = { records: MAX_BATCH_RECORDS, bytes: 4_000_000 } as const
 
 /** The queue's limit while tide can't be reached: past it the oldest records go. */
 export const QUEUE_LIMIT_BYTES = 512_000_000
