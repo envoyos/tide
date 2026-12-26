@@ -1,6 +1,7 @@
 import tailwindcss from "@tailwindcss/vite"
 import viteReact from "@vitejs/plugin-react"
-import { readFileSync, statSync } from "node:fs"
+import { createHash } from "node:crypto"
+import { readFileSync, renameSync, statSync, writeFileSync } from "node:fs"
 import { build, defineConfig, type Plugin } from "vite"
 import { manifest } from "./manifest.ts"
 
@@ -44,9 +45,12 @@ const extension = (mode: string): Plugin => ({
         throw new Error(`${name}.js is ${size} bytes, over its ${limit}`)
       }
     }
-  },
-  generateBundle() {
-    this.emitFile({ type: "asset", fileName: "manifest.json", source: JSON.stringify(manifest(version), null, 2) })
+
+    const digest = createHash("sha256").update(readFileSync("dist/background.js")).digest()
+    const background = `background-${digest.toString("hex").slice(0, 8)}.js`
+    renameSync("dist/background.js", `dist/${background}`)
+    const written = manifest({ version, build: digest.readUInt16BE(0), background })
+    writeFileSync("dist/manifest.json", JSON.stringify(written, null, 2))
   }
 })
 

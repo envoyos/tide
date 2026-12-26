@@ -7,7 +7,8 @@ const manifest = JSON.parse(readFileSync(0, "utf8"))
 const version = process.argv[2]
 assert.equal(manifest.manifest_version, 3)
 assert.equal(manifest.version_name, version)
-assert.equal(manifest.version, version.split("-")[0])
+// The fourth number names the build. Releases up to beta.2 have none.
+assert.equal(manifest.version.split(".").slice(0, 3).join("."), version.split("-")[0])
 
 // The first two prereleases had path-dependent IDs.
 if (manifest.key !== undefined || !["0.1.0-beta.0", "0.1.0-beta.1"].includes(version)) {

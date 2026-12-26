@@ -19,7 +19,7 @@ import { ingress } from "../../../../src/platform/http/Ingress.ts"
 it.effect("checks extension origin, protocol and credentials before dispatching a paired request", () =>
   Effect.gen(function*() {
     const origin = "https://tide.example.org"
-    const key = manifest(application.version).key
+    const key = manifest({ version: application.version, build: 1, background: "background.js" }).key
     const digest = createHash("sha256").update(Buffer.from(key, "base64")).digest("hex").slice(0, 32)
     const id = digest.replace(/./g, (digit) => String.fromCharCode(97 + parseInt(digit, 16)))
 

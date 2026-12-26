@@ -3,14 +3,23 @@
 // mobile.x.com: X's mobile web on a phone (Orion on iPhone), which mostly redirects to x.com.
 const X = ["https://x.com/*", "https://twitter.com/*", "https://mobile.x.com/*"]
 
-export const manifest = (version: string) => ({
+/**
+ * The manifest of `version`. `build` and the `background` file's name both come from that script's content: Chromium
+ * keeps running the background script it cached for this extension's id until its version and its file name have both
+ * changed, so a build that kept either could get an older build's background behind its own popup.
+ */
+export const manifest = ({ version, build, background }: {
+  readonly version: string
+  readonly build: number
+  readonly background: string
+}) => ({
   manifest_version: 3,
   // Public identity for unpacked Chromium installs. Changing it invalidates the configured extension origin.
   key:
     "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAs5q209rGGiUpPkFH/D+oavUmhlHDEdBix5N8Q7GvetcMjbMZyM3QlrMR4CKYlTgvcEMNQWZkDhTuKqHAffLLwS9Nefc54iRGGT+qMFxLL+CLQ8o/NQDxwsdWBcgMYZFqx1VNG2s6TTWh/VR3Atnog6psGjoXFqhYuQ4BDwO9Y7ySDWhz5YBl8+RxA/0aeTyXZZm/tzvRXthd/ABx5VdBbrGDso+W5AgK2Ed0R2TFtV48yP33r4Ove2Nnf6FnXVicJNyYKKwZ4ysPAoflfxekst/jzeQ+XN9pXohuGfyZW4etO832iNjCEl9ogMwAY1Vz7V9bhlRSaCQpoYmn/h0MIQIDAQAB",
   name: "tide",
-  // Chromium accepts only numeric components in version.
-  version: version.split("-")[0],
+  // Chromium accepts only numeric components in version, each up to 65535.
+  version: `${version.split("-")[0]}.${build}`,
   version_name: version,
   description:
     "Keeps what you see and do on X for tide. It reads what X already loaded, and never posts, likes or follows.",
@@ -20,7 +29,7 @@ export const manifest = (version: string) => ({
   // tide's own address is asked for when it is set in the popup or options, using a single HTTPS origin.
   optional_host_permissions: ["https://*/*"],
   // A classic script, not a module: built as one file, so browsers without module service workers (Orion) run it.
-  background: { service_worker: "background.js" },
+  background: { service_worker: background },
   content_scripts: [
     { matches: X, js: ["hook.js"], run_at: "document_start", world: "MAIN" },
     { matches: X, js: ["relay.js"], run_at: "document_start" },
