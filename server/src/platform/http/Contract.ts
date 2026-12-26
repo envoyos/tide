@@ -8,7 +8,7 @@ import * as HttpServerRequest from "effect/http/HttpServerRequest"
 import * as Layer from "effect/Layer"
 import { randomUUID } from "node:crypto"
 
-import { fromQueryError } from "../db/DatabaseError.ts"
+import { outageOf } from "../Outage.ts"
 
 /**
  * @stability unstable
@@ -64,8 +64,8 @@ export const MalformedIdsLive = HttpApiMiddleware.layerSchemaErrorTransform(
 export const RequestLimitsLive = Layer.succeed(RequestLimits, (httpEffect) => httpEffect)
 
 /**
- * Answers a defect: a dead query the database could run later (see `platform/db/DatabaseError.ts`) as `Unavailable`,
- * so the client retries, and anything else as `Internal`, logged with the cause under a new request id.
+ * Answers a defect: one that an outage of the database, Core or storage caused (`outageOf`) as `Unavailable`, so the
+ * client retries, and anything else as `Internal`, logged with the cause under a new request id.
  *
  * @stability unstable
  * @category operations
@@ -75,9 +75,12 @@ export const DefectReportingLive = Layer.succeed(DefectReporting, (request) =>
   request.pipe(
     Effect.catchDefect((defect) =>
       Effect.gen(function*() {
-        if (fromQueryError(defect)?.isRetryable) {
-          yield* Effect.logWarning("The database was unavailable for a request", defect)
-          return yield* new Unavailable({ dependency: "database", retryAfterSeconds: null })
+        const dependency = outageOf(defect)
+        if (dependency !== undefined) {
+          yield* Effect.logWarning("A dependency was unavailable for a request", defect).pipe(
+            Effect.annotateLogs({ dependency })
+          )
+          return yield* new Unavailable({ dependency, retryAfterSeconds: null })
         }
         const requestId = randomUUID()
         yield* Effect.logError("Tide request failed", defect).pipe(Effect.annotateLogs({ requestId }))

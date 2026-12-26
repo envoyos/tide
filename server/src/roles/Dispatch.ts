@@ -11,6 +11,7 @@ import { fromUUID } from "typeid-js"
 import { runTool } from "../modules/mcp/Installed.ts"
 import { runCommand, telegramJob } from "../modules/telegram/Bot.ts"
 import { Models } from "../platform/models/Models.ts"
+import { outageOf } from "../platform/Outage.ts"
 import { scheduled } from "./Control.ts"
 import { work } from "./Workers.ts"
 
@@ -26,8 +27,9 @@ export class JobDefect extends Schema.TaggedError<JobDefect>("@envoyos/tide-serv
 }) {}
 
 /**
- * Turns a defect in `job`'s work into `JobDefect`, so the worker reports the job failed and keeps polling. Interruption
- * passes through: a lost lease or shutdown must still stop the work.
+ * Turns a defect in `job`'s work into `JobDefect`, so the worker reports the job failed and keeps polling. The log says
+ * whether an outage stopped it or a bug did. Interruption passes through: a lost lease or shutdown must still stop the
+ * work.
  *
  * @stability unstable
  * @category operations
@@ -38,11 +40,14 @@ export const containDefects =
     work.pipe(
       Effect.catchCauseIf(
         (cause) => Cause.hasDies(cause) && !Cause.hasInterrupts(cause),
-        (cause) =>
-          Effect.logError("Tide job failed", cause).pipe(
-            Effect.annotateLogs({ job }),
-            Effect.andThen(Effect.fail(new JobDefect({ job })))
-          )
+        (cause) => {
+          const dependency = outageOf(Cause.squash(cause))
+          const log = dependency === undefined
+            ? Effect.logError("Tide job hit a bug", cause)
+            : Effect.logWarning("Tide job stopped by an outage", cause).pipe(Effect.annotateLogs({ dependency }))
+
+          return log.pipe(Effect.annotateLogs({ job }), Effect.andThen(Effect.fail(new JobDefect({ job }))))
+        }
       )
     )
 

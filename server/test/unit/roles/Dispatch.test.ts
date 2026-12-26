@@ -1,6 +1,7 @@
 import { assert, it } from "@effect/vitest"
+import { IssuerUnavailable } from "@envoyos/runtime/Installed"
 import { run } from "@envoyos/runtime/Worker"
-import { ConfigProvider, Deferred, Effect, Exit, Fiber, Schema } from "effect"
+import { ConfigProvider, Deferred, Effect, Exit, Fiber, Logger, Schema } from "effect"
 import { HttpClient, HttpClientResponse } from "effect/http"
 import { randomUUID } from "node:crypto"
 
@@ -83,4 +84,19 @@ it.effect("turns a defect into JobDefect and leaves failures and interruption al
     assert.isTrue(Schema.is(Schema.Struct({ _tag: Schema.Literal("JobDefect"), job: Schema.Literal(job) }))(died))
     assert.strictEqual(failed, "expected")
     assert.isTrue(Exit.hasInterrupts(yield* Fiber.interrupt(fiber).pipe(Effect.andThen(Fiber.await(fiber)))))
+  }))
+
+it.effect("logs an outage apart from a bug", () =>
+  Effect.gen(function*() {
+    const logs: Array<string> = []
+    const recorder = Logger.make(({ logLevel, message }) => {
+      logs.push(`${logLevel}: ${Array.isArray(message) ? message[0] : message}`)
+    })
+
+    yield* Effect.forEach(
+      [new IssuerUnavailable(), new Error("boom")],
+      (defect) => Effect.flip(Effect.die(defect).pipe(containDefects(job)))
+    ).pipe(Effect.provide(Logger.layer([recorder])))
+
+    assert.deepStrictEqual(logs, ["Warn: Tide job stopped by an outage", "Error: Tide job hit a bug"])
   }))

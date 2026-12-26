@@ -308,7 +308,9 @@ export class Cycles extends Context.Service<Cycles, {
       ) {
         const started = yield* open(userId, by, trigger)
         // Invariant: `open` refuses only a repeated fallback, and this trigger never is one.
-        if (started === null) return yield* Effect.die("The agent's cycle was refused as a repeated fallback")
+        if (started === null) {
+          return yield* Effect.die(new Error("The agent's cycle was refused as a repeated fallback"))
+        }
         return started
       })
 

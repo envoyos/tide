@@ -97,12 +97,14 @@ const writer = Effect.fnUntraced(function*(fixture?: string) {
       if (
         !installation || (session && (session.grant || session.actor.kind !== "owner" || session.actor.id !== owner))
       ) {
-        return yield* Effect.die("Missing job owner")
+        return yield* Effect.die(new Error("Tide queued a job without its owner's session"))
       }
       const revision = session
         ? session.revision || (yield* session.invoke("services.background", "revision", null).pipe(Effect.orDie))
         : 1
-      if (typeof revision !== "number" || revision < 1) return yield* Effect.die("Invalid installation revision")
+      if (typeof revision !== "number" || revision < 1) {
+        return yield* Effect.die(new Error("Core sent no revision for this installation"))
+      }
       const hash = createHash("sha256").update(JSON.stringify(input))
       const key = (generation === undefined ? hash : hash.update("\n" + generation)).digest("hex")
       const request = { job, version: 1, key, input }

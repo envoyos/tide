@@ -64,16 +64,16 @@ const program = Effect.gen(function*() {
   const worker = run(application, Object.fromEntries(application.jobs!.map((job) => [job.name, dispatch])))
   // A disabled installation can regain access without a restart. A broken contract must fail visibly.
   const polling = worker.pipe(
-    Effect.tapError((error) => Effect.logError("Tide worker stopped", error._tag)),
+    Effect.tapError((error) => Effect.logError("Tide worker stopped", error)),
     Effect.retry({
       schedule: Schedule.spaced("30 seconds"),
       while: (error) => error._tag === "WorkerError" && error.reason === "Denied"
     }),
-    Effect.catch(() => Effect.logError("Tide worker requires repair"))
+    Effect.catch((error) => Effect.logError("Tide worker requires repair", error))
   )
   const cleanup = Effect.all([
-    expireTrials.pipe(Effect.catch(() => Effect.logError("Trial cleanup failed"))),
-    expireReviews.pipe(Effect.catch(() => Effect.logError("Review cleanup failed")))
+    expireTrials.pipe(Effect.catch((error) => Effect.logError("Trial cleanup failed", error))),
+    expireReviews.pipe(Effect.catch((error) => Effect.logError("Review cleanup failed", error)))
   ], { discard: true }).pipe(Effect.repeat(Schedule.spaced("1 hour")))
   return yield* Effect.all([Layer.launch(http), dispatchOutbox(application), polling, cleanup], {
     concurrency: "unbounded",
