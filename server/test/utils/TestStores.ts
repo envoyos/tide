@@ -8,6 +8,7 @@ import { Reservation } from "@envoyos/sdk/Storage"
 import type { MediaUpload } from "@envoyos/tide-domain/api/SuggestionsApi"
 import { Clock, ConfigProvider, Context, Effect, Layer, Option, Schema } from "effect"
 import { SqlClient } from "effect/sql"
+import { TestClock } from "effect/testing"
 import { createHash, randomUUID } from "node:crypto"
 import { fromUUID } from "typeid-js"
 
@@ -17,7 +18,13 @@ import { ObjectStorage } from "../../src/platform/storage/ObjectStorage.ts"
 import { TestHttp } from "./TestHttp.ts"
 
 const settings = ConfigProvider.layer(ConfigProvider.fromUnknown({ DATABASE_URL: inject("tideConnection") }))
-export const TestDatabase = Database.layer.pipe(Layer.provideMerge(database), Layer.provide(settings))
+// The pool keeps real time. On the test's clock it would check its idle connections once a minute of every jump: a
+// test that moves on three months would wait seconds for it.
+const realTime = Layer.effect(Clock.Clock, TestClock.withLive(Clock.Clock))
+export const TestDatabase = Database.layer.pipe(
+  Layer.provideMerge(database.pipe(Layer.provide(realTime))),
+  Layer.provide(settings)
+)
 
 /**
  * Runs `use` with a superuser SQL client, for setup the `app` role may not do, such as a trigger that injects a
