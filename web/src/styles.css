@@ -4,6 +4,8 @@
 @import "@envoyos/tide-ui/fonts.css";
 
 @source "../../ui/src";
+/* The preview panel, in development. */
+@source "../../preview/src";
 
 html {
   /* Keep the same width even in webviews that ignore stable gutters on short pages. */

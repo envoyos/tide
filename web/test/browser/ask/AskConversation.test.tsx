@@ -1,10 +1,10 @@
 import { afterAll, afterEach, assert, beforeAll, describe, expect, it, vi } from "@effect/vitest"
+import { install } from "@envoyos/tide-preview/install"
+import { previewStore } from "@envoyos/tide-preview/store"
+import { holdDate } from "@envoyos/tide-preview/testing/FixedTime"
 import { page, userEvent } from "vitest/browser"
 
 import { turnsOf } from "../../../src/features/ask/model/thread.ts"
-import { install } from "../../../src/preview/install.ts"
-import { previewStore } from "../../../src/preview/store.ts"
-import { holdDate } from "../../utils/FixedTime.ts"
 import { open, reset } from "../routes/screens.tsx"
 
 // The preview world and the screens read the time: hold it, so every run shows the same day.

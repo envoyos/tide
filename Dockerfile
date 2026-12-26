@@ -10,6 +10,7 @@ COPY web/package.json web/
 COPY extension/package.json extension/
 COPY ui/package.json ui/
 COPY uikit/package.json uikit/
+COPY preview/package.json preview/
 
 FROM dependencies AS build
 RUN --mount=type=cache,id=tide-pnpm-store,target=/pnpm/store \

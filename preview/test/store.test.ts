@@ -2,12 +2,12 @@ import { assert, describe, it } from "@effect/vitest"
 import type { LiveEvent } from "@envoyos/tide-domain/events/LiveEvent"
 import * as Effect from "effect/Effect"
 import * as Stream from "effect/Stream"
-import { ACTIONS } from "../../../src/preview/actions.ts"
-import { PreviewStore } from "../../../src/preview/store.ts"
-import { moveSuggestion } from "../../../src/preview/world/moves.ts"
-import { arriveSuggestion } from "../../../src/preview/world/toggles.ts"
-import { NOW } from "../../utils/FixedTime.ts"
-import { PreviewApi } from "../../utils/PreviewApi.ts"
+import { ACTIONS } from "../src/actions.ts"
+import { PreviewStore } from "../src/store.ts"
+import { moveSuggestion } from "../src/world/moves.ts"
+import { arriveSuggestion } from "../src/world/toggles.ts"
+import { NOW } from "./utils/FixedTime.ts"
+import { PreviewApi } from "./utils/PreviewApi.ts"
 
 const MADE = NOW - 3 * 3_600_000
 const KEPT = NOW - 2 * 3_600_000

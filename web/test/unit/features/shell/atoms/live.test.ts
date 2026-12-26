@@ -1,6 +1,8 @@
 // The live stream's reconnect and stop rules, against the preview's mock stream. Its waits (a heartbeat's silence, the
 // backoff between attempts) run on the test's clock.
 import { assert, describe, it } from "@effect/vitest"
+import type { LiveMode } from "@envoyos/tide-preview/store"
+import { PreviewApi } from "@envoyos/tide-preview/testing/PreviewApi"
 import * as Clock from "effect/Clock"
 import * as Effect from "effect/Effect"
 import * as Layer from "effect/Layer"
@@ -11,8 +13,6 @@ import * as TestClock from "effect/testing/TestClock"
 
 import { accountsAtom } from "../../../../../src/atoms/accounts.ts"
 import { type Connection, connectionAtom, liveEventAtom } from "../../../../../src/features/shell/atoms/live.ts"
-import type { LiveMode } from "../../../../../src/preview/store.ts"
-import { PreviewApi } from "../../../../utils/PreviewApi.ts"
 import { PreviewAtoms } from "../../../../utils/PreviewAtoms.ts"
 
 // Every atom runtime reads its clock from here, and each test points it at its own test clock.

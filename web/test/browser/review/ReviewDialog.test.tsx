@@ -1,6 +1,12 @@
 // Share for review over the preview's mock API, with the requests to hold, lose or watch.
 import { RegistryContext } from "@effect/atom-react/RegistryContext"
 import { afterEach, assert, beforeEach, describe, expect, it, vi } from "@effect/vitest"
+import { ACTIONS } from "@envoyos/tide-preview/actions"
+import { mockApi } from "@envoyos/tide-preview/server/MockApi"
+import { PreviewStore } from "@envoyos/tide-preview/store"
+import { holdDate, NOW } from "@envoyos/tide-preview/testing/FixedTime"
+import { createAccount } from "@envoyos/tide-preview/world/setup"
+import { arriveSuggestion } from "@envoyos/tide-preview/world/toggles"
 import { Toaster } from "@envoyos/tide-ui/toaster"
 import * as AtomRegistry from "effect/reactivity/AtomRegistry"
 import { act, useState } from "react"
@@ -8,12 +14,6 @@ import { page, userEvent } from "vitest/browser"
 
 import { ReviewDialog } from "../../../src/features/review/components/ReviewDialog.tsx"
 import { apiConnectionAtom } from "../../../src/lib/api/client.ts"
-import { ACTIONS } from "../../../src/preview/actions.ts"
-import { mockApi } from "../../../src/preview/server/MockApi.ts"
-import { PreviewStore } from "../../../src/preview/store.ts"
-import { createAccount } from "../../../src/preview/world/setup.ts"
-import { arriveSuggestion } from "../../../src/preview/world/toggles.ts"
-import { holdDate, NOW } from "../../utils/FixedTime.ts"
 import { mount, unmountAll } from "../mount.ts"
 
 // React flushes renders inside `act` only when told it runs under a test

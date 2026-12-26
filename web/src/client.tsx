@@ -77,12 +77,13 @@ const mount = Effect.fn("Tide.mount")(
 
 const start = Effect.fn("Tide.start")(function*(url: string, pending?: Promise<Response | null>) {
   if (import.meta.env.DEV) {
-    const { previewScenario } = yield* Effect.tryPromise(() => import("./preview/activation.ts"))
+    const { previewScenario } = yield* Effect.tryPromise(() => import("@envoyos/tide-preview/activation"))
     const scenario = previewScenario()
 
     if (scenario) {
-      const { install } = yield* Effect.tryPromise(() => import("./preview/install.ts"))
-      install(scenario)
+      const { SETTINGS_SECTIONS } = yield* Effect.tryPromise(() => import("./features/settings/model/sections.ts"))
+      const { install } = yield* Effect.tryPromise(() => import("@envoyos/tide-preview/install"))
+      install(scenario, SETTINGS_SECTIONS.map(({ label, to }) => ({ label, path: to })))
 
       // A made-up CSRF token: the mock ignores it.
       yield* mount(

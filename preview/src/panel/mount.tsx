@@ -7,14 +7,15 @@ import { StrictMode } from "react"
 import { createRoot } from "react-dom/client"
 
 import { Panel } from "./Panel.tsx"
+import type { Page } from "./sections/PagesSection.tsx"
 
 /**
- * Mounts the panel in a host element of its own at the end of the page. A second call does nothing.
+ * Mounts the panel, linking to the app's `settings` pages, in a host element of its own at the end of the page. A second call does nothing.
  * @stability unstable
  * @category components
  * @since 0.0.1
  */
-export const mountPanel = () => {
+export const mountPanel = (settings: ReadonlyArray<Page>) => {
   if (document.getElementById("tide-preview-panel") !== null) return
 
   const host = document.createElement("div")
@@ -23,7 +24,7 @@ export const mountPanel = () => {
 
   createRoot(host).render(
     <StrictMode>
-      <Panel />
+      <Panel settings={settings} />
     </StrictMode>
   )
 }

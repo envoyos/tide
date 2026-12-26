@@ -3,11 +3,11 @@ import { Conflict } from "@envoyos/tide-domain/Errors"
 import type { AccountId } from "@envoyos/tide-domain/Ids"
 import * as DateTime from "effect/DateTime"
 import * as Effect from "effect/Effect"
-import { makeUnsure } from "../../../../src/preview/world/session.ts"
-import { createAccount } from "../../../../src/preview/world/setup.ts"
-import { arriveSuggestion, publishNext } from "../../../../src/preview/world/toggles.ts"
-import { NOW } from "../../../utils/FixedTime.ts"
-import { PreviewApi } from "../../../utils/PreviewApi.ts"
+import { makeUnsure } from "../../src/world/session.ts"
+import { createAccount } from "../../src/world/setup.ts"
+import { arriveSuggestion, publishNext } from "../../src/world/toggles.ts"
+import { NOW } from "../utils/FixedTime.ts"
+import { PreviewApi } from "../utils/PreviewApi.ts"
 
 // What the app's moves do to the world, read back through the typed client: the lifecycle the server keeps, the
 // refusals the panel turns on, and a suggestion arriving. Each test adds an account to its own New person world.

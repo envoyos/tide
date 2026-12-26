@@ -1,6 +1,13 @@
 // Home over the preview's mock API: what it counts and lists once an account holds more open suggestions than a page.
 import { RegistryContext } from "@effect/atom-react/RegistryContext"
 import { afterEach, beforeEach, describe, expect, it, vi } from "@effect/vitest"
+import { ACTIONS } from "@envoyos/tide-preview/actions"
+import { mockApi } from "@envoyos/tide-preview/server/MockApi"
+import { PreviewStore } from "@envoyos/tide-preview/store"
+import { holdDate, NOW } from "@envoyos/tide-preview/testing/FixedTime"
+import { moveSuggestion } from "@envoyos/tide-preview/world/moves"
+import { createAccount } from "@envoyos/tide-preview/world/setup"
+import { arriveSuggestion } from "@envoyos/tide-preview/world/toggles"
 import { createMemoryHistory, createRootRoute, createRouter, RouterProvider } from "@tanstack/react-router"
 import * as AtomRegistry from "effect/reactivity/AtomRegistry"
 import { act } from "react"
@@ -8,13 +15,6 @@ import { page } from "vitest/browser"
 
 import { HomeScreen } from "../../../src/features/home/screens/HomeScreen.tsx"
 import { apiConnectionAtom } from "../../../src/lib/api/client.ts"
-import { ACTIONS } from "../../../src/preview/actions.ts"
-import { mockApi } from "../../../src/preview/server/MockApi.ts"
-import { PreviewStore } from "../../../src/preview/store.ts"
-import { moveSuggestion } from "../../../src/preview/world/moves.ts"
-import { createAccount } from "../../../src/preview/world/setup.ts"
-import { arriveSuggestion } from "../../../src/preview/world/toggles.ts"
-import { holdDate, NOW } from "../../utils/FixedTime.ts"
 import { mount, unmountAll } from "../mount.ts"
 
 // React flushes renders inside `act` only when told it runs under a test

@@ -1,6 +1,6 @@
 # Tide web app
 
-Run `pnpm preview` at the repository root. Open the [sample workspace](http://localhost:4005/?preview=heavy) or [empty account](http://localhost:4005/?preview=newPerson). The preview saves changes in the current tab. Use `?preview=off` to leave it. Production builds exclude the preview.
+Run `pnpm preview` at the repository root. Open the [sample workspace](http://localhost:4005/?preview=heavy) or [empty account](http://localhost:4005/?preview=newPerson). The preview saves changes in the current tab. Use `?preview=off` to leave it. Production builds exclude the [preview](../preview/README.md).
 
 ## Sign in
 

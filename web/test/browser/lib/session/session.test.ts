@@ -1,8 +1,8 @@
 import { afterEach, assert, beforeEach, describe, it, vi } from "@effect/vitest"
 import { AccountId, XUserId } from "@envoyos/tide-domain/Ids"
+import { NOW } from "@envoyos/tide-preview/testing/FixedTime"
 
 import { heldDonesAtom, openSession, type Owner, routeScope } from "../../../../src/lib/session/session.ts"
-import { NOW } from "../../../utils/FixedTime.ts"
 
 const owner: Owner = { installation: "installation", actor: "owner", revision: "1", csrf: "csrf" }
 const done = {

@@ -11,8 +11,9 @@
 !ui/**
 !web/**
 !x/**
-# The image builds neither, but the install needs every workspace manifest.
+# The image builds none of these, but the install needs every workspace manifest.
 !extension/package.json
+!preview/package.json
 !uikit/package.json
 **/research
 **/node_modules

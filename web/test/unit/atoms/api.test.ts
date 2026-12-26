@@ -2,6 +2,11 @@
 // reads again after a change, and the session a refused request ends.
 import { assert, describe, it, vi } from "@effect/vitest"
 import type { AccountId, SuggestionId } from "@envoyos/tide-domain/Ids"
+import { NOW } from "@envoyos/tide-preview/testing/FixedTime"
+import { PreviewApi } from "@envoyos/tide-preview/testing/PreviewApi"
+import { someoneWaits } from "@envoyos/tide-preview/world/growthActions"
+import { createAccount } from "@envoyos/tide-preview/world/setup"
+import { arriveSuggestion, setCapture } from "@envoyos/tide-preview/world/toggles"
 import * as Cause from "effect/Cause"
 import * as Deferred from "effect/Deferred"
 import * as Effect from "effect/Effect"
@@ -24,11 +29,6 @@ import { searchPages } from "../../../src/features/library/atoms/library.ts"
 import { listCountsAtom } from "../../../src/features/people/atoms/people.ts"
 import { liveEventAtom } from "../../../src/features/shell/atoms/live.ts"
 import { writeIsolated } from "../../../src/lib/isolatedWrite.ts"
-import { someoneWaits } from "../../../src/preview/world/growthActions.ts"
-import { createAccount } from "../../../src/preview/world/setup.ts"
-import { arriveSuggestion, setCapture } from "../../../src/preview/world/toggles.ts"
-import { NOW } from "../../utils/FixedTime.ts"
-import { PreviewApi } from "../../utils/PreviewApi.ts"
 import { PreviewAtoms } from "../../utils/PreviewAtoms.ts"
 
 const DAY = 86_400_000

@@ -1,14 +1,14 @@
 import { RegistryContext } from "@effect/atom-react/RegistryContext"
 import { afterEach, describe, expect, it } from "@effect/vitest"
+import { NOW } from "@envoyos/tide-preview/testing/FixedTime"
+import { freshAccount, NEW_PERSON } from "@envoyos/tide-preview/world/cast"
+import { accountRecordOf } from "@envoyos/tide-preview/world/World"
 import * as AtomRegistry from "effect/reactivity/AtomRegistry"
 import { act } from "react"
 import { page, userEvent } from "vitest/browser"
 
 import { BriefFields } from "../../../src/features/settings/components/BriefEditor.tsx"
 import { apiConnectionAtom } from "../../../src/lib/api/client.ts"
-import { freshAccount, NEW_PERSON } from "../../../src/preview/world/cast.ts"
-import { accountRecordOf } from "../../../src/preview/world/World.ts"
-import { NOW } from "../../utils/FixedTime.ts"
 import { mount, unmountAll } from "../mount.ts"
 
 afterEach(unmountAll)

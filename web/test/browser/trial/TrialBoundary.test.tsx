@@ -1,9 +1,9 @@
 import { afterEach, assert, beforeEach, describe, expect, it, vi } from "@effect/vitest"
+import { holdDate, NOW } from "@envoyos/tide-preview/testing/FixedTime"
 import { act } from "react"
 import { page, userEvent } from "vitest/browser"
 
 import { TrialBoundary } from "../../../src/features/trial/screens/TrialBoundary.tsx"
-import { holdDate, NOW } from "../../utils/FixedTime.ts"
 import { mount, unmountAll } from "../mount.ts"
 import { answered, serve } from "../server.ts"
 

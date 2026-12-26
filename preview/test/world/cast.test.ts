@@ -1,6 +1,6 @@
 import { assert, describe, it } from "@effect/vitest"
 
-import { scenarioOf } from "../../../../src/preview/world/cast.ts"
+import { scenarioOf } from "../../src/world/cast.ts"
 
 describe("scenarioOf", () => {
   it.each([

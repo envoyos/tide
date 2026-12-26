@@ -2,15 +2,15 @@
 import "../../../src/styles.css"
 
 import { afterAll, beforeAll, describe, expect, it, vi } from "@effect/vitest"
+import { install } from "@envoyos/tide-preview/install"
+import { holdDate } from "@envoyos/tide-preview/testing/FixedTime"
 import { createMemoryHistory, RouterProvider } from "@tanstack/react-router"
 import { StrictMode } from "react"
 import { page, userEvent } from "vitest/browser"
 
 import { openSession } from "../../../src/lib/session/session.ts"
-import { install } from "../../../src/preview/install.ts"
 import { Preferences } from "../../../src/providers/Preferences.tsx"
 import { getRouter } from "../../../src/router.tsx"
-import { holdDate } from "../../utils/FixedTime.ts"
 import { mount, unmountAll } from "../mount.ts"
 
 // The preview world and the screens read the time: hold it, so every run shows the same day.

@@ -7,11 +7,16 @@ import { cn } from "@envoyos/tide-ui/lib/cn"
 import { ArrowRightIcon } from "lucide-react"
 import { useCallback, useEffect, useState } from "react"
 
-import { SETTINGS_SECTIONS } from "../../../features/settings/model/sections.ts"
 import type { PreviewStore } from "../../store.ts"
 import { Group, usePreview } from "../controls.tsx"
 
-interface Page {
+/**
+ * A page the panel links to.
+ * @stability unstable
+ * @category models
+ * @since 0.0.1
+ */
+export interface Page {
   readonly label: string
   readonly path: string
 }
@@ -46,10 +51,6 @@ const GROUPS: ReadonlyArray<{ readonly title: string; readonly pages: ReadonlyAr
       { label: "Growth: niche", path: "/growth/niche" },
       { label: "Ask tide", path: "/asks" }
     ]
-  },
-  {
-    title: "Settings",
-    pages: SETTINGS_SECTIONS.map(({ label, to }) => ({ label, path: to }))
   }
 ]
 
@@ -107,7 +108,7 @@ function PageRow(
  * @category components
  * @since 0.0.1
  */
-export function PagesSection() {
+export function PagesSection({ settings }: { readonly settings: ReadonlyArray<Page> }) {
   const store = usePreview()
   const [here, setHere] = useState(hereNow)
 
@@ -117,7 +118,7 @@ export function PagesSection() {
     return () => window.removeEventListener("popstate", look)
   }, [])
 
-  return GROUPS.map((group) => (
+  return [...GROUPS, { title: "Settings", pages: settings }].map((group) => (
     <Group key={group.title} title={group.title}>
       <div className="grid gap-0.5">
         {group.pages.map((page) => (

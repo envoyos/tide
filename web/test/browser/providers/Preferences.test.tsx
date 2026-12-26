@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, it } from "@effect/vitest"
+import { install } from "@envoyos/tide-preview/install"
+import { previewStore } from "@envoyos/tide-preview/store"
+import { setPreference } from "@envoyos/tide-preview/world/setup"
 
 import { openSession } from "../../../src/lib/session/session.ts"
-import { install } from "../../../src/preview/install.ts"
-import { previewStore } from "../../../src/preview/store.ts"
-import { setPreference } from "../../../src/preview/world/setup.ts"
 import { Preferences } from "../../../src/providers/Preferences.tsx"
 import { mount, unmountAll } from "../mount.ts"
 

@@ -10,12 +10,12 @@ import * as DateTime from "effect/DateTime"
 import * as Effect from "effect/Effect"
 import * as Schema from "effect/Schema"
 
-import { CANNED_WORDS, cannedTurn, failedTurn, newConversation, wordsTurn } from "../../../../src/preview/world/asks.ts"
-import { openWindow, raiseHealthFlag, someoneWaits } from "../../../../src/preview/world/growthActions.ts"
-import { REVIEW_LIMIT } from "../../../../src/preview/world/reviews.ts"
-import { arriveSuggestion } from "../../../../src/preview/world/toggles.ts"
-import { NOW } from "../../../utils/FixedTime.ts"
-import { PreviewApi } from "../../../utils/PreviewApi.ts"
+import { CANNED_WORDS, cannedTurn, failedTurn, newConversation, wordsTurn } from "../../src/world/asks.ts"
+import { openWindow, raiseHealthFlag, someoneWaits } from "../../src/world/growthActions.ts"
+import { REVIEW_LIMIT } from "../../src/world/reviews.ts"
+import { arriveSuggestion } from "../../src/world/toggles.ts"
+import { NOW } from "../utils/FixedTime.ts"
+import { PreviewApi } from "../utils/PreviewApi.ts"
 
 // Every answer below is decoded with `TideApi`'s schemas: the sweeps guard that preview answers as the server does.
 // Each test gets its own world, so a move in one never shows in another.

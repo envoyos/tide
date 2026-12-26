@@ -107,10 +107,10 @@ const advice: Record<Rule, string> = {
 }
 
 if (import.meta.main) {
-  const sources = globSync(["{web,ui,extension,uikit,domain,server,x}/src/**/*.{ts,tsx}", "web/index.html"], {
+  const sources = globSync(["{web,preview,ui,extension,uikit,domain,server,x}/src/**/*.{ts,tsx}", "web/index.html"], {
     exclude: (path) => /(^|\/)(node_modules|dist)(\/|$)|\.(test|spec)\.tsx?$|\.d\.ts$/.test(path)
   })
-  const tests = globSync("{web,ui,uikit,extension,domain,server,x}/test/**/*.{ts,tsx}", {
+  const tests = globSync("{web,preview,ui,uikit,extension,domain,server,x}/test/**/*.{ts,tsx}", {
     exclude: (path) => /(^|\/)(node_modules|dist)(\/|$)|\.d\.ts$/.test(path)
   })
   const files = [...sources, ...tests]

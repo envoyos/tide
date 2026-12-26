@@ -10,6 +10,7 @@ import * as Effect from "effect/Effect"
 import { ACTIONS } from "./actions.ts"
 import { areaOf } from "./network.ts"
 import { mountPanel } from "./panel/mount.tsx"
+import type { Page } from "./panel/sections/PagesSection.tsx"
 import { mockApi } from "./server/MockApi.ts"
 import { fakeSharing } from "./sharing.tsx"
 import { createPreviewStore } from "./store.ts"
@@ -24,12 +25,13 @@ const DRIP_KINDS: ReadonlyArray<SuggestionKind> = ["reply", "post", "quote", "th
 
 /**
  * Installs preview mode for `scenario`. Every `/tide/` request is answered by the mock server after the delay, hang or
- * failure the panel sets for its area; any other request goes out as usual. Call it once a page.
+ * failure the panel sets for its area; any other request goes out as usual. The panel links to `settings`, the app's
+ * settings pages, beside the pages it knows. Call it once a page.
  * @stability unstable
  * @category services
  * @since 0.0.1
  */
-export const install = (scenario: ScenarioId) => {
+export const install = (scenario: ScenarioId, settings: ReadonlyArray<Page> = []) => {
   const store = createPreviewStore(scenario, ACTIONS)
   const api = mockApi(store)
   const realFetch = window.fetch.bind(window)
@@ -63,5 +65,5 @@ export const install = (scenario: ScenarioId) => {
     store.act(arriveSuggestion(null, DRIP_KINDS[dripped++ % DRIP_KINDS.length]!, Date.now()))
   }, DRIP_MS)
 
-  mountPanel()
+  mountPanel(settings)
 }

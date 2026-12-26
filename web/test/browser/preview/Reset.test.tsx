@@ -1,13 +1,13 @@
 import { afterEach, expect, it, vi } from "@effect/vitest"
+import { ACTIONS } from "@envoyos/tide-preview/actions"
+import { putBlob, readBlob } from "@envoyos/tide-preview/blobs"
+import { Panel } from "@envoyos/tide-preview/panel/Panel"
+import { createPreviewStore } from "@envoyos/tide-preview/store"
+import { NOW } from "@envoyos/tide-preview/testing/FixedTime"
+import { startCycle } from "@envoyos/tide-preview/world/session"
 import { act } from "react"
 import { page, userEvent } from "vitest/browser"
 
-import { ACTIONS } from "../../../src/preview/actions.ts"
-import { putBlob, readBlob } from "../../../src/preview/blobs.ts"
-import { Panel } from "../../../src/preview/panel/Panel.tsx"
-import { createPreviewStore } from "../../../src/preview/store.ts"
-import { startCycle } from "../../../src/preview/world/session.ts"
-import { NOW } from "../../utils/FixedTime.ts"
 import { mount, unmountAll } from "../mount.ts"
 
 // React flushes renders inside `act` only when told it runs under a test
@@ -32,7 +32,7 @@ it("a saved change that no longer plays: preview starts, says so, and Reset forg
 
   const reload = vi.fn<() => void>()
   const reloaded = createPreviewStore("heavy", ACTIONS, reload)
-  await act(async () => mount(document.createElement("div")).render(<Panel />))
+  await act(async () => mount(document.createElement("div")).render(<Panel settings={[]} />))
 
   await expect.element(page.getByText("1 saved change no longer applies")).toBeVisible()
   expect(reloaded.actions.map((action) => action.name)).toEqual(["startCycle"])

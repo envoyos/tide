@@ -13,7 +13,6 @@ import type { MediaId } from "@envoyos/tide-domain/Ids"
 import * as DateTime from "effect/DateTime"
 import * as Effect from "effect/Effect"
 
-import { sha256Of } from "../lib/api/transfer.ts"
 import { putBlob } from "./blobs.ts"
 import { previewId } from "./world/ids.ts"
 
@@ -31,6 +30,10 @@ interface Reservation {
   readonly sha256: string
   readonly parts: Array<Blob | undefined>
 }
+
+const sha256Of = async (bytes: ArrayBuffer) =>
+  Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)), (byte) => byte.toString(16).padStart(2, "0"))
+    .join("")
 
 const reserved = new Map<string, Reservation>()
 
@@ -74,7 +77,7 @@ export const confirmUpload = Effect.fnUntraced(function*(mediaId: string) {
 
   reserved.delete(mediaId)
   const file = new Blob(upload.parts as Array<Blob>, { type: upload.contentType })
-  const digest = yield* Effect.orDie(sha256Of(file))
+  const digest = yield* Effect.promise(() => file.arrayBuffer().then(sha256Of))
   if (file.size !== upload.bytes || digest !== upload.sha256) {
     return yield* new InvalidRequest({ field: "media", problem: "invalid" })
   }

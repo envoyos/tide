@@ -2,11 +2,11 @@
 import "../../../src/styles.css"
 
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "@effect/vitest"
+import { install } from "@envoyos/tide-preview/install"
+import { previewStore } from "@envoyos/tide-preview/store"
+import { holdDate } from "@envoyos/tide-preview/testing/FixedTime"
 import { page } from "vitest/browser"
 
-import { install } from "../../../src/preview/install.ts"
-import { previewStore } from "../../../src/preview/store.ts"
-import { holdDate } from "../../utils/FixedTime.ts"
 import { unmountAll } from "../mount.ts"
 import { everyArea, open, reset } from "./screens.tsx"
 

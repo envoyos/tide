@@ -20,7 +20,7 @@ If a request would take us off this course, say no to the detour. Explain what i
 - Put wire schemas, identifiers, typed errors and pure decisions in [domain](domain/README.md). Keep the API and its callers on the same contract. A breaking wire change requires a new contract version and an actionable client upgrade path.
 - The [X parser](x/README.md) owns capture rules. Keep the server and [extension](extension/README.md) on those rules. Never store cookies, credentials, private messages or raw personal captures in fixtures.
 - The [server](server/README.md) owns Tide's database and migrations. Check ownership on each operation. Use the current installed session or worker lease for platform access. Request each grant explicitly. An app preference cannot override a denied grant or a budget.
-- Keep screen state and queries in [web](web/README.md), reusable controls in [ui](ui/README.md) and examples in [uikit](uikit/README.md). Preserve keyboard behavior, focus, both themes, reduced motion and phone layouts.
+- Keep screen state and queries in [web](web/README.md), reusable controls in [ui](ui/README.md), examples in [uikit](uikit/README.md) and sample data in [preview](preview/README.md). Preserve keyboard behavior, focus, both themes, reduced motion and phone layouts.
 
 ## Implementation
 

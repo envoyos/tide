@@ -1,14 +1,14 @@
 // The app's own atoms against a preview world: the mock API answers the page's `fetch`, as in preview mode, and a
 // registry is signed in to it. Requests keep real fetch semantics: an aborted one never reaches the server.
 import { vi } from "@effect/vitest"
+import { PreviewApi } from "@envoyos/tide-preview/testing/PreviewApi"
+import type { ScenarioId } from "@envoyos/tide-preview/world/cast"
 import * as Context from "effect/Context"
 import * as Effect from "effect/Effect"
 import * as Layer from "effect/Layer"
 import * as AtomRegistry from "effect/reactivity/AtomRegistry"
 
 import { apiConnectionAtom } from "../../src/lib/api/client.ts"
-import type { ScenarioId } from "../../src/preview/world/cast.ts"
-import { PreviewApi } from "./PreviewApi.ts"
 
 // A promise and the function that settles it (`Promise.withResolvers` is past the app's target).
 const signal = () => {

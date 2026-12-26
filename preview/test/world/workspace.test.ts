@@ -2,8 +2,8 @@ import { TZDate } from "@date-fns/tz"
 import { assert, describe, it } from "@effect/vitest"
 import { textOf } from "@envoyos/tide-domain/suggestions/Draft"
 
-import { ACTIONS } from "../../../../src/preview/actions.ts"
-import { PreviewStore } from "../../../../src/preview/store.ts"
+import { ACTIONS } from "../../src/actions.ts"
+import { PreviewStore } from "../../src/store.ts"
 
 const ZONE = "Europe/London"
 // Late evening, when five hours on lands in the small hours.

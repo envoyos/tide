@@ -1,6 +1,7 @@
 import { RegistryContext } from "@effect/atom-react/RegistryContext"
 import { afterEach, beforeEach, describe, expect, it, vi } from "@effect/vitest"
 import type { AccountId } from "@envoyos/tide-domain/Ids"
+import { holdDate, NOW } from "@envoyos/tide-preview/testing/FixedTime"
 import { FormatProvider } from "@envoyos/tide-ui/format-provider"
 import * as AtomRegistry from "effect/reactivity/AtomRegistry"
 import { act } from "react"
@@ -8,7 +9,6 @@ import { page } from "vitest/browser"
 
 import { TimelineView } from "../../../src/features/activity/components/TimelineView.tsx"
 import { apiConnectionAtom } from "../../../src/lib/api/client.ts"
-import { holdDate, NOW } from "../../utils/FixedTime.ts"
 import { mount, unmountAll } from "../mount.ts"
 import { answered, serve } from "../server.ts"
 

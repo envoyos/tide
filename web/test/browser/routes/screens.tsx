@@ -1,11 +1,11 @@
 // The app's screens over the heavy preview, mounted as the app mounts them, with the preview's network switches.
+import { NETWORK_AREAS } from "@envoyos/tide-preview/network"
+import { previewStore } from "@envoyos/tide-preview/store"
 import { createMemoryHistory, RouterProvider } from "@tanstack/react-router"
 import { act } from "react"
 import { page } from "vitest/browser"
 
 import { openSession } from "../../../src/lib/session/session.ts"
-import { NETWORK_AREAS } from "../../../src/preview/network.ts"
-import { previewStore } from "../../../src/preview/store.ts"
 import { Preferences } from "../../../src/providers/Preferences.tsx"
 import { getRouter } from "../../../src/router.tsx"
 import { mount, unmountAll } from "../mount.ts"

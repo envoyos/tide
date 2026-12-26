@@ -15,12 +15,24 @@ import { type ComponentType, useCallback, useState } from "react"
 import { SCENARIOS } from "../world/cast.ts"
 import { usePreview } from "./controls.tsx"
 import { NetworkSection } from "./sections/NetworkSection.tsx"
-import { PagesSection } from "./sections/PagesSection.tsx"
+import { type Page, PagesSection } from "./sections/PagesSection.tsx"
 import { ScenarioSection } from "./sections/ScenarioSection.tsx"
 import { WorldSection } from "./sections/WorldSection.tsx"
 
+/**
+ * `settings` are the app's settings pages, for the panel to link to.
+ * @stability unstable
+ * @category models
+ * @since 0.1.0
+ */
+export interface PanelProps {
+  readonly settings: ReadonlyArray<Page>
+}
+
 // In the order a review goes: who you are and where to look, then what the world holds, then what goes wrong.
-const SECTIONS: ReadonlyArray<{ readonly id: string; readonly label: string; readonly Section: ComponentType }> = [
+const SECTIONS: ReadonlyArray<
+  { readonly id: string; readonly label: string; readonly Section: ComponentType<PanelProps> }
+> = [
   { id: "scenario", label: "Scenario", Section: ScenarioSection },
   { id: "pages", label: "Go to", Section: PagesSection },
   { id: "world", label: "World", Section: WorldSection },
@@ -36,7 +48,7 @@ const TAB_KEY = "tide:preview:tab"
  * @category components
  * @since 0.0.1
  */
-export function Panel() {
+export function Panel({ settings }: PanelProps) {
   const store = usePreview()
   // Saved changes that no longer play open the drawer on the scenario, where it offers the reset.
   const [open, setOpen] = useState(store.dropped !== null)
@@ -110,7 +122,7 @@ export function Panel() {
           </SegmentedControl>
         </div>
         <div className="overflow-y-auto overscroll-contain">
-          <Section />
+          <Section settings={settings} />
         </div>
       </aside>
     </div>

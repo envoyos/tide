@@ -2,10 +2,10 @@
 import "../../../src/styles.css"
 
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "@effect/vitest"
+import { install } from "@envoyos/tide-preview/install"
+import { holdDate } from "@envoyos/tide-preview/testing/FixedTime"
 import { page } from "vitest/browser"
 
-import { install } from "../../../src/preview/install.ts"
-import { holdDate } from "../../utils/FixedTime.ts"
 import { everyArea, open, reset } from "./screens.tsx"
 
 // The preview world and the screens read the time: hold it, so every run shows the same day.
