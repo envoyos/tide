@@ -10,8 +10,8 @@ import { scopedAccountsAtom } from "../../atoms/accounts.ts"
 import { settingsAtom } from "../../atoms/settings.ts"
 import { type CalendarSearch, calendarSearch } from "../../features/calendar/model/calendar.ts"
 import { CalendarScreen } from "../../features/calendar/screens/CalendarScreen.tsx"
-import { preload } from "../../lib/atomRegistry.ts"
 import { pageTitle } from "../../lib/documentHead.ts"
+import { preload } from "../../lib/preload.ts"
 
 /**
  * Validates the period and view in the search, and loads the scoped accounts and settings before showing. Moving
@@ -23,7 +23,7 @@ import { pageTitle } from "../../lib/documentHead.ts"
 export const Route = createFileRoute("/_app/calendar")({
   validateSearch: calendarSearch,
   head: () => ({ meta: [{ title: pageTitle("Calendar") }] }),
-  loader: () => preload([scopedAccountsAtom, settingsAtom]),
+  loader: ({ context }) => preload(context, [scopedAccountsAtom, settingsAtom]),
   component: CalendarRoute
 })
 

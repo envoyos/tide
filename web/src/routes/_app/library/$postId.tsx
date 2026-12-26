@@ -12,8 +12,8 @@ import { accountsAtom } from "../../../atoms/accounts.ts"
 import { postAtom } from "../../../features/library/atoms/library.ts"
 import { PostMissing, PostScreen } from "../../../features/library/screens/PostScreen.tsx"
 import { MemorySection } from "../../../features/memory/components/MemorySection.tsx"
-import { preload } from "../../../lib/atomRegistry.ts"
 import { pageTitle } from "../../../lib/documentHead.ts"
+import { preload } from "../../../lib/preload.ts"
 
 const isPostId = Schema.is(XPostId)
 
@@ -26,7 +26,8 @@ const isPostId = Schema.is(XPostId)
  */
 export const Route = createFileRoute("/_app/library/$postId")({
   head: () => ({ meta: [{ title: pageTitle("Post") }] }),
-  loader: ({ params }) => isPostId(params.postId) ? preload([postAtom(params.postId), accountsAtom]) : undefined,
+  loader: ({ context, params }) =>
+    isPostId(params.postId) ? preload(context, [postAtom(params.postId), accountsAtom]) : undefined,
   component: PostRoute
 })
 

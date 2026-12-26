@@ -1,7 +1,7 @@
 import { afterEach, assert, beforeEach, describe, it, vi } from "@effect/vitest"
 import { AccountId, XUserId } from "@envoyos/tide-domain/Ids"
 
-import { holdDone, keepHeldDones, releaseDone, scopeDones, takeKeptDones } from "../../../src/lib/heldDones.ts"
+import { type HeldDones, holdDones } from "../../../src/lib/heldDones.ts"
 
 const done = {
   accountId: AccountId.make("account_01jf8zq3m27ab8c4d5e6f7g8ha"),
@@ -13,10 +13,10 @@ const NOW = Date.UTC(2026, 11, 14, 12)
 // A tab: its page events and its session storage.
 const page = new EventTarget()
 const stored = new Map<string, string>()
+let dones: HeldDones
 
 beforeEach(() => {
   vi.useFakeTimers()
-  scopeDones("installation:owner:1")
   stored.clear()
   vi.stubGlobal("window", page)
   vi.stubGlobal("sessionStorage", {
@@ -24,18 +24,19 @@ beforeEach(() => {
     setItem: (key: string, value: string) => stored.set(key, value),
     removeItem: (key: string) => stored.delete(key)
   })
+  dones = holdDones("installation:owner")
 })
 
 afterEach(() => {
-  releaseDone("a")
+  dones.discard()
   vi.useRealTimers()
   vi.unstubAllGlobals()
 })
 
-describe("holdDone", () => {
+describe("hold", () => {
   it("sends once Undo's time is over", () => {
     const send = vi.fn()
-    holdDone("a", done, 6_000, send)
+    dones.hold("a", done, 6_000, send)
 
     vi.advanceTimersByTime(5_999)
     const early = send.mock.calls.length
@@ -46,77 +47,63 @@ describe("holdDone", () => {
 
   it("Undo in time: never sent", () => {
     const send = vi.fn()
-    holdDone("a", done, 6_000, send)
+    dones.hold("a", done, 6_000, send)
 
-    const released = releaseDone("a")
+    const released = dones.release("a")
     vi.advanceTimersByTime(6_000)
 
     assert.deepStrictEqual([released, send.mock.calls.length], [true, 0])
   })
 
   it("Undo after it was sent: too late", () => {
-    holdDone("a", done, 6_000, () => {})
+    dones.hold("a", done, 6_000, () => {})
     vi.advanceTimersByTime(6_000)
 
-    assert.isFalse(releaseDone("a"))
+    assert.isFalse(dones.release("a"))
   })
 
   it("the page going away: sent at once, and only once", () => {
     const send = vi.fn()
-    holdDone("a", done, 6_000, send)
+    dones.hold("a", done, 6_000, send)
 
     page.dispatchEvent(new Event("pagehide"))
+    const leaving = send.mock.calls.length
     vi.advanceTimersByTime(6_000)
 
-    assert.strictEqual(send.mock.calls.length, 1)
+    assert.deepStrictEqual([leaving, send.mock.calls.length], [1, 1])
   })
 })
 
-describe("keepHeldDones", () => {
+describe("keep", () => {
   it("signing in again: kept unsent for the next session, which takes it once", () => {
     const send = vi.fn()
-    holdDone("a", done, 6_000, send)
+    dones.hold("a", done, 6_000, send)
 
-    keepHeldDones(NOW)
+    dones.keep(NOW)
     vi.advanceTimersByTime(6_000)
 
     assert.strictEqual(send.mock.calls.length, 0)
-    assert.deepStrictEqual(takeKeptDones(NOW + 60_000), [{ key: "a", done }])
-    assert.deepStrictEqual(takeKeptDones(NOW + 60_000), [])
+    assert.deepStrictEqual(dones.takeKept(NOW + 60_000), [{ key: "a", done }])
+    assert.deepStrictEqual(dones.takeKept(NOW + 60_000), [])
   })
 
   it("taken more than 15 minutes later: dropped, since they may have written again", () => {
-    holdDone("a", done, 6_000, () => {})
-    keepHeldDones(NOW)
+    dones.hold("a", done, 6_000, () => {})
+    dones.keep(NOW)
 
-    assert.deepStrictEqual(takeKeptDones(NOW + 15 * 60_000 + 1), [])
+    assert.deepStrictEqual(dones.takeKept(NOW + 15 * 60_000 + 1), [])
+  })
+
+  it("another owner: takes none of them", () => {
+    dones.hold("a", done, 6_000, () => {})
+    dones.keep(NOW)
+
+    assert.deepStrictEqual(holdDones("installation:other").takeKept(NOW), [])
   })
 
   it("nothing usable stored: nothing taken", () => {
     stored.set("tide.heldDones", "not json")
 
-    assert.deepStrictEqual(takeKeptDones(NOW), [])
-  })
-})
-
-describe("scopeDones", () => {
-  it("another installation: takes none of the last one's kept Dones", () => {
-    holdDone("a", done, 6_000, () => {})
-    keepHeldDones(NOW)
-
-    scopeDones("next:owner:1")
-
-    assert.deepStrictEqual(takeKeptDones(NOW), [])
-  })
-
-  it("a trial: a Done held before it is never sent, even as the page goes away", () => {
-    const send = vi.fn()
-    holdDone("a", done, 6_000, send)
-
-    scopeDones()
-    page.dispatchEvent(new Event("pagehide"))
-    vi.advanceTimersByTime(7_000)
-
-    assert.strictEqual(send.mock.calls.length, 0)
+    assert.deepStrictEqual(dones.takeKept(NOW), [])
   })
 })

@@ -15,8 +15,8 @@ import { scopedGrowthAtom } from "../../../features/growth/atoms/growth.ts"
 import { goalAtom } from "../../../features/growth/atoms/results.ts"
 import { GrowthSearch } from "../../../features/growth/model/search.ts"
 import { GrowthScreen } from "../../../features/growth/screens/GrowthScreen.tsx"
-import { browserRegistry, preload } from "../../../lib/atomRegistry.ts"
 import { pageTitle } from "../../../lib/documentHead.ts"
+import { preload } from "../../../lib/preload.ts"
 
 /**
  * Reads the account and range from the search; a range that no longer reads, as in an old link, falls back to 7 days
@@ -38,12 +38,13 @@ export const Route = createFileRoute("/_app/growth/")({
     ),
   head: () => ({ meta: [{ title: pageTitle("Growth") }] }),
   // Every figure lands together instead of one by one.
-  loader: () =>
-    preload([scopedAccountsAtom, settingsAtom, scopedGrowthAtom]).then(() => {
-      const accounts = browserRegistry.get(scopedAccountsAtom)
+  loader: ({ context }) =>
+    preload(context, [scopedAccountsAtom, settingsAtom, scopedGrowthAtom]).then(() => {
+      const accounts = context.registry.get(scopedAccountsAtom)
       if (!AsyncResult.isSuccess(accounts)) return
 
       return preload(
+        context,
         accounts.value.filter((account) => account.verifiedAt !== null).map((account) => goalAtom(account.id))
       )
     }),

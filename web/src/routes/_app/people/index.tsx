@@ -10,8 +10,8 @@ import { useCallback } from "react"
 import { scopedAccountsAtom } from "../../../atoms/accounts.ts"
 import { type PeopleSearch, PeopleSearch as PeopleSearchSchema } from "../../../features/people/model/lists.ts"
 import { PeopleScreen } from "../../../features/people/screens/PeopleScreen.tsx"
-import { preload } from "../../../lib/atomRegistry.ts"
 import { pageTitle } from "../../../lib/documentHead.ts"
+import { preload } from "../../../lib/preload.ts"
 
 /**
  * Validates the list and search, and loads the scoped accounts before showing. A list or search change replaces the
@@ -23,7 +23,7 @@ import { pageTitle } from "../../../lib/documentHead.ts"
 export const Route = createFileRoute("/_app/people/")({
   validateSearch: Schema.toStandardSchemaV1(PeopleSearchSchema),
   head: () => ({ meta: [{ title: pageTitle("People") }] }),
-  loader: () => preload([scopedAccountsAtom]),
+  loader: ({ context }) => preload(context, [scopedAccountsAtom]),
   component: PeopleRoute
 })
 

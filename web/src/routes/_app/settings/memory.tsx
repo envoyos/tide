@@ -10,9 +10,9 @@ import { accountsAtom } from "../../../atoms/accounts.ts"
 import { memoryListPages, memoryQuery } from "../../../atoms/memory.ts"
 import { type MemorySearch, memorySearchOf } from "../../../features/memory/model/filters.ts"
 import { MemoryScreen } from "../../../features/memory/screens/MemoryScreen.tsx"
-import { preload } from "../../../lib/atomRegistry.ts"
 import { pageTitle } from "../../../lib/documentHead.ts"
 import { pageKey } from "../../../lib/paging.ts"
+import { preload } from "../../../lib/preload.ts"
 
 const CURRENT = {}
 
@@ -26,7 +26,7 @@ const CURRENT = {}
 export const Route = createFileRoute("/_app/settings/memory")({
   validateSearch: memorySearchOf,
   head: () => ({ meta: [{ title: pageTitle("Memory") }] }),
-  loader: () => preload([accountsAtom, memoryListPages.page(pageKey(memoryQuery(CURRENT), ""))]),
+  loader: ({ context }) => preload(context, [accountsAtom, memoryListPages.page(pageKey(memoryQuery(CURRENT), ""))]),
   component: MemoryRoute
 })
 

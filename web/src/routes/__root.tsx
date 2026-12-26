@@ -5,12 +5,13 @@
  */
 import { HapticsProvider } from "@envoyos/tide-ui/haptics"
 import { SkeletonProvider } from "@envoyos/tide-ui/skeleton"
-import { createRootRoute, HeadContent, Outlet, useRouterState } from "@tanstack/react-router"
+import { createRootRouteWithContext, HeadContent, Outlet, useRouterState } from "@tanstack/react-router"
 import { useEffect } from "react"
 
 import { idle } from "../components/Deferred.tsx"
 import { StandaloneError } from "../features/shell/screens/RouteProblem.tsx"
 import { describeRoute } from "../lib/documentHead.ts"
+import type { RouteContext } from "../lib/preload.ts"
 
 // Toasts queue from the start and show once the region loads.
 const Toaster = idle(() => import("@envoyos/tide-ui/toaster").then((module) => module.Toaster))
@@ -23,7 +24,10 @@ const Toaster = idle(() => import("@envoyos/tide-ui/toaster").then((module) => m
  * @category navigation
  * @since 0.0.1
  */
-export const Route = createRootRoute({ component: RootComponent, errorComponent: StandaloneError })
+export const Route = createRootRouteWithContext<RouteContext>()({
+  component: RootComponent,
+  errorComponent: StandaloneError
+})
 
 function RootComponent() {
   const path = useRouterState({ select: (state) => state.location.pathname })

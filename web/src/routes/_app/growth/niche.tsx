@@ -15,8 +15,8 @@ import { accountFeedAtoms } from "../../../features/growth/atoms/feed.ts"
 import { MIX_WINDOWS } from "../../../features/growth/model/mix.ts"
 import { NicheSearch } from "../../../features/growth/model/search.ts"
 import { NicheScreen } from "../../../features/growth/screens/NicheScreen.tsx"
-import { browserRegistry, preload } from "../../../lib/atomRegistry.ts"
 import { pageTitle } from "../../../lib/documentHead.ts"
+import { preload } from "../../../lib/preload.ts"
 
 /**
  * Reads the account and window from the search, dropping params that don't decode. Before showing, it loads the chosen
@@ -32,16 +32,16 @@ export const Route = createFileRoute("/_app/growth/niche")({
   head: () => ({ meta: [{ title: pageTitle("Niche") }] }),
   loaderDeps: ({ search }) => ({ account: search.account, days: search.days }),
   // The account's data is read before the screen shows, so its cards land together instead of one by one.
-  loader: ({ deps }) =>
-    preload([scopedAccountsAtom, settingsAtom]).then(() => {
-      const accounts = browserRegistry.get(scopedAccountsAtom)
+  loader: ({ context, deps }) =>
+    preload(context, [scopedAccountsAtom, settingsAtom]).then(() => {
+      const accounts = context.registry.get(scopedAccountsAtom)
       if (!AsyncResult.isSuccess(accounts)) return
 
       const account = accounts.value.find((entry) => entry.id === deps.account) ?? accounts.value[0]
       const days = MIX_WINDOWS.find((window) => window.days === deps.days)?.days ?? 7
       if (account === undefined) return
 
-      return preload(accountFeedAtoms(account.id, days))
+      return preload(context, accountFeedAtoms(account.id, days))
     }),
   component: NicheRoute
 })

@@ -5,6 +5,7 @@
  * @since 0.0.1
  */
 import { useAtomSet, useAtomValue } from "@effect/atom-react/Hooks"
+import { RegistryContext } from "@effect/atom-react/RegistryContext"
 import { PreferenceContext } from "@envoyos/react/Preferences"
 import { DEFAULT_CLOCK } from "@envoyos/tide-domain/time/Clock"
 import { Preference } from "@envoyos/tide-domain/users/Preferences"
@@ -13,13 +14,12 @@ import { bindTheme } from "@envoyos/tide-ui/theme"
 import { toast } from "@envoyos/tide-ui/toast"
 import { Exit, Schema } from "effect"
 import { AsyncResult } from "effect/reactivity"
-import { type ReactNode, useCallback, useEffect, useMemo, useRef } from "react"
+import { type ReactNode, use, useCallback, useEffect, useMemo, useRef } from "react"
 
 import { accountScopeAtom } from "../atoms/accounts.ts"
 import { preferencesAtom, savePreferenceAtom } from "../atoms/session.ts"
 import { settingsAtom } from "../atoms/settings.ts"
 import { preferencesReactivityKey } from "../lib/api/reactivity.ts"
-import { browserRegistry } from "../lib/atomRegistry.ts"
 
 const decodePreference = Schema.decodeUnknownExit(Preference)
 
@@ -31,6 +31,7 @@ const decodePreference = Schema.decodeUnknownExit(Preference)
  * @since 0.0.1
  */
 export function Preferences({ children }: { children: ReactNode }) {
+  const registry = use(RegistryContext)
   const result = useAtomValue(preferencesAtom)
   const settings = useAtomValue(settingsAtom)
   const save = useAtomSet(savePreferenceAtom, { mode: "promiseExit" })
@@ -52,7 +53,7 @@ export function Preferences({ children }: { children: ReactNode }) {
       })
   }, [save])
 
-  useEffect(() => browserRegistry.subscribe(accountScopeAtom, (ids) => set("accounts.selected", [...ids])), [set])
+  useEffect(() => registry.subscribe(accountScopeAtom, (ids) => set("accounts.selected", [...ids])), [registry, set])
 
   const store = useMemo(() => ({ values: AsyncResult.isSuccess(result) ? result.value : {}, set }), [result, set])
 

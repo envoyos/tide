@@ -15,8 +15,8 @@ import { personAtom } from "../../../atoms/people.ts"
 import { MemorySection } from "../../../features/memory/components/MemorySection.tsx"
 import { PeopleSearch } from "../../../features/people/model/lists.ts"
 import { PersonScreen } from "../../../features/people/screens/PersonScreen.tsx"
-import { preload } from "../../../lib/atomRegistry.ts"
 import { pageTitle } from "../../../lib/documentHead.ts"
+import { preload } from "../../../lib/preload.ts"
 
 const isHandle = Schema.is(XHandle)
 
@@ -38,7 +38,7 @@ export const Route = createFileRoute("/_app/people/$handle")({
   },
   validateSearch: Schema.toStandardSchemaV1(PeopleSearch),
   head: () => ({ meta: [{ title: pageTitle("Person") }] }),
-  loader: ({ params }) => preload([personAtom(params.handle), accountsAtom]),
+  loader: ({ context, params }) => preload(context, [personAtom(params.handle), accountsAtom]),
   component: PersonRoute
 })
 

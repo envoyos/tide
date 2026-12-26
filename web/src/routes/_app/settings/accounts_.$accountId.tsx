@@ -10,8 +10,8 @@ import * as Schema from "effect/Schema"
 import { accountsAtom } from "../../../atoms/accounts.ts"
 import { settingsAtom } from "../../../atoms/settings.ts"
 import { AccountScreen } from "../../../features/settings/screens/AccountScreen.tsx"
-import { preload } from "../../../lib/atomRegistry.ts"
 import { pageTitle } from "../../../lib/documentHead.ts"
+import { preload } from "../../../lib/preload.ts"
 
 const isAccountId = Schema.is(AccountId)
 
@@ -32,7 +32,7 @@ export const Route = createFileRoute("/_app/settings/accounts_/$accountId")({
     stringify: ({ accountId }) => ({ accountId })
   },
   head: () => ({ meta: [{ title: pageTitle("X account") }] }),
-  loader: () => preload([accountsAtom, settingsAtom]),
+  loader: ({ context }) => preload(context, [accountsAtom, settingsAtom]),
   component: AccountRoute
 })
 

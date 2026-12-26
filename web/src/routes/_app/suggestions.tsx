@@ -16,8 +16,8 @@ import { scopedOpenSuggestionsAtom } from "../../atoms/suggestions.ts"
 import { homeWaitingAtom } from "../../features/home/atoms/home.ts"
 import { HomeSearch } from "../../features/home/model/search.ts"
 import { SuggestionsScreen } from "../../features/home/screens/SuggestionsScreen.tsx"
-import { browserRegistry, preload } from "../../lib/atomRegistry.ts"
 import { pageTitle } from "../../lib/documentHead.ts"
+import { preload } from "../../lib/preload.ts"
 
 /**
  * Reads the filter and order from the search, each on its own: one that no longer reads is dropped, never an error
@@ -33,9 +33,11 @@ export const Route = createFileRoute("/_app/suggestions")({
     ...Option.getOrElse(Schema.decodeUnknownOption(HomeSearch)({ show: search["show"] }), () => ({})),
     ...Option.getOrElse(Schema.decodeUnknownOption(HomeSearch)({ order: search["order"] }), () => ({}))
   }),
-  head: () => ({ meta: [{ title: pageTitle("Suggestions", browserRegistry.get(homeWaitingAtom)) }] }),
-  loader: () =>
-    preload([
+  head: ({ match }) => ({
+    meta: [{ title: pageTitle("Suggestions", match.context.registry.get(homeWaitingAtom)) }]
+  }),
+  loader: ({ context }) =>
+    preload(context, [
       scopedAccountsAtom,
       settingsAtom,
       scopedOpenSuggestionsAtom

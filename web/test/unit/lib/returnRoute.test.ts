@@ -28,22 +28,33 @@ afterEach(() => {
 describe("restoreRoute", () => {
   it.effect.each(
     [
-      ["the same owner, at the root: back once", "one", "one", "/", true],
-      ["another owner: dropped", "one", "two", "/", false],
-      ["nobody signed in: dropped", "one", undefined, "/", false],
-      ["a page past the root: left where it is", "one", "one", "/people", false],
-      ["nobody signed in when it was left: never kept", undefined, "one", "/", false]
+      ["the same owner, at the root: back once", "one", "/", true],
+      ["another owner: dropped", "two", "/", false],
+      ["nobody signed in: dropped", undefined, "/", false],
+      ["a page past the root: left where it is", "one", "/people", false]
     ] as const
-  )("%s", ([, left, back, path, restored]) =>
+  )("%s", ([, back, path, restored]) =>
     Effect.gen(function*() {
-      yield* restoreRoute(left)
       vi.stubGlobal("location", { ...at("/library"), href: route })
-      rememberRoute()
+      rememberRoute("one")
       vi.stubGlobal("location", at(path))
 
       yield* restoreRoute(back)
-      yield* restoreRoute(back)
+      yield* restoreRoute("one")
 
       assert.deepStrictEqual(replaceState.mock.calls, restored ? [[null, "", route]] : [])
     }))
+
+  it.effect.each(["not json", `{"owner":"one"}`, `{"owner":"one","href":"https://elsewhere.example.org/"}`])(
+    "%s stored: stays at the root",
+    (value) =>
+      Effect.gen(function*() {
+        stored.set("tide.returnRoute", value)
+        vi.stubGlobal("location", at("/"))
+
+        yield* restoreRoute("one")
+
+        assert.strictEqual(replaceState.mock.calls.length, 0)
+      })
+  )
 })

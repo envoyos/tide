@@ -11,8 +11,8 @@ import { scopedAccountsAtom } from "../../atoms/accounts.ts"
 import { settingsAtom } from "../../atoms/settings.ts"
 import { type ActivitySearch, ActivitySearch as ActivitySearchSchema } from "../../features/activity/model/search.ts"
 import { ActivityScreen } from "../../features/activity/screens/ActivityScreen.tsx"
-import { preload } from "../../lib/atomRegistry.ts"
 import { pageTitle } from "../../lib/documentHead.ts"
+import { preload } from "../../lib/preload.ts"
 
 /**
  * Validates the view and filters in the search, and loads the scoped accounts and settings before showing. A view or
@@ -24,7 +24,7 @@ import { pageTitle } from "../../lib/documentHead.ts"
 export const Route = createFileRoute("/_app/activity")({
   validateSearch: Schema.toStandardSchemaV1(ActivitySearchSchema),
   head: () => ({ meta: [{ title: pageTitle("Activity") }] }),
-  loader: () => preload([scopedAccountsAtom, settingsAtom]),
+  loader: ({ context }) => preload(context, [scopedAccountsAtom, settingsAtom]),
   component: ActivityRoute
 })
 

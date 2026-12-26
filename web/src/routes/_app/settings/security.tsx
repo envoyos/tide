@@ -7,8 +7,8 @@ import { createFileRoute } from "@tanstack/react-router"
 
 import { securityLogAtom } from "../../../features/settings/atoms/settings.ts"
 import { SecurityScreen } from "../../../features/settings/screens/SecurityScreen.tsx"
-import { preload } from "../../../lib/atomRegistry.ts"
 import { pageTitle } from "../../../lib/documentHead.ts"
+import { preload } from "../../../lib/preload.ts"
 
 /**
  * Loads the first page of the security log before showing.
@@ -18,6 +18,6 @@ import { pageTitle } from "../../../lib/documentHead.ts"
  */
 export const Route = createFileRoute("/_app/settings/security")({
   head: () => ({ meta: [{ title: pageTitle("Security") }] }),
-  loader: () => preload([securityLogAtom("")]),
+  loader: ({ context }) => preload(context, [securityLogAtom("")]),
   component: SecurityScreen
 })

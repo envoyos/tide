@@ -10,8 +10,8 @@ import { useCallback } from "react"
 import { scopedAccountsAtom } from "../../../atoms/accounts.ts"
 import { type LibrarySearch, LibrarySearch as LibrarySearchSchema } from "../../../features/library/model/search.ts"
 import { LibraryScreen } from "../../../features/library/screens/LibraryScreen.tsx"
-import { preload } from "../../../lib/atomRegistry.ts"
 import { pageTitle } from "../../../lib/documentHead.ts"
+import { preload } from "../../../lib/preload.ts"
 
 /**
  * Validates the search and filters, and loads the scoped accounts before showing. A search or filter change replaces
@@ -23,7 +23,7 @@ import { pageTitle } from "../../../lib/documentHead.ts"
 export const Route = createFileRoute("/_app/library/")({
   validateSearch: Schema.toStandardSchemaV1(LibrarySearchSchema),
   head: () => ({ meta: [{ title: pageTitle("Library") }] }),
-  loader: () => preload([scopedAccountsAtom]),
+  loader: ({ context }) => preload(context, [scopedAccountsAtom]),
   component: LibraryRoute
 })
 

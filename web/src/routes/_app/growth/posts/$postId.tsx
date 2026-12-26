@@ -17,8 +17,8 @@ import { settingsAtom } from "../../../../atoms/settings.ts"
 import { postStoryAtom } from "../../../../features/growth/atoms/results.ts"
 import { PostStoryScreen } from "../../../../features/growth/screens/PostStoryScreen.tsx"
 import { MemorySection } from "../../../../features/memory/components/MemorySection.tsx"
-import { preload } from "../../../../lib/atomRegistry.ts"
 import { pageTitle } from "../../../../lib/documentHead.ts"
+import { preload } from "../../../../lib/preload.ts"
 
 const isPostId = Schema.is(XPostId)
 
@@ -41,7 +41,7 @@ export const Route = createFileRoute("/_app/growth/posts/$postId")({
     stringify: ({ postId }) => ({ postId })
   },
   head: () => ({ meta: [{ title: pageTitle("Post results") }] }),
-  loader: ({ params }) => preload([scopedAccountsAtom, settingsAtom, postStoryAtom(params.postId)]),
+  loader: ({ context, params }) => preload(context, [scopedAccountsAtom, settingsAtom, postStoryAtom(params.postId)]),
   component: PostStoryRoute
 })
 

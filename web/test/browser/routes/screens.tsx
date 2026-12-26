@@ -3,7 +3,7 @@ import { createMemoryHistory, RouterProvider } from "@tanstack/react-router"
 import { act } from "react"
 import { page } from "vitest/browser"
 
-import { bind } from "../../../src/lib/atomRegistry.ts"
+import { openSession } from "../../../src/lib/session.ts"
 import { NETWORK_AREAS } from "../../../src/preview/network.ts"
 import { previewStore } from "../../../src/preview/store.ts"
 import { Preferences } from "../../../src/providers/Preferences.tsx"
@@ -24,15 +24,20 @@ let opened = 0
 
 /** Mounts the app at `path`. */
 export const open = async (path: string) => {
-  const Boundary = bind("preview", "", `states-${opened++}`)
-  const router = getRouter(createMemoryHistory({ initialEntries: [path] }))
+  const session = openSession({
+    installation: "preview",
+    actor: "preview",
+    csrf: "preview",
+    revision: `states-${opened++}`
+  })
+  const router = getRouter(session, createMemoryHistory({ initialEntries: [path] }))
   await act(async () =>
     mount(document.createElement("div")).render(
-      <Boundary denied={null}>
+      <session.Boundary denied={null}>
         <Preferences>
           <RouterProvider router={router} />
         </Preferences>
-      </Boundary>
+      </session.Boundary>
     )
   )
 }

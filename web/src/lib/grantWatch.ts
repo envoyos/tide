@@ -6,12 +6,12 @@
  */
 import * as Effect from "effect/Effect"
 
-import { keepHeldDones, scopeDones } from "./heldDones.ts"
 import type { readIdentity } from "./identity.ts"
 import { revalidate } from "./revalidation.ts"
+import type { Session } from "./session.ts"
 
 type Identity = Effect.Success<ReturnType<typeof readIdentity>>
-type Session = Exclude<Identity, string>
+type Signed = Exclude<Identity, string>
 
 /**
  * Why the server ended the session: the app gives way to the screen that says so.
@@ -19,18 +19,19 @@ type Session = Exclude<Identity, string>
  * @category models
  * @since 0.0.1
  */
-export type GrantEnd = Exclude<Identity, Session | "unavailable">
+export type GrantEnd = Exclude<Identity, Signed | "unavailable">
 
 /**
- * Checks `session` again with `read` on each return to the tab, until it ends. `end` replaces the app when the server
- * ends the session; `reload` loads it afresh when the same owner's session changed.
+ * Checks who `signed` in again with `read` on each return to the tab, and closes `session` when that changed: `end`
+ * then replaces the app when the server ended it, and `reload` loads it afresh for whoever is signed in now.
  * @stability unstable
  * @category services
  * @since 0.0.1
  */
 export const watchGrant = (
   read: Effect.Effect<Identity, unknown>,
-  session: Session,
+  signed: Signed,
+  session: Pick<Session, "close">,
   { end, reload }: { readonly end: (reason: GrantEnd) => void; readonly reload: () => void }
 ) =>
   revalidate(Effect.gen(function*() {
@@ -40,23 +41,22 @@ export const watchGrant = (
     if (next === "unavailable") return document.body.hidden ? "unanswered" : "current"
 
     if (typeof next === "string") {
-      // The same owner can come back by signing in or reloading, and send the Dones still held. A guest can't.
-      if (next === "guest") scopeDones()
-      else keepHeldDones(Date.now())
+      // The same owner can come back by signing in or reloading. A guest is someone else.
+      session.close({ sameOwner: next !== "guest" })
       end(next)
       document.body.hidden = document.hidden
       return "over"
     }
 
-    if (next.actor.id !== session.actor.id || next.installation !== session.installation) {
-      scopeDones()
+    if (next.actor.id !== signed.actor.id || next.installation !== signed.installation) {
+      session.close({ sameOwner: false })
       reload()
       return "over"
     }
 
-    if (next.revision !== session.revision || next.csrf !== session.csrf) {
-      // The same owner, with a new release or session: the page that loads next sends them with its own token.
-      keepHeldDones(Date.now())
+    if (next.revision !== signed.revision || next.csrf !== signed.csrf) {
+      // The same owner, with a new release or session of their own.
+      session.close({ sameOwner: true })
       reload()
       return "over"
     }

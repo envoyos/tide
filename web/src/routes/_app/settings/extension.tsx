@@ -8,8 +8,8 @@ import { createFileRoute } from "@tanstack/react-router"
 import { accountsAtom } from "../../../atoms/accounts.ts"
 import { captureHealthAtom, devicesAtom } from "../../../features/settings/atoms/settings.ts"
 import { ExtensionScreen } from "../../../features/settings/screens/ExtensionScreen.tsx"
-import { preload } from "../../../lib/atomRegistry.ts"
 import { pageTitle } from "../../../lib/documentHead.ts"
+import { preload } from "../../../lib/preload.ts"
 
 /**
  * Loads the accounts, capture health and devices before showing.
@@ -19,6 +19,6 @@ import { pageTitle } from "../../../lib/documentHead.ts"
  */
 export const Route = createFileRoute("/_app/settings/extension")({
   head: () => ({ meta: [{ title: pageTitle("Extension") }] }),
-  loader: () => preload([accountsAtom, captureHealthAtom, devicesAtom]),
+  loader: ({ context }) => preload(context, [accountsAtom, captureHealthAtom, devicesAtom]),
   component: ExtensionScreen
 })

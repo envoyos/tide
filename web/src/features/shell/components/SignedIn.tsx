@@ -12,10 +12,8 @@ import { type ReactNode, useCallback } from "react"
 import { currentUserAtom } from "../../../atoms/session.ts"
 import { deferred } from "../../../components/Deferred.tsx"
 import { loginUrl } from "../../../lib/api/origins.ts"
-import { leaveSession } from "../../../lib/atomRegistry.ts"
-import { keepHeldDones } from "../../../lib/heldDones.ts"
 import { appName } from "../../../lib/identity.ts"
-import { rememberRoute } from "../../../lib/returnRoute.ts"
+import { sessionAtom } from "../../../lib/session.ts"
 import { sessionView } from "../model/sessionView.ts"
 
 // Only a session that ended, or never began, shows these pages; Home never waits for their motion.
@@ -35,12 +33,12 @@ const Standalone = deferred(() =>
 export function SignedIn({ children }: { readonly children: (signedIn: SignedInUser) => ReactNode }) {
   const view = sessionView(useAtomValue(currentUserAtom))
   const retry = useAtomRefresh(currentUserAtom)
+  const session = useAtomValue(sessionAtom)
 
   const signInAgain = useCallback(() => {
-    rememberRoute()
-    keepHeldDones(Date.now())
-    leaveSession(loginUrl)
-  }, [])
+    session?.close({ sameOwner: true })
+    window.location.replace(loginUrl)
+  }, [session])
   const reload = useCallback(() => window.location.reload(), [])
 
   switch (view._tag) {

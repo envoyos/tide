@@ -1,13 +1,13 @@
 import { afterAll, beforeAll, describe, expect, it, type MockInstance, vi } from "@effect/vitest"
-import { createMemoryHistory, createRouter, RouterProvider } from "@tanstack/react-router"
+import { createMemoryHistory, RouterProvider } from "@tanstack/react-router"
 import { StrictMode } from "react"
 import { page, userEvent } from "vitest/browser"
 
-import { bind } from "../../../src/lib/atomRegistry.ts"
+import { openSession } from "../../../src/lib/session.ts"
 import { install } from "../../../src/preview/install.ts"
 import type { ScenarioId } from "../../../src/preview/world/cast.ts"
 import { Preferences } from "../../../src/providers/Preferences.tsx"
-import { routeTree } from "../../../src/routeTree.gen.ts"
+import { getRouter } from "../../../src/router.tsx"
 import { holdDate } from "../../utils/FixedTime.ts"
 import { mount, unmountAll } from "../mount.ts"
 
@@ -67,15 +67,15 @@ const open = async (scenario: ScenarioId) => {
   sessionStorage.clear()
   install(scenario)
   served = vi.spyOn(window, "fetch")
-  const Boundary = bind("preview", "preview", scenario)
-  const router = createRouter({ routeTree, history: createMemoryHistory({ initialEntries: ["/home"] }) })
+  const session = openSession({ installation: "preview", actor: "preview", csrf: "preview", revision: scenario })
+  const router = getRouter(session, createMemoryHistory({ initialEntries: ["/home"] }))
   mount(document.createElement("div")).render(
     <StrictMode>
-      <Boundary denied={<p>Denied</p>}>
+      <session.Boundary denied={<p>Denied</p>}>
         <Preferences>
           <RouterProvider router={router} />
         </Preferences>
-      </Boundary>
+      </session.Boundary>
     </StrictMode>
   )
   return router

@@ -1,21 +1,13 @@
-import { afterEach, assert, beforeEach, describe, expect, it, vi } from "@effect/vitest"
-import { AccountId, XUserId } from "@envoyos/tide-domain/Ids"
+import { afterEach, assert, describe, expect, it, vi } from "@effect/vitest"
 import { Effect } from "effect"
 import { type GrantEnd, watchGrant } from "../../../src/lib/grantWatch.ts"
-import { holdDone, releaseDone, scopeDones, takeKeptDones } from "../../../src/lib/heldDones.ts"
-import { holdDate, NOW } from "../../utils/FixedTime.ts"
+import type { Session } from "../../../src/lib/session.ts"
 
-type Session = Parameters<typeof watchGrant>[1]
-type Identity = Session | GrantEnd | "unavailable"
+type Signed = Parameters<typeof watchGrant>[1]
+type Identity = Signed | GrantEnd | "unavailable"
 
-const session = { actor: { id: "owner" }, installation: "installation", revision: "1", csrf: "csrf" } as Session
-const otherOwner = { ...session, actor: { ...session.actor, id: "other" } } as Session
-const done = {
-  accountId: AccountId.make("account_01jf8zq3m27ab8c4d5e6f7g8ha"),
-  xUserId: XUserId.make("12345"),
-  handle: "ana"
-}
-
+const signed = { actor: { id: "owner" }, installation: "installation", revision: "1", csrf: "csrf" } as Signed
+const otherOwner = { ...signed, actor: { ...signed.actor, id: "other" } } as Signed
 // A headless page is never hidden, so the tab leaves and comes back through the back-forward cache.
 const leaveTab = () => window.dispatchEvent(new PageTransitionEvent("pagehide", { persisted: true }))
 const returnToTab = () => window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }))
@@ -31,28 +23,21 @@ let stop = () => {}
 const watch = (effect: Effect.Effect<Identity>) => {
   const end = vi.fn<(reason: GrantEnd) => void>()
   const reload = vi.fn<() => void>()
-  const watching = Effect.runFork(watchGrant(effect, session, { end, reload }))
+  const close = vi.fn<Session["close"]>()
+  const watching = Effect.runFork(watchGrant(effect, signed, { close }, { end, reload }))
   stop = () => watching.interruptUnsafe()
-  return { end, reload }
+  return { close, end, reload }
 }
 
-beforeEach(() => {
-  holdDate()
-  scopeDones("installation:owner")
-  sessionStorage.clear()
-})
-
 afterEach(() => {
-  vi.useRealTimers()
   stop()
-  releaseDone("a")
   document.body.hidden = false
 })
 
 describe("watchGrant", () => {
   it("returning to the tab while offline: keeps the app hidden, then shows it once the server answers", async () => {
-    const { effect, reads } = serve("unavailable", session)
-    const { end, reload } = watch(effect)
+    const { effect, reads } = serve("unavailable", signed)
+    const { close, end, reload } = watch(effect)
 
     leaveTab()
     returnToTab()
@@ -61,7 +46,7 @@ describe("watchGrant", () => {
 
     await expect.poll(() => document.body.hidden, { timeout: 3_000 }).toBe(false)
     assert.strictEqual(reads(), 2)
-    assert.strictEqual(end.mock.calls.length + reload.mock.calls.length, 0)
+    assert.strictEqual(close.mock.calls.length + end.mock.calls.length + reload.mock.calls.length, 0)
   })
 
   it("returning to a tab whose session ended: shows the screen that says so", async () => {
@@ -75,31 +60,19 @@ describe("watchGrant", () => {
     assert.isFalse(document.body.hidden)
   })
 
-  it("a new release for the same owner: Dones still in their Undo time go to the next page, unsent", async () => {
-    const send = vi.fn()
-    holdDone("a", done, 6_000, send)
-    const { effect } = serve({ ...session, revision: "2" })
-    const { reload } = watch(effect)
+  it.each(
+    [
+      ["the session ended: the same owner may sign in again", "signedOut", true],
+      ["a guest now: someone else", "guest", false],
+      ["another owner", otherOwner, false],
+      ["a new release for the same owner", { ...signed, revision: "2" }, true],
+      ["the same owner signed in again", { ...signed, csrf: "next" }, true]
+    ] as const
+  )("%s", async (_, answer, sameOwner) => {
+    const { close } = watch(serve(answer).effect)
 
     window.dispatchEvent(new Event("focus"))
-    await expect.poll(() => reload.mock.calls.length).toBe(1)
-    window.dispatchEvent(new Event("pagehide"))
-    assert.strictEqual(send.mock.calls.length, 0)
 
-    scopeDones("installation:owner")
-    assert.deepStrictEqual(takeKeptDones(NOW), [{ key: "a", done }])
-  })
-
-  it("another owner: Dones still in their Undo time are dropped", async () => {
-    const send = vi.fn()
-    holdDone("a", done, 6_000, send)
-    const { effect } = serve(otherOwner)
-    const { reload } = watch(effect)
-
-    window.dispatchEvent(new Event("focus"))
-    await expect.poll(() => reload.mock.calls.length).toBe(1)
-    window.dispatchEvent(new Event("pagehide"))
-    assert.strictEqual(send.mock.calls.length, 0)
-    assert.deepStrictEqual(takeKeptDones(NOW), [])
+    await expect.poll(() => close.mock.calls).toStrictEqual([[{ sameOwner }]])
   })
 })

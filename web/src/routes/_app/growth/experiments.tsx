@@ -14,8 +14,8 @@ import { settingsAtom } from "../../../atoms/settings.ts"
 import { experimentsAtom } from "../../../features/growth/atoms/experiments.ts"
 import { PostsSearch } from "../../../features/growth/model/search.ts"
 import { ExperimentsScreen } from "../../../features/growth/screens/ExperimentsScreen.tsx"
-import { browserRegistry, preload } from "../../../lib/atomRegistry.ts"
 import { pageTitle } from "../../../lib/documentHead.ts"
+import { preload } from "../../../lib/preload.ts"
 
 /**
  * Reads the account from the search, dropping params that don't decode. Before showing, it loads the chosen account (or
@@ -29,15 +29,15 @@ export const Route = createFileRoute("/_app/growth/experiments")({
     Option.getOrElse(Schema.decodeUnknownOption(PostsSearch)(search), () => ({})),
   head: () => ({ meta: [{ title: pageTitle("Experiments") }] }),
   loaderDeps: ({ search }) => ({ account: search.account }),
-  loader: ({ deps }) =>
-    preload([scopedAccountsAtom, settingsAtom]).then(() => {
-      const accounts = browserRegistry.get(scopedAccountsAtom)
+  loader: ({ context, deps }) =>
+    preload(context, [scopedAccountsAtom, settingsAtom]).then(() => {
+      const accounts = context.registry.get(scopedAccountsAtom)
       if (!AsyncResult.isSuccess(accounts)) return
 
       const account = accounts.value.find((entry) => entry.id === deps.account) ?? accounts.value[0]
       if (account === undefined) return
 
-      return preload([experimentsAtom(account.id)])
+      return preload(context, [experimentsAtom(account.id)])
     }),
   component: ExperimentsRoute
 })

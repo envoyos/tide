@@ -1,7 +1,7 @@
 /**
  * Dones held through their Undo time. The server can't take a Done back, so it hears of one only when Undo is gone.
- * Until then the Done lives here, module-wide, so leaving a screen still sends it. Leaving the page sends what is held
- * at once. Signing in again keeps it for the next session to send, since a lapsed session can't send it.
+ * Until then the session holds it, so leaving a screen still sends it, and leaving the page sends what is held at once.
+ * Signing in again keeps it for the next session to send, since a lapsed session can't send it.
  * @stability unstable
  * @since 0.0.1
  */
@@ -20,6 +20,28 @@ export interface HeldDone {
   readonly handle: string
 }
 
+/**
+ * One owner's held Dones.
+ * @stability unstable
+ * @category models
+ * @since 0.1.0
+ */
+export interface HeldDones {
+  /**
+   * Holds `done` under `key` for `ms`, then calls `send`. Leaving the page calls `send` at once, so the request must
+   * survive the page (a `keepalive` fetch).
+   */
+  readonly hold: (key: string, done: HeldDone, ms: number, send: () => void) => void
+  /** Drops the Done held under `key`: false when it was already sent, so Undo is too late. */
+  readonly release: (key: string) => boolean
+  /** Moves every held Done to this tab's storage for the owner's next session, unsent. */
+  readonly keep: (now: number) => void
+  /** Takes the Dones this owner's last session in the tab kept, recent enough to send; each is returned once. */
+  readonly takeKept: (now: number) => ReadonlyArray<{ readonly key: string; readonly done: HeldDone }>
+  /** Drops every held Done unsent, and stops listening for the page going away. */
+  readonly discard: () => void
+}
+
 const KeptDones = Schema.fromJsonString(Schema.Struct({
   scope: Schema.String,
   entries: Schema.Array(Schema.Struct({
@@ -31,137 +53,90 @@ const KeptDones = Schema.fromJsonString(Schema.Struct({
   }))
 }))
 
-const held = new Map<string, {
-  readonly done: HeldDone
-  readonly timer: ReturnType<typeof setTimeout>
-  readonly send: () => void
-}>()
+// A Done kept across signing in is sent only this soon after: later, the person may have written again.
+const KEPT_MS = 15 * 60_000
 
 const storageKey = "tide.heldDones"
 
 // Session storage can be missing or full (private windows, quotas). Kept Dones are a convenience, so a storage that
 // refuses means none are kept, never a failed sign-out.
-const forgetKept = () => {
+const stored = <A>(use: (storage: Storage) => A): Option.Option<A> => {
   try {
-    sessionStorage.removeItem(storageKey)
-  } catch {
-    // Nothing was kept to forget.
-  }
-}
-
-let scope: string | undefined
-
-/**
- * Scopes held Dones to one owner and installation. A new scope cancels the unsent ones, and no scope also forgets the
- * kept ones.
- * @stability unstable
- * @category mutations
- * @since 0.0.1
- */
-export function scopeDones(next?: string) {
-  if (scope !== next) {
-    for (const key of held.keys()) releaseDone(key)
-  }
-
-  scope = next
-  if (!next) forgetKept()
-}
-
-// A Done kept across signing in is sent only this soon after: later, the person may have written again.
-const KEPT_MS = 15 * 60_000
-
-const sendHeld = (key: string) => {
-  const entry = held.get(key)
-  if (entry === undefined) return
-
-  clearTimeout(entry.timer)
-  held.delete(key)
-  entry.send()
-}
-
-const sendAllHeld = () => {
-  for (const key of held.keys()) sendHeld(key)
-}
-
-let listening = false
-
-/**
- * Holds `done` under `key` for `ms`, then calls `send`. Leaving the page calls `send` at once, so the request must
- * survive the page (a `keepalive` fetch).
- * @stability unstable
- * @category mutations
- * @since 0.0.1
- */
-export const holdDone = (key: string, done: HeldDone, ms: number, send: () => void): void => {
-  if (!listening && typeof window !== "undefined") {
-    listening = true
-    window.addEventListener("pagehide", sendAllHeld)
-  }
-
-  clearTimeout(held.get(key)?.timer)
-  held.set(key, { done, send, timer: setTimeout(() => sendHeld(key), ms) })
-}
-
-/**
- * Drops the Done held under `key`: false when it was already sent, so Undo is too late.
- * @stability unstable
- * @category mutations
- * @since 0.0.1
- */
-export const releaseDone = (key: string): boolean => {
-  const entry = held.get(key)
-  if (entry === undefined) return false
-
-  clearTimeout(entry.timer)
-  held.delete(key)
-
-  return true
-}
-
-/**
- * Keeps every held Done for the next session in this tab, instead of sending it: for signing in again.
- * @stability unstable
- * @category mutations
- * @since 0.0.1
- */
-export const keepHeldDones = (now: number): void => {
-  const kept = [...held].map(([key, { done }]) => ({ ...done, key, at: now }))
-  for (const key of held.keys()) releaseDone(key)
-
-  if (!scope || kept.length === 0) return
-
-  const value = Schema.encodeSync(KeptDones)({ scope, entries: kept })
-  try {
-    sessionStorage.setItem(storageKey, value)
-  } catch {
-    // The Dones are dropped, as a page that goes away without storage drops them.
-  }
-}
-
-const readKept = (): Option.Option<string> => {
-  try {
-    const value = sessionStorage.getItem(storageKey)
-    sessionStorage.removeItem(storageKey)
-    return Option.fromNullOr(value)
+    return Option.some(use(sessionStorage))
   } catch {
     return Option.none()
   }
 }
 
 /**
- * Takes the Dones a previous session in this tab kept, recent enough to send, by key; each is returned once.
+ * Forgets the Dones an earlier session kept: nobody who can send them is coming back.
  * @stability unstable
- * @category getters
- * @since 0.0.1
+ * @category mutations
+ * @since 0.1.0
  */
-export const takeKeptDones = (now: number): ReadonlyArray<{ readonly key: string; readonly done: HeldDone }> => {
-  const kept = Option.flatMap(readKept(), (value) => Schema.decodeUnknownOption(KeptDones)(value))
+export const forgetKeptDones = (): void => {
+  stored((storage) => storage.removeItem(storageKey))
+}
 
-  return Option.match(kept, {
-    onNone: () => [],
-    onSome: (dones) =>
-      dones.scope !== scope
-        ? []
-        : dones.entries.flatMap(({ at, key, ...done }) => now - at <= KEPT_MS ? [{ key, done }] : [])
-  })
+/**
+ * Holds Dones for the owner `scope` names. Without one, none are kept for a next session.
+ * @stability unstable
+ * @category constructors
+ * @since 0.1.0
+ */
+export const holdDones = (scope: string | null): HeldDones => {
+  const held = new Map<string, {
+    readonly done: HeldDone
+    readonly timer: ReturnType<typeof setTimeout>
+    readonly send: () => void
+  }>()
+
+  const release = (key: string): boolean => {
+    clearTimeout(held.get(key)?.timer)
+    return held.delete(key)
+  }
+
+  const send = (key: string) => {
+    const entry = held.get(key)
+    release(key)
+    entry?.send()
+  }
+
+  const sendAll = () => {
+    for (const key of held.keys()) send(key)
+  }
+  window.addEventListener("pagehide", sendAll)
+
+  const releaseAll = () => {
+    for (const key of held.keys()) release(key)
+  }
+
+  return {
+    hold: (key, done, ms, tell) => {
+      release(key)
+      held.set(key, { done, send: tell, timer: setTimeout(() => send(key), ms) })
+    },
+    release,
+    keep: (now) => {
+      const entries = [...held].map(([key, { done }]) => ({ ...done, key, at: now }))
+      releaseAll()
+      if (scope === null || entries.length === 0) return
+
+      const value = Schema.encodeSync(KeptDones)({ scope, entries })
+      stored((storage) => storage.setItem(storageKey, value))
+    },
+    takeKept: (now) => {
+      const value = stored((storage) => storage.getItem(storageKey))
+      forgetKeptDones()
+
+      const kept = Option.flatMap(value, Schema.decodeUnknownOption(KeptDones))
+      if (Option.isNone(kept) || kept.value.scope !== scope) return []
+
+      return kept.value.entries.flatMap(({ at, key, ...done }) => now - at <= KEPT_MS ? [{ key, done }] : [])
+    },
+    discard: () => {
+      window.removeEventListener("pagehide", sendAll)
+      releaseAll()
+    }
+  }
 }

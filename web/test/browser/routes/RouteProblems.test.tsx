@@ -3,7 +3,7 @@ import { createMemoryHistory, RouterProvider } from "@tanstack/react-router"
 import { act } from "react"
 import { page } from "vitest/browser"
 
-import { bind } from "../../../src/lib/atomRegistry.ts"
+import { openSession } from "../../../src/lib/session.ts"
 import { install } from "../../../src/preview/install.ts"
 import { previewId } from "../../../src/preview/world/ids.ts"
 import { getRouter } from "../../../src/router.tsx"
@@ -23,13 +23,13 @@ afterEach(unmountAll)
 beforeAll(() => install("heavy"))
 
 const open = async (path: string) => {
-  const Boundary = bind("preview", "", `test-${path}`)
-  const router = getRouter(createMemoryHistory({ initialEntries: [path] }))
+  const session = openSession({ installation: "preview", actor: "preview", csrf: "preview", revision: `test-${path}` })
+  const router = getRouter(session, createMemoryHistory({ initialEntries: [path] }))
   await act(async () =>
     mount(document.createElement("div")).render(
-      <Boundary denied={null}>
+      <session.Boundary denied={null}>
         <RouterProvider router={router} />
-      </Boundary>
+      </session.Boundary>
     )
   )
 }

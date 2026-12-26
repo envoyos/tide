@@ -12,8 +12,9 @@ import type * as AtomRegistry from "effect/reactivity/AtomRegistry"
 import { use, useCallback, useEffect } from "react"
 
 import { leavingWaitingAtom, markDoneAtom, waitingKey } from "../atoms/waiting.ts"
-import { type HeldDone, holdDone, releaseDone, takeKeptDones } from "../lib/heldDones.ts"
+import type { HeldDone } from "../lib/heldDones.ts"
 import { writeIsolated } from "../lib/isolatedWrite.ts"
+import { heldDonesAtom } from "../lib/session.ts"
 
 // The server can't take a Done back, so it is told only once Undo is no longer offered: the toast's time, and a little.
 const UNDO_MS = 6_000
@@ -56,14 +57,15 @@ export function useWaitingDone(): (waiting: WaitingPerson) => void {
   return useCallback((waiting: WaitingPerson) => {
     const key = waitingKey(waiting)
     const done: HeldDone = { accountId: waiting.accountId, xUserId: waiting.person.id, handle: waiting.person.handle }
+    const dones = registry.get(heldDonesAtom)
     const undo = () => {
       // Too late once the server was told: it has no way back.
-      if (releaseDone(key)) hide(registry, key, false)
+      if (dones.release(key)) hide(registry, key, false)
     }
 
     hide(registry, key, true)
     haptic("light")
-    holdDone(key, done, UNDO_MS, () => tell(registry, key, done, () => haptic("error")))
+    dones.hold(key, done, UNDO_MS, () => tell(registry, key, done, () => haptic("error")))
     toast.success({
       title: `Done with @${waiting.person.handle}`,
       description: "They show again if they write to you again.",
@@ -82,7 +84,7 @@ export function useSendKeptDones(): void {
   const registry = use(RegistryContext)
 
   useEffect(() => {
-    for (const { key, done } of takeKeptDones(Date.now())) {
+    for (const { key, done } of registry.get(heldDonesAtom).takeKept(Date.now())) {
       hide(registry, key, true)
       tell(registry, key, done, () => {})
     }

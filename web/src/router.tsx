@@ -6,17 +6,20 @@
 import { createRouter, type RouterHistory } from "@tanstack/react-router"
 
 import { ErrorScreen, NotFoundScreen } from "./features/shell/screens/RouteProblem.tsx"
+import type { RouteContext } from "./lib/preload.ts"
 import { routeTree } from "./routeTree.gen.ts"
 
 /**
- * Builds the router, on `history` when given, else on the browser's history.
+ * Builds the router for the session that owns `context`'s registry, on `history` when given, else on the browser's
+ * history.
  * @stability unstable
  * @category routing
  * @since 0.0.1
  */
-export function getRouter(history?: RouterHistory) {
+export function getRouter(context: RouteContext, history?: RouterHistory) {
   return createRouter({
     routeTree,
+    context,
     ...(history === undefined ? {} : { history }),
     scrollRestoration: true,
     defaultPreload: "intent",

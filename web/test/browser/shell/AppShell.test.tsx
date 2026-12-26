@@ -2,14 +2,14 @@
 import "../../../src/styles.css"
 
 import { afterAll, beforeAll, describe, expect, it, vi } from "@effect/vitest"
-import { createMemoryHistory, createRouter, RouterProvider } from "@tanstack/react-router"
+import { createMemoryHistory, RouterProvider } from "@tanstack/react-router"
 import { StrictMode } from "react"
 import { page, userEvent } from "vitest/browser"
 
-import { bind } from "../../../src/lib/atomRegistry.ts"
+import { openSession } from "../../../src/lib/session.ts"
 import { install } from "../../../src/preview/install.ts"
 import { Preferences } from "../../../src/providers/Preferences.tsx"
-import { routeTree } from "../../../src/routeTree.gen.ts"
+import { getRouter } from "../../../src/router.tsx"
 import { holdDate } from "../../utils/FixedTime.ts"
 import { mount, unmountAll } from "../mount.ts"
 
@@ -24,16 +24,16 @@ const open = async () => {
   await unmountAll()
   sessionStorage.clear()
   install("heavy")
-  const Boundary = bind("preview", "preview", "heavy")
-  const router = createRouter({ routeTree, history: createMemoryHistory({ initialEntries: ["/home"] }) })
+  const session = openSession({ installation: "preview", actor: "preview", csrf: "preview", revision: "heavy" })
+  const router = getRouter(session, createMemoryHistory({ initialEntries: ["/home"] }))
   const host = document.createElement("div")
   mount(host).render(
     <StrictMode>
-      <Boundary denied={<p>Denied</p>}>
+      <session.Boundary denied={<p>Denied</p>}>
         <Preferences>
           <RouterProvider router={router} />
         </Preferences>
-      </Boundary>
+      </session.Boundary>
     </StrictMode>
   )
   // Ahead of the preview panel, where index.html puts the app's root.

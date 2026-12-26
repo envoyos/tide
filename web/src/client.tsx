@@ -1,6 +1,6 @@
 /**
- * The entry point of the signed-in app. It reads who opened it, seeds and binds the grant's registry, and mounts the
- * router, the trial or the access screen. It holds the startup path's one `Effect.runFork`.
+ * The entry point of the signed-in app. It reads who opened it, opens their session with what the server already sent, and
+ * mounts the router, the trial or the access screen. It holds the startup path's one `Effect.runFork`.
  * @stability unstable
  * @since 0.0.1
  */
@@ -15,13 +15,15 @@ import { createRoot } from "react-dom/client"
 import { accountScopeAtom } from "./atoms/accounts.ts"
 import { Access } from "./components/Access.tsx"
 import { openTrial } from "./features/trial/api/trial.ts"
-import { bind, browserRegistry, discardGrant } from "./lib/atomRegistry.ts"
 import { watchGrant } from "./lib/grantWatch.ts"
-import { scopeDones } from "./lib/heldDones.ts"
+import { forgetKeptDones } from "./lib/heldDones.ts"
 import { appName, readIdentity } from "./lib/identity.ts"
 import { seed } from "./lib/launch.ts"
 import { restoreRoute } from "./lib/returnRoute.ts"
+import { openSession, type Owner, routeScope } from "./lib/session.ts"
 import { Preferences } from "./providers/Preferences.tsx"
+
+type SignedIn = Exclude<Effect.Success<ReturnType<typeof readIdentity>>, string>
 
 const decodePreferences = Schema.decodeUnknownOption(PreferencesSchema)
 
@@ -34,29 +36,28 @@ const routerCode = Effect.tryPromise(() => import("./router.tsx"))
 
 const mount = Effect.fn("Tide.mount")(
   function*(
-    principal: string,
-    csrf: string,
-    revision: string,
+    owner: Owner,
     { getRouter }: Effect.Success<typeof routerCode>,
-    session?: Exclude<Effect.Success<ReturnType<typeof readIdentity>>, string>
+    signedIn?: SignedIn
   ) {
-    const Boundary = bind(principal, csrf, revision)
+    const session = openSession(owner)
+    const { Boundary, registry } = session
 
-    if (session) {
-      seed(browserRegistry, {
-        current: session.summary.current,
-        ...(session.summary.accounts ? { accounts: session.summary.accounts } : {}),
-        ...(session.summary.settings ? { settings: session.summary.settings } : {}),
+    if (signedIn) {
+      seed(registry, {
+        current: signedIn.summary.current,
+        ...(signedIn.summary.accounts ? { accounts: signedIn.summary.accounts } : {}),
+        ...(signedIn.summary.settings ? { settings: signedIn.summary.settings } : {}),
         // A bootstrap the server wrote holds only values that fit; anything else is read again from Tide.
-        ...Option.match(decodePreferences(session.display.values), {
+        ...Option.match(decodePreferences(signedIn.display.values), {
           onNone: () => ({}),
           onSome: (preferences) => ({ preferences })
         })
       })
-      browserRegistry.set(accountScopeAtom, session.summary.selected)
+      registry.set(accountScopeAtom, signedIn.summary.selected)
     }
 
-    const router = getRouter()
+    const router = getRouter({ registry })
 
     // TanStack Router owns the title after the authenticated app mounts.
     document.head.querySelector("title")?.remove()
@@ -70,6 +71,8 @@ const mount = Effect.fn("Tide.mount")(
         </Boundary>
       </StrictMode>
     )
+
+    return session
   }
 )
 
@@ -83,16 +86,20 @@ const start = Effect.fn("Tide.start")(function*(url: string, pending?: Promise<R
       install(scenario)
 
       // A made-up CSRF token: the mock ignores it.
-      return yield* mount("preview", "preview", scenario, yield* routerCode)
+      yield* mount(
+        { installation: "preview", actor: "preview", csrf: "preview", revision: scenario },
+        yield* routerCode
+      )
+      return
     }
 
     if (location.hostname === "localhost") return root.render(<Access />)
   }
 
-  const [session, code] = yield* Effect.all([readIdentity(url, pending), routerCode], { concurrency: 2 })
+  const [signedIn, code] = yield* Effect.all([readIdentity(url, pending), routerCode], { concurrency: 2 })
 
-  if (typeof session === "string") {
-    if (session !== "guest" && session !== "signedOut") return root.render(<Access reason={session} />)
+  if (typeof signedIn === "string") {
+    if (signedIn !== "guest" && signedIn !== "signedOut") return root.render(<Access reason={signedIn} />)
 
     const trial = yield* openTrial.pipe(
       Effect.catchTags({
@@ -104,7 +111,8 @@ const start = Effect.fn("Tide.start")(function*(url: string, pending?: Promise<R
 
     const { TrialBoundary } = yield* Effect.tryPromise(() => import("./features/trial/screens/TrialBoundary.tsx"))
 
-    scopeDones()
+    // Nobody signed in here can send the last owner's Dones or return to their page.
+    forgetKeptDones()
     yield* restoreRoute()
     history.replaceState(null, "", "/")
     document.title = "Tide trial"
@@ -112,23 +120,23 @@ const start = Effect.fn("Tide.start")(function*(url: string, pending?: Promise<R
     return root.render(<TrialBoundary initial={trial} close={(reason) => root.render(<Access reason={reason} />)} />)
   }
 
-  // Held Dones belong to the owner, so a new release still sends them.
-  scopeDones([session.installation, session.actor.id].join(":"))
-  yield* restoreRoute([session.installation, session.actor.id, session.revision].join(":"))
-  yield* mount(session.actor.id, session.csrf, session.installation + ":" + session.revision, code, session)
+  const owner: Owner = {
+    installation: signedIn.installation,
+    actor: signedIn.actor.id,
+    revision: signedIn.revision,
+    csrf: signedIn.csrf
+  }
+  yield* restoreRoute(routeScope(owner))
+  const session = yield* mount(owner, code, signedIn)
 
-  const watch = watchGrant(readIdentity(url), session, {
+  const watch = watchGrant(readIdentity(url), signedIn, session, {
     end: (reason) => {
-      discardGrant()
       document.title = appName
       history.replaceState(null, "", "/")
       // The tab shows again as soon as this returns, and never with the last owner's screen.
       flushSync(() => root.render(<Access reason={reason} />))
     },
-    reload: () => {
-      discardGrant()
-      location.replace("/")
-    }
+    reload: () => location.replace("/")
   })
 
   // Runs on after the app has opened, for as long as the page does.
