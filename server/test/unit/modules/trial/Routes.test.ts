@@ -1,0 +1,63 @@
+import { assert, it } from "@effect/vitest"
+import { InstalledSession } from "@envoyos/runtime/Installed"
+import { PrincipalId } from "@envoyos/sdk/Identifiers"
+import { EffectDrizzleQueryError } from "drizzle-orm/effect-core"
+import { Cause, Effect, Layer, Logger } from "effect"
+import { HttpRouter, HttpServer } from "effect/http"
+import * as SqlError from "effect/sql/SqlError"
+import { randomUUID } from "node:crypto"
+
+import { trialRoutes } from "../../../../src/modules/trial/Routes.ts"
+import { Database } from "../../../../src/platform/db/Database.ts"
+
+const grant = randomUUID()
+const guest = {
+  installation: randomUUID(),
+  actor: { id: PrincipalId.make(randomUUID()), kind: "guest", fresh: false },
+  grant: {
+    id: grant,
+    workspace: "test-" + grant,
+    tester: true,
+    actions: ["trial.read"],
+    expires: Date.now() + 60_000,
+    revision: 1
+  }
+} as unknown as InstalledSession["Service"]
+
+it.effect("a trial read that fails is logged with its cause and answered as an outage", () =>
+  Effect.gen(function*() {
+    const failure = new EffectDrizzleQueryError({
+      query: "select 1",
+      params: [],
+      cause: Cause.fail(new SqlError.SqlError({ reason: new SqlError.ConnectionError({ cause: new Error("gone") }) }))
+    })
+    const logged: Array<unknown> = []
+    const recorder = Logger.make(({ message }) => {
+      logged.push(...(Array.isArray(message) ? message : [message]))
+    })
+    const signedIn =
+      HttpRouter.middleware<{ provides: InstalledSession }>()((route) =>
+        Effect.provideService(route, InstalledSession, guest)
+      ).layer
+    const { dispose, handler } = HttpRouter.toWebHandler(
+      trialRoutes({ protectWith: () => signedIn } as unknown as Parameters<typeof trialRoutes>[0]).pipe(
+        Layer.provideMerge([
+          Layer.succeed(Database, { transaction: () => Effect.fail(failure) } as unknown as Database["Service"]),
+          Logger.layer([recorder]),
+          HttpServer.layerServices
+        ])
+      ),
+      { disableLogger: true }
+    )
+    yield* Effect.addFinalizer(() => Effect.promise(dispose))
+
+    const response = yield* Effect.promise(() => handler(new Request("https://tide.example.org/trial/workspace")))
+
+    assert.strictEqual(response.status, 503)
+    assert.deepStrictEqual(yield* Effect.promise(() => response.json()), {
+      _tag: "Unavailable",
+      dependency: "database",
+      retryAfterSeconds: null
+    })
+    assert.include(logged, failure)
+  }))

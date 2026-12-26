@@ -1,14 +1,12 @@
 import { InstalledSession } from "@envoyos/runtime/Installed"
+import { TrialChanged, TrialEnded, TrialFull } from "@envoyos/tide-domain/trial/TrialApi"
 import type { Draft, TrialSession, Write } from "@envoyos/tide-domain/trial/Workspace"
 import { and, eq, lte } from "drizzle-orm"
-import { Clock, Data, Effect } from "effect"
+import { Clock, Effect } from "effect"
 import { randomUUID } from "node:crypto"
 
 import { Database } from "../../platform/db/Database.ts"
 import { trialWorkspaces as trials } from "./tables.ts"
-
-/** @internal */
-export class TrialError extends Data.TaggedError("TrialError")<{ status: 403 | 409 | 422 }> {}
 
 const examples = (): ReadonlyArray<typeof Draft.Type> => [
   {
@@ -31,9 +29,9 @@ export const workspace = Effect.fn("Trial.workspace")(function*(write?: typeof W
   if (
     actor.kind !== "guest" || !grant?.tester || grant.workspace !== "test-" + grant.id ||
     !grant.actions.includes("trial.read") || grant.expires <= (yield* Clock.currentTimeMillis)
-  ) return yield* new TrialError({ status: 403 })
+  ) return yield* new TrialEnded()
   const writable = grant.actions.includes("trial.write")
-  if (write && (!writable || write.id !== grant.id)) return yield* new TrialError({ status: 403 })
+  if (write && (!writable || write.id !== grant.id)) return yield* new TrialEnded()
   const db = yield* Database
   const key = { installation, actor: actor.id, grant: grant.id }
   const scope = and(eq(trials.installation, installation), eq(trials.actor, actor.id), eq(trials.grant, grant.id))
@@ -44,28 +42,28 @@ export const workspace = Effect.fn("Trial.workspace")(function*(write?: typeof W
     }
     const query = tx.select().from(trials).where(scope)
     const [row] = yield* (write ? query.for("update") : query)
-    if (!row || (write && row.revision !== write.revision)) return yield* new TrialError({ status: 409 })
+    if (!row || (write && row.revision !== write.revision)) return yield* new TrialChanged()
     const expires = Math.min(row.expires, grant.expires)
     let { revision, drafts } = row
     if (write) {
       const { change } = write
       if (change.action === "remove") {
         const kept = drafts.filter((item) => item.id !== change.id)
-        if (kept.length === drafts.length) return yield* new TrialError({ status: 409 })
+        if (kept.length === drafts.length) return yield* new TrialChanged()
         drafts = kept
       } else {
         const { draft } = change
         const found = drafts.find((item) => item.id === draft.id)
-        if (found && found.account !== draft.account) return yield* new TrialError({ status: 409 })
-        if (!found && drafts.length >= 80) return yield* new TrialError({ status: 422 })
+        if (found && found.account !== draft.account) return yield* new TrialChanged()
+        if (!found && drafts.length >= 80) return yield* new TrialFull()
         drafts = found ? drafts.map((item) => item.id === draft.id ? draft : item) : [...drafts, draft]
       }
       // A queued edit may have waited behind another tab while the invitation was revoked.
-      if ((yield* check("trial.write", "trial")).decision !== "allow") return yield* new TrialError({ status: 403 })
+      if ((yield* check("trial.write", "trial")).decision !== "allow") return yield* new TrialEnded()
       revision++
       yield* tx.update(trials).set({ revision, drafts, expires }).where(scope)
     }
-    if (expires <= (yield* Clock.currentTimeMillis)) return yield* new TrialError({ status: 403 })
+    if (expires <= (yield* Clock.currentTimeMillis)) return yield* new TrialEnded()
     return {
       installation,
       actor: actor.id,

@@ -74,6 +74,6 @@ export const bootstrapRoute = (
       return HttpServerResponse.jsonUnsafe(yield* Schema.encodeEffect(envelope)(body), { headers })
     }).pipe(
       Effect.catch((error) => Effect.succeed(failure(error._tag === "AccessDenied" ? 401 : 503))),
-      Effect.catchDefect(() => Effect.logError("Tide bootstrap failed").pipe(Effect.as(failure(503))))
+      Effect.catchDefect((defect) => Effect.logError("Tide bootstrap failed", defect).pipe(Effect.as(failure(503))))
     )
   )
