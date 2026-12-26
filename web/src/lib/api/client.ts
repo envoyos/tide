@@ -1,12 +1,12 @@
 /**
- * The typed Tide API client. Every request goes to the bound connection's origin with its CSRF token and the contract
+ * The typed Tide API client, for everything but Ask (`features/ask/atoms/client.ts`). Every request goes to the bound connection's origin with its CSRF token and the contract
  * version, and a 401 outside the session check has the session read again.
  * @stability unstable
  * @since 0.0.1
  */
 import { credentials } from "@envoyos/sdk/Client"
-import { TideApi } from "@envoyos/tide-domain/Api"
 import { ContractVersion, contractVersionHeader } from "@envoyos/tide-domain/ContractVersion"
+import { CoreApi } from "@envoyos/tide-domain/CoreApi"
 import * as Effect from "effect/Effect"
 import { flow } from "effect/Function"
 import * as FetchHttpClient from "effect/http/FetchHttpClient"
@@ -31,9 +31,15 @@ export const apiConnectionAtom = Atom.make<{ readonly origin: string; readonly c
   Atom.keepAlive
 )
 
-const Client = AtomHttpApi.Service<TideApiClient>()("@envoyos/tide-web/TideApiClient", {
-  api: TideApi,
-  httpClient: (get) => {
+/**
+ * How a client of any part of Tide's API reaches it: the bound connection, the contract version, and the session read
+ * again on a 401.
+ * @stability unstable
+ * @category constants
+ * @since 0.1.0
+ */
+export const transport = {
+  httpClient: (get: Atom.AtomContext) => {
     const connection = get(apiConnectionAtom)
     if (!connection) return Layer.effect(HttpClient.HttpClient, Effect.die("Missing Tide API connection"))
 
@@ -60,14 +66,21 @@ const Client = AtomHttpApi.Service<TideApiClient>()("@envoyos/tide-web/TideApiCl
       })
     )
   )
-})
+}
+
+const Client = AtomHttpApi.Service<TideApiClient>()("@envoyos/tide-web/TideApiClient", { api: CoreApi, ...transport })
 
 // Back on a screen left minutes ago, its queries still hold what they read, so it shows that instead of a skeleton.
 // Live events and the reconnect refresh invalidate what changed, so a kept result is no staler than a mounted one;
 // past `staleTime` it reads again in the background on mount, as often as the registry's 30 s idle time did. Memory is
 // bounded: only queries some screen read in the last five minutes stay, each at most a page.
-const queryTimeToLive = "5 minutes"
-const queryStaleTime = "30 seconds"
+/**
+ * How long a query is kept after the last screen leaves it, and when it is read again on mount.
+ * @stability unstable
+ * @category constants
+ * @since 0.1.0
+ */
+export const queryLifetime = { timeToLive: "5 minutes", staleTime: "30 seconds" } as const
 
 // TypeScript can't follow the endpoint generics through a forwarding call; the signature stays `Client.query`'s.
 const untypedQuery = Client.query as (group: string, endpoint: string, request: object) => never
@@ -81,5 +94,5 @@ const untypedQuery = Client.query as (group: string, endpoint: string, request: 
  */
 export class TideApiClient extends Client {
   static override readonly query: typeof Client.query = (group, endpoint, request) =>
-    untypedQuery(group, endpoint, { timeToLive: queryTimeToLive, staleTime: queryStaleTime, ...request })
+    untypedQuery(group, endpoint, { ...queryLifetime, ...request })
 }

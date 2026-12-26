@@ -3,8 +3,8 @@ import { gzipSync } from "node:zlib"
 import { build } from "vite"
 
 const roots = ["index", "client", "router", "_app", "home", "HomeScreen"]
-// The 300 kB target needs Home's own API client instead of the whole contract, skeletons without skullet, and dates
-// without date-fns; until then the budget holds today's size, so growth fails CI.
+// Today's size plus a few kB for ordinary changes. The 300 kB target still needs skeletons without skullet (20 kB) and
+// dates without date-fns (11 kB).
 const budget = 340_000
 
 await build({
@@ -31,6 +31,8 @@ await build({
             /\/(AskConversation|CommandPalette|SettingsFrame|suggestion-editor|ScheduleSuggestion)\.tsx$/.test(id) ||
             id.endsWith("/web/src/lib/api/transfer.ts") ||
             /\/web\/src\/features\/(trial|review)\//.test(id) ||
+            // Ask's contract holds every agent tool's schema, so it loads with the first Ask screen.
+            /\/(domain\/(src|dist)\/(ask|tools)|effect\/dist\/ai)\//.test(id) ||
             // Overlays, motion and shortcuts load once the browser is idle (`idle` in Deferred.tsx).
             /\/ui\/src\/(toaster|sheet|drawer|dropdown-menu|tooltip)\.tsx$/.test(id) ||
             /\/node_modules\/(motion|motion-dom|framer-motion|@tanstack\/hotkeys)\//.test(id)

@@ -13,7 +13,7 @@ import * as Effect from "effect/Effect"
 import * as Atom from "effect/reactivity/Atom"
 import * as Stream from "effect/Stream"
 
-import { TideApiClient } from "../../../lib/api/client.ts"
+import { queryLifetime } from "../../../lib/api/client.ts"
 import { transfer } from "../../../lib/api/imageUpload.ts"
 import {
   askReactivityKey,
@@ -23,6 +23,7 @@ import {
   suggestionsReactivityKey
 } from "../../../lib/api/reactivity.ts"
 import { pagedList } from "../../../lib/paging.ts"
+import { AskClient } from "./client.ts"
 
 /**
  * Where the listed conversations started: tide or Telegram, the extension on X, or anywhere.
@@ -39,7 +40,8 @@ export const askSources = ["outsideX", "extension", "all"] as const
  * @since 0.0.1
  */
 export const conversationsAtom = pagedList((source: typeof askSources[number], token) =>
-  TideApiClient.query("ask", "conversations", {
+  AskClient.query("ask", "conversations", {
+    ...queryLifetime,
     query: { pageSize: 30, ...(source === "all" ? {} : { source }), ...token },
     reactivityKeys: [askReactivityKey, liveReactivityKey]
   })
@@ -53,8 +55,8 @@ export const conversationsAtom = pagedList((source: typeof askSources[number], t
  * @since 0.0.1
  */
 export const threadAtom = (id: ConversationId) =>
-  TideApiClient.runtime.atom(Effect.gen(function*() {
-    const client = yield* TideApiClient
+  AskClient.runtime.atom(Effect.gen(function*() {
+    const client = yield* AskClient
 
     return yield* client.ask.thread({ params: { id } })
   })).pipe(Atom.setIdleTTL(0))
@@ -65,11 +67,11 @@ export const threadAtom = (id: ConversationId) =>
  * @category mutations
  * @since 0.0.1
  */
-export const startAtom = TideApiClient.runtime.fn(
+export const startAtom = AskClient.runtime.fn(
   Effect.fnUntraced(function*(
     input: { readonly account?: AccountId; readonly subject?: Subject; readonly intent?: "repurpose" }
   ) {
-    const client = yield* TideApiClient
+    const client = yield* AskClient
 
     return yield* client.ask.start({ payload: { surface: "web", ...input } })
   }),
@@ -86,9 +88,9 @@ export const startAtom = TideApiClient.runtime.fn(
  * @since 0.0.1
  */
 export const deleteAtom = () =>
-  TideApiClient.runtime.fn(
+  AskClient.runtime.fn(
     Effect.fnUntraced(function*(id: ConversationId) {
-      const client = yield* TideApiClient
+      const client = yield* AskClient
       yield* client.ask.delete({ params: { id } })
     }),
     { reactivityKeys: [askReactivityKey] }
@@ -100,7 +102,7 @@ export const deleteAtom = () =>
  * @category mutations
  * @since 0.0.1
  */
-export const cancelRunAtom = TideApiClient.mutation("ask", "cancel")
+export const cancelRunAtom = AskClient.mutation("ask", "cancel")
 
 /**
  * Keeps one angle as a suggestion (with `open`, X's link to post it; with `edited`, the owner's version); a fresh atom
@@ -110,7 +112,7 @@ export const cancelRunAtom = TideApiClient.mutation("ask", "cancel")
  * @since 0.0.1
  */
 export const keepAngleAtom = () =>
-  TideApiClient.runtime.fn(
+  AskClient.runtime.fn(
     Effect.fnUntraced(function*(input: {
       readonly conversation: ConversationId
       readonly angle: AngleId
@@ -118,7 +120,7 @@ export const keepAngleAtom = () =>
       readonly edited?: Draft
       readonly account?: AccountId
     }) {
-      const client = yield* TideApiClient
+      const client = yield* AskClient
 
       return yield* client.ask.keepAngle({
         params: { id: input.conversation, angleId: input.angle },
@@ -140,12 +142,12 @@ export const keepAngleAtom = () =>
  * @category mutations
  * @since 0.0.1
  */
-export const runAtom = TideApiClient.runtime.fn(
+export const runAtom = AskClient.runtime.fn(
   Effect.fnUntraced(function*(run: {
     readonly input: AgUiSchema.RunAgentInput
     readonly onEvent: (event: AgUiSchema.Event) => void
   }) {
-    const client = yield* TideApiClient
+    const client = yield* AskClient
     const response = yield* client.ask.run({ payload: run.input })
     yield* Stream.runForEach(response.body, (event) => Effect.sync(() => run.onEvent(event)))
   }),
@@ -158,9 +160,9 @@ export const runAtom = TideApiClient.runtime.fn(
  * @category mutations
  * @since 0.0.1
  */
-export const uploadScreenshotAtom = TideApiClient.runtime.fn(
+export const uploadScreenshotAtom = AskClient.runtime.fn(
   Effect.fnUntraced(function*(file: File) {
-    const client = yield* TideApiClient
+    const client = yield* AskClient
     const { sha256Of, uploadImage } = yield* transfer
     const contentType = file.type as "image/png" | "image/jpeg" | "image/webp"
     const upload = yield* client.ask.uploadScreenshot({
