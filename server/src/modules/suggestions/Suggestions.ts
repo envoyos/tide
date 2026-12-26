@@ -1,78 +1,38 @@
-import { Created, Scheduled, SuggestionDetail } from "@envoyos/tide-domain/api/SuggestionsApi"
+import { Created, type Scheduled, type SuggestionDetail } from "@envoyos/tide-domain/api/SuggestionsApi"
 import { Conflict, InvalidRequest, NotFound } from "@envoyos/tide-domain/Errors"
-import {
-  type AccountId,
-  type ConversationId,
-  type CycleId,
-  type ExperimentId,
-  ReminderId,
-  SuggestionId,
-  type UserId,
-  type XUserId
-} from "@envoyos/tide-domain/Ids"
+import { type ConversationId, SuggestionId, type UserId, type XUserId } from "@envoyos/tide-domain/Ids"
 import type { Origin } from "@envoyos/tide-domain/Origin"
-import { scheduleWarnings } from "@envoyos/tide-domain/plan/Timing"
 import { type Draft, sameDraft } from "@envoyos/tide-domain/suggestions/Draft"
 import type { DraftPatch } from "@envoyos/tide-domain/suggestions/Events"
-import { answersPost, expiryOf, isOriginal, type SuggestionKind } from "@envoyos/tide-domain/suggestions/Kinds"
+import { answersPost, expiryOf } from "@envoyos/tide-domain/suggestions/Kinds"
 import {
   effectiveDraft,
-  expiryWhenScheduled,
   isOpen,
   OpenStatus,
-  type Priority,
   restorable,
-  type SkipReason,
-  type SuggestionStatus
+  type SkipReason
 } from "@envoyos/tide-domain/suggestions/Lifecycle"
 import type { Suggestion, SuggestionChanges, SuggestionInput } from "@envoyos/tide-domain/suggestions/Suggestion"
-import { and, asc, desc, eq, gte, inArray, lt, lte, ne, sql } from "drizzle-orm"
+import { and, desc, eq, inArray, lt } from "drizzle-orm"
 import * as Context from "effect/Context"
 import * as DateTime from "effect/DateTime"
-import * as Duration from "effect/Duration"
 import * as Effect from "effect/Effect"
 import * as Layer from "effect/Layer"
-import { fromString, toUUID, typeid } from "typeid-js"
-import { Database, type Transaction } from "../../platform/db/Database.ts"
-import { before, cursorOf, DEFAULT_PAGE_SIZE, type Page, pageOf } from "../../platform/db/Keyset.ts"
-import { Intents, reference } from "../../roles/Intents.ts"
+import { typeid } from "typeid-js"
+import { Database } from "../../platform/db/Database.ts"
+import type { Page } from "../../platform/db/Keyset.ts"
 import { Accounts } from "../accounts/Accounts.ts"
 import { LiveEvents } from "../events/LiveEvents.ts"
 import { ExperimentArms } from "../experiments/ExperimentArms.ts"
-import { reminders } from "../plan/tables.ts"
 import { posts } from "../posts/tables.ts"
-import { UserSettings } from "../settings/UserSettings.ts"
 import { Related } from "./Related.ts"
-import { cancelReminders, isOpenTargetTaken, owned, record, SuggestionMoves } from "./SuggestionMoves.ts"
-import { type Row, toEvent, toSuggestion } from "./SuggestionRows.ts"
+import { isOpenTargetTaken, record, SuggestionMoves } from "./SuggestionMoves.ts"
+import { type SuggestionQuery, SuggestionReads } from "./SuggestionReads.ts"
+import { type Row, toSuggestion } from "./SuggestionRows.ts"
+import { SuggestionScheduling } from "./SuggestionScheduling.ts"
 import { suggestionEvents, suggestions } from "./tables.ts"
 
 const EXPIRY: Origin = { kind: "server", reason: "expiry" }
-
-/**
- * What `list` filters by; everything when left out.
- *
- * @stability unstable
- * @category models
- * @since 0.0.1
- */
-export interface SuggestionQuery {
-  readonly account?: AccountId | undefined
-  readonly statuses?: ReadonlyArray<SuggestionStatus> | undefined
-  readonly kinds?: ReadonlyArray<SuggestionKind> | undefined
-  readonly priorities?: ReadonlyArray<Priority> | undefined
-  readonly ids?: ReadonlyArray<SuggestionId> | undefined
-  /** Made in this cycle. */
-  readonly cycle?: CycleId | undefined
-  /** Written for this experiment. */
-  readonly experiment?: ExperimentId | undefined
-  /** Answering one of these posts. */
-  readonly targets?: ReadonlyArray<string> | undefined
-  /** Changed at or after this time. */
-  readonly changedSince?: DateTime.Utc | undefined
-  readonly pageSize?: number | undefined
-  readonly pageToken?: string | undefined
-}
 
 /**
  * Suggestions and their life. `create` refuses only on facts (an account or target that isn't the user's, a time
@@ -148,12 +108,12 @@ export class Suggestions extends Context.Service<Suggestions, {
     Effect.gen(function*() {
       const db = yield* Database
       const accounts = yield* Accounts
-      const settings = yield* UserSettings
-      const queue = yield* Intents
       const live = yield* LiveEvents
       const related = yield* Related
       const arms = yield* ExperimentArms
       const { move, openTarget } = yield* SuggestionMoves
+      const reads = yield* SuggestionReads
+      const scheduling = yield* SuggestionScheduling
 
       const create = Effect.fn("Suggestions.create")(function*(
         userId: UserId,
@@ -235,53 +195,6 @@ export class Suggestions extends Context.Service<Suggestions, {
         return new Created({ suggestion: toSuggestion(row), related: facts, saved: true })
       })
 
-      const list = Effect.fn("Suggestions.list")(function*(userId: UserId, query: SuggestionQuery) {
-        if (query.account !== undefined) yield* accounts.get(userId, query.account)
-        const cursor = yield* cursorOf(query.pageToken)
-        const size = query.pageSize ?? DEFAULT_PAGE_SIZE
-        const key = sql<string>`${suggestions.id}::text`
-        const among = <T extends string>(column: Parameters<typeof inArray>[0], values: ReadonlyArray<T> | undefined) =>
-          values === undefined || values.length === 0 ? undefined : inArray(column, [...values])
-
-        const rows = yield* db.select().from(suggestions).where(and(
-          eq(suggestions.userId, userId),
-          query.account === undefined ? undefined : eq(suggestions.accountId, query.account),
-          among(suggestions.status, query.statuses),
-          among(suggestions.kind, query.kinds),
-          among(suggestions.priority, query.priorities),
-          among(suggestions.id, query.ids),
-          among(suggestions.targetPostId, query.targets),
-          query.cycle === undefined ? undefined : eq(suggestions.cycleId, query.cycle),
-          query.experiment === undefined
-            ? undefined
-            : eq(suggestions.experimentId, query.experiment),
-          query.changedSince === undefined ? undefined : gte(suggestions.updatedAt, query.changedSince),
-          before(suggestions.createdAt, key, cursor)
-        )).orderBy(desc(suggestions.createdAt), desc(key)).limit(size + 1).pipe(Effect.orDie)
-        return pageOf(
-          rows,
-          size,
-          // The key is the id as Postgres orders it: its UUID's text.
-          (row) => ({ at: row.createdAt.epochMilliseconds, key: toUUID(fromString(row.id, "suggestion")) }),
-          (page) => page.map(toSuggestion)
-        )
-      })
-
-      const eventsOf = (userId: UserId, id: SuggestionId) =>
-        db.select().from(suggestionEvents).where(and(
-          eq(suggestionEvents.userId, userId),
-          eq(suggestionEvents.suggestionId, id)
-        )).orderBy(asc(suggestionEvents.at), asc(suggestionEvents.id)).pipe(Effect.orDie)
-
-      const get = Effect.fn("Suggestions.get")(function*(userId: UserId, id: SuggestionId) {
-        const [row] = yield* db.select().from(suggestions).where(owned(userId, id)).pipe(Effect.orDie)
-        if (row === undefined) return yield* new NotFound({ resource: "suggestion", id })
-        return new SuggestionDetail({
-          suggestion: toSuggestion(row),
-          events: (yield* eventsOf(userId, id)).map(toEvent)
-        })
-      })
-
       const update = Effect.fn("Suggestions.update")(function*(
         userId: UserId,
         by: Origin,
@@ -333,75 +246,6 @@ export class Suggestions extends Context.Service<Suggestions, {
 
       const keep = Effect.fn("Suggestions.keep")((userId: UserId, by: Origin, id: SuggestionId) =>
         move(userId, by, id, { to: () => "kept", event: () => ({ kind: "kept" }) })
-      )
-
-      const schedule = Effect.fn("Suggestions.schedule")(
-        function*(userId: UserId, by: Origin, id: SuggestionId, at: DateTime.Utc) {
-          const reminderId = ReminderId.make(typeid("reminder").toString())
-          const clock = yield* settings.get(userId)
-          const suggestion = yield* move(userId, by, id, {
-            to: () => "scheduled",
-            changes: (row) => ({ scheduledAt: at, expiresAt: expiryWhenScheduled(row.expiresAt, at, clock.timeZone) }),
-            event: () => ({ kind: "scheduled", at }),
-            after: Effect.fnUntraced(function*(tx: Transaction, row: Row, now: DateTime.Utc) {
-              yield* cancelReminders(tx, userId, id)
-              yield* tx.insert(reminders).values({
-                userId,
-                id: reminderId,
-                suggestionId: id,
-                accountId: row.accountId,
-                at,
-                status: "pending",
-                createdAt: now
-              })
-              yield* queue(userId, "reminder.arm", { reminder: reference(reminderId), wait: 0 })
-            })
-          })
-
-          // The limits are advice: the account's other originals around then, scheduled or posted, against this one.
-          const account = yield* accounts.get(userId, suggestion.accountId).pipe(Effect.orDie)
-          const around = {
-            from: DateTime.subtractDuration(at, Duration.days(1)),
-            to: DateTime.addDuration(at, Duration.days(1))
-          }
-          const scheduled = yield* db.select({ at: suggestions.scheduledAt, kind: suggestions.kind }).from(suggestions)
-            .where(and(
-              eq(suggestions.userId, userId),
-              eq(suggestions.accountId, suggestion.accountId),
-              ne(suggestions.id, id),
-              eq(suggestions.status, "scheduled"),
-              gte(suggestions.scheduledAt, around.from),
-              lte(suggestions.scheduledAt, around.to)
-            )).pipe(Effect.orDie)
-          const posted = account.xUserId === null ?
-            [] :
-            yield* db.select({ at: posts.createdAt }).from(posts).where(and(
-              eq(posts.userId, userId),
-              eq(posts.authorXUserId, account.xUserId),
-              sql`${posts.post}->'replyTo' = 'null'::jsonb`,
-              gte(posts.createdAt, around.from),
-              lte(posts.createdAt, around.to)
-            )).pipe(Effect.orDie)
-          const times = [
-            ...scheduled.flatMap((other) =>
-              isOriginal(other.kind) && other.at !== null ? [other.at.epochMilliseconds] : []
-            ),
-            ...posted.map((post) => post.at.epochMilliseconds)
-          ]
-          return new Scheduled({
-            suggestion,
-            warnings: scheduleWarnings(at.epochMilliseconds, times, clock, isOriginal(suggestion.kind))
-          })
-        }
-      )
-
-      const unschedule = Effect.fn("Suggestions.unschedule")((userId: UserId, by: Origin, id: SuggestionId) =>
-        move(userId, by, id, {
-          to: () => "kept",
-          allowed: (row) => row.status === "scheduled",
-          changes: () => ({ scheduledAt: null }),
-          event: () => ({ kind: "unscheduled" })
-        })
       )
 
       const skip = Effect.fn("Suggestions.skip")((
@@ -473,14 +317,12 @@ export class Suggestions extends Context.Service<Suggestions, {
       })
 
       return Suggestions.of({
+        ...reads,
+        ...scheduling,
         create,
-        list,
-        get,
         update,
         edit,
         keep,
-        schedule,
-        unschedule,
         skip,
         restore,
         note,
