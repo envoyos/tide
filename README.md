@@ -31,7 +31,7 @@ The dry run checks the code, runs unit tests and builds the server, web app and 
 
 ## Upgrade the extension
 
-Tide now requires HTTP contract 3. Update the server, reload the web app and update the extension together. After the upgrade, start any paged People list from its first page.
+Tide now requires HTTP contract 7. Update the server, reload the web app and update the extension together. After the upgrade, start any paged People list from its first page.
 
 Verify the release checksums before extracting `extension.zip`. In Chromium, open `chrome://extensions`, enable Developer mode and choose **Load unpacked**. Select the directory containing the manifest. Check that the ID is `jcbcablfcefaegbmofdcnejcilajdpif`. For later updates replace the files in that directory and press **Reload**.
 
@@ -41,7 +41,7 @@ Parser 4 can read more of your saved history. Upgrading alone does not reprocess
 
 ## Install a signed release
 
-In EnvoyOS Console, open **Applications** and review the signed Tide release. The published beta.2 descriptor lacks the required database profile and extension ID. Choose a newer signed release that includes both. Check the permissions and approve installation. Console generates the audit salt and sets the extension origin. Open Tide from Home, then [pair your browser](extension/README.md#load-and-pair).
+In EnvoyOS Console, open **Applications** and review the signed Tide release. Use 0.1.0-beta.3 or newer: beta.2 lacks the required database profile. Check the permissions and approve installation. Open Tide from Home, then [pair your browser](extension/README.md#load-and-pair).
 
 For a manual installation, use the EnvoyOS CLI in your operator directory. Verify the publisher fingerprint through a trusted channel before applying. Use a dedicated HTTPS origin and point its reverse proxy at the proposed loopback port.
 
