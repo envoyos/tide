@@ -157,7 +157,7 @@ describe("pairing", () => {
       pair.click()
       clicking = false
 
-      yield* shows("The extension needs to reach tide at this address.")
+      yield* shows("Your browser has to let the extension reach tide.")
       assert.isTrue(askedWhileClicking)
       assert.notInclude(sent, "pair")
     }))

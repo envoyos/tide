@@ -48,7 +48,7 @@ it.effect("a rate-limited upload keeps the batch, waits as long as tide asks, an
     )
     const words = stateOf({ ...result, paused: false, offline: false }, yield* Clock.currentTimeMillis)
 
-    assert.deepStrictEqual([result.queued.records, result.retryAt, words.label], [1, NOW + 600_000, "Too many uploads"])
+    assert.deepStrictEqual([result.queued.records, result.retryAt, words.label], [1, NOW + 600_000, "Slowed down"])
     assert.notInclude(JSON.stringify(words), "reach")
   }))
 
@@ -85,6 +85,21 @@ it.effect("a receipt this build can't read: the batch counts as stored, and the 
     const result = yield* withBackground(uploadOne, async () => Response.json({ unexpected: true }))
 
     assert.deepStrictEqual([result.queued.records, result.setAside, result.retryAt], [0, 0, null])
+  }))
+
+it.effect("a sign-in page in front of tide answers the upload: the batch stays, and the browser stays connected", () =>
+  Effect.gen(function*() {
+    yield* stubChrome()
+
+    for (const status of [200, 401]) {
+      const result = yield* withBackground(
+        uploadOne,
+        async () =>
+          new Response("<h1>Sign in</h1>", { status, headers: { "content-type": "text/html; charset=utf-8" } })
+      )
+
+      assert.deepStrictEqual([result.queued.records, result.connection], [1, "unreachable"])
+    }
   }))
 
 // Uploads in hours `from` to `to` (exclusive) of a day, once each, so no backoff holds one back.

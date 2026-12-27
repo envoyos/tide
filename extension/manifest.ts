@@ -23,8 +23,9 @@ export const manifest = ({ version, build, background }: {
   version_name: version,
   description:
     "Keeps what you see and do on X for tide. It reads what X already loaded, and never posts, likes or follows.",
-  // `cookies` reads X's `twid` cookie only: the id of the account signed in. `alarms` wakes the uploader.
-  permissions: ["storage", "unlimitedStorage", "cookies", "alarms"],
+  // `cookies` reads X's `twid` cookie only: the id of the account signed in. `alarms` wakes the uploader. `scripting`
+  // joins pages of X that were open before the extension was installed or reloaded.
+  permissions: ["storage", "unlimitedStorage", "cookies", "alarms", "scripting"],
   host_permissions: X,
   // tide's own address is asked for when it is set in the popup or options, using a single HTTPS origin.
   optional_host_permissions: ["https://*/*"],

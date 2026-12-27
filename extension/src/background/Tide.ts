@@ -7,7 +7,9 @@ import * as Effect from "effect/Effect"
 import * as HttpApiClient from "effect/http-api/HttpApiClient"
 import * as FetchHttpClient from "effect/http/FetchHttpClient"
 import * as HttpClient from "effect/http/HttpClient"
+import * as HttpClientError from "effect/http/HttpClientError"
 import * as HttpClientRequest from "effect/http/HttpClientRequest"
+import type * as HttpClientResponse from "effect/http/HttpClientResponse"
 import * as Layer from "effect/Layer"
 import type * as Redacted from "effect/Redacted"
 import * as Schema from "effect/Schema"
@@ -32,6 +34,21 @@ const makeClient = (serverUrl: string, token: Redacted.Redacted<string> | null) 
     })
   })
 
+// Tide answers with JSON or an event stream. HTML is what stands in front of it: a sign-in page, a proxy whose Tide is
+// down, a Wi-Fi's page. Read as Tide's, its 200 would drop captures as stored and its 401 would unpair the browser. A
+// proxy's 413 still says the upload is too large.
+const answeredByTide = (response: HttpClientResponse.HttpClientResponse) =>
+  response.status !== 413 && (response.headers["content-type"] ?? "").startsWith("text/html")
+    ? Effect.fail(
+      new HttpClientError.HttpClientError({
+        reason: new HttpClientError.TransportError({
+          request: response.request,
+          description: `A page answered in Tide's place with ${response.status}`
+        })
+      })
+    )
+    : Effect.succeed(response)
+
 /** A typed client of tide's API. */
 export type TideClient = Effect.Success<ReturnType<typeof makeClient>>
 
@@ -48,7 +65,10 @@ export class Tide extends Context.Service<Tide, {
       const http = HttpClient.transformResponse(
         yield* HttpClient.HttpClient,
         (response) =>
-          Effect.provideService(response, FetchHttpClient.RequestInit, { credentials: "omit", redirect: "error" })
+          response.pipe(
+            Effect.provideService(FetchHttpClient.RequestInit, { credentials: "omit", redirect: "error" }),
+            Effect.flatMap(answeredByTide)
+          )
       )
 
       return Tide.of({

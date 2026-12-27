@@ -84,9 +84,11 @@ const replies = (turn: Turn): Stream.Stream<Reply, BackgroundError | TideProblem
         (port) => Effect.sync(() => port.disconnect())
       )
       port.onMessage.addListener((reply: Reply) => Queue.offerUnsafe(queue, reply))
-      port.onDisconnect.addListener(() =>
-        Queue.failCauseUnsafe(queue, Cause.fail(new TideProblem({ words: "Lost the connection to tide." })))
-      )
+      port.onDisconnect.addListener(() => {
+        // Reading the reason tells Chrome it was seen: left unread, it is listed as an error of the extension.
+        const cause = chrome.runtime?.lastError
+        Queue.failCauseUnsafe(queue, Cause.fail(new TideProblem({ words: "Lost the connection to tide.", cause })))
+      })
       port.postMessage(turn)
     })
   ).pipe(Stream.takeUntil((reply) => reply.type === "done" || reply.type === "problem"))

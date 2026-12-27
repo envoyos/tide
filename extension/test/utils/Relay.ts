@@ -1,7 +1,7 @@
 // The relay's side of the hook's channel, in the test page: offers the port as the relay does, and hands over what
 // arrives on it, in order.
 import type { PageRecord } from "../../src/capture/PageRecord.ts"
-import { CHANNEL_KEY } from "../../src/content/page/Channel.ts"
+import { CHANNEL_KEY, LEFT } from "../../src/content/page/Channel.ts"
 
 export const openRelay = (page: Window) => {
   const channel = new MessageChannel()
@@ -22,6 +22,11 @@ export const openRelay = (page: Window) => {
     })
 
   return {
+    /** Leaves the channel, as a relay cut off by a reload of the extension does. */
+    leave: () => {
+      channel.port1.postMessage(LEFT)
+      channel.port1.close()
+    },
     /** The next record of `kind`, skipping any other kind (the hook records pages opened as it goes). */
     next: async <K extends PageRecord["kind"]>(kind: K): Promise<Extract<PageRecord, { kind: K }>> => {
       for (;;) {

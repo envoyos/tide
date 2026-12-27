@@ -15,6 +15,8 @@ import { Archive } from "../archive/Archive.ts"
 import { eraseOldTokens, onSettingsChanged, SettingsStore } from "../platform/Settings.ts"
 import { ASK_PORT } from "../protocol/Overlay.ts"
 import { answer, converse, originOf } from "./Answers.ts"
+import { logDefect } from "./Defects.ts"
+import { joinOpenTabs } from "./OpenTabs.ts"
 import { Overlay } from "./Overlay.ts"
 import { Queue } from "./Queue.ts"
 import { Recorder } from "./Recorder.ts"
@@ -32,11 +34,11 @@ const runtime = ManagedRuntime.make(
   )
 )
 
-// Runs an event's work. No one waits for it, so what it fails with is logged here.
+// Runs an event's work. No one waits for it: a defect is logged here, and the popup says what failed for a known reason.
 const run = <E>(
   event: string,
   work: Effect.Effect<unknown, E, ManagedRuntime.ManagedRuntime.Services<typeof runtime>>
-) => runtime.runFork(Effect.catchCause(work, (cause) => Effect.logError(`The background failed on ${event}`, cause)))
+) => runtime.runFork(Effect.catchCause(work, logDefect(`The background failed on ${event}`)))
 
 const sweep = Effect.flatMap(Recorder, (recorder) => recorder.sweep)
 
@@ -50,7 +52,8 @@ run(
 // Nothing more to do: being listened to is what starts the worker with the browser.
 chrome.runtime.onStartup.addListener(() => {})
 
-chrome.runtime.onInstalled.addListener(() => {
+chrome.runtime.onInstalled.addListener(({ reason }) => {
+  if (reason === "install" || reason === "update") run("joining open tabs", joinOpenTabs(reason))
   run(
     "install",
     Effect.gen(function*() {
@@ -83,7 +86,8 @@ chrome.runtime.onConnect.addListener((port) => {
 
   // The panel closing its port stops the answer.
   const closed = new AbortController()
-  port.onDisconnect.addListener(() => closed.abort())
+  // Reading the reason tells Chrome it was seen: the page going into the back-forward cache is one, and no error.
+  port.onDisconnect.addListener(() => closed.abort(chrome.runtime.lastError))
 
   const start = (turn: unknown) => {
     port.onMessage.removeListener(start)

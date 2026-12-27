@@ -17,6 +17,7 @@ import { Activity } from "./Activity.tsx"
 import { Connect } from "./Connect.tsx"
 import { Figures } from "./Figures.tsx"
 import { Footer } from "./Footer.tsx"
+import { NextStep } from "./NextStep.tsx"
 import { OverlaySwitches } from "./OverlaySwitches.tsx"
 
 // What happens to captures, in a sentence: kept here while offline, else what waits and when the last upload was.
@@ -49,7 +50,7 @@ export function Popup() {
   }
   const { read: { now, status }, settings } = ready
 
-  const state = stateOf(status, now)
+  const state = stateOf(status, now, navigator.onLine)
   const account = status.today.find((today) => today.viewerId === selected)
   const shown = account ?? allOf(status.today)
   const connected = status.connection !== "none"
@@ -68,11 +69,12 @@ export function Popup() {
         </div>
         {identity && <p className="truncate text-xs text-fg-muted">{identity.app} on {identity.name}</p>}
         {state.detail !== null && <p className="text-[13px] text-fg-muted">{state.detail}</p>}
+        <NextStep step={state.next} serverUrl={settings.serverUrl} />
       </header>
 
       {pairing && (
         <section aria-labelledby="connect-heading" className="flex flex-col gap-3 rounded-xl p-4 shadow-hairline">
-          <h2 id="connect-heading" className="text-[15px] font-semibold">Connect to tide</h2>
+          <h2 id="connect-heading" className="text-[15px] font-semibold">Use a code</h2>
           <Connect serverUrl={settings.serverUrl} />
         </section>
       )}

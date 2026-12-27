@@ -68,7 +68,8 @@ export interface Status extends UploadStatus {
 /** What testing a connection came to: tide's answer for that address and token. */
 export type TestOutcome =
   | { readonly connection: "connected"; readonly identity: Identity }
-  | { readonly connection: "rejected" | "unreachable" }
+  | { readonly connection: "rejected"; readonly message: string }
+  | { readonly connection: "unreachable" }
 
 /** Pairing is the only way to connect a device. */
 export const needsPairing = (status: Pick<Status, "connection">): boolean =>

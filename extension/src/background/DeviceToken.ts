@@ -5,6 +5,13 @@ import * as Effect from "effect/Effect"
 import type { PairOutcome, TestOutcome } from "../protocol/Status.ts"
 import { type Connection, Tide } from "./Tide.ts"
 
+/** Why tide won't take a token, and what to do about it. */
+export const REFUSED = {
+  outdated: "This extension is older than your tide. Update it, then connect it again.",
+  unknown: "tide no longer knows this browser. Connect it again.",
+  scopes: "This browser may not upload captures. Connect it again."
+} as const
+
 /** `test` asks tide whose a connection's token is; `redeem` trades a pairing code for a token, or says why not. */
 export const deviceToken = Effect.gen(function*() {
   const tide = yield* Tide
@@ -14,7 +21,7 @@ export const deviceToken = Effect.gen(function*() {
     return yield* client.devices.me().pipe(
       Effect.map((identity): TestOutcome =>
         !EXTENSION_SCOPES.every((scope) => identity.device.scopes.includes(scope)) ?
-          { connection: "rejected" } :
+          { connection: "rejected", message: REFUSED.scopes } :
           ({
             connection: "connected",
             identity: {
@@ -31,9 +38,9 @@ export const deviceToken = Effect.gen(function*() {
           })
       ),
       Effect.catchTags({
-        ClientOutdated: () => Effect.succeed<TestOutcome>({ connection: "rejected" }),
-        Unauthenticated: () => Effect.succeed<TestOutcome>({ connection: "rejected" }),
-        Forbidden: () => Effect.succeed<TestOutcome>({ connection: "rejected" })
+        ClientOutdated: () => Effect.succeed<TestOutcome>({ connection: "rejected", message: REFUSED.outdated }),
+        Unauthenticated: () => Effect.succeed<TestOutcome>({ connection: "rejected", message: REFUSED.unknown }),
+        Forbidden: () => Effect.succeed<TestOutcome>({ connection: "rejected", message: REFUSED.scopes })
       }),
       Effect.catch(() => Effect.succeed<TestOutcome>({ connection: "unreachable" }))
     )
