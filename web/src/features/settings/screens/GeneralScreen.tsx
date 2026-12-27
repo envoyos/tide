@@ -7,6 +7,7 @@ import { usePreference } from "@envoyos/react/Preferences"
 import type { Settings } from "@envoyos/tide-domain/settings/Settings"
 import { type Clock, DEFAULT_CLOCK } from "@envoyos/tide-domain/time/Clock"
 import { Button } from "@envoyos/tide-ui/button"
+import { ChoiceSelect } from "@envoyos/tide-ui/choice-select"
 import {
   Combobox,
   ComboboxContent,
@@ -24,7 +25,6 @@ import { ClockIcon, GlobeIcon } from "lucide-react"
 import { useCallback, useMemo } from "react"
 
 import { settingsAtom } from "../../../atoms/settings.ts"
-import { ChoiceSelect } from "../../../components/ChoiceSelect.tsx"
 import { browserZone } from "../../../lib/browserZone.ts"
 import { Appearance } from "../components/Appearance.tsx"
 import { Loaded } from "../components/Loaded.tsx"

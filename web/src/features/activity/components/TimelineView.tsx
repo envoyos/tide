@@ -6,6 +6,7 @@
 import type { ActivityItem, ActivityKind, BrowsingSession } from "@envoyos/tide-domain/activity/Activity"
 import type { AccountId } from "@envoyos/tide-domain/Ids"
 import { Button } from "@envoyos/tide-ui/button"
+import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "@envoyos/tide-ui/collapsible"
 import { Empty } from "@envoyos/tide-ui/empty"
 import { useFormat } from "@envoyos/tide-ui/format-provider"
 import { Skeleton } from "@envoyos/tide-ui/skeleton"
@@ -76,14 +77,16 @@ function Events({ group }: { readonly group: SessionGroup }) {
       <LinkedActivityRow item={first} />
       {repeats.length > 0 && (
         <li className="pb-2">
-          <details>
-            <summary className="cursor-pointer py-1 ps-11 text-[13px] text-accent-700 dark:text-accent">
+          <Collapsible>
+            <CollapsibleTrigger className="ms-10 self-start py-1 text-[13px]">
               {repeats.length} more {repeats.length === 1 ? "click" : "clicks"} here
-            </summary>
-            <ul>
-              <Repeats items={repeats} />
-            </ul>
-          </details>
+            </CollapsibleTrigger>
+            <CollapsiblePanel>
+              <ul>
+                <Repeats items={repeats} />
+              </ul>
+            </CollapsiblePanel>
+          </Collapsible>
         </li>
       )}
     </Fragment>

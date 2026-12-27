@@ -6,6 +6,7 @@
 import { useAtomRefresh, useAtomValue } from "@effect/atom-react/Hooks"
 import type { Account } from "@envoyos/tide-domain/accounts/Account"
 import type { AccountId } from "@envoyos/tide-domain/Ids"
+import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "@envoyos/tide-ui/collapsible"
 import { SegmentedControl, SegmentedControlItem } from "@envoyos/tide-ui/segmented-control"
 import { useCallback, useMemo } from "react"
 
@@ -108,15 +109,15 @@ function AccountNiche({
           <PushedCard mix={mix} onRetry={retryMix} />
         </div>
       </div>
-      <details>
-        <summary className="cursor-pointer border-t border-divider py-4 text-[17px] font-semibold">
+      <Collapsible className="border-t border-divider pt-4">
+        <CollapsibleTrigger className="self-start text-[17px] font-semibold text-fg">
           Trends and suggested accounts
-        </summary>
-        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]">
+        </CollapsibleTrigger>
+        <CollapsiblePanel className="pt-4 grid grid-cols-[minmax(0,1fr)] items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]">
           <TrendsCard trends={trends} now={now} timeZone={timeZone} onRetry={retryTrends} />
           <SuggestedCard recommendations={recommendations} onRetry={retryRecommendations} />
-        </div>
-      </details>
+        </CollapsiblePanel>
+      </Collapsible>
     </>
   )
 }

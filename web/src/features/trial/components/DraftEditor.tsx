@@ -5,6 +5,7 @@
  */
 import type { Change, Draft, Workspace } from "@envoyos/tide-domain/trial/Workspace"
 import { Button } from "@envoyos/tide-ui/button"
+import { DateTimeField } from "@envoyos/tide-ui/date-field"
 import {
   Dialog,
   DialogBody,
@@ -14,7 +15,6 @@ import {
   DialogHeader,
   DialogTitle
 } from "@envoyos/tide-ui/dialog"
-import { Input } from "@envoyos/tide-ui/input"
 import { Textarea } from "@envoyos/tide-ui/textarea"
 import { format } from "date-fns"
 import { useEffect, useState } from "react"
@@ -107,19 +107,18 @@ export function DraftEditor({ draft, account, workspace, save, busy, error, clos
                     }}
                   />
                 </label>
-                <label className="grid min-w-0 gap-2 text-sm font-medium">
+                <div className="grid min-w-0 gap-2 text-sm font-medium">
                   Calendar time (optional)
-                  <Input
-                    type="datetime-local"
+                  <DateTimeField
+                    aria-label="Calendar time"
                     value={time}
-                    aria-invalid={invalidTime}
                     disabled={busy}
-                    onChange={(event) => {
+                    onValueChange={(next) => {
                       setPending(undefined)
-                      setTime(event.currentTarget.value)
+                      setTime(next)
                     }}
                   />
-                </label>
+                </div>
                 {invalidTime && <p role="alert" className="text-sm text-danger-fg">Choose a valid local time.</p>}
                 <p className="text-sm text-fg-muted">
                   Times use {browserZone()}. Nothing is published from this trial.

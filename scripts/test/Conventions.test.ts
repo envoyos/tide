@@ -46,6 +46,17 @@ describe("conventions", () => {
     assert.deepStrictEqual(now["loose-promise"], { "extension/src/pages/atoms.ts": 3 })
   })
 
+  it("counts the browser's own selects, date fields and disclosures, but not the kit's wrapper or other inputs", () => {
+    const now = counts({
+      "web/src/Editor.tsx":
+        `<Input type="date" /><input type="datetime-local" /><details><select /></details><NativeSelect>`,
+      "web/src/Search.tsx": `<Input type="search" /><time dateTime={at} /><Select /><Collapsible />`,
+      "ui/src/native-select.tsx": "<select />"
+    })
+
+    assert.deepStrictEqual(now["native-control"], { "web/src/Editor.tsx": 5 })
+  })
+
   it("passes while each file stays at or under its baseline", () => {
     const baseline = counts({ "ui/src/chart.tsx": "a.toLocaleString() b.toLocaleString()" })
 

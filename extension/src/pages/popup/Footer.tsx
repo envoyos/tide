@@ -74,7 +74,7 @@ export function Footer({ settings, connected, identity }: {
           <Button
             variant="ghost"
             size="icon-sm"
-            aria-label="Pair again"
+            aria-label="Use a code"
             aria-pressed={repairing}
             onClick={repair}
           >

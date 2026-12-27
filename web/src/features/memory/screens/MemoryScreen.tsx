@@ -6,7 +6,7 @@
 import { useAtomValue } from "@effect/atom-react/Hooks"
 import type { AccountId } from "@envoyos/tide-domain/Ids"
 import { type MemoryEntry, MemoryKind, MemoryScope } from "@envoyos/tide-domain/memory/Memory"
-import { NativeSelect, NativeSelectOption } from "@envoyos/tide-ui/native-select"
+import { ChoiceSelect } from "@envoyos/tide-ui/choice-select"
 import { SegmentedControl, SegmentedControlItem } from "@envoyos/tide-ui/segmented-control"
 import { Skeleton } from "@envoyos/tide-ui/skeleton"
 import { LoadProblem } from "@envoyos/tide-ui/tide/load-problem"
@@ -16,7 +16,7 @@ import { kindWords } from "@envoyos/tide-ui/tide/memory/memory-words"
 import { ProposalRow } from "@envoyos/tide-ui/tide/memory/proposal-row"
 import { SettingsSection } from "@envoyos/tide-ui/tide/settings/settings-section"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
-import { type ChangeEvent, useCallback, useMemo } from "react"
+import { useCallback, useMemo } from "react"
 
 import { accountsAtom } from "../../../atoms/accounts.ts"
 import { type MemoryFilters, memoryHistoryPages, memoryListPages } from "../../../atoms/memory.ts"
@@ -36,6 +36,12 @@ const SCOPES: Readonly<Record<MemoryScope, string>> = {
 }
 
 const STATUSES = [["current", "Current"], ["proposed", "Proposed"], ["retired", "Retired"]] as const
+
+const WHOSE = [["all", "Everyone"], ...MemoryScope.literals.map((scope) => [scope, SCOPES[scope]] as const)] as const
+const KINDS = [
+  ["all", "Every kind"],
+  ...MemoryKind.literals.map((kind) => [kind, kindWords({ kind, field: null })] as const)
+] as const
 
 const LOADING = (
   <Skeleton loading label="Loading changes">
@@ -91,9 +97,12 @@ function Filters({ search, accounts, onSearch }: {
   readonly onSearch: (search: MemorySearch) => void
 }) {
   const pick = useCallback(
-    (filter: keyof MemorySearch) => (event: ChangeEvent<HTMLSelectElement>) =>
-      onSearch(withFilter(search, filter, event.target.value)),
+    (filter: keyof MemorySearch) => (value: string) => onSearch(withFilter(search, filter, value)),
     [onSearch, search]
+  )
+  const accountChoices = useMemo(
+    () => [["all", "Every account"], ...accounts.map(({ handle, id }) => [id, `@${handle}`] as const)] as const,
+    [accounts]
   )
   const status = useCallback(
     (value: string | null) =>
@@ -102,34 +111,24 @@ function Filters({ search, accounts, onSearch }: {
   )
 
   return (
-    <div className="flex flex-wrap items-center gap-2 [&>[data-slot=native-select]]:w-auto [&>[data-slot=native-select]]:min-w-36">
+    <div className="flex flex-wrap items-center gap-2">
       <SegmentedControl size="sm" value={search.status ?? "current"} onValueChange={status} aria-label="Status">
         {STATUSES.map(([value, label]) => (
           <SegmentedControlItem key={value} value={value}>{label}</SegmentedControlItem>
         ))}
       </SegmentedControl>
-      <NativeSelect size="sm" aria-label="Whose" value={search.scope ?? "all"} onChange={pick("scope")}>
-        <NativeSelectOption value="all">Everyone</NativeSelectOption>
-        {MemoryScope.literals.map((scope) => (
-          <NativeSelectOption key={scope} value={scope}>{SCOPES[scope]}</NativeSelectOption>
-        ))}
-      </NativeSelect>
-      {accounts.length < 2 ?
+      <ChoiceSelect label="Whose" value={search.scope ?? "all"} choices={WHOSE} onChange={pick("scope")} />
+      {accounts.length < 2 || (search.scope !== "account" && search.account === undefined) ?
         null :
         (
-          <NativeSelect size="sm" aria-label="Account" value={search.account ?? "all"} onChange={pick("account")}>
-            <NativeSelectOption value="all">Every account</NativeSelectOption>
-            {accounts.map((account) => (
-              <NativeSelectOption key={account.id} value={account.id}>@{account.handle}</NativeSelectOption>
-            ))}
-          </NativeSelect>
+          <ChoiceSelect
+            label="Account"
+            value={search.account ?? "all"}
+            choices={accountChoices}
+            onChange={pick("account")}
+          />
         )}
-      <NativeSelect size="sm" aria-label="Kind" value={search.kind ?? "all"} onChange={pick("kind")}>
-        <NativeSelectOption value="all">Every kind</NativeSelectOption>
-        {MemoryKind.literals.map((kind) => (
-          <NativeSelectOption key={kind} value={kind}>{kindWords({ kind, field: null })}</NativeSelectOption>
-        ))}
-      </NativeSelect>
+      <ChoiceSelect label="Kind" value={search.kind ?? "all"} choices={KINDS} onChange={pick("kind")} />
     </div>
   )
 }

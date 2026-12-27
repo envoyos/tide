@@ -7,10 +7,10 @@ import type { XPostId } from "@envoyos/tide-domain/Ids"
 import { PostFormat, type PostTags } from "@envoyos/tide-domain/tags/Tags"
 import { Badge } from "@envoyos/tide-ui/badge"
 import { Button } from "@envoyos/tide-ui/button"
+import { ChoiceSelect } from "@envoyos/tide-ui/choice-select"
 import { Dialog, DialogBody, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@envoyos/tide-ui/dialog"
 import { Field, FieldDescription, FieldError, FieldLabel } from "@envoyos/tide-ui/field"
 import { Input } from "@envoyos/tide-ui/input"
-import { NativeSelect, NativeSelectOption } from "@envoyos/tide-ui/native-select"
 import { toast } from "@envoyos/tide-ui/toast"
 import { useForm } from "@tanstack/react-form"
 import * as Exit from "effect/Exit"
@@ -50,19 +50,16 @@ const shown = (meta: { readonly isTouched: boolean; readonly errors: ReadonlyArr
   return meta.isTouched || sent ? first?.message : undefined
 }
 
-function ChoiceField({ label, value, options, onChange }: {
+function ChoiceField<A extends string>({ label, value, options, onChange }: {
   readonly label: string
-  readonly value: string
-  readonly options: ReadonlyArray<readonly [string, string]>
-  readonly onChange: (value: string) => void
+  readonly value: A
+  readonly options: ReadonlyArray<readonly [A, string]>
+  readonly onChange: (value: A) => void
 }) {
-  const change = useCallback((event: ChangeEvent<HTMLSelectElement>) => onChange(event.target.value), [onChange])
   return (
     <Field>
       <FieldLabel>{label}</FieldLabel>
-      <NativeSelect value={value} onChange={change}>
-        {options.map(([option, words]) => <NativeSelectOption key={option} value={option}>{words}</NativeSelectOption>)}
-      </NativeSelect>
+      <ChoiceSelect label={label} value={value} choices={options} onChange={onChange} size="md" className="w-full" />
     </Field>
   )
 }
@@ -131,7 +128,7 @@ function TagsDialog({ open, onOpenChange, tags, onSave }: {
                     label="Format"
                     value={field.state.value}
                     options={FORMATS}
-                    onChange={field.handleChange as (value: string) => void}
+                    onChange={field.handleChange}
                   />
                 )}
               </form.Field>
@@ -141,7 +138,7 @@ function TagsDialog({ open, onOpenChange, tags, onSave }: {
                     label="Length"
                     value={field.state.value}
                     options={LENGTH_CHOICES}
-                    onChange={field.handleChange as (value: string) => void}
+                    onChange={field.handleChange}
                   />
                 )}
               </form.Field>

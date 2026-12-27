@@ -28,7 +28,7 @@ Use Effect v4 for application workflows and tests. Define dependencies as servic
 
 Use descriptive imports and full module names. Inline short, single-use expressions and create errors at the failure site. Extract domain rules and repeated invariants near their owners. Use [column definitions](server/src/platform/db/columns.ts) for repeated storage conventions. Avoid general utility packages.
 
-Show times, dates and numbers through `@envoyos/tide-ui/format` (`useFormat` in components), never a local `Intl` or `toLocale*` call, and write separators as words, not middle dots. `pnpm check` runs [scripts/Conventions.ts](scripts/Conventions.ts), which fails when a file gains either. After removing some, record the lower counts with `node scripts/Conventions.ts --write`.
+Show times, dates and numbers through `@envoyos/tide-ui/format` (`useFormat` in components), never a local `Intl` or `toLocale*` call, and write separators as words, not middle dots. `pnpm check` runs [scripts/Conventions.ts](scripts/Conventions.ts), which fails when a file gains either, or a select, date field or `<details>` the browser draws instead of the kit. After removing some, record the lower counts with `node scripts/Conventions.ts --write`.
 
 Separate external and local imports, independent declarations and logical steps with blank lines. Add TSDoc to public APIs with a short purpose, stability, category and version. Document constraints that affect the caller. Keep generated route trees and migration snapshots generated.
 

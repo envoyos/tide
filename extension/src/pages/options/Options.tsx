@@ -51,13 +51,13 @@ export function Options() {
         )}
         {status.identity !== null && (
           <p className="text-sm">
-            Paired as {status.identity.deviceName} for {status.identity.userName}.
+            Connected as {status.identity.deviceName} for {status.identity.userName}.
           </p>
         )}
         {(unpaired || repairing) && <Connect serverUrl={settings.serverUrl} />}
         {!unpaired && (
           <div>
-            <Button variant="secondary" size="sm" onClick={repair}>{repairing ? "Cancel" : "Pair again"}</Button>
+            <Button variant="secondary" size="sm" onClick={repair}>{repairing ? "Cancel" : "Connect again"}</Button>
           </div>
         )}
       </Section>

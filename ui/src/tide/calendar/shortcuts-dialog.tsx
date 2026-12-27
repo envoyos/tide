@@ -1,6 +1,7 @@
 // The shortcuts sheet, after calendarcn's (src/lib/keyboard-shortcuts.ts, the `?` sheet), MIT License,
 // Copyright (c) 2026 Victor Nogueira. https://github.com/vmnog/calendarcn
 
+import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "../../collapsible.tsx"
 import { Dialog, DialogBody, DialogContent, DialogHeader, DialogTitle } from "../../dialog.tsx"
 import { Kbd, KbdGroup } from "../../kbd.tsx"
 
@@ -49,21 +50,23 @@ export function ShortcutsDialog({
             <span className="h-5 rounded bg-chart-1/15" />
             <p>Stronger blue shading marks more active hours for your audience.</p>
           </div>
-          <details open={expanded} className="border-t border-divider">
-            <summary className="cursor-pointer pt-4 pb-2 text-[15px] font-semibold">Keyboard shortcuts</summary>
-            <dl className="flex flex-col">
-              {SHORTCUTS.filter((shortcut) => !phone || shortcut.keys[0] !== "7").map((shortcut) => (
-                <div key={shortcut.label} className="flex h-9 items-center justify-between gap-4">
-                  <dt className="text-[14px] text-fg">{shortcut.label}</dt>
-                  <dd>
-                    <KbdGroup>
-                      {shortcut.keys.map((key) => <Kbd key={key} size="sm">{key}</Kbd>)}
-                    </KbdGroup>
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </details>
+          <Collapsible key={String(expanded)} defaultOpen={expanded} className="border-t border-divider pt-4">
+            <CollapsibleTrigger className="self-start">Keyboard shortcuts</CollapsibleTrigger>
+            <CollapsiblePanel className="pt-2">
+              <dl className="flex flex-col">
+                {SHORTCUTS.filter((shortcut) => !phone || shortcut.keys[0] !== "7").map((shortcut) => (
+                  <div key={shortcut.label} className="flex h-9 items-center justify-between gap-4">
+                    <dt className="text-[14px] text-fg">{shortcut.label}</dt>
+                    <dd>
+                      <KbdGroup>
+                        {shortcut.keys.map((key) => <Kbd key={key} size="sm">{key}</Kbd>)}
+                      </KbdGroup>
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </CollapsiblePanel>
+          </Collapsible>
         </DialogBody>
       </DialogContent>
     </Dialog>

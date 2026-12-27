@@ -6,6 +6,7 @@
 import { useAtomValue } from "@effect/atom-react/Hooks"
 import type { AccountId } from "@envoyos/tide-domain/Ids"
 import type { SmartList } from "@envoyos/tide-domain/people/SmartLists"
+import { ChoiceSelect } from "@envoyos/tide-ui/choice-select"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import {
   ArrowLeftRightIcon,
@@ -22,7 +23,6 @@ import {
 import { useCallback } from "react"
 
 import { waitingAtom } from "../../../atoms/waiting.ts"
-import { ChoiceSelect } from "../../../components/ChoiceSelect.tsx"
 import { listCountsAtom } from "../atoms/people.ts"
 import { GROUPS, type PeopleTab, TABS } from "../model/lists.ts"
 

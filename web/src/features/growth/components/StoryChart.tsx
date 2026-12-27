@@ -5,8 +5,7 @@
  */
 import type { AnalyticsPoint } from "@envoyos/tide-domain/results/Results"
 
-import { ChoiceSelect } from "../../../components/ChoiceSelect.tsx"
-
+import { ChoiceSelect } from "@envoyos/tide-ui/choice-select"
 import { TimeChart } from "@envoyos/tide-ui/tide/charts/time-chart"
 import { useMemo, useState } from "react"
 

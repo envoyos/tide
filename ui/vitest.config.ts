@@ -15,8 +15,8 @@ export default defineConfig({
         resolve: { conditions: ["tide-source", "browser", "module", "development|production"] },
         optimizeDeps: {
           entries: ["test/browser/**/*.test.{ts,tsx}"],
-          // The scan misses it. Found mid-run, it reloads the page and breaks the tests already loading.
-          include: ["@ui-sdk/core/toast"]
+          // The scan misses these. Found mid-run, they reload the page and break the tests already loading.
+          include: ["@ui-sdk/core/toast", "@ui-sdk/react/collapsible"]
         },
         test: {
           name: "browser",

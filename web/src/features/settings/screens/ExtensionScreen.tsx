@@ -11,6 +11,7 @@ import { extensionId } from "@envoyos/tide-domain/Contract"
 import { AccountId, RebuildId } from "@envoyos/tide-domain/Ids"
 import type { Settings } from "@envoyos/tide-domain/settings/Settings"
 import { Badge } from "@envoyos/tide-ui/badge"
+import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "@envoyos/tide-ui/collapsible"
 import { useFormat } from "@envoyos/tide-ui/format-provider"
 import { Select, SelectContent, SelectItem, SelectTrigger } from "@envoyos/tide-ui/select"
 import { AccountAvatar } from "@envoyos/tide-ui/tide/account-avatar"
@@ -114,11 +115,13 @@ export function ExtensionScreen() {
             <p>
               Unzip <code className="font-mono text-fg">extension.zip</code> from the same release as your Tide server.
             </p>
-            <details>
-              <summary className="cursor-pointer rounded-sm font-medium text-fg focus-ring">Build from source</summary>
-              <p className="my-2">Run this at the root of the prepared Tide checkout.</p>
-              <CopyField value={BUILD} label="the build command" />
-            </details>
+            <Collapsible>
+              <CollapsibleTrigger className="self-start text-[13px]">Build from source</CollapsibleTrigger>
+              <CollapsiblePanel>
+                <p className="my-2">Run this at the root of the prepared Tide checkout.</p>
+                <CopyField value={BUILD} label="the build command" />
+              </CollapsiblePanel>
+            </Collapsible>
           </Step>
           <Step n={2} title="Load it unpacked">
             <p>

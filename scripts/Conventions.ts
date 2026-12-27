@@ -1,7 +1,7 @@
 /**
  * Counts conventions lint can't see: display formatting outside `@envoyos/tide-ui/format`, middle dots or bullets
  * used as separators, tests that run effects by hand or read the wall clock, web modules without a module TSDoc
- * block, and promises the extension leaves to fail unseen. Each file's count may only shrink from `conventions.baseline.json`; run with `--write` to record a smaller
+ * block, promises the extension leaves to fail unseen, and controls the browser draws instead of the kit. Each file's count may only shrink from `conventions.baseline.json`; run with `--write` to record a smaller
  * one.
  * @internal
  */
@@ -16,6 +16,7 @@ export type Rule =
   | "date-now-in-test"
   | "module-since"
   | "loose-promise"
+  | "native-control"
 
 /** Each rule's hits per workspace-relative file; a file with none is left out. */
 export type Counts = Readonly<Record<Rule, Readonly<Record<string, number>>>>
@@ -51,6 +52,13 @@ const moduleDoc = /^\/\*\*(?:(?!\*\/)[\s\S])*@since\b/
 const promiseScope = /^extension\/src\/(?!content\/(?:page\/|hook\.ts$))/
 const loosePromise = /\bEffect\.promise\(|\.then\(|\bvoid [a-z]\w*[.(]/g
 
+// A browser's own select, date field and disclosure look and behave differently in each browser and match nothing else
+// on the page. Only the kit's `NativeSelect` may hold one.
+const controlScope = /^(web|ui|extension|preview)\/src\//
+const controlExempt = new Set(["ui/src/native-select.tsx"])
+const nativeControl =
+  /<(?:select|details)\b|<NativeSelect\b|\btype=(?:\{?["'])(?:date|time|datetime-local|month|week)["']/g
+
 const hits = (text: string, pattern: RegExp) => text.match(pattern)?.length ?? 0
 
 /** Counts each rule's hits in a map of workspace-relative paths to source text. */
@@ -61,7 +69,8 @@ export function countConventions(sources: ReadonlyMap<string, string>): Counts {
     "effect-run-in-test": {},
     "date-now-in-test": {},
     "module-since": {},
-    "loose-promise": {}
+    "loose-promise": {},
+    "native-control": {}
   }
   for (const [file, text] of [...sources].toSorted(([a], [b]) => a.localeCompare(b))) {
     if (formatterScope.test(file) && !formatterExempt.has(file)) {
@@ -75,6 +84,8 @@ export function countConventions(sources: ReadonlyMap<string, string>): Counts {
     }
     const promises = promiseScope.test(file) ? hits(text, loosePromise) : 0
     if (promises > 0) counts["loose-promise"][file] = promises
+    const natives = controlScope.test(file) && !controlExempt.has(file) ? hits(text, nativeControl) : 0
+    if (natives > 0) counts["native-control"][file] = natives
     if (!testScope.test(file)) continue
     const runs = runExempt.has(file) ? 0 : hits(text, effectRun)
     if (runs > 0) counts["effect-run-in-test"][file] = runs
@@ -103,7 +114,9 @@ const advice: Record<Rule, string> = {
   "date-now-in-test": "Read a test's time from TestClock, vi.setSystemTime or a fixed constant, not Date.now().",
   "module-since": "Open each web module with a TSDoc block that has @stability and @since.",
   "loose-promise":
-    "Turn the Promise into an effect with a typed error (Effect.tryPromise) and handle it, not Effect.promise, .then or void."
+    "Turn the Promise into an effect with a typed error (Effect.tryPromise) and handle it, not Effect.promise, .then or void.",
+  "native-control":
+    "Use the kit's Select or ChoiceSelect, DateField, DateTimeField or TimePicker, and Collapsible, not the browser's own."
 }
 
 if (import.meta.main) {

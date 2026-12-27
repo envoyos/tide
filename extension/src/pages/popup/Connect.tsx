@@ -49,7 +49,7 @@ export function Connect({ serverUrl: initialUrl }: { readonly serverUrl: string 
         <FieldError match={badAddress}>Enter your HTTPS tide address.</FieldError>
       </Field>
       <Field invalid={badCode}>
-        <FieldLabel>Pairing code</FieldLabel>
+        <FieldLabel>Code</FieldLabel>
         <Input
           value={code}
           onValueChange={setCode}
@@ -65,10 +65,10 @@ export function Connect({ serverUrl: initialUrl }: { readonly serverUrl: string 
         <FieldError match={badCode}>A code has 8 letters and digits, like ABCD-2345.</FieldError>
       </Field>
       {refusal !== null && <Alert tone={refusal.tone}>{refusal.message}</Alert>}
-      <Problem title="Pairing didn't finish" result={paired} />
+      <Problem title="Connecting didn't finish" result={paired} />
       <div>
         <Button type="submit" variant="accent" disabled={!ready}>
-          {paired.waiting ? "Pairing" : "Pair"}
+          {paired.waiting ? "Connecting" : "Connect"}
         </Button>
       </div>
     </form>

@@ -4,6 +4,7 @@
  * @since 0.0.1
  */
 import { useAtomRefresh, useAtomValue } from "@effect/atom-react/Hooks"
+import { ChoiceSelect } from "@envoyos/tide-ui/choice-select"
 import { Empty } from "@envoyos/tide-ui/empty"
 import { SegmentedControl, SegmentedControlItem } from "@envoyos/tide-ui/segmented-control"
 import { Skeleton } from "@envoyos/tide-ui/skeleton"
@@ -18,7 +19,6 @@ import { type ReactNode, useCallback, useId, useMemo } from "react"
 import { scopedAccountsAtom } from "../../../atoms/accounts.ts"
 import { settingsAtom } from "../../../atoms/settings.ts"
 import { CaptureSetup } from "../../../components/CaptureSetup.tsx"
-import { ChoiceSelect } from "../../../components/ChoiceSelect.tsx"
 import { useNow } from "../../../hooks/useNow.ts"
 import { scopedGrowthAtom } from "../atoms/growth.ts"
 import { CardEmpty } from "../components/CardEmpty.tsx"

@@ -9,6 +9,7 @@ import { useAtomRefresh, useAtomValue } from "@effect/atom-react/Hooks"
 import type { Account } from "@envoyos/tide-domain/accounts/Account"
 import { type AccountBrief, briefOf } from "@envoyos/tide-domain/memory/Brief"
 import type { BriefField, MemoryEntry } from "@envoyos/tide-domain/memory/Memory"
+import { DateField } from "@envoyos/tide-ui/date-field"
 import { Input } from "@envoyos/tide-ui/input"
 import { Skeleton } from "@envoyos/tide-ui/skeleton"
 import { Textarea } from "@envoyos/tide-ui/textarea"
@@ -59,11 +60,13 @@ function Proposal({ entry }: { readonly entry: MemoryEntry }) {
 }
 
 /** The inputs for one field, bound to the form's values and named by the field's visible label. */
-function Inputs({ field, id, hint, values, onValues }: {
+function Inputs({ field, id, hint, values, today, onValues }: {
   readonly field: BriefField
   readonly id: string
   readonly hint: string | undefined
   readonly values: BriefValues
+  /** The first day a goal can end on, as "2026-12-31". */
+  readonly today: string
   readonly onValues: (values: BriefValues) => void
 }) {
   const text = useCallback(
@@ -71,11 +74,15 @@ function Inputs({ field, id, hint, values, onValues }: {
     (event: { readonly target: { readonly value: string } }) => onValues({ ...values, [key]: event.target.value }),
     [onValues, values]
   )
-  const goal = useCallback(
-    (key: "followers" | "by") => (event: { readonly target: { readonly value: string } }) =>
-      onValues({ ...values, goal: { ...values.goal, [key]: event.target.value } }),
+  const followers = useCallback(
+    (event: { readonly target: { readonly value: string } }) =>
+      onValues({ ...values, goal: { ...values.goal, followers: event.target.value } }),
     [onValues, values]
   )
+  const by = useCallback((day: string) => onValues({ ...values, goal: { ...values.goal, by: day } }), [
+    onValues,
+    values
+  ])
   const cadence = useCallback(
     (key: "posts" | "replies" | "threads" | "long") => (event: { readonly target: { readonly value: string } }) =>
       onValues({ ...values, cadence: { ...values.cadence, [key]: event.target.value } }),
@@ -110,11 +117,11 @@ function Inputs({ field, id, hint, values, onValues }: {
             aria-label="Followers"
             inputMode="numeric"
             value={values.goal.followers}
-            onChange={goal("followers")}
+            onChange={followers}
             className="w-28"
           />
           followers by
-          <Input aria-label="By date" type="date" value={values.goal.by} onChange={goal("by")} className="w-44" />
+          <DateField aria-label="By date" value={values.goal.by} onValueChange={by} min={today} className="w-44" />
         </div>
       )
     case "cadence":
@@ -210,7 +217,7 @@ function FieldRow({ account, field, label, hint, brief, entries, today }: {
         <SaveError {...state} />
       </div>
       {hint && <div id={id + "-hint"} className="text-[13px] text-fg-muted">{hint}</div>}
-      <Inputs field={field} id={id} hint={hint} values={value} onValues={change} />
+      <Inputs field={field} id={id} hint={hint} values={value} today={today} onValues={change} />
     </div>
   )
 }

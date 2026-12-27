@@ -3,11 +3,12 @@
  * @stability unstable
  * @since 0.0.1
  */
+import { ChoiceSelect } from "@envoyos/tide-ui/choice-select"
+import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "@envoyos/tide-ui/collapsible"
 import { numbers } from "@envoyos/tide-ui/format"
 import { compactCount } from "@envoyos/tide-ui/tide/figure"
 import { useMemo, useState } from "react"
 
-import { ChoiceSelect } from "../../../components/ChoiceSelect.tsx"
 import { type ActivityMetric, type activityOf, METRICS } from "../model/activity.ts"
 
 const date = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" })
@@ -120,38 +121,40 @@ export function DailyActivity({ rows }: { readonly rows: ReturnType<typeof activ
         ))}
       </dl>
       {hasVideo && (
-        <details className="border-t border-divider pt-3">
-          <summary className="cursor-pointer text-sm font-semibold">Video performance</summary>
-          <p className="mt-2 text-[13px] text-fg-muted">
-            Average watch time and completion rate use playback starts. Watch time is in minutes and seconds or hours.
-          </p>
-          <dl className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {Object.entries({
-              "Views": compactCount(views),
-              "Watch time": watch < 3600000 ? duration(watch) : `${(watch / 3600000).toFixed(1)} h`,
-              "Avg. watch time": starts ? duration(watch / starts) : "–",
-              "Completion rate": starts ? `${(100 * sum("PlaybackComplete") / starts).toFixed(1)}%` : "–"
-            }).map(([label, value]) => (
-              <div key={label}>
-                <dt className="text-sm text-fg-muted">{label}</dt>
-                <dd className="text-xl font-semibold tabular">{value}</dd>
-              </div>
-            ))}
-          </dl>
-          <div className="mt-4 grid gap-2">
-            {["Start", "25", "50", "75", "Complete"].map((stage) => (
-              <div className="flex min-w-0 flex-wrap items-center gap-3 text-[13px]" key={stage}>
-                <span className="w-16">{Number(stage) ? stage + "%" : stage}</span>
-                <progress
-                  className="h-2 min-w-0 flex-1 accent-accent"
-                  max={starts || 1}
-                  value={sum("Playback" + stage)}
-                />
-                <span className="w-12 text-end tabular">{compactCount(sum("Playback" + stage))}</span>
-              </div>
-            ))}
-          </div>
-        </details>
+        <Collapsible className="border-t border-divider pt-3">
+          <CollapsibleTrigger className="self-start text-sm">Video performance</CollapsibleTrigger>
+          <CollapsiblePanel>
+            <p className="mt-2 text-[13px] text-fg-muted">
+              Average watch time and completion rate use playback starts. Watch time is in minutes and seconds or hours.
+            </p>
+            <dl className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+              {Object.entries({
+                "Views": compactCount(views),
+                "Watch time": watch < 3600000 ? duration(watch) : `${(watch / 3600000).toFixed(1)} h`,
+                "Avg. watch time": starts ? duration(watch / starts) : "–",
+                "Completion rate": starts ? `${(100 * sum("PlaybackComplete") / starts).toFixed(1)}%` : "–"
+              }).map(([label, value]) => (
+                <div key={label}>
+                  <dt className="text-sm text-fg-muted">{label}</dt>
+                  <dd className="text-xl font-semibold tabular">{value}</dd>
+                </div>
+              ))}
+            </dl>
+            <div className="mt-4 grid gap-2">
+              {["Start", "25", "50", "75", "Complete"].map((stage) => (
+                <div className="flex min-w-0 flex-wrap items-center gap-3 text-[13px]" key={stage}>
+                  <span className="w-16">{Number(stage) ? stage + "%" : stage}</span>
+                  <progress
+                    className="h-2 min-w-0 flex-1 accent-accent"
+                    max={starts || 1}
+                    value={sum("Playback" + stage)}
+                  />
+                  <span className="w-12 text-end tabular">{compactCount(sum("Playback" + stage))}</span>
+                </div>
+              ))}
+            </div>
+          </CollapsiblePanel>
+        </Collapsible>
       )}
     </section>
   )
