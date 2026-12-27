@@ -7,7 +7,8 @@ import type { AgentSettings, Settings } from "@envoyos/tide-domain/settings/Sett
 import { Button } from "@envoyos/tide-ui/button"
 import { ChoiceSelect } from "@envoyos/tide-ui/choice-select"
 import { clockValue, parseClockValue } from "@envoyos/tide-ui/format"
-import { BellIcon, ClockIcon, PlusIcon, SparklesIcon, XIcon } from "@envoyos/tide-ui/icons"
+import { useFormat } from "@envoyos/tide-ui/format-provider"
+import { BellIcon, CalendarClockIcon, ClockIcon, PlusIcon, SparklesIcon, XIcon } from "@envoyos/tide-ui/icons"
 import { Switch } from "@envoyos/tide-ui/switch"
 import { SettingsRow } from "@envoyos/tide-ui/tide/settings/settings-section"
 import { TimePicker } from "@envoyos/tide-ui/time-picker"
@@ -18,9 +19,11 @@ import { useSettingsChange } from "../hooks/useSettingsChange.ts"
 
 const CLOCK = <ClockIcon />
 const BELL = <BellIcon />
+const WEEKLY = <CalendarClockIcon />
 const SPARKLES = <SparklesIcon />
 const ALERT_HOURS = [6, 8, 10, 12, 14, 18, 24, 36, 48] as const
 const MOST_TIMES = 6
+const WEEKLY_REVIEW = 18 * 60
 
 function CycleTime({ index, time, count, onTime, onRemove }: {
   readonly index: number
@@ -33,7 +36,7 @@ function CycleTime({ index, time, count, onTime, onRemove }: {
   const remove = useCallback(() => onRemove(index), [index, onRemove])
 
   return (
-    <div className="flex items-center gap-1">
+    <div className="flex items-center">
       <TimePicker
         value={parseClockValue(time) ?? null}
         onValueChange={change}
@@ -61,6 +64,7 @@ function CycleTime({ index, time, count, onTime, onRemove }: {
 export function CycleSchedule({ saved }: { readonly saved: Settings }) {
   const { settings, change } = useSettingsChange(saved)
   const { agent } = settings
+  const format = useFormat()
 
   const save = useCallback((next: AgentSettings, done: string) =>
     change({ agent: next }).then((saved) => {
@@ -114,10 +118,14 @@ export function CycleSchedule({ saved }: { readonly saved: Settings }) {
       <SettingsRow
         icon={CLOCK}
         title="Cycle times"
-        description="Match these times in T3 Code’s /tide-cycle automation."
+        description={
+          <>
+            Runs <code className="font-mono text-[13px]">/tide-cycle</code>.
+          </>
+        }
         stack
       >
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-x-1 gap-y-2">
           {agent.cycleTimes.map((time, index) => (
             <CycleTime
               key={index}
@@ -128,13 +136,26 @@ export function CycleSchedule({ saved }: { readonly saved: Settings }) {
               onRemove={removeTime}
             />
           ))}
-          {agent.cycleTimes.length >= MOST_TIMES ? null : (
-            <Button variant="ghost" size="sm" onClick={addTime}>
-              <PlusIcon aria-hidden="true" />
-              Add a time
-            </Button>
-          )}
+          {agent.cycleTimes.length >= MOST_TIMES ?
+            null :
+            (
+              <Button variant="ghost" size="sm" aria-label="Add a cycle time" onClick={addTime}>
+                <PlusIcon aria-hidden="true" />
+                Add
+              </Button>
+            )}
         </div>
+      </SettingsRow>
+      <SettingsRow
+        icon={WEEKLY}
+        title="Weekly review"
+        description={
+          <>
+            Runs <code className="font-mono text-[13px]">/tide-weekly</code>.
+          </>
+        }
+      >
+        <span className="text-sm text-fg-muted tabular">{`Sunday ${format.clock(WEEKLY_REVIEW)}`}</span>
       </SettingsRow>
       <SettingsRow icon={BELL} title="Alert me after a missed cycle">
         <ChoiceSelect
@@ -147,7 +168,7 @@ export function CycleSchedule({ saved }: { readonly saved: Settings }) {
       <SettingsRow
         icon={SPARKLES}
         title="Fallback cycle"
-        description="Use AI to suggest replies if a cycle is missed."
+        description="tide suggests replies itself when a cycle is missed."
       >
         <Switch aria-label="Fallback cycle" checked={agent.fallbackCycle} onCheckedChange={setFallback} />
       </SettingsRow>
