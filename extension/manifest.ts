@@ -41,6 +41,10 @@ export const manifest = ({ version, build, background }: {
     default_title: "tide",
     default_icon: { 16: "icon-16.png", 32: "icon-32.png" }
   },
+  // Tide opens this page with its address and a one-time code. It is the only one a website can open, so Tide can tell
+  // whether the extension is installed. No site can frame it, and it does nothing before the person presses Connect.
+  web_accessible_resources: [{ resources: ["connect.html"], matches: ["https://*/*"] }],
+  content_security_policy: { extension_pages: "script-src 'self'; object-src 'self'; frame-ancestors 'none'" },
   options_ui: { page: "options.html", open_in_tab: true },
   icons: { 16: "icon-16.png", 32: "icon-32.png", 48: "icon-48.png", 128: "icon-128.png" }
 })

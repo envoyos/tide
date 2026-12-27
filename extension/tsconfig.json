@@ -28,5 +28,5 @@
     "forceConsistentCasingInFileNames": true,
     "types": ["vite/client", "chrome", "@vitest/browser-playwright"]
   },
-  "include": ["src", "test", "manifest.ts", "vite.config.ts", "vitest.bench.ts"]
+  "include": ["src", "test", "scripts", "manifest.ts", "vite.config.ts", "vitest.bench.ts"]
 }

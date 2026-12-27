@@ -62,7 +62,7 @@ export default defineConfig(({ mode }) => ({
     emptyOutDir: true,
     minify: mode === "production",
     rollupOptions: {
-      input: { popup: "popup.html", options: "options.html" }
+      input: { popup: "popup.html", options: "options.html", connect: "connect.html" }
     }
   }
 }))

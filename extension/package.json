@@ -9,6 +9,7 @@
     "build": "vite build",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
+    "test:unpacked": "node --conditions=tide-source scripts/unpacked.ts",
     "bench": "vitest run --config vitest.bench.ts"
   },
   "dependencies": {
