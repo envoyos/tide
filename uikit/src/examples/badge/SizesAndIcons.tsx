@@ -1,5 +1,5 @@
 import { Badge } from "@envoyos/tide-ui/badge"
-import { CheckIcon, SparklesIcon } from "lucide-react"
+import { CheckIcon, SparklesIcon } from "@envoyos/tide-ui/icons"
 
 export default function SizesAndIcons() {
   return (

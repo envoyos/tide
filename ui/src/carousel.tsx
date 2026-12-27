@@ -10,7 +10,7 @@ import {
   CarouselPrevious as CarouselPreviousPrimitive,
   CarouselViewport as CarouselViewportPrimitive
 } from "@ui-sdk/react/carousel"
-import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react"
+import { ChevronLeftIcon, ChevronRightIcon } from "./icons.tsx"
 
 import { cn } from "./lib/cn.ts"
 import type { WithClass, WithNode } from "./lib/part-props.ts"
@@ -86,7 +86,7 @@ export function CarouselPrevious({
       aria-label="Previous"
       className={cn(ARROW, className)}
     >
-      <ChevronLeftIcon aria-hidden="true" className="size-4" strokeWidth={2.2} />
+      <ChevronLeftIcon aria-hidden="true" className="size-4" />
     </CarouselPreviousPrimitive>
   )
 }
@@ -97,7 +97,7 @@ export function CarouselNext({
 }: WithClass<ComponentProps<typeof CarouselNextPrimitive>>) {
   return (
     <CarouselNextPrimitive {...props} aria-label="Next" className={cn(ARROW, className)}>
-      <ChevronRightIcon aria-hidden="true" className="size-4" strokeWidth={2.2} />
+      <ChevronRightIcon aria-hidden="true" className="size-4" />
     </CarouselNextPrimitive>
   )
 }

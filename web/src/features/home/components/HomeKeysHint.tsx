@@ -3,9 +3,9 @@
  * @stability unstable
  * @since 0.0.1
  */
+import { KeyboardIcon } from "@envoyos/tide-ui/icons"
 import { Kbd } from "@envoyos/tide-ui/kbd"
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@envoyos/tide-ui/popover"
-import { KeyboardIcon } from "lucide-react"
 
 import { HOME_KEYS } from "../model/keys.ts"
 

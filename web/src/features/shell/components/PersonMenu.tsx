@@ -4,8 +4,8 @@
  * @since 0.0.1
  */
 import { useAtomValue } from "@effect/atom-react/Hooks"
+import { EllipsisIcon } from "@envoyos/tide-ui/icons"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
-import { EllipsisIcon } from "lucide-react"
 import { useRef, useState } from "react"
 
 import { currentUserAtom } from "../../../atoms/session.ts"

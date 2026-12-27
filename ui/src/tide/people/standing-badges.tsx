@@ -1,5 +1,5 @@
 import type { PersonStanding } from "@envoyos/tide-domain/people/Person"
-import { UsersIcon } from "lucide-react"
+import { UsersIcon } from "../../icons.tsx"
 
 import { Badge } from "../../badge.tsx"
 import { cn } from "../../lib/cn.ts"

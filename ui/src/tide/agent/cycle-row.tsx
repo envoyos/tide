@@ -1,7 +1,7 @@
 import { useCallback, useLayoutEffect, useRef, useState } from "react"
 
 import type { Cycle, CycleCounts, CycleTrigger } from "@envoyos/tide-domain/cycles/Cycle"
-import { CircleCheckIcon, CircleDashedIcon, LoaderCircleIcon } from "lucide-react"
+import { CircleCheckIcon, CircleDashedIcon, LoaderCircleIcon } from "../../icons.tsx"
 
 import { Badge } from "../../badge.tsx"
 import { Button } from "../../button.tsx"
@@ -79,7 +79,7 @@ export function CycleRow({ cycle, className }: CycleRowProps) {
     >
       <span
         aria-hidden="true"
-        className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-bg-2 text-icon shadow-hairline dark:bg-bg-3 [&_svg]:size-[18px]"
+        className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-bg-2 text-icon shadow-hairline dark:bg-bg-3 [&_svg]:size-4"
       >
         {status.icon}
       </span>

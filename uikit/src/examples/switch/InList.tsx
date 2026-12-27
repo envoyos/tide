@@ -1,8 +1,8 @@
 import { type ComponentType, type ReactNode, useCallback, useId, useState } from "react"
 
+import { AtSignIcon, BellIcon, FlaskConicalIcon, MailIcon, MegaphoneIcon } from "@envoyos/tide-ui/icons"
 import { Label } from "@envoyos/tide-ui/label"
 import { Switch, type SwitchProps } from "@envoyos/tide-ui/switch"
-import { AtSignIcon, BellIcon, FlaskConicalIcon, MailIcon, MegaphoneIcon } from "lucide-react"
 import { TextMorph } from "torph/react"
 
 interface Row {

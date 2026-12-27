@@ -7,7 +7,6 @@ const APP_IMPORTS = [
   /^@envoyos\/tide-ui\//,
   /^@envoyos\/tide-domain(\/|$)/,
   /^effect(\/|$)/,
-  /^lucide-react$/,
   /^motion\/react$/,
   /^torph\/react$/,
   /^@tanstack\/react-router$/,

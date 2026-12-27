@@ -17,8 +17,16 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger
 } from "@envoyos/tide-ui/dropdown-menu"
+import {
+  ArchiveIcon,
+  CopyIcon,
+  EllipsisIcon,
+  ExternalLinkIcon,
+  PlusIcon,
+  QrCodeIcon,
+  Trash2Icon
+} from "@envoyos/tide-ui/icons"
 import { toast } from "@envoyos/tide-ui/toast"
-import { ArchiveIcon, CopyIcon, EllipsisIcon, ExternalLinkIcon, PlusIcon, QrCodeIcon, Trash2Icon } from "lucide-react"
 
 const PLUS = <PlusIcon aria-hidden="true" />
 const COPY = <CopyIcon aria-hidden="true" />

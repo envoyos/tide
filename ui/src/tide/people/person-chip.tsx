@@ -1,6 +1,6 @@
 import type { PersonStanding } from "@envoyos/tide-domain/people/Person"
 import { renderElement, type RenderProp } from "@ui-sdk/react/primitive"
-import { ClockIcon } from "lucide-react"
+import { ClockIcon } from "../../icons.tsx"
 
 import { Avatar } from "../../avatar.tsx"
 import { Badge } from "../../badge.tsx"

@@ -19,6 +19,7 @@ import {
 import { Button } from "@envoyos/tide-ui/button"
 import { Empty } from "@envoyos/tide-ui/empty"
 import { useFormat } from "@envoyos/tide-ui/format-provider"
+import { MessagesSquareIcon, SearchIcon, SquarePenIcon, Trash2Icon } from "@envoyos/tide-ui/icons"
 import { cn } from "@envoyos/tide-ui/lib/cn"
 import { SegmentedControl, SegmentedControlItem } from "@envoyos/tide-ui/segmented-control"
 import { Skeleton } from "@envoyos/tide-ui/skeleton"
@@ -29,7 +30,6 @@ import { Link } from "@tanstack/react-router"
 import * as DateTime from "effect/DateTime"
 import * as Exit from "effect/Exit"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
-import { MessagesSquareIcon, SearchIcon, SquarePenIcon, Trash2Icon } from "lucide-react"
 import { type ChangeEvent, useCallback, useMemo, useState } from "react"
 
 import { accountsAtom } from "../../../atoms/accounts.ts"
@@ -222,7 +222,7 @@ export function AsksScreen() {
         <SegmentedControlItem value="all">All</SegmentedControlItem>
       </SegmentedControl>
       <label className="flex h-11 items-center gap-2.5 rounded-full bg-field px-4 text-fg-muted focus-within:ring-1 focus-within:ring-focus">
-        <SearchIcon aria-hidden="true" className="size-[18px] shrink-0" />
+        <SearchIcon aria-hidden="true" className="size-4 shrink-0" />
         <input
           type="search"
           aria-label="Search conversations"

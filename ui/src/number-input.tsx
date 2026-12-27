@@ -8,7 +8,7 @@ import {
   NumberInputIncrement,
   NumberInputScrubArea
 } from "@ui-sdk/react/number-input"
-import { MinusIcon, PlusIcon } from "lucide-react"
+import { MinusIcon, PlusIcon } from "./icons.tsx"
 
 import { useHaptics } from "./haptics.tsx"
 import { fieldSurface } from "./input.tsx"
@@ -71,7 +71,7 @@ export function NumberInput({
         )}
       >
         <NumberInputDecrement aria-label="Decrease" className={STEP} onClick={tick}>
-          <MinusIcon aria-hidden="true" className="size-4" strokeWidth={2.25} />
+          <MinusIcon aria-hidden="true" className="size-4" />
         </NumberInputDecrement>
         <NumberInputControl
           {...(id === undefined ? {} : { id })}
@@ -94,7 +94,7 @@ export function NumberInput({
           ) :
           null}
         <NumberInputIncrement aria-label="Increase" className={STEP} onClick={tick}>
-          <PlusIcon aria-hidden="true" className="size-4" strokeWidth={2.25} />
+          <PlusIcon aria-hidden="true" className="size-4" />
         </NumberInputIncrement>
       </NumberInputGroup>
     </NumberInputRoot>

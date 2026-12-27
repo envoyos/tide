@@ -1,7 +1,7 @@
 import { useState } from "react"
 
+import { HeartIcon, StarIcon, ThumbsUpIcon } from "@envoyos/tide-ui/icons"
 import { ToggleGroup, ToggleGroupItem } from "@envoyos/tide-ui/toggle-group"
-import { HeartIcon, StarIcon, ThumbsUpIcon } from "lucide-react"
 
 const REACTIONS = [
   { value: "love", label: "Love", Icon: HeartIcon, tone: "danger", count: 12 },

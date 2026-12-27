@@ -1,8 +1,8 @@
 import type { ReactNode, Ref } from "react"
 
-import { XIcon } from "lucide-react"
 import { motion } from "motion/react"
 import { TextMorph } from "torph/react"
+import { XIcon } from "../icons.tsx"
 
 import { cn } from "../lib/cn.ts"
 import { cssBezier, ease } from "../lib/motion.ts"

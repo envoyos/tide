@@ -2,6 +2,7 @@ import { type ReactNode, useCallback } from "react"
 
 import type { SuggestionStatus } from "@envoyos/tide-domain/suggestions/Lifecycle"
 import { mergeProps } from "@ui-sdk/react/primitive"
+import { useCopyToClipboard } from "usehooks-ts"
 import {
   BanIcon,
   BookmarkIcon,
@@ -17,8 +18,7 @@ import {
   SparklesIcon,
   SquareArrowOutUpRightIcon,
   XIcon
-} from "lucide-react"
-import { useCopyToClipboard } from "usehooks-ts"
+} from "../../icons.tsx"
 
 import { Button } from "../../button.tsx"
 import {

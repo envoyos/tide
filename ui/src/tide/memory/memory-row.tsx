@@ -2,7 +2,7 @@ import { useCallback, useState } from "react"
 
 import type { CycleId } from "@envoyos/tide-domain/Ids"
 import type { MemoryData, MemoryEntry } from "@envoyos/tide-domain/memory/Memory"
-import { MessageSquareTextIcon } from "lucide-react"
+import { MessageSquareTextIcon } from "../../icons.tsx"
 
 import { Badge } from "../../badge.tsx"
 import { Button } from "../../button.tsx"

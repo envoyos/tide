@@ -8,7 +8,7 @@ import {
   DatePickerPreset as DatePickerPresetPrimitive,
   DatePickerTrigger as DatePickerTriggerPrimitive
 } from "@ui-sdk/react/date-picker"
-import { CalendarIcon, XIcon } from "lucide-react"
+import { CalendarIcon, XIcon } from "./icons.tsx"
 
 import { CalendarBody } from "./calendar.tsx"
 import { useHaptics } from "./haptics.tsx"
@@ -102,7 +102,7 @@ export function DatePickerTrigger({
         className
       )}
     >
-      <CalendarIcon aria-hidden="true" className="size-[18px]" />
+      <CalendarIcon aria-hidden="true" className="size-4" />
     </DatePickerTriggerPrimitive>
   )
 }

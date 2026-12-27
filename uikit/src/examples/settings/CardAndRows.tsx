@@ -8,12 +8,12 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger
 } from "@envoyos/tide-ui/dropdown-menu"
+import { BotIcon, EllipsisIcon, PencilIcon, PlusIcon, PuzzleIcon, Trash2Icon } from "@envoyos/tide-ui/icons"
 import { SegmentedControl, SegmentedControlItem } from "@envoyos/tide-ui/segmented-control"
 import { Skeleton } from "@envoyos/tide-ui/skeleton"
 import { LoadProblem } from "@envoyos/tide-ui/tide/load-problem"
 import { SettingsRow, SettingsSection } from "@envoyos/tide-ui/tide/settings/settings-section"
 import { toast } from "@envoyos/tide-ui/toast"
-import { BotIcon, EllipsisIcon, PencilIcon, PlusIcon, PuzzleIcon, Trash2Icon } from "lucide-react"
 
 type State = "ready" | "loading" | "empty" | "error"
 

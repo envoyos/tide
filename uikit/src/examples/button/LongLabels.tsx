@@ -1,5 +1,5 @@
 import { Button } from "@envoyos/tide-ui/button"
-import { PlusIcon } from "lucide-react"
+import { PlusIcon } from "@envoyos/tide-ui/icons"
 
 export default function LongLabels() {
   return (

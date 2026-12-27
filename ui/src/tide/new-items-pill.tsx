@@ -1,5 +1,5 @@
-import { ArrowUpIcon } from "lucide-react"
 import { AnimatePresence, motion, useReducedMotion } from "motion/react"
+import { ArrowUpIcon } from "../icons.tsx"
 
 import { Avatar } from "../avatar.tsx"
 import { cn } from "../lib/cn.ts"
@@ -63,7 +63,7 @@ export function NewItemsPill({
             data-slot="new-items-pill"
             className="pointer-events-auto flex h-10 items-center gap-2 rounded-full bg-accent-solid ps-3 pe-4 text-[15px] leading-5 font-semibold text-white shadow-[0_4px_16px_rgb(29_155_240/0.35),0_1px_3px_rgb(0_0_0/0.2)] outline-none transition-[background-color,scale] duration-150 ease-quick-out hover:bg-accent-solid-hover focus-visible:shadow-focus active:scale-[0.97] motion-reduce:transition-none"
           >
-            <ArrowUpIcon aria-hidden="true" className="size-[18px] shrink-0" strokeWidth={2.5} />
+            <ArrowUpIcon aria-hidden="true" className="size-4 shrink-0" />
             {faces.length === 0 ? null : (
               <span aria-hidden="true" className="flex -space-x-2">
                 {faces.map((face) => (

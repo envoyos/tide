@@ -1,9 +1,9 @@
 import { useCallback, useState } from "react"
 
 import { Button } from "@envoyos/tide-ui/button"
+import { CheckIcon, RotateCcwIcon } from "@envoyos/tide-ui/icons"
 import { Timeline, TimelineConnector, TimelineItem, TimelineMarker, TimelineTitle } from "@envoyos/tide-ui/timeline"
 import { toast } from "@envoyos/tide-ui/toast"
-import { CheckIcon, RotateCcwIcon } from "lucide-react"
 
 const SETUP = ["Create your workspace", "Invite your team", "Connect a payment method"] as const
 
@@ -25,7 +25,7 @@ export default function Status() {
           return (
             <TimelineItem key={title} status={status}>
               <TimelineMarker tone={status === "complete" ? "valid" : "dot"}>
-                {status === "complete" ? <CheckIcon aria-hidden="true" strokeWidth={3} /> : null}
+                {status === "complete" ? <CheckIcon aria-hidden="true" /> : null}
               </TimelineMarker>
               <TimelineConnector />
               <TimelineTitle className={status === "upcoming" ? "text-fg-subtle" : ""}>{title}</TimelineTitle>

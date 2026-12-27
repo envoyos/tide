@@ -1,6 +1,6 @@
 import { Field, FieldError, FieldLabel } from "@envoyos/tide-ui/field"
+import { AtSignIcon, GlobeIcon, SearchIcon } from "@envoyos/tide-ui/icons"
 import { InputAddon, InputClear, InputGroup, InputGroupInput, InputIcon } from "@envoyos/tide-ui/input"
-import { AtSignIcon, GlobeIcon, SearchIcon } from "lucide-react"
 
 import { Preview, PropsTable, Section } from "../../docs/kit.tsx"
 import iconAndClear from "../../examples/input-group/IconAndClear.tsx?example"

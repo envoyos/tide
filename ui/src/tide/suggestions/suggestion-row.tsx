@@ -5,6 +5,7 @@ import { textOf } from "@envoyos/tide-domain/suggestions/Draft"
 import { isOriginal, type SuggestionKind } from "@envoyos/tide-domain/suggestions/Kinds"
 import { effectiveDraft } from "@envoyos/tide-domain/suggestions/Lifecycle"
 import type { Suggestion } from "@envoyos/tide-domain/suggestions/Suggestion"
+import { motion, useReducedMotion } from "motion/react"
 import {
   AtSignIcon,
   ClapperboardIcon,
@@ -16,8 +17,7 @@ import {
   MessageSquareTextIcon,
   PenLineIcon,
   QuoteIcon
-} from "lucide-react"
-import { motion, useReducedMotion } from "motion/react"
+} from "../../icons.tsx"
 
 import { cn } from "../../lib/cn.ts"
 import { ease } from "../../lib/motion.ts"
@@ -146,7 +146,7 @@ export function SuggestionRow({
         />
         <p className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 pe-10 text-[13px] leading-[18px] font-medium text-fg-muted">
           <span className="inline-flex items-center gap-1.5">
-            <KindIcon aria-hidden="true" className="size-3.5 shrink-0" strokeWidth={2.25} />
+            <KindIcon aria-hidden="true" className="size-3.5 shrink-0" />
             {kind.words}
           </span>
           <span className="flex min-w-0 shrink items-center gap-1 font-normal">

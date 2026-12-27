@@ -2,8 +2,8 @@ import { type FormEvent, useCallback, useState } from "react"
 
 import { Button } from "@envoyos/tide-ui/button"
 import { Field, FieldDescription, FieldError, FieldLabel } from "@envoyos/tide-ui/field"
+import { CircleCheckIcon, GlobeIcon, PlusIcon } from "@envoyos/tide-ui/icons"
 import { InputAddon, InputGroup, InputGroupInput, InputIcon } from "@envoyos/tide-ui/input"
-import { CircleCheckIcon, GlobeIcon, PlusIcon } from "lucide-react"
 
 /** Workspace addresses already in use, so claiming them again fails. */
 const TAKEN = new Set(["acme", "globex", "initech", "umbrella", "hooli"])
@@ -62,7 +62,7 @@ export default function Validation() {
           created ?
           (
             <FieldDescription className="flex items-center gap-1.5 text-valid-fg">
-              <CircleCheckIcon aria-hidden="true" className="size-[15px]" />
+              <CircleCheckIcon aria-hidden="true" className="size-4" />
               {created} is yours
             </FieldDescription>
           ) :

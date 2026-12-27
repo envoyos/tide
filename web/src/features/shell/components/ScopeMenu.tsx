@@ -14,8 +14,8 @@ import {
   DropdownMenuTrigger
 } from "@envoyos/tide-ui/dropdown-menu"
 import { useHaptics } from "@envoyos/tide-ui/haptics"
+import { LayersIcon } from "@envoyos/tide-ui/icons"
 import { AccountAvatar } from "@envoyos/tide-ui/tide/account-avatar"
-import { LayersIcon } from "lucide-react"
 import { type ReactNode, useCallback, useMemo, useState } from "react"
 
 import { accountScopeAtom } from "../../../atoms/accounts.ts"

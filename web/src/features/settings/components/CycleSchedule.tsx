@@ -7,11 +7,11 @@ import type { AgentSettings, Settings } from "@envoyos/tide-domain/settings/Sett
 import { Button } from "@envoyos/tide-ui/button"
 import { ChoiceSelect } from "@envoyos/tide-ui/choice-select"
 import { clockValue, parseClockValue } from "@envoyos/tide-ui/format"
+import { BellIcon, ClockIcon, PlusIcon, SparklesIcon, XIcon } from "@envoyos/tide-ui/icons"
 import { Switch } from "@envoyos/tide-ui/switch"
 import { SettingsRow } from "@envoyos/tide-ui/tide/settings/settings-section"
 import { TimePicker } from "@envoyos/tide-ui/time-picker"
 import { toast } from "@envoyos/tide-ui/toast"
-import { BellIcon, ClockIcon, PlusIcon, SparklesIcon, XIcon } from "lucide-react"
 import { useCallback, useMemo } from "react"
 
 import { useSettingsChange } from "../hooks/useSettingsChange.ts"

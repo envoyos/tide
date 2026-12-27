@@ -20,7 +20,7 @@ import {
   CommandShortcut
 } from "@ui-sdk/react/command"
 import { DialogShortcut } from "@ui-sdk/react/dialog"
-import { SearchIcon } from "lucide-react"
+import { SearchIcon } from "./icons.tsx"
 
 import { Dialog, DialogContent, type DialogProps, DialogTitle, DialogTrigger } from "./dialog.tsx"
 import { Kbd } from "./kbd.tsx"
@@ -68,7 +68,7 @@ export function CommandInput({
 }: Styled<ComponentProps<typeof CommandInputPrimitive>>) {
   return (
     <div className="flex h-14 shrink-0 items-center gap-3 px-4 shadow-[inset_0_-1px_0_var(--color-border)]">
-      <SearchIcon aria-hidden="true" className="size-[18px] shrink-0 text-icon" />
+      <SearchIcon aria-hidden="true" className="size-4 shrink-0 text-icon" />
       <CommandInputPrimitive
         {...props}
         className={cn(
@@ -161,7 +161,7 @@ export function CommandItem({ className, icon, children, shortcut, ...props }: C
       className={cn(
         "group/item flex min-h-11 not-first:mt-0.5 cursor-default items-center gap-3 rounded-md px-3 py-1.5 text-[15px] font-medium text-fg outline-none select-none transition-[background-color] duration-75",
         "data-highlighted:bg-hover in-data-[modality=keyboard]:data-highlighted:shadow-[inset_0_0_0_2px_var(--color-focus)] active:bg-pressed data-disabled:opacity-40 data-pending:opacity-60",
-        "[&_mark]:bg-transparent [&_mark]:text-accent-700 dark:[&_mark]:text-accent [&_svg]:size-[18px] [&_svg]:shrink-0",
+        "[&_mark]:bg-transparent [&_mark]:text-accent-700 dark:[&_mark]:text-accent [&_svg]:size-4 [&_svg]:shrink-0",
         className
       )}
     >

@@ -1,7 +1,7 @@
 import { useCallback } from "react"
 
 import type { DraftNote } from "@envoyos/tide-domain/api/AskApi"
-import { XIcon } from "lucide-react"
+import { XIcon } from "../../icons.tsx"
 
 import { Button } from "../../button.tsx"
 import { cn } from "../../lib/cn.ts"

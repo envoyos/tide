@@ -7,7 +7,7 @@ import {
   DatePickerInput,
   DatePickerTrigger
 } from "@envoyos/tide-ui/date-picker"
-import { CalendarDaysIcon } from "lucide-react"
+import { CalendarDaysIcon } from "@envoyos/tide-ui/icons"
 import { TextMorph } from "torph/react"
 
 // Built from local parts: toISOString would give tomorrow's date to evenings west of UTC.

@@ -3,6 +3,15 @@ import { useCallback, useState } from "react"
 import { Avatar } from "@envoyos/tide-ui/avatar"
 import { Button } from "@envoyos/tide-ui/button"
 import {
+  ChevronDownIcon,
+  GitPullRequestIcon,
+  type LucideIcon,
+  MessageCircleIcon,
+  PauseIcon,
+  RocketIcon,
+  UserPlusIcon
+} from "@envoyos/tide-ui/icons"
+import {
   Timeline,
   TimelineConnector,
   TimelineDescription,
@@ -11,15 +20,6 @@ import {
   TimelineTime,
   TimelineTitle
 } from "@envoyos/tide-ui/timeline"
-import {
-  ChevronDownIcon,
-  GitPullRequestIcon,
-  type LucideIcon,
-  MessageCircleIcon,
-  PauseIcon,
-  RocketIcon,
-  UserPlusIcon
-} from "lucide-react"
 
 import { avatar, type Member, teamMember } from "../../docs/samples/team.ts"
 
@@ -110,7 +110,7 @@ export default function Activity() {
         {events.map(({ title, time, date, detail, tone, Icon, actor }) => (
           <TimelineItem key={title}>
             <TimelineMarker tone={tone}>
-              <Icon aria-hidden="true" strokeWidth={2.4} />
+              <Icon aria-hidden="true" />
             </TimelineMarker>
             <TimelineConnector />
             <TimelineTitle>{title}</TimelineTitle>

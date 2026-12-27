@@ -30,5 +30,7 @@
   "loose-promise": {
     "extension/src/content/relay.ts": 2
   },
-  "native-control": {}
+  "native-control": {},
+  "icon-source": {},
+  "icon-look": {}
 }

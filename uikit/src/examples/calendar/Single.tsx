@@ -1,7 +1,7 @@
 import { useCallback, useState } from "react"
 
 import { Calendar } from "@envoyos/tide-ui/calendar"
-import { CalendarDaysIcon } from "lucide-react"
+import { CalendarDaysIcon } from "@envoyos/tide-ui/icons"
 import { TextMorph } from "torph/react"
 
 const DAY = new Intl.DateTimeFormat("en-US", { weekday: "long", month: "long", day: "numeric" })

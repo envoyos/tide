@@ -5,8 +5,8 @@ import { DRAFT_MEDIA, DRAFT_MEDIA_COUNT } from "@envoyos/tide-domain/suggestions
 import * as Effect from "effect/Effect"
 import * as Exit from "effect/Exit"
 import type * as Fiber from "effect/Fiber"
-import { ImagePlusIcon, RotateCwIcon, XIcon } from "lucide-react"
 import { AnimatePresence, motion, useReducedMotion } from "motion/react"
+import { ImagePlusIcon, RotateCwIcon, XIcon } from "../../icons.tsx"
 
 import { useHaptics } from "../../haptics.tsx"
 import { cn } from "../../lib/cn.ts"

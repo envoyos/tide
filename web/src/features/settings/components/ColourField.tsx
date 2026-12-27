@@ -4,8 +4,8 @@
  * @since 0.0.1
  */
 import { accountColours } from "@envoyos/tide-domain/accounts/Account"
+import { CheckIcon } from "@envoyos/tide-ui/icons"
 import { cn } from "@envoyos/tide-ui/lib/cn"
-import { CheckIcon } from "lucide-react"
 import { type ChangeEvent, useCallback, useMemo, useState } from "react"
 
 function Swatch({ colour, name, checked, group, onPick }: {
@@ -37,7 +37,7 @@ function Swatch({ colour, name, checked, group, onPick }: {
           checked ? "ring-2 ring-fg ring-offset-2 ring-offset-popover" : "peer-hover:opacity-85"
         )}
       >
-        {checked ? <CheckIcon aria-hidden="true" className="size-4" strokeWidth={3} /> : null}
+        {checked ? <CheckIcon aria-hidden="true" className="size-4" /> : null}
       </span>
     </label>
   )

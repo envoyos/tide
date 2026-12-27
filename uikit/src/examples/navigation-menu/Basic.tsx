@@ -1,6 +1,15 @@
 import { type MouseEvent, type ReactNode, useCallback, useState } from "react"
 
 import {
+  BookOpenIcon,
+  ChartLineIcon,
+  DatabaseIcon,
+  NewspaperIcon,
+  PuzzleIcon,
+  UsersIcon,
+  ZapIcon
+} from "@envoyos/tide-ui/icons"
+import {
   NavigationMenu,
   NavigationMenuContent,
   NavigationMenuItem,
@@ -9,7 +18,6 @@ import {
   NavigationMenuTopLink,
   NavigationMenuTrigger
 } from "@envoyos/tide-ui/navigation-menu"
-import { BookOpenIcon, ChartLineIcon, DatabaseIcon, NewspaperIcon, PuzzleIcon, UsersIcon, ZapIcon } from "lucide-react"
 
 const PRODUCT = [
   {

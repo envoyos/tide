@@ -4,7 +4,7 @@
  * @since 0.0.1
  */
 import { type PersonStats, reciprocityLine } from "@envoyos/tide-domain/people/PeopleStats"
-import { ArrowLeftRightIcon } from "lucide-react"
+import { ArrowLeftRightIcon } from "@envoyos/tide-ui/icons"
 
 /**
  * Shows how a person and one account answered each other over 30 days, such as "You replied 8 times, they replied twice

@@ -5,9 +5,9 @@
  * @since 0.0.1
  */
 import type { ModelsStatus } from "@envoyos/tide-domain/api/ModelsApi"
+import { CalendarDaysIcon } from "@envoyos/tide-ui/icons"
 import { SettingsRow, SettingsSection } from "@envoyos/tide-ui/tide/settings/settings-section"
 import { UsageBar } from "@envoyos/tide-ui/tide/settings/usage-bar"
-import { CalendarDaysIcon } from "lucide-react"
 import { useMemo } from "react"
 
 import { budgetsUrl } from "../../../lib/api/origins.ts"

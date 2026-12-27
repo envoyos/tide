@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react"
 
-import { ImageOffIcon } from "lucide-react"
+import { ImageOffIcon } from "../../icons.tsx"
 
 import { cn } from "../../lib/cn.ts"
 import { photoSources } from "./media-sources.ts"
@@ -38,7 +38,7 @@ export function PostPhoto({
   if (status === "failed") {
     return (
       <div className={cn("grid size-full place-items-center bg-bg-3 text-icon", className)}>
-        <ImageOffIcon aria-hidden="true" className="size-5" strokeWidth={1.75} />
+        <ImageOffIcon aria-hidden="true" className="size-5" />
         <span className="sr-only">{alt ?? "Image unavailable"}</span>
       </div>
     )

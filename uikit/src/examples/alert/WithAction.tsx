@@ -2,8 +2,8 @@ import { useCallback, useMemo, useState } from "react"
 
 import { Alert } from "@envoyos/tide-ui/alert"
 import { Button } from "@envoyos/tide-ui/button"
+import { PauseIcon, PlayIcon } from "@envoyos/tide-ui/icons"
 import { toast } from "@envoyos/tide-ui/toast"
-import { PauseIcon, PlayIcon } from "lucide-react"
 
 const finishProfile = () => toast.success("Profile complete", { description: "You can invite teammates now." })
 

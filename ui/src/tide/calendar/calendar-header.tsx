@@ -5,9 +5,9 @@
 // drafts waiting for a time on the right. The range opens a date picker and a segmented control switches views.
 
 import { parseISO } from "date-fns"
-import { CalendarClockIcon, ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, CircleHelpIcon } from "lucide-react"
 import { useCallback } from "react"
 import { Calendar, type CalendarProps } from "../../calendar.tsx"
+import { CalendarClockIcon, ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, CircleHelpIcon } from "../../icons.tsx"
 import { Popover, PopoverContent, PopoverTrigger } from "../../popover.tsx"
 
 import { buttonVariants } from "../../button.tsx"

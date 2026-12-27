@@ -1,5 +1,5 @@
+import { AlignCenterIcon, AlignLeftIcon } from "@envoyos/tide-ui/icons"
 import { ToggleGroup, ToggleGroupItem } from "@envoyos/tide-ui/toggle-group"
-import { AlignCenterIcon, AlignLeftIcon } from "lucide-react"
 
 import { Preview, PropsTable, Section, Specimen } from "../../docs/kit.tsx"
 import fill from "../../examples/toggle-group/Fill.tsx?example"

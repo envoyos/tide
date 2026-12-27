@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from "react"
 
-import { CheckIcon, CopyIcon } from "lucide-react"
 import { AnimatePresence, motion, useReducedMotion } from "motion/react"
 import { useCopyToClipboard } from "usehooks-ts"
+import { CheckIcon, CopyIcon } from "../../icons.tsx"
 
 import { Button } from "../../button.tsx"
 import { useHaptics } from "../../haptics.tsx"

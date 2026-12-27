@@ -1,7 +1,7 @@
 import { type ChangeEvent, type KeyboardEvent, useCallback, useEffect, useId, useRef, useState } from "react"
 
 import { NOTE_LIMIT } from "@envoyos/tide-domain/suggestions/Lifecycle"
-import { MessageSquareTextIcon } from "lucide-react"
+import { MessageSquareTextIcon } from "../../icons.tsx"
 
 import { Button } from "../../button.tsx"
 import { Textarea } from "../../textarea.tsx"

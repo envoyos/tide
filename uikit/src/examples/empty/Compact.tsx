@@ -2,9 +2,9 @@ import { useCallback, useMemo, useRef, useState } from "react"
 
 import { Button } from "@envoyos/tide-ui/button"
 import { Empty } from "@envoyos/tide-ui/empty"
+import { FileTextIcon, SearchIcon } from "@envoyos/tide-ui/icons"
 import { InputClear, InputGroup, InputGroupInput, InputIcon } from "@envoyos/tide-ui/input"
 import { Item, ItemGroup } from "@envoyos/tide-ui/item"
-import { FileTextIcon, SearchIcon } from "lucide-react"
 
 const FILES = [
   "Annual report 2025.pdf",
@@ -60,7 +60,7 @@ export default function Compact() {
             {matches.map((file) => (
               <Item
                 key={file}
-                media={<FileTextIcon aria-hidden="true" className="size-[18px] text-icon" />}
+                media={<FileTextIcon aria-hidden="true" className="size-4 text-icon" />}
                 title={file}
               />
             ))}

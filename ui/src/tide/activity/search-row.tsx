@@ -2,7 +2,7 @@ import type { ReactNode } from "react"
 
 import type { SearchDone } from "@envoyos/tide-domain/activity/Activity"
 import * as DateTime from "effect/DateTime"
-import { ExternalLinkIcon, SearchIcon } from "lucide-react"
+import { ExternalLinkIcon, SearchIcon } from "../../icons.tsx"
 
 import { Badge } from "../../badge.tsx"
 import { useFormat } from "../../format-provider.tsx"
@@ -36,7 +36,7 @@ export function SearchRow({
       className={cn("grid grid-cols-[32px_minmax(0,1fr)] gap-x-3 gap-y-3 py-3.5", className)}
     >
       <span aria-hidden="true" className="grid size-8 place-items-center rounded-[10px] bg-bg-3 text-icon-strong">
-        <SearchIcon className="size-4" strokeWidth={2} />
+        <SearchIcon className="size-4" />
       </span>
       <div className="flex min-w-0 flex-col gap-0.5">
         <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">

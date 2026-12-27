@@ -1,6 +1,6 @@
 import { Avatar } from "@envoyos/tide-ui/avatar"
+import { CircleCheckIcon } from "@envoyos/tide-ui/icons"
 import { Separator } from "@envoyos/tide-ui/separator"
-import { CircleCheckIcon } from "lucide-react"
 
 import { avatar, teamMember } from "../../docs/samples/team.ts"
 

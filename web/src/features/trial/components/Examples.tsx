@@ -5,8 +5,8 @@
  */
 import type { trialAccounts } from "@envoyos/tide-domain/trial/Fixtures"
 import { numbers } from "@envoyos/tide-ui/format"
+import { HeartIcon } from "@envoyos/tide-ui/icons"
 import { Input } from "@envoyos/tide-ui/input"
-import { HeartIcon } from "lucide-react"
 import { useState } from "react"
 
 type Account = typeof trialAccounts[number]
@@ -56,7 +56,7 @@ export function Directory({ section, account }: {
               <p className="mt-1">{people ? post.bio : post.text}</p>
               {!people && (
                 <span className="mt-2 flex items-center gap-1 text-sm text-fg-muted">
-                  <HeartIcon aria-hidden="true" size={14} />
+                  <HeartIcon aria-hidden="true" className="size-3.5" />
                   {post.likes} likes
                 </span>
               )}

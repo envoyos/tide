@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 
 import { buttonVariants } from "@envoyos/tide-ui/button"
+import { CheckIcon, CopyIcon } from "@envoyos/tide-ui/icons"
 import { toast } from "@envoyos/tide-ui/toast"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@envoyos/tide-ui/tooltip"
-import { CheckIcon, CopyIcon } from "lucide-react"
 import { TextMorph } from "torph/react"
 
 const LINK = "https://app.example.com/p/website"

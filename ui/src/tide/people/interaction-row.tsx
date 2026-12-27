@@ -2,7 +2,7 @@ import type { Interaction } from "@envoyos/tide-domain/people/Person"
 import type { ActionKind } from "@envoyos/tide-domain/x/XAction"
 import type { RenderProp } from "@ui-sdk/react/primitive"
 import * as DateTime from "effect/DateTime"
-import { ArrowDownLeftIcon, ArrowUpRightIcon } from "lucide-react"
+import { ArrowDownLeftIcon, ArrowUpRightIcon } from "../../icons.tsx"
 
 import { unescapeText } from "@envoyos/tide-domain/x/XPost"
 import { useFormat } from "../../format-provider.tsx"
@@ -102,7 +102,7 @@ export function InteractionRow({
           incoming ? "bg-accent-100 text-accent-700 dark:text-accent" : "bg-bg-3 text-icon-strong"
         )}
       >
-        <Arrow aria-hidden="true" className="size-4" strokeWidth={2} />
+        <Arrow aria-hidden="true" className="size-4" />
         <AccountAvatar
           account={account}
           size="xs"

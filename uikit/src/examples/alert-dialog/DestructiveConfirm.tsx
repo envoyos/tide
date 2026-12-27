@@ -13,8 +13,8 @@ import {
 } from "@envoyos/tide-ui/alert-dialog"
 import { Badge } from "@envoyos/tide-ui/badge"
 import { Button } from "@envoyos/tide-ui/button"
+import { FolderIcon, PauseIcon, PlayIcon, RotateCcwIcon, Trash2Icon } from "@envoyos/tide-ui/icons"
 import { toast } from "@envoyos/tide-ui/toast"
-import { FolderIcon, PauseIcon, PlayIcon, RotateCcwIcon, Trash2Icon } from "lucide-react"
 
 // Each AlertDialog wraps the state it changes, so it stays mounted while its trigger is swapped out. It then closes
 // with its animation and returns focus to the control that took the trigger's place.

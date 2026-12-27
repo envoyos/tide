@@ -1,7 +1,6 @@
 import { useCallback, useState } from "react"
 
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "@envoyos/tide-ui/collapsible"
-import { cn } from "@envoyos/tide-ui/lib/cn"
 import {
   DollarSignIcon,
   type LucideIcon,
@@ -10,7 +9,8 @@ import {
   TrendingUpIcon,
   UserPlusIcon,
   UsersIcon
-} from "lucide-react"
+} from "@envoyos/tide-ui/icons"
+import { cn } from "@envoyos/tide-ui/lib/cn"
 
 interface Metric {
   readonly name: string

@@ -2,8 +2,8 @@ import { useCallback, useEffect, useRef, useState } from "react"
 
 import { Avatar } from "@envoyos/tide-ui/avatar"
 import { Button } from "@envoyos/tide-ui/button"
+import { RefreshCwIcon } from "@envoyos/tide-ui/icons"
 import { Skeleton } from "@envoyos/tide-ui/skeleton"
-import { RefreshCwIcon } from "lucide-react"
 
 import { avatar } from "../../docs/samples/team.ts"
 

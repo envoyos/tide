@@ -23,7 +23,7 @@ import {
   type SnapPoint
 } from "@ui-sdk/react/drawer"
 import type { VariantProps } from "class-variance-authority"
-import { XIcon } from "lucide-react"
+import { XIcon } from "./icons.tsx"
 
 import { buttonVariants } from "./button.tsx"
 import { cn } from "./lib/cn.ts"
@@ -154,7 +154,7 @@ export function DrawerContent({
         {showClose ?
           (
             <DrawerClosePrimitive aria-label="Close" className={iconCloseButton}>
-              <XIcon aria-hidden="true" className="size-4" strokeWidth={2.25} />
+              <XIcon aria-hidden="true" className="size-4" />
             </DrawerClosePrimitive>
           ) :
           null}

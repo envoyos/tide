@@ -1,6 +1,6 @@
 import { type ReactNode, useId } from "react"
 
-import { BookmarkCheckIcon, CircleSlashIcon, FlaskConicalIcon, TrophyIcon } from "lucide-react"
+import { BookmarkCheckIcon, CircleSlashIcon, FlaskConicalIcon, TrophyIcon } from "../../icons.tsx"
 
 import { Badge } from "../../badge.tsx"
 import { Button } from "../../button.tsx"

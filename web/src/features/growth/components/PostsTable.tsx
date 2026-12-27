@@ -6,9 +6,9 @@
 import { useTablePreferences } from "@envoyos/react/TablePreferences"
 import type { SuggestionKind } from "@envoyos/tide-domain/suggestions/Kinds"
 import { DataTable, dataTableColumns, Highlight } from "@envoyos/tide-ui/data-table"
+import { ImageIcon, SparklesIcon, VideoIcon } from "@envoyos/tide-ui/icons"
 import { compactCount } from "@envoyos/tide-ui/tide/figure"
 import { Link } from "@tanstack/react-router"
-import { ImageIcon, SparklesIcon, VideoIcon } from "lucide-react"
 import { useMemo } from "react"
 
 import type { PostRow } from "../model/table.ts"

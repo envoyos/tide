@@ -13,8 +13,8 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger
 } from "@envoyos/tide-ui/dropdown-menu"
+import { CopyIcon, LockIcon, Share2Icon, Trash2Icon } from "@envoyos/tide-ui/icons"
 import { toast } from "@envoyos/tide-ui/toast"
-import { CopyIcon, LockIcon, Share2Icon, Trash2Icon } from "lucide-react"
 
 const COPY = <CopyIcon aria-hidden="true" />
 const SHARE = <Share2Icon aria-hidden="true" />

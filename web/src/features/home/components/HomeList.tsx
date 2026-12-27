@@ -7,7 +7,7 @@ import type { Account } from "@envoyos/tide-domain/accounts/Account"
 import type { Suggestion } from "@envoyos/tide-domain/suggestions/Suggestion"
 import { Button } from "@envoyos/tide-ui/button"
 import { Empty } from "@envoyos/tide-ui/empty"
-import { BookmarkIcon, FileTextIcon, ListOrderedIcon, PenLineIcon, ReplyIcon, WavesIcon } from "lucide-react"
+import { BookmarkIcon, FileTextIcon, ListOrderedIcon, PenLineIcon, ReplyIcon, WavesIcon } from "@envoyos/tide-ui/icons"
 import { AnimatePresence } from "motion/react"
 import { type ReactNode, useCallback, useMemo, useRef } from "react"
 

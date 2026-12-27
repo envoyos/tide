@@ -1,5 +1,5 @@
+import { AlignCenterIcon, AlignLeftIcon, AlignRightIcon } from "@envoyos/tide-ui/icons"
 import { ToggleGroup, ToggleGroupItem } from "@envoyos/tide-ui/toggle-group"
-import { AlignCenterIcon, AlignLeftIcon, AlignRightIcon } from "lucide-react"
 
 const VARIANTS = ["ghost", "outline", "solid"] as const
 const SIZES = ["sm", "md", "lg"] as const

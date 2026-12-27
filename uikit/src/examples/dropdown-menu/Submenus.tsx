@@ -12,8 +12,8 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger
 } from "@envoyos/tide-ui/dropdown-menu"
+import { EllipsisIcon, MonitorIcon, MoonIcon, SettingsIcon, SunIcon, SunMoonIcon } from "@envoyos/tide-ui/icons"
 import { toast } from "@envoyos/tide-ui/toast"
-import { EllipsisIcon, MonitorIcon, MoonIcon, SettingsIcon, SunIcon, SunMoonIcon } from "lucide-react"
 
 const SUN = <SunIcon aria-hidden="true" />
 const MOON = <MoonIcon aria-hidden="true" />

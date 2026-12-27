@@ -16,9 +16,9 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger
 } from "@envoyos/tide-ui/dropdown-menu"
+import { MonitorIcon, MoonIcon, SettingsIcon, SunIcon, SunMoonIcon, UserCogIcon } from "@envoyos/tide-ui/icons"
 import { type ThemePreference, useTheme } from "@envoyos/tide-ui/theme"
 import { useNavigate } from "@tanstack/react-router"
-import { MonitorIcon, MoonIcon, SettingsIcon, SunIcon, SunMoonIcon, UserCogIcon } from "lucide-react"
 import { type ReactNode, useCallback, useState } from "react"
 
 import { accountUrl } from "../../../lib/api/origins.ts"

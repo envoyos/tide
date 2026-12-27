@@ -4,8 +4,8 @@
  * @since 0.0.1
  */
 import { buttonVariants } from "@envoyos/tide-ui/button"
+import { PuzzleIcon } from "@envoyos/tide-ui/icons"
 import { Link } from "@tanstack/react-router"
-import { PuzzleIcon } from "lucide-react"
 
 /**
  * Shows the two ways into capture: a new browser needs the install steps, and a returning one can go straight to

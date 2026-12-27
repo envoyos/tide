@@ -5,9 +5,9 @@
  */
 import { StorageUsage } from "@envoyos/tide-domain/media/StoredMedia"
 import { numbers } from "@envoyos/tide-ui/format"
+import { ImageIcon, ImagesIcon } from "@envoyos/tide-ui/icons"
 import { SettingsRow, SettingsSection } from "@envoyos/tide-ui/tide/settings/settings-section"
 import { UsageBar, type UsagePart } from "@envoyos/tide-ui/tide/settings/usage-bar"
-import { ImageIcon, ImagesIcon } from "lucide-react"
 import { useMemo } from "react"
 
 import { appName } from "../../../lib/session/identity.ts"

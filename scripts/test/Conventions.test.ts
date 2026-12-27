@@ -57,6 +57,18 @@ describe("conventions", () => {
     assert.deepStrictEqual(now["native-control"], { "web/src/Editor.tsx": 5 })
   })
 
+  it("counts icons from another set, and ones in another size or weight", () => {
+    const now = counts({
+      "web/src/Row.tsx":
+        `import { XIcon } from "lucide-react"\n<XIcon className="size-[18px]" /><XIcon strokeWidth={3} /><XIcon size={12} />`,
+      "ui/src/close.tsx":
+        `import { XIcon } from "./icons.tsx"\n<XIcon className="size-3.5" /><Avatar className="size-9" />`,
+      "ui/src/icons.tsx": `export { XIcon } from "lucide-react"`
+    })
+
+    assert.deepStrictEqual([now["icon-source"], now["icon-look"]], [{ "web/src/Row.tsx": 1 }, { "web/src/Row.tsx": 3 }])
+  })
+
   it("passes while each file stays at or under its baseline", () => {
     const baseline = counts({ "ui/src/chart.tsx": "a.toLocaleString() b.toLocaleString()" })
 

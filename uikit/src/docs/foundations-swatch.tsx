@@ -1,8 +1,8 @@
 import { useCallback, useMemo } from "react"
 
 import { useHaptics } from "@envoyos/tide-ui/haptics"
+import { CheckIcon } from "@envoyos/tide-ui/icons"
 import { cn } from "@envoyos/tide-ui/lib/cn"
-import { CheckIcon } from "lucide-react"
 
 import { useCopied } from "./clipboard.ts"
 

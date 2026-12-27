@@ -6,8 +6,8 @@
 import type { SavedPost } from "@envoyos/tide-domain/library/PostCard"
 import { ChoiceSelect } from "@envoyos/tide-ui/choice-select"
 import { Empty } from "@envoyos/tide-ui/empty"
+import { BookmarkIcon, BrainIcon } from "@envoyos/tide-ui/icons"
 import { LoadProblem } from "@envoyos/tide-ui/tide/load-problem"
-import { BookmarkIcon, BrainIcon } from "lucide-react"
 import { useState } from "react"
 
 import { usePaged } from "../../../hooks/usePaged.ts"

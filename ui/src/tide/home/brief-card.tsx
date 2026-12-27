@@ -1,6 +1,6 @@
 import type { BriefFacts } from "@envoyos/tide-domain/brief/Brief"
 import * as DateTime from "effect/DateTime"
-import { SunriseIcon } from "lucide-react"
+import { SunriseIcon } from "../../icons.tsx"
 
 import { AccountAvatar, type AccountRef } from "../account-avatar.tsx"
 

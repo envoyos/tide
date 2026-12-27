@@ -2,6 +2,7 @@ import { type ChangeEvent, useCallback, useDeferredValue, useMemo, useState } fr
 
 import { Link, useRouterState } from "@tanstack/react-router"
 
+import { MonitorIcon, MoonIcon, SunIcon } from "@envoyos/tide-ui/icons"
 import {
   Sidebar,
   SidebarContent,
@@ -20,7 +21,6 @@ import {
   useSidebar
 } from "@envoyos/tide-ui/sidebar"
 import { type ThemePreference, ThemeSwitch, useTheme } from "@envoyos/tide-ui/theme"
-import { MonitorIcon, MoonIcon, SunIcon } from "lucide-react"
 
 import { type DocPage, type Group, GROUPS, groupsOf, SECTIONS } from "../registry.ts"
 import { Logo } from "./logo.tsx"

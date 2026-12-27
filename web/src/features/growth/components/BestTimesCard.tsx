@@ -4,11 +4,11 @@
  * @since 0.0.1
  */
 import { type BestTimesGrid, bestTimesOf } from "@envoyos/tide-domain/results/BestTimes"
+import { ClockIcon } from "@envoyos/tide-ui/icons"
 import { Skeleton } from "@envoyos/tide-ui/skeleton"
 import { WeekHeatmap } from "@envoyos/tide-ui/tide/charts/week-heatmap"
 import { LoadProblem } from "@envoyos/tide-ui/tide/load-problem"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
-import { ClockIcon } from "lucide-react"
 import { useCallback, useMemo } from "react"
 
 import { basisCaption, bestTimeWords } from "../model/bestTimes.ts"

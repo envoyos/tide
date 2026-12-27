@@ -5,9 +5,9 @@
  */
 import type { PostDetail } from "@envoyos/tide-domain/library/PostCard"
 import { numbers } from "@envoyos/tide-ui/format"
+import { BookmarkIcon, HeartIcon, Repeat2Icon } from "@envoyos/tide-ui/icons"
 import { AccountAvatar, type AccountRef } from "@envoyos/tide-ui/tide/account-avatar"
 import { PostSightings } from "@envoyos/tide-ui/tide/post/post-sightings"
-import { BookmarkIcon, HeartIcon, Repeat2Icon } from "lucide-react"
 import { type ReactNode, useId, useMemo } from "react"
 
 // A rate as people read it: "9.5", "245", "1.2K".

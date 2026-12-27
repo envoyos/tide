@@ -1,7 +1,7 @@
 import { Alert } from "@envoyos/tide-ui/alert"
 import { Button } from "@envoyos/tide-ui/button"
+import { PlugIcon } from "@envoyos/tide-ui/icons"
 import { toast } from "@envoyos/tide-ui/toast"
-import { PlugIcon } from "lucide-react"
 
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
 

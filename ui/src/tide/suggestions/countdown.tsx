@@ -1,7 +1,7 @@
 import { useState } from "react"
 
-import { TimerIcon } from "lucide-react"
 import { useInterval } from "usehooks-ts"
+import { TimerIcon } from "../../icons.tsx"
 
 import { timeLeft } from "../../format.ts"
 import { cn } from "../../lib/cn.ts"

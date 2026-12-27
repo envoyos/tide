@@ -6,12 +6,12 @@
 import type { Account } from "@envoyos/tide-domain/accounts/Account"
 import { Badge } from "@envoyos/tide-ui/badge"
 import { Button } from "@envoyos/tide-ui/button"
+import { ArchiveRestoreIcon, ChevronRightIcon } from "@envoyos/tide-ui/icons"
 import { AccountAvatar } from "@envoyos/tide-ui/tide/account-avatar"
 import { SettingsRow } from "@envoyos/tide-ui/tide/settings/settings-section"
 import { toast } from "@envoyos/tide-ui/toast"
 import { Link, useNavigate } from "@tanstack/react-router"
 import * as Exit from "effect/Exit"
-import { ArchiveRestoreIcon, ChevronRightIcon } from "lucide-react"
 import { useCallback, useMemo } from "react"
 
 import { useAccountRef } from "../../../hooks/useAccountRef.ts"

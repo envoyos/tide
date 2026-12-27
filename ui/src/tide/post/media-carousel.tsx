@@ -1,9 +1,9 @@
 import { type RefObject, useCallback, useMemo, useRef, useState } from "react"
 
 import type { XMedia } from "@envoyos/tide-domain/x/XPost"
-import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react"
 import { useReducedMotion } from "motion/react"
 import { useEventListener, useResizeObserver } from "usehooks-ts"
+import { ChevronLeftIcon, ChevronRightIcon } from "../../icons.tsx"
 
 import { cn } from "../../lib/cn.ts"
 import { PostGif } from "./post-gif.tsx"
@@ -82,7 +82,7 @@ export function MediaCarousel(
         tabIndex={edges.back ? 0 : -1}
         className={cn(ARROW, "left-5", edges.back ? "max-sm:hidden" : "pointer-events-none opacity-0")}
       >
-        <ChevronLeftIcon aria-hidden="true" className="size-5" strokeWidth={2.4} />
+        <ChevronLeftIcon aria-hidden="true" className="size-5" />
       </button>
       <button
         type="button"
@@ -91,7 +91,7 @@ export function MediaCarousel(
         tabIndex={edges.next ? 0 : -1}
         className={cn(ARROW, "right-5", edges.next ? "max-sm:hidden" : "pointer-events-none opacity-0")}
       >
-        <ChevronRightIcon aria-hidden="true" className="size-5" strokeWidth={2.4} />
+        <ChevronRightIcon aria-hidden="true" className="size-5" />
       </button>
     </div>
   )

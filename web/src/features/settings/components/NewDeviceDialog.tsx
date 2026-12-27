@@ -18,12 +18,12 @@ import {
   DialogTitle
 } from "@envoyos/tide-ui/dialog"
 import { Field, FieldError, FieldLabel } from "@envoyos/tide-ui/field"
+import { TriangleAlertIcon } from "@envoyos/tide-ui/icons"
 import { CopyField } from "@envoyos/tide-ui/tide/settings/copy-field"
 import { useForm, useStore } from "@tanstack/react-form"
 import * as Cause from "effect/Cause"
 import * as Exit from "effect/Exit"
 import * as Schema from "effect/Schema"
-import { TriangleAlertIcon } from "lucide-react"
 import { type FormEvent, type ReactNode, useCallback, useMemo, useState } from "react"
 
 import { devicesReactivityKey, securityReactivityKey } from "../../../lib/api/reactivity.ts"

@@ -7,7 +7,6 @@ import { useAtomValue } from "@effect/atom-react/Hooks"
 import type { AccountId } from "@envoyos/tide-domain/Ids"
 import type { SmartList } from "@envoyos/tide-domain/people/SmartLists"
 import { ChoiceSelect } from "@envoyos/tide-ui/choice-select"
-import * as AsyncResult from "effect/reactivity/AsyncResult"
 import {
   ArrowLeftRightIcon,
   BookOpenIcon,
@@ -19,7 +18,8 @@ import {
   TrendingUpIcon,
   UserMinusIcon,
   UserPlusIcon
-} from "lucide-react"
+} from "@envoyos/tide-ui/icons"
+import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { useCallback } from "react"
 
 import { waitingAtom } from "../../../atoms/waiting.ts"
@@ -69,7 +69,7 @@ function Item({ account, selected, onSelect, list, searching }: Props & { readon
       aria-current={!searching && selected === list ? "page" : undefined}
       className="flex h-11 w-full items-center gap-3 rounded-xl px-3 text-start text-[14px] font-medium outline-none focus-ring hover:bg-field aria-[current=page]:bg-field aria-[current=page]:font-semibold"
     >
-      <Icon className="size-[18px] shrink-0" aria-hidden="true" />
+      <Icon className="size-4 shrink-0" aria-hidden="true" />
       {labels.get(list)}
       <span className="ms-auto text-[13px] text-fg-muted tabular">
         {list === "waiting" ? <WaitingCount account={account} /> : <ListCount account={account} list={list} />}

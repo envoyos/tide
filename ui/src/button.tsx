@@ -44,11 +44,11 @@ export const buttonVariants = cva(
         xs: "h-7 rounded-sm px-2.5 text-[13px] [&_svg]:size-3.5",
         sm: "h-8 rounded-[10px] px-3 text-sm [&_svg]:size-4",
         md: "h-10 rounded-md px-4 text-[15px] [&_svg]:size-4",
-        lg: "h-12 rounded-lg px-5 text-base [&_svg]:size-[18px]",
+        lg: "h-12 rounded-lg px-5 text-base [&_svg]:size-4",
         xl: "h-[52px] rounded-xl px-6 text-[17px] [&_svg]:size-5",
         "icon-xs": "size-7 rounded-sm [&_svg]:size-3.5",
         "icon-sm": "size-8 rounded-[10px] [&_svg]:size-4",
-        icon: "size-10 rounded-md [&_svg]:size-[18px]",
+        icon: "size-10 rounded-md [&_svg]:size-4",
         "icon-lg": "size-12 rounded-lg [&_svg]:size-5"
       },
       shape: {

@@ -6,11 +6,11 @@
 import type { Account } from "@envoyos/tide-domain/accounts/Account"
 import type { Interaction, PersonDetail } from "@envoyos/tide-domain/people/Person"
 import { Empty } from "@envoyos/tide-ui/empty"
+import { MessageCircleIcon } from "@envoyos/tide-ui/icons"
 import { Skeleton } from "@envoyos/tide-ui/skeleton"
 import type { AccountRef } from "@envoyos/tide-ui/tide/account-avatar"
 import { LoadProblem } from "@envoyos/tide-ui/tide/load-problem"
 import { InteractionRow } from "@envoyos/tide-ui/tide/people/interaction-row"
-import { MessageCircleIcon } from "lucide-react"
 
 import { ListFooter } from "../../../components/ListFooter.tsx"
 import { usePostLink } from "../../../components/RouteLinks.tsx"

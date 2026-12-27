@@ -4,6 +4,7 @@ import { Avatar } from "@envoyos/tide-ui/avatar"
 import { Badge } from "@envoyos/tide-ui/badge"
 import { Button } from "@envoyos/tide-ui/button"
 import { Field, FieldError } from "@envoyos/tide-ui/field"
+import { UserPlusIcon, UsersIcon } from "@envoyos/tide-ui/icons"
 import { Input } from "@envoyos/tide-ui/input"
 import {
   Sheet,
@@ -16,7 +17,6 @@ import {
   SheetTrigger
 } from "@envoyos/tide-ui/sheet"
 import { toast } from "@envoyos/tide-ui/toast"
-import { UserPlusIcon, UsersIcon } from "lucide-react"
 
 import { avatar, TEAM } from "../../docs/samples/team.ts"
 

@@ -1,5 +1,5 @@
 import type { XCard } from "@envoyos/tide-domain/x/XPost"
-import { LinkIcon } from "lucide-react"
+import { LinkIcon } from "../../icons.tsx"
 
 import { cn } from "../../lib/cn.ts"
 import { PostPhoto } from "./post-photo.tsx"
@@ -67,7 +67,7 @@ export function LinkCard({ card, className }: { readonly card: XCard; readonly c
     >
       <span className="relative grid w-[88px] shrink-0 place-items-center self-stretch overflow-hidden bg-bg-3 shadow-[1px_0_0_var(--color-border)] sm:w-[130px]">
         {card.image === null ?
-          <LinkIcon aria-hidden="true" className="size-5 text-icon" strokeWidth={1.75} /> :
+          <LinkIcon aria-hidden="true" className="size-5 text-icon" /> :
           (
             <PostPhoto
               url={card.image.url}

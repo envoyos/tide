@@ -7,8 +7,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger
 } from "@envoyos/tide-ui/dropdown-menu"
+import { CreditCardIcon, KeyboardIcon, LogOutIcon, SettingsIcon, UserIcon } from "@envoyos/tide-ui/icons"
 import { toast } from "@envoyos/tide-ui/toast"
-import { CreditCardIcon, KeyboardIcon, LogOutIcon, SettingsIcon, UserIcon } from "lucide-react"
 
 import { avatar, teamMember } from "../../docs/samples/team.ts"
 

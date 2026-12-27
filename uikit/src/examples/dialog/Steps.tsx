@@ -12,10 +12,10 @@ import {
   DialogTitle,
   DialogTrigger
 } from "@envoyos/tide-ui/dialog"
+import { BuildingIcon, ChevronLeftIcon, FactoryIcon, StoreIcon } from "@envoyos/tide-ui/icons"
 import { MorphSwap } from "@envoyos/tide-ui/morph"
 import { RadioCard, RadioGroup } from "@envoyos/tide-ui/radio-group"
 import { toast } from "@envoyos/tide-ui/toast"
-import { BuildingIcon, ChevronLeftIcon, FactoryIcon, StoreIcon } from "lucide-react"
 
 interface Choice {
   readonly value: string
@@ -115,7 +115,7 @@ export default function Steps() {
               onClick={back}
               className="absolute top-3 left-3 z-10 grid size-8 place-items-center rounded-full text-icon transition-[background-color,color,scale] duration-150 hover:bg-hover hover:text-fg active:scale-90 focus-ring"
             >
-              <ChevronLeftIcon className="size-[18px]" aria-hidden="true" />
+              <ChevronLeftIcon className="size-4" aria-hidden="true" />
             </button>
           ) :
           null}

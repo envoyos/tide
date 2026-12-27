@@ -8,8 +8,8 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator
 } from "@envoyos/tide-ui/breadcrumb"
+import { ChevronRightIcon, FileTextIcon, FolderIcon, HouseIcon } from "@envoyos/tide-ui/icons"
 import { ItemGroup } from "@envoyos/tide-ui/item"
-import { ChevronRightIcon, FileTextIcon, FolderIcon, HouseIcon } from "lucide-react"
 
 interface Folder {
   readonly name: string

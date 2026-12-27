@@ -12,6 +12,7 @@ import { Conflict } from "@envoyos/tide-domain/Errors"
 import { SuggestionId } from "@envoyos/tide-domain/Ids"
 import type { Settings } from "@envoyos/tide-domain/settings/Settings"
 import { Empty } from "@envoyos/tide-ui/empty"
+import { CalendarIcon } from "@envoyos/tide-ui/icons"
 import { Skeleton } from "@envoyos/tide-ui/skeleton"
 import {
   type CalendarDraft,
@@ -25,7 +26,6 @@ import { format, parseISO, startOfToday } from "date-fns"
 import * as Cause from "effect/Cause"
 import * as Exit from "effect/Exit"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
-import { CalendarIcon } from "lucide-react"
 import { type ReactNode, useCallback, useContext, useMemo, useState } from "react"
 import { useMediaQuery } from "usehooks-ts"
 

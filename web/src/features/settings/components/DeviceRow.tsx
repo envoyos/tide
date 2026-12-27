@@ -6,11 +6,11 @@
 import type { Device } from "@envoyos/tide-domain/devices/Device"
 import { Badge } from "@envoyos/tide-ui/badge"
 import { useFormat } from "@envoyos/tide-ui/format-provider"
+import { BotIcon, KeyRoundIcon, PuzzleIcon, Trash2Icon } from "@envoyos/tide-ui/icons"
 import { SettingsRow } from "@envoyos/tide-ui/tide/settings/settings-section"
 import { toast } from "@envoyos/tide-ui/toast"
 import * as DateTime from "effect/DateTime"
 import * as Exit from "effect/Exit"
-import { BotIcon, KeyRoundIcon, PuzzleIcon, Trash2Icon } from "lucide-react"
 import { useCallback, useState } from "react"
 
 import { useIsolatedWrite } from "../../../hooks/useIsolatedWrite.ts"

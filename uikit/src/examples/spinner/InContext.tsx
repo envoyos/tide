@@ -1,7 +1,7 @@
 import { Button } from "@envoyos/tide-ui/button"
+import { SaveIcon } from "@envoyos/tide-ui/icons"
 import { Spinner } from "@envoyos/tide-ui/spinner"
 import { toast } from "@envoyos/tide-ui/toast"
-import { SaveIcon } from "lucide-react"
 
 // A button shows a spinner on its own while the Promise its onClick returns runs.
 const save = async () => {

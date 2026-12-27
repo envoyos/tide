@@ -4,7 +4,7 @@ import type { PostCard as PostCardData } from "@envoyos/tide-domain/library/Post
 import type { Draft } from "@envoyos/tide-domain/suggestions/Draft"
 import type { SuggestionKind } from "@envoyos/tide-domain/suggestions/Kinds"
 import type { XMedia } from "@envoyos/tide-domain/x/XPost"
-import { BadgeCheckIcon, ClapperboardIcon, ImageIcon } from "lucide-react"
+import { BadgeCheckIcon, ClapperboardIcon, ImageIcon } from "../../icons.tsx"
 
 import { cn } from "../../lib/cn.ts"
 import { SegmentedControl, SegmentedControlItem } from "../../segmented-control.tsx"
@@ -61,7 +61,7 @@ function Byline({ account }: { readonly account: AccountRef }) {
     <p className="flex min-w-0 items-center gap-1 text-[15px] leading-5">
       <span className="min-w-0 truncate font-bold text-fg">{name}</span>
       {account.verified === true ?
-        <BadgeCheckIcon aria-label="Verified" className="size-4 shrink-0 text-x-link" strokeWidth={2.25} /> :
+        <BadgeCheckIcon aria-label="Verified" className="size-4 shrink-0 text-x-link" /> :
         null}
       <span className="min-w-0 shrink-[2] truncate text-fg-muted">@{account.handle}</span>
     </p>

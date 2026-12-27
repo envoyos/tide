@@ -7,9 +7,9 @@ import type { Account } from "@envoyos/tide-domain/accounts/Account"
 import type { AccountId } from "@envoyos/tide-domain/Ids"
 import type { Surface } from "@envoyos/tide-domain/x/Surface"
 import { Button } from "@envoyos/tide-ui/button"
+import { SearchIcon, SlidersHorizontalIcon } from "@envoyos/tide-ui/icons"
 import { InputClear, InputGroup, InputGroupInput, InputIcon } from "@envoyos/tide-ui/input"
 import { Toggle } from "@envoyos/tide-ui/toggle"
-import { SearchIcon, SlidersHorizontalIcon } from "lucide-react"
 import { type ChangeEvent, useCallback, useEffect, useMemo, useState } from "react"
 import {
   DID,

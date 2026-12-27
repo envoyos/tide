@@ -1,9 +1,9 @@
 import { useCallback, useState } from "react"
 
 import { Field, FieldLabel } from "@envoyos/tide-ui/field"
+import { CheckIcon } from "@envoyos/tide-ui/icons"
 import { PasswordInput } from "@envoyos/tide-ui/password-input"
 import { Progress } from "@envoyos/tide-ui/progress"
-import { CheckIcon } from "lucide-react"
 import { TextMorph } from "torph/react"
 
 const RULES = [
@@ -23,9 +23,9 @@ function RuleBadge({ met }: { readonly met: boolean }) {
     (
       <span
         aria-hidden="true"
-        className="grid size-4 shrink-0 place-items-center rounded-full bg-valid-solid text-white [&_svg]:size-2.5"
+        className="grid size-5 shrink-0 place-items-center rounded-full bg-valid-solid text-white [&_svg]:size-3.5"
       >
-        <CheckIcon strokeWidth={3.5} />
+        <CheckIcon />
       </span>
     ) :
     <span aria-hidden="true" className="size-4 shrink-0 rounded-full bg-field-2" />

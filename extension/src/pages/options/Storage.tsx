@@ -12,7 +12,7 @@ import {
 import { Button } from "@envoyos/tide-ui/button"
 import { ChoiceSelect } from "@envoyos/tide-ui/choice-select"
 import { numbers } from "@envoyos/tide-ui/format"
-import { Trash2Icon } from "lucide-react"
+import { Trash2Icon } from "@envoyos/tide-ui/icons"
 import { useCallback, useState } from "react"
 import { ARCHIVE_LIMIT_BYTES } from "../../archive/Archive.ts"
 import type { KeepLocal, Settings } from "../../platform/Settings.ts"

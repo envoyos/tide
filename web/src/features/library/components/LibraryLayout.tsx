@@ -3,9 +3,9 @@
  * @stability unstable
  * @since 0.0.1
  */
+import { BookmarkIcon, LibraryIcon } from "@envoyos/tide-ui/icons"
 import { cn } from "@envoyos/tide-ui/lib/cn"
 import { Link } from "@tanstack/react-router"
-import { BookmarkIcon, LibraryIcon } from "lucide-react"
 import type { ReactNode } from "react"
 
 import { PAGE_WIDTH } from "../../../components/layout/Page.tsx"

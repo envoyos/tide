@@ -7,7 +7,7 @@ import {
   MessageCircleIcon,
   Repeat2Icon,
   ShareIcon
-} from "lucide-react"
+} from "../../icons.tsx"
 
 import { cn } from "../../lib/cn.ts"
 import { compactCount, Figure } from "../figure.tsx"
@@ -44,8 +44,7 @@ function Metric({
     <li className={cn("flex shrink-0 items-center gap-1.5", className)}>
       <Icon
         aria-hidden="true"
-        className={cn("shrink-0 text-icon", row ? "size-[18px]" : "size-4")}
-        {...(row ? { strokeWidth: 1.75 } : {})}
+        className={cn("shrink-0 text-icon", row ? "size-5" : "size-4")}
       />
       <span className="sr-only">{said(value, label)}</span>
       {row && value === 0 ? null : (
@@ -112,7 +111,7 @@ export function PostMetrics({
                 aria-label="Open the post on X"
                 className="-m-1.5 grid size-[30px] place-items-center rounded-full text-icon outline-none transition-[background-color,color] duration-150 hover:bg-accent-100 hover:text-accent focus-ring"
               >
-                <ShareIcon aria-hidden="true" className="size-[18px]" strokeWidth={1.75} />
+                <ShareIcon aria-hidden="true" className="size-5" />
               </a>
             </li>
           )}

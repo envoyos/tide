@@ -3,7 +3,7 @@ import { type ChangeEvent, type KeyboardEvent, type ReactNode, useCallback, useE
 import type { CycleId } from "@envoyos/tide-domain/Ids"
 import type { MemoryEntry } from "@envoyos/tide-domain/memory/Memory"
 import * as DateTime from "effect/DateTime"
-import { ShieldAlertIcon } from "lucide-react"
+import { ShieldAlertIcon } from "../../icons.tsx"
 
 import { Badge } from "../../badge.tsx"
 import { Button } from "../../button.tsx"

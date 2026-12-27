@@ -4,8 +4,8 @@ import type { XMedia } from "@envoyos/tide-domain/x/XPost"
 import { useHotkeys } from "@tanstack/react-hotkeys"
 import { useDebouncedCallback } from "@tanstack/react-pacer/debouncer"
 import { useThrottledCallback } from "@tanstack/react-pacer/throttler"
-import { PlayIcon, VideoOffIcon } from "lucide-react"
 import { useEventListener, useIntersectionObserver } from "usehooks-ts"
+import { PlayIcon, VideoOffIcon } from "../../icons.tsx"
 
 import { mediaTime } from "../../format.ts"
 import { cn } from "../../lib/cn.ts"
@@ -66,8 +66,8 @@ export function PostVideo({ video }: { readonly video: Video }) {
         className="size-full object-cover"
       />
       <span className="absolute inset-0 grid place-items-center">
-        <span className="grid size-[60px] place-items-center rounded-full bg-accent text-white shadow-[0_0_0_4px_#fff] transition-[scale,background-color] duration-150 ease-quick-out group-hover/poster:bg-accent-600 group-active/poster:scale-96 motion-reduce:transition-none">
-          <PlayIcon aria-hidden="true" className="size-7 translate-x-0.5 fill-current" strokeWidth={1.5} />
+        <span className="grid size-12 place-items-center rounded-full bg-accent text-white shadow-[0_0_0_4px_#fff] transition-[scale,background-color] duration-150 ease-quick-out group-hover/poster:bg-accent-600 group-active/poster:scale-96 motion-reduce:transition-none">
+          <PlayIcon aria-hidden="true" className="size-5 translate-x-0.5 fill-current" />
         </span>
       </span>
       {video.durationMs === null ?
@@ -303,7 +303,7 @@ function VideoPlayer({ video, pixels }: { readonly video: Video; readonly pixels
   if (failed || source === null) {
     return (
       <div className="grid size-full place-items-center bg-bg-3 text-icon">
-        <VideoOffIcon aria-hidden="true" className="size-5" strokeWidth={1.75} />
+        <VideoOffIcon aria-hidden="true" className="size-5" />
         <span className="sr-only">Video unavailable</span>
       </div>
     )

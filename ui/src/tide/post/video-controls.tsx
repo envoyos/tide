@@ -1,6 +1,7 @@
 import { type ReactNode, useCallback, useMemo } from "react"
 
 import { Slider as SliderRoot, SliderControl, SliderIndicator, SliderThumb, SliderTrack } from "@ui-sdk/react/slider"
+import { AnimatePresence, motion, useReducedMotion } from "motion/react"
 import {
   MaximizeIcon,
   MinimizeIcon,
@@ -10,8 +11,7 @@ import {
   Volume1Icon,
   Volume2Icon,
   VolumeXIcon
-} from "lucide-react"
-import { AnimatePresence, motion, useReducedMotion } from "motion/react"
+} from "../../icons.tsx"
 
 import { mediaTime } from "../../format.ts"
 import { cn } from "../../lib/cn.ts"
@@ -76,7 +76,7 @@ function ControlButton({
       {...(pressed === undefined ? {} : { "aria-pressed": pressed })}
       onClick={onClick}
       className={cn(
-        "relative grid size-8 shrink-0 place-items-center rounded-full text-white transition-[background-color,scale] duration-150 ease-quick-out outline-none hover:bg-white/15 focus-visible:shadow-[0_0_0_2px_#fff] enabled:active:scale-90 [&_svg]:size-[18px] pointer-coarse:before:absolute pointer-coarse:before:-inset-1.5",
+        "relative grid size-8 shrink-0 place-items-center rounded-full text-white transition-[background-color,scale] duration-150 ease-quick-out outline-none hover:bg-white/15 focus-visible:shadow-[0_0_0_2px_#fff] enabled:active:scale-90 [&_svg]:size-4 pointer-coarse:before:absolute pointer-coarse:before:-inset-1.5",
         className
       )}
     >

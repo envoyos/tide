@@ -1,9 +1,9 @@
 import { useState } from "react"
 
 import * as DateTime from "effect/DateTime"
-import { HourglassIcon } from "lucide-react"
 import { TextMorph } from "torph/react"
 import { useInterval } from "usehooks-ts"
+import { HourglassIcon } from "../../icons.tsx"
 
 import { timeLeft } from "../../format.ts"
 import { cn } from "../../lib/cn.ts"

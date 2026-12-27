@@ -1,6 +1,6 @@
 import { Badge } from "@envoyos/tide-ui/badge"
+import { ActivityIcon, FolderIcon, UserIcon } from "@envoyos/tide-ui/icons"
 import { Tabs, TabsList, TabsPanel, TabsPanels, TabsTab } from "@envoyos/tide-ui/tabs"
-import { ActivityIcon, FolderIcon, UserIcon } from "lucide-react"
 
 import { PROJECTS } from "../../docs/samples/team.ts"
 

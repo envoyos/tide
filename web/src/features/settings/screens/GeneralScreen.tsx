@@ -19,9 +19,9 @@ import {
   ComboboxTrigger
 } from "@envoyos/tide-ui/combobox"
 import { zoneName } from "@envoyos/tide-ui/format"
+import { ClockIcon, GlobeIcon } from "@envoyos/tide-ui/icons"
 import { SettingsRow, SettingsSection } from "@envoyos/tide-ui/tide/settings/settings-section"
 import { toast } from "@envoyos/tide-ui/toast"
-import { ClockIcon, GlobeIcon } from "lucide-react"
 import { useCallback, useMemo } from "react"
 
 import { settingsAtom } from "../../../atoms/settings.ts"

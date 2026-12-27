@@ -4,7 +4,7 @@ import type { PostCard as PostCardData } from "@envoyos/tide-domain/library/Post
 import type { XPost } from "@envoyos/tide-domain/x/XPost"
 import type { XUser } from "@envoyos/tide-domain/x/XUser"
 import { mergeProps, renderElement, type RenderProp } from "@ui-sdk/react/primitive"
-import { SparklesIcon } from "lucide-react"
+import { SparklesIcon } from "../../icons.tsx"
 
 import { Button } from "../../button.tsx"
 import { cn } from "../../lib/cn.ts"

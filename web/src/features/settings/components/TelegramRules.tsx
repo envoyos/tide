@@ -15,6 +15,7 @@ import {
 } from "@envoyos/tide-ui/dropdown-menu"
 import { clockValue, parseClockValue } from "@envoyos/tide-ui/format"
 import { useFormat } from "@envoyos/tide-ui/format-provider"
+import { ChevronDownIcon, GaugeIcon, MoonIcon, PauseIcon } from "@envoyos/tide-ui/icons"
 import { NumberInput } from "@envoyos/tide-ui/number-input"
 import { Switch } from "@envoyos/tide-ui/switch"
 import { AccountAvatar } from "@envoyos/tide-ui/tide/account-avatar"
@@ -22,7 +23,6 @@ import { SettingsRow, SettingsSection } from "@envoyos/tide-ui/tide/settings/set
 import { TimePicker } from "@envoyos/tide-ui/time-picker"
 import * as DateTime from "effect/DateTime"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
-import { ChevronDownIcon, GaugeIcon, MoonIcon, PauseIcon } from "lucide-react"
 import { useCallback, useMemo } from "react"
 
 import { accountsAtom } from "../../../atoms/accounts.ts"

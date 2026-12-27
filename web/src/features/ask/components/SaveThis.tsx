@@ -4,8 +4,8 @@
  * @since 0.0.1
  */
 import type { MemoryEntry } from "@envoyos/tide-domain/memory/Memory"
+import { CircleCheckIcon, CircleMinusIcon } from "@envoyos/tide-ui/icons"
 import { ProposalRow } from "@envoyos/tide-ui/tide/memory/proposal-row"
-import { CircleCheckIcon, CircleMinusIcon } from "lucide-react"
 import { useCallback, useState } from "react"
 
 import { useMemoryMove } from "../../../hooks/useMemoryMove.ts"

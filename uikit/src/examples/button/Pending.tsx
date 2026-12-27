@@ -1,5 +1,5 @@
 import { Button } from "@envoyos/tide-ui/button"
-import { SendIcon } from "lucide-react"
+import { SendIcon } from "@envoyos/tide-ui/icons"
 
 const wait = () => new Promise<void>((resolve) => setTimeout(resolve, 1800))
 

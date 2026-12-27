@@ -8,10 +8,10 @@ import { AuditEvent, type AuditEventKind } from "@envoyos/tide-domain/audit/Audi
 import { AuditEventId } from "@envoyos/tide-domain/Ids"
 import { Button } from "@envoyos/tide-ui/button"
 import { useFormat } from "@envoyos/tide-ui/format-provider"
+import { AtSignIcon, BadgeCheckIcon, MonitorSmartphoneIcon } from "@envoyos/tide-ui/icons"
 import { SettingsRow, SettingsSection } from "@envoyos/tide-ui/tide/settings/settings-section"
 import * as DateTime from "effect/DateTime"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
-import { AtSignIcon, BadgeCheckIcon, MonitorSmartphoneIcon } from "lucide-react"
 import { type ReactNode, useCallback, useState } from "react"
 
 import { securityLogAtom } from "../atoms/settings.ts"

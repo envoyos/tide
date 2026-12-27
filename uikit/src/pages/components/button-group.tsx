@@ -9,7 +9,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger
 } from "@envoyos/tide-ui/dropdown-menu"
-import { toast } from "@envoyos/tide-ui/toast"
 import {
   ChevronDownIcon,
   ChevronLeftIcon,
@@ -20,7 +19,8 @@ import {
   UndoIcon,
   ZoomInIcon,
   ZoomOutIcon
-} from "lucide-react"
+} from "@envoyos/tide-ui/icons"
+import { toast } from "@envoyos/tide-ui/toast"
 
 import { copyText } from "../../docs/clipboard.ts"
 import { Note, Preview, PropsTable, Section, Specimen } from "../../docs/kit.tsx"

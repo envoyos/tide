@@ -1,8 +1,8 @@
 import { type ReactNode, useState } from "react"
 
 import { formatPairingCode, type PairingCode as Code } from "@envoyos/tide-domain/devices/Pairing"
-import { CheckIcon, TimerIcon } from "lucide-react"
 import { useInterval } from "usehooks-ts"
+import { CheckIcon, TimerIcon } from "../../icons.tsx"
 
 import { Button } from "../../button.tsx"
 import { cn } from "../../lib/cn.ts"

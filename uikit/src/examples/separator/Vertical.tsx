@@ -1,5 +1,5 @@
+import { BookOpenIcon, CodeXmlIcon, HistoryIcon } from "@envoyos/tide-ui/icons"
 import { Separator } from "@envoyos/tide-ui/separator"
-import { BookOpenIcon, CodeXmlIcon, HistoryIcon } from "lucide-react"
 
 export default function Vertical() {
   return (

@@ -1,5 +1,5 @@
 import { Card, CardDescription, CardHeader, CardTitle } from "@envoyos/tide-ui/card"
-import { HardDriveIcon } from "lucide-react"
+import { HardDriveIcon } from "@envoyos/tide-ui/icons"
 
 const VARIANTS = ["elevated", "outline", "flat", "field"] as const
 

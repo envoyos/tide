@@ -1,4 +1,4 @@
-import { ActivityIcon, XIcon } from "lucide-react"
+import { ActivityIcon, XIcon } from "../../icons.tsx"
 
 import { Button } from "../../button.tsx"
 import { cn } from "../../lib/cn.ts"

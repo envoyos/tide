@@ -11,10 +11,10 @@ import {
   DrawerTitle,
   DrawerTrigger
 } from "@envoyos/tide-ui/drawer"
+import { SettingsIcon } from "@envoyos/tide-ui/icons"
 import { Item, ItemGroup } from "@envoyos/tide-ui/item"
 import { Switch } from "@envoyos/tide-ui/switch"
 import { toast } from "@envoyos/tide-ui/toast"
-import { SettingsIcon } from "lucide-react"
 
 type Setting = "notifications" | "archive" | "sync"
 

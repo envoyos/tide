@@ -5,8 +5,8 @@
  */
 import { buttonVariants } from "@envoyos/tide-ui/button"
 import { Dialog, DialogClose, DialogContent, DialogTitle } from "@envoyos/tide-ui/dialog"
+import { ArrowLeftIcon, XIcon } from "@envoyos/tide-ui/icons"
 import { Link, Outlet, useRouter, useRouterState } from "@tanstack/react-router"
-import { ArrowLeftIcon, XIcon } from "lucide-react"
 import { use, useCallback } from "react"
 import { useMediaQuery } from "usehooks-ts"
 

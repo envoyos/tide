@@ -5,9 +5,9 @@
  */
 import { useAtom } from "@effect/atom-react/Hooks"
 import { Button } from "@envoyos/tide-ui/button"
+import { DownloadIcon, ExternalLinkIcon, Link2Icon, RefreshCwIcon, SettingsIcon } from "@envoyos/tide-ui/icons"
 import { Label } from "@envoyos/tide-ui/label"
 import { Switch } from "@envoyos/tide-ui/switch"
-import { DownloadIcon, ExternalLinkIcon, Link2Icon, RefreshCwIcon, SettingsIcon } from "lucide-react"
 import { useCallback } from "react"
 import type { Settings } from "../../platform/Settings.ts"
 import { changeSettingsAtom, openAtom, repairingAtom, syncAtom } from "../atoms.ts"

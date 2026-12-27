@@ -13,8 +13,8 @@ import {
   CarouselPrevious,
   CarouselViewport
 } from "@envoyos/tide-ui/carousel"
+import { ArrowRightIcon } from "@envoyos/tide-ui/icons"
 import { toast } from "@envoyos/tide-ui/toast"
-import { ArrowRightIcon } from "lucide-react"
 
 import { NORTHWIND, WORKSPACES } from "../../docs/samples/workspaces.ts"
 

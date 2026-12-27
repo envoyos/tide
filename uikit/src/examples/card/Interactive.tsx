@@ -1,8 +1,8 @@
 import type { MouseEvent } from "react"
 
 import { CardDescription, CardHeader, CardTitle, cardVariants } from "@envoyos/tide-ui/card"
+import { ChevronRightIcon, FolderIcon } from "@envoyos/tide-ui/icons"
 import { toast } from "@envoyos/tide-ui/toast"
-import { ChevronRightIcon, FolderIcon } from "lucide-react"
 
 import { NORTHWIND } from "../../docs/samples/workspaces.ts"
 

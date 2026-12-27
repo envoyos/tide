@@ -2,7 +2,7 @@ import type { ReactNode } from "react"
 
 import type { Angle } from "@envoyos/tide-domain/ask/Angles"
 import type { MemoryEntry } from "@envoyos/tide-domain/memory/Memory"
-import { CircleAlertIcon, CircleCheckIcon, CircleSlashIcon, RotateCcwIcon } from "lucide-react"
+import { CircleAlertIcon, CircleCheckIcon, CircleSlashIcon, RotateCcwIcon } from "../../icons.tsx"
 
 import { Button } from "../../button.tsx"
 import { cn } from "../../lib/cn.ts"

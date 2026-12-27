@@ -4,8 +4,8 @@ import { Avatar, AvatarGroup } from "@envoyos/tide-ui/avatar"
 import { Badge } from "@envoyos/tide-ui/badge"
 import { Button } from "@envoyos/tide-ui/button"
 import { Card } from "@envoyos/tide-ui/card"
+import { CalendarIcon, CheckIcon, PlusIcon } from "@envoyos/tide-ui/icons"
 import { toast } from "@envoyos/tide-ui/toast"
-import { CalendarIcon, CheckIcon, PlusIcon } from "lucide-react"
 
 import { avatar, TEAM, teamMember } from "../../docs/samples/team.ts"
 

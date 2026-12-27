@@ -1,6 +1,6 @@
-import { ArrowDownRightIcon, ArrowUpRightIcon, MinusIcon } from "lucide-react"
 import { odometer } from "torph/plugins/odometer"
 import { TextMorph } from "torph/react"
+import { ArrowDownRightIcon, ArrowUpRightIcon, MinusIcon } from "../icons.tsx"
 
 import { numbers } from "../format.ts"
 import { cn } from "../lib/cn.ts"
@@ -39,7 +39,7 @@ export function Change({ value, className }: { readonly value: number; readonly 
   const { Icon, tone } = DIRECTION[value > 0 ? "up" : value < 0 ? "down" : "flat"]
   return (
     <span className={cn("inline-flex items-center gap-0.5 font-medium tabular whitespace-nowrap", tone, className)}>
-      <Icon aria-hidden="true" className="size-3.5 shrink-0" strokeWidth={2.25} />
+      <Icon aria-hidden="true" className="size-3.5 shrink-0" />
       <TextMorph plugins={ODOMETER}>{numbers.compact(value, { signed: true })}</TextMorph>
     </span>
   )

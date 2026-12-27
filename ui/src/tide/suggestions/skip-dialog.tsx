@@ -1,7 +1,7 @@
 import { type ChangeEvent, type KeyboardEvent, useCallback, useEffect, useId, useRef, useState } from "react"
 
 import { NOTE_LIMIT, type SkipReason } from "@envoyos/tide-domain/suggestions/Lifecycle"
-import { CheckIcon, PlusIcon } from "lucide-react"
+import { CheckIcon, PlusIcon } from "../../icons.tsx"
 
 import { Button } from "../../button.tsx"
 import { cn } from "../../lib/cn.ts"
@@ -51,8 +51,8 @@ function ReasonChip({ reason, label, picked, onToggle }: {
     >
       {/* A plus turns to a check, in the same room, so a chip never changes width as it's picked. */}
       {picked ?
-        <CheckIcon aria-hidden="true" strokeWidth={2.5} className="-ms-1 size-3.5" /> :
-        <PlusIcon aria-hidden="true" strokeWidth={2.25} className="-ms-1 size-3.5 text-icon" />}
+        <CheckIcon aria-hidden="true" className="-ms-1 size-3.5" /> :
+        <PlusIcon aria-hidden="true" className="-ms-1 size-3.5 text-icon" />}
       {label}
     </button>
   )

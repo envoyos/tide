@@ -8,7 +8,7 @@ import {
   AccordionTrigger as AccordionTriggerPrimitive
 } from "@ui-sdk/react/accordion"
 import { cva, type VariantProps } from "class-variance-authority"
-import { PlusIcon } from "lucide-react"
+import { PlusIcon } from "./icons.tsx"
 
 import { cn } from "./lib/cn.ts"
 import type { WithClass, WithNode } from "./lib/part-props.ts"
@@ -85,7 +85,7 @@ export function AccordionTrigger({ className, children, icon, ...props }: Accord
           aria-hidden="true"
           className="grid size-7 shrink-0 place-items-center rounded-full bg-bg text-fg transition-[rotate,background-color] duration-[350ms] ease-swift group-data-open/trigger:rotate-45 motion-reduce:transition-none group-data-[variant=cards]/accordion:dark:bg-field-2 group-data-[variant=grouped]/accordion:bg-transparent group-data-[variant=grouped]/accordion:text-icon group-data-[variant=plain]/accordion:bg-transparent group-data-[variant=plain]/accordion:text-icon"
         >
-          {icon ?? <PlusIcon className="size-3.5" strokeWidth={2.4} />}
+          {icon ?? <PlusIcon className="size-3.5" />}
         </span>
       </AccordionTriggerPrimitive>
     </AccordionHeader>

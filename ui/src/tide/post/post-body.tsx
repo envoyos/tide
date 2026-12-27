@@ -1,5 +1,5 @@
 import type { PostCard as PostCardData } from "@envoyos/tide-domain/library/PostCard"
-import { UsersIcon } from "lucide-react"
+import { UsersIcon } from "../../icons.tsx"
 
 import { cn } from "../../lib/cn.ts"
 import { ArticleCard } from "./article-card.tsx"

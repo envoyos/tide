@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from "react"
 
 import { format } from "date-fns"
-import { CalendarClockIcon, HourglassIcon } from "lucide-react"
+import { CalendarClockIcon, HourglassIcon } from "../../icons.tsx"
 
 import { Badge } from "../../badge.tsx"
 import { Button } from "../../button.tsx"

@@ -2,9 +2,16 @@ import { useCallback, useMemo, useRef, useState } from "react"
 
 import { Button } from "@envoyos/tide-ui/button"
 import { Empty } from "@envoyos/tide-ui/empty"
+import {
+  FileSpreadsheetIcon,
+  FileTextIcon,
+  FolderIcon,
+  FolderOpenIcon,
+  ImageIcon,
+  UnplugIcon
+} from "@envoyos/tide-ui/icons"
 import { Item, ItemGroup } from "@envoyos/tide-ui/item"
 import { toast } from "@envoyos/tide-ui/toast"
-import { FileSpreadsheetIcon, FileTextIcon, FolderIcon, FolderOpenIcon, ImageIcon, UnplugIcon } from "lucide-react"
 
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
 
@@ -59,7 +66,7 @@ export default function WithIcon() {
         {SYNCED.map((file) => (
           <Item
             key={file.name}
-            media={<span className="grid place-items-center text-icon [&_svg]:size-[18px]">{file.icon}</span>}
+            media={<span className="grid place-items-center text-icon [&_svg]:size-4">{file.icon}</span>}
             title={file.name}
             actions={<span className="text-sm text-fg-muted">{file.size}</span>}
           />

@@ -1,8 +1,8 @@
 import { useState } from "react"
 
 import { Avatar } from "@envoyos/tide-ui/avatar"
+import { LayoutGridIcon, ListIcon } from "@envoyos/tide-ui/icons"
 import { ToggleGroup, ToggleGroupItem } from "@envoyos/tide-ui/toggle-group"
-import { LayoutGridIcon, ListIcon } from "lucide-react"
 
 import { avatar, PROJECTS, TEAM } from "../../docs/samples/team.ts"
 

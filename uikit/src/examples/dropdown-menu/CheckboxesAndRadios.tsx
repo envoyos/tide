@@ -12,7 +12,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger
 } from "@envoyos/tide-ui/dropdown-menu"
-import { CircleCheckIcon, CircleIcon, MessageSquareIcon, SlidersHorizontalIcon } from "lucide-react"
+import { CircleCheckIcon, CircleIcon, MessageSquareIcon, SlidersHorizontalIcon } from "@envoyos/tide-ui/icons"
 
 import { avatar } from "../../docs/samples/team.ts"
 

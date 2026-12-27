@@ -6,11 +6,11 @@
 import { useAtomRefresh, useAtomValue } from "@effect/atom-react/Hooks"
 import type { AccountId } from "@envoyos/tide-domain/Ids"
 import type { PostCard as Card } from "@envoyos/tide-domain/library/PostCard"
+import { ChevronDownIcon } from "@envoyos/tide-ui/icons"
 import { Skeleton } from "@envoyos/tide-ui/skeleton"
 import { LoadProblem } from "@envoyos/tide-ui/tide/load-problem"
 import { PostCard } from "@envoyos/tide-ui/tide/post/post-card"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
-import { ChevronDownIcon } from "lucide-react"
 import { useCallback, useMemo, useState } from "react"
 
 import { PostLink } from "../../../components/RouteLinks.tsx"

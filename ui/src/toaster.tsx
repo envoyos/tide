@@ -10,8 +10,8 @@ import {
   ToastTitle,
   type ToastType
 } from "@ui-sdk/react/toast"
-import { CheckIcon, XIcon } from "lucide-react"
 import { AnimatePresence, motion, useReducedMotion } from "motion/react"
+import { CheckIcon, XIcon } from "./icons.tsx"
 
 import { useHaptics } from "./haptics.tsx"
 import { cn } from "./lib/cn.ts"
@@ -37,8 +37,8 @@ const ICON_FADE = {
 const ICON_BADGE: Partial<
   Record<ToastType, { readonly className: string; readonly icon: ReactNode }>
 > = {
-  success: { className: "bg-valid-solid", icon: <CheckIcon strokeWidth={3.25} /> },
-  error: { className: "bg-danger-solid", icon: <XIcon strokeWidth={3.25} /> },
+  success: { className: "bg-valid-solid", icon: <CheckIcon /> },
+  error: { className: "bg-danger-solid", icon: <XIcon /> },
   warning: { className: "bg-warning-solid", icon: <ExclamationGlyph /> },
   info: { className: "bg-info-solid", icon: <InfoGlyph /> }
 }
@@ -92,7 +92,7 @@ function ToastIcon({ type }: { readonly type: ToastType }) {
               key={type}
               {...iconMotion}
               className={cn(
-                "grid size-5 place-items-center rounded-full text-white [&_svg]:size-3",
+                "grid size-5 place-items-center rounded-full text-white [&_svg]:size-3.5",
                 badge.className
               )}
             >
@@ -147,7 +147,7 @@ function ToastView({ data }: { readonly data: ToastData<ReactNode> }) {
           aria-label="Close"
           className="relative -me-1 grid size-6 shrink-0 place-items-center rounded-full text-icon transition-[background-color,color,scale] duration-150 hover:bg-hover hover:text-fg active:scale-90 focus-ring pointer-coarse:before:absolute pointer-coarse:before:-inset-2.5"
         >
-          <XIcon aria-hidden="true" className="size-3.5" strokeWidth={2.25} />
+          <XIcon aria-hidden="true" className="size-3.5" />
         </ToastClose>
       </div>
     </Toast>

@@ -2,6 +2,7 @@ import { type ChangeEvent, useCallback, useMemo, useState } from "react"
 
 import { Avatar } from "@envoyos/tide-ui/avatar"
 import { Badge } from "@envoyos/tide-ui/badge"
+import { ArrowDownAZIcon, DownloadIcon, FilterIcon, LayoutGridIcon, ListIcon, PlusIcon } from "@envoyos/tide-ui/icons"
 import { toast } from "@envoyos/tide-ui/toast"
 import {
   Toolbar,
@@ -11,7 +12,6 @@ import {
   ToolbarSeparator,
   ToolbarToggle
 } from "@envoyos/tide-ui/toolbar"
-import { ArrowDownAZIcon, DownloadIcon, FilterIcon, LayoutGridIcon, ListIcon, PlusIcon } from "lucide-react"
 
 import { PROJECT_STATUS } from "../../docs/samples/status.ts"
 import { avatar, type Project, PROJECTS, TEAM } from "../../docs/samples/team.ts"

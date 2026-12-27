@@ -5,9 +5,9 @@
  */
 import type { Rebuild } from "@envoyos/tide-domain/capture/Rebuild"
 import { useFormat } from "@envoyos/tide-ui/format-provider"
+import { CircleCheckIcon, FlaskConicalIcon, LoaderCircleIcon, TriangleAlertIcon } from "@envoyos/tide-ui/icons"
 import { SettingsRow } from "@envoyos/tide-ui/tide/settings/settings-section"
 import * as DateTime from "effect/DateTime"
-import { CircleCheckIcon, FlaskConicalIcon, LoaderCircleIcon, TriangleAlertIcon } from "lucide-react"
 
 import { rebuildWords, reportWords, restoreWords } from "../model/captures.ts"
 

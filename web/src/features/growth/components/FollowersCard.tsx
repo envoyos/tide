@@ -4,13 +4,13 @@
  * @since 0.0.1
  */
 import type { Growth } from "@envoyos/tide-domain/results/Results"
+import { ChevronRightIcon } from "@envoyos/tide-ui/icons"
 import { Skeleton } from "@envoyos/tide-ui/skeleton"
 import { ChartFrame, TimeChart } from "@envoyos/tide-ui/tide/charts/time-chart"
 import { compactCount } from "@envoyos/tide-ui/tide/figure"
 import { LoadProblem } from "@envoyos/tide-ui/tide/load-problem"
 import { Link } from "@tanstack/react-router"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
-import { ChevronRightIcon } from "lucide-react"
 import { useCallback, useMemo } from "react"
 
 import { growthRanges, openingOf } from "../model/followers.ts"

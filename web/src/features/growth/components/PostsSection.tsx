@@ -5,11 +5,11 @@
  */
 import type { Patterns } from "@envoyos/tide-domain/results/Results"
 import { numbers } from "@envoyos/tide-ui/format"
+import { EyeIcon } from "@envoyos/tide-ui/icons"
 import { Skeleton } from "@envoyos/tide-ui/skeleton"
 import { Figure } from "@envoyos/tide-ui/tide/figure"
 import { LoadProblem } from "@envoyos/tide-ui/tide/load-problem"
 import { type Stat, StatStrip } from "@envoyos/tide-ui/tide/overview/stat-strip"
-import { EyeIcon } from "lucide-react"
 import { useCallback, useId, useMemo } from "react"
 
 import type { PostRow } from "../model/table.ts"

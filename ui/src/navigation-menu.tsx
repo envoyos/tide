@@ -10,7 +10,7 @@ import {
   NavigationMenuTrigger as NavigationMenuTriggerPrimitive,
   NavigationMenuViewport as NavigationMenuViewportPrimitive
 } from "@ui-sdk/react/navigation-menu"
-import { ChevronDownIcon } from "lucide-react"
+import { ChevronDownIcon } from "./icons.tsx"
 
 import { cn } from "./lib/cn.ts"
 
@@ -144,7 +144,7 @@ export function NavigationMenuLink({
     >
       {icon ?
         (
-          <span className="grid size-10 shrink-0 place-items-center rounded-sm bg-popover text-icon-strong shadow-hairline transition-colors duration-100 group-hover/link:text-fg [&_svg]:size-[18px]">
+          <span className="grid size-10 shrink-0 place-items-center rounded-sm bg-popover text-icon-strong shadow-hairline transition-colors duration-100 group-hover/link:text-fg [&_svg]:size-4">
             {icon}
           </span>
         ) :

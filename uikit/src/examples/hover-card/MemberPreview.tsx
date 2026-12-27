@@ -1,7 +1,7 @@
 import { Avatar } from "@envoyos/tide-ui/avatar"
 import { Badge } from "@envoyos/tide-ui/badge"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@envoyos/tide-ui/hover-card"
-import { CalendarIcon } from "lucide-react"
+import { CalendarIcon } from "@envoyos/tide-ui/icons"
 
 import { avatar, teamMember } from "../../docs/samples/team.ts"
 

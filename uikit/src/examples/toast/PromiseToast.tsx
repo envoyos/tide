@@ -1,8 +1,8 @@
 import { useCallback, useRef } from "react"
 
 import { Button } from "@envoyos/tide-ui/button"
+import { FileTextIcon, SaveIcon } from "@envoyos/tide-ui/icons"
 import { toast } from "@envoyos/tide-ui/toast"
-import { FileTextIcon, SaveIcon } from "lucide-react"
 
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
 

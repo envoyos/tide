@@ -2,7 +2,7 @@ import { useCallback, useState } from "react"
 
 import { Button } from "@envoyos/tide-ui/button"
 import { ButtonGroup, ButtonGroupText } from "@envoyos/tide-ui/button-group"
-import { MinusIcon, PlusIcon } from "lucide-react"
+import { MinusIcon, PlusIcon } from "@envoyos/tide-ui/icons"
 
 const SEAT_PRICE = 12
 const MIN_SEATS = 1

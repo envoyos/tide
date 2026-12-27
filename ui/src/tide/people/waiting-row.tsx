@@ -2,7 +2,7 @@ import type { ReactNode } from "react"
 
 import type { PersonStanding } from "@envoyos/tide-domain/people/Person"
 import type { RenderProp } from "@ui-sdk/react/primitive"
-import { CheckIcon, ExternalLinkIcon, SparklesIcon } from "lucide-react"
+import { CheckIcon, ExternalLinkIcon, SparklesIcon } from "../../icons.tsx"
 
 import { Button, buttonVariants } from "../../button.tsx"
 import { cn } from "../../lib/cn.ts"

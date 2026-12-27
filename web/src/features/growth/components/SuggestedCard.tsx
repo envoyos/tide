@@ -4,12 +4,12 @@
  * @since 0.0.1
  */
 import { Recommended } from "@envoyos/tide-domain/feeds/Feeds"
+import { CheckIcon, UserPlusIcon } from "@envoyos/tide-ui/icons"
 import { Skeleton } from "@envoyos/tide-ui/skeleton"
 import { LoadProblem } from "@envoyos/tide-ui/tide/load-problem"
 import { PersonRow } from "@envoyos/tide-ui/tide/results/person-row"
 import * as DateTime from "effect/DateTime"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
-import { CheckIcon, UserPlusIcon } from "lucide-react"
 import { useCallback, useMemo } from "react"
 
 import { PersonLink } from "../../../components/RouteLinks.tsx"

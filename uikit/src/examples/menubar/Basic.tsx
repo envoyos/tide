@@ -12,6 +12,16 @@ import {
 } from "@envoyos/tide-ui/alert-dialog"
 import { Badge } from "@envoyos/tide-ui/badge"
 import {
+  BookOpenIcon,
+  ClockIcon,
+  ExternalLinkIcon,
+  KeyboardIcon,
+  PauseIcon,
+  PlayIcon,
+  PlusIcon,
+  Trash2Icon
+} from "@envoyos/tide-ui/icons"
+import {
   Menubar,
   MenubarCheckboxItem,
   MenubarContent,
@@ -26,16 +36,6 @@ import {
   MenubarTrigger
 } from "@envoyos/tide-ui/menubar"
 import { toast } from "@envoyos/tide-ui/toast"
-import {
-  BookOpenIcon,
-  ClockIcon,
-  ExternalLinkIcon,
-  KeyboardIcon,
-  PauseIcon,
-  PlayIcon,
-  PlusIcon,
-  Trash2Icon
-} from "lucide-react"
 
 import { PROJECTS } from "../../docs/samples/team.ts"
 

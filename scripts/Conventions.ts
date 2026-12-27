@@ -1,8 +1,9 @@
 /**
  * Counts conventions lint can't see: display formatting outside `@envoyos/tide-ui/format`, middle dots or bullets
  * used as separators, tests that run effects by hand or read the wall clock, web modules without a module TSDoc
- * block, promises the extension leaves to fail unseen, and controls the browser draws instead of the kit. Each file's count may only shrink from `conventions.baseline.json`; run with `--write` to record a smaller
- * one.
+ * block, promises the extension leaves to fail unseen, controls the browser draws instead of the kit, and icons from
+ * another set or in another size or weight. Each file's count may only shrink from `conventions.baseline.json`; run
+ * with `--write` to record a smaller one.
  * @internal
  */
 import { globSync, readFileSync, writeFileSync } from "node:fs"
@@ -17,6 +18,8 @@ export type Rule =
   | "module-since"
   | "loose-promise"
   | "native-control"
+  | "icon-source"
+  | "icon-look"
 
 /** Each rule's hits per workspace-relative file; a file with none is left out. */
 export type Counts = Readonly<Record<Rule, Readonly<Record<string, number>>>>
@@ -59,6 +62,14 @@ const controlExempt = new Set(["ui/src/native-select.tsx"])
 const nativeControl =
   /<(?:select|details)\b|<NativeSelect\b|\btype=(?:\{?["'])(?:date|time|datetime-local|month|week)["']/g
 
+// Icons come from the kit's one module, at 14, 16 or 20 px and at the set's own stroke. A command's icon slot and the
+// app's own mark are named like icons and are none.
+const iconScope = /^(web|ui|extension|preview|uikit)\/src\//
+const iconExempt = new Set(["ui/src/icons.tsx"])
+const iconSource = /\bfrom ["'](?:lucide-react|react-icons|@hugeicons\/|@tabler\/icons|@phosphor-icons\/)/g
+const iconLook =
+  /<(?!CommandItemIcon|AppIcon)[\w.]*Icon\b(?:[^<>]|=>)*?(?:\bstrokeWidth=|\ssize=\{\d|(?<![\w:-])size-(?!(?:3\.5|4|5)(?![\d.]))[\d[])/g
+
 const hits = (text: string, pattern: RegExp) => text.match(pattern)?.length ?? 0
 
 /** Counts each rule's hits in a map of workspace-relative paths to source text. */
@@ -70,7 +81,9 @@ export function countConventions(sources: ReadonlyMap<string, string>): Counts {
     "date-now-in-test": {},
     "module-since": {},
     "loose-promise": {},
-    "native-control": {}
+    "native-control": {},
+    "icon-source": {},
+    "icon-look": {}
   }
   for (const [file, text] of [...sources].toSorted(([a], [b]) => a.localeCompare(b))) {
     if (formatterScope.test(file) && !formatterExempt.has(file)) {
@@ -86,6 +99,12 @@ export function countConventions(sources: ReadonlyMap<string, string>): Counts {
     if (promises > 0) counts["loose-promise"][file] = promises
     const natives = controlScope.test(file) && !controlExempt.has(file) ? hits(text, nativeControl) : 0
     if (natives > 0) counts["native-control"][file] = natives
+    if (iconScope.test(file) && !iconExempt.has(file)) {
+      const sources = hits(text, iconSource)
+      if (sources > 0) counts["icon-source"][file] = sources
+      const looks = hits(text, iconLook)
+      if (looks > 0) counts["icon-look"][file] = looks
+    }
     if (!testScope.test(file)) continue
     const runs = runExempt.has(file) ? 0 : hits(text, effectRun)
     if (runs > 0) counts["effect-run-in-test"][file] = runs
@@ -116,7 +135,9 @@ const advice: Record<Rule, string> = {
   "loose-promise":
     "Turn the Promise into an effect with a typed error (Effect.tryPromise) and handle it, not Effect.promise, .then or void.",
   "native-control":
-    "Use the kit's Select or ChoiceSelect, DateField, DateTimeField or TimePicker, and Collapsible, not the browser's own."
+    "Use the kit's Select or ChoiceSelect, DateField, DateTimeField or TimePicker, and Collapsible, not the browser's own.",
+  "icon-source": "Import icons from @envoyos/tide-ui/icons (./icons.tsx in the kit); add a missing one there.",
+  "icon-look": "Show icons at size-3.5, size-4 or size-5, with no strokeWidth of their own."
 }
 
 if (import.meta.main) {

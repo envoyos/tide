@@ -18,7 +18,7 @@ import {
   ComboboxTrigger as ComboboxTriggerPrimitive,
   ComboboxValue
 } from "@ui-sdk/react/combobox"
-import { CheckIcon, ChevronDownIcon, XIcon } from "lucide-react"
+import { CheckIcon, ChevronDownIcon, XIcon } from "./icons.tsx"
 
 import { useHaptics } from "./haptics.tsx"
 import { cn } from "./lib/cn.ts"
@@ -254,7 +254,7 @@ export function ComboboxItem({ className, children, icon, onClick, ...props }: C
         null}
       <span className="min-w-0 flex-1 truncate">{children}</span>
       <ComboboxItemIndicator keepMounted className={listCheck}>
-        <CheckIcon aria-hidden="true" className="size-4" strokeWidth={2.25} />
+        <CheckIcon aria-hidden="true" className="size-4" />
       </ComboboxItemIndicator>
     </ComboboxItemPrimitive>
   )

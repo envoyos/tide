@@ -8,7 +8,7 @@ import {
   useState
 } from "react"
 
-import { ArrowDownIcon, ArrowUpIcon, PlusIcon, Trash2Icon } from "lucide-react"
+import { ArrowDownIcon, ArrowUpIcon, PlusIcon, Trash2Icon } from "../../icons.tsx"
 
 import { Button } from "../../button.tsx"
 import { numbers } from "../../format.ts"

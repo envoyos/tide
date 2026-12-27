@@ -4,12 +4,12 @@
  * @since 0.0.1
  */
 import type { SourceStat } from "@envoyos/tide-domain/suggestions/SourceStats"
+import { InboxIcon } from "@envoyos/tide-ui/icons"
 import { Skeleton } from "@envoyos/tide-ui/skeleton"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@envoyos/tide-ui/table"
 import { liftWords } from "@envoyos/tide-ui/tide/charts/lift-bars"
 import { LoadProblem } from "@envoyos/tide-ui/tide/load-problem"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
-import { InboxIcon } from "lucide-react"
 import { useCallback } from "react"
 
 import { KINDS, SOURCES } from "../model/byTag.ts"

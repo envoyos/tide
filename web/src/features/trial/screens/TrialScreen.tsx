@@ -8,7 +8,6 @@ import type { Change, Draft } from "@envoyos/tide-domain/trial/Workspace"
 import { Button } from "@envoyos/tide-ui/button"
 import { ChoiceSelect } from "@envoyos/tide-ui/choice-select"
 import { useFormat } from "@envoyos/tide-ui/format-provider"
-import { Lockup } from "@envoyos/tide-ui/tide/logo"
 import {
   BookMarkedIcon,
   CalendarDaysIcon,
@@ -19,7 +18,8 @@ import {
   PenLineIcon,
   PlusIcon,
   UsersIcon
-} from "lucide-react"
+} from "@envoyos/tide-ui/icons"
+import { Lockup } from "@envoyos/tide-ui/tide/logo"
 import { useState } from "react"
 
 import { Page } from "../../../components/layout/Page.tsx"

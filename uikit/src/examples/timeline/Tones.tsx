@@ -1,5 +1,5 @@
+import { CheckIcon, CircleAlertIcon, ClockIcon, MessageCircleIcon, PauseIcon } from "@envoyos/tide-ui/icons"
 import { Timeline, TimelineConnector, TimelineItem, TimelineMarker, TimelineTitle } from "@envoyos/tide-ui/timeline"
-import { CheckIcon, CircleAlertIcon, ClockIcon, MessageCircleIcon, PauseIcon } from "lucide-react"
 
 const TONES = [
   { tone: "neutral", title: "Draft saved", Icon: ClockIcon },
@@ -15,7 +15,7 @@ export default function Tones() {
       {TONES.map(({ tone, title, Icon }) => (
         <TimelineItem key={tone}>
           <TimelineMarker tone={tone}>
-            <Icon aria-hidden="true" strokeWidth={2.4} />
+            <Icon aria-hidden="true" />
           </TimelineMarker>
           <TimelineConnector />
           <TimelineTitle>{title}</TimelineTitle>

@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 
 import type { XMedia } from "@envoyos/tide-domain/x/XPost"
-import { PlayIcon } from "lucide-react"
 import { useReducedMotion } from "motion/react"
 import { useIntersectionObserver } from "usehooks-ts"
+import { PlayIcon } from "../../icons.tsx"
 
 import { videoSource } from "./media-sources.ts"
 

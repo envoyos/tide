@@ -6,12 +6,12 @@
 import { ListedPerson } from "@envoyos/tide-domain/people/Person"
 import type { Format } from "@envoyos/tide-ui/format"
 import { useFormat } from "@envoyos/tide-ui/format-provider"
+import { UserPlusIcon, UsersIcon } from "@envoyos/tide-ui/icons"
 import { Skeleton } from "@envoyos/tide-ui/skeleton"
 import { Tabs, TabsList, TabsPanel, TabsPanels, TabsTab } from "@envoyos/tide-ui/tabs"
 import { LoadProblem } from "@envoyos/tide-ui/tide/load-problem"
 import { PersonRow } from "@envoyos/tide-ui/tide/results/person-row"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
-import { UserPlusIcon, UsersIcon } from "lucide-react"
 import { type ReactNode, useCallback } from "react"
 
 import { PersonLink } from "../../../components/RouteLinks.tsx"

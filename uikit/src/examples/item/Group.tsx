@@ -10,9 +10,16 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger
 } from "@envoyos/tide-ui/dropdown-menu"
+import {
+  CopyIcon,
+  EllipsisIcon,
+  RotateCcwIcon,
+  ShieldCheckIcon,
+  ShieldIcon,
+  UserMinusIcon
+} from "@envoyos/tide-ui/icons"
 import { Item, ItemGroup, ItemLink } from "@envoyos/tide-ui/item"
 import { toast } from "@envoyos/tide-ui/toast"
-import { CopyIcon, EllipsisIcon, RotateCcwIcon, ShieldCheckIcon, ShieldIcon, UserMinusIcon } from "lucide-react"
 
 import { avatar, type Member, TEAM } from "../../docs/samples/team.ts"
 import { BRAND_COLORS } from "../../docs/samples/workspaces.ts"

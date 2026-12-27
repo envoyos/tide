@@ -2,8 +2,8 @@ import { useCallback, useState } from "react"
 
 import { BadgeCount } from "@envoyos/tide-ui/badge"
 import { Button } from "@envoyos/tide-ui/button"
+import { AtSignIcon, CheckCheckIcon, InboxIcon, MailPlusIcon } from "@envoyos/tide-ui/icons"
 import { toast } from "@envoyos/tide-ui/toast"
-import { AtSignIcon, CheckCheckIcon, InboxIcon, MailPlusIcon } from "lucide-react"
 
 export default function Counts() {
   const [inbox, setInbox] = useState(24)

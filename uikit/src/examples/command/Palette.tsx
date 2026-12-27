@@ -13,8 +13,8 @@ import {
   CommandList,
   CommandSeparator
 } from "@envoyos/tide-ui/command"
+import { CopyIcon, PlusIcon, SettingsIcon, UserPlusIcon } from "@envoyos/tide-ui/icons"
 import { toast } from "@envoyos/tide-ui/toast"
-import { CopyIcon, PlusIcon, SettingsIcon, UserPlusIcon } from "lucide-react"
 
 import { avatar, TEAM } from "../../docs/samples/team.ts"
 
