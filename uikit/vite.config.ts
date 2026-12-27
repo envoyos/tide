@@ -31,7 +31,7 @@ function pageMeta(): Plugin {
 export default defineConfig(({ mode }) => ({
   server: { host: "localhost", port: 4006, strictPort: true },
   base: mode === "artifact" ? "./" : "/",
-  resolve: { tsconfigPaths: true },
+  resolve: { tsconfigPaths: true, conditions: ["tide-source", "browser", "module", "development|production"] },
   // The dependency scan does not follow `?example` imports, so without these entries a cold cache would meet an
   // example's dependencies only as its page loaded, and Vite would optimize them again mid-session.
   optimizeDeps: { entries: ["index.html", "src/examples/**/*.tsx"] },
