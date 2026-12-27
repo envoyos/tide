@@ -10,12 +10,11 @@ import { useFormat } from "@envoyos/tide-ui/format-provider"
 import { Link } from "@tanstack/react-router"
 import * as DateTime from "effect/DateTime"
 
-import { appName } from "../../../lib/session/identity.ts"
 import { agoWords } from "../model/words.ts"
 import { REBUILD_ANCHOR } from "./RebuildControls.tsx"
 
 const LINK = "rounded-xs font-medium text-accent-700 underline-offset-4 focus-ring hover:underline dark:text-accent"
-const LIST = "mb-3.5 grid grid-cols-[minmax(0,1fr)] gap-3 border-s border-divider ps-4"
+const LIST = "mb-3 grid grid-cols-[minmax(0,1fr)] gap-3 border-s border-divider ps-4"
 
 /**
  * What X changed, as capture health shows it: each operation tide can't fully read any more (since when, how many of
@@ -34,11 +33,11 @@ export function CaptureDrift({ drift, unknown, now }: {
   if (drift.length === 0 && unknown.length === 0) return null
 
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-1 py-3.5 not-last:shadow-[inset_0_-1px_0_var(--color-hairline)]">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-1 pt-1">
       {drift.length === 0 ? null : (
         <>
-          <h3 className="text-[14px] leading-7 font-medium text-fg">What {appName} couldn't read</h3>
-          <ul className={LIST} aria-label={`Operations ${appName} couldn't read`}>
+          <h3 className="text-[14px] leading-7 font-medium text-fg">What X changed</h3>
+          <ul className={LIST} aria-label="What X changed">
             {drift.map((operation) => (
               <li
                 key={operation.operation}
@@ -68,20 +67,19 @@ export function CaptureDrift({ drift, unknown, now }: {
             ))}
           </ul>
           <p className="text-[13px] leading-[19px] text-fg-muted">
-            Once a parser fix ships,{" "}
-            <Link to="/settings/extension" hash={REBUILD_ANCHOR} className={LINK}>rebuild from captures</Link>{" "}
-            to read them again. Only kept batches can be read again, so check Keep raw captures before shortening
-            retention.
+            After the next update,{" "}
+            <Link to="/settings/extension" hash={REBUILD_ANCHOR} className={LINK}>rebuild your history</Link>{" "}
+            to read them.
           </p>
         </>
       )}
       {unknown.length === 0 ? null : (
         <>
-          <h3 className="mt-2 text-[14px] leading-7 font-medium text-fg">Requests {appName} doesn't know</h3>
+          <h3 className="mt-2 text-[14px] leading-7 font-medium text-fg">New requests X makes</h3>
           <p className="text-[13px] leading-[19px] text-fg-muted">
-            Pages {appName} reads asked X for these. If one replaced an operation {appName} reads, it can be added.
+            Nothing to do. They help when X renames something.
           </p>
-          <ul className={LIST} aria-label={`Requests ${appName} doesn't know`}>
+          <ul className={LIST} aria-label="New requests X makes">
             {unknown.map((operation) => (
               <li
                 key={operation.operation}

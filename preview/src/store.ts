@@ -127,6 +127,8 @@ export interface Settings {
   modelsOff: boolean
   /** Draft reviews are off on the server: the Review dialog says so and refuses approvals. */
   reviewsOff: boolean
+  /** The browser has the extension, so Settings, Extension offers to connect it. */
+  extensionInstalled: boolean
 }
 
 const DEFAULT_SETTINGS: Omit<Settings, "network"> = {
@@ -138,7 +140,8 @@ const DEFAULT_SETTINGS: Omit<Settings, "network"> = {
   askFails: false,
   draftingOff: false,
   modelsOff: false,
-  reviewsOff: false
+  reviewsOff: false,
+  extensionInstalled: true
 }
 
 const readJson = <A>(key: string, fallback: A): A => {

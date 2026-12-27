@@ -10,13 +10,6 @@ import { requireDevice, requireSession } from "../auth/Authentication.ts"
 import { Users } from "../users/Users.ts"
 import { Devices } from "./Devices.ts"
 
-const freshOwner = Effect.gen(function*() {
-  const { fresh, user } = yield* requireSession
-  if (!fresh) return yield* new Forbidden({ reason: "freshRequired" })
-
-  return user
-})
-
 /**
  * @stability unstable
  * @category operations
@@ -55,7 +48,7 @@ export const DevicesHandlers = HttpApiBuilder.group(
         })
       }),
       create: Effect.fn(function*({ payload }) {
-        const user = yield* freshOwner
+        const { user } = yield* requireSession
         if (payload.scopes.some((scope) => scope !== "read" && scope !== "write")) {
           return yield* new Forbidden({ reason: "missingScope" })
         }
@@ -63,7 +56,7 @@ export const DevicesHandlers = HttpApiBuilder.group(
         return yield* devices.create(user.id, payload, yield* requestClient)
       }),
       pairing: Effect.fn(function*({ payload }) {
-        const user = yield* freshOwner
+        const { user } = yield* requireSession
         if (payload.scopes.some((scope) => !EXTENSION_SCOPES.includes(scope))) {
           return yield* new Forbidden({ reason: "missingScope" })
         }
@@ -75,7 +68,7 @@ export const DevicesHandlers = HttpApiBuilder.group(
         return yield* devices.rename(user.id, params.id, payload.name, yield* requestClient)
       }),
       revoke: Effect.fn(function*({ params }) {
-        const user = yield* freshOwner
+        const { user } = yield* requireSession
         yield* devices.revoke(user.id, params.id, yield* requestClient)
       })
     })

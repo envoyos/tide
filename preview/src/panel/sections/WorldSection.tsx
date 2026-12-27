@@ -68,7 +68,7 @@ export function WorldSection() {
   const cycle = useCallback(() => store.act(startCycle(Date.now())), [store])
   const unsure = useCallback(() => store.act(makeUnsure(Date.now())), [store])
   const miss = useCallback(() => store.act(missCycles(Date.now())), [store])
-  const window = useCallback(() => store.act(openWindow(Date.now())), [store])
+  const replyWindow = useCallback(() => store.act(openWindow(Date.now())), [store])
   const wait = useCallback(() => store.act(someoneWaits(Date.now())), [store])
   const finish = useCallback(() => store.act(finishExperiment(Date.now())), [store])
   const flag = useCallback(() => store.act(raiseHealthFlag(Date.now())), [store])
@@ -95,6 +95,12 @@ export function WorldSection() {
   }, [store])
   const reviewsOff = useCallback((on: boolean) => store.set("reviewsOff", on), [store])
 
+  // Settings looks for the extension again when the page shows again.
+  const install = useCallback((on: boolean) => {
+    store.set("extensionInstalled", on)
+    window.dispatchEvent(new Event("visibilitychange"))
+  }, [store])
+
   const shared = world.reviews.filter((review) => review.expiresAt > Date.now()).length
 
   return (
@@ -119,7 +125,7 @@ export function WorldSection() {
         hint="See reply windows and health alerts in Suggestions, waiting replies in People and experiments in Growth."
       >
         <div className="flex flex-wrap gap-2">
-          <Act value={null} run={window} disabled={world.accounts.length === 0}>Open a reply window</Act>
+          <Act value={null} run={replyWindow} disabled={world.accounts.length === 0}>Open a reply window</Act>
           <Act value={null} run={wait} disabled={world.accounts.length === 0}>Someone is waiting</Act>
           <Act value={null} run={finish} disabled={!running}>Finish the experiment</Act>
           <Act value={null} run={flag} disabled={world.accounts.length === 0}>Raise a health flag</Act>
@@ -133,6 +139,7 @@ export function WorldSection() {
       </Group>
       <Group title="Captures" hint="Suggestions shows when an account needs a fresh capture.">
         <Choice<CaptureState> label="Last capture" value={capture} options={CAPTURE_STATES} onChange={changeCapture} />
+        <Toggle checked={store.settings.extensionInstalled} onChange={install}>Extension installed</Toggle>
       </Group>
       <Group title="Moves" hint="Refused moves fail after a moment with a conflict, so the screens roll back.">
         <Toggle checked={store.settings.storageFull} onChange={fillStorage}>Fill image storage</Toggle>

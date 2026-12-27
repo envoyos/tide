@@ -17,7 +17,6 @@ import { useIsolatedWrite } from "../../../hooks/useIsolatedWrite.ts"
 import { renameDeviceAtom, revokeDeviceAtom } from "../atoms/settings.ts"
 import { agoWords, scopeWords } from "../model/words.ts"
 import { ConfirmDialog } from "./ConfirmDialog.tsx"
-import { needsVerification, VerifyAccess } from "./DeviceAccess.tsx"
 import { RenameDialog } from "./RenameDialog.tsx"
 import { RowMenu } from "./RowMenu.tsx"
 
@@ -53,8 +52,6 @@ export function DeviceRow({ device, now }: { readonly device: Device; readonly n
     revoke(device.id).then((exit) => {
       if (Exit.isSuccess(exit)) {
         toast.success({ title: `${device.name} is revoked`, description: "Its token stops working now." })
-      } else if (needsVerification(exit.cause)) {
-        toast.error({ title: "Verification required", description: <VerifyAccess /> })
       } else toast.error({ title: `${device.name} still works`, description: "Try again in a moment." })
     }), [device.id, device.name, revoke])
 
@@ -93,8 +90,8 @@ export function DeviceRow({ device, now }: { readonly device: Device; readonly n
         icon={TRASH}
         title={`Revoke ${device.name}?`}
         description={device.scopes.includes("ingest") ?
-          "Its token stops working at once. To connect the extension again, pair it with a new code." :
-          "Its token stops working at once. The agent using it needs a new one."}
+          "It stops sending at once. You can connect it again." :
+          "Its token stops working at once."}
         action="Revoke"
         onConfirm={confirmRevoke}
       />

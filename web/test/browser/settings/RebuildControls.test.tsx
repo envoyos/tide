@@ -90,19 +90,19 @@ describe("RebuildControls", () => {
     await serve("/tide/devices", { status: 200, body: [] })
     await render()
 
-    await userEvent.click(page.getByRole("button", { name: "Try a dry run" }))
+    await userEvent.click(page.getByRole("button", { name: "Try it" }))
     await expect.element(page.getByText("Would add 120 posts and change 4 posts. Failures: 643 now, 0 after."), {
       timeout: 5_000
     }).toBeVisible()
-    await userEvent.click(page.getByRole("button", { name: "Rebuild all captures" }))
+    await userEvent.click(page.getByRole("button", { name: "Rebuild all" }))
     await userEvent.click(page.getByRole("button", { name: "Rebuild", exact: true }))
 
-    await expect.element(page.getByRole("button", { name: "Rebuild all captures" })).not.toBeInTheDocument()
-    await expect.element(page.getByRole("button", { name: "Try a dry run" })).toBeDisabled()
+    await expect.element(page.getByRole("button", { name: "Rebuild all" })).not.toBeInTheDocument()
+    await expect.element(page.getByRole("button", { name: "Try it" })).toBeDisabled()
     expect(await answered(REBUILDS)).toBeGreaterThanOrEqual(5)
   })
 
-  it("a restore: confirmed, naming the extension used last for batches that don't name theirs", async () => {
+  it("a restore: sent once confirmed, then nothing else can start", async () => {
     const restoring = run({ id: "rebuild_01jf8zq3m27ab8c4d5e6f7g8hc", kind: "restore", dryRun: false, total: 0 })
     await serve(REBUILDS, { status: 200, body: [] }, { status: 200, body: [restoring] })
     await serve(RESTORES, { status: 200, body: restoring })
@@ -110,7 +110,6 @@ describe("RebuildControls", () => {
     await render()
 
     await userEvent.click(page.getByRole("button", { name: "Restore", exact: true }))
-    await expect.element(page.getByText(/marked as from Chrome on the laptop/)).toBeVisible()
     await userEvent.click(page.getByRole("alertdialog").getByRole("button", { name: "Restore", exact: true }))
 
     await expect.element(page.getByRole("alertdialog")).not.toBeInTheDocument()

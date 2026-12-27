@@ -39,7 +39,7 @@ export const LiveCredentialsLive = Layer.effect(
 
         const owner = session.value.actor
         const user = yield* users.ensure(owner.id)
-        return { id: user.id, scopes: SESSION_SCOPES, via: { _tag: "Session", fresh: owner.fresh } } as const
+        return { id: user.id, scopes: SESSION_SCOPES, via: { _tag: "Session" } } as const
       }
 
       if (!authorization?.startsWith("Bearer ")) return yield* new Unauthenticated()
@@ -107,7 +107,7 @@ export const requireScope = Effect.fnUntraced(function*(scope: Scope) {
 export const requireSession = Effect.gen(function*() {
   const user = yield* CurrentUser
   if (user.via._tag !== "Session") return yield* new Forbidden({ reason: "sessionRequired" })
-  return { user, fresh: user.via.fresh }
+  return { user }
 })
 
 /**

@@ -159,6 +159,25 @@ describe("preview, the owner's clock", () => {
   })
 })
 
+describe("preview, connecting the extension", () => {
+  it("opens the extension's own page with this server's address and a one-time code", async () => {
+    const router = await open("heavy")
+    const opened = vi.spyOn(window, "open")
+    await router.navigate({ to: "/settings/extension" })
+
+    await userEvent.click(page.getByRole("button", { name: "Connect again" }))
+    await expect.poll(() => opened.mock.calls.length).toBe(1)
+    const { hash, protocol, pathname } = new URL(String(opened.mock.calls[0]![0]))
+    const invitation = new URLSearchParams(hash.slice(1))
+
+    expect([protocol, pathname]).toEqual(["chrome-extension:", "/connect.html"])
+    expect(new URL(invitation.get("address")!).origin).toBe(invitation.get("address"))
+    expect(invitation.get("code")).toMatch(/^[A-Z2-9]{4}-[A-Z2-9]{4}$/)
+    opened.mock.results[0]!.value?.close()
+    opened.mockRestore()
+  })
+})
+
 describe("preview, sharing a draft for review", () => {
   const dialog = page.getByRole("dialog")
   const review = page.getByRole("region", { name: "Draft for review" })

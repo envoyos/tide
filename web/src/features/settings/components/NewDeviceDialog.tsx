@@ -24,12 +24,11 @@ import { useForm, useStore } from "@tanstack/react-form"
 import * as Cause from "effect/Cause"
 import * as Exit from "effect/Exit"
 import * as Schema from "effect/Schema"
-import { type FormEvent, type ReactNode, useCallback, useMemo, useState } from "react"
+import { type FormEvent, useCallback, useMemo, useState } from "react"
 
 import { devicesReactivityKey, securityReactivityKey } from "../../../lib/api/reactivity.ts"
 import { appName } from "../../../lib/session/identity.ts"
 import { createDeviceAtom } from "../atoms/settings.ts"
-import { needsVerification, VerifyAccess } from "./DeviceAccess.tsx"
 import { typedName } from "./RenameDialog.tsx"
 import { shownError, TextField } from "./TextField.tsx"
 
@@ -70,7 +69,7 @@ export function NewDeviceDialog({ open, onOpenChange }: {
 }) {
   const create = useAtomSet(createDeviceAtom, { mode: "promiseExit" })
   const [made, setMade] = useState<{ readonly name: string; readonly token: string } | null>(null)
-  const [problem, setProblem] = useState<ReactNode>(null)
+  const [problem, setProblem] = useState<string | null>(null)
 
   const form = useForm({
     defaultValues: DEFAULTS,
@@ -83,7 +82,6 @@ export function NewDeviceDialog({ open, onOpenChange }: {
         reactivityKeys: KEYS
       }).then((exit) => {
         if (Exit.isSuccess(exit)) return setMade({ name: exit.value.device.name, token: exit.value.token })
-        if (needsVerification(exit.cause)) return setProblem(<VerifyAccess />)
 
         setProblem(
           Cause.squash(exit.cause) instanceof Conflict ?
