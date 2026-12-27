@@ -57,7 +57,7 @@ export const metricSeries = (
   METRICS.flatMap(([metric, label]) => {
     const first = snapshots[0]?.at.epochMilliseconds ?? 0
     const last = snapshots.at(-1)?.at.epochMilliseconds ?? 0
-    const tick = last - first < 2 * DAY ? "HH:mm" : "d MMM"
+    const tick = last - first < 2 * DAY ? "HH:mm" : "MMM d"
 
     const points = snapshots.flatMap((snapshot): ReadonlyArray<MetricPoint> => {
       const value = snapshot[metric]
@@ -65,7 +65,7 @@ export const metricSeries = (
 
       const at = new TZDate(snapshot.at.epochMilliseconds, timeZone)
 
-      return [{ value, label: format(at, "EEE d MMM, HH:mm"), tick: format(at, tick) }]
+      return [{ value, label: format(at, "EEE, MMM d, HH:mm"), tick: format(at, tick) }]
     })
 
     return points.some((point) => point.value > 0) ? [{ metric, label, points }] : []

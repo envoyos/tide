@@ -76,7 +76,6 @@ export function ArchiveRow({ account }: { readonly account: Account }) {
     <SettingsRow
       title="Archive account"
       description="Pauses suggestions and reminders until restored."
-      stack
     >
       <Button variant="outline" size="sm" onClick={archiveNow}>Archive</Button>
     </SettingsRow>

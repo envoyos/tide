@@ -18,7 +18,7 @@ export const meta: PageMeta = {
   group: "No screen yet",
   order: 3,
   lead:
-    "Someone waiting for an answer: who, how long, what they wrote, the reply drafted for it, then Ask, Open in X and Done. People's Waiting tab draws its own rows, so no screen in the app uses this yet.",
+    "Someone waiting for an answer: who, how long, what they wrote, the reply drafted for it, then Ask, Open on X and Done. People's Waiting tab draws its own rows, so no screen in the app uses this yet.",
   uses: []
 }
 

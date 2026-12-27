@@ -14,7 +14,7 @@ import { appName } from "../../../lib/session/identity.ts"
 export const HOME_KEYS = [
   { key: "J", action: "next", label: "Next suggestion" },
   { key: "K", action: "previous", label: "Previous suggestion" },
-  { key: "O", action: "open", label: "Open in X" },
+  { key: "O", action: "open", label: "Open on X" },
   { key: "A", action: "ask", label: `Ask ${appName} about the post` },
   { key: "C", action: "copy", label: "Copy text" },
   { key: "P", action: "schedule", label: "Schedule…" },

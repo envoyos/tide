@@ -32,8 +32,8 @@ export const bannerOf = (
   return shown[0] === undefined ? null : { lead: shown[0], others: shown.length - 1 }
 }
 
-const label = (day: string) => format(parseISO(day), "EEE d MMM")
-const tick = (day: string) => format(parseISO(day), "d MMM")
+const label = (day: string) => format(parseISO(day), "EEE, MMM d")
+const tick = (day: string) => format(parseISO(day), "MMM d")
 
 /** A day's line on a chart, oldest first, ringed on the days a flag was raised. */
 const pointsOf = (

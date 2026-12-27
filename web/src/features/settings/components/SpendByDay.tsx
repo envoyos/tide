@@ -59,7 +59,7 @@ export function SpendByDay({ rows }: { readonly rows: ReadonlyArray<SpendRow> })
         <TableBody>
           {roles.map((row) => (
             <TableRow key={row.role}>
-              <TableCell>{row.role}</TableCell>
+              <TableCell className="capitalize">{row.role}</TableCell>
               <TableCell numeric>{format.number(row.calls)}</TableCell>
               <TableCell numeric>{dollars(row.costMicros)}</TableCell>
             </TableRow>

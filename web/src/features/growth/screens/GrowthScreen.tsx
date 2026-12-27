@@ -6,6 +6,7 @@
 import { useAtomRefresh, useAtomValue } from "@effect/atom-react/Hooks"
 import { ChoiceSelect } from "@envoyos/tide-ui/choice-select"
 import { Empty } from "@envoyos/tide-ui/empty"
+import { zoneName } from "@envoyos/tide-ui/format"
 import { ClockIcon, TrendingUpIcon } from "@envoyos/tide-ui/icons"
 import { SegmentedControl, SegmentedControlItem } from "@envoyos/tide-ui/segmented-control"
 import { Skeleton } from "@envoyos/tide-ui/skeleton"
@@ -188,8 +189,8 @@ export function GrowthScreen(
 }
 
 const dayFormat = (timeZone: string) =>
-  new Intl.DateTimeFormat("en-GB", { timeZone, weekday: "short", day: "numeric", month: "short" })
-const tickFormat = (timeZone: string) => new Intl.DateTimeFormat("en-GB", { timeZone, day: "numeric", month: "short" })
+  new Intl.DateTimeFormat("en-US", { timeZone, weekday: "short", day: "numeric", month: "short" })
+const tickFormat = (timeZone: string) => new Intl.DateTimeFormat("en-US", { timeZone, day: "numeric", month: "short" })
 
 function GrowthBody(
   { view, days, timeZone }: { readonly view: GrowthView; readonly days: RangeDays; readonly timeZone: string }
@@ -268,7 +269,7 @@ function GrowthBody(
 
         <Section
           title="Best times"
-          line={`Likes by hour over 28 days in ${timeZone}`}
+          line={`Likes by hour over 28 days in ${zoneName(timeZone)}`}
         >
           {view.week.slots.length === 0 ?
             (

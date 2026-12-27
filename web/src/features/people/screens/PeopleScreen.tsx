@@ -171,7 +171,7 @@ function SearchField({ words, onWords }: { readonly words: string; readonly onWo
         value={draft}
         onChange={type}
         maxLength={100}
-        placeholder="Search names, handles or bios"
+        placeholder="Search people"
         aria-label="Search people"
         enterKeyHint="search"
       />

@@ -11,7 +11,7 @@ import type { AccountId } from "@envoyos/tide-domain/Ids"
 import type { MemoryEntry } from "@envoyos/tide-domain/memory/Memory"
 import { buttonVariants } from "@envoyos/tide-ui/button"
 import { Empty } from "@envoyos/tide-ui/empty"
-import { ArrowLeftIcon, ArrowUpRightIcon } from "@envoyos/tide-ui/icons"
+import { ArrowLeftIcon, ArrowUpRightIcon, ExternalLinkIcon } from "@envoyos/tide-ui/icons"
 import { Spinner } from "@envoyos/tide-ui/spinner"
 import { AskComposer } from "@envoyos/tide-ui/tide/ask/ask-composer"
 import { AskThread, type AskTurnView } from "@envoyos/tide-ui/tide/ask/ask-thread"
@@ -240,9 +240,10 @@ export function AskConversation({ opening, accounts, defaultAccount, page = fals
               : "/settings/ai"}
             target="_blank"
             rel="noreferrer"
-            className="mt-1 inline-block rounded-sm font-medium text-accent-700 dark:text-accent focus-ring hover:underline"
+            className="mt-1 inline-flex items-center gap-1 rounded-sm font-medium text-accent-700 dark:text-accent focus-ring hover:underline"
           >
-            {restriction.action} ↗
+            {restriction.action}
+            <ExternalLinkIcon aria-hidden="true" className="size-3.5" />
           </a>
         </div>
       )}

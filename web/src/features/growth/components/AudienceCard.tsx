@@ -6,7 +6,7 @@
 import { Audience } from "@envoyos/tide-domain/results/Results"
 import { ChoiceSelect } from "@envoyos/tide-ui/choice-select"
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "@envoyos/tide-ui/collapsible"
-import { numbers } from "@envoyos/tide-ui/format"
+import { numbers, zoneName } from "@envoyos/tide-ui/format"
 import { GlobeIcon } from "@envoyos/tide-ui/icons"
 import { Skeleton } from "@envoyos/tide-ui/skeleton"
 import { RankedBars } from "@envoyos/tide-ui/tide/charts/ranked-bars"
@@ -159,7 +159,7 @@ export function AudienceCard({
           <Skeleton data={shown} sample={SAMPLE} label="Loading your audience">{render}</Skeleton>}
       </DataCard>
       {data && data.heatmap.length > 0 && (
-        <DataCard title="Active times" line={`Likes by hour over 28 days in ${data.timeZone}`}>
+        <DataCard title="Active times" line={`Likes by hour over 28 days in ${zoneName(data.timeZone)}`}>
           <WeekHeatmap slots={data.heatmap} best={data.bestTimes} label="Likes by hour" />
         </DataCard>
       )}

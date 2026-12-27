@@ -31,7 +31,7 @@ describe("BriefFields", () => {
     await render()
 
     await expect.element(page.getByRole("textbox", { name: "Topics" })).toHaveAccessibleDescription(
-      "Separate with commas"
+      "Separated by commas"
     )
     await userEvent.click(page.getByText("Voice", { exact: true }))
     await expect.element(page.getByRole("textbox", { name: "Voice" })).toHaveFocus()

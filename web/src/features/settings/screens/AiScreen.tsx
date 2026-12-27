@@ -7,7 +7,8 @@ import { useAtomRefresh } from "@effect/atom-react/Hooks"
 import { ModelsStatus, type SpendRow } from "@envoyos/tide-domain/api/ModelsApi"
 import { ModelJob } from "@envoyos/tide-domain/models/Jobs"
 import type { Settings } from "@envoyos/tide-domain/settings/Settings"
-import { KeyRoundIcon, SparklesIcon } from "@envoyos/tide-ui/icons"
+import { buttonVariants } from "@envoyos/tide-ui/button"
+import { ExternalLinkIcon, KeyRoundIcon, SparklesIcon } from "@envoyos/tide-ui/icons"
 import { Switch } from "@envoyos/tide-ui/switch"
 import { SettingsRow, SettingsSection } from "@envoyos/tide-ui/tide/settings/settings-section"
 import { toast } from "@envoyos/tide-ui/toast"
@@ -75,7 +76,7 @@ export function AiScreen() {
   return (
     <>
       <Loaded atom={modelsStatusAtom} sample={SAMPLE_STATUS} what="the models' status">{renderStatus}</Loaded>
-      <SettingsSection title="Spend by day" description="Last 30 days, UTC.">
+      <SettingsSection title="Spend by day" description="The last 30 days.">
         <Loaded atom={modelsSpendAtom} sample={NO_ROWS} what="what the models spent">
           {renderSpend}
         </Loaded>
@@ -101,17 +102,13 @@ function AiSettings({ status, saved }: { readonly status: ModelsStatus; readonly
         {!status.drafting && !status.classification && !status.paused && (
           <div className="mb-2 rounded-2xl bg-field px-4 py-3 text-sm leading-5">
             <p className="font-semibold">Set up AI in Console</p>
-            <p className="mt-1 text-fg-muted">
-              Check that {appName}{" "}
-              has Intelligence access. Connect a provider, create a profile, then assign it to a role below. Both roles
-              need structured output and permission to use confidential inputs.
-            </p>
+            <p className="mt-1 text-fg-muted">Connect a provider, then choose a model for each role below.</p>
             <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 font-medium text-accent-700 dark:text-accent">
               <a className="rounded-sm focus-ring hover:underline" href={providersUrl} target="_blank" rel="noreferrer">
-                Providers ↗
+                Providers
               </a>
               <a className="rounded-sm focus-ring hover:underline" href={profilesUrl} target="_blank" rel="noreferrer">
-                Model profiles ↗
+                Models
               </a>
             </div>
           </div>
@@ -119,9 +116,9 @@ function AiSettings({ status, saved }: { readonly status: ModelsStatus; readonly
         <SettingsRow
           icon={SPARKLES}
           title="Enable AI"
-          description={status.paused ? "AI is paused for this installation or application." : available
-            ? "Use assigned models for the jobs you choose below."
-            : "You can capture posts and edit drafts without AI."}
+          description={status.paused ? "Paused in Console." : available
+            ? "Runs the jobs below."
+            : "Captures and drafts work without it."}
         >
           <Switch
             aria-label="Enable AI"
@@ -145,17 +142,18 @@ function ModelRole({ title, model }: { readonly title: string; readonly model: s
       icon={KEY}
       title={title}
       description={model ?? (title === "Drafting"
-        ? "For Ask and writing. Choose a profile with text, vision, tools and streaming."
-        : "For tagging, summaries and other background jobs.")}
+        ? "Answers and drafts. Needs vision, tools and streaming."
+        : "Tags, summaries and other small jobs.")}
     >
       <a
         aria-label={model ? `Manage ${title}` : `Set up ${title}`}
-        className="shrink-0 rounded-sm text-sm font-medium focus-ring hover:underline"
+        className={buttonVariants({ variant: "outline", size: "sm" })}
         href={setupUrl}
         target="_blank"
         rel="noreferrer"
       >
-        {model ? "Manage" : "Set up"} ↗
+        {model ? "Manage" : "Set up"}
+        <ExternalLinkIcon aria-hidden="true" />
       </a>
     </SettingsRow>
   )

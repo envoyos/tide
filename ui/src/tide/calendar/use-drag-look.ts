@@ -64,7 +64,7 @@ export function useDragLook({ drag, hourCycle, now, placing, rulesAt, x, y }: Dr
     if (!placing || !dragLook) return null
     return {
       draftId: placing.draft.id,
-      when: `${format(placing.start, "EEE d MMM")}, ${clockText(minutesOfDay(placing.start), hourCycle)}`,
+      when: `${format(placing.start, "EEE, MMM d")}, ${clockText(minutesOfDay(placing.start), hourCycle)}`,
       note: dragLook.note,
       warn: dragLook.warn
     }

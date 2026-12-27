@@ -35,7 +35,7 @@ export function Directory({ section, account }: {
       <Input
         type="search"
         aria-label={`Search ${section}`}
-        placeholder={people ? "Search names, handles or bios" : "Search saved posts"}
+        placeholder={people ? "Search people" : "Search saved posts"}
         value={query}
         onChange={(event) => setQuery(event.currentTarget.value)}
       />

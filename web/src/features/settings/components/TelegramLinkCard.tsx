@@ -47,10 +47,10 @@ function LinkRow({ link }: { readonly link: TelegramLink | null }) {
     <SettingsRow
       icon={<MessageCircleIcon />}
       title={link ? "Linked" : "Not linked"}
-      stack
+      stack={link !== null}
       description={link
         ? `Since ${format.date(link.linkedAt, { width: "long", year: "always" })}.`
-        : "Link your chat in Console. Tide needs notification access for reminders and Telegram command access for replies."}
+        : "Link your chat to get alerts and send commands."}
     >
       {link && <SendTest />}
       <a
@@ -59,7 +59,7 @@ function LinkRow({ link }: { readonly link: TelegramLink | null }) {
         rel="noreferrer"
         className={buttonVariants({ variant: "outline", size: "sm" })}
       >
-        {link ? "Manage in Console" : "Connect in Console"}
+        {link ? "Manage" : "Link a chat"}
         <ExternalLinkIcon aria-hidden="true" />
       </a>
     </SettingsRow>

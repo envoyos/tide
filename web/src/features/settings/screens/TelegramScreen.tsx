@@ -37,7 +37,8 @@ function Rules({ saved }: { readonly saved: Settings }) {
   const { settings, change } = useSettingsChange(saved)
 
   return (
-    <div className="grid gap-5">
+    // One box for the skeleton to measure, with the rule the frame draws between its sections.
+    <div className="grid gap-5 border-t border-border pt-5">
       <TelegramTiming settings={settings} onChange={change} />
       <TelegramAlerts settings={settings} onChange={change} />
     </div>

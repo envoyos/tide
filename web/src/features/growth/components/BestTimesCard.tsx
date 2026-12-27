@@ -4,6 +4,7 @@
  * @since 0.0.1
  */
 import { type BestTimesGrid, bestTimesOf } from "@envoyos/tide-domain/results/BestTimes"
+import { zoneName } from "@envoyos/tide-ui/format"
 import { ClockIcon } from "@envoyos/tide-ui/icons"
 import { Skeleton } from "@envoyos/tide-ui/skeleton"
 import { WeekHeatmap } from "@envoyos/tide-ui/tide/charts/week-heatmap"
@@ -69,7 +70,7 @@ export function BestTimesCard({ grid, onRetry }: {
   return (
     <DataCard
       title="Best times to post"
-      line={best === null ? "Hour by hour across the week" : `Best: ${best}, in ${data?.timeZone ?? ""}`}
+      line={best === null ? "Hour by hour across the week" : `Best: ${best}, in ${zoneName(data?.timeZone ?? "UTC")}`}
     >
       {AsyncResult.isFailure(grid) ?
         <LoadProblem onRetry={onRetry}>Couldn't load your best times.</LoadProblem> :

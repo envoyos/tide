@@ -67,11 +67,14 @@ export function ComboboxLabel({
 }
 
 /** The field shell: wraps the input (or chips) and the trailing clear and chevron buttons. */
+/** `sm` sits in a settings row, level with small selects and buttons. */
 export function ComboboxField({
   className,
+  size = "md",
   children
 }: {
   readonly className?: string
+  readonly size?: "sm" | "md"
   readonly children: ReactNode
 }) {
   const anchor = use(FieldAnchorContext)
@@ -79,9 +82,10 @@ export function ComboboxField({
     <div
       ref={anchor?.setField}
       className={cn(
-        "group/field flex min-h-12 w-full min-w-0 items-center gap-1 rounded-md bg-field pe-1.5 text-fg transition-[background-color,box-shadow] duration-150",
+        "group/field flex w-full min-w-0 items-center gap-1 rounded-md bg-field pe-1.5 text-fg shadow-[inset_0_0_0_1px_var(--color-border)] transition-[background-color,box-shadow] duration-150",
         fieldHover,
         fieldFocusWithin,
+        size === "sm" ? "min-h-9 rounded-[10px] [&_input]:h-9 [&_input]:ps-3 [&_input]:text-sm" : "min-h-12",
         className
       )}
     >

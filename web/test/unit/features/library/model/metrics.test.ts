@@ -16,16 +16,16 @@ describe("metricSeries", () => {
         metric: "views",
         label: "Views",
         points: [
-          { value: 100, label: "Tue 8 Dec, 09:00", tick: "09:00" },
-          { value: 400, label: "Tue 8 Dec, 12:00", tick: "12:00" }
+          { value: 100, label: "Tue, Dec 8, 09:00", tick: "09:00" },
+          { value: 400, label: "Tue, Dec 8, 12:00", tick: "12:00" }
         ]
       },
       {
         metric: "likes",
         label: "Likes",
         points: [
-          { value: 0, label: "Tue 8 Dec, 09:00", tick: "09:00" },
-          { value: 7, label: "Tue 8 Dec, 12:00", tick: "12:00" }
+          { value: 0, label: "Tue, Dec 8, 09:00", tick: "09:00" },
+          { value: 7, label: "Tue, Dec 8, 12:00", tick: "12:00" }
         ]
       }
     ])
@@ -33,7 +33,7 @@ describe("metricSeries", () => {
 
   it("over longer: ticked by the day", () => {
     const [views] = metricSeries([snapshot(START, 100, 0), snapshot(START + 72 * HOUR, 400, 0)], "UTC")
-    assert.deepStrictEqual(views?.points.map((point) => point.tick), ["8 Dec", "11 Dec"])
+    assert.deepStrictEqual(views?.points.map((point) => point.tick), ["Dec 8", "Dec 11"])
   })
 
   it("views X never showed: no views series", () => {
@@ -42,7 +42,7 @@ describe("metricSeries", () => {
 
   it("dated in the user's time zone", () => {
     const [views] = metricSeries([snapshot(START, 5, 0)], "Asia/Kolkata")
-    assert.deepStrictEqual(views?.points, [{ value: 5, label: "Tue 8 Dec, 14:30", tick: "14:30" }])
+    assert.deepStrictEqual(views?.points, [{ value: 5, label: "Tue, Dec 8, 14:30", tick: "14:30" }])
   })
 
   it("never seen: no series", () => {

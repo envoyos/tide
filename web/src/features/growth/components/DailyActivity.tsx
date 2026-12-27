@@ -11,7 +11,7 @@ import { useMemo, useState } from "react"
 
 import { type ActivityMetric, type activityOf, METRICS } from "../model/activity.ts"
 
-const date = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" })
+const date = new Intl.DateTimeFormat("en-US", { day: "numeric", month: "short", timeZone: "UTC" })
 const metrics = Object.keys(METRICS) as Array<ActivityMetric>
 const barStyle = (ratio: number) => ({ height: `${ratio * 82}%` })
 const duration = (ms: number) => {

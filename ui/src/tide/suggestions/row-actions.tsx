@@ -76,7 +76,7 @@ export interface RowActionHandlers {
 export interface RowActionsProps extends RowActionHandlers {
   /** What Copy text copies: the effective draft. */
   readonly text: string
-  /** Open in X: the post it answers, or X's composer with the text. */
+  /** Open on X: the post it answers, or X's composer with the text. */
   readonly href: string
   readonly status: SuggestionStatus
   /** Set when its author took it back: the menu says why and offers only Open and Copy. */
@@ -171,7 +171,7 @@ function KeyTarget({ action, onPress, children }: {
 }
 
 /**
- * A suggestion's actions where X keeps a post's caret: ⋯ opens a menu of Open in X, Use in X (with the extension), Ask
+ * A suggestion's actions where X keeps a post's caret: ⋯ opens a menu of Open on X, Use in X (with the extension), Ask
  * tide about the post it answers, Schedule… or Unschedule, Keep, I posted it, Edit, Note, Copy text and Skip…, as far
  * as its status allows them; a closed one offers Open and Copy, a withdrawn one says why. For a list's single keys, hidden targets carry
  * `data-action` (`open`, `schedule`, `unschedule`, `keep`, `done`, `edit`, `note`, `skip`).
@@ -256,7 +256,7 @@ export function RowActions({
             </>
           )}
           <DropdownMenuGroup>
-            <DropdownMenuItem icon={OPEN_ICON} onSelect={open} {...key("o")}>Open in X</DropdownMenuItem>
+            <DropdownMenuItem icon={OPEN_ICON} onSelect={open} {...key("o")}>Open on X</DropdownMenuItem>
             {onUseInX === undefined
               ? null
               : <DropdownMenuItem icon={USE_ICON} onSelect={useInX}>Use in X</DropdownMenuItem>}
@@ -314,7 +314,7 @@ export function RowActions({
 
       {/* What a list's keys press: the menu's actions, kept out of the tab order and the accessibility tree. */}
       <span hidden>
-        <a href={href} target="_blank" rel="noreferrer" tabIndex={-1} data-action="open">Open in X</a>
+        <a href={href} target="_blank" rel="noreferrer" tabIndex={-1} data-action="open">Open on X</a>
         <KeyTarget action="ask" onPress={onAsk}>Ask</KeyTarget>
         <KeyTarget action="copy" onPress={copy}>Copy text</KeyTarget>
         <KeyTarget action="schedule" onPress={onSchedule ?? onUnschedule}>Schedule</KeyTarget>

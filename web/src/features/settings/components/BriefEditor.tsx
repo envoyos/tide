@@ -29,14 +29,21 @@ import { type BriefValues, briefValuesOf, briefWrites } from "../model/accountFo
 import { SaveError } from "./SaveError.tsx"
 
 const FIELDS: ReadonlyArray<readonly [BriefField, string, string?]> = [
-  ["focus", "Focus"],
-  ["audience", "Audience"],
-  ["voice", "Voice"],
-  ["pillars", "Topics", "Separate with commas"],
-  ["avoid", "Avoid", "Separate with commas"],
+  ["focus", "Focus", "What this account is about"],
+  ["audience", "Audience", "Who you write for"],
+  ["voice", "Voice", "How you sound"],
+  ["pillars", "Topics", "Separated by commas"],
+  ["avoid", "Avoid", "Separated by commas"],
   ["goal", "Goal"],
   ["cadence", "Posting frequency"]
 ]
+
+const CADENCE = [
+  ["posts", "Posts a day"],
+  ["replies", "Replies a day"],
+  ["threads", "Threads a week"],
+  ["long", "Long pieces a month"]
+] as const
 
 const NO_ENTRIES: ReadonlyArray<MemoryEntry> = []
 const EMPTY = briefOf([])
@@ -118,10 +125,18 @@ function Inputs({ field, id, hint, values, today, onValues }: {
             inputMode="numeric"
             value={values.goal.followers}
             onChange={followers}
-            className="w-28"
+            size="sm"
+            className="w-24"
           />
           followers by
-          <DateField aria-label="By date" value={values.goal.by} onValueChange={by} min={today} className="w-44" />
+          <DateField
+            aria-label="By date"
+            value={values.goal.by}
+            onValueChange={by}
+            min={today}
+            size="sm"
+            className="w-44"
+          />
         </div>
       )
     case "cadence":
@@ -129,41 +144,20 @@ function Inputs({ field, id, hint, values, today, onValues }: {
         <div
           role="group"
           aria-labelledby={id + "-label"}
-          className="flex flex-wrap items-center gap-2 text-[14px] text-fg-muted"
+          className="grid grid-cols-2 gap-3 sm:grid-cols-4"
         >
-          <Input
-            id={id}
-            aria-label="Posts"
-            inputMode="numeric"
-            value={values.cadence.posts}
-            onChange={cadence("posts")}
-            className="w-16"
-          />
-          posts and
-          <Input
-            aria-label="Replies"
-            inputMode="numeric"
-            value={values.cadence.replies}
-            onChange={cadence("replies")}
-            className="w-16"
-          />
-          replies a day,
-          <Input
-            aria-label="Threads a week"
-            inputMode="numeric"
-            value={values.cadence.threads}
-            onChange={cadence("threads")}
-            className="w-16"
-          />
-          threads a week,
-          <Input
-            aria-label="Long pieces a month"
-            inputMode="numeric"
-            value={values.cadence.long}
-            onChange={cadence("long")}
-            className="w-16"
-          />
-          long pieces a month
+          {CADENCE.map(([key, label]) => (
+            <label key={key} className="grid content-end gap-1.5 text-[13px] leading-[18px] text-fg-muted">
+              {label}
+              <Input
+                {...(key === "posts" ? { id } : {})}
+                size="sm"
+                inputMode="numeric"
+                value={values.cadence[key]}
+                onChange={cadence(key)}
+              />
+            </label>
+          ))}
         </div>
       )
     default:
@@ -211,13 +205,15 @@ function FieldRow({ account, field, label, hint, brief, entries, today }: {
 
   return (
     <div className="grid min-w-0 gap-2 py-3" onBlur={flush}>
-      {proposals.map((entry) => <Proposal key={entry.id} entry={entry} />)}
-      <div className="flex flex-wrap items-center justify-between gap-x-3">
+      <div className="flex flex-wrap items-baseline gap-x-2">
         <label id={id + "-label"} htmlFor={id} className="text-[15px] font-semibold">{label}</label>
-        <SaveError {...state} />
+        {hint && <span id={id + "-hint"} className="text-sm text-fg-muted">{hint}</span>}
+        <span className="ms-auto">
+          <SaveError {...state} />
+        </span>
       </div>
-      {hint && <div id={id + "-hint"} className="text-[13px] text-fg-muted">{hint}</div>}
       <Inputs field={field} id={id} hint={hint} values={value} today={today} onValues={change} />
+      {proposals.map((entry) => <Proposal key={entry.id} entry={entry} />)}
     </div>
   )
 }

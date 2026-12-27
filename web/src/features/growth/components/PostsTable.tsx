@@ -58,7 +58,7 @@ const INITIAL_SORT = [{ id: "posted", desc: true }] as const
 
 /** The table's columns, dates in `timeZone`. */
 const columnsIn = (timeZone: string) => {
-  const dates = new Intl.DateTimeFormat("en-GB", {
+  const dates = new Intl.DateTimeFormat("en-US", {
     timeZone,
     day: "numeric",
     month: "short",

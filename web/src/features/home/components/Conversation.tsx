@@ -8,7 +8,7 @@ import type { WaitingPerson } from "@envoyos/tide-domain/people/Person"
 import { unescapeText } from "@envoyos/tide-domain/x/XPost"
 import { Button } from "@envoyos/tide-ui/button"
 import { useFormat } from "@envoyos/tide-ui/format-provider"
-import { ArrowUpRightIcon, CheckIcon, SparklesIcon } from "@envoyos/tide-ui/icons"
+import { CheckIcon, ExternalLinkIcon, SparklesIcon } from "@envoyos/tide-ui/icons"
 import { AccountAvatar, type AccountRef } from "@envoyos/tide-ui/tide/account-avatar"
 import { PersonChip } from "@envoyos/tide-ui/tide/people/person-chip"
 import { useCallback } from "react"
@@ -19,7 +19,7 @@ import { useWaitingDone } from "../../../hooks/useWaitingDone.ts"
 
 /**
  * A person waiting on a reply: who, how long since `date`, their post (which opens on X) and the account
- * it is for, with Ask, Open in X and Done. Done marks the conversation handled.
+ * it is for, with Ask, Open on X and Done. Done marks the conversation handled.
  * @stability unstable
  * @category components
  * @since 0.0.1
@@ -71,8 +71,8 @@ export function Conversation(
             rel="noopener noreferrer"
             className="inline-flex h-9 items-center gap-1 rounded-full px-2 font-medium hover:bg-hover hover:text-accent-700 focus-ring"
           >
-            <span className="@max-[390px]:sr-only">Open in X</span>
-            <ArrowUpRightIcon className="size-4" />
+            <span className="@max-[390px]:sr-only">Open on X</span>
+            <ExternalLinkIcon aria-hidden="true" className="size-4" />
           </a>
           <Button
             className="@max-[390px]:size-9 @max-[390px]:p-0"
