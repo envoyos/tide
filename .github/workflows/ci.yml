@@ -6,6 +6,8 @@ on:
       release:
         type: boolean
         default: false
+  # The version workflow dispatches CI on its PR's branch, because a PR opened by its token starts no pull_request run.
+  workflow_dispatch:
   pull_request:
   push:
     branches: [main]
@@ -156,8 +158,9 @@ jobs:
           retention-days: 7
           path: artifacts
 
-  # Builds from source, not from the check job's output, so it starts at once and tests what ships.
-  image:
+  # Builds from source, not from the check job's output, so it starts at once and tests what ships. Main's branch rule
+  # requires this job by name.
+  build:
     runs-on: ${{ matrix.arch == 'amd64' && 'ubuntu-24.04' || 'ubuntu-24.04-arm' }}
     strategy:
       matrix:
