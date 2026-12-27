@@ -73,11 +73,18 @@ describe("the page frame on a desktop", () => {
     router = await open()
   })
 
-  // List and detail share an edge: a stream is one column, a screen with an aside is the wide frame. Home fills the
-  // window beside the 252 px sidebar.
+  // List and detail share an edge: a stream is one column, a screen with an aside is the wide frame.
+  const frameAt = (to: string) => {
+    router.history.push(to)
+    return vi.waitFor(() => {
+      const heading = document.querySelector("main h1")
+      if (heading === null || router.state.resolvedLocation?.pathname !== to) throw new Error("Not there yet")
+      return heading.closest("main > *")!
+    }, { timeout: 4_000 })
+  }
+
   for (
     const [to, width] of [
-      ["/home", 1188],
       ["/people", 1080],
       ["/activity", 1080],
       ["/growth", 1080],
@@ -88,15 +95,16 @@ describe("the page frame on a desktop", () => {
     ] as const
   ) {
     it(`${to} sits in the ${width} px frame`, async () => {
-      router.history.push(to)
-      const frame = await vi.waitFor(() => {
-        const heading = document.querySelector("main h1")
-        if (heading === null || router.state.resolvedLocation?.pathname !== to) throw new Error("Not there yet")
-        return heading.closest("main > *")!
-      }, { timeout: 4_000 })
+      const frame = await frameAt(to)
       expect(Math.round(frame.getBoundingClientRect().width)).toBe(width)
     })
   }
+
+  // Compared with the room there is, because a system with classic scrollbars has less of it.
+  it("/home fills the window beside the sidebar", async () => {
+    const frame = await frameAt("/home")
+    expect(Math.round(frame.getBoundingClientRect().width)).toBe(frame.closest("main")!.clientWidth)
+  })
 })
 
 describe("the shell on a phone", () => {
