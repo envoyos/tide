@@ -79,7 +79,7 @@ export function PostMetrics({
         data-slot="post-metrics"
         className={cn("@container/metrics flex items-center gap-4 text-[13px] leading-4 text-fg-muted", className)}
       >
-        <ul className="flex flex-1 items-center justify-between gap-3 sm:max-w-[420px]">
+        <ul className="flex flex-1 items-center justify-between gap-2 sm:max-w-[420px] @[17rem]/metrics:gap-3">
           <Metric icon={MessageCircleIcon} value={counts.replies} label={words.replies} row />
           <Metric icon={Repeat2Icon} value={counts.reposts + counts.quotes} label={words.reposts} row />
           <Metric icon={HeartIcon} value={counts.likes} label={words.likes} row />
@@ -109,7 +109,7 @@ export function PostMetrics({
                 target="_blank"
                 rel="noreferrer"
                 aria-label="Open the post on X"
-                className="-m-1.5 grid size-[30px] place-items-center rounded-full text-icon outline-none transition-[background-color,color] duration-150 hover:bg-accent-100 hover:text-accent focus-ring"
+                className="-m-1.5 grid size-8 place-items-center rounded-full text-icon outline-none transition-[background-color,color] duration-150 hover:bg-accent-100 hover:text-accent focus-ring"
               >
                 <ShareIcon aria-hidden="true" className="size-5" />
               </a>
