@@ -17,6 +17,8 @@ const LAYOUTS = [
   { name: "phone", viewport: { width: 390, height: 844 }, isMobile: true }
 ] as const
 const THEMES = ["light", "dark"] as const
+// The preview dates its posts from now, so on the real clock a page would pass or fail by the hour of the run.
+const NOW = new Date("2026-12-24T12:00:00Z")
 
 // Every page the router knows, read from its generated tree so a new page joins the scan. A path with an id is filled
 // from the first link to it on its list page; the catch-all is a path nothing matches.
@@ -106,8 +108,10 @@ const run = async (browser: Browser, origin: string, layout: typeof LAYOUTS[numb
     viewport: layout.viewport,
     isMobile: layout.isMobile,
     hasTouch: layout.isMobile,
-    colorScheme: theme
+    colorScheme: theme,
+    timezoneId: "UTC"
   })
+  await context.clock.setSystemTime(NOW)
   const page = await context.newPage()
   const found: Array<string> = []
   await page.goto(origin + "/home?preview=heavy")
