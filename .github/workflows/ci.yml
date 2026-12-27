@@ -140,12 +140,12 @@ jobs:
             server/tsconfig.tsbuildinfo
             x/tsconfig.tsbuildinfo
           key: ${{ steps.incremental.outputs.prefix }}${{ github.sha }}
-      - name: Save the checked manifest and extension
+      - name: Save the checked build and extension
         if: inputs.release
         run: |
           set -euo pipefail
           mkdir artifacts
-          cp dist/manifest.json artifacts/
+          cp -R dist artifacts/dist
           node --input-type=module -e 'import {application} from "./dist/app.js"; console.log(JSON.stringify(application))' \
             > artifacts/declaration.json
           (cd extension/dist && zip -qr ../../artifacts/extension.zip .)
