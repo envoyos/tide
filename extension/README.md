@@ -2,19 +2,19 @@
 
 The extension captures activity while you browse X. It can display suggestions, check drafts, and help prepare a reply. You review and submit posts yourself.
 
-## Load and pair
+## Load and connect
 
 For a release build, follow the [installation and upgrade steps](../README.md#upgrade-the-extension). Start at step 2 below after loading the verified zip.
 
 1. Run `pnpm --filter @envoyos/tide-extension build` at the repository root. In Chromium's extension settings, enable **Developer mode**, choose **Load unpacked**, and select `extension/dist`.
 2. Check that Chromium shows `jcbcablfcefaegbmofdcnejcilajdpif`. The extension's key fixes this ID, and Tide refuses requests from any other extension.
-3. In Tide, open **Settings**, then **Devices**. Choose **Pair the extension**. Name the browser. The code works once and expires in ten minutes.
-4. Open the extension popup. Enter your Tide address, such as `https://tide.example.com`, and the code. Choose **Pair** and grant access to that host. The device receives `ingest`, `read`, and `ask` permissions. Read access covers the owner's other X accounts too.
+3. In Tide, open **Settings**, then **Extension**, and press **Connect**. The extension opens a page that names your Tide address. Press **Connect** there and let the browser reach that address. For another browser, choose **Use a code instead** and enter the address and code in its popup. A code works once and expires in ten minutes.
+4. Check that Settings says the extension is connected. The device receives `ingest`, `read`, and `ask` permissions. Read access covers the owner's other X accounts too.
 5. Browse X and select **Upload now**. Check the last capture in Tide's extension settings. Reload the extension and refresh your X tabs after each rebuild.
 
-After upgrading from 0.1.0-beta.2 or earlier, choose **Upload now** before you upgrade and pair again after it. The new build removes the old token, and captures still waiting under it are not uploaded.
+After upgrading from 0.1.0-beta.2 or earlier, choose **Upload now** before you upgrade and connect again after it. The new build removes the old token, and captures still waiting under it are not uploaded.
 
-Device tokens expire after 30 days. Revoke a lost browser under **Devices**. Pair each browser separately. Queued records stay with their original connection.
+Device tokens expire after 30 days. Revoke a lost browser under **Devices**. Connect each browser separately. Queued records stay with their original connection.
 
 ## Control capture
 

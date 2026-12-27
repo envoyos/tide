@@ -13,7 +13,7 @@ pnpm dev --app ../tide --seed
 
 Enroll the owner on the printed Home URL, then open Tide from Home. The local HTTPS site uses real sessions and saves changes in Tide's database. Edit `web/src` or `ui/src` for live UI changes. For an isolated browser preview, run `pnpm preview` in Tide instead.
 
-On the owner's first visit, `--seed` adds the fictional account `tide_sample` and three drafts to the Calendar tray. Omit it to start empty. Later starts keep your changes, even if you remove the sample account. To test the [extension](extension/README.md#load-and-pair), use a separate Chromium profile and pair with the printed Tide HTTPS address, including the port.
+On the owner's first visit, `--seed` adds the fictional account `tide_sample` and three drafts to the Calendar tray. Omit it to start empty. Later starts keep your changes, even if you remove the sample account. To test the [extension](extension/README.md#load-and-connect), use a separate Chromium profile and connect to the printed Tide HTTPS address, including the port.
 
 ## Build from source
 
@@ -35,13 +35,13 @@ Tide now requires HTTP contract 7. Update the server, reload the web app and upd
 
 Verify the release checksums before extracting `extension.zip`. In Chromium, open `chrome://extensions`, enable Developer mode and choose **Load unpacked**. Select the directory containing the manifest. Check that the ID is `jcbcablfcefaegbmofdcnejcilajdpif`. For later updates replace the files in that directory and press **Reload**.
 
-When upgrading from beta.1 or earlier, disable the old extension first. Review any local data you need before removing it. Earlier builds could capture activity on private pages. Do not import an old queue. Revoke the old device in Tide. On manual installs, update the server origin below and restart Tide. Pair again. Reload any open X tabs. Review existing archives, exports and backups separately. Updating does not erase previously captured data.
+When upgrading from beta.1 or earlier, disable the old extension first. Review any local data you need before removing it. Earlier builds could capture activity on private pages. Do not import an old queue. Revoke the old device in Tide. On manual installs, update the server origin below and restart Tide. Connect again. Reload any open X tabs. Review existing archives, exports and backups separately. Updating does not erase previously captured data.
 
 Parser 4 can read more of your saved history. Upgrading alone does not reprocess older captures: choose Rebuild from captures in Settings → Extension, check the dry run, then confirm. Restore after reset there brings stored captures back after a database reset. A rebuild can only recover fields present in retained captures. It skips private-page records and leaves the original archive in place.
 
 ## Install a signed release
 
-In EnvoyOS Console, open **Applications** and review the signed Tide release. Use 0.1.0-beta.3 or newer: beta.2 lacks the required database profile. Check the permissions and approve installation. Open Tide from Home, then [pair your browser](extension/README.md#load-and-pair).
+In EnvoyOS Console, open **Apps** and review the signed Tide release. Use 0.1.0-beta.3 or newer: beta.2 lacks the required database profile. Check the permissions and approve installation. Open Tide from Home, then [connect your browser](extension/README.md#load-and-connect).
 
 For a manual installation, use the EnvoyOS CLI in your operator directory. Verify the publisher fingerprint through a trusted channel before applying. Use a dedicated HTTPS origin and point its reverse proxy at the proposed loopback port.
 
@@ -67,7 +67,7 @@ Before applying a CLI installation, put raw settings in `state/applications/<pro
 
 Open Tide and sign in through Home. For a separate landing page, set `OS_HOME_SUBDOMAIN=home` on the EnvoyOS server and edge before enrolling your first passkey. Tide follows the configured Home address automatically.
 
-In Settings, open Extension and follow the [pairing guide](extension/README.md). Browse X while signed in and choose Upload now. The first capture adds the account automatically. Revoked devices need a new pairing code. Back up the app database and the matching EnvoyOS file versions together. Stop the old process before restoring or changing delivery ownership.
+In Settings, open Extension, press **Connect** and follow the [extension guide](extension/README.md). Browse X while signed in and choose Upload now. The first capture adds the account automatically. A revoked browser connects again the same way. Back up the app database and the matching EnvoyOS file versions together. Stop the old process before restoring or changing delivery ownership.
 
 ## Release
 
