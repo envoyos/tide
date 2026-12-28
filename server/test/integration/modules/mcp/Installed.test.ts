@@ -1,4 +1,5 @@
 import { assert, layer } from "@effect/vitest"
+import { JobFailed } from "@envoyos/runtime/Worker"
 import { InstallationId, PrincipalId, RunId } from "@envoyos/sdk/Identifiers"
 import { Effect } from "effect"
 import { application } from "../../../../src/Application.ts"
@@ -66,5 +67,34 @@ layer(TestFeatures)("Installed tools", (it) => {
 
       assert.isFalse(written.failed)
       assert.deepStrictEqual(JSON.parse(written.text).evidence, [{ type: "message", untrusted: true }])
+    }))
+
+  it.effect("what a tool refuses reaches the agent with its reason", () =>
+    Effect.gen(function*() {
+      const start = {
+        id: RunId.make(crypto.randomUUID()),
+        owner: PrincipalId.make(crypto.randomUUID()),
+        generation: 1,
+        installation: InstallationId.make(crypto.randomUUID()),
+        job: "mcp.cycle_start",
+        version: 1,
+        input: { trigger: "manual" },
+        traceId: null,
+        parentSpanId: null,
+        deadline: 60000,
+        tool: { tool: "tide.cycle_start", write: true, client: crypto.randomUUID() }
+      }
+      const { cycle } = JSON.parse((yield* runTool(start)).text)
+
+      const refused = yield* Effect.flip(runTool(start))
+      const unread = yield* Effect.flip(runTool({ ...start, input: { trigger: "never" } }))
+
+      assert.deepStrictEqual(
+        refused,
+        new JobFailed({
+          message: JSON.stringify({ _tag: "CycleRunning", cycleId: cycle.id, startedAt: cycle.startedAt })
+        })
+      )
+      assert.strictEqual(unread._tag, "JobFailed")
     }))
 })
