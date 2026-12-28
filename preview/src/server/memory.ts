@@ -74,6 +74,7 @@ export const MemoryGroupLive = HttpApiBuilder.group(
         account: profile === undefined ? null : { id: profile.id, handle: profile.handle },
         you: active.filter((entry) => entry.scope === "you" && (entry.kind === "fact" || entry.kind === "preference")),
         brief,
+        facts: active.filter((entry) => entry.scope === "account" && entry.kind === "fact"),
         goal: profile === undefined || goal === null ? null : {
           followers: goal.followers,
           by: DateTime.formatIsoDateUtc(goal.by),

@@ -87,7 +87,8 @@ export class AskNotes extends Context.Service<AskNotes, {
         }).pipe(Effect.orDie)
         const outcome = yield* jobs.generate(userId, "askNotes", {
           schema: Notes,
-          prompt: notesPrompt(known.items.map((entry) => entry.text), turn.text)
+          // Enough of each to tell it is known already: entries may be long.
+          prompt: notesPrompt(known.items.map((entry) => entry.text.slice(0, 500)), turn.text)
         })
         if (outcome._tag === "Skipped") return []
 

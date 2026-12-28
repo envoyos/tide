@@ -110,6 +110,26 @@ for (const scenario of ["newPerson", "heavy"] as const) {
   })
 }
 
+describe("memory the owner types", () => {
+  it("a fact added on an account's page is listed for that account", async () => {
+    const router = await open("heavy")
+    await router.navigate({ to: "/settings/accounts" })
+    await settled()
+    await userEvent.click(document.querySelector<HTMLAnchorElement>("main a[href^='/settings/accounts/']")!)
+    await settled()
+
+    // This page has no styles, so the settings dialog doesn't scroll and a pointer can't reach what is below.
+    const press = (role: "radio" | "button", name: string) =>
+      page.getByRole(role, { name, exact: true }).element().dispatchEvent(new MouseEvent("click", { bubbles: true }))
+    press("radio", "Fact")
+    await userEvent.fill(page.getByRole("textbox", { name: "Add to memory" }), "The course opens in March.")
+    press("button", "Add")
+
+    await expect.element(page.getByRole("article").filter({ hasText: "The course opens in March." })).toBeVisible()
+    await expect.element(page.getByRole("textbox", { name: "Add to memory" })).toHaveValue("")
+  })
+})
+
 describe("preview, heavy's log", () => {
   let router: Awaited<ReturnType<typeof open>>
   beforeAll(async () => {

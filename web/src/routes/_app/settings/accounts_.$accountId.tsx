@@ -6,9 +6,11 @@
 import { AccountId } from "@envoyos/tide-domain/Ids"
 import { createFileRoute, notFound } from "@tanstack/react-router"
 import * as Schema from "effect/Schema"
+import { useMemo } from "react"
 
 import { accountsAtom } from "../../../atoms/accounts.ts"
 import { settingsAtom } from "../../../atoms/settings.ts"
+import { AccountMemory } from "../../../features/memory/components/AccountMemory.tsx"
 import { AccountScreen } from "../../../features/settings/screens/AccountScreen.tsx"
 import { pageTitle } from "../../../lib/documentHead.ts"
 import { preload } from "../../../lib/preload.ts"
@@ -38,6 +40,7 @@ export const Route = createFileRoute("/_app/settings/accounts_/$accountId")({
 
 function AccountRoute() {
   const { accountId } = Route.useParams()
+  const memory = useMemo(() => <AccountMemory account={accountId} />, [accountId])
 
-  return <AccountScreen key={accountId} id={accountId} />
+  return <AccountScreen key={accountId} id={accountId} memory={memory} />
 }

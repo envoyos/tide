@@ -34,7 +34,9 @@ const isXPostId = Schema.is(XPostId)
 
 const MAX_PEOPLE = 8
 const MAX_REWRITES = 3
-const MAX_EXAMPLES = 5
+// Those chosen are the owner's to add; what tide picks by itself only fills in where there are few.
+const MAX_EXAMPLES = 25
+const FILLED_EXAMPLES = 5
 const EXAMPLE_DAYS = 60
 const FEEDBACK_SKIPS = 5
 const FEEDBACK_EDITS = 3
@@ -146,9 +148,10 @@ export class MemoryContext extends Context.Service<MemoryContext, {
       const examplePostsOf = Effect.fnUntraced(
         function*(userId: UserId, account: Account, rows: ReadonlyArray<Row>, asked: ReadonlyArray<XPostId>) {
           const chosen = rows.filter((row) =>
-            (row.kind === "example" && row.accountId === account.id) ||
-            (row.scope === "post" && row.postId !== null && asked.includes(row.postId))
-          )
+            row.kind === "example" || (row.scope === "post" && row.postId !== null && asked.includes(row.postId))
+          ).toSorted((a, b) =>
+            DateTime.toEpochMillis(b.createdAt) - DateTime.toEpochMillis(a.createdAt) || (a.id < b.id ? -1 : 1)
+          ).slice(0, MAX_EXAMPLES)
           const ids = chosen.flatMap((row) =>
             row.postId !== null
               ? [row.postId]
@@ -159,6 +162,8 @@ export class MemoryContext extends Context.Service<MemoryContext, {
           const byId = new Map(texts.map((row) => [row.id, row.text]))
           const examples = chosen.flatMap((row) => {
             const id = row.postId ?? row.evidence.find((item) => item.type === "post")?.id
+            // It names no post: its text is the example itself.
+            if (id === undefined) return [{ text: row.text, why: "saved as an example of the voice" }]
             const text = isXPostId(id) ? byId.get(id) : undefined
             return text === undefined ? [] : [{ text, why: row.text }]
           })
@@ -191,7 +196,7 @@ export class MemoryContext extends Context.Service<MemoryContext, {
             .filter((item) => item.views > 0 && ![...examples, ...beat].some((example) => example.text === item.text))
             .sort((a, b) => b.views - a.views)
             .map((item) => ({ text: item.text, why: `seen by ${numbers.format(item.views)}` }))
-          return [...examples, ...beat, ...seen].slice(0, MAX_EXAMPLES)
+          return [...examples, ...[...beat, ...seen].slice(0, Math.max(0, FILLED_EXAMPLES - examples.length))]
         }
       )
 
@@ -254,6 +259,7 @@ export class MemoryContext extends Context.Service<MemoryContext, {
           you: active.filter((row) => row.scope === "you" && (row.kind === "fact" || row.kind === "preference"))
             .map(toEntry),
           brief: account === null ? [] : briefLines(brief),
+          facts: active.filter((row) => row.scope === "account" && row.kind === "fact").map(toEntry),
           goal: account === null ? null : yield* goalOf(userId, account, brief).pipe(Effect.orDie),
           cadence: account === null ? null : yield* cadenceOf(userId, account, brief.cadence),
           rules: active.filter((row) =>

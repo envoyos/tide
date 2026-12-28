@@ -8,7 +8,7 @@ import { TZDate } from "@date-fns/tz"
 import { useAtomRefresh, useAtomValue } from "@effect/atom-react/Hooks"
 import type { Account } from "@envoyos/tide-domain/accounts/Account"
 import { type AccountBrief, briefOf } from "@envoyos/tide-domain/memory/Brief"
-import type { BriefField, MemoryEntry } from "@envoyos/tide-domain/memory/Memory"
+import { type BriefField, MEMORY_TEXT_LIMIT, type MemoryEntry } from "@envoyos/tide-domain/memory/Memory"
 import { DateField } from "@envoyos/tide-ui/date-field"
 import { Input } from "@envoyos/tide-ui/input"
 import { Skeleton } from "@envoyos/tide-ui/skeleton"
@@ -108,7 +108,7 @@ function Inputs({ field, id, hint, values, today, onValues }: {
           aria-describedby={hint === undefined ? undefined : id + "-hint"}
           value={values[field]}
           onChange={text(field)}
-          maxLength={500}
+          maxLength={MEMORY_TEXT_LIMIT}
           className="min-h-[68px] rounded-xl px-3 py-2"
         />
       )

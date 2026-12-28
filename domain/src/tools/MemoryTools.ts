@@ -9,6 +9,7 @@ import * as Struct from "effect/Struct"
 import { MemoryId, XPostId } from "../Ids.ts"
 import {
   Evidence,
+  MEMORY_TEXT_LIMIT,
   MemoryEntry,
   MemoryField,
   MemoryInput,
@@ -87,7 +88,7 @@ export const MemoryUpdate = Tool.make("tide_memory_update", {
     "or status active (promote; NotEnoughSignals before seenCount 3).",
   parameters: Schema.Struct({
     id: MemoryIdParam,
-    text: Schema.optionalKey(Why),
+    text: Schema.optionalKey(Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(MEMORY_TEXT_LIMIT))),
     data: Schema.optionalKey(MemoryDataParameter),
     signal: Schema.optionalKey(Schema.Literals(["reinforce", "contradict"])),
     evidence: Schema.optionalKey(Evidences),

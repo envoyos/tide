@@ -5,17 +5,16 @@
  */
 import { useAtomValue } from "@effect/atom-react/Hooks"
 import { XPostId, XUserId } from "@envoyos/tide-domain/Ids"
-import type { MemoryData, MemoryEntry } from "@envoyos/tide-domain/memory/Memory"
+import { MEMORY_TEXT_LIMIT, type MemoryEntry } from "@envoyos/tide-domain/memory/Memory"
 import { Button } from "@envoyos/tide-ui/button"
 import { ChoiceSelect } from "@envoyos/tide-ui/choice-select"
 import { Textarea } from "@envoyos/tide-ui/textarea"
-import { MemoryRow } from "@envoyos/tide-ui/tide/memory/memory-row"
-import { ProposalRow } from "@envoyos/tide-ui/tide/memory/proposal-row"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { type ChangeEvent, useCallback, useMemo, useState } from "react"
 
 import { type MemoryFilters, memoryListAtom } from "../../../atoms/memory.ts"
 import { useMemoryMove } from "../../../hooks/useMemoryMove.ts"
+import { MemoryItem } from "./MemoryItem.tsx"
 
 const NO_ENTRIES: ReadonlyArray<MemoryEntry> = []
 const CIRCLES = ["inner", "peers", "targets"] as const
@@ -30,35 +29,6 @@ const RULES = [["always", "Reply as usual"], ["careful", "Reply carefully"], ["n
 export type MemoryTarget =
   | { readonly scope: "person"; readonly xUserId: XUserId }
   | { readonly scope: "post"; readonly postId: XPostId }
-
-function Entry({ entry }: { readonly entry: MemoryEntry }) {
-  const run = useMemoryMove()
-
-  const edit = useCallback(
-    (text: string, data?: MemoryData) =>
-      run(
-        { _tag: "Update", id: entry.id, changes: data === undefined ? { text } : { text, data } },
-        "Couldn't save it"
-      ),
-    [entry.id, run]
-  )
-  const retire = useCallback(() => run({ _tag: "Retire", id: entry.id }, "Couldn't retire it"), [entry.id, run])
-  const accept = useCallback(() => run({ _tag: "Accept", id: entry.id }, "Couldn't accept it"), [entry.id, run])
-  const reject = useCallback(
-    (why?: string) =>
-      run({ _tag: "Reject", id: entry.id, ...(why === undefined ? {} : { why }) }, "Couldn't turn it down"),
-    [entry.id, run]
-  )
-  const editThenAccept = useCallback(
-    (text: string) =>
-      run({ _tag: "Update", id: entry.id, changes: { text } }, "Couldn't save it").then((saved) => saved && accept()),
-    [accept, entry.id, run]
-  )
-
-  return entry.status === "proposed" || entry.retireProposal !== null ?
-    <ProposalRow entry={entry} onAccept={accept} onEdit={editThenAccept} onReject={reject} /> :
-    <MemoryRow entry={entry} onEdit={edit} onRetire={retire} />
-}
 
 /** A person's circle and reply rule, as selects that write them to memory. */
 function Standing({ xUserId, entries }: { readonly xUserId: XUserId; readonly entries: ReadonlyArray<MemoryEntry> }) {
@@ -162,7 +132,7 @@ function AddNote({ target }: { readonly target: MemoryTarget }) {
         aria-label="Add a note"
         value={text}
         onChange={write}
-        maxLength={500}
+        maxLength={MEMORY_TEXT_LIMIT}
         placeholder="Add a note your agent will read"
         className="min-h-[64px] text-[14px] leading-5"
       />
@@ -210,7 +180,7 @@ export function MemorySection(props: MemoryTarget) {
             Nothing remembered yet. What you or your agent note shows here.
           </p>
         ) :
-        <div className="flex flex-col">{shown.map((entry) => <Entry key={entry.id} entry={entry} />)}</div>}
+        <div className="flex flex-col">{shown.map((entry) => <MemoryItem key={entry.id} entry={entry} />)}</div>}
       <AddNote target={target} />
     </section>
   )
