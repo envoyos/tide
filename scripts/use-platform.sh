@@ -12,7 +12,7 @@ for library in sdk runtime react; do
   test "$(npm view "@envoyos/$library@$version" version)" = "$version"
 done
 
-manifests=(package.json server/package.json web/package.json)
+manifests=(package.json domain/package.json server/package.json web/package.json)
 files=("${manifests[@]}" pnpm-lock.yaml)
 mkdir -p research/scratchpad
 backup=$(mktemp -d research/scratchpad/adopt.XXXXXX)
