@@ -289,7 +289,8 @@ const write = (heading: string, units: ReadonlyArray<string>) => `## ${heading}\
 
 /**
  * Writes the context: a title and the day, then each section that has something to say, in a fixed order. A section
- * over its budget drops whole lines from its end, then says how many and how to read them (`tide_memory_list`).
+ * over its budget drops whole lines from its end, then says how many and how to read them (`tide_memory_list`). A
+ * document that `fits` refuses gives every section a smaller budget until it accepts.
  *
  * **Example** (A world with nothing in it)
  *
@@ -308,14 +309,25 @@ const write = (heading: string, units: ReadonlyArray<string>) => `## ${heading}\
  * @category rendering
  * @since 0.0.1
  */
-export const contextOf = (world: ContextWorld): ContextDocument => {
+export const contextOf = (world: ContextWorld, fits: (text: string) => boolean = () => true): ContextDocument => {
+  let share = 1
+  let document = documentOf(world, share)
+  while (!fits(document.text) && share > 0.01) {
+    share *= 0.8
+    document = documentOf(world, share)
+  }
+
+  return document
+}
+
+const documentOf = (world: ContextWorld, share: number): ContextDocument => {
   const title = world.account === null ? "# Context" : `# Context for @${world.account.handle}`
   const parts = [`${title}\n\nToday is ${world.day}.`]
   const sections: Array<ContextDocument["sections"][number]> = []
 
   for (const section of sectionsOf(world)) {
     if (section.units.length === 0) continue
-    const budget = SECTION_BUDGETS[section.name]
+    const budget = SECTION_BUDGETS[section.name] * share
 
     let kept = section.units.length
     let text = write(section.heading, section.units)

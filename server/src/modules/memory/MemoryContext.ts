@@ -41,6 +41,16 @@ const EXAMPLE_DAYS = 60
 const FEEDBACK_SKIPS = 5
 const FEEDBACK_EDITS = 3
 
+/**
+ * How much memory one Ask request carries, in UTF-8 bytes. Core refuses a request whose bytes and answer pass the
+ * model's window, 96,000 tokens unless the owner raised it, and the tools and the conversation need most of it.
+ *
+ * @stability unstable
+ * @category constants
+ * @since 0.0.1
+ */
+export const ASK_CONTEXT_BYTES = 32_000
+
 const numbers = new Intl.NumberFormat("en-US")
 
 const briefLines = (brief: AccountBrief): Array<BriefLine> =>
@@ -70,6 +80,8 @@ export class MemoryContext extends Context.Service<MemoryContext, {
     readonly account?: AccountId | undefined
     readonly people?: ReadonlyArray<XUserId> | undefined
     readonly posts?: ReadonlyArray<XPostId> | undefined
+    /** The longest document in UTF-8 bytes. Without it each section fills its whole budget. */
+    readonly maxBytes?: number | undefined
   }) => Effect.Effect<ContextDocument, NotFound>
 }>()("@envoyos/tide-server/MemoryContext") {
   static readonly layer = Layer.effect(
@@ -237,6 +249,7 @@ export class MemoryContext extends Context.Service<MemoryContext, {
         readonly account?: AccountId | undefined
         readonly people?: ReadonlyArray<XUserId> | undefined
         readonly posts?: ReadonlyArray<XPostId> | undefined
+        readonly maxBytes?: number | undefined
       }) {
         const account = query.account === undefined ? null : yield* accounts.get(userId, query.account)
         const { timeZone } = yield* settings.get(userId)
@@ -282,7 +295,10 @@ export class MemoryContext extends Context.Service<MemoryContext, {
             summary: cycle.summary
           }
         }
-        return contextOf(world)
+        const { maxBytes } = query
+        return maxBytes === undefined
+          ? contextOf(world)
+          : contextOf(world, (text) => Buffer.byteLength(text) <= maxBytes)
       })
 
       return MemoryContext.of({ context })

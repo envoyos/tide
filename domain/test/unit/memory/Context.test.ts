@@ -101,6 +101,22 @@ Wrote 3 replies and a post.`
     )
   })
 
+  it("a document that must fit shrinks its full sections until it does, and a short one stays whole", () => {
+    const facts = Array.from({ length: 100 }, (_, index) =>
+      ownerFact({
+        id: `memory_01jf8zq3m27ab8c4d5e6f7g${String(index).padStart(3, "0")}` as MemoryId,
+        text: `${index} ${"कोर्स मार्च में खुलता है। ".repeat(8)}`
+      }))
+    const world = { ...fullWorld, you: facts, facts }
+    const fits = (text: string) => Buffer.byteLength(text) <= 32_000
+
+    assert.isFalse(fits(contextOf(world).text))
+    const short = contextOf(world, fits)
+    assert.isTrue(fits(short.text))
+    assert.include(short.text, "tide_memory_list")
+    assert.strictEqual(contextOf(fullWorld, fits).text, contextOf(fullWorld).text)
+  })
+
   it("the same world with its lists in another order: the same text", () => {
     const reordered = {
       ...fullWorld,
