@@ -1,6 +1,6 @@
 import type { ReactNode } from "react"
 
-import { CircleAlertIcon, CircleCheckIcon, CircleDashedIcon, LoaderCircleIcon } from "lucide-react"
+import { CircleAlertIcon, CircleCheckIcon, CircleDashedIcon, LoaderCircleIcon } from "../../icons.tsx"
 
 import { cn } from "../../lib/cn.ts"
 

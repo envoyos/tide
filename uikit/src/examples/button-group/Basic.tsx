@@ -1,7 +1,7 @@
 import { Button } from "@envoyos/tide-ui/button"
 import { ButtonGroup, ButtonGroupSeparator } from "@envoyos/tide-ui/button-group"
+import { CopyIcon, ExternalLinkIcon, PencilIcon } from "@envoyos/tide-ui/icons"
 import { toast } from "@envoyos/tide-ui/toast"
-import { CopyIcon, ExternalLinkIcon, PencilIcon } from "lucide-react"
 
 async function copyPath() {
   try {

@@ -8,7 +8,7 @@ import {
   DatePickerPreset as DatePickerPresetPrimitive,
   DatePickerTrigger as DatePickerTriggerPrimitive
 } from "@ui-sdk/react/date-picker"
-import { CalendarIcon, XIcon } from "lucide-react"
+import { CalendarIcon, XIcon } from "./icons.tsx"
 
 import { CalendarBody } from "./calendar.tsx"
 import { useHaptics } from "./haptics.tsx"
@@ -24,10 +24,12 @@ const FieldContext = createContext<HTMLDivElement | null>(null)
 
 export type DatePickerProps = Classed<Omit<RootProps, "children">> & {
   readonly children?: ReactNode
+  /** `sm` lines up with a small `Input` or `Select`. */
+  readonly size?: "sm" | "md"
 }
 
 /** The field shell: inputs, then the clear and calendar buttons. */
-export function DatePicker({ className, onValueChange, children, ...props }: DatePickerProps) {
+export function DatePicker({ className, size = "md", onValueChange, children, ...props }: DatePickerProps) {
   const haptic = useHaptics()
   const [field, setField] = useState<HTMLDivElement | null>(null)
   const change = useCallback<NonNullable<RootProps["onValueChange"]>>(
@@ -43,7 +45,10 @@ export function DatePicker({ className, onValueChange, children, ...props }: Dat
       ref={setField}
       onValueChange={change}
       className={cn(
-        "group/picker flex h-12 w-full max-w-80 min-w-0 items-center gap-1 rounded-md bg-field ps-4 pe-1.5 text-fg transition-[background-color,box-shadow] duration-150",
+        "group/picker flex w-full max-w-80 min-w-0 items-center bg-field text-fg shadow-[inset_0_0_0_1px_var(--color-border)] transition-[background-color,box-shadow] duration-150",
+        size === "sm"
+          ? "h-9 rounded-[10px] ps-3 pe-1 [&_button]:size-7 [&_button]:rounded-lg [&_input]:text-sm"
+          : "h-12 gap-1 rounded-md ps-4 pe-1.5",
         fieldHover,
         fieldFocusWithin,
         "data-invalid:bg-danger-tint/70 data-invalid:shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--color-danger)_32%,transparent)]",
@@ -97,7 +102,7 @@ export function DatePickerTrigger({
         className
       )}
     >
-      <CalendarIcon aria-hidden="true" className="size-[18px]" />
+      <CalendarIcon aria-hidden="true" className="size-4" />
     </DatePickerTriggerPrimitive>
   )
 }

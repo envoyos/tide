@@ -2,9 +2,9 @@ import { useCallback, useMemo, useRef, useState } from "react"
 
 import { Button } from "@envoyos/tide-ui/button"
 import { Empty } from "@envoyos/tide-ui/empty"
+import { FolderIcon, PlusIcon, UploadIcon } from "@envoyos/tide-ui/icons"
 import { Item, ItemGroup } from "@envoyos/tide-ui/item"
 import { toast } from "@envoyos/tide-ui/toast"
-import { FolderIcon, PlusIcon, UploadIcon } from "lucide-react"
 
 import { PROJECTS } from "../../docs/samples/team.ts"
 
@@ -66,7 +66,7 @@ export default function WithActions() {
         {projects.map((project) => (
           <Item
             key={project.id}
-            media={<FolderIcon aria-hidden="true" className="size-[18px] text-icon" />}
+            media={<FolderIcon aria-hidden="true" className="size-4 text-icon" />}
             title={project.name}
             actions={<span className="truncate text-sm text-fg-muted">{project.description}</span>}
           />

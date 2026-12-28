@@ -6,9 +6,8 @@
 import { trialAccounts } from "@envoyos/tide-domain/trial/Fixtures"
 import type { Change, Draft } from "@envoyos/tide-domain/trial/Workspace"
 import { Button } from "@envoyos/tide-ui/button"
+import { ChoiceSelect } from "@envoyos/tide-ui/choice-select"
 import { useFormat } from "@envoyos/tide-ui/format-provider"
-import { NativeSelect } from "@envoyos/tide-ui/native-select"
-import { Lockup } from "@envoyos/tide-ui/tide/logo"
 import {
   BookMarkedIcon,
   CalendarDaysIcon,
@@ -19,13 +18,16 @@ import {
   PenLineIcon,
   PlusIcon,
   UsersIcon
-} from "lucide-react"
+} from "@envoyos/tide-ui/icons"
+import { Lockup } from "@envoyos/tide-ui/tide/logo"
 import { useState } from "react"
 
 import { Page } from "../../../components/layout/Page.tsx"
 import { browserZone } from "../../../lib/browserZone.ts"
 import { DraftEditor, type TrialProps } from "../components/DraftEditor.tsx"
 import { Directory, Growth } from "../components/Examples.tsx"
+
+const ACCOUNTS = trialAccounts.map(({ key, name }) => [key, name] as const)
 
 const views = [
   ["Home", HouseIcon],
@@ -91,16 +93,16 @@ function TrialWorkspace(props: TrialProps) {
       </header>
       <div className="md:grid md:grid-cols-[232px_minmax(0,1fr)]">
         <aside className="border-b border-divider px-4 py-3 md:min-h-[calc(100dvh-4rem)] md:border-r md:border-b-0 md:py-5">
-          <NativeSelect
-            aria-label="Trial account"
+          <ChoiceSelect
+            label="Trial account"
             value={account.key}
-            onChange={(event) => {
-              const selected = trialAccounts.find((item) => item.key === event.currentTarget.value)
+            choices={ACCOUNTS}
+            onChange={(key) => {
+              const selected = trialAccounts.find((item) => item.key === key)
               if (selected) setAccount(selected)
             }}
-          >
-            {trialAccounts.map((item) => <option key={item.key} value={item.key}>{item.name}</option>)}
-          </NativeSelect>
+            className="w-full"
+          />
           <nav
             aria-label="Trial views"
             className="-mx-2 mt-2 grid grid-cols-4 gap-y-1 sm:grid-cols-8 md:mx-0 md:flex md:flex-col md:items-start md:gap-0"
@@ -121,7 +123,6 @@ function TrialWorkspace(props: TrialProps) {
         </aside>
         <main className="min-w-0">
           <Page
-            width="fill"
             title={section}
             sub={account.name}
             actions={writable && (

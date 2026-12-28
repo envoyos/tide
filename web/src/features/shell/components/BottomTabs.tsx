@@ -4,9 +4,8 @@
  * @since 0.0.1
  */
 import { useHaptics } from "@envoyos/tide-ui/haptics"
+import { type LucideIcon, MenuIcon } from "@envoyos/tide-ui/icons"
 import { cn } from "@envoyos/tide-ui/lib/cn"
-import { Menu01Icon } from "@hugeicons/core-free-icons"
-import { HugeiconsIcon } from "@hugeicons/react"
 import { Link, useRouterState } from "@tanstack/react-router"
 import { useCallback } from "react"
 
@@ -43,7 +42,7 @@ export function BottomTabs(
         />
       ))}
       <button type="button" className={cn(tab, "text-fg-muted")} onClick={onMenu}>
-        <TabIcon icon={Menu01Icon} active={false} />
+        <TabIcon icon={MenuIcon} active={false} />
         <span className={tabLabel}>Menu</span>
       </button>
     </nav>
@@ -77,7 +76,7 @@ function Tab(
   )
 }
 
-function TabIcon({ icon, active }: { readonly icon: typeof Menu01Icon; readonly active: boolean }) {
+function TabIcon({ icon: Icon, active }: { readonly icon: LucideIcon; readonly active: boolean }) {
   return (
     <span className="relative grid h-7 w-11 place-items-center">
       {active ?
@@ -88,12 +87,7 @@ function TabIcon({ icon, active }: { readonly icon: typeof Menu01Icon; readonly 
           />
         ) :
         null}
-      <HugeiconsIcon
-        icon={icon}
-        aria-hidden="true"
-        className="relative size-[22px]"
-        strokeWidth={active ? 2.25 : 1.75}
-      />
+      <Icon aria-hidden="true" className="relative size-5" />
     </span>
   )
 }

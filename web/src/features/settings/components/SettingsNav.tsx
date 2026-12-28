@@ -3,7 +3,6 @@
  * @stability unstable
  * @since 0.0.1
  */
-import { Link } from "@tanstack/react-router"
 import {
   AtSignIcon,
   BotIcon,
@@ -18,7 +17,8 @@ import {
   SlidersHorizontalIcon,
   SparklesIcon,
   UserRoundIcon
-} from "lucide-react"
+} from "@envoyos/tide-ui/icons"
+import { Link } from "@tanstack/react-router"
 import { type ChangeEvent, type ReactNode, useCallback, useState } from "react"
 
 import { SETTINGS_SECTIONS, type SettingsPath } from "../model/sections.ts"

@@ -10,10 +10,10 @@ import {
   CommandList
 } from "@envoyos/tide-ui/command"
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@envoyos/tide-ui/dialog"
+import { FolderIcon, SearchIcon } from "@envoyos/tide-ui/icons"
 import { Kbd } from "@envoyos/tide-ui/kbd"
 import { toast } from "@envoyos/tide-ui/toast"
 import { formatShortcut } from "@ui-sdk/core/shortcuts"
-import { FolderIcon, SearchIcon } from "lucide-react"
 
 import { PROJECTS } from "../../docs/samples/team.ts"
 

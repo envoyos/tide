@@ -29,7 +29,7 @@ export function ConversationScreen({ id }: { readonly id: ConversationId }) {
   return (
     <section
       className={cn(
-        PAGE_WIDTH.column,
+        PAGE_WIDTH.full,
         "flex h-[calc(100dvh-env(safe-area-inset-top))] flex-col max-md:h-[calc(100dvh-env(safe-area-inset-top)-3.5rem-env(safe-area-inset-bottom))]"
       )}
     >

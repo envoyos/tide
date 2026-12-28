@@ -1,8 +1,15 @@
 import { useState } from "react"
 
+import {
+  AlignCenterIcon,
+  AlignLeftIcon,
+  AlignRightIcon,
+  BoldIcon,
+  ItalicIcon,
+  UnderlineIcon
+} from "@envoyos/tide-ui/icons"
 import { cn } from "@envoyos/tide-ui/lib/cn"
 import { ToggleGroup, ToggleGroupItem } from "@envoyos/tide-ui/toggle-group"
-import { AlignCenterIcon, AlignLeftIcon, AlignRightIcon, BoldIcon, ItalicIcon, UnderlineIcon } from "lucide-react"
 
 const ALIGN_CLASS = { left: "text-left", center: "text-center", right: "text-right" } as const
 

@@ -4,8 +4,9 @@
  * @since 0.0.1
  */
 import { accountColours } from "@envoyos/tide-domain/accounts/Account"
+import { CheckIcon } from "@envoyos/tide-ui/icons"
 import { cn } from "@envoyos/tide-ui/lib/cn"
-import { CheckIcon } from "lucide-react"
+import { SettingsRow } from "@envoyos/tide-ui/tide/settings/settings-section"
 import { type ChangeEvent, useCallback, useMemo, useState } from "react"
 
 function Swatch({ colour, name, checked, group, onPick }: {
@@ -19,7 +20,7 @@ function Swatch({ colour, name, checked, group, onPick }: {
   const change = useCallback((event: ChangeEvent<HTMLInputElement>) => onPick(event.target.value), [onPick])
 
   return (
-    <label className="relative grid size-9 cursor-pointer place-items-center rounded-full" title={name}>
+    <label className="relative grid size-8 cursor-pointer place-items-center rounded-full" title={name}>
       <input
         type="radio"
         name={group}
@@ -32,12 +33,12 @@ function Swatch({ colour, name, checked, group, onPick }: {
       <span
         style={style}
         className={cn(
-          "pointer-events-none grid size-7 place-items-center rounded-full text-white",
+          "pointer-events-none grid size-6 place-items-center rounded-full text-white",
           "peer-focus-visible:shadow-focus",
           checked ? "ring-2 ring-fg ring-offset-2 ring-offset-popover" : "peer-hover:opacity-85"
         )}
       >
-        {checked ? <CheckIcon aria-hidden="true" className="size-4" strokeWidth={3} /> : null}
+        {checked ? <CheckIcon aria-hidden="true" className="size-3.5" /> : null}
       </span>
     </label>
   )
@@ -59,9 +60,9 @@ export function ColourField({ value, onChange, name }: {
   const [custom] = useState(() => accountColours.some((colour) => colour.value === value) ? null : value)
 
   return (
-    <fieldset className="flex min-w-0 flex-col gap-1.5">
-      <legend className="mb-1.5 text-sm leading-5 font-medium text-fg-muted">Color</legend>
-      <div className="flex flex-wrap gap-0.5">
+    <SettingsRow title="Color" stack>
+      <fieldset className="flex min-w-0 flex-wrap sm:-me-1">
+        <legend className="sr-only">Color</legend>
         {custom && (
           <Swatch colour={custom} name="Original color" checked={custom === value} group={name} onPick={onChange} />
         )}
@@ -75,7 +76,7 @@ export function ColourField({ value, onChange, name }: {
             onPick={onChange}
           />
         ))}
-      </div>
-    </fieldset>
+      </fieldset>
+    </SettingsRow>
   )
 }

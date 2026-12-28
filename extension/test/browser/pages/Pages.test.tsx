@@ -126,7 +126,7 @@ describe("pairing", () => {
   it.live("the background fails: says so, and the code can be tried again", () =>
     Effect.gen(function*() {
       yield* show(<Popup />, { status: unpaired, pair: () => FAILED })
-      const pair = yield* button("Pair")
+      const pair = yield* button("Connect")
       yield* type("ABCD-2345", "ABCD-2345")
       yield* eventually(() => assert.isFalse(pair.disabled))
 
@@ -139,7 +139,7 @@ describe("pairing", () => {
   it.live("asks to reach tide's address within the click itself; not allowed: the code isn't sent", () =>
     Effect.gen(function*() {
       const { sent } = yield* show(<Popup />, { status: unpaired })
-      const pair = yield* button("Pair")
+      const pair = yield* button("Connect")
       yield* type("ABCD-2345", "ABCD-2345")
       yield* eventually(() => assert.isFalse(pair.disabled))
       let clicking = false
@@ -157,27 +157,29 @@ describe("pairing", () => {
       pair.click()
       clicking = false
 
-      yield* shows("The extension needs to reach tide at this address.")
+      yield* shows("Your browser has to let the extension reach tide.")
       assert.isTrue(askedWhileClicking)
       assert.notInclude(sent, "pair")
     }))
 })
 
 describe("options", () => {
-  it.live("paired: the pairing form waits for Pair again", () =>
+  it.live("paired: the pairing form waits for Connect again", () =>
     Effect.gen(function*() {
       const paired = { ...STATUS, identity: { deviceName: "Chrome on macOS", userName: "Owner" } }
       yield* show(<Options />, { status: () => ({ ok: true, value: paired }) })
-      yield* shows("Paired as Chrome on macOS for Owner.")
-      assert.notInclude(document.body.innerText, "Pairing code")
+      yield* shows("Connected as Chrome on macOS for Owner.")
+      assert.notInclude(document.body.innerText, "In tide: Settings, Extension, Use a code instead.")
 
-      const again = yield* button("Pair again")
+      const again = yield* button("Connect again")
       again.click()
-      yield* shows("Pairing code")
+      yield* shows("In tide: Settings, Extension, Use a code instead.")
 
       const cancel = yield* button("Cancel")
       cancel.click()
-      yield* eventually(() => assert.notInclude(document.body.innerText, "Pairing code"))
+      yield* eventually(() =>
+        assert.notInclude(document.body.innerText, "In tide: Settings, Extension, Use a code instead.")
+      )
     }))
 
   it.live("Clear fails in the background: says so and stays open", () =>

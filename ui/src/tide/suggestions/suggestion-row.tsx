@@ -5,6 +5,7 @@ import { textOf } from "@envoyos/tide-domain/suggestions/Draft"
 import { isOriginal, type SuggestionKind } from "@envoyos/tide-domain/suggestions/Kinds"
 import { effectiveDraft } from "@envoyos/tide-domain/suggestions/Lifecycle"
 import type { Suggestion } from "@envoyos/tide-domain/suggestions/Suggestion"
+import { motion, useReducedMotion } from "motion/react"
 import {
   AtSignIcon,
   ClapperboardIcon,
@@ -16,8 +17,7 @@ import {
   MessageSquareTextIcon,
   PenLineIcon,
   QuoteIcon
-} from "lucide-react"
-import { motion, useReducedMotion } from "motion/react"
+} from "../../icons.tsx"
 
 import { cn } from "../../lib/cn.ts"
 import { ease } from "../../lib/motion.ts"
@@ -26,20 +26,21 @@ import { ReplyBody } from "../replies/reply-row.tsx"
 import { composeUrl } from "./compose-url.ts"
 import type { PreviewImage } from "./draft-preview.tsx"
 import { Expiry } from "./expiry.tsx"
+import { KIND_WORDS } from "./kind-words.ts"
 import { OriginalBody } from "./original-row.tsx"
 import { type RowActionHandlers, RowActions, RowMoves } from "./row-actions.tsx"
 
 type Icon = ComponentType<SVGProps<SVGSVGElement>>
 
-const KIND: Readonly<Record<SuggestionKind, { readonly icon: Icon; readonly words: string }>> = {
-  reply: { icon: MessageCircleIcon, words: "Reply" },
-  mentionReply: { icon: AtSignIcon, words: "Reply to a mention" },
-  post: { icon: PenLineIcon, words: "Post" },
-  thread: { icon: ListOrderedIcon, words: "Thread" },
-  quote: { icon: QuoteIcon, words: "Quote" },
-  article: { icon: FileTextIcon, words: "Article" },
-  videoIdea: { icon: ClapperboardIcon, words: "Video idea" },
-  visual: { icon: ImageIcon, words: "Visual" }
+const KIND_ICONS: Readonly<Record<SuggestionKind, Icon>> = {
+  reply: MessageCircleIcon,
+  mentionReply: AtSignIcon,
+  post: PenLineIcon,
+  thread: ListOrderedIcon,
+  quote: QuoteIcon,
+  article: FileTextIcon,
+  videoIdea: ClapperboardIcon,
+  visual: ImageIcon
 }
 
 const PRIORITY: Readonly<Record<Suggestion["priority"], string | null>> = { now: "Now", today: "Today", week: null }
@@ -108,15 +109,15 @@ export function SuggestionRow({
   className
 }: SuggestionRowProps) {
   const reduced = useReducedMotion() ?? false
-  const kind = KIND[suggestion.kind]
-  const KindIcon = kind.icon
+  const kind = KIND_WORDS[suggestion.kind]
+  const KindIcon = KIND_ICONS[suggestion.kind]
   const priority = PRIORITY[suggestion.priority]
   const text = useMemo(() => textOf(effectiveDraft(suggestion)), [suggestion])
   const href = composeUrl(suggestion.kind, text, suggestion.targetPostId)
   const withdrawn = suggestion.status === "withdrawn" ? WITHDRAWN : undefined
   const label = suggestion.kind === "reply" && target?.author != null
     ? `A reply to @${target.author.handle} for @${account.handle}`
-    : `${kind.words} for @${account.handle}`
+    : `${kind} for @${account.handle}`
 
   return (
     <motion.article
@@ -146,8 +147,8 @@ export function SuggestionRow({
         />
         <p className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 pe-10 text-[13px] leading-[18px] font-medium text-fg-muted">
           <span className="inline-flex items-center gap-1.5">
-            <KindIcon aria-hidden="true" className="size-3.5 shrink-0" strokeWidth={2.25} />
-            {kind.words}
+            <KindIcon aria-hidden="true" className="size-3.5 shrink-0" />
+            {kind}
           </span>
           <span className="flex min-w-0 shrink items-center gap-1 font-normal">
             <AccountAvatar account={account} size="xs" className="size-4" />

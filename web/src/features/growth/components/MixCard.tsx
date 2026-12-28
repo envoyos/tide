@@ -4,12 +4,12 @@
  * @since 0.0.1
  */
 import { FeedMix } from "@envoyos/tide-domain/feeds/Feeds"
+import { AppWindowIcon } from "@envoyos/tide-ui/icons"
 import { Skeleton } from "@envoyos/tide-ui/skeleton"
 import { ShareBar } from "@envoyos/tide-ui/tide/charts/share-bar"
 import { Figure } from "@envoyos/tide-ui/tide/figure"
 import { LoadProblem } from "@envoyos/tide-ui/tide/load-problem"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
-import { AppWindowIcon } from "lucide-react"
 import { useCallback } from "react"
 
 import { appName } from "../../../lib/session/identity.ts"

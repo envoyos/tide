@@ -4,12 +4,12 @@
  * @since 0.0.1
  */
 import { TrendSeen } from "@envoyos/tide-domain/feeds/Feeds"
+import { TrendingUpIcon } from "@envoyos/tide-ui/icons"
 import { Skeleton } from "@envoyos/tide-ui/skeleton"
 import { TrendLanes } from "@envoyos/tide-ui/tide/feed/trend-lanes"
 import { LoadProblem } from "@envoyos/tide-ui/tide/load-problem"
 import * as DateTime from "effect/DateTime"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
-import { TrendingUpIcon } from "lucide-react"
 import { useCallback } from "react"
 
 import { lanesOf, ticksOf } from "../model/trends.ts"

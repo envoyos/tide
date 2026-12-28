@@ -1,4 +1,4 @@
-import { RotateCwIcon } from "lucide-react"
+import { RotateCwIcon } from "../icons.tsx"
 
 import { Button } from "../button.tsx"
 import { cn } from "../lib/cn.ts"

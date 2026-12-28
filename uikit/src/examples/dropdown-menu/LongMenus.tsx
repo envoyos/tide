@@ -10,8 +10,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger
 } from "@envoyos/tide-ui/dropdown-menu"
+import { BuildingIcon, ChevronsUpDownIcon, PlusIcon } from "@envoyos/tide-ui/icons"
 import { toast } from "@envoyos/tide-ui/toast"
-import { BuildingIcon, ChevronsUpDownIcon, PlusIcon } from "lucide-react"
 
 const PLUS = <PlusIcon aria-hidden="true" />
 

@@ -1,6 +1,6 @@
 import { Button } from "@envoyos/tide-ui/button"
+import { UsersIcon } from "@envoyos/tide-ui/icons"
 import { toast } from "@envoyos/tide-ui/toast"
-import { UsersIcon } from "lucide-react"
 
 const burst = () => {
   toast("Leah Moreno joined the workspace")

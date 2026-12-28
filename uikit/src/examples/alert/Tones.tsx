@@ -2,7 +2,7 @@ import { useCallback, useMemo, useState } from "react"
 
 import { Alert, type AlertProps } from "@envoyos/tide-ui/alert"
 import { Button } from "@envoyos/tide-ui/button"
-import { RotateCcwIcon, XIcon } from "lucide-react"
+import { RotateCcwIcon, XIcon } from "@envoyos/tide-ui/icons"
 
 interface Notice {
   readonly id: string

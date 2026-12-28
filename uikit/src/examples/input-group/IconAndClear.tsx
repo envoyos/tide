@@ -1,8 +1,8 @@
 import { useCallback, useMemo, useState } from "react"
 
+import { FolderIcon, SearchIcon } from "@envoyos/tide-ui/icons"
 import { InputClear, InputGroup, InputGroupInput, InputIcon } from "@envoyos/tide-ui/input"
 import { Item, ItemGroup } from "@envoyos/tide-ui/item"
-import { FolderIcon, SearchIcon } from "lucide-react"
 
 import { PROJECTS } from "../../docs/samples/team.ts"
 

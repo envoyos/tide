@@ -1,6 +1,6 @@
 import type { ComponentProps, ReactNode } from "react"
 
-import { ArrowUpIcon, ChevronRightIcon } from "lucide-react"
+import { ArrowUpIcon, ChevronRightIcon } from "./icons.tsx"
 
 import { cn } from "./lib/cn.ts"
 
@@ -54,7 +54,7 @@ export function GroupedListRow({
       {value ? <span className="max-w-[50%] shrink-0 truncate text-[15px] text-fg-muted tabular">{value}</span> : null}
       {trailing}
       {onPress ?
-        <ChevronRightIcon aria-hidden="true" className="size-4 shrink-0 text-icon" strokeWidth={2} /> :
+        <ChevronRightIcon aria-hidden="true" className="size-4 shrink-0 text-icon" /> :
         null}
     </>
   )
@@ -200,8 +200,7 @@ export function TableHead({ className, sort, onSort, numeric = false, children, 
             {children}
             <ArrowUpIcon
               aria-hidden="true"
-              strokeWidth={2.6}
-              className="size-3 opacity-0 transition-[rotate,opacity] duration-300 ease-swift group-hover/sort:opacity-50 group-data-[sort=ascending]/sort:opacity-100 group-data-[sort=descending]/sort:rotate-180 group-data-[sort=descending]/sort:opacity-100 motion-reduce:transition-none"
+              className="size-3.5 opacity-0 transition-[rotate,opacity] duration-300 ease-swift group-hover/sort:opacity-50 group-data-[sort=ascending]/sort:opacity-100 group-data-[sort=descending]/sort:rotate-180 group-data-[sort=descending]/sort:opacity-100 motion-reduce:transition-none"
             />
           </button>
         ) :

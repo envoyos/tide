@@ -1,5 +1,5 @@
+import { InfoIcon } from "@envoyos/tide-ui/icons"
 import { Popover, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigger } from "@envoyos/tide-ui/popover"
-import { InfoIcon } from "lucide-react"
 
 export default function WithArrow() {
   return (

@@ -10,7 +10,7 @@ import {
   PopoverTrigger as PopoverTriggerPrimitive
 } from "@ui-sdk/react/popover"
 import type { VariantProps } from "class-variance-authority"
-import { XIcon } from "lucide-react"
+import { XIcon } from "./icons.tsx"
 
 import { buttonVariants } from "./button.tsx"
 import { cn } from "./lib/cn.ts"
@@ -99,7 +99,7 @@ export function PopoverContent({
             aria-label="Close"
             className={cn(iconCloseButton, "top-2 right-2 size-7")}
           >
-            <XIcon aria-hidden="true" className="size-3.5" strokeWidth={2.25} />
+            <XIcon aria-hidden="true" className="size-3.5" />
           </PopoverClosePrimitive>
         ) :
         null}

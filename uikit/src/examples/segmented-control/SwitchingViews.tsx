@@ -1,9 +1,9 @@
 import { type ReactNode, useCallback, useState } from "react"
 
 import { Avatar } from "@envoyos/tide-ui/avatar"
+import { ActivityIcon, LayoutDashboardIcon, UsersIcon } from "@envoyos/tide-ui/icons"
 import { MorphHeight, MorphSwap } from "@envoyos/tide-ui/morph"
 import { SegmentedControl, SegmentedControlItem } from "@envoyos/tide-ui/segmented-control"
-import { ActivityIcon, LayoutDashboardIcon, UsersIcon } from "lucide-react"
 
 import { avatar, type Member, TEAM, teamMember } from "../../docs/samples/team.ts"
 

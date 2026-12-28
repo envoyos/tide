@@ -1,7 +1,7 @@
 import type { ComponentProps, ReactNode } from "react"
 
 import { cva, type VariantProps } from "class-variance-authority"
-import { CircleAlertIcon, CircleCheckIcon, InfoIcon, TriangleAlertIcon } from "lucide-react"
+import { CircleAlertIcon, CircleCheckIcon, InfoIcon, TriangleAlertIcon } from "./icons.tsx"
 
 import { cn } from "./lib/cn.ts"
 
@@ -58,8 +58,8 @@ export function Alert({ tone, title, icon, action, className, children, ...props
       className={cn(alertVariants({ tone }), className)}
     >
       {icon === false ? null : (
-        <span data-slot="alert-icon" className="mt-px shrink-0 [&_svg]:size-[18px]">
-          {icon ?? <Icon aria-hidden="true" strokeWidth={2.2} />}
+        <span data-slot="alert-icon" className="mt-px shrink-0 [&_svg]:size-4">
+          {icon ?? <Icon aria-hidden="true" />}
         </span>
       )}
       <div className="flex min-w-[min(100%,10rem)] flex-1 basis-0 flex-col gap-0.5">

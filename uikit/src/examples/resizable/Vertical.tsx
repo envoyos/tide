@@ -1,8 +1,8 @@
 import { useCallback, useState } from "react"
 
 import { Button } from "@envoyos/tide-ui/button"
+import { PlayIcon, TerminalIcon } from "@envoyos/tide-ui/icons"
 import { Resizable, ResizableHandle, ResizablePanel } from "@envoyos/tide-ui/resizable"
-import { PlayIcon, TerminalIcon } from "lucide-react"
 
 const BUILD_LOG = [
   "Resolving 318 modules",

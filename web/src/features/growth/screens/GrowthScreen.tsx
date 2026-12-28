@@ -4,7 +4,10 @@
  * @since 0.0.1
  */
 import { useAtomRefresh, useAtomValue } from "@effect/atom-react/Hooks"
+import { ChoiceSelect } from "@envoyos/tide-ui/choice-select"
 import { Empty } from "@envoyos/tide-ui/empty"
+import { zoneName } from "@envoyos/tide-ui/format"
+import { ClockIcon, TrendingUpIcon } from "@envoyos/tide-ui/icons"
 import { SegmentedControl, SegmentedControlItem } from "@envoyos/tide-ui/segmented-control"
 import { Skeleton } from "@envoyos/tide-ui/skeleton"
 import { TimeChart } from "@envoyos/tide-ui/tide/charts/time-chart"
@@ -12,13 +15,11 @@ import { WeekHeatmap } from "@envoyos/tide-ui/tide/charts/week-heatmap"
 import { StatTile } from "@envoyos/tide-ui/tide/growth/stat-tile"
 import { LoadProblem } from "@envoyos/tide-ui/tide/load-problem"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
-import { ClockIcon, TrendingUpIcon } from "lucide-react"
 import { type ReactNode, useCallback, useId, useMemo } from "react"
 
 import { scopedAccountsAtom } from "../../../atoms/accounts.ts"
 import { settingsAtom } from "../../../atoms/settings.ts"
 import { CaptureSetup } from "../../../components/CaptureSetup.tsx"
-import { ChoiceSelect } from "../../../components/ChoiceSelect.tsx"
 import { useNow } from "../../../hooks/useNow.ts"
 import { scopedGrowthAtom } from "../atoms/growth.ts"
 import { CardEmpty } from "../components/CardEmpty.tsx"
@@ -188,8 +189,8 @@ export function GrowthScreen(
 }
 
 const dayFormat = (timeZone: string) =>
-  new Intl.DateTimeFormat("en-GB", { timeZone, weekday: "short", day: "numeric", month: "short" })
-const tickFormat = (timeZone: string) => new Intl.DateTimeFormat("en-GB", { timeZone, day: "numeric", month: "short" })
+  new Intl.DateTimeFormat("en-US", { timeZone, weekday: "short", day: "numeric", month: "short" })
+const tickFormat = (timeZone: string) => new Intl.DateTimeFormat("en-US", { timeZone, day: "numeric", month: "short" })
 
 function GrowthBody(
   { view, days, timeZone }: { readonly view: GrowthView; readonly days: RangeDays; readonly timeZone: string }
@@ -268,7 +269,7 @@ function GrowthBody(
 
         <Section
           title="Best times"
-          line={`Likes by hour over 28 days in ${timeZone}`}
+          line={`Likes by hour over 28 days in ${zoneName(timeZone)}`}
         >
           {view.week.slots.length === 0 ?
             (

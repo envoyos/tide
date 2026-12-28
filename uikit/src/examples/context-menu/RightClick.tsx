@@ -24,7 +24,6 @@ import {
   ContextMenuSubTrigger,
   ContextMenuTrigger
 } from "@envoyos/tide-ui/context-menu"
-import { toast } from "@envoyos/tide-ui/toast"
 import {
   BellIcon,
   BellOffIcon,
@@ -36,7 +35,8 @@ import {
   QrCodeIcon,
   Share2Icon,
   Trash2Icon
-} from "lucide-react"
+} from "@envoyos/tide-ui/icons"
+import { toast } from "@envoyos/tide-ui/toast"
 
 const PLUS = <PlusIcon aria-hidden="true" />
 const COPY = <CopyIcon aria-hidden="true" />

@@ -2,8 +2,8 @@ import { useCallback, useState } from "react"
 
 import { Button } from "@envoyos/tide-ui/button"
 import { RadialGauge } from "@envoyos/tide-ui/donut-chart"
+import { PlusIcon, Trash2Icon } from "@envoyos/tide-ui/icons"
 import { toast } from "@envoyos/tide-ui/toast"
-import { PlusIcon, Trash2Icon } from "lucide-react"
 
 const formatCount = (value: number) => value.toLocaleString()
 const formatPercent = (value: number) => `${value}%`

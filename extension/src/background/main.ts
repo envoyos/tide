@@ -15,6 +15,8 @@ import { Archive } from "../archive/Archive.ts"
 import { eraseOldTokens, onSettingsChanged, SettingsStore } from "../platform/Settings.ts"
 import { ASK_PORT } from "../protocol/Overlay.ts"
 import { answer, converse, originOf } from "./Answers.ts"
+import { logDefect } from "./Defects.ts"
+import { joinOpenTabs } from "./OpenTabs.ts"
 import { Overlay } from "./Overlay.ts"
 import { Queue } from "./Queue.ts"
 import { Recorder } from "./Recorder.ts"
@@ -24,6 +26,18 @@ import { Uploader } from "./Uploader.ts"
 
 const ALARM = "sync"
 
+// Part of every service worker. TypeScript's page types, which the rest of the extension needs, leave it out.
+declare const skipWaiting: () => Promise<void>
+
+// After an update, a message sent as the browser starts wakes the last build's worker, whose file is gone. This one
+// would wait behind it until the next restart, with nothing to answer the popup or X. It takes over at once.
+self.addEventListener("install", () => {
+  // Not on the runtime below, which opens the storage first.
+  Effect.runFork(
+    Effect.catchCause(Effect.tryPromise(() => skipWaiting()), logDefect("The background couldn't take over"))
+  )
+})
+
 const runtime = ManagedRuntime.make(
   Layer.merge(Recorder.layer, Overlay.layer).pipe(
     Layer.provideMerge(Layer.merge(Uploader.layer, Layer.merge(Archive.layer, Tally.layer))),
@@ -32,11 +46,11 @@ const runtime = ManagedRuntime.make(
   )
 )
 
-// Runs an event's work. No one waits for it, so what it fails with is logged here.
+// Runs an event's work. No one waits for it: a defect is logged here, and the popup says what failed for a known reason.
 const run = <E>(
   event: string,
   work: Effect.Effect<unknown, E, ManagedRuntime.ManagedRuntime.Services<typeof runtime>>
-) => runtime.runFork(Effect.catchCause(work, (cause) => Effect.logError(`The background failed on ${event}`, cause)))
+) => runtime.runFork(Effect.catchCause(work, logDefect(`The background failed on ${event}`)))
 
 const sweep = Effect.flatMap(Recorder, (recorder) => recorder.sweep)
 
@@ -50,7 +64,8 @@ run(
 // Nothing more to do: being listened to is what starts the worker with the browser.
 chrome.runtime.onStartup.addListener(() => {})
 
-chrome.runtime.onInstalled.addListener(() => {
+chrome.runtime.onInstalled.addListener(({ reason }) => {
+  if (reason === "install" || reason === "update") run("joining open tabs", joinOpenTabs(reason))
   run(
     "install",
     Effect.gen(function*() {
@@ -83,7 +98,8 @@ chrome.runtime.onConnect.addListener((port) => {
 
   // The panel closing its port stops the answer.
   const closed = new AbortController()
-  port.onDisconnect.addListener(() => closed.abort())
+  // Reading the reason tells Chrome it was seen: the page going into the back-forward cache is one, and no error.
+  port.onDisconnect.addListener(() => closed.abort(chrome.runtime.lastError))
 
   const start = (turn: unknown) => {
     port.onMessage.removeListener(start)

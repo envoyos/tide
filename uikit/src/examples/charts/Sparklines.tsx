@@ -1,5 +1,5 @@
 import { type ChartColor, Sparkline } from "@envoyos/tide-ui/chart"
-import { LogOutIcon, type LucideIcon, MousePointerClickIcon, UserPlusIcon, UsersIcon } from "lucide-react"
+import { LogOutIcon, type LucideIcon, MousePointerClickIcon, UserPlusIcon, UsersIcon } from "@envoyos/tide-ui/icons"
 
 import { TRAFFIC } from "../../docs/samples/team.ts"
 

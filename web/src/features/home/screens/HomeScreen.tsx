@@ -1,88 +1,78 @@
 /**
- * The Home page: today's date, each account at a glance, conversations waiting and what is scheduled next.
+ * The Home page: what to review, who waits for a reply, what is scheduled next and how each account grows.
  * @stability unstable
  * @since 0.0.1
  */
-import { TZDate } from "@date-fns/tz"
 import { useAtomRefresh, useAtomValue } from "@effect/atom-react/Hooks"
 import type { Account } from "@envoyos/tide-domain/accounts/Account"
 import { UPCOMING } from "@envoyos/tide-domain/api/SuggestionsApi"
-import { textOf } from "@envoyos/tide-domain/suggestions/Draft"
-import { effectiveDraft } from "@envoyos/tide-domain/suggestions/Lifecycle"
 import { Empty } from "@envoyos/tide-ui/empty"
 import { useFormat } from "@envoyos/tide-ui/format-provider"
+import { UsersIcon } from "@envoyos/tide-ui/icons"
+import { Item, ItemGroup } from "@envoyos/tide-ui/item"
 import { Skeleton } from "@envoyos/tide-ui/skeleton"
-import { AccountAvatar } from "@envoyos/tide-ui/tide/account-avatar"
 import { LoadProblem } from "@envoyos/tide-ui/tide/load-problem"
-import { Link } from "@tanstack/react-router"
-import { isSameDay } from "date-fns"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
-import { CalendarDaysIcon, ChevronRightIcon, InboxIcon, MessageCircleIcon, UsersIcon } from "lucide-react"
-import { useMemo } from "react"
 
 import { accountOverviewsAtom, accountsAtom, scopedAccountsAtom } from "../../../atoms/accounts.ts"
 import { settingsAtom } from "../../../atoms/settings.ts"
 import { scopedWaitingAtom, waitingKey } from "../../../atoms/waiting.ts"
 import { CaptureSetup } from "../../../components/CaptureSetup.tsx"
-import { deferred } from "../../../components/Deferred.tsx"
 import { Page } from "../../../components/layout/Page.tsx"
-import { SAMPLE_ACCOUNTS } from "../../../components/skeletonSamples.ts"
 import { useAccountRefs } from "../../../hooks/useAccountRef.ts"
 import { useNow } from "../../../hooks/useNow.ts"
 import { scopedSummariesAtom } from "../atoms/home.ts"
-import { Conversation } from "../components/Conversation.tsx"
+import { AccountsGlance } from "../components/AccountsGlance.tsx"
+import { ComingUp } from "../components/ComingUp.tsx"
+import { HomeSection } from "../components/HomeSection.tsx"
+import { ReviewNext } from "../components/ReviewNext.tsx"
+import { WaitingRow } from "../components/WaitingRow.tsx"
 import { inOrder } from "../model/home.ts"
 
-const Sparkline = deferred(() => import("@envoyos/tide-ui/chart").then((module) => module.Sparkline))
+const WAITING = 5
+const COLUMNS =
+  "grid min-w-0 grid-cols-[minmax(0,1fr)] items-start gap-x-8 gap-y-7 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_380px]"
+const COLUMN = "grid min-w-0 grid-cols-[minmax(0,1fr)] gap-7"
+
 const users = <UsersIcon />
 const loadingDate = (
   <Skeleton loading>
     <span>Wednesday, September 16</span>
   </Skeleton>
 )
-const loadingConversations = (
-  <Skeleton loading label="Loading conversations">
-    <div>
-      {[1, 2, 3, 4].map((key) => (
-        <div key={key} className="grid gap-1 py-3">
-          <div className="flex items-center gap-2">
-            <span className="size-9 rounded-full bg-bg-3" />Display name @account
-          </div>
-          <div className="ml-[46px] grid gap-1 text-[15px] leading-[21px]">
-            <p>Which permissions did you set for the first payment?</p>
-            <div className="flex h-8 items-center justify-between text-[13px]">
-              <span>@account</span>
-              <span>Ask about this post</span>
-            </div>
-          </div>
-        </div>
+const loadingRows = (label: string, rows: number) => (
+  <Skeleton loading label={label}>
+    <ItemGroup>
+      {Array.from({ length: rows }, (_, key) => (
+        <Item
+          key={key}
+          media={<span className="size-9 rounded-full bg-bg-3" />}
+          title="Display name"
+          description="Which permissions did you set for the first payment?"
+        />
       ))}
-    </div>
+    </ItemGroup>
   </Skeleton>
 )
-const loadingSchedule = (
-  <Skeleton loading label="Loading upcoming posts">
-    <div>
-      <p className="pb-1 pt-4 text-sm">Wednesday, Sep 16</p>
-      {[1, 2, 3, 4].map((key) => (
-        <div key={key} className="flex gap-3 py-4 text-sm">
-          <span>12:30</span>
-          <div className="grid gap-1.5">
-            <span className="leading-7">@account</span>
-            <p className="line-clamp-3 text-[15px] leading-[21px]">
-              A closer look at the permissions we set when an agent needs to pay a new recipient for the first time.
-            </p>
-          </div>
-        </div>
-      ))}
+const LOADING = (
+  <div className={COLUMNS}>
+    <div className={COLUMN}>
+      {loadingRows("Loading suggestions", 2)}
+      {loadingRows("Loading conversations", WAITING)}
     </div>
-  </Skeleton>
+    <div className={COLUMN}>
+      {loadingRows("Loading scheduled posts", 3)}
+      {loadingRows("Loading accounts", 2)}
+    </div>
+  </div>
 )
-const link =
-  "inline-flex min-h-10 items-center gap-1 rounded-sm text-sm font-medium text-accent-700 hover:underline focus-ring"
+
+const Nothing = ({ children }: { readonly children: string }) => (
+  <p className="rounded-xl bg-field px-4 py-5 text-[15px] leading-5 text-fg-muted">{children}</p>
+)
 
 /**
- * Home. Dates follow the owner's time zone and refresh every 30 seconds. Shows a skeleton with sample accounts
+ * Home. Dates follow the owner's time zone and refresh every 30 seconds. Shows a skeleton
  * while accounts or settings load, a retryable problem when either fails, and the capture setup until the
  * extension adds a first account.
  * @stability unstable
@@ -96,258 +86,117 @@ export function HomeScreen() {
   const retrySettings = useAtomRefresh(settingsAtom)
   const now = useNow(30_000)
   const format = useFormat()
-  const date = AsyncResult.isSuccess(settings) ? new TZDate(now, settings.value.timeZone) : undefined
 
   return (
     <Page
       title="Home"
-      width="fill"
-      sub={date
+      sub={AsyncResult.isSuccess(settings)
         ? format.date(now, { weekday: true, width: "long" })
         : AsyncResult.isFailure(settings)
         ? undefined
         : loadingDate}
     >
       {AsyncResult.isFailure(accounts) || AsyncResult.isFailure(settings) ?
-        (
-          <section className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3">
-            <AccountsHeader review={undefined} />
-            {AsyncResult.isFailure(accounts) ?
-              <LoadProblem onRetry={retryAccounts}>Couldn't load your accounts.</LoadProblem> :
-              <LoadProblem onRetry={retrySettings}>Couldn't load your settings.</LoadProblem>}
-          </section>
-        ) :
-        !AsyncResult.isSuccess(accounts) || !date ?
-        (
-          <Overview
-            date={date ?? new TZDate(now, "UTC")}
-            accounts={AsyncResult.isSuccess(accounts) ? accounts.value : SAMPLE_ACCOUNTS}
-            pending
-          />
-        ) :
+        AsyncResult.isFailure(accounts) ?
+          <LoadProblem onRetry={retryAccounts}>Couldn't load your accounts.</LoadProblem> :
+          <LoadProblem onRetry={retrySettings}>Couldn't load your settings.</LoadProblem> :
+        !AsyncResult.isSuccess(accounts) || !AsyncResult.isSuccess(settings) ?
+        LOADING :
         accounts.value.length === 0 ?
         (
           <Empty
             icon={users}
             title="No X accounts yet"
             actions={<CaptureSetup />}
-            description="Pair the extension, then visit X while signed in. Your first capture adds the account here."
+            description="Connect the extension, then open X. Your account shows up here."
           />
         ) :
-        <Overview date={date} accounts={accounts.value} />}
+        <Overview now={now} accounts={accounts.value} />}
     </Page>
   )
 }
 
-/** The accounts' heading with the way to Growth and Suggestions: in place whether the accounts load or not. */
-function AccountsHeader({ review }: { readonly review: number | undefined }) {
-  return (
-    <div className="flex flex-wrap items-center justify-between gap-x-4">
-      <h2 className="text-lg font-bold max-sm:sr-only">Your accounts</h2>
-      <div className="flex items-center gap-4 max-sm:w-full max-sm:justify-between">
-        <Link to="/growth" className={link}>
-          Growth <ChevronRightIcon className="size-4" />
-        </Link>
-        <Link
-          to="/suggestions"
-          className="inline-flex min-h-9 min-w-44 items-center justify-center gap-2 rounded-full bg-ink px-4 text-sm font-bold text-on-ink hover:opacity-90 focus-ring"
-        >
-          <InboxIcon className="size-4" />Suggestions{review ? ` (${review})` : ""}
-        </Link>
-      </div>
-    </div>
-  )
-}
-
-function Overview(
-  { date, accounts, pending = false }: {
-    readonly pending?: boolean
-    readonly date: TZDate
-    readonly accounts: ReadonlyArray<Account>
-  }
-) {
+function Overview({ accounts, now }: { readonly accounts: ReadonlyArray<Account>; readonly now: number }) {
   const refs = useAccountRefs(accounts)
-  const profiles = useAtomValue(accountOverviewsAtom)
+  const overviews = useAtomValue(accountOverviewsAtom)
   const waiting = useAtomValue(scopedWaitingAtom)
   const summaries = useAtomValue(scopedSummariesAtom)
-  const retryProfiles = useAtomRefresh(accountOverviewsAtom)
+  const retryOverviews = useAtomRefresh(accountOverviewsAtom)
   const retryWaiting = useAtomRefresh(scopedWaitingAtom)
   const retrySummaries = useAtomRefresh(scopedSummariesAtom)
-  const now = date.getTime()
-  const format = useFormat()
+
   const summary = AsyncResult.isSuccess(summaries) ? [...summaries.value.values()] : undefined
-  const review = summary?.reduce((sum, each) => sum + each.review, 0)
-  const first = summary && inOrder(summary.flatMap((each) => each.next ?? []), "priority")[0]
-  const rows = useMemo(() =>
-    accounts.map((account) => {
-      const overview = AsyncResult.isSuccess(profiles)
-        ? profiles.value.find((each) => each.account.id === account.id)
-        : undefined
-      return {
-        account,
-        overview,
-        history: overview?.followerHistory.map((point) => point.followers) ?? [],
-        search: { account: account.id }
-      }
-    }), [profiles, accounts])
-  const zone = date.timeZone
-  const upcoming = summary ?
-    summary.flatMap((each) => each.upcoming).flatMap((item) => {
-      if (!item.scheduledAt || item.scheduledAt.epochMilliseconds < now) return []
+  const next = summary && inOrder(summary.flatMap((each) => each.next ?? []), "priority")
+  const upcoming = summary?.flatMap((each) => each.upcoming).flatMap((item) => {
+    const at = item.scheduledAt?.epochMilliseconds
 
-      const at = new TZDate(item.scheduledAt.epochMilliseconds, zone)
+    return at === undefined || at < now ? [] : [{ item, at }]
+  }).toSorted((a, b) => a.at - b.at).slice(0, UPCOMING)
 
-      return [{ item, at, search: { week: format.dayKey(at), view: "day" as const } }]
-    }).toSorted((a, b) => a.at.getTime() - b.at.getTime()).slice(0, UPCOMING) :
-    undefined
   return (
-    <div className="grid min-w-0 gap-7">
-      <section className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3">
-        <AccountsHeader review={review} />
-        {first && (
-          <Link
-            to="/suggestions"
-            search={{ order: "priority", show: "all" }}
-            className="block truncate text-sm text-fg-muted focus-ring"
-          >
-            Review next: {textOf(effectiveDraft(first))}
-          </Link>
-        )}
-        {AsyncResult.isFailure(profiles) &&
-          <LoadProblem onRetry={retryProfiles}>Couldn't load account activity.</LoadProblem>}
-        <Skeleton loading={pending} label="Loading account activity">
-          <div className="grid min-w-0 gap-3 max-sm:flex max-sm:snap-x max-sm:snap-mandatory max-sm:overflow-x-auto max-sm:[scrollbar-width:none] sm:grid-cols-[repeat(auto-fit,minmax(min(100%,280px),1fr))]">
-            {rows.map(({ account, overview, history, search }) => {
-              const ref = refs.get(account.id)!
-              const followers = overview?.followers
-              const previous = overview?.followersWeekAgo
-              const change = followers != null && previous != null ? followers - previous : null
-              const count = AsyncResult.isSuccess(waiting)
-                ? waiting.value.filter((entry) => entry.accountId === account.id).length
-                : undefined
-              const suggestions = AsyncResult.isSuccess(summaries)
-                ? summaries.value.get(account.id)?.review
-                : undefined
-              return (
-                <article
-                  key={account.id}
-                  className="grid min-w-0 gap-4 rounded-2xl bg-bg-2 p-4 max-sm:w-[88%] max-sm:shrink-0 max-sm:snap-start max-sm:only:w-full sm:p-5"
-                >
-                  <div className="flex min-h-[2.45rem] min-w-0 items-center gap-3">
-                    <AccountAvatar account={ref} size="md" />
-                    <div className="min-w-0">
-                      <h3 className="truncate text-[15px] font-bold">{ref.name || "@" + account.handle}</h3>
-                      {ref.name && <p className="truncate text-[13px] text-fg-muted">@{account.handle}</p>}
-                    </div>
-                  </div>
-                  <div className="flex min-w-0 items-end justify-between gap-3">
-                    <div>
-                      <p className="text-[13px] text-fg-muted">Followers</p>
-                      <div className="flex items-baseline gap-2 tabular">
-                        <strong className="text-[28px] leading-9 tracking-tight">
-                          {followers == null ? "—" : format.number(followers)}
-                        </strong>
-                        {change !== null && (
-                          <span
-                            className={"text-[13px] font-medium " +
-                              (change > 0 ? "text-valid-fg" : change < 0 ? "text-danger-fg" : "text-fg-muted")}
-                          >
-                            {format.number(change, { signed: true })} in 7d
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                    {history.length > 1 && (
-                      <div className="w-2/5 min-w-0 max-w-52">
-                        <Sparkline values={history} height={48} label="Followers over 7 days" />
-                      </div>
-                    )}
-                  </div>
-                  <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] text-fg-muted">
-                    <Link
-                      className="inline-flex items-center gap-1.5 rounded-sm hover:text-accent-700 focus-ring"
-                      to="/people"
-                      search={search}
-                    >
-                      <MessageCircleIcon className="size-4" />
-                      <strong className="min-w-[1ch] text-fg tabular">{count}</strong> waiting
-                    </Link>
-                    <span className="inline-flex items-center gap-1.5">
-                      <InboxIcon className="size-4" />
-                      <strong className="min-w-[2ch] text-right text-fg tabular">{suggestions}</strong> to review
-                    </span>
-                  </div>
-                </article>
-              )
-            })}
-          </div>
-        </Skeleton>
-      </section>
-      <div className="grid min-w-0 items-start gap-8 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] xl:gap-14">
-        <section className="min-w-0">
-          <div className="flex items-center justify-between">
-            <h2 className="text-lg font-bold">Awaiting a reply</h2>
-            <Link className={link} to="/people">
-              People <ChevronRightIcon className="size-4" />
-            </Link>
-          </div>
+    <div className={COLUMNS}>
+      <div className={COLUMN}>
+        <HomeSection
+          title="To review"
+          count={summary?.reduce((sum, each) => sum + each.review, 0)}
+          more="All suggestions"
+          to="/suggestions"
+        >
+          {AsyncResult.isFailure(summaries) ?
+            <LoadProblem onRetry={retrySummaries}>Couldn't load your suggestions.</LoadProblem> :
+            next === undefined ?
+            loadingRows("Loading suggestions", accounts.length) :
+            next.length === 0 ?
+            <Nothing>Nothing to review.</Nothing> :
+            <ReviewNext suggestions={next} accounts={refs} />}
+        </HomeSection>
+        <HomeSection
+          title="Waiting for a reply"
+          count={AsyncResult.isSuccess(waiting) ? waiting.value.length : undefined}
+          more="All people"
+          to="/people"
+        >
           {AsyncResult.isFailure(waiting) ?
             <LoadProblem onRetry={retryWaiting}>Couldn't load conversations.</LoadProblem> :
-            pending || !AsyncResult.isSuccess(waiting) ?
-            loadingConversations :
+            !AsyncResult.isSuccess(waiting) ?
+            loadingRows("Loading conversations", WAITING) :
             waiting.value.length === 0 ?
-            <p className="py-4 text-fg-muted">No unanswered conversations.</p> :
-            waiting.value.slice(0, 4).map((entry) => (
-              <Conversation key={waitingKey(entry)} entry={entry} account={refs.get(entry.accountId)!} date={date} />
-            ))}
-        </section>
-        <section className="min-w-0">
-          <div className="flex items-center justify-between">
-            <h2 className="text-lg font-bold">Coming up</h2>
-            <Link className={link} to="/calendar">
-              Calendar <ChevronRightIcon className="size-4" />
-            </Link>
-          </div>
+            <Nothing>No one is waiting.</Nothing> :
+            (
+              <ItemGroup>
+                {waiting.value.slice(0, WAITING).map((entry) => (
+                  <WaitingRow
+                    key={waitingKey(entry)}
+                    entry={entry}
+                    to={accounts.length > 1 ? refs.get(entry.accountId)!.handle : null}
+                    now={now}
+                  />
+                ))}
+              </ItemGroup>
+            )}
+        </HomeSection>
+      </div>
+      <div className={COLUMN}>
+        <HomeSection title="Coming up" more="Calendar" to="/calendar">
           {AsyncResult.isFailure(summaries) ?
-            <LoadProblem onRetry={retrySummaries}>Couldn't load scheduled drafts.</LoadProblem> :
-            pending || !upcoming ?
-            loadingSchedule :
+            <LoadProblem onRetry={retrySummaries}>Couldn't load scheduled posts.</LoadProblem> :
+            upcoming === undefined ?
+            loadingRows("Loading scheduled posts", 3) :
             upcoming.length === 0 ?
-            <p className="py-4 text-fg-muted">No upcoming posts.</p> :
-            upcoming.map(({ item, at, search }, index) => {
-              const account = refs.get(item.accountId)!
-              const first = index === 0 || !isSameDay(at, upcoming[index - 1]!.at)
-
-              return (
-                <div key={item.id}>
-                  {first && (
-                    <h3 className="flex items-center gap-2 pb-1 pt-4 text-sm font-semibold text-fg-muted">
-                      <CalendarDaysIcon className="size-4" />
-                      {isSameDay(at, date) ? "Today" : format.date(at, { weekday: true, width: "long" })}
-                    </h3>
-                  )}
-                  <Link
-                    to="/calendar"
-                    search={search}
-                    className="group flex min-w-0 items-start gap-3 rounded-lg py-4 focus-ring"
-                  >
-                    <time dateTime={at.toISOString()} className="mt-1 shrink-0 text-sm font-semibold tabular">
-                      {format.time(at)}
-                    </time>
-                    <div className="grid min-w-0 flex-1 gap-1.5">
-                      <span className="flex items-center gap-2 text-sm font-medium text-fg-muted">
-                        <AccountAvatar account={account} size="sm" />@{account.handle}
-                      </span>
-                      <p className="line-clamp-3 text-[15px] leading-[21px] [overflow-wrap:anywhere] group-hover:underline">
-                        {textOf(effectiveDraft(item))}
-                      </p>
-                    </div>
-                    <ChevronRightIcon className="mt-1 size-4 shrink-0 text-icon group-hover:text-fg" />
-                  </Link>
-                </div>
-              )
-            })}
-        </section>
+            <Nothing>Nothing scheduled.</Nothing> :
+            <ComingUp posts={upcoming} accounts={refs} now={now} />}
+        </HomeSection>
+        <HomeSection title="Followers" more="Growth" to="/growth">
+          {AsyncResult.isFailure(overviews) ?
+            <LoadProblem onRetry={retryOverviews}>Couldn't load your followers.</LoadProblem> :
+            (
+              <AccountsGlance
+                accounts={accounts}
+                refs={refs}
+                overviews={AsyncResult.isSuccess(overviews) ? overviews.value : undefined}
+              />
+            )}
+        </HomeSection>
       </div>
     </div>
   )

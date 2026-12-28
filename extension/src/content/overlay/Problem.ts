@@ -15,7 +15,10 @@ import { type BackgroundError, problemWords } from "../../protocol/Background.ts
  * @category errors
  * @since 0.0.1
  */
-export class TideProblem extends Data.TaggedError("TideProblem")<{ readonly words: string }> {}
+export class TideProblem extends Data.TaggedError("TideProblem")<{
+  readonly words: string
+  readonly cause?: unknown
+}> {}
 
 /**
  * Fails with the problem when `answer` is one.

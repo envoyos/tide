@@ -1,11 +1,11 @@
 import { useCallback, useState } from "react"
 
 import { Empty } from "@envoyos/tide-ui/empty"
+import { LibraryIcon } from "@envoyos/tide-ui/icons"
 import { SegmentedControl, SegmentedControlItem } from "@envoyos/tide-ui/segmented-control"
 import { Skeleton } from "@envoyos/tide-ui/skeleton"
 import { LoadProblem } from "@envoyos/tide-ui/tide/load-problem"
 import { PostCard } from "@envoyos/tide-ui/tide/post/post-card"
-import { LibraryIcon } from "lucide-react"
 
 import { PERSONAL_REF, PRODUCT_REF } from "../../docs/samples/accounts.ts"
 import { TEXT_POST } from "../../docs/samples/x.ts"

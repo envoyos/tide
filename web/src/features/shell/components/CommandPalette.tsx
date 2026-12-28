@@ -16,13 +16,6 @@ import {
   CommandList
 } from "@envoyos/tide-ui/command"
 import { Dialog, DialogContent, DialogTitle } from "@envoyos/tide-ui/dialog"
-import { Kbd, KbdGroup } from "@envoyos/tide-ui/kbd"
-import { type ThemePreference, useTheme } from "@envoyos/tide-ui/theme"
-import { AccountAvatar } from "@envoyos/tide-ui/tide/account-avatar"
-import { HugeiconsIcon } from "@hugeicons/react"
-import { formatForDisplay } from "@tanstack/react-hotkeys"
-import { type LinkProps, useNavigate } from "@tanstack/react-router"
-import * as AsyncResult from "effect/reactivity/AsyncResult"
 import {
   CheckIcon,
   LayersIcon,
@@ -33,7 +26,13 @@ import {
   SettingsIcon,
   SunIcon,
   UserCogIcon
-} from "lucide-react"
+} from "@envoyos/tide-ui/icons"
+import { Kbd, KbdGroup } from "@envoyos/tide-ui/kbd"
+import { type ThemePreference, useTheme } from "@envoyos/tide-ui/theme"
+import { AccountAvatar } from "@envoyos/tide-ui/tide/account-avatar"
+import { formatForDisplay } from "@tanstack/react-hotkeys"
+import { type LinkProps, useNavigate } from "@tanstack/react-router"
+import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { type ReactNode, useCallback, useMemo, useState } from "react"
 
 import { accountsAtom, accountScopeAtom } from "../../../atoms/accounts.ts"
@@ -183,7 +182,7 @@ export function CommandPalette({
                   >
                     {theme.label}
                     {preference === theme.value ?
-                      <CheckIcon aria-label="Current" className="ms-auto text-fg-muted" strokeWidth={2.25} /> :
+                      <CheckIcon aria-label="Current" className="ms-auto text-fg-muted" /> :
                       null}
                   </CommandItem>
                 ))}
@@ -205,7 +204,8 @@ export function CommandPalette({
 }
 
 function ScreenCommand({ screen }: { readonly screen: Screen }) {
-  const icon = useMemo(() => <HugeiconsIcon icon={SCREEN_ICONS[screen.to]} />, [screen.to])
+  const Icon = SCREEN_ICONS[screen.to]
+  const icon = useMemo(() => <Icon />, [Icon])
   const keywords = useMemo(() => [...screen.keywords], [screen.keywords])
 
   return (

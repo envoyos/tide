@@ -1,8 +1,8 @@
 import { useCallback, useMemo, useState } from "react"
 
 import { DonutChart, type DonutSegment } from "@envoyos/tide-ui/donut-chart"
+import { GlobeIcon, LinkIcon, MailIcon, SearchIcon, Share2Icon } from "@envoyos/tide-ui/icons"
 import { SegmentedControl, SegmentedControlItem } from "@envoyos/tide-ui/segmented-control"
-import { GlobeIcon, LinkIcon, MailIcon, SearchIcon, Share2Icon } from "lucide-react"
 
 const SEGMENTS: ReadonlyArray<DonutSegment> = [
   {

@@ -7,12 +7,15 @@ serveX(window)
 installHook(window)
 
 describe("installHook", () => {
-  it("responses before the relay's channel opens: held, then handed over", async () => {
+  it("responses before the relay's channel opens: held, then handed over; then to the one a reload brings", async () => {
     await (await fetch("https://x.com/i/api/graphql/abc/TweetDetail")).text()
 
     const relay = openRelay(window)
-    const record = await relay.next("response")
+    assert.strictEqual((await relay.next("response")).operation, "TweetDetail")
 
-    assert.strictEqual(record.operation, "TweetDetail")
+    const reloaded = openRelay(window)
+    relay.leave()
+    await (await fetch("https://x.com/i/api/graphql/abc/UserTweets")).text()
+    assert.strictEqual((await reloaded.next("response")).operation, "UserTweets")
   })
 })

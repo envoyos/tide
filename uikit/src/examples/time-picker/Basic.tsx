@@ -1,8 +1,8 @@
 import { useCallback, useState } from "react"
 
 import { useFormat } from "@envoyos/tide-ui/format-provider"
+import { ClockIcon } from "@envoyos/tide-ui/icons"
 import { TimePicker } from "@envoyos/tide-ui/time-picker"
-import { ClockIcon } from "lucide-react"
 
 export default function Basic() {
   const [time, setTime] = useState<number | null>(21 * 60 + 30)

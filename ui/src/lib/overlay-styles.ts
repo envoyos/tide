@@ -27,7 +27,7 @@ export const sheetPresentation =
  * draws an accent ring: the 5% layer alone is too faint to track.
  */
 export const menuItem =
-  "relative flex min-h-10 w-full cursor-pointer items-center gap-3 rounded-[10px] px-3 py-2 text-[15px] leading-5 font-semibold text-fg outline-none select-none transition-[background-color,color] duration-75 data-highlighted:bg-hover focus-visible:shadow-[inset_0_0_0_2px_var(--color-focus)] active:bg-pressed data-disabled:opacity-40 data-pending:opacity-60 [&_svg]:size-[18px] [&_svg]:shrink-0"
+  "relative flex min-h-10 w-full cursor-pointer items-center gap-3 rounded-[10px] px-3 py-2 text-[15px] leading-5 font-semibold text-fg outline-none select-none transition-[background-color,color] duration-75 data-highlighted:bg-hover focus-visible:shadow-[inset_0_0_0_2px_var(--color-focus)] active:bg-pressed data-disabled:opacity-40 data-pending:opacity-60 [&_svg]:size-4 [&_svg]:shrink-0"
 
 /** Small heading over a group of items. */
 export const menuLabel = "px-2.5 pt-2 pb-1 text-[12px] leading-4 font-medium text-fg-subtle"

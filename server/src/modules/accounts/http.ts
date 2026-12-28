@@ -32,7 +32,7 @@ export const AccountsHandlers = HttpApiBuilder.group(
     return handlers.handleAll({
       list: Effect.fn(function*({ query }) {
         const user = yield* requireScope("read")
-        return yield* accounts.list(user.id, { archived: query.archived === "true" })
+        return yield* accounts.list(user.id, { archived: query.archived === "true" ? "only" : undefined })
       }),
       overview: Effect.fn(function*() {
         const user = yield* requireScope("read")

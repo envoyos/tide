@@ -6,8 +6,8 @@
 import { useAtomValue } from "@effect/atom-react/Hooks"
 import type { XPostId } from "@envoyos/tide-domain/Ids"
 import { Button } from "@envoyos/tide-ui/button"
+import { SparklesIcon } from "@envoyos/tide-ui/icons"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
-import { SparklesIcon } from "lucide-react"
 import { useCallback, useMemo, useState } from "react"
 
 import { memoryListAtom } from "../../../atoms/memory.ts"

@@ -15,14 +15,18 @@ import {
   unknownResponseOf,
   type XRequest
 } from "../../capture/Requests.ts"
-import { isChannelOffer } from "./Channel.ts"
+import { isChannelOffer, LEFT, TAKEN } from "./Channel.ts"
 
 /** Records held until the relay's port arrives; past this many the oldest go. */
 const WAITING_LIMIT = 500
 
-/** Installs the hook on `page`: records go to the relay through the first channel the relay offers. */
+/**
+ * Installs the hook on `page`: records go to the relay through the first channel the relay offers, and once that one
+ * leaves through the last one offered since.
+ */
 export const installHook = (page: Window & typeof globalThis): void => {
   let port: MessagePort | undefined
+  let next: MessagePort | undefined
   const waiting: Array<PageRecord> = []
 
   const isPrivate = () => isPrivatePage(page.location.pathname)
@@ -33,11 +37,25 @@ export const installHook = (page: Window & typeof globalThis): void => {
     if (waiting.length > WAITING_LIMIT) waiting.shift()
   }
 
+  const take = (offered: MessagePort) => {
+    port = offered
+    // The relay leaves when the extension was reloaded. What X loads until the next one is here waits.
+    offered.onmessage = ({ data }) => {
+      if (data !== LEFT || port !== offered) return
+      port = undefined
+      const following = next
+      next = undefined
+      if (following !== undefined) take(following)
+    }
+    offered.postMessage(TAKEN)
+    for (const record of waiting.splice(0)) offered.postMessage(record)
+  }
+
   page.addEventListener("message", (event) => {
-    if (port !== undefined || !isChannelOffer(event, page)) return
+    if (!isChannelOffer(event, page)) return
     event.stopImmediatePropagation()
-    port = event.ports[0]!
-    for (const record of waiting.splice(0)) port.postMessage(record)
+    if (port === undefined) take(event.ports[0]!)
+    else next = event.ports[0]
   }, { capture: true })
 
   const captured = (
@@ -64,11 +82,12 @@ export const installHook = (page: Window & typeof globalThis): void => {
     emit(unknownResponseOf({ request, method, status, contentLength }))
   }
 
-  // Page errors are visible to other scripts. Never include a URL, request body or the original error.
-  const reportFailure = (error: unknown) => {
-    if (error instanceof DOMException && error.name === "AbortError") return
-    page.console.warn("tide skipped an unreadable response")
-  }
+  // X's own requests fail all the time: offline, blocked, or dropped because the person moved on. X handles its copy, and
+  // tide has nothing to read.
+  const notAnswered = () => undefined
+
+  // Only a mistake of tide's own ends here. The page can read this too, so it never says what was being read.
+  const reportDefect = () => page.console.error("tide failed to keep a response of X's")
 
   const nativeFetch = page.fetch
   const fetch = function(this: unknown, input: RequestInfo | URL, init?: RequestInit) {
@@ -82,18 +101,19 @@ export const installHook = (page: Window & typeof globalThis): void => {
         pending.then((response) => {
           const contentType = response.headers.get("content-type")
           if (!/json/.test(contentType ?? "")) return
-          return response.clone().text().then((body) =>
-            captured(request, asked, method, response.status, contentType, body)
+          return response.clone().text().then(
+            (body) => captured(request, asked, method, response.status, contentType, body),
+            notAnswered
           )
-        }).catch(reportFailure)
+        }, notAnswered).catch(reportDefect)
       } else {
         const other = unknownOf(url, page.location.href)
         if (other !== undefined) {
           const method = init?.method ?? (input instanceof Request ? input.method : "GET")
           pending.then(
-            (response) => unknown(other, method, response.status, response.headers.get("content-length"))
-          )
-            .catch(reportFailure)
+            (response) => unknown(other, method, response.status, response.headers.get("content-length")),
+            notAnswered
+          ).catch(reportDefect)
         }
       }
     } catch {

@@ -1,13 +1,4 @@
 import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectGroupLabel,
-  SelectItem,
-  SelectSeparator,
-  SelectTrigger
-} from "@envoyos/tide-ui/select"
-import {
   FileTextIcon,
   HardDriveIcon,
   ImageIcon,
@@ -16,7 +7,16 @@ import {
   SquareKanbanIcon,
   TableIcon,
   UploadIcon
-} from "lucide-react"
+} from "@envoyos/tide-ui/icons"
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectGroupLabel,
+  SelectItem,
+  SelectSeparator,
+  SelectTrigger
+} from "@envoyos/tide-ui/select"
 
 const CREATE = [
   { value: "document", label: "Document", Icon: FileTextIcon },

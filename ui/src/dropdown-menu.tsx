@@ -18,7 +18,7 @@ import {
   MenuTrigger as MenuTriggerPrimitive
 } from "@ui-sdk/react/menu"
 import type { VariantProps } from "class-variance-authority"
-import { CheckIcon, ChevronRightIcon } from "lucide-react"
+import { CheckIcon, ChevronRightIcon } from "./icons.tsx"
 
 import { buttonVariants } from "./button.tsx"
 import { useHaptics } from "./haptics.tsx"
@@ -223,7 +223,7 @@ function CheckboxMark() {
         keepMounted
         className="grid place-items-center text-white transition-[opacity,scale] duration-200 ease-swift data-unchecked:scale-50 data-unchecked:opacity-0 motion-reduce:transition-none"
       >
-        <CheckIcon aria-hidden="true" className="size-[11px]!" strokeWidth={2.5} />
+        <CheckIcon aria-hidden="true" className="size-3.5!" />
       </MenuItemIndicator>
     </span>
   )
@@ -258,7 +258,7 @@ export function DropdownMenuRadioItem({
 }: CheckableProps<ComponentProps<typeof MenuRadioItemPrimitive>>) {
   const mark = (
     <MenuItemIndicator keepMounted className={radioMark}>
-      <CheckIcon aria-hidden="true" strokeWidth={2.25} />
+      <CheckIcon aria-hidden="true" />
     </MenuItemIndicator>
   )
   return (

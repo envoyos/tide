@@ -5,12 +5,12 @@
 import { useCallback, useMemo, useState } from "react"
 
 import { JOBS, type JobTier, type ModelJob } from "@envoyos/tide-domain/models/Jobs"
+import { CalendarDaysIcon, KeyRoundIcon, SparklesIcon } from "@envoyos/tide-ui/icons"
 import { Switch } from "@envoyos/tide-ui/switch"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@envoyos/tide-ui/table"
 import { StackedColumns } from "@envoyos/tide-ui/tide/charts/stacked-columns"
 import { SettingsRow, SettingsSection } from "@envoyos/tide-ui/tide/settings/settings-section"
 import { UsageBar, type UsagePart } from "@envoyos/tide-ui/tide/settings/usage-bar"
-import { CalendarDaysIcon, KeyRoundIcon, SparklesIcon } from "lucide-react"
 
 import { ChoiceBar } from "./choice-bar.tsx"
 import { DemoBar } from "./states.tsx"

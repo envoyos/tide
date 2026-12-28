@@ -8,7 +8,8 @@ import { TZDate } from "@date-fns/tz"
 import { useAtomRefresh, useAtomValue } from "@effect/atom-react/Hooks"
 import type { Account } from "@envoyos/tide-domain/accounts/Account"
 import { type AccountBrief, briefOf } from "@envoyos/tide-domain/memory/Brief"
-import type { BriefField, MemoryEntry } from "@envoyos/tide-domain/memory/Memory"
+import { type BriefField, MEMORY_TEXT_LIMIT, type MemoryEntry } from "@envoyos/tide-domain/memory/Memory"
+import { DateField } from "@envoyos/tide-ui/date-field"
 import { Input } from "@envoyos/tide-ui/input"
 import { Skeleton } from "@envoyos/tide-ui/skeleton"
 import { Textarea } from "@envoyos/tide-ui/textarea"
@@ -28,14 +29,21 @@ import { type BriefValues, briefValuesOf, briefWrites } from "../model/accountFo
 import { SaveError } from "./SaveError.tsx"
 
 const FIELDS: ReadonlyArray<readonly [BriefField, string, string?]> = [
-  ["focus", "Focus"],
-  ["audience", "Audience"],
-  ["voice", "Voice"],
-  ["pillars", "Topics", "Separate with commas"],
-  ["avoid", "Avoid", "Separate with commas"],
+  ["focus", "Focus", "What this account is about"],
+  ["audience", "Audience", "Who you write for"],
+  ["voice", "Voice", "How you sound"],
+  ["pillars", "Topics", "Separated by commas"],
+  ["avoid", "Avoid", "Separated by commas"],
   ["goal", "Goal"],
   ["cadence", "Posting frequency"]
 ]
+
+const CADENCE = [
+  ["posts", "Posts a day"],
+  ["replies", "Replies a day"],
+  ["threads", "Threads a week"],
+  ["long", "Long pieces a month"]
+] as const
 
 const NO_ENTRIES: ReadonlyArray<MemoryEntry> = []
 const EMPTY = briefOf([])
@@ -59,11 +67,13 @@ function Proposal({ entry }: { readonly entry: MemoryEntry }) {
 }
 
 /** The inputs for one field, bound to the form's values and named by the field's visible label. */
-function Inputs({ field, id, hint, values, onValues }: {
+function Inputs({ field, id, hint, values, today, onValues }: {
   readonly field: BriefField
   readonly id: string
   readonly hint: string | undefined
   readonly values: BriefValues
+  /** The first day a goal can end on, as "2026-12-31". */
+  readonly today: string
   readonly onValues: (values: BriefValues) => void
 }) {
   const text = useCallback(
@@ -71,11 +81,15 @@ function Inputs({ field, id, hint, values, onValues }: {
     (event: { readonly target: { readonly value: string } }) => onValues({ ...values, [key]: event.target.value }),
     [onValues, values]
   )
-  const goal = useCallback(
-    (key: "followers" | "by") => (event: { readonly target: { readonly value: string } }) =>
-      onValues({ ...values, goal: { ...values.goal, [key]: event.target.value } }),
+  const followers = useCallback(
+    (event: { readonly target: { readonly value: string } }) =>
+      onValues({ ...values, goal: { ...values.goal, followers: event.target.value } }),
     [onValues, values]
   )
+  const by = useCallback((day: string) => onValues({ ...values, goal: { ...values.goal, by: day } }), [
+    onValues,
+    values
+  ])
   const cadence = useCallback(
     (key: "posts" | "replies" | "threads" | "long") => (event: { readonly target: { readonly value: string } }) =>
       onValues({ ...values, cadence: { ...values.cadence, [key]: event.target.value } }),
@@ -94,7 +108,7 @@ function Inputs({ field, id, hint, values, onValues }: {
           aria-describedby={hint === undefined ? undefined : id + "-hint"}
           value={values[field]}
           onChange={text(field)}
-          maxLength={500}
+          maxLength={MEMORY_TEXT_LIMIT}
           className="min-h-[68px] rounded-xl px-3 py-2"
         />
       )
@@ -110,11 +124,19 @@ function Inputs({ field, id, hint, values, onValues }: {
             aria-label="Followers"
             inputMode="numeric"
             value={values.goal.followers}
-            onChange={goal("followers")}
-            className="w-28"
+            onChange={followers}
+            size="sm"
+            className="w-24"
           />
           followers by
-          <Input aria-label="By date" type="date" value={values.goal.by} onChange={goal("by")} className="w-44" />
+          <DateField
+            aria-label="By date"
+            value={values.goal.by}
+            onValueChange={by}
+            min={today}
+            size="sm"
+            className="w-44"
+          />
         </div>
       )
     case "cadence":
@@ -122,41 +144,20 @@ function Inputs({ field, id, hint, values, onValues }: {
         <div
           role="group"
           aria-labelledby={id + "-label"}
-          className="flex flex-wrap items-center gap-2 text-[14px] text-fg-muted"
+          className="grid grid-cols-2 gap-3 sm:grid-cols-4"
         >
-          <Input
-            id={id}
-            aria-label="Posts"
-            inputMode="numeric"
-            value={values.cadence.posts}
-            onChange={cadence("posts")}
-            className="w-16"
-          />
-          posts and
-          <Input
-            aria-label="Replies"
-            inputMode="numeric"
-            value={values.cadence.replies}
-            onChange={cadence("replies")}
-            className="w-16"
-          />
-          replies a day,
-          <Input
-            aria-label="Threads a week"
-            inputMode="numeric"
-            value={values.cadence.threads}
-            onChange={cadence("threads")}
-            className="w-16"
-          />
-          threads a week,
-          <Input
-            aria-label="Long pieces a month"
-            inputMode="numeric"
-            value={values.cadence.long}
-            onChange={cadence("long")}
-            className="w-16"
-          />
-          long pieces a month
+          {CADENCE.map(([key, label]) => (
+            <label key={key} className="grid content-end gap-1.5 text-[13px] leading-[18px] text-fg-muted">
+              {label}
+              <Input
+                {...(key === "posts" ? { id } : {})}
+                size="sm"
+                inputMode="numeric"
+                value={values.cadence[key]}
+                onChange={cadence(key)}
+              />
+            </label>
+          ))}
         </div>
       )
     default:
@@ -204,13 +205,15 @@ function FieldRow({ account, field, label, hint, brief, entries, today }: {
 
   return (
     <div className="grid min-w-0 gap-2 py-3" onBlur={flush}>
-      {proposals.map((entry) => <Proposal key={entry.id} entry={entry} />)}
-      <div className="flex flex-wrap items-center justify-between gap-x-3">
+      <div className="flex flex-wrap items-baseline gap-x-2">
         <label id={id + "-label"} htmlFor={id} className="text-[15px] font-semibold">{label}</label>
-        <SaveError {...state} />
+        {hint && <span id={id + "-hint"} className="text-sm text-fg-muted">{hint}</span>}
+        <span className="ms-auto">
+          <SaveError {...state} />
+        </span>
       </div>
-      {hint && <div id={id + "-hint"} className="text-[13px] text-fg-muted">{hint}</div>}
-      <Inputs field={field} id={id} hint={hint} values={value} onValues={change} />
+      <Inputs field={field} id={id} hint={hint} values={value} today={today} onValues={change} />
+      {proposals.map((entry) => <Proposal key={entry.id} entry={entry} />)}
     </div>
   )
 }

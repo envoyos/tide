@@ -3,7 +3,7 @@ import { type ReactNode, use, useCallback } from "react"
 import { XUserId } from "@envoyos/tide-domain/Ids"
 import { XUser } from "@envoyos/tide-domain/x/XUser"
 import { HoverCardTrigger } from "@ui-sdk/react/hover-card"
-import { ArrowUpRightIcon, UsersIcon } from "lucide-react"
+import { ArrowUpRightIcon, UsersIcon } from "../../icons.tsx"
 
 import { Avatar } from "../../avatar.tsx"
 import { buttonVariants } from "../../button.tsx"

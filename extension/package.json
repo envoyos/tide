@@ -9,6 +9,7 @@
     "build": "vite build",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
+    "test:unpacked": "node --conditions=tide-source scripts/unpacked.ts",
     "bench": "vitest run --config vitest.bench.ts"
   },
   "dependencies": {
@@ -18,7 +19,6 @@
     "@envoyos/tide-x": "workspace:*",
     "@ui-sdk/core": "0.1.0-beta.24",
     "effect": "catalog:",
-    "lucide-react": "1.89.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },

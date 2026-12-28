@@ -12,7 +12,7 @@ import type { TimePoint, TimeRange } from "@envoyos/tide-ui/tide/charts/time-cha
 const DAY = 86_400_000
 
 const dayFormat = (timeZone: string, weekday: boolean) =>
-  new Intl.DateTimeFormat("en-GB", {
+  new Intl.DateTimeFormat("en-US", {
     timeZone,
     day: "numeric",
     month: "short",

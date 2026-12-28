@@ -8,41 +8,12 @@ import * as Option from "effect/Option"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { type FormEvent, useCallback, useState } from "react"
 import { serverOrigin } from "../../platform/Settings.ts"
-import type { PairOutcome } from "../../protocol/Status.ts"
 import { pairAtom } from "../atoms.ts"
 import { Problem } from "../Problem.tsx"
-
-interface Refusal {
-  readonly tone: "danger" | "warning"
-  readonly message: string
-}
-
-// What tide answered a code, said for the person who typed it.
-const refusalOf = (outcome: PairOutcome["outcome"] | "notAllowed"): Refusal | null => {
-  switch (outcome) {
-    case "paired":
-      return null
-    case "notAllowed":
-      return { tone: "warning", message: "The extension needs to reach tide at this address." }
-    case "outdated":
-      return { tone: "warning", message: "Update the extension, then pair it again with a new code from Tide." }
-    case "unknownCode":
-      return {
-        tone: "danger",
-        message: "That code didn't work. It may be used or past its 10 minutes. Make a new one in tide."
-      }
-    case "deviceLimit":
-      return { tone: "danger", message: "You have as many devices as tide allows. Remove one in Settings, Devices." }
-    case "tooManyTries":
-      return { tone: "warning", message: "Too many codes tried from here. Try again in an hour." }
-    case "unreachable":
-      return { tone: "warning", message: "Can't reach tide at this address." }
-  }
-}
+import { refusalOf } from "../Refusal.ts"
 
 /**
- * Pairs the extension with tide: tide's address and the 8-character code from its Settings, Devices, Pair the
- * extension. The background redeems the code, keeps the token and uploads what waits.
+ * Pairs the extension by hand: Tide's address and the 8-character code from its Settings, Extension. The background redeems the code, keeps the token and uploads what waits.
  */
 export function Connect({ serverUrl: initialUrl }: { readonly serverUrl: string }) {
   const [serverUrl, setServerUrl] = useState(initialUrl)
@@ -65,7 +36,7 @@ export function Connect({ serverUrl: initialUrl }: { readonly serverUrl: string 
   return (
     <form className="flex flex-col gap-4" onSubmit={submit}>
       <Field invalid={badAddress}>
-        <FieldLabel>Tide address</FieldLabel>
+        <FieldLabel>tide address</FieldLabel>
         <Input
           value={serverUrl}
           onValueChange={setServerUrl}
@@ -75,10 +46,10 @@ export function Connect({ serverUrl: initialUrl }: { readonly serverUrl: string 
           autoCorrect="off"
           spellCheck={false}
         />
-        <FieldError match={badAddress}>Enter your HTTPS Tide address.</FieldError>
+        <FieldError match={badAddress}>Enter your HTTPS tide address.</FieldError>
       </Field>
       <Field invalid={badCode}>
-        <FieldLabel>Pairing code</FieldLabel>
+        <FieldLabel>Code</FieldLabel>
         <Input
           value={code}
           onValueChange={setCode}
@@ -90,14 +61,14 @@ export function Connect({ serverUrl: initialUrl }: { readonly serverUrl: string 
           maxLength={9}
           className="font-mono tracking-[0.08em] uppercase"
         />
-        <FieldDescription>In tide, open Settings, Devices and choose Pair the extension.</FieldDescription>
+        <FieldDescription>In tide: Settings, Extension, Use a code instead.</FieldDescription>
         <FieldError match={badCode}>A code has 8 letters and digits, like ABCD-2345.</FieldError>
       </Field>
       {refusal !== null && <Alert tone={refusal.tone}>{refusal.message}</Alert>}
-      <Problem title="Pairing didn't finish" result={paired} />
+      <Problem title="Connecting didn't finish" result={paired} />
       <div>
         <Button type="submit" variant="accent" disabled={!ready}>
-          {paired.waiting ? "Pairing" : "Pair"}
+          {paired.waiting ? "Connecting" : "Connect"}
         </Button>
       </div>
     </form>

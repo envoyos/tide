@@ -13,7 +13,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger
 } from "@envoyos/tide-ui/dropdown-menu"
-import { toast } from "@envoyos/tide-ui/toast"
 import {
   BanknoteIcon,
   CheckIcon,
@@ -27,7 +26,8 @@ import {
   SendIcon,
   WalletIcon,
   XIcon
-} from "lucide-react"
+} from "@envoyos/tide-ui/icons"
+import { toast } from "@envoyos/tide-ui/toast"
 
 import { type Payment, PAYMENTS } from "../../docs/samples/team.ts"
 

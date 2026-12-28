@@ -1,17 +1,17 @@
 import { useAtom } from "@effect/atom-react/Hooks"
 import { Alert } from "@envoyos/tide-ui/alert"
 import { Button } from "@envoyos/tide-ui/button"
+import { ChoiceSelect } from "@envoyos/tide-ui/choice-select"
+import { DateTimeField } from "@envoyos/tide-ui/date-field"
 import { Field, FieldLabel } from "@envoyos/tide-ui/field"
 import { numbers } from "@envoyos/tide-ui/format"
-import { Input } from "@envoyos/tide-ui/input"
-import { NativeSelect, NativeSelectOption } from "@envoyos/tide-ui/native-select"
+import { DownloadIcon } from "@envoyos/tide-ui/icons"
 import { SegmentedControl, SegmentedControlItem } from "@envoyos/tide-ui/segmented-control"
 import * as Cause from "effect/Cause"
 import * as Option from "effect/Option"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import type * as Atom from "effect/reactivity/Atom"
-import { DownloadIcon } from "lucide-react"
-import { type ChangeEvent, useCallback, useState } from "react"
+import { useCallback, useState } from "react"
 import { type RangeChoice, rangeOf } from "../../archive/Ranges.ts"
 import { problemWords } from "../../protocol/Background.ts"
 import type { Status } from "../../protocol/Status.ts"
@@ -69,10 +69,7 @@ export function Download({ status }: { readonly status: Status }) {
     [choice, from, start, to, viewerId]
   )
 
-  const chooseAccount = useCallback(
-    (event: ChangeEvent<HTMLSelectElement>) => setViewerId(event.target.value === "" ? null : event.target.value),
-    []
-  )
+  const chooseAccount = useCallback((id: string) => setViewerId(id === "" ? null : id), [])
   const pick = useCallback((value: string | null) => {
     if (value === "hour" || value === "today" || value === "all" || value === "custom") setChoice(value)
   }, [])
@@ -86,26 +83,31 @@ export function Download({ status }: { readonly status: Status }) {
         <SegmentedControlItem value="custom">Custom</SegmentedControlItem>
       </SegmentedControl>
       {choice === "custom" && (
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid gap-3">
           <Field>
             <FieldLabel>From</FieldLabel>
-            <Input type="datetime-local" value={from} onValueChange={setFrom} />
+            <DateTimeField aria-label="From" value={from} onValueChange={setFrom} />
           </Field>
           <Field>
             <FieldLabel>To</FieldLabel>
-            <Input type="datetime-local" value={to} onValueChange={setTo} />
+            <DateTimeField aria-label="To" value={to} onValueChange={setTo} />
           </Field>
         </div>
       )}
       {status.handles.length > 0 && (
         <Field>
           <FieldLabel>Account</FieldLabel>
-          <NativeSelect value={viewerId ?? ""} onChange={chooseAccount}>
-            <NativeSelectOption value="">All accounts</NativeSelectOption>
-            {status.handles.map(({ handle, viewerId: id }) => (
-              <NativeSelectOption key={id} value={id}>@{handle}</NativeSelectOption>
-            ))}
-          </NativeSelect>
+          <ChoiceSelect
+            label="Account"
+            value={viewerId ?? ""}
+            choices={[
+              ["", "All accounts"],
+              ...status.handles.map(({ handle, viewerId: id }) => [id, `@${handle}`] as const)
+            ]}
+            onChange={chooseAccount}
+            size="md"
+            className="w-full"
+          />
         </Field>
       )}
       {outcome !== null && <Alert tone={outcome.tone}>{outcome.message}</Alert>}

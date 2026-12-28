@@ -50,7 +50,7 @@ export function AccountRelation({
         <AccountAvatar account={account} size="sm" />
         <span className="min-w-0 flex-1 truncate text-[14px] leading-5 font-medium text-fg">@{account.handle}</span>
         <Badge tone={tie.tone} className="h-6 gap-1 leading-4">
-          <Icon aria-hidden="true" strokeWidth={2.25} />
+          <Icon aria-hidden="true" />
           {tie.label}
         </Badge>
       </div>

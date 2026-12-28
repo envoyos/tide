@@ -13,8 +13,8 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger
 } from "@envoyos/tide-ui/dropdown-menu"
+import { FolderIcon } from "@envoyos/tide-ui/icons"
 import { toast } from "@envoyos/tide-ui/toast"
-import { FolderIcon } from "lucide-react"
 
 const FOLDER = <FolderIcon aria-hidden="true" />
 

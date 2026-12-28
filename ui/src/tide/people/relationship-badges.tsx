@@ -1,4 +1,4 @@
-import { ArrowLeftIcon, ArrowLeftRightIcon, ArrowRightIcon, type LucideIcon, MinusIcon } from "lucide-react"
+import { ArrowLeftIcon, ArrowLeftRightIcon, ArrowRightIcon, type LucideIcon, MinusIcon } from "../../icons.tsx"
 
 import { Badge, type BadgeProps } from "../../badge.tsx"
 import { cn } from "../../lib/cn.ts"

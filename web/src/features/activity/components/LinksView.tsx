@@ -5,10 +5,10 @@
  */
 import type { AccountId } from "@envoyos/tide-domain/Ids"
 import { Empty } from "@envoyos/tide-ui/empty"
+import { LinkIcon } from "@envoyos/tide-ui/icons"
 import { Skeleton } from "@envoyos/tide-ui/skeleton"
 import { LinkGroup } from "@envoyos/tide-ui/tide/activity/link-group"
 import { LoadProblem } from "@envoyos/tide-ui/tide/load-problem"
-import { LinkIcon } from "lucide-react"
 import { useMemo } from "react"
 
 import { ListFooter } from "../../../components/ListFooter.tsx"

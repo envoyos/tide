@@ -1,9 +1,9 @@
 import { Empty } from "@envoyos/tide-ui/empty"
+import { MousePointerIcon } from "@envoyos/tide-ui/icons"
 import { Skeleton, SkeletonProvider } from "@envoyos/tide-ui/skeleton"
 import { ActivityRow } from "@envoyos/tide-ui/tide/activity/activity-row"
 import { SessionSummary } from "@envoyos/tide-ui/tide/activity/session-summary"
 import { LoadProblem } from "@envoyos/tide-ui/tide/load-problem"
-import { MousePointerIcon } from "lucide-react"
 
 import { Note, Preview, Section } from "../../docs/kit.tsx"
 import { PERSONAL_REF } from "../../docs/samples/accounts.ts"

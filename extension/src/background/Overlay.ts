@@ -46,7 +46,7 @@ const problemOf = (error: { readonly _tag: string }) => {
     case "NotFound":
       return "tide hasn't seen this yet. Try again after the next upload."
     case "Forbidden":
-      return "Pair the extension again in Settings, Devices."
+      return "Connect the extension again in tide's Settings, Extension."
     default:
       return "tide couldn't complete this. Try again."
   }

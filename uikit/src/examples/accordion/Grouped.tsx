@@ -4,10 +4,10 @@ import { Accordion, AccordionItem, AccordionPanel, AccordionTrigger } from "@env
 import { Avatar } from "@envoyos/tide-ui/avatar"
 import { Badge } from "@envoyos/tide-ui/badge"
 import { Button } from "@envoyos/tide-ui/button"
+import { BellIcon, CreditCardIcon, LaptopIcon, ShieldCheckIcon, SmartphoneIcon, UserIcon } from "@envoyos/tide-ui/icons"
 import { Label } from "@envoyos/tide-ui/label"
 import { Switch } from "@envoyos/tide-ui/switch"
 import { toast } from "@envoyos/tide-ui/toast"
-import { BellIcon, CreditCardIcon, LaptopIcon, ShieldCheckIcon, SmartphoneIcon, UserIcon } from "lucide-react"
 
 import { avatar, teamMember } from "../../docs/samples/team.ts"
 

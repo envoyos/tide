@@ -1,7 +1,7 @@
 import { useCallback, useState } from "react"
 
 import { Button } from "@envoyos/tide-ui/button"
-import { PlusIcon, UsersIcon } from "lucide-react"
+import { PlusIcon, UsersIcon } from "@envoyos/tide-ui/icons"
 import { TextMorph } from "torph/react"
 
 const SPRING = { stiffness: 260, damping: 22 } as const

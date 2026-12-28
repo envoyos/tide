@@ -1,7 +1,7 @@
 import { useCallback, useState } from "react"
 
 import { Calendar } from "@envoyos/tide-ui/calendar"
-import { CalendarDaysIcon } from "lucide-react"
+import { CalendarDaysIcon } from "@envoyos/tide-ui/icons"
 import { TextMorph } from "torph/react"
 
 const SPRINT: [string, string] = ["2026-12-08", "2026-12-14"]

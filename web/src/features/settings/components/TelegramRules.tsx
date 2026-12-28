@@ -7,6 +7,7 @@ import { useAtomValue } from "@effect/atom-react/Hooks"
 import type { AccountId } from "@envoyos/tide-domain/Ids"
 import type { NotificationSettings, Settings } from "@envoyos/tide-domain/settings/Settings"
 import { Button } from "@envoyos/tide-ui/button"
+import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "@envoyos/tide-ui/collapsible"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -15,6 +16,7 @@ import {
 } from "@envoyos/tide-ui/dropdown-menu"
 import { clockValue, parseClockValue } from "@envoyos/tide-ui/format"
 import { useFormat } from "@envoyos/tide-ui/format-provider"
+import { ChevronDownIcon, GaugeIcon, MoonIcon, PauseIcon } from "@envoyos/tide-ui/icons"
 import { NumberInput } from "@envoyos/tide-ui/number-input"
 import { Switch } from "@envoyos/tide-ui/switch"
 import { AccountAvatar } from "@envoyos/tide-ui/tide/account-avatar"
@@ -22,14 +24,13 @@ import { SettingsRow, SettingsSection } from "@envoyos/tide-ui/tide/settings/set
 import { TimePicker } from "@envoyos/tide-ui/time-picker"
 import * as DateTime from "effect/DateTime"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
-import { ChevronDownIcon, GaugeIcon, MoonIcon, PauseIcon } from "lucide-react"
-import { useCallback, useMemo } from "react"
+import { type ReactNode, useCallback, useMemo } from "react"
 
 import { accountsAtom } from "../../../atoms/accounts.ts"
 import { useAccountRef } from "../../../hooks/useAccountRef.ts"
 import { useNow } from "../../../hooks/useNow.ts"
 import type { SettingsChange } from "../hooks/useSettingsChange.ts"
-import { ALERTS, pauseEnd, PAUSES } from "../model/words.ts"
+import { ALERTS, MORE_ALERTS, pauseEnd, PAUSES } from "../model/words.ts"
 
 const PAUSE = <PauseIcon />
 const QUIET = <MoonIcon />
@@ -69,8 +70,8 @@ export function TelegramTiming({ settings, onChange }: { readonly settings: Sett
 
   return (
     <SettingsSection
-      title="Alert schedule"
-      description="Scheduled reminders still arrive."
+      title="When"
+      description="Reminders you schedule always arrive."
     >
       <SettingsRow
         icon={PAUSE}
@@ -87,7 +88,7 @@ export function TelegramTiming({ settings, onChange }: { readonly settings: Sett
         icon={QUIET}
         title="Quiet hours"
         stack
-        description="Alerts wait until quiet hours end."
+        description="Alerts wait until they end."
       >
         {settings.quietHours === null ? null : <QuietHoursFields settings={settings} onChange={onChange} />}
         <Switch aria-label="Quiet hours" checked={settings.quietHours !== null} onCheckedChange={toggleQuiet} />
@@ -99,7 +100,8 @@ export function TelegramTiming({ settings, onChange }: { readonly settings: Sett
           min={1}
           max={100}
           onValueChange={setCap}
-          className="w-[132px]"
+          size="sm"
+          className="w-28"
         />
       </SettingsRow>
     </SettingsSection>
@@ -171,7 +173,7 @@ function QuietHoursFields({ settings, onChange }: { readonly settings: Settings;
         value={parseClockValue(hours.from) ?? null}
         onValueChange={setFrom}
         size="sm"
-        className="min-w-0 flex-1 sm:w-[128px]"
+        className="min-w-0 flex-1 sm:w-24"
       />
       to
       <TimePicker
@@ -179,7 +181,7 @@ function QuietHoursFields({ settings, onChange }: { readonly settings: Settings;
         value={parseClockValue(hours.to) ?? null}
         onValueChange={setTo}
         size="sm"
-        className="min-w-0 flex-1 sm:w-[128px]"
+        className="min-w-0 flex-1 sm:w-24"
       />
     </span>
   )
@@ -195,51 +197,25 @@ export function TelegramAlerts({ settings, onChange }: { readonly settings: Sett
   const accounts = useAtomValue(accountsAtom)
   const notifications = settings.notifications
 
-  const setBriefAt = useCallback((minutes: number) => {
-    void onChange({ notifications: { ...notifications, briefAt: clockValue(minutes) } })
-  }, [notifications, onChange])
+  const renderAlert = ({ kind, label, detail }: typeof ALERTS[number]) => {
+    const Row = kind === "replyWindow" ? ReplyWindowsRow : kind === "brief" ? BriefRow : AlertRow
+
+    return (
+      <Row key={kind} kind={kind} label={label} detail={detail} notifications={notifications} onChange={onChange} />
+    )
+  }
 
   return (
     <SettingsSection title="Alerts">
-      {ALERTS.map((alert) =>
-        alert.kind === "replyWindow" ?
-          (
-            <ReplyWindowsRow
-              key={alert.kind}
-              label={alert.label}
-              detail={alert.detail}
-              notifications={notifications}
-              onChange={onChange}
-            />
-          ) :
-          (
-            <AlertRow
-              key={alert.kind}
-              kind={alert.kind}
-              label={alert.label}
-              detail={alert.detail}
-              notifications={notifications}
-              onChange={onChange}
-            />
-          )
-      )}
-      {notifications.alerts.brief ?
-        (
-          <SettingsRow title="Brief time">
-            <TimePicker
-              aria-label="Brief time"
-              value={parseClockValue(notifications.briefAt) ?? null}
-              onValueChange={setBriefAt}
-              size="sm"
-              className="w-[128px]"
-            />
-          </SettingsRow>
-        ) :
-        null}
+      {ALERTS.map(renderAlert)}
+      <Collapsible>
+        <CollapsibleTrigger className="py-2 text-sm">More alerts</CollapsibleTrigger>
+        <CollapsiblePanel>{MORE_ALERTS.map(renderAlert)}</CollapsiblePanel>
+      </Collapsible>
       {AsyncResult.isSuccess(accounts) && accounts.value.length > 0 ?
         (
           <div className="grid gap-1 pt-3.5">
-            <h3 className="text-[13px] leading-[18px] font-medium text-fg-muted">From each account</h3>
+            <h3 className="text-[13px] leading-[18px] font-medium text-fg-muted">From these accounts</h3>
             {accounts.value.map((account) => (
               <MuteRow key={account.id} account={account} notifications={notifications} onChange={onChange} />
             ))}
@@ -250,13 +226,17 @@ export function TelegramAlerts({ settings, onChange }: { readonly settings: Sett
   )
 }
 
-function AlertRow({ kind, label, detail, notifications, onChange }: {
+interface AlertRowProps {
   readonly kind: keyof NotificationSettings["alerts"]
   readonly label: string
   readonly detail: string | undefined
   readonly notifications: NotificationSettings
   readonly onChange: Change
-}) {
+  /** A control beside the switch: the brief's time. */
+  readonly children?: ReactNode
+}
+
+function AlertRow({ kind, label, detail, notifications, onChange, children }: AlertRowProps) {
   const toggle = useCallback(
     (on: boolean) =>
       void onChange({ notifications: { ...notifications, alerts: { ...notifications.alerts, [kind]: on } } }),
@@ -265,19 +245,38 @@ function AlertRow({ kind, label, detail, notifications, onChange }: {
 
   return (
     <SettingsRow title={label} description={detail}>
+      {children}
       <Switch aria-label={label} checked={notifications.alerts[kind]} onCheckedChange={toggle} />
     </SettingsRow>
   )
 }
 
+function BriefRow(props: AlertRowProps) {
+  const { notifications, onChange } = props
+  const setBriefAt = useCallback((minutes: number) => {
+    void onChange({ notifications: { ...notifications, briefAt: clockValue(minutes) } })
+  }, [notifications, onChange])
+
+  return (
+    <AlertRow {...props}>
+      {notifications.alerts.brief ?
+        (
+          <TimePicker
+            aria-label="Brief time"
+            value={parseClockValue(notifications.briefAt) ?? null}
+            onValueChange={setBriefAt}
+            size="sm"
+            className="w-24"
+          />
+        ) :
+        null}
+    </AlertRow>
+  )
+}
+
 // Reply windows are one switch: pings off stops windows before any model is asked, and the alert off would hold the
 // ping after the drafts were paid for, so both follow it.
-function ReplyWindowsRow({ label, detail, notifications, onChange }: {
-  readonly label: string
-  readonly detail: string | undefined
-  readonly notifications: NotificationSettings
-  readonly onChange: Change
-}) {
+function ReplyWindowsRow({ label, detail, notifications, onChange }: AlertRowProps) {
   const on = notifications.alerts.replyWindow && notifications.pings.on
   const toggle = useCallback(
     (next: boolean) =>
@@ -298,7 +297,7 @@ function ReplyWindowsRow({ label, detail, notifications, onChange }: {
   }, [notifications, onChange])
 
   return (
-    <SettingsRow title={label} description={on ? "Daily limit" : detail} stack={on}>
+    <SettingsRow title={label} description={on ? "Most per day." : detail}>
       {on ?
         (
           <NumberInput
@@ -307,7 +306,8 @@ function ReplyWindowsRow({ label, detail, notifications, onChange }: {
             min={0}
             max={20}
             onValueChange={setPerDay}
-            className="w-[132px]"
+            size="sm"
+            className="w-28"
           />
         ) :
         null}

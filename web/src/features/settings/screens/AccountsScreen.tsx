@@ -46,7 +46,7 @@ function renderAccounts(accounts: ReadonlyArray<Account>) {
       <Empty
         title="No X accounts yet"
         actions={<CaptureSetup />}
-        description="Pair the extension, then visit X while signed in. Your first capture adds the account here."
+        description="Connect the extension, then open X. Your account shows up here."
       />
     )
   }

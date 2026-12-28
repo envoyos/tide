@@ -2,7 +2,7 @@ import { type ReactNode, useId } from "react"
 
 import type { OpenedLink } from "@envoyos/tide-domain/activity/Activity"
 import * as DateTime from "effect/DateTime"
-import { ExternalLinkIcon } from "lucide-react"
+import { ExternalLinkIcon } from "../../icons.tsx"
 
 import { useFormat } from "../../format-provider.tsx"
 import { cn } from "../../lib/cn.ts"

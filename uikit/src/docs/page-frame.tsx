@@ -1,6 +1,6 @@
 import { type ComponentType, type MouseEvent, useEffect } from "react"
 
-import { ArrowLeftIcon, ArrowRightIcon } from "lucide-react"
+import { ArrowLeftIcon, ArrowRightIcon } from "@envoyos/tide-ui/icons"
 import { motion } from "motion/react"
 
 import { type DocPage, PAGES } from "../registry.ts"

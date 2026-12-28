@@ -9,11 +9,11 @@ import type { ActivityKind } from "@envoyos/tide-domain/activity/Activity"
 import type { AccountId } from "@envoyos/tide-domain/Ids"
 import { Empty } from "@envoyos/tide-ui/empty"
 import { useFormat } from "@envoyos/tide-ui/format-provider"
+import { MousePointerIcon } from "@envoyos/tide-ui/icons"
 import { Skeleton } from "@envoyos/tide-ui/skeleton"
 import { Tabs, TabsList, TabsPanel, TabsTab } from "@envoyos/tide-ui/tabs"
 import { LoadProblem } from "@envoyos/tide-ui/tide/load-problem"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
-import { MousePointerIcon } from "lucide-react"
 import { useCallback, useMemo } from "react"
 
 import { scopedAccountsAtom } from "../../../atoms/accounts.ts"
@@ -194,7 +194,7 @@ function ActivityContent({
           icon={CURSOR}
           title="No X accounts yet"
           actions={<CaptureSetup />}
-          description="Pair the extension, then visit X while signed in to add an account."
+          description="Connect the extension, then open X to add your account."
         />
       </Page>
     )

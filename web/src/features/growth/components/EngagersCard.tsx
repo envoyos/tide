@@ -4,9 +4,9 @@
  * @since 0.0.1
  */
 import { PostStory } from "@envoyos/tide-domain/results/Results"
+import { HeartIcon } from "@envoyos/tide-ui/icons"
 import { Skeleton } from "@envoyos/tide-ui/skeleton"
 import { PersonRow } from "@envoyos/tide-ui/tide/results/person-row"
-import { HeartIcon } from "lucide-react"
 import { useCallback } from "react"
 
 import { PersonLink } from "../../../components/RouteLinks.tsx"

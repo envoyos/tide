@@ -2,11 +2,11 @@ import { useCallback, useState } from "react"
 
 import { Badge } from "@envoyos/tide-ui/badge"
 import { Button } from "@envoyos/tide-ui/button"
+import { PlayIcon } from "@envoyos/tide-ui/icons"
 import { SegmentedControl, SegmentedControlItem } from "@envoyos/tide-ui/segmented-control"
 import { BriefCard } from "@envoyos/tide-ui/tide/home/brief-card"
 import { type CycleLine, SessionHeader } from "@envoyos/tide-ui/tide/home/session-header"
 import { toast } from "@envoyos/tide-ui/toast"
-import { PlayIcon } from "lucide-react"
 
 import { Note, Preview, Section } from "../../docs/kit.tsx"
 import { REFS } from "../../docs/samples/accounts.ts"

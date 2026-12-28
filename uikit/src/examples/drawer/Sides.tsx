@@ -14,8 +14,8 @@ import {
   DrawerTitle,
   DrawerTrigger
 } from "@envoyos/tide-ui/drawer"
+import { ActivityIcon, CheckIcon, FolderIcon, RefreshCwIcon } from "@envoyos/tide-ui/icons"
 import { toast } from "@envoyos/tide-ui/toast"
-import { ActivityIcon, CheckIcon, FolderIcon, RefreshCwIcon } from "lucide-react"
 
 import { avatar, PROJECTS, TEAM } from "../../docs/samples/team.ts"
 

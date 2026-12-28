@@ -12,9 +12,9 @@ import {
   AlertDialogTrigger
 } from "@envoyos/tide-ui/alert-dialog"
 import { Button } from "@envoyos/tide-ui/button"
+import { EraserIcon, RotateCcwIcon } from "@envoyos/tide-ui/icons"
 import { Meter } from "@envoyos/tide-ui/meter"
 import { toast } from "@envoyos/tide-ui/toast"
-import { EraserIcon, RotateCcwIcon } from "lucide-react"
 
 const STORAGE = { used: 3.4, files: 1204 } as const
 

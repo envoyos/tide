@@ -5,8 +5,8 @@
  * @since 0.0.1
  */
 import type { SuggestionKind } from "@envoyos/tide-domain/suggestions/Kinds"
-import { NativeSelect, NativeSelectOption } from "@envoyos/tide-ui/native-select"
-import { type ChangeEvent, useCallback, useState } from "react"
+import { ChoiceSelect } from "@envoyos/tide-ui/choice-select"
+import { useCallback, useState } from "react"
 
 import { finishExperiment, openWindow, raiseHealthFlag, someoneWaits } from "../../world/growthActions.ts"
 import { makeUnsure, missCycles, startCycle } from "../../world/session.ts"
@@ -20,7 +20,7 @@ import {
 } from "../../world/toggles.ts"
 import { Act, Choice, Group, Toggle, usePreview } from "../controls.tsx"
 
-const KINDS = Object.keys(ARRIVALS) as ReadonlyArray<SuggestionKind>
+const KIND_CHOICES = Object.entries(ARRIVALS) as ReadonlyArray<[SuggestionKind, string]>
 
 type CaptureState = "fresh" | "stale" | "never"
 
@@ -42,7 +42,7 @@ const DAY = 86_400_000
 export function WorldSection() {
   const store = usePreview()
   const { world } = store
-  const [account, setAccount] = useState("first")
+  const [account, setAccount] = useState<string>("first")
   const [kind, setKind] = useState<SuggestionKind>("reply")
 
   // Counted from when the tab opened: the panel's own changes are made after it.
@@ -51,11 +51,10 @@ export function WorldSection() {
   const waiting = world.suggestions.filter((record) => record.suggestion.status === "proposed").length
   const scheduled = world.suggestions.filter((record) => record.suggestion.status === "scheduled").length
 
-  const pickAccount = useCallback((event: ChangeEvent<HTMLSelectElement>) => setAccount(event.target.value), [])
-  const pickKind = useCallback(
-    (event: ChangeEvent<HTMLSelectElement>) => setKind(event.target.value as SuggestionKind),
-    []
-  )
+  const accounts = [
+    ["first", "First account"],
+    ...world.accounts.map((record) => [record.account.id, `@${record.account.handle}`] as const)
+  ] as const
   const arrive = useCallback(
     () => store.act(arriveSuggestion(account === "first" ? null : account, kind, Date.now())),
     [store, account, kind]
@@ -69,7 +68,7 @@ export function WorldSection() {
   const cycle = useCallback(() => store.act(startCycle(Date.now())), [store])
   const unsure = useCallback(() => store.act(makeUnsure(Date.now())), [store])
   const miss = useCallback(() => store.act(missCycles(Date.now())), [store])
-  const window = useCallback(() => store.act(openWindow(Date.now())), [store])
+  const replyWindow = useCallback(() => store.act(openWindow(Date.now())), [store])
   const wait = useCallback(() => store.act(someoneWaits(Date.now())), [store])
   const finish = useCallback(() => store.act(finishExperiment(Date.now())), [store])
   const flag = useCallback(() => store.act(raiseHealthFlag(Date.now())), [store])
@@ -96,23 +95,20 @@ export function WorldSection() {
   }, [store])
   const reviewsOff = useCallback((on: boolean) => store.set("reviewsOff", on), [store])
 
+  // Settings looks for the extension again when the page shows again.
+  const install = useCallback((on: boolean) => {
+    store.set("extensionInstalled", on)
+    window.dispatchEvent(new Event("visibilitychange"))
+  }, [store])
+
   const shared = world.reviews.filter((review) => review.expiresAt > Date.now()).length
 
   return (
     <>
       <Group title="New suggestions" hint="Arrives over the live stream, as tide or an agent would send it.">
         <div className="grid grid-cols-2 gap-2">
-          <NativeSelect size="sm" aria-label="Account" value={account} onChange={pickAccount}>
-            <NativeSelectOption value="first">First account</NativeSelectOption>
-            {world.accounts.map((record) => (
-              <NativeSelectOption key={record.account.id} value={record.account.id}>
-                @{record.account.handle}
-              </NativeSelectOption>
-            ))}
-          </NativeSelect>
-          <NativeSelect size="sm" aria-label="Kind" value={kind} onChange={pickKind}>
-            {KINDS.map((each) => <NativeSelectOption key={each} value={each}>{ARRIVALS[each]}</NativeSelectOption>)}
-          </NativeSelect>
+          <ChoiceSelect label="Account" value={account} choices={accounts} onChange={setAccount} />
+          <ChoiceSelect label="Kind" value={kind} choices={KIND_CHOICES} onChange={setKind} />
         </div>
         <Act value={null} run={arrive} disabled={world.accounts.length === 0}>Send one now</Act>
         <Toggle checked={store.settings.drip} onChange={drip}>One every 30 seconds</Toggle>
@@ -129,7 +125,7 @@ export function WorldSection() {
         hint="See reply windows and health alerts in Suggestions, waiting replies in People and experiments in Growth."
       >
         <div className="flex flex-wrap gap-2">
-          <Act value={null} run={window} disabled={world.accounts.length === 0}>Open a reply window</Act>
+          <Act value={null} run={replyWindow} disabled={world.accounts.length === 0}>Open a reply window</Act>
           <Act value={null} run={wait} disabled={world.accounts.length === 0}>Someone is waiting</Act>
           <Act value={null} run={finish} disabled={!running}>Finish the experiment</Act>
           <Act value={null} run={flag} disabled={world.accounts.length === 0}>Raise a health flag</Act>
@@ -143,6 +139,7 @@ export function WorldSection() {
       </Group>
       <Group title="Captures" hint="Suggestions shows when an account needs a fresh capture.">
         <Choice<CaptureState> label="Last capture" value={capture} options={CAPTURE_STATES} onChange={changeCapture} />
+        <Toggle checked={store.settings.extensionInstalled} onChange={install}>Extension installed</Toggle>
       </Group>
       <Group title="Moves" hint="Refused moves fail after a moment with a conflict, so the screens roll back.">
         <Toggle checked={store.settings.storageFull} onChange={fillStorage}>Fill image storage</Toggle>

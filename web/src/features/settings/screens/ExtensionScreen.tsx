@@ -6,31 +6,29 @@
 import { useAtomValue } from "@effect/atom-react/Hooks"
 import type { Account } from "@envoyos/tide-domain/accounts/Account"
 import { type AccountCaptureHealth, CaptureHealth } from "@envoyos/tide-domain/capture/CaptureHealth"
-import { Rebuild } from "@envoyos/tide-domain/capture/Rebuild"
-import { extensionId } from "@envoyos/tide-domain/Contract"
-import { AccountId, RebuildId } from "@envoyos/tide-domain/Ids"
+import type { Rebuild } from "@envoyos/tide-domain/capture/Rebuild"
+import { AccountId } from "@envoyos/tide-domain/Ids"
 import type { Settings } from "@envoyos/tide-domain/settings/Settings"
 import { Badge } from "@envoyos/tide-ui/badge"
+import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "@envoyos/tide-ui/collapsible"
 import { useFormat } from "@envoyos/tide-ui/format-provider"
+import { ArchiveIcon, Trash2Icon } from "@envoyos/tide-ui/icons"
 import { Select, SelectContent, SelectItem, SelectTrigger } from "@envoyos/tide-ui/select"
 import { AccountAvatar } from "@envoyos/tide-ui/tide/account-avatar"
-import { CopyField } from "@envoyos/tide-ui/tide/settings/copy-field"
 import { SettingsRow, SettingsSection } from "@envoyos/tide-ui/tide/settings/settings-section"
-import { Link } from "@tanstack/react-router"
 import * as DateTime from "effect/DateTime"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
-import { ArchiveIcon, Trash2Icon, TriangleAlertIcon } from "lucide-react"
-import { type ReactNode, useCallback, useMemo, useState } from "react"
+import { useCallback, useMemo, useState } from "react"
 
 import { accountsAtom } from "../../../atoms/accounts.ts"
 import { settingsAtom } from "../../../atoms/settings.ts"
 import { useAccountRef } from "../../../hooks/useAccountRef.ts"
 import { useNow } from "../../../hooks/useNow.ts"
-import { apiOrigin } from "../../../lib/api/origins.ts"
 import { appName } from "../../../lib/session/identity.ts"
 import { captureHealthAtom, rebuildsAtom } from "../atoms/settings.ts"
 import { CaptureDrift } from "../components/CaptureDrift.tsx"
 import { ConfirmDialog } from "../components/ConfirmDialog.tsx"
+import { ExtensionConnection } from "../components/ExtensionConnection.tsx"
 import { Loaded } from "../components/Loaded.tsx"
 import { RebuildControls } from "../components/RebuildControls.tsx"
 import { RebuildRow } from "../components/RebuildRow.tsx"
@@ -40,15 +38,13 @@ import { SAMPLE_SETTINGS } from "../model/sampleSettings.ts"
 import { agoWords } from "../model/words.ts"
 
 const RAW = <ArchiveIcon />
-const BUILD = "pnpm --filter @envoyos/tide-extension build"
 const DAY = 24 * 3_600_000
-const WARNING = <TriangleAlertIcon />
 const TRASH = <Trash2Icon />
 
 const SAMPLE = new CaptureHealth({
   accounts: [1, 2].map((n) => ({
     accountId: AccountId.make(`account_01jf8zq3m27ab8c4d5e6f7g8h${n}`),
-    lastCaptureAt: DateTime.makeUnsafe(0),
+    lastCaptureAt: DateTime.nowUnsafe(),
     captures: 12,
     failing: []
   })),
@@ -56,48 +52,10 @@ const SAMPLE = new CaptureHealth({
   unattributed: 0
 })
 
-const SAMPLE_REBUILDS: ReadonlyArray<Rebuild> = [1, 2].map((n) =>
-  new Rebuild({
-    id: RebuildId.make(`rebuild_01jf8zq3m27ab8c4d5e6f7g8h${n}`),
-    kind: "rebuild",
-    dryRun: n === 2,
-    status: "done",
-    selection: { from: null, to: null, belowVersion: 2, statuses: [] },
-    total: 120,
-    done: 120,
-    failed: 0,
-    parserVersion: 2,
-    report: null,
-    restore: null,
-    error: null,
-    startedAt: DateTime.makeUnsafe(0),
-    finishedAt: DateTime.makeUnsafe(60_000)
-  })
-)
-
-const LINK = "rounded-xs font-medium text-accent-700 underline-offset-4 focus-ring hover:underline dark:text-accent"
-
-function Step({ n, title, children }: { readonly n: number; readonly title: string; readonly children: ReactNode }) {
-  return (
-    <li className="grid grid-cols-[28px_minmax(0,1fr)] gap-x-3 py-3.5 not-last:shadow-[inset_0_-1px_0_var(--color-hairline)]">
-      <span
-        aria-hidden="true"
-        className="grid size-7 place-items-center rounded-full bg-accent-100 text-[13px] font-semibold text-accent-700 tabular dark:bg-accent/15 dark:text-accent"
-      >
-        {n}
-      </span>
-      <div className="grid min-w-0 gap-1.5">
-        <h3 className="text-[14px] leading-7 font-medium text-fg">{title}</h3>
-        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-2 text-[13px] leading-[19px] text-fg-muted [overflow-wrap:anywhere]">
-          {children}
-        </div>
-      </div>
-    </li>
-  )
-}
+const SAMPLE_REBUILDS: ReadonlyArray<Rebuild> = []
 
 /**
- * The extension: how to load it unpacked and connect it, then how capture goes for each account.
+ * The extension: whether this browser's is connected, how capture goes for each account, and what is kept.
  * @stability unstable
  * @category screens
  * @since 0.0.1
@@ -105,58 +63,18 @@ function Step({ n, title, children }: { readonly n: number; readonly title: stri
 export function ExtensionScreen() {
   return (
     <>
-      <SettingsSection
-        title="Set up the extension"
-        description="Read-only access to what you browse on X."
-      >
-        <ol>
-          <Step n={1} title="Get the extension">
-            <p>
-              Unzip <code className="font-mono text-fg">extension.zip</code> from the same release as your Tide server.
-            </p>
-            <details>
-              <summary className="cursor-pointer rounded-sm font-medium text-fg focus-ring">Build from source</summary>
-              <p className="my-2">Run this at the root of the prepared Tide checkout.</p>
-              <CopyField value={BUILD} label="the build command" />
-            </details>
-          </Step>
-          <Step n={2} title="Load it unpacked">
-            <p>
-              Open{" "}
-              <code className="font-mono text-fg">chrome://extensions</code>, turn on Developer mode and select Load
-              unpacked. Choose the unzipped folder or <code className="font-mono text-fg">extension/dist</code>{" "}
-              for a local build.
-            </p>
-          </Step>
-          <Step n={3} title="Check the extension ID">
-            <p>
-              The ID in Chromium must match{" "}
-              <code className="font-mono text-fg">{extensionId}</code>. Tide refuses requests from any other extension.
-            </p>
-          </Step>
-          <Step n={4} title="Pair it">
-            <p>
-              <Link to="/settings/devices" className={LINK}>Pair the extension</Link> under Devices, then enter{" "}
-              <code className="font-mono text-fg">{apiOrigin}</code> and the code in its popup.
-            </p>
-          </Step>
-          <Step n={5} title="Browse X">
-            <p>
-              Sign in to X and open your profile. Choose Upload now in the extension. Your first capture adds the
-              account and verifies it here.
-            </p>
-          </Step>
-        </ol>
+      <SettingsSection title="Connection" description="Sends what X shows you to your own server. It never posts.">
+        <ExtensionConnection />
       </SettingsSection>
       <SettingsSection
-        title="Capture health"
-        description="Last 7 days"
+        title="Captures"
+        description="When each account last sent something."
       >
         <Loaded atom={captureHealthAtom} sample={SAMPLE} what="capture health">{renderHealth}</Loaded>
       </SettingsSection>
       <SettingsSection
-        title="Keeping captures"
-        description={`Raw captures let ${appName} rebuild your history.`}
+        title="Storage"
+        description={`Kept captures let ${appName} rebuild your history.`}
       >
         <Loaded atom={settingsAtom} sample={SAMPLE_SETTINGS} what="how long captures are kept">
           {renderRetention}
@@ -199,16 +117,14 @@ function RetentionRow({ saved }: { readonly saved: Settings }) {
   return (
     <SettingsRow
       icon={RAW}
-      title="Keep raw captures"
-      description={settings.captureRetentionDays === null ?
-        undefined :
-        "Older captures are deleted, even ones not read yet. History already read stays."}
+      title="Keep captures"
+      description={settings.captureRetentionDays === null ? undefined : "Older ones are deleted. Your history stays."}
     >
       <Select
         value={settings.captureRetentionDays === null ? "forever" : String(settings.captureRetentionDays)}
         onValueChange={pick}
       >
-        <SelectTrigger size="sm" aria-label="Keep raw captures" className="w-[140px]">
+        <SelectTrigger size="sm" aria-label="Keep captures" className="w-[140px]">
           {retentionWords(settings.captureRetentionDays)}
         </SelectTrigger>
         <SelectContent>
@@ -223,7 +139,7 @@ function RetentionRow({ saved }: { readonly saved: Settings }) {
         open={asked.open}
         onOpenChange={closeConfirm}
         icon={TRASH}
-        title={`Keep raw captures for ${retentionWords(asked.days).toLowerCase()}?`}
+        title={`Keep captures for ${retentionWords(asked.days).toLowerCase()}?`}
         description={retentionLossWords(asked.days)}
         action="Delete older captures"
         onConfirm={confirm}
@@ -232,17 +148,25 @@ function RetentionRow({ saved }: { readonly saved: Settings }) {
   )
 }
 
+// The newest run stays in view: it is the one running, or the trial whose report says whether to go on.
 function renderRebuilds(rebuilds: ReadonlyArray<Rebuild>) {
+  const current = rebuilds.slice(0, 1)
+  const past = rebuilds.slice(1)
+
   return (
     <>
       <RebuildControls rebuilds={rebuilds} />
-      {rebuilds.length === 0 ?
+      {current.map((rebuild) => <RebuildRow key={rebuild.id} rebuild={rebuild} />)}
+      {past.length === 0 ?
+        null :
         (
-          <p className="py-5 text-[14px] text-fg-muted">
-            No rebuilds or restores yet. Their progress and results appear here.
-          </p>
-        ) :
-        rebuilds.map((rebuild) => <RebuildRow key={rebuild.id} rebuild={rebuild} />)}
+          <Collapsible>
+            <CollapsibleTrigger className="text-sm">Earlier runs</CollapsibleTrigger>
+            <CollapsiblePanel>
+              {past.map((rebuild) => <RebuildRow key={rebuild.id} rebuild={rebuild} />)}
+            </CollapsiblePanel>
+          </Collapsible>
+        )}
     </>
   )
 }
@@ -262,7 +186,7 @@ function HealthRows({ health }: { readonly health: CaptureHealth }) {
   if (health.accounts.length === 0) {
     return (
       <p className="py-5 text-[14px] text-fg-muted">
-        Your accounts show up here once the extension captures X signed in as them.
+        Open X with the extension connected. Your account shows up here.
       </p>
     )
   }
@@ -276,26 +200,32 @@ function HealthRows({ health }: { readonly health: CaptureHealth }) {
           ? null
           : <HealthRow key={each.accountId} account={account} health={each} now={now} />
       })}
-      <CaptureDrift drift={health.drift} unknown={health.unknown} now={now} />
-      {health.failed + health.unattributed + health.partial + health.quarantined === 0 ? null : (
-        <SettingsRow
-          icon={WARNING}
-          title={`Batches ${appName} couldn't fully use`}
-          description={[
-            health.failed === 0
-              ? null
-              : `${health.failed} couldn't be read at all yet; they can be read again while raw captures are kept`,
-            health.partial === 0 ? null : `${health.partial} were read in part`,
-            health.quarantined === 0 ?
-              null :
-              `${health.quarantined} held records ${appName} can't read yet, kept as they came`,
-            health.unattributed === 0 ?
-              null :
-              `${health.unattributed} came from an X account you haven't added; add it to keep them`
-          ].filter((part) => part !== null).join(". ") + "."}
-        />
-      )}
+      <Unread health={health} now={now} />
     </>
+  )
+}
+
+// What went unread, in one place and closed: nothing here needs the owner, it says what an update has to fix.
+function Unread({ health, now }: { readonly health: CaptureHealth; readonly now: number }) {
+  const counts = [
+    health.failed === 0 ? null : `${health.failed} not read yet`,
+    health.partial === 0 ? null : `${health.partial} read in part`,
+    health.quarantined === 0 ? null : `${health.quarantined} kept for a newer version`,
+    health.unattributed === 0 ? null : `${health.unattributed} from an X account you haven't added`
+  ].filter((part) => part !== null)
+
+  if (counts.length + health.drift.length + health.unknown.length === 0) return null
+
+  return (
+    <Collapsible className="py-1">
+      <CollapsibleTrigger className="text-sm">What {appName} couldn't read</CollapsibleTrigger>
+      <CollapsiblePanel>
+        {counts.length === 0 ?
+          null :
+          <p className="pt-2 text-sm leading-5 text-fg-muted">{`${counts.join(", ")}.`}</p>}
+        <CaptureDrift drift={health.drift} unknown={health.unknown} now={now} />
+      </CollapsiblePanel>
+    </Collapsible>
   )
 }
 
@@ -310,59 +240,25 @@ function HealthRow({ account, health, now }: {
   const last = health.lastCaptureAt === null ? null : DateTime.toDateUtc(health.lastCaptureAt)
   const stale = last !== null && now - last.getTime() > DAY
   const description = last === null ?
-    "Never captured. Open X signed in as this account with the extension on." :
-    `Last capture ${agoWords(last, new Date(now), format)}, ${health.captures} ${
-      health.captures === 1 ? "batch" : "batches"
-    } this week.`
+    "Nothing yet. Open X signed in as this account." :
+    `Last sent ${agoWords(last, new Date(now), format)}, ${health.captures} this week.`
 
   return (
-    <div className="not-last:shadow-[inset_0_-1px_0_var(--color-hairline)]">
-      <SettingsRow
-        media={avatar}
-        title={
-          <>
-            <span className="truncate">@{account.handle}</span>
-            {last === null ?
-              <Badge tone="neutral" size="sm">Waiting</Badge> :
-              stale ?
-              <Badge tone="paused" size="sm">Stale</Badge> :
-              health.failing.length > 0 ?
-              <Badge tone="paused" size="sm">Some failures</Badge> :
-              <Badge tone="live" size="sm">Healthy</Badge>}
-          </>
-        }
-        description={description}
-        className="shadow-none!"
-      />
-      {health.failing.length === 0 ?
-        null :
-        (
-          <ul
-            className="mb-3.5 grid grid-cols-[minmax(0,1fr)] gap-3 border-s border-divider ps-4 sm:ms-12"
-            aria-label={`Failures for @${account.handle}`}
-          >
-            {health.failing.map((operation) => (
-              <li
-                key={operation.operation}
-                className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-0.5 text-[13px] leading-[18px]"
-              >
-                <span className="flex flex-wrap items-baseline gap-x-2">
-                  <code className="font-mono font-medium text-fg [overflow-wrap:anywhere]">{operation.operation}</code>
-                  <span className="text-fg-muted tabular">
-                    {operation.failures} of {operation.responses} failed
-                  </span>
-                </span>
-                {operation.firstFailure === null ?
-                  null :
-                  (
-                    <span className="truncate font-mono text-[12px] text-fg-muted" title={operation.firstFailure}>
-                      {operation.firstFailure}
-                    </span>
-                  )}
-              </li>
-            ))}
-          </ul>
-        )}
-    </div>
+    <SettingsRow
+      media={avatar}
+      title={
+        <>
+          <span className="truncate">@{account.handle}</span>
+          {last === null ?
+            <Badge tone="neutral" size="sm">Waiting</Badge> :
+            stale ?
+            <Badge tone="paused" size="sm">Stale</Badge> :
+            health.failing.length > 0 ?
+            <Badge tone="paused" size="sm">Some unread</Badge> :
+            <Badge tone="live" size="sm">Healthy</Badge>}
+        </>
+      }
+      description={description}
+    />
   )
 }

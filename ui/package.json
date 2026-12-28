@@ -13,6 +13,8 @@
     "./lib/*": "./src/lib/*.ts",
     "./format": "./src/format.ts",
     "./tide/memory/memory-words": "./src/tide/memory/memory-words.ts",
+    "./tide/post/media-sources": "./src/tide/post/media-sources.ts",
+    "./tide/suggestions/kind-words": "./src/tide/suggestions/kind-words.ts",
     "./*": "./src/*.tsx"
   },
   "scripts": {

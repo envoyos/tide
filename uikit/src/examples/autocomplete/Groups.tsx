@@ -8,7 +8,7 @@ import {
   AutocompleteItem,
   AutocompleteList
 } from "@envoyos/tide-ui/autocomplete"
-import { FolderIcon } from "lucide-react"
+import { FolderIcon } from "@envoyos/tide-ui/icons"
 
 import { PROJECTS } from "../../docs/samples/team.ts"
 

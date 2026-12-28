@@ -3,8 +3,8 @@
  * @stability unstable
  * @since 0.0.1
  */
+import { ArrowRightIcon } from "@envoyos/tide-ui/icons"
 import { cn } from "@envoyos/tide-ui/lib/cn"
-import { ArrowRightIcon } from "lucide-react"
 import { useCallback, useEffect, useState } from "react"
 
 import type { PreviewStore } from "../../store.ts"

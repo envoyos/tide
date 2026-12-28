@@ -5,7 +5,7 @@ import {
   CollapsiblePanel as CollapsiblePanelPrimitive,
   CollapsibleTrigger as CollapsibleTriggerPrimitive
 } from "@ui-sdk/react/collapsible"
-import { ChevronDownIcon } from "lucide-react"
+import { ChevronDownIcon } from "./icons.tsx"
 
 import { cn } from "./lib/cn.ts"
 import type { WithClass, WithNode } from "./lib/part-props.ts"
@@ -46,7 +46,6 @@ export function CollapsibleTrigger({
           <ChevronDownIcon
             aria-hidden="true"
             className="size-4 text-icon transition-[rotate,color] duration-[350ms] ease-swift group-hover/collapsible:text-fg group-data-open/collapsible:-rotate-180 group-data-open/collapsible:text-fg motion-reduce:transition-none"
-            strokeWidth={2.2}
           />
         ) :
         null}

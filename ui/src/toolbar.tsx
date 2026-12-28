@@ -27,7 +27,7 @@ export function Toolbar({ className, ...props }: Classed<ComponentProps<typeof T
 }
 
 const item =
-  "inline-flex h-9 min-w-9 shrink-0 items-center justify-center gap-1.5 rounded-[10px] px-2 text-sm font-medium whitespace-nowrap text-fg-muted no-underline outline-none transition-[background-color,color,scale] duration-150 hover:bg-hover hover:text-fg active:scale-90 active:bg-pressed focus-ring data-disabled:pointer-events-none data-disabled:opacity-35 motion-reduce:active:scale-100 [&_svg]:size-[18px] [&_svg]:shrink-0"
+  "inline-flex h-9 min-w-9 shrink-0 items-center justify-center gap-1.5 rounded-[10px] px-2 text-sm font-medium whitespace-nowrap text-fg-muted no-underline outline-none transition-[background-color,color,scale] duration-150 hover:bg-hover hover:text-fg active:scale-90 active:bg-pressed focus-ring data-disabled:pointer-events-none data-disabled:opacity-35 motion-reduce:active:scale-100 [&_svg]:size-4 [&_svg]:shrink-0"
 
 export function ToolbarButton({
   className,

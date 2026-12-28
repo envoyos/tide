@@ -2,10 +2,10 @@ import { useCallback, useEffect, useState } from "react"
 
 import { Button } from "@envoyos/tide-ui/button"
 import { Field, FieldDescription, FieldError, FieldLabel } from "@envoyos/tide-ui/field"
+import { CheckIcon, RotateCwIcon } from "@envoyos/tide-ui/icons"
 import { OTPInput } from "@envoyos/tide-ui/otp-input"
 import { Spinner } from "@envoyos/tide-ui/spinner"
 import { toast } from "@envoyos/tide-ui/toast"
-import { CheckIcon, RotateCwIcon } from "lucide-react"
 import { TextMorph } from "torph/react"
 
 import { teamMember } from "../../docs/samples/team.ts"
@@ -73,9 +73,9 @@ export default function Default() {
                 (
                   <span
                     aria-hidden="true"
-                    className="grid size-4 shrink-0 place-items-center rounded-full bg-valid-solid text-white [&_svg]:size-2.5"
+                    className="grid size-5 shrink-0 place-items-center rounded-full bg-valid-solid text-white [&_svg]:size-3.5"
                   >
-                    <CheckIcon strokeWidth={3.5} />
+                    <CheckIcon />
                   </span>
                 ) :
                 null}

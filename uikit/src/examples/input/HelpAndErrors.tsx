@@ -1,8 +1,8 @@
 import { useCallback, useState } from "react"
 
 import { Field, FieldDescription, FieldError, FieldLabel } from "@envoyos/tide-ui/field"
+import { CircleCheckIcon } from "@envoyos/tide-ui/icons"
 import { Input } from "@envoyos/tide-ui/input"
-import { CircleCheckIcon } from "lucide-react"
 import { TextMorph } from "torph/react"
 
 import { teamMember } from "../../docs/samples/team.ts"
@@ -55,7 +55,7 @@ export default function HelpAndErrors() {
           checked && emailValid ?
           (
             <FieldDescription className="flex items-center gap-1.5 text-valid-fg">
-              <CircleCheckIcon aria-hidden="true" className="size-[15px]" />
+              <CircleCheckIcon aria-hidden="true" className="size-4" />
               We&apos;ll send a confirmation link here
             </FieldDescription>
           ) :

@@ -1,5 +1,5 @@
+import { GlobeIcon, LayoutGridIcon, ListIcon } from "@envoyos/tide-ui/icons"
 import { SegmentedControl, SegmentedControlItem } from "@envoyos/tide-ui/segmented-control"
-import { GlobeIcon, LayoutGridIcon, ListIcon } from "lucide-react"
 
 export default function SizesAndIcons() {
   return (

@@ -2,8 +2,8 @@ import { type ChangeEvent, type ReactNode, type RefObject, useCallback } from "r
 
 import type { RowData } from "@tanstack/react-table"
 
-import { Columns3Icon, SearchIcon, XIcon } from "lucide-react"
 import { TextMorph } from "torph/react"
+import { Columns3Icon, SearchIcon, XIcon } from "../icons.tsx"
 
 import {
   DropdownMenu,

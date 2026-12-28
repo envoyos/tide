@@ -10,7 +10,7 @@ import {
   DialogTrigger as DialogTriggerPrimitive
 } from "@ui-sdk/react/dialog"
 import type { VariantProps } from "class-variance-authority"
-import { XIcon } from "lucide-react"
+import { XIcon } from "./icons.tsx"
 
 import { buttonVariants } from "./button.tsx"
 import { cn } from "./lib/cn.ts"
@@ -80,7 +80,7 @@ export function DialogContent({
       {showClose ?
         (
           <DialogClosePrimitive aria-label="Close" className={iconCloseButton}>
-            <XIcon aria-hidden="true" className="size-4" strokeWidth={2.25} />
+            <XIcon aria-hidden="true" className="size-4" />
           </DialogClosePrimitive>
         ) :
         null}

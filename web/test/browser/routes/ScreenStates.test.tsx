@@ -24,7 +24,7 @@ describe("a screen whose data fails keeps its toolbar, with the problem where th
   const main = () => page.getByRole("main")
 
   it.each([
-    ["/home", () => main().getByRole("link", { name: "Growth" }), "Couldn't load your accounts."],
+    ["/home", () => main().getByRole("heading", { name: "Home" }), "Couldn't load your accounts."],
     ["/suggestions", () => main().getByRole("tab", { name: /^All/ }), "Couldn't load what's waiting."],
     ["/calendar", () => main().getByRole("button", { name: "Today" }), "Couldn't load your calendar."],
     ["/activity", () => main().getByRole("tab", { name: "Timeline" }), "Couldn't load your activity."],

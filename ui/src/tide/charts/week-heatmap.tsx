@@ -83,7 +83,11 @@ function HeatCell({ weekday, hour, value, peak, rank, active, reading, onRead, o
       {rank === undefined ?
         null :
         (
-          <span aria-hidden="true" className="text-[9px] leading-none font-bold text-white max-sm:text-[8px]">
+          <span
+            aria-hidden="true"
+            // Out of the flow, so a numbered hour never makes its row taller.
+            className="absolute inset-0 grid place-items-center text-[9px] leading-none font-bold text-white max-sm:text-[8px]"
+          >
             {rank}
           </span>
         )}

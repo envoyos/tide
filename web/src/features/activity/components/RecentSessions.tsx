@@ -5,10 +5,10 @@
  */
 import { useAtomValue } from "@effect/atom-react/Hooks"
 import type { AccountId } from "@envoyos/tide-domain/Ids"
+import { BookmarkIcon, HeartIcon, MessageCircleIcon } from "@envoyos/tide-ui/icons"
 import { Skeleton } from "@envoyos/tide-ui/skeleton"
 import { Link } from "@tanstack/react-router"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
-import { BookmarkIcon, HeartIcon, MessageCircleIcon } from "lucide-react"
 import { useMemo } from "react"
 
 import { sessionPages } from "../atoms/activity.ts"
@@ -80,7 +80,7 @@ export function RecentSessions({ account }: { readonly account: AccountId }) {
             search={search}
             className="flex h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium outline-none focus-ring hover:bg-field"
           >
-            <Icon aria-hidden="true" className="size-[18px] text-fg-muted" />
+            <Icon aria-hidden="true" className="size-4 text-fg-muted" />
             {title}
           </Link>
         ))}

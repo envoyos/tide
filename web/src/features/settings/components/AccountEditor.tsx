@@ -4,8 +4,8 @@
  * @since 0.0.1
  */
 import type { Account, AccountRole } from "@envoyos/tide-domain/accounts/Account"
-import { Field, FieldLabel } from "@envoyos/tide-ui/field"
 import { Select, SelectContent, SelectItem, SelectTrigger } from "@envoyos/tide-ui/select"
+import { SettingsRow } from "@envoyos/tide-ui/tide/settings/settings-section"
 import * as Exit from "effect/Exit"
 import * as Schema from "effect/Schema"
 import { useCallback, useMemo, useRef } from "react"
@@ -24,15 +24,14 @@ function RoleField({ value, onChange }: {
   const pick = useCallback((role: unknown) => onChange(role as AccountRole), [onChange])
 
   return (
-    <Field>
-      <FieldLabel>Role</FieldLabel>
+    <SettingsRow title="Role">
       <Select value={value} onValueChange={pick}>
-        <SelectTrigger aria-label="Role" className="w-[160px]">{roleLabel(value)}</SelectTrigger>
+        <SelectTrigger size="sm" aria-label="Role" className="w-36">{roleLabel(value)}</SelectTrigger>
         <SelectContent>
           {ROLES.map(([role, label]) => <SelectItem key={role} value={role}>{label}</SelectItem>)}
         </SelectContent>
       </Select>
-    </Field>
+    </SettingsRow>
   )
 }
 
@@ -67,12 +66,10 @@ export function AccountEditor({ account }: { readonly account: Account }) {
   const role = useCallback((role: AccountRole) => change({ ...value, role }), [change, value])
 
   return (
-    <div className="grid gap-4" onBlur={flush}>
+    <div className="grid" onBlur={flush}>
+      <RoleField value={value.role} onChange={role} />
       <ColourField name={`colour-${account.id}`} value={value.colour} onChange={color} />
-      <div className="flex flex-wrap items-end justify-between gap-2">
-        <RoleField value={value.role} onChange={role} />
-        <SaveError {...state} />
-      </div>
+      <SaveError {...state} />
     </div>
   )
 }

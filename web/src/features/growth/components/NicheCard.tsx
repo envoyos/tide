@@ -5,11 +5,11 @@
  */
 import { NicheScore } from "@envoyos/tide-domain/feeds/Feeds"
 import { Sparkline } from "@envoyos/tide-ui/chart"
+import { TargetIcon } from "@envoyos/tide-ui/icons"
 import { Skeleton } from "@envoyos/tide-ui/skeleton"
 import { NicheMeter } from "@envoyos/tide-ui/tide/feed/niche-meter"
 import { LoadProblem } from "@envoyos/tide-ui/tide/load-problem"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
-import { TargetIcon } from "lucide-react"
 import { useCallback, useMemo } from "react"
 
 import { nicheTrend, trendWords } from "../model/niche.ts"

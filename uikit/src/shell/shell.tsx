@@ -3,9 +3,9 @@ import { type MouseEvent, useEffect, useRef } from "react"
 import { Link, Outlet, useRouterState } from "@tanstack/react-router"
 
 import { HapticsProvider } from "@envoyos/tide-ui/haptics"
+import { MenuIcon } from "@envoyos/tide-ui/icons"
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@envoyos/tide-ui/sidebar"
 import { Toaster } from "@envoyos/tide-ui/toaster"
-import { MenuIcon } from "lucide-react"
 import { MotionConfig } from "motion/react"
 
 import { Logo } from "./logo.tsx"

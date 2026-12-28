@@ -5,7 +5,7 @@ import {
   PasswordInputControl,
   PasswordInputToggle
 } from "@ui-sdk/react/password-input"
-import { EyeIcon, EyeOffIcon } from "lucide-react"
+import { EyeIcon, EyeOffIcon } from "./icons.tsx"
 
 import { fieldSurface } from "./input.tsx"
 import { cn } from "./lib/cn.ts"
@@ -17,8 +17,8 @@ const ICON =
 // well's minus that inset, so the corners nest at every size.
 const SIZES = {
   sm: { root: "ps-3 pe-1", toggle: "size-7 rounded-xs [&_svg]:size-4" },
-  md: { root: "ps-4 pe-1.5", toggle: "size-9 rounded-xs [&_svg]:size-[18px]" },
-  lg: { root: "ps-[18px] pe-2", toggle: "size-10 rounded-xs [&_svg]:size-[18px]" }
+  md: { root: "ps-4 pe-1.5", toggle: "size-9 rounded-xs [&_svg]:size-4" },
+  lg: { root: "ps-[18px] pe-2", toggle: "size-10 rounded-xs [&_svg]:size-4" }
 } as const
 
 export type PasswordInputProps = Omit<ComponentProps<typeof PasswordInputRoot>, "className"> & {

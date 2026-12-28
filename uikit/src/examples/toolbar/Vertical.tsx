@@ -1,8 +1,8 @@
 import { type MouseEvent, useCallback, useState } from "react"
 
+import { DownloadIcon, PauseIcon, PlayIcon, ShareIcon } from "@envoyos/tide-ui/icons"
 import { toast } from "@envoyos/tide-ui/toast"
 import { Toolbar, ToolbarButton, ToolbarLink, ToolbarSeparator, ToolbarToggle } from "@envoyos/tide-ui/toolbar"
-import { DownloadIcon, PauseIcon, PlayIcon, ShareIcon } from "lucide-react"
 
 const LINK = "https://app.example.com/p/website"
 

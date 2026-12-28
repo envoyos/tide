@@ -2,7 +2,7 @@ import { useCallback, useState } from "react"
 
 import { AspectRatio } from "@envoyos/tide-ui/aspect-ratio"
 import { Badge } from "@envoyos/tide-ui/badge"
-import { ImageIcon, PauseIcon, PlayIcon } from "lucide-react"
+import { ImageIcon, PauseIcon, PlayIcon } from "@envoyos/tide-ui/icons"
 
 import { avatar } from "../../docs/samples/team.ts"
 
@@ -42,7 +42,7 @@ export default function Ratios() {
       <div className="flex flex-col items-center gap-3">
         <AspectRatio ratio={4 / 3} className="rounded-xl">
           <div className="flex flex-col items-center justify-center gap-2 rounded-xl bg-accent-100 text-accent-700">
-            <ImageIcon aria-hidden="true" className="size-6" />
+            <ImageIcon aria-hidden="true" className="size-5" />
             <span className="text-sm font-medium">launch-photo.jpg</span>
           </div>
         </AspectRatio>

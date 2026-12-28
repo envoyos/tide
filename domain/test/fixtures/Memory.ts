@@ -45,6 +45,14 @@ export const fullWorld: ContextWorld = {
     { field: "voice", text: "Plain, technical, no hype" },
     { field: "pillars", text: "Effect, TypeScript" }
   ],
+  facts: [
+    ownerFact({
+      id: "memory_01jf8zq3m27ab8c4d5e6f7g8h7" as MemoryId,
+      scope: "account",
+      accountId: ACCOUNT,
+      text: "The course opens in March."
+    })
+  ],
   goal: { followers: 10_000, by: "2027-03-01", now: 4210 },
   cadence: {
     target: { _tag: "cadence", posts: 2, replies: 5, threads: 1, long: 0 },
@@ -103,6 +111,7 @@ export const emptyWorld: ContextWorld = {
   account: null,
   you: [],
   brief: [],
+  facts: [],
   goal: null,
   cadence: null,
   rules: [],

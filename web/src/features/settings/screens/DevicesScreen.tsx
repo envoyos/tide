@@ -5,10 +5,11 @@
  */
 import { Device } from "@envoyos/tide-domain/devices/Device"
 import { DeviceId, UserId } from "@envoyos/tide-domain/Ids"
-import { Button } from "@envoyos/tide-ui/button"
+import { Button, buttonVariants } from "@envoyos/tide-ui/button"
+import { PlusIcon, PuzzleIcon } from "@envoyos/tide-ui/icons"
 import { SettingsSection } from "@envoyos/tide-ui/tide/settings/settings-section"
+import { Link } from "@tanstack/react-router"
 import * as DateTime from "effect/DateTime"
-import { PlusIcon, PuzzleIcon } from "lucide-react"
 import { useCallback, useMemo, useState } from "react"
 
 import { useNow } from "../../../hooks/useNow.ts"
@@ -16,7 +17,6 @@ import { devicesAtom } from "../atoms/settings.ts"
 import { DeviceRow } from "../components/DeviceRow.tsx"
 import { Loaded } from "../components/Loaded.tsx"
 import { NewDeviceDialog } from "../components/NewDeviceDialog.tsx"
-import { PairExtensionDialog } from "../components/PairExtensionDialog.tsx"
 
 // The shape the skeleton is measured from while the devices load.
 const SAMPLE: ReadonlyArray<Device> = [1, 2].map((n) =>
@@ -32,16 +32,14 @@ const SAMPLE: ReadonlyArray<Device> = [1, 2].map((n) =>
 )
 
 /**
- * Device tokens: the extension in each browser, paired with a one-time code, and each agent, made here with its token
+ * Device tokens: the extension in each browser, and each agent, made here with its token
  * shown once.
  * @stability unstable
  * @category screens
  * @since 0.0.1
  */
 export function DevicesScreen() {
-  const [pairing, setPairing] = useState(false)
   const [making, setMaking] = useState(false)
-  const pair = useCallback(() => setPairing(true), [])
   const make = useCallback(() => setMaking(true), [])
 
   const action = useMemo(() => (
@@ -50,12 +48,12 @@ export function DevicesScreen() {
         <PlusIcon aria-hidden="true" />
         New device
       </Button>
-      <Button size="sm" onClick={pair}>
+      <Link to="/settings/extension" className={buttonVariants({ size: "sm" })}>
         <PuzzleIcon aria-hidden="true" />
-        Pair the extension
-      </Button>
+        Connect the extension
+      </Link>
     </>
-  ), [make, pair])
+  ), [make])
 
   return (
     <>
@@ -65,7 +63,6 @@ export function DevicesScreen() {
       >
         <Loaded atom={devicesAtom} sample={SAMPLE} what="your devices">{renderDevices}</Loaded>
       </SettingsSection>
-      <PairExtensionDialog open={pairing} onOpenChange={setPairing} />
       <NewDeviceDialog open={making} onOpenChange={setMaking} />
     </>
   )

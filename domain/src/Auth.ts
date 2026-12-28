@@ -75,7 +75,7 @@ export const EXTENSION_SCOPES: ReadonlyArray<Scope> = ["ingest", "read", "ask"]
  * @since 0.0.1
  */
 export type SignedInVia =
-  | { readonly _tag: "Session"; readonly fresh: boolean }
+  | { readonly _tag: "Session" }
   | { readonly _tag: "Device"; readonly device: DeviceId }
 
 /**

@@ -1,5 +1,5 @@
 import type { XMedia } from "@envoyos/tide-domain/x/XPost"
-import { PlayIcon } from "lucide-react"
+import { PlayIcon } from "../../icons.tsx"
 
 import { cn } from "../../lib/cn.ts"
 import { PostPhoto } from "./post-photo.tsx"

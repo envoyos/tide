@@ -32,7 +32,7 @@ function GrowthLayout() {
   return (
     <div
       className={cn(
-        PAGE_WIDTH.wide,
+        PAGE_WIDTH.full,
         "grid flex-1 grid-cols-[minmax(0,1fr)] content-start gap-4 px-4 pb-24 md:px-5 md:pb-10"
       )}
     >

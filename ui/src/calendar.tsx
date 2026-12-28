@@ -11,8 +11,8 @@ import {
   CalendarWeekdays,
   CalendarWeeks
 } from "@ui-sdk/react/calendar"
-import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react"
 import { motion, useReducedMotion } from "motion/react"
+import { ChevronLeftIcon, ChevronRightIcon } from "./icons.tsx"
 
 import { useHaptics } from "./haptics.tsx"
 import { cn } from "./lib/cn.ts"
@@ -77,11 +77,11 @@ export function CalendarBody({ wrapGrid }: { readonly wrapGrid?: (grid: ReactNod
   return (
     <>
       <CalendarPrevious className={navButton}>
-        <ChevronLeftIcon aria-hidden="true" className="size-[18px]" />
+        <ChevronLeftIcon aria-hidden="true" className="size-4" />
       </CalendarPrevious>
       <CalendarHeading className="m-0 text-center text-[15px] font-semibold tracking-[-0.01em]" />
       <CalendarNext className={navButton}>
-        <ChevronRightIcon aria-hidden="true" className="size-[18px]" />
+        <ChevronRightIcon aria-hidden="true" className="size-4" />
       </CalendarNext>
       {wrapGrid ? wrapGrid(grid) : <div className="col-span-3">{grid}</div>}
     </>

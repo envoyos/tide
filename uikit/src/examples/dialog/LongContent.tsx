@@ -13,9 +13,9 @@ import {
   DialogTitle,
   DialogTrigger
 } from "@envoyos/tide-ui/dialog"
+import { UsersIcon } from "@envoyos/tide-ui/icons"
 import { Label } from "@envoyos/tide-ui/label"
 import { toast } from "@envoyos/tide-ui/toast"
-import { UsersIcon } from "lucide-react"
 
 import { avatar, TEAM } from "../../docs/samples/team.ts"
 

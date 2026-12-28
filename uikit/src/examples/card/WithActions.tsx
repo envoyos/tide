@@ -3,8 +3,8 @@ import { useCallback, useState } from "react"
 import { Badge } from "@envoyos/tide-ui/badge"
 import { Button } from "@envoyos/tide-ui/button"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@envoyos/tide-ui/card"
+import { CreditCardIcon, SparklesIcon } from "@envoyos/tide-ui/icons"
 import { toast } from "@envoyos/tide-ui/toast"
-import { CreditCardIcon, SparklesIcon } from "lucide-react"
 
 const upgrade = () =>
   new Promise<void>((resolve) => {

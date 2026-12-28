@@ -22,7 +22,7 @@ export class Unauthenticated extends Schema.TaggedError<Unauthenticated>("@envoy
 ) {}
 
 /**
- * A recognized caller lacks the required scope, device token, owner session or recent verification.
+ * A recognized caller lacks the required scope, device token or owner session.
  *
  * @stability unstable
  * @category errors
@@ -34,7 +34,6 @@ export class Forbidden extends Schema.TaggedError<Forbidden>("@envoyos/tide-doma
     reason: Schema.Literals([
       "missingScope",
       "sessionRequired",
-      "freshRequired",
       "deviceRequired",
       "ownerOnly"
     ])

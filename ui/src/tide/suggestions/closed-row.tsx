@@ -13,7 +13,7 @@ import {
   MessageCircleIcon,
   PenLineIcon,
   QuoteIcon
-} from "lucide-react"
+} from "../../icons.tsx"
 
 import { Button } from "../../button.tsx"
 import { cn } from "../../lib/cn.ts"

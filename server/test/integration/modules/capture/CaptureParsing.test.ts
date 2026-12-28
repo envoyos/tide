@@ -272,7 +272,7 @@ layer(TestFeatures)("CaptureParsing", (it) => {
 
         yield* (yield* CaptureParsing).parse(user.id, captureId)
         yield* ingest(user.id, [responseRecord("HomeTimeline", { viewer: VIEWER })])
-        const accounts = yield* (yield* Accounts).list(user.id, { archived: true })
+        const accounts = yield* (yield* Accounts).list(user.id, { archived: "include" })
 
         assert.deepStrictEqual(accounts.map((account) => account.handle), [VIEWER.handle])
       }))
@@ -287,7 +287,7 @@ layer(TestFeatures)("CaptureParsing", (it) => {
         yield* accounts.archive(user.id, added!.id)
 
         const captureId = yield* ingest(user.id, [responseRecord("HomeTimeline", { viewer: VIEWER })])
-        const all = yield* accounts.list(user.id, { archived: true })
+        const all = yield* accounts.list(user.id, { archived: "include" })
         const [capture] = yield* db.select().from(captures).where(eq(captures.id, captureId))
 
         assert.deepStrictEqual(all.map((account) => [account.id, account.archivedAt !== null]), [[added!.id, true]])

@@ -3,8 +3,10 @@
  * @stability unstable
  * @since 0.0.1
  */
+import { JobFailed } from "@envoyos/runtime/Worker"
 import { type Assignment, make } from "@envoyos/sdk/Jobs"
 import { Forbidden } from "@envoyos/tide-domain/Errors"
+import { ToolFailure } from "@envoyos/tide-domain/tools/ToolFailure"
 import { riskOf, TideTools, TOOL_NAMES } from "@envoyos/tide-domain/tools/Toolkit"
 import { Effect, JsonSchema, Option, Schema, SchemaRepresentation, Stream } from "effect"
 
@@ -79,8 +81,12 @@ export const toolJobs = tools.map(({ job, risk }, index) => {
   })
 })
 
+const isToolFailure = Schema.is(ToolFailure)
+const failureText = Schema.encodeSync(Schema.fromJsonString(ToolFailure))
+
 /**
- * Trust only the client and risk the broker bound to the approved run.
+ * Trust only the client and risk the broker bound to the approved run. What a tool refuses, and input it can't read,
+ * fails `JobFailed` with the reason, so the agent can act on it.
  * @stability unstable
  * @category operations
  * @since 0.0.1
@@ -100,6 +106,11 @@ export const runTool = Effect.fn("Tide.Mcp.run")(function*(assignment: typeof As
   const toolkit = yield* McpTools
   const result = yield* toolkit.handle(TOOL_NAMES[index], input, id, { onExcessProperty: "error" }).pipe(
     Effect.flatMap(Stream.runLast),
+    Effect.catchIf(isToolFailure, (failure) => Effect.fail(new JobFailed({ message: failureText(failure) }))),
+    Effect.catchIf(
+      (error) => error._tag === "AiError" && error.reason._tag === "ToolParameterValidationError",
+      (error) => Effect.fail(new JobFailed({ message: error.message }))
+    ),
     Effect.provide(caller)
   )
   if (Option.isNone(result) || result.value.preliminary) return yield* new Forbidden({ reason: "missingScope" })

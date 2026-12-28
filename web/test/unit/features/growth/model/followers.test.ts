@@ -44,7 +44,7 @@ describe("growthRanges", () => {
     ])
     assert.deepStrictEqual(
       ranges[0]?.points.filter((point) => point.marker !== undefined),
-      [{ value: 1_037, label: "Tue 8 Dec", tick: "8 Dec", marker: "Big post (+12 follows)" }]
+      [{ value: 1_037, label: "Tue, Dec 8", tick: "Dec 8", marker: "Big post (+12 follows)" }]
     )
   })
 

@@ -16,18 +16,16 @@ import {
   DialogHeader,
   DialogTitle
 } from "@envoyos/tide-ui/dialog"
-import { ExtensionScopes, PairingCode } from "@envoyos/tide-ui/tide/devices/pairing"
+import { PairingCode } from "@envoyos/tide-ui/tide/devices/pairing"
 import { useForm } from "@tanstack/react-form"
 import * as DateTime from "effect/DateTime"
 import * as Exit from "effect/Exit"
 import * as Schema from "effect/Schema"
-import { type FormEvent, type ReactNode, useCallback, useState } from "react"
+import { type FormEvent, useCallback, useState } from "react"
 
 import { apiOrigin } from "../../../lib/api/origins.ts"
-import { appName } from "../../../lib/session/identity.ts"
 import { pairingAtom } from "../atoms/settings.ts"
 import { extensionDeviceName } from "../model/pairing.ts"
-import { needsVerification, VerifyAccess } from "./DeviceAccess.tsx"
 import { typedName } from "./RenameDialog.tsx"
 import { shownError, TextField } from "./TextField.tsx"
 
@@ -36,7 +34,7 @@ const PROBLEM = "The code wasn't made. Try again in a moment."
 const isSubmitting = (state: { readonly isSubmitting: boolean }) => state.isSubmitting
 
 /**
- * Pairs the extension: a name (the browser's, to start with) and the extension's three scopes, then a one-time code to
+ * Pairs the extension: a name (the browser's, to start with), then a one-time code to
  * type into its popup, with how long it still works and a new one once it runs out. Closing forgets the code.
  * @stability unstable
  * @category components
@@ -48,7 +46,7 @@ export function PairExtensionDialog({ open, onOpenChange }: {
 }) {
   const makePairing = useAtomSet(pairingAtom, { mode: "promiseExit" })
   const [made, setMade] = useState<{ readonly name: string; readonly pairing: Pairing } | null>(null)
-  const [problem, setProblem] = useState<ReactNode>(null)
+  const [problem, setProblem] = useState<string | null>(null)
   const [renewing, setRenewing] = useState(false)
 
   const pair = useCallback((name: string) => {
@@ -56,7 +54,7 @@ export function PairExtensionDialog({ open, onOpenChange }: {
 
     return makePairing({ payload: { name, scopes: EXTENSION_SCOPES } }).then((exit) => {
       if (Exit.isSuccess(exit)) setMade({ name, pairing: exit.value })
-      else setProblem(needsVerification(exit.cause) ? <VerifyAccess /> : PROBLEM)
+      else setProblem(PROBLEM)
     })
   }, [makePairing])
 
@@ -96,9 +94,9 @@ export function PairExtensionDialog({ open, onOpenChange }: {
           (
             <form noValidate onSubmit={submit}>
               <DialogHeader>
-                <DialogTitle>Pair the extension</DialogTitle>
+                <DialogTitle>Connect with a code</DialogTitle>
                 <DialogDescription>
-                  Get a one-time code, then enter it in the extension's popup to connect it to {appName}.
+                  For another browser, or when the Connect button can't open the extension.
                 </DialogDescription>
               </DialogHeader>
               <DialogBody className="flex flex-col gap-5">
@@ -114,10 +112,6 @@ export function PairExtensionDialog({ open, onOpenChange }: {
                     />
                   )}
                 </form.Field>
-                <div className="grid gap-2">
-                  <p aria-hidden="true" className="text-sm leading-5 font-medium text-fg-muted">It may</p>
-                  <ExtensionScopes />
-                </div>
                 {problem === null ? null : <p role="alert" className="text-[14px] text-danger-fg">{problem}</p>}
               </DialogBody>
               <DialogFooter>
@@ -131,7 +125,7 @@ export function PairExtensionDialog({ open, onOpenChange }: {
           (
             <>
               <DialogHeader>
-                <DialogTitle>{`Pair ${made.name}`}</DialogTitle>
+                <DialogTitle>{`Connect ${made.name}`}</DialogTitle>
                 <DialogDescription>It shows under Devices once the extension uses the code.</DialogDescription>
               </DialogHeader>
               <DialogBody className="flex flex-col gap-3">

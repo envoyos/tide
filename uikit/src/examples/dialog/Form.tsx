@@ -14,11 +14,11 @@ import {
   DialogTrigger
 } from "@envoyos/tide-ui/dialog"
 import { Field, FieldDescription, FieldError, FieldLabel } from "@envoyos/tide-ui/field"
+import { MailIcon, UserPlusIcon } from "@envoyos/tide-ui/icons"
 import { Input } from "@envoyos/tide-ui/input"
 import { Item, ItemGroup } from "@envoyos/tide-ui/item"
 import { NativeSelect, NativeSelectOption } from "@envoyos/tide-ui/native-select"
 import { toast } from "@envoyos/tide-ui/toast"
-import { MailIcon, UserPlusIcon } from "lucide-react"
 
 interface Invite {
   readonly email: string

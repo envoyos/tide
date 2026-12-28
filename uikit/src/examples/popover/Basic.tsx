@@ -2,9 +2,9 @@ import { useCallback, useEffect, useRef, useState } from "react"
 
 import { Avatar } from "@envoyos/tide-ui/avatar"
 import { Button } from "@envoyos/tide-ui/button"
+import { CheckIcon, CopyIcon, Share2Icon } from "@envoyos/tide-ui/icons"
 import { Popover, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigger } from "@envoyos/tide-ui/popover"
 import { toast } from "@envoyos/tide-ui/toast"
-import { CheckIcon, CopyIcon, Share2Icon } from "lucide-react"
 
 import { avatar, TEAM } from "../../docs/samples/team.ts"
 

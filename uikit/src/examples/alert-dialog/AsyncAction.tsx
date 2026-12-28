@@ -12,9 +12,9 @@ import {
   AlertDialogTrigger
 } from "@envoyos/tide-ui/alert-dialog"
 import { Button } from "@envoyos/tide-ui/button"
+import { KeyRoundIcon } from "@envoyos/tide-ui/icons"
 import { Item, ItemGroup } from "@envoyos/tide-ui/item"
 import { toast } from "@envoyos/tide-ui/toast"
-import { KeyRoundIcon } from "lucide-react"
 
 interface ApiKey {
   readonly id: string

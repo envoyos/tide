@@ -16,7 +16,7 @@ import {
   SearchIcon,
   UserMinusIcon,
   UserPlusIcon
-} from "lucide-react"
+} from "../../icons.tsx"
 
 import { useFormat } from "../../format-provider.tsx"
 import { ItemLink, linkedRow } from "../../item.tsx"
@@ -95,7 +95,7 @@ export function ActivityRow({
           made(item) ? "bg-accent-100 text-accent-700 dark:text-accent" : "bg-bg-3 text-icon-strong"
         )}
       >
-        {createElement(iconOf(item), { "aria-hidden": true, className: "size-4", strokeWidth: 2 })}
+        {createElement(iconOf(item), { "aria-hidden": true, className: "size-4" })}
         {account === undefined ? null : (
           <AccountAvatar
             account={account}

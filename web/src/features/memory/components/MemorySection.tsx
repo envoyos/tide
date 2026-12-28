@@ -5,17 +5,16 @@
  */
 import { useAtomValue } from "@effect/atom-react/Hooks"
 import { XPostId, XUserId } from "@envoyos/tide-domain/Ids"
-import type { MemoryData, MemoryEntry } from "@envoyos/tide-domain/memory/Memory"
+import { MEMORY_TEXT_LIMIT, type MemoryEntry } from "@envoyos/tide-domain/memory/Memory"
 import { Button } from "@envoyos/tide-ui/button"
-import { NativeSelect, NativeSelectOption } from "@envoyos/tide-ui/native-select"
+import { ChoiceSelect } from "@envoyos/tide-ui/choice-select"
 import { Textarea } from "@envoyos/tide-ui/textarea"
-import { MemoryRow } from "@envoyos/tide-ui/tide/memory/memory-row"
-import { ProposalRow } from "@envoyos/tide-ui/tide/memory/proposal-row"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
 import { type ChangeEvent, useCallback, useMemo, useState } from "react"
 
 import { type MemoryFilters, memoryListAtom } from "../../../atoms/memory.ts"
 import { useMemoryMove } from "../../../hooks/useMemoryMove.ts"
+import { MemoryItem } from "./MemoryItem.tsx"
 
 const NO_ENTRIES: ReadonlyArray<MemoryEntry> = []
 const CIRCLES = ["inner", "peers", "targets"] as const
@@ -31,35 +30,6 @@ export type MemoryTarget =
   | { readonly scope: "person"; readonly xUserId: XUserId }
   | { readonly scope: "post"; readonly postId: XPostId }
 
-function Entry({ entry }: { readonly entry: MemoryEntry }) {
-  const run = useMemoryMove()
-
-  const edit = useCallback(
-    (text: string, data?: MemoryData) =>
-      run(
-        { _tag: "Update", id: entry.id, changes: data === undefined ? { text } : { text, data } },
-        "Couldn't save it"
-      ),
-    [entry.id, run]
-  )
-  const retire = useCallback(() => run({ _tag: "Retire", id: entry.id }, "Couldn't retire it"), [entry.id, run])
-  const accept = useCallback(() => run({ _tag: "Accept", id: entry.id }, "Couldn't accept it"), [entry.id, run])
-  const reject = useCallback(
-    (why?: string) =>
-      run({ _tag: "Reject", id: entry.id, ...(why === undefined ? {} : { why }) }, "Couldn't turn it down"),
-    [entry.id, run]
-  )
-  const editThenAccept = useCallback(
-    (text: string) =>
-      run({ _tag: "Update", id: entry.id, changes: { text } }, "Couldn't save it").then((saved) => saved && accept()),
-    [accept, entry.id, run]
-  )
-
-  return entry.status === "proposed" || entry.retireProposal !== null ?
-    <ProposalRow entry={entry} onAccept={accept} onEdit={editThenAccept} onReject={reject} /> :
-    <MemoryRow entry={entry} onEdit={edit} onRetire={retire} />
-}
-
 /** A person's circle and reply rule, as selects that write them to memory. */
 function Standing({ xUserId, entries }: { readonly xUserId: XUserId; readonly entries: ReadonlyArray<MemoryEntry> }) {
   const run = useMemoryMove()
@@ -68,9 +38,16 @@ function Standing({ xUserId, entries }: { readonly xUserId: XUserId; readonly en
   const circle = circles[0]?.data?._tag === "circle" ? circles[0].data.name : "none"
   const reply = rule?.data?._tag === "reply" ? rule.data.rule : "always"
 
-  const pickCircle = useCallback((event: ChangeEvent<HTMLSelectElement>) => {
-    const name = event.target.value
+  const circleChoices = useMemo(() => {
+    const names = [
+      "none",
+      ...CIRCLES,
+      ...(CIRCLES.some((name) => name === circle) || circle === "none" ? [] : [circle])
+    ]
+    return names.map((name) => [name, name.charAt(0).toUpperCase() + name.slice(1)] as const)
+  }, [circle])
 
+  const pickCircle = useCallback((name: string) => {
     // One circle at a time here: the old ones retire before the new one is written, and a failed retire stops the
     // change so the person never ends up in two circles.
     const retireFrom = (index: number): Promise<boolean> => {
@@ -100,10 +77,7 @@ function Standing({ xUserId, entries }: { readonly xUserId: XUserId; readonly en
     })
   }, [circles, run, xUserId])
 
-  const pickRule = useCallback((event: ChangeEvent<HTMLSelectElement>) => {
-    const picked = RULES.find(([value]) => value === event.target.value)
-    if (picked === undefined) return
-
+  const pickRule = useCallback((rule: typeof RULES[number][0]) => {
     void run({
       _tag: "Write",
       input: {
@@ -111,8 +85,8 @@ function Standing({ xUserId, entries }: { readonly xUserId: XUserId; readonly en
         person: xUserId,
         kind: "preference",
         field: "reply",
-        data: { _tag: "reply", rule: picked[0] },
-        text: `${picked[1]}.`,
+        data: { _tag: "reply", rule },
+        text: `${RULES.find(([value]) => value === rule)?.[1]}.`,
         source: "owner"
       }
     }, "Couldn't change the reply rule")
@@ -120,22 +94,14 @@ function Standing({ xUserId, entries }: { readonly xUserId: XUserId; readonly en
 
   return (
     <div className="grid grid-cols-2 gap-2">
-      <label className="flex flex-col gap-1 text-[13px] leading-[18px] font-semibold text-fg-muted">
-        Circle
-        <NativeSelect size="sm" value={circle} onChange={pickCircle}>
-          <NativeSelectOption value="none">None</NativeSelectOption>
-          {CIRCLES.map((name) => <NativeSelectOption key={name} value={name}>{name}</NativeSelectOption>)}
-          {circle === "none" || CIRCLES.some((name) => name === circle) ?
-            null :
-            <NativeSelectOption value={circle}>{circle}</NativeSelectOption>}
-        </NativeSelect>
-      </label>
-      <label className="flex flex-col gap-1 text-[13px] leading-[18px] font-semibold text-fg-muted">
-        Replies
-        <NativeSelect size="sm" value={reply} onChange={pickRule}>
-          {RULES.map(([value, label]) => <NativeSelectOption key={value} value={value}>{label}</NativeSelectOption>)}
-        </NativeSelect>
-      </label>
+      <div className="flex min-w-0 flex-col gap-1">
+        <span className="text-[13px] leading-[18px] font-semibold text-fg-muted">Circle</span>
+        <ChoiceSelect label="Circle" value={circle} choices={circleChoices} onChange={pickCircle} className="w-full" />
+      </div>
+      <div className="flex min-w-0 flex-col gap-1">
+        <span className="text-[13px] leading-[18px] font-semibold text-fg-muted">Replies</span>
+        <ChoiceSelect label="Replies" value={reply} choices={RULES} onChange={pickRule} className="w-full" />
+      </div>
     </div>
   )
 }
@@ -166,7 +132,7 @@ function AddNote({ target }: { readonly target: MemoryTarget }) {
         aria-label="Add a note"
         value={text}
         onChange={write}
-        maxLength={500}
+        maxLength={MEMORY_TEXT_LIMIT}
         placeholder="Add a note your agent will read"
         className="min-h-[64px] text-[14px] leading-5"
       />
@@ -214,7 +180,7 @@ export function MemorySection(props: MemoryTarget) {
             Nothing remembered yet. What you or your agent note shows here.
           </p>
         ) :
-        <div className="flex flex-col">{shown.map((entry) => <Entry key={entry.id} entry={entry} />)}</div>}
+        <div className="flex flex-col">{shown.map((entry) => <MemoryItem key={entry.id} entry={entry} />)}</div>}
       <AddNote target={target} />
     </section>
   )

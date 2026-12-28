@@ -56,7 +56,7 @@ export const storyRanges = (
   postedAt: number,
   timeZone: string
 ): ReadonlyArray<TimeRange> => {
-  const format = new Intl.DateTimeFormat("en-GB", {
+  const format = new Intl.DateTimeFormat("en-US", {
     timeZone,
     weekday: "short",
     day: "numeric",

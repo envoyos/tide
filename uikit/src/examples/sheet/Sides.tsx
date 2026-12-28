@@ -1,6 +1,7 @@
 import { useCallback, useState } from "react"
 
 import { Field, FieldDescription, FieldLabel } from "@envoyos/tide-ui/field"
+import { FolderIcon } from "@envoyos/tide-ui/icons"
 import { Input } from "@envoyos/tide-ui/input"
 import {
   Sheet,
@@ -15,7 +16,6 @@ import {
 } from "@envoyos/tide-ui/sheet"
 import { Textarea } from "@envoyos/tide-ui/textarea"
 import { toast } from "@envoyos/tide-ui/toast"
-import { FolderIcon } from "lucide-react"
 
 type Side = "left" | "right" | "top" | "bottom"
 

@@ -21,6 +21,7 @@ import {
   type TabMessage as TabMessageType
 } from "../protocol/Messages.ts"
 import { type Reply, Turn } from "../protocol/Overlay.ts"
+import { logDefect } from "./Defects.ts"
 import { Overlay } from "./Overlay.ts"
 import { Recorder } from "./Recorder.ts"
 import { Uploader } from "./Uploader.ts"
@@ -87,7 +88,7 @@ const isTabMessage = Schema.is(TabMessage)
 const failed = (reason: FailureReason): Answer<never> => ({ ok: false, reason })
 
 /**
- * Answers `message` from `sender`. Never fails: whatever goes wrong is in the answer, and in the background's log.
+ * Answers `message` from `sender`. Never fails: whatever goes wrong is in the answer, and a defect in the log.
  * @stability unstable
  * @category handlers
  * @since 0.0.1
@@ -105,7 +106,7 @@ export const answer = Effect.fn("Background.answer")(function*(message: unknown,
 
   return yield* answered.pipe(
     Effect.map((value): Answer<unknown> => ({ ok: true, value })),
-    Effect.tapCause((cause) => Effect.logError(`The background failed to answer "${message.type}"`, cause)),
+    Effect.tapCause(logDefect(`The background failed to answer "${message.type}"`)),
     Effect.catch((error) => Effect.succeed(failed(error.reason))),
     Effect.catchDefect(() => Effect.succeed(failed("failed")))
   )
@@ -124,7 +125,7 @@ export const converse = Effect.fn("Background.converse")(
   },
   (effect, _, send) =>
     effect.pipe(
-      Effect.tapCause((cause) => Effect.logError("The background failed to answer a question", cause)),
+      Effect.tapCause(logDefect("The background failed to answer a question")),
       Effect.catchCause(() =>
         Effect.sync(() => send({ type: "problem", problem: "tide couldn't complete this. Try again." }))
       )

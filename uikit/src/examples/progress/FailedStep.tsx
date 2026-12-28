@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 
 import { Button } from "@envoyos/tide-ui/button"
+import { RotateCcwIcon } from "@envoyos/tide-ui/icons"
 import { ProgressSteps, type Step, type StepStatus } from "@envoyos/tide-ui/progress"
 import { toast } from "@envoyos/tide-ui/toast"
-import { RotateCcwIcon } from "lucide-react"
 
 const FAILED: readonly [StepStatus, StepStatus, StepStatus] = ["done", "error", "pending"]
 

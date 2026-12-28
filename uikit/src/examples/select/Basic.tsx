@@ -1,6 +1,6 @@
 import { Badge } from "@envoyos/tide-ui/badge"
+import { FileTextIcon, ImageIcon, PresentationIcon, SquareKanbanIcon, TableIcon } from "@envoyos/tide-ui/icons"
 import { Select, SelectContent, SelectItem, SelectLabel, SelectTrigger } from "@envoyos/tide-ui/select"
-import { FileTextIcon, ImageIcon, PresentationIcon, SquareKanbanIcon, TableIcon } from "lucide-react"
 
 const ITEM_TYPES = [
   { value: "document", label: "Document", Icon: FileTextIcon },

@@ -1,7 +1,7 @@
 import { Button } from "@envoyos/tide-ui/button"
+import { Building2Icon, KeyRoundIcon, MailIcon } from "@envoyos/tide-ui/icons"
 import { Separator } from "@envoyos/tide-ui/separator"
 import { toast } from "@envoyos/tide-ui/toast"
-import { Building2Icon, KeyRoundIcon, MailIcon } from "lucide-react"
 
 import { teamMember } from "../../docs/samples/team.ts"
 

@@ -1,5 +1,5 @@
 import { Meter, MeterIndicator, MeterTrack } from "@ui-sdk/react/meter"
-import { CircleAlertIcon, CircleCheckIcon } from "lucide-react"
+import { CircleAlertIcon, CircleCheckIcon } from "../../icons.tsx"
 
 import { numbers } from "../../format.ts"
 import { cn } from "../../lib/cn.ts"

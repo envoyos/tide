@@ -10,6 +10,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger
 } from "@envoyos/tide-ui/dropdown-menu"
+import { CopyIcon, EllipsisIcon, MailIcon, UserMinusIcon } from "@envoyos/tide-ui/icons"
 import {
   type SortDirection,
   Table,
@@ -22,7 +23,6 @@ import {
   TableValue
 } from "@envoyos/tide-ui/table"
 import { toast } from "@envoyos/tide-ui/toast"
-import { CopyIcon, EllipsisIcon, MailIcon, UserMinusIcon } from "lucide-react"
 
 import { PRESENCE } from "../../docs/samples/status.ts"
 import { avatar, type Member, TEAM } from "../../docs/samples/team.ts"

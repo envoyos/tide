@@ -5,24 +5,23 @@
  */
 import { useAtomValue } from "@effect/atom-react/Hooks"
 import type { AccountId } from "@envoyos/tide-domain/Ids"
-import { type MemoryEntry, MemoryKind, MemoryScope } from "@envoyos/tide-domain/memory/Memory"
-import { NativeSelect, NativeSelectOption } from "@envoyos/tide-ui/native-select"
+import { MemoryKind, MemoryScope } from "@envoyos/tide-domain/memory/Memory"
+import { ChoiceSelect } from "@envoyos/tide-ui/choice-select"
 import { SegmentedControl, SegmentedControlItem } from "@envoyos/tide-ui/segmented-control"
 import { Skeleton } from "@envoyos/tide-ui/skeleton"
 import { LoadProblem } from "@envoyos/tide-ui/tide/load-problem"
 import { HistoryItem } from "@envoyos/tide-ui/tide/memory/history-item"
-import { MemoryRow } from "@envoyos/tide-ui/tide/memory/memory-row"
 import { kindWords } from "@envoyos/tide-ui/tide/memory/memory-words"
-import { ProposalRow } from "@envoyos/tide-ui/tide/memory/proposal-row"
 import { SettingsSection } from "@envoyos/tide-ui/tide/settings/settings-section"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
-import { type ChangeEvent, useCallback, useMemo } from "react"
+import { useCallback, useMemo, useState } from "react"
 
 import { accountsAtom } from "../../../atoms/accounts.ts"
 import { type MemoryFilters, memoryHistoryPages, memoryListPages } from "../../../atoms/memory.ts"
 import { ListFooter } from "../../../components/ListFooter.tsx"
-import { useMemoryMove } from "../../../hooks/useMemoryMove.ts"
 import { usePaged } from "../../../hooks/usePaged.ts"
+import { AddMemory } from "../components/AddMemory.tsx"
+import { MemoryItem } from "../components/MemoryItem.tsx"
 import { type MemorySearch, withFilter } from "../model/filters.ts"
 import { groupByScope } from "../model/groups.ts"
 
@@ -37,6 +36,15 @@ const SCOPES: Readonly<Record<MemoryScope, string>> = {
 
 const STATUSES = [["current", "Current"], ["proposed", "Proposed"], ["retired", "Retired"]] as const
 
+const WHOSE = [["all", "Everyone"], ...MemoryScope.literals.map((scope) => [scope, SCOPES[scope]] as const)] as const
+const KINDS = [
+  ["all", "Every kind"],
+  ...MemoryKind.literals.map((kind) => [kind, kindWords({ kind, field: null })] as const)
+] as const
+
+const accountChoices = (accounts: ReadonlyArray<{ readonly id: AccountId; readonly handle: string }>) =>
+  [["all", "Every account"], ...accounts.map(({ handle, id }) => [id, `@${handle}`] as const)] as const
+
 const LOADING = (
   <Skeleton loading label="Loading changes">
     <div className="grid gap-6 py-3">
@@ -50,39 +58,21 @@ const LOADING = (
   </Skeleton>
 )
 
-function Entry({ entry, scopeLabel }: { readonly entry: MemoryEntry; readonly scopeLabel: string | undefined }) {
-  const run = useMemoryMove()
+/** The box to add memory, for every account or the one chosen. */
+function Add({ accounts }: { readonly accounts: ReadonlyArray<{ readonly id: AccountId; readonly handle: string }> }) {
+  const [chosen, setChosen] = useState("all")
+  const choices = useMemo(() => accountChoices(accounts), [accounts])
+  const account = accounts.find(({ id }) => id === chosen)?.id
 
-  const edit = useCallback(
-    (text: string) => run({ _tag: "Update", id: entry.id, changes: { text } }, "Couldn't save it"),
-    [
-      entry.id,
-      run
-    ]
+  return (
+    <SettingsSection title="Add to memory" description="Your agent reads this before it writes.">
+      <AddMemory account={account}>
+        {accounts.length === 0 ?
+          null :
+          <ChoiceSelect label="Add for" value={account ?? "all"} choices={choices} onChange={setChosen} />}
+      </AddMemory>
+    </SettingsSection>
   )
-  const retire = useCallback(() => run({ _tag: "Retire", id: entry.id }, "Couldn't retire it"), [entry.id, run])
-  const restore = useCallback(() => run({ _tag: "Restore", id: entry.id }, "Couldn't bring it back"), [entry.id, run])
-  const accept = useCallback(() => run({ _tag: "Accept", id: entry.id }, "Couldn't accept it"), [entry.id, run])
-  const reject = useCallback(
-    (why?: string) =>
-      run({ _tag: "Reject", id: entry.id, ...(why === undefined ? {} : { why }) }, "Couldn't turn it down"),
-    [entry.id, run]
-  )
-  const editThenAccept = useCallback(
-    (text: string) =>
-      run({ _tag: "Update", id: entry.id, changes: { text } }, "Couldn't save it").then((saved) => saved && accept()),
-    [accept, entry.id, run]
-  )
-
-  const label = scopeLabel === undefined ? {} : { scopeLabel }
-
-  if (entry.status === "proposed" || entry.retireProposal !== null) {
-    return <ProposalRow entry={entry} onAccept={accept} onEdit={editThenAccept} onReject={reject} {...label} />
-  }
-
-  return entry.status === "retired" ?
-    <MemoryRow entry={entry} onRestore={restore} {...label} /> :
-    <MemoryRow entry={entry} onEdit={edit} onRetire={retire} {...label} />
 }
 
 function Filters({ search, accounts, onSearch }: {
@@ -91,10 +81,10 @@ function Filters({ search, accounts, onSearch }: {
   readonly onSearch: (search: MemorySearch) => void
 }) {
   const pick = useCallback(
-    (filter: keyof MemorySearch) => (event: ChangeEvent<HTMLSelectElement>) =>
-      onSearch(withFilter(search, filter, event.target.value)),
+    (filter: keyof MemorySearch) => (value: string) => onSearch(withFilter(search, filter, value)),
     [onSearch, search]
   )
+  const choices = useMemo(() => accountChoices(accounts), [accounts])
   const status = useCallback(
     (value: string | null) =>
       onSearch(withFilter(search, "status", value === "current" || value === null ? "all" : value)),
@@ -102,34 +92,24 @@ function Filters({ search, accounts, onSearch }: {
   )
 
   return (
-    <div className="flex flex-wrap items-center gap-2 [&>[data-slot=native-select]]:w-auto [&>[data-slot=native-select]]:min-w-36">
+    <div className="flex flex-wrap items-center gap-2 border-t border-border pt-5">
       <SegmentedControl size="sm" value={search.status ?? "current"} onValueChange={status} aria-label="Status">
         {STATUSES.map(([value, label]) => (
           <SegmentedControlItem key={value} value={value}>{label}</SegmentedControlItem>
         ))}
       </SegmentedControl>
-      <NativeSelect size="sm" aria-label="Whose" value={search.scope ?? "all"} onChange={pick("scope")}>
-        <NativeSelectOption value="all">Everyone</NativeSelectOption>
-        {MemoryScope.literals.map((scope) => (
-          <NativeSelectOption key={scope} value={scope}>{SCOPES[scope]}</NativeSelectOption>
-        ))}
-      </NativeSelect>
-      {accounts.length < 2 ?
+      <ChoiceSelect label="Whose" value={search.scope ?? "all"} choices={WHOSE} onChange={pick("scope")} />
+      {accounts.length < 2 || (search.scope !== "account" && search.account === undefined) ?
         null :
         (
-          <NativeSelect size="sm" aria-label="Account" value={search.account ?? "all"} onChange={pick("account")}>
-            <NativeSelectOption value="all">Every account</NativeSelectOption>
-            {accounts.map((account) => (
-              <NativeSelectOption key={account.id} value={account.id}>@{account.handle}</NativeSelectOption>
-            ))}
-          </NativeSelect>
+          <ChoiceSelect
+            label="Account"
+            value={search.account ?? "all"}
+            choices={choices}
+            onChange={pick("account")}
+          />
         )}
-      <NativeSelect size="sm" aria-label="Kind" value={search.kind ?? "all"} onChange={pick("kind")}>
-        <NativeSelectOption value="all">Every kind</NativeSelectOption>
-        {MemoryKind.literals.map((kind) => (
-          <NativeSelectOption key={kind} value={kind}>{kindWords({ kind, field: null })}</NativeSelectOption>
-        ))}
-      </NativeSelect>
+      <ChoiceSelect label="Kind" value={search.kind ?? "all"} choices={KINDS} onChange={pick("kind")} />
     </div>
   )
 }
@@ -156,7 +136,7 @@ function History({ account }: { readonly account: AccountId | undefined }) {
 }
 
 /**
- * Shows Settings, Memory: what tide knows and what it proposes. Filters by status, whose, account and kind; then the
+ * Shows Settings, Memory: a box to add to it, what tide knows and what it proposes. Filters by status, whose, account and kind; then the
  * proposals, the entries grouped by scope (You, each account, People, Posts), and every change, newest first. The
  * filters live in `search`, and `onSearch` writes them back.
  * @stability unstable
@@ -185,6 +165,7 @@ export function MemoryScreen({ search, onSearch }: {
 
   return (
     <>
+      <Add accounts={accounts} />
       <Filters search={search} accounts={accounts} onSearch={onSearch} />
       {entries.failed
         ? <LoadProblem onRetry={entries.retry}>Couldn't load memory.</LoadProblem>
@@ -198,19 +179,19 @@ export function MemoryScreen({ search, onSearch }: {
             title="Proposed"
             description="Only accepted suggestions enter memory."
           >
-            {proposals.map((entry) => <Entry key={entry.id} entry={entry} scopeLabel={undefined} />)}
+            {proposals.map((entry) => <MemoryItem key={entry.id} entry={entry} />)}
           </SettingsSection>
         )}
       {items !== undefined && settled.length === 0 && proposals.length === 0 ?
         (
           <p className="text-[14px] leading-5 text-fg-muted">
-            No memories here yet. Add one from a profile or post.
+            No memories here yet.
           </p>
         ) :
         null}
       {groups.map((group) => (
         <SettingsSection key={group.key} title={group.label}>
-          {group.entries.map((entry) => <Entry key={entry.id} entry={entry} scopeLabel={undefined} />)}
+          {group.entries.map((entry) => <MemoryItem key={entry.id} entry={entry} />)}
         </SettingsSection>
       ))}
       {items === undefined

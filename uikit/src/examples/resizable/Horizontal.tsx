@@ -2,8 +2,8 @@ import { useCallback, useState } from "react"
 
 import { Avatar, AvatarGroup } from "@envoyos/tide-ui/avatar"
 import { Badge } from "@envoyos/tide-ui/badge"
+import { FolderIcon } from "@envoyos/tide-ui/icons"
 import { Resizable, ResizableHandle, ResizablePanel } from "@envoyos/tide-ui/resizable"
-import { FolderIcon } from "lucide-react"
 
 import { PROJECT_STATUS } from "../../docs/samples/status.ts"
 import { avatar, type Project, PROJECTS, TEAM } from "../../docs/samples/team.ts"

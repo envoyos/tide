@@ -1,7 +1,7 @@
 import { Avatar } from "@envoyos/tide-ui/avatar"
 import { Badge } from "@envoyos/tide-ui/badge"
 import { DataTable, dataTableColumns, Highlight } from "@envoyos/tide-ui/data-table"
-import { BanknoteIcon, CreditCardIcon, type LucideIcon, WalletIcon } from "lucide-react"
+import { BanknoteIcon, CreditCardIcon, type LucideIcon, WalletIcon } from "@envoyos/tide-ui/icons"
 
 import { type Payment, PAYMENTS } from "../../docs/samples/team.ts"
 

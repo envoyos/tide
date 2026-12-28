@@ -110,6 +110,26 @@ for (const scenario of ["newPerson", "heavy"] as const) {
   })
 }
 
+describe("memory the owner types", () => {
+  it("a fact added on an account's page is listed for that account", async () => {
+    const router = await open("heavy")
+    await router.navigate({ to: "/settings/accounts" })
+    await settled()
+    await userEvent.click(document.querySelector<HTMLAnchorElement>("main a[href^='/settings/accounts/']")!)
+    await settled()
+
+    // This page has no styles, so the settings dialog doesn't scroll and a pointer can't reach what is below.
+    const press = (role: "radio" | "button", name: string) =>
+      page.getByRole(role, { name, exact: true }).element().dispatchEvent(new MouseEvent("click", { bubbles: true }))
+    press("radio", "Fact")
+    await userEvent.fill(page.getByRole("textbox", { name: "Add to memory" }), "The course opens in March.")
+    press("button", "Add")
+
+    await expect.element(page.getByRole("article").filter({ hasText: "The course opens in March." })).toBeVisible()
+    await expect.element(page.getByRole("textbox", { name: "Add to memory" })).toHaveValue("")
+  })
+})
+
 describe("preview, heavy's log", () => {
   let router: Awaited<ReturnType<typeof open>>
   beforeAll(async () => {
@@ -156,6 +176,25 @@ describe("preview, the owner's clock", () => {
     await router.navigate({ to: "/settings/agent" })
 
     await expect.element(page.getByText("Sunday 6:00 PM")).toBeVisible()
+  })
+})
+
+describe("preview, connecting the extension", () => {
+  it("opens the extension's own page with this server's address and a one-time code", async () => {
+    const router = await open("heavy")
+    const opened = vi.spyOn(window, "open")
+    await router.navigate({ to: "/settings/extension" })
+
+    await userEvent.click(page.getByRole("button", { name: "Connect again" }))
+    await expect.poll(() => opened.mock.calls.length).toBe(1)
+    const { hash, protocol, pathname } = new URL(String(opened.mock.calls[0]![0]))
+    const invitation = new URLSearchParams(hash.slice(1))
+
+    expect([protocol, pathname]).toEqual(["chrome-extension:", "/connect.html"])
+    expect(new URL(invitation.get("address")!).origin).toBe(invitation.get("address"))
+    expect(invitation.get("code")).toMatch(/^[A-Z2-9]{4}-[A-Z2-9]{4}$/)
+    opened.mock.results[0]!.value?.close()
+    opened.mockRestore()
   })
 })
 

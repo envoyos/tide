@@ -44,11 +44,11 @@ export interface SettingsSection {
 export const SETTINGS_SECTIONS: ReadonlyArray<SettingsSection> = [
   { to: "/settings/accounts", label: "X accounts", description: "Writing briefs, roles and account colors" },
   { to: "/settings/memory", label: "Memory", description: `Saved knowledge and proposals` },
-  { to: "/settings/extension", label: "Extension", description: "Setup and capture health" },
+  { to: "/settings/extension", label: "Extension", description: "Connect it and see captures" },
   { to: "/settings/agent", label: "Agent", description: "Cycles, their times and connecting T3 Code" },
   { to: "/settings/ai", label: "AI usage", description: "Models, budget and what they cost" },
   { to: "/settings/telegram", label: "Telegram", description: "Reminders, alerts and quiet hours" },
-  { to: "/settings/devices", label: "Devices", description: "Pair the extension and manage API tokens" },
+  { to: "/settings/devices", label: "Devices", description: "Browsers and API tokens" },
   { to: "/settings/profile", label: "Profile", description: "Name, profile photo and workspace account" },
   { to: "/settings/security", label: "Security", description: "Passkeys, active sessions and sign-in history" },
   { to: "/settings/general", label: "Appearance", description: "Theme, accent color and time zone" },

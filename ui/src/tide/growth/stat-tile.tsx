@@ -1,4 +1,4 @@
-import { ArrowDownRightIcon, ArrowUpRightIcon, MinusIcon } from "lucide-react"
+import { ArrowDownRightIcon, ArrowUpRightIcon, MinusIcon } from "../../icons.tsx"
 
 import { Sparkline } from "../../chart.tsx"
 import { numbers } from "../../format.ts"
@@ -16,7 +16,7 @@ function PercentChange({ change }: { readonly change: number }) {
   const { Icon, tone } = DIRECTION[change > 0 ? "up" : change < 0 ? "down" : "flat"]
   return (
     <span className={cn("inline-flex items-center gap-0.5 text-[13px] leading-[18px] font-medium tabular", tone)}>
-      <Icon aria-hidden="true" className="size-3.5 shrink-0" strokeWidth={2.25} />
+      <Icon aria-hidden="true" className="size-3.5 shrink-0" />
       {numbers.percent(change, { signed: true })}
     </span>
   )

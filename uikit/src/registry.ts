@@ -27,7 +27,7 @@ import {
   TableIcon,
   TextCursorInputIcon,
   UsersIcon
-} from "lucide-react"
+} from "@envoyos/tide-ui/icons"
 
 export type Section = "brand" | "foundations" | "components" | "product"
 

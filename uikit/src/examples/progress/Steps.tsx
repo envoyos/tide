@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 
 import { Button } from "@envoyos/tide-ui/button"
+import { RocketIcon } from "@envoyos/tide-ui/icons"
 import { ProgressSteps, type Step } from "@envoyos/tide-ui/progress"
 import { toast } from "@envoyos/tide-ui/toast"
-import { RocketIcon } from "lucide-react"
 
 const STEPS = [
   { id: "install", label: "Install dependencies", meta: "318 packages" },

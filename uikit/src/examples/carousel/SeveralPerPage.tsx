@@ -8,7 +8,6 @@ import {
   CarouselPrevious,
   CarouselViewport
 } from "@envoyos/tide-ui/carousel"
-import { cn } from "@envoyos/tide-ui/lib/cn"
 import {
   BarChart3Icon,
   CalendarIcon,
@@ -16,7 +15,8 @@ import {
   FolderKanbanIcon,
   MessagesSquareIcon,
   ReceiptIcon
-} from "lucide-react"
+} from "@envoyos/tide-ui/icons"
+import { cn } from "@envoyos/tide-ui/lib/cn"
 
 const FEATURES = [
   { title: "Projects", detail: "12 active", Icon: FolderKanbanIcon, tint: "bg-accent-100 text-accent-700" },
@@ -38,7 +38,7 @@ export default function SeveralPerPage() {
             <CarouselItem key={item.title} className="basis-[calc((100%-1.5rem)/3)]">
               <div className="flex h-36 flex-col rounded-xl bg-bg p-4 shadow-hairline">
                 <span className={cn("mb-auto grid size-9 place-items-center rounded-lg", item.tint)}>
-                  <item.Icon aria-hidden="true" className="size-[18px]" />
+                  <item.Icon aria-hidden="true" className="size-5" />
                 </span>
                 <span className="font-semibold">{item.title}</span>
                 <span className="truncate text-sm text-fg-muted">{item.detail}</span>

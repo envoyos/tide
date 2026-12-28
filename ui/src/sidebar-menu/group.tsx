@@ -2,7 +2,7 @@ import { type ComponentProps, createContext, use, useCallback } from "react"
 
 import { Collapsible as CollapsibleRoot, CollapsiblePanel, CollapsibleTrigger } from "@ui-sdk/react/collapsible"
 import { mergeProps } from "@ui-sdk/react/primitive"
-import { ChevronRightIcon } from "lucide-react"
+import { ChevronRightIcon } from "../icons.tsx"
 
 import { cn } from "../lib/cn.ts"
 import { useOpenState, useSidebar } from "../lib/sidebar-state.ts"
@@ -75,7 +75,6 @@ export function SidebarGroupLabel({ className, children, ...props }: ComponentPr
       {children}
       <ChevronRightIcon
         aria-hidden="true"
-        strokeWidth={2.5}
         className="ms-auto size-3.5 shrink-0 transition-[rotate,opacity] duration-300 ease-snappy group-data-open/group-label:rotate-90 group-data-[collapsible=icon]/sidebar:opacity-0"
       />
     </CollapsibleTrigger>

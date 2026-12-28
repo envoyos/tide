@@ -31,7 +31,7 @@ export const signedInViewer = Effect.suspend(() =>
     ? Effect.succeed(null)
     : Effect.tryPromise(() => chrome.cookies.get({ url: "https://x.com", name: "twid" })).pipe(
       Effect.map((cookie) => viewerIdOf(cookie?.value)),
-      Effect.tapError((error) => Effect.logWarning("The browser didn't give X's account cookie", error)),
+      Effect.tapError((error) => Effect.logDebug("The browser didn't give X's account cookie", error)),
       Effect.orElseSucceed(() => null)
     )
 )
@@ -87,11 +87,11 @@ export class Recorder extends Context.Service<Recorder, {
         yield* settings.offline ? archive.add(stamped, true) : uploader.enqueue(stamped)
         if (!settings.offline && settings.keepLocal !== "off") {
           yield* archive.add(stamped, false).pipe(
-            Effect.catch((error) => Effect.logWarning("A capture's copy on this computer wasn't kept", error))
+            Effect.catch((error) => Effect.logDebug("A capture's copy on this computer wasn't kept", error))
           )
         }
         yield* tally.add(stamped, handle ?? null, offsetAt(capturedAt)).pipe(
-          Effect.catch((error) => Effect.logWarning("A capture wasn't counted", error))
+          Effect.catch((error) => Effect.logDebug("A capture wasn't counted", error))
         )
       }, (effect) =>
         effect.pipe(

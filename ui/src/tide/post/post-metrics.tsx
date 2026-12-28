@@ -7,7 +7,7 @@ import {
   MessageCircleIcon,
   Repeat2Icon,
   ShareIcon
-} from "lucide-react"
+} from "../../icons.tsx"
 
 import { cn } from "../../lib/cn.ts"
 import { compactCount, Figure } from "../figure.tsx"
@@ -44,8 +44,7 @@ function Metric({
     <li className={cn("flex shrink-0 items-center gap-1.5", className)}>
       <Icon
         aria-hidden="true"
-        className={cn("shrink-0 text-icon", row ? "size-[18px]" : "size-4")}
-        {...(row ? { strokeWidth: 1.75 } : {})}
+        className={cn("shrink-0 text-icon", row ? "size-5" : "size-4")}
       />
       <span className="sr-only">{said(value, label)}</span>
       {row && value === 0 ? null : (
@@ -80,7 +79,7 @@ export function PostMetrics({
         data-slot="post-metrics"
         className={cn("@container/metrics flex items-center gap-4 text-[13px] leading-4 text-fg-muted", className)}
       >
-        <ul className="flex flex-1 items-center justify-between gap-3 sm:max-w-[420px]">
+        <ul className="flex flex-1 items-center justify-between gap-2 sm:max-w-[420px] @[17rem]/metrics:gap-3">
           <Metric icon={MessageCircleIcon} value={counts.replies} label={words.replies} row />
           <Metric icon={Repeat2Icon} value={counts.reposts + counts.quotes} label={words.reposts} row />
           <Metric icon={HeartIcon} value={counts.likes} label={words.likes} row />
@@ -110,9 +109,9 @@ export function PostMetrics({
                 target="_blank"
                 rel="noreferrer"
                 aria-label="Open the post on X"
-                className="-m-1.5 grid size-[30px] place-items-center rounded-full text-icon outline-none transition-[background-color,color] duration-150 hover:bg-accent-100 hover:text-accent focus-ring"
+                className="-m-1.5 grid size-8 place-items-center rounded-full text-icon outline-none transition-[background-color,color] duration-150 hover:bg-accent-100 hover:text-accent focus-ring"
               >
-                <ShareIcon aria-hidden="true" className="size-[18px]" strokeWidth={1.75} />
+                <ShareIcon aria-hidden="true" className="size-5" />
               </a>
             </li>
           )}

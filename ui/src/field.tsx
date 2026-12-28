@@ -9,8 +9,8 @@ import {
   FieldLegend as FieldLegendPrimitive,
   FieldSet as FieldSetPrimitive
 } from "@ui-sdk/react/field"
-import { CircleAlertIcon } from "lucide-react"
 import { motion, useAnimate, useReducedMotion } from "motion/react"
+import { CircleAlertIcon } from "./icons.tsx"
 
 import { useHaptics } from "./haptics.tsx"
 import { cn } from "./lib/cn.ts"
@@ -124,8 +124,7 @@ export function FieldError({
         >
           <CircleAlertIcon
             aria-hidden="true"
-            className="mt-px size-[15px] shrink-0"
-            strokeWidth={2.25}
+            className="mt-px size-4 shrink-0"
           />
           {children ?? state.message}
         </motion.span>

@@ -2,8 +2,8 @@ import { useCallback, useState } from "react"
 
 import { Button } from "@envoyos/tide-ui/button"
 import { Checkbox } from "@envoyos/tide-ui/checkbox"
+import { CheckIcon } from "@envoyos/tide-ui/icons"
 import { Label } from "@envoyos/tide-ui/label"
-import { CheckIcon } from "lucide-react"
 import { TextMorph } from "torph/react"
 
 export default function WithLabel() {

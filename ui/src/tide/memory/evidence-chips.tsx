@@ -1,5 +1,5 @@
 import type { MemoryEntry } from "@envoyos/tide-domain/memory/Memory"
-import { ChartLineIcon, FileTextIcon, HistoryIcon, LightbulbIcon, MessageSquareTextIcon } from "lucide-react"
+import { ChartLineIcon, FileTextIcon, HistoryIcon, LightbulbIcon, MessageSquareTextIcon } from "../../icons.tsx"
 
 import { cn } from "../../lib/cn.ts"
 

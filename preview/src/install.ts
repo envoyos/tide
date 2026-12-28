@@ -38,6 +38,13 @@ export const install = (scenario: ScenarioId, settings: ReadonlyArray<Page> = []
 
   // The preview's one way into its mock server: every Tide request the app makes passes through here.
   window.fetch = (input, init) => {
+    // A page asks for the extension's own page to see whether it is installed.
+    if (String(input).startsWith("chrome-extension:")) {
+      return store.settings.extensionInstalled
+        ? Promise.resolve(new Response())
+        : Promise.reject(new TypeError("Failed to fetch"))
+    }
+
     const request = new Request(input, init)
     const path = new URL(request.url).pathname
 

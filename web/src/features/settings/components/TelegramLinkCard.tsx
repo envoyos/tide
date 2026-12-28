@@ -7,10 +7,10 @@ import { useAtomRefresh, useAtomSet } from "@effect/atom-react/Hooks"
 import type { TelegramLink } from "@envoyos/tide-domain/api/TelegramApi"
 import { Button, buttonVariants } from "@envoyos/tide-ui/button"
 import { useFormat } from "@envoyos/tide-ui/format-provider"
+import { ExternalLinkIcon, MessageCircleIcon, SendIcon } from "@envoyos/tide-ui/icons"
 import { SettingsRow, SettingsSection } from "@envoyos/tide-ui/tide/settings/settings-section"
 import { toast } from "@envoyos/tide-ui/toast"
 import { Exit } from "effect"
-import { ExternalLinkIcon, MessageCircleIcon, SendIcon } from "lucide-react"
 import { useCallback, useState } from "react"
 import { useEventListener } from "usehooks-ts"
 
@@ -47,10 +47,10 @@ function LinkRow({ link }: { readonly link: TelegramLink | null }) {
     <SettingsRow
       icon={<MessageCircleIcon />}
       title={link ? "Linked" : "Not linked"}
-      stack
+      stack={link !== null}
       description={link
         ? `Since ${format.date(link.linkedAt, { width: "long", year: "always" })}.`
-        : "Link your chat in Console. Tide needs notification access for reminders and Telegram command access for replies."}
+        : "Link your chat to get alerts and send commands."}
     >
       {link && <SendTest />}
       <a
@@ -59,7 +59,7 @@ function LinkRow({ link }: { readonly link: TelegramLink | null }) {
         rel="noreferrer"
         className={buttonVariants({ variant: "outline", size: "sm" })}
       >
-        {link ? "Manage in Console" : "Connect in Console"}
+        {link ? "Manage" : "Link a chat"}
         <ExternalLinkIcon aria-hidden="true" />
       </a>
     </SettingsRow>

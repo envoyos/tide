@@ -1,9 +1,9 @@
 import { useCallback, useState } from "react"
 
 import { buttonVariants } from "@envoyos/tide-ui/button"
+import { ExternalLinkIcon, PauseIcon, PlayIcon, PlusIcon } from "@envoyos/tide-ui/icons"
 import { toast } from "@envoyos/tide-ui/toast"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@envoyos/tide-ui/tooltip"
-import { ExternalLinkIcon, PauseIcon, PlayIcon, PlusIcon } from "lucide-react"
 import { TextMorph } from "torph/react"
 
 const GHOST_ICON = buttonVariants({ variant: "ghost", size: "icon" })

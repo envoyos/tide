@@ -1,6 +1,7 @@
 /**
  * Hands the background what this tab captured, and keeps what it couldn't store to send again. Without Effect: this
- * runs on every page of X.
+ * runs on every page of X. Nothing is logged here: the popup says why captures can't be stored, and the background logs
+ * what it got wrong itself.
  * @stability unstable
  * @since 0.0.1
  */
@@ -28,14 +29,13 @@ const wasNotStored = (answer: Answer<null> | undefined) =>
 const neverArrived = (error: unknown) => String(error).includes("Receiving end does not exist")
 
 /**
- * Makes a tab's deliveries over `send` (a message to the background). `lost` is told of captures given up.
+ * Makes a tab's deliveries over `send` (a message to the background).
  * @stability unstable
  * @category constructors
  * @since 0.0.1
  */
 export const makeDeliveries = (
-  send: (message: Captured) => Promise<Answer<null> | undefined>,
-  lost: (records: number) => void
+  send: (message: Captured) => Promise<Answer<null> | undefined>
 ) => {
   let held: Array<{ readonly capture: Capture; readonly size: number }> = []
   let resending = false
@@ -43,24 +43,18 @@ export const makeDeliveries = (
   const hold = (capture: Capture) => {
     held.push({ capture, size: sizeOf(capture.records) })
     let size = held.reduce((sum, each) => sum + each.size, 0)
-    while (size > HELD_CHARS) {
-      const oldest = held.shift()!
-      size -= oldest.size
-      lost(oldest.capture.records.length)
-    }
+    while (size > HELD_CHARS) size -= held.shift()!.size
   }
 
   // Whether the background surely didn't store it.
   const attempt = async (message: Captured): Promise<boolean> => {
     try {
-      const answer = await send(message)
-      if (wasNotStored(answer)) return true
-      if (answer?.ok !== true) lost(message.records.length)
+      return wasNotStored(await send(message))
     } catch (error) {
-      if (neverArrived(error)) return true
-      lost(message.records.length)
+      // Any other error is an answer lost on its way back: the page went into the back-forward cache, or the extension
+      // was reloaded. The capture is most likely stored.
+      return neverArrived(error)
     }
-    return false
   }
 
   return {

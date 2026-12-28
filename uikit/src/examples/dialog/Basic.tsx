@@ -11,10 +11,10 @@ import {
   DialogTitle,
   DialogTrigger
 } from "@envoyos/tide-ui/dialog"
+import { CopyIcon, Share2Icon } from "@envoyos/tide-ui/icons"
 import { Input } from "@envoyos/tide-ui/input"
 import { Item } from "@envoyos/tide-ui/item"
 import { toast } from "@envoyos/tide-ui/toast"
-import { CopyIcon, Share2Icon } from "lucide-react"
 
 import { avatar, TEAM } from "../../docs/samples/team.ts"
 

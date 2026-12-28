@@ -10,8 +10,8 @@ import {
   DialogTitle,
   DialogTrigger
 } from "@envoyos/tide-ui/dialog"
+import { CreditCardIcon } from "@envoyos/tide-ui/icons"
 import { toast } from "@envoyos/tide-ui/toast"
-import { CreditCardIcon } from "lucide-react"
 
 const changeSlowly = () => new Promise((resolve) => setTimeout(resolve, 1500))
 

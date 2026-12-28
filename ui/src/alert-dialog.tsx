@@ -101,7 +101,7 @@ export function AlertDialogHeader({
         (
           <span
             className={cn(
-              "mb-2 grid size-14 place-items-center rounded-full animate-pop-in [&_svg]:size-6",
+              "mb-2 grid size-14 place-items-center rounded-full animate-pop-in [&_svg]:size-5",
               MEDIA_TONE[tone]
             )}
           >

@@ -39,7 +39,7 @@ import * as Stream from "effect/Stream"
 import { typeid } from "typeid-js"
 import { type ActiveModels, Models } from "../../platform/models/Models.ts"
 import { Spend } from "../ai/Spend.ts"
-import { MemoryContext } from "../memory/MemoryContext.ts"
+import { ASK_CONTEXT_BYTES, MemoryContext } from "../memory/MemoryContext.ts"
 import { UserSettings } from "../settings/UserSettings.ts"
 import { Users } from "../users/Users.ts"
 import { AskNotes } from "./AskNotes.ts"
@@ -184,7 +184,8 @@ export const askTurn = Effect.gen(function*() {
       const [{ timeZone }, clock] = yield* Effect.all([settings.get(userId), users.clock(userId)])
       const document = yield* context.context(userId, {
         ...(conversation.accountId === null ? {} : { account: conversation.accountId }),
-        people: author === null ? [] : [author]
+        people: author === null ? [] : [author],
+        maxBytes: ASK_CONTEXT_BYTES
       }).pipe(
         Effect.map((made) => made.text),
         Effect.catch((error) => Effect.as(Effect.logWarning("Ask answered without its memory", error), ""))

@@ -1,9 +1,9 @@
 import { type ChangeEvent, type KeyboardEvent, type ReactNode, useCallback, useEffect, useRef, useState } from "react"
 
 import type { CycleId } from "@envoyos/tide-domain/Ids"
-import type { MemoryEntry } from "@envoyos/tide-domain/memory/Memory"
+import { MEMORY_TEXT_LIMIT, type MemoryEntry } from "@envoyos/tide-domain/memory/Memory"
 import * as DateTime from "effect/DateTime"
-import { ShieldAlertIcon } from "lucide-react"
+import { ShieldAlertIcon } from "../../icons.tsx"
 
 import { Badge } from "../../badge.tsx"
 import { Button } from "../../button.tsx"
@@ -12,9 +12,6 @@ import { cn } from "../../lib/cn.ts"
 import { Textarea } from "../../textarea.tsx"
 import { StandingBadges } from "../people/standing-badges.tsx"
 import { fieldWords, kindWords, sourceWords } from "./memory-words.ts"
-
-/** The most an entry's text holds: what the server keeps. */
-const TEXT_LIMIT = 500
 
 /** The kind as a quiet label, with what the entry is about ("@sample123", "Post") beside it. */
 export function EntryLabel({ entry, scopeLabel }: { readonly entry: MemoryEntry; readonly scopeLabel?: string }) {
@@ -129,7 +126,7 @@ export function EntryField({ text: initial, saveLabel, onSave, onCancel, classNa
         value={text}
         onChange={write}
         onKeyDown={keys}
-        maxLength={TEXT_LIMIT}
+        maxLength={MEMORY_TEXT_LIMIT}
         className="min-h-[64px] text-[15px] leading-[22px]"
       />
       <div className="flex items-center justify-end gap-2">

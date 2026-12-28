@@ -1,7 +1,7 @@
 import { useMemo } from "react"
 
 import type { ModelsStatus } from "@envoyos/tide-domain/api/ModelsApi"
-import { GaugeIcon } from "lucide-react"
+import { GaugeIcon } from "../../icons.tsx"
 
 import { cn } from "../../lib/cn.ts"
 

@@ -15,7 +15,7 @@ import {
   SelectValue as SelectValuePrimitive
 } from "@ui-sdk/react/select"
 import type { VariantProps } from "class-variance-authority"
-import { CheckIcon, ChevronDownIcon, SearchIcon } from "lucide-react"
+import { CheckIcon, ChevronDownIcon, SearchIcon } from "./icons.tsx"
 
 import { useHaptics } from "./haptics.tsx"
 import { cn } from "./lib/cn.ts"
@@ -128,7 +128,7 @@ export function SelectItem({ className, children, icon, onClick, ...props }: Sel
         null}
       <span className="min-w-0 flex-1 truncate">{children}</span>
       <SelectItemIndicator keepMounted className={listCheck}>
-        <CheckIcon aria-hidden="true" className="size-4" strokeWidth={2.25} />
+        <CheckIcon aria-hidden="true" className="size-4" />
       </SelectItemIndicator>
     </SelectItemPrimitive>
   )

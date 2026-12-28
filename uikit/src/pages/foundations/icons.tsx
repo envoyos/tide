@@ -20,7 +20,7 @@ import {
   SparklesIcon,
   UserRoundIcon,
   XIcon
-} from "lucide-react"
+} from "@envoyos/tide-ui/icons"
 
 import { CodeBlock, Section } from "../../docs/kit.tsx"
 import type { PageMeta } from "../../registry.ts"
@@ -29,7 +29,7 @@ export const meta: PageMeta = {
   title: "Icons",
   group: "Basics",
   order: 5,
-  lead: "Lucide at 1.75 stroke. 16px inside controls, 20px on their own. Icon-only buttons always carry an aria-label.",
+  lead: "Lucide, from one module, at its own stroke. Icon-only buttons always carry an aria-label.",
   uses: ["lucide-react"]
 }
 
@@ -56,7 +56,11 @@ const ICONS: ReadonlyArray<{ readonly name: string; readonly Icon: LucideIcon }>
   { name: "Sparkles", Icon: SparklesIcon }
 ]
 
-const SIZES = [16, 20, 24] as const
+const SIZES = [
+  { px: 14, className: "size-3.5", where: "small controls" },
+  { px: 16, className: "size-4", where: "everywhere else" },
+  { px: 20, className: "size-5", where: "screens and features" }
+] as const
 
 export default function IconsPage() {
   return (
@@ -68,7 +72,7 @@ export default function IconsPage() {
               key={name}
               className="flex flex-col items-center gap-3 rounded-xl bg-bg px-2 py-5 shadow-hairline"
             >
-              <Icon className="size-5 text-fg" strokeWidth={1.75} aria-hidden="true" />
+              <Icon className="size-5 text-fg" aria-hidden="true" />
               <span className="truncate font-mono text-[11px] text-fg-subtle">{name}</span>
             </div>
           ))}
@@ -77,14 +81,16 @@ export default function IconsPage() {
 
       <Section title="Sizes">
         <div className="flex items-end gap-10 rounded-2xl bg-bg p-8 shadow-hairline">
-          {SIZES.map((size) => (
-            <div key={size} className="flex flex-col items-center gap-3">
-              <SparklesIcon size={size} strokeWidth={1.75} className="text-fg" aria-hidden="true" />
-              <span className="font-mono text-[11px] text-fg-subtle">{size}px</span>
+          {SIZES.map(({ className, px, where }) => (
+            <div key={px} className="flex flex-col items-center gap-3">
+              <SparklesIcon className={className} aria-hidden="true" />
+              <span className="text-[11px] text-fg-subtle">{px}px, {where}</span>
             </div>
           ))}
         </div>
-        <CodeBlock code={`<CopyIcon className="size-4" strokeWidth={1.75} aria-hidden="true" />`} />
+        <CodeBlock
+          code={`import { CopyIcon } from "@envoyos/tide-ui/icons"\n\n<CopyIcon className="size-4" aria-hidden="true" />`}
+        />
       </Section>
     </>
   )

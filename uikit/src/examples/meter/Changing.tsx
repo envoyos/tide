@@ -1,9 +1,9 @@
 import { useCallback, useState } from "react"
 
 import { Button } from "@envoyos/tide-ui/button"
+import { Trash2Icon, UploadIcon } from "@envoyos/tide-ui/icons"
 import { Meter } from "@envoyos/tide-ui/meter"
 import { toast } from "@envoyos/tide-ui/toast"
-import { Trash2Icon, UploadIcon } from "lucide-react"
 
 const gigabytes = (value: number) => `${value} of 40 GB`
 

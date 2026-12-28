@@ -1,7 +1,7 @@
 import { useState } from "react"
 
+import { BoldIcon, ItalicIcon, UnderlineIcon } from "@envoyos/tide-ui/icons"
 import { ToggleGroup, ToggleGroupItem } from "@envoyos/tide-ui/toggle-group"
-import { BoldIcon, ItalicIcon, UnderlineIcon } from "lucide-react"
 
 const BOLD = ["bold", "italic"]
 const WEEK = ["mon", "wed", "fri"]

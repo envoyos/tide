@@ -7,13 +7,14 @@ import { useAtomRefresh, useAtomValue } from "@effect/atom-react/Hooks"
 import type { Account } from "@envoyos/tide-domain/accounts/Account"
 import { buttonVariants } from "@envoyos/tide-ui/button"
 import { Empty } from "@envoyos/tide-ui/empty"
+import { AtSignIcon } from "@envoyos/tide-ui/icons"
 import { Skeleton } from "@envoyos/tide-ui/skeleton"
 import { AccountAvatar } from "@envoyos/tide-ui/tide/account-avatar"
 import { LoadProblem } from "@envoyos/tide-ui/tide/load-problem"
 import { SettingsSection } from "@envoyos/tide-ui/tide/settings/settings-section"
 import { Link } from "@tanstack/react-router"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
-import { AtSignIcon } from "lucide-react"
+import type { ReactNode } from "react"
 
 import { accountsAtom } from "../../../atoms/accounts.ts"
 import { settingsAtom } from "../../../atoms/settings.ts"
@@ -29,13 +30,13 @@ const BACK = (
 )
 
 /**
- * Shows the account with id `id`: its avatar and handle, colour and role, writing brief and archive action. Shows a
+ * Shows the account with id `id`: its avatar and handle, colour and role, writing brief, `memory` and archive action. Shows a
  * skeleton while accounts and settings load, a retry when either fails, and an empty state when no account has that id.
  * @stability unstable
  * @category screens
  * @since 0.0.1
  */
-export function AccountScreen({ id }: { readonly id: string }) {
+export function AccountScreen({ id, memory }: { readonly id: string; readonly memory?: ReactNode }) {
   const accounts = useAtomValue(accountsAtom)
   const settings = useAtomValue(settingsAtom)
   const retryAccounts = useAtomRefresh(accountsAtom)
@@ -69,14 +70,15 @@ export function AccountScreen({ id }: { readonly id: string }) {
     )
   }
 
-  return <AccountDetails account={account} timeZone={settings.value.timeZone} />
+  return <AccountDetails account={account} timeZone={settings.value.timeZone} memory={memory} />
 }
 
 function AccountDetails(
-  { account, timeZone, loading = false }: {
+  { account, timeZone, memory, loading = false }: {
     readonly loading?: boolean
     readonly account: Account
     readonly timeZone: string
+    readonly memory?: ReactNode
   }
 ) {
   const ref = useAccountRef(account)
@@ -96,6 +98,7 @@ function AccountDetails(
           ? <BriefFields account={account} timeZone={timeZone} />
           : <BriefEditor account={account} timeZone={timeZone} />}
       </SettingsSection>
+      {memory}
       <div className="border-t border-border pt-2">
         <ArchiveRow account={account} />
       </div>

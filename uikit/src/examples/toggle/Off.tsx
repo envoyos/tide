@@ -1,5 +1,5 @@
+import { HeartIcon, PinIcon, StarIcon } from "@envoyos/tide-ui/icons"
 import { Toggle, ToggleIcon } from "@envoyos/tide-ui/toggle"
-import { HeartIcon, PinIcon, StarIcon } from "lucide-react"
 
 export default function Off() {
   return (

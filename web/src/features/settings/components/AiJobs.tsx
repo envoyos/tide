@@ -6,6 +6,7 @@
 import type { ModelsStatus } from "@envoyos/tide-domain/api/ModelsApi"
 import { JOBS, type JobTier, type ModelJob } from "@envoyos/tide-domain/models/Jobs"
 import type { Settings } from "@envoyos/tide-domain/settings/Settings"
+import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "@envoyos/tide-ui/collapsible"
 import { Switch } from "@envoyos/tide-ui/switch"
 import { SettingsRow, SettingsSection } from "@envoyos/tide-ui/tide/settings/settings-section"
 import { toast } from "@envoyos/tide-ui/toast"
@@ -15,10 +16,13 @@ import type { SettingsChange } from "../hooks/useSettingsChange.ts"
 import { jobGroups, type JobRow } from "../model/ai.ts"
 
 const WHEN: Readonly<Record<JobTier, string>> = {
-  3: "What you ask for. Stops only when the budget is spent.",
-  2: "Keeps things moving between your agent's cycles. Stops at 85% of the day's budget.",
-  1: "Can wait. Stops at 60% of the day's budget."
+  3: "Stops only when the budget is spent.",
+  2: "Stops at 85% of the day's budget.",
+  1: "Stops at 60% of the day's budget."
 }
+
+// The switch says these itself.
+const PLAIN: ReadonlySet<string> = new Set(["On", "Off"])
 
 function Job({ row, models, onSwitch }: {
   readonly row: JobRow
@@ -33,7 +37,9 @@ function Job({ row, models, onSwitch }: {
       title={
         <>
           {row.label}
-          <span className="text-[13px] font-normal text-fg-muted">{row.words}</span>
+          {PLAIN.has(row.words) ?
+            null :
+            <span className="text-[13px] font-normal text-fg-muted">{row.words}</span>}
         </>
       }
       description={row.description}
@@ -45,7 +51,7 @@ function Job({ row, models, onSwitch }: {
 
 /**
  * A switch per job, grouped by when each stops as spend nears the caps: what you ask for, what runs between cycles,
- * and what can wait. Each says its state in words.
+ * and what can wait. The groups start closed: every job is on by default. A paused job says until when.
  * @stability unstable
  * @category components
  * @since 0.0.1
@@ -71,22 +77,27 @@ export function AiJobs({ status, settings, onChange }: {
   }, [onChange, settings.models])
 
   return (
-    <SettingsSection title="Jobs">
+    <SettingsSection title="Jobs" description="What AI does here. Switch off what you don't need.">
       {groups.map((group) => (
-        <div key={group.tier} className="flex flex-col not-last:shadow-[inset_0_-1px_0_var(--color-hairline)]">
-          <div className="grid gap-0.5 pt-4 pb-1">
-            <h3 className="text-[13px] leading-[18px] font-semibold text-fg">{group.title}</h3>
-            <p className="text-[13px] leading-[18px] text-fg-muted text-pretty">{WHEN[group.tier]}</p>
-          </div>
-          {group.jobs.map((row) => (
-            <Job
-              key={row.job}
-              row={row}
-              models={models && (JOBS[row.job].role === "small" ? status.classification : status.drafting)}
-              onSwitch={onSwitch}
-            />
-          ))}
-        </div>
+        <Collapsible key={group.tier}>
+          <CollapsibleTrigger className="py-2.5">
+            <span className="font-semibold text-fg">{group.title}</span>
+            <span className="text-sm font-normal text-fg-muted tabular">
+              {group.jobs.filter((row) => row.on).length} of {group.jobs.length} on
+            </span>
+          </CollapsibleTrigger>
+          <CollapsiblePanel>
+            <p className="text-sm leading-5 text-fg-muted">{WHEN[group.tier]}</p>
+            {group.jobs.map((row) => (
+              <Job
+                key={row.job}
+                row={row}
+                models={models && (JOBS[row.job].role === "small" ? status.classification : status.drafting)}
+                onSwitch={onSwitch}
+              />
+            ))}
+          </CollapsiblePanel>
+        </Collapsible>
       ))}
     </SettingsSection>
   )

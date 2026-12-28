@@ -1,7 +1,7 @@
-import { XIcon } from "lucide-react"
 import { type PointerEvent, type RefObject, useCallback, useMemo } from "react"
 import { TextMorph } from "torph/react"
 import { useEventListener } from "usehooks-ts"
+import { XIcon } from "../../icons.tsx"
 
 import { Button } from "../../button.tsx"
 import { Kbd } from "../../kbd.tsx"

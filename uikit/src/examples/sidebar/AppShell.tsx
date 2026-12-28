@@ -13,6 +13,20 @@ import {
   DropdownMenuTrigger
 } from "@envoyos/tide-ui/dropdown-menu"
 import {
+  ChevronsUpDownIcon,
+  CopyIcon,
+  EllipsisIcon,
+  FolderIcon,
+  InboxIcon,
+  LayoutDashboardIcon,
+  LogOutIcon,
+  PlusIcon,
+  SettingsIcon,
+  UserIcon,
+  UserPlusIcon,
+  UsersIcon
+} from "@envoyos/tide-ui/icons"
+import {
   Sidebar,
   SidebarContent,
   SidebarFooter,
@@ -39,20 +53,6 @@ import {
 } from "@envoyos/tide-ui/sidebar"
 import { Switch } from "@envoyos/tide-ui/switch"
 import { toast } from "@envoyos/tide-ui/toast"
-import {
-  ChevronsUpDownIcon,
-  CopyIcon,
-  EllipsisIcon,
-  FolderIcon,
-  InboxIcon,
-  LayoutDashboardIcon,
-  LogOutIcon,
-  PlusIcon,
-  SettingsIcon,
-  UserIcon,
-  UserPlusIcon,
-  UsersIcon
-} from "lucide-react"
 
 import { avatar, PROJECTS, TEAM } from "../../docs/samples/team.ts"
 

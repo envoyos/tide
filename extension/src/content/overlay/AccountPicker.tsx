@@ -1,6 +1,6 @@
 import type { AccountId } from "@envoyos/tide-domain/Ids"
 import type { OverlayAccount } from "@envoyos/tide-domain/overlay/Overlay"
-import { CheckIcon, ChevronDownIcon } from "lucide-react"
+import { CheckIcon, ChevronDownIcon } from "@envoyos/tide-ui/icons"
 import { type RefObject, useState } from "react"
 
 /** The account that asks, and the others to choose from. The panel owns whether it is open: Escape closes it first. */
@@ -29,7 +29,7 @@ export function AccountPicker({ account, accounts, choosing, picker, setChoosing
       >
         <AccountIcon account={account} />
         <span className="truncate">@{account.handle}</span>
-        <ChevronDownIcon size={14} className="shrink-0 text-fg-muted" />
+        <ChevronDownIcon className="size-3.5 shrink-0 text-fg-muted" />
       </button>
       {choosing && (
         <div
@@ -52,7 +52,7 @@ export function AccountPicker({ account, accounts, choosing, picker, setChoosing
             >
               <AccountIcon account={option} />
               <span className="truncate">@{option.handle}</span>
-              {option.id === account.id && <CheckIcon className="ml-auto" size={15} />}
+              {option.id === account.id && <CheckIcon className="ml-auto size-4" />}
             </button>
           ))}
         </div>

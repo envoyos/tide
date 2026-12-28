@@ -4,16 +4,17 @@
  * @since 0.0.1
  */
 import { Audience } from "@envoyos/tide-domain/results/Results"
-import { numbers } from "@envoyos/tide-ui/format"
+import { ChoiceSelect } from "@envoyos/tide-ui/choice-select"
+import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "@envoyos/tide-ui/collapsible"
+import { numbers, zoneName } from "@envoyos/tide-ui/format"
+import { GlobeIcon } from "@envoyos/tide-ui/icons"
 import { Skeleton } from "@envoyos/tide-ui/skeleton"
 import { RankedBars } from "@envoyos/tide-ui/tide/charts/ranked-bars"
 import { WeekHeatmap } from "@envoyos/tide-ui/tide/charts/week-heatmap"
 import { LoadProblem } from "@envoyos/tide-ui/tide/load-problem"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
-import { GlobeIcon } from "lucide-react"
 import { useCallback, useMemo, useState } from "react"
 
-import { ChoiceSelect } from "../../../components/ChoiceSelect.tsx"
 import { METRICS } from "../model/activity.ts"
 import { type AudienceDimension, dimensionsOf, sharesOf } from "../model/audience.ts"
 import { CardEmpty } from "./CardEmpty.tsx"
@@ -87,13 +88,13 @@ function Body({ audience }: { readonly audience: Audience }) {
       {dimensions.map(([dimension, label]) => (
         dimension === "app" ?
           (
-            <details key={dimension} className="sm:col-span-2 border-t border-divider pt-3">
-              <summary className="cursor-pointer text-sm font-medium">Client apps</summary>
-              <p className="mb-3 mt-1 text-[13px] text-fg-muted">
-                X reports app IDs here. Device names are unavailable.
-              </p>
-              <Breakdown audience={audience} dimension={dimension} label={label} />
-            </details>
+            <Collapsible key={dimension} className="border-t border-divider pt-3 sm:col-span-2">
+              <CollapsibleTrigger className="self-start text-sm">Client apps</CollapsibleTrigger>
+              <CollapsiblePanel className="pt-1">
+                <p className="mb-3 text-[13px] text-fg-muted">X gives app IDs here, not device names.</p>
+                <Breakdown audience={audience} dimension={dimension} label={label} />
+              </CollapsiblePanel>
+            </Collapsible>
           ) :
           (
             <section key={dimension} aria-label={label} className="flex min-w-0 flex-col gap-3">
@@ -158,7 +159,7 @@ export function AudienceCard({
           <Skeleton data={shown} sample={SAMPLE} label="Loading your audience">{render}</Skeleton>}
       </DataCard>
       {data && data.heatmap.length > 0 && (
-        <DataCard title="Active times" line={`Likes by hour over 28 days in ${data.timeZone}`}>
+        <DataCard title="Active times" line={`Likes by hour over 28 days in ${zoneName(data.timeZone)}`}>
           <WeekHeatmap slots={data.heatmap} best={data.bestTimes} label="Likes by hour" />
         </DataCard>
       )}

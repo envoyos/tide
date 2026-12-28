@@ -1,4 +1,5 @@
 import { Avatar } from "@envoyos/tide-ui/avatar"
+import { MessageSquareIcon } from "@envoyos/tide-ui/icons"
 import {
   Popover,
   PopoverClose,
@@ -8,7 +9,6 @@ import {
   PopoverTrigger
 } from "@envoyos/tide-ui/popover"
 import { toast } from "@envoyos/tide-ui/toast"
-import { MessageSquareIcon } from "lucide-react"
 
 import { avatar } from "../../docs/samples/team.ts"
 

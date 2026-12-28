@@ -13,9 +13,9 @@ import {
 } from "@envoyos/tide-ui/alert-dialog"
 import { Avatar } from "@envoyos/tide-ui/avatar"
 import { Button } from "@envoyos/tide-ui/button"
+import { Trash2Icon } from "@envoyos/tide-ui/icons"
 import { Item, ItemGroup } from "@envoyos/tide-ui/item"
 import { toast } from "@envoyos/tide-ui/toast"
-import { Trash2Icon } from "lucide-react"
 
 import { avatar, type Member, TEAM } from "../../docs/samples/team.ts"
 

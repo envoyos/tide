@@ -1,8 +1,8 @@
 import { Avatar } from "@envoyos/tide-ui/avatar"
 import { Button } from "@envoyos/tide-ui/button"
+import { CopyIcon } from "@envoyos/tide-ui/icons"
 import { Item } from "@envoyos/tide-ui/item"
 import { toast } from "@envoyos/tide-ui/toast"
-import { CopyIcon } from "lucide-react"
 
 import { avatar, teamMember } from "../../docs/samples/team.ts"
 

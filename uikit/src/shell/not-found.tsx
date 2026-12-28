@@ -2,8 +2,8 @@ import { useEffect } from "react"
 
 import { buttonVariants } from "@envoyos/tide-ui/button"
 import { Empty } from "@envoyos/tide-ui/empty"
+import { CompassIcon } from "@envoyos/tide-ui/icons"
 import { Link } from "@tanstack/react-router"
-import { CompassIcon } from "lucide-react"
 
 /** An address the catalog has no page for, inside its frame, with the way back to the index. */
 export function NotFound() {

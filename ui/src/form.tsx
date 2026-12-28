@@ -13,8 +13,8 @@ import {
 } from "react"
 import { flushSync } from "react-dom"
 
-import { CircleAlertIcon } from "lucide-react"
 import { AnimatePresence, motion, useReducedMotion } from "motion/react"
+import { CircleAlertIcon } from "./icons.tsx"
 
 import { Button, type ButtonProps } from "./button.tsx"
 import { Field, FieldError, type FieldProps } from "./field.tsx"
@@ -303,7 +303,7 @@ export function FormSummary({ className, minErrors = 2, title = defaultTitle }: 
                   className
                 )}
               >
-                <CircleAlertIcon aria-hidden="true" strokeWidth={2.25} className="mt-px size-4 shrink-0" />
+                <CircleAlertIcon aria-hidden="true" className="mt-px size-4 shrink-0" />
                 <div className="flex min-w-0 flex-col gap-1.5">
                   {formError === undefined ? null : <p className="font-semibold text-pretty">{formError}</p>}
                   {listed.length > 0 ?

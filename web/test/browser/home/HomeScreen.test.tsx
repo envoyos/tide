@@ -65,7 +65,7 @@ describe("HomeScreen", () => {
 
     await render(store)
 
-    await expect.element(page.getByRole("link", { name: "Suggestions (101)" }), { timeout: 5_000 }).toBeVisible()
+    await expect.element(page.getByRole("heading", { name: "To review 101" }), { timeout: 5_000 }).toBeVisible()
     // Each scheduled post coming up links to the Calendar with its time.
     await expect.poll(() => document.querySelectorAll("a time").length).toBe(4)
   })

@@ -2,8 +2,8 @@ import type { ReactNode } from "react"
 
 import type { RowData } from "@tanstack/react-table"
 
-import { ArrowUpIcon } from "lucide-react"
 import { motion } from "motion/react"
+import { ArrowUpIcon } from "../icons.tsx"
 
 import { cn } from "../lib/cn.ts"
 import { spring } from "../lib/motion.ts"
@@ -36,7 +36,7 @@ function SortableHeader<TData extends RowData>({
         transition={spring.snappy}
         className="grid size-4 place-items-center group-hover/sort:opacity-60!"
       >
-        <ArrowUpIcon className="size-3.5" strokeWidth={2.25} />
+        <ArrowUpIcon className="size-3.5" />
       </motion.span>
     </button>
   )

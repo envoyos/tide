@@ -2,7 +2,7 @@ import { type ReactNode, useCallback, useState } from "react"
 
 import type { XUser } from "@envoyos/tide-domain/x/XUser"
 import * as DateTime from "effect/DateTime"
-import { CalendarDaysIcon, LinkIcon, LockIcon, type LucideIcon, MapPinIcon } from "lucide-react"
+import { CalendarDaysIcon, LinkIcon, LockIcon, type LucideIcon, MapPinIcon } from "../../icons.tsx"
 
 import { Avatar } from "../../avatar.tsx"
 import { useFormat } from "../../format-provider.tsx"

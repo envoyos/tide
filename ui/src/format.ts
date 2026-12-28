@@ -369,7 +369,7 @@ export const zoneName = (zone: string): string => {
 }
 
 /**
- * Minutes after midnight as "HH:mm", for `<input type="time">` values and stored slots. Not localized: 570 is "09:30"
+ * Minutes after midnight as "HH:mm", for a time field's value and stored slots. Not localized: 570 is "09:30"
  * and 1440 wraps to "00:00". A non-finite value gives "", an empty input.
  * @stability unstable
  * @category formatting

@@ -5,11 +5,11 @@
  * @since 0.0.1
  */
 import { Button } from "@envoyos/tide-ui/button"
+import { SparklesIcon, XIcon } from "@envoyos/tide-ui/icons"
 import { Kbd } from "@envoyos/tide-ui/kbd"
 import { cn } from "@envoyos/tide-ui/lib/cn"
 import { SegmentedControl, SegmentedControlItem } from "@envoyos/tide-ui/segmented-control"
 import { useHotkey } from "@tanstack/react-hotkeys"
-import { SparklesIcon, XIcon } from "lucide-react"
 import { type ComponentType, useCallback, useState } from "react"
 
 import { SCENARIOS } from "../world/cast.ts"

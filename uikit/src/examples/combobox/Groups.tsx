@@ -19,7 +19,7 @@ import {
   SquareKanbanIcon,
   TableIcon,
   UploadIcon
-} from "lucide-react"
+} from "@envoyos/tide-ui/icons"
 
 const ICON = "size-5 text-fg-muted"
 

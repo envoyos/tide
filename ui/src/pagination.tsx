@@ -9,8 +9,8 @@ import {
   PaginationNext,
   PaginationPrevious
 } from "@ui-sdk/react/pagination"
-import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react"
 import { LayoutGroup, motion, MotionConfig } from "motion/react"
+import { ChevronLeftIcon, ChevronRightIcon } from "./icons.tsx"
 
 import { useHaptics } from "./haptics.tsx"
 import { cn } from "./lib/cn.ts"
@@ -65,7 +65,7 @@ export function Pagination({ className, labels = false, onPageChange, ...props }
       <>
         <PaginationItem>
           <PaginationPrevious className={step} aria-label="Previous page">
-            <ChevronLeftIcon aria-hidden="true" className="size-[18px]" />
+            <ChevronLeftIcon aria-hidden="true" className="size-4" />
             {labels ? <span className="pr-1 max-sm:sr-only">Previous</span> : null}
           </PaginationPrevious>
         </PaginationItem>
@@ -84,7 +84,7 @@ export function Pagination({ className, labels = false, onPageChange, ...props }
         <PaginationItem>
           <PaginationNext className={step} aria-label="Next page">
             {labels ? <span className="pl-1 max-sm:sr-only">Next</span> : null}
-            <ChevronRightIcon aria-hidden="true" className="size-[18px]" />
+            <ChevronRightIcon aria-hidden="true" className="size-4" />
           </PaginationNext>
         </PaginationItem>
       </>

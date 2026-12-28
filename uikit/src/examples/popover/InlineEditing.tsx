@@ -1,5 +1,6 @@
 import { type ChangeEvent, useCallback, useState } from "react"
 
+import { UsersIcon } from "@envoyos/tide-ui/icons"
 import {
   Popover,
   PopoverClose,
@@ -9,7 +10,6 @@ import {
   PopoverTrigger
 } from "@envoyos/tide-ui/popover"
 import { toast } from "@envoyos/tide-ui/toast"
-import { UsersIcon } from "lucide-react"
 
 const MAX_SEATS = 500
 

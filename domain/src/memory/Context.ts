@@ -47,6 +47,8 @@ export interface ContextWorld {
   /** Facts and preferences about the owner. */
   readonly you: ReadonlyArray<MemoryEntry>
   readonly brief: ReadonlyArray<BriefLine>
+  /** Facts about the account. */
+  readonly facts: ReadonlyArray<MemoryEntry>
   readonly goal: { readonly followers: number; readonly by: string; readonly now: number | null } | null
   readonly cadence: { readonly target: CadenceData; readonly progress: Progress } | null
   /** Preferences and lessons: the account's own (`accountId` set) and every account's. */
@@ -76,21 +78,23 @@ export interface ContextWorld {
 }
 
 /**
- * About how many tokens each section may take: 3,750 in all, so the document stays under 4,000.
+ * About how many tokens each section may take: 38,200 in all, some 150,000 characters, so the document stays under the
+ * 256 KiB Core hands an agent. The brief's holds every one of its fields full.
  *
  * @stability unstable
  * @category constants
  * @since 0.0.1
  */
 export const SECTION_BUDGETS = {
-  you: 300,
-  brief: 400,
-  rules: 600,
-  proposed: 150,
-  examples: 800,
-  feedback: 700,
-  people: 400,
-  ideas: 200,
+  you: 3_000,
+  brief: 6_500,
+  facts: 3_000,
+  rules: 6_000,
+  proposed: 1_500,
+  examples: 8_000,
+  feedback: 4_000,
+  people: 4_000,
+  ideas: 2_000,
   lastCycle: 200
 } as const
 
@@ -117,7 +121,7 @@ export interface ContextDocument {
   readonly sections: ReadonlyArray<{ readonly name: ContextSection; readonly tokens: number; readonly cut: number }>
 }
 
-const MAX_IDEAS = 10
+const MAX_IDEAS = 50
 const MAX_SUMMARY = 700
 const FEEDBACK_ORDER = ["skipped", "edited", "noted", "kept", "scheduled", "posted", "expired", "withdrawn", "created"]
 
@@ -228,6 +232,12 @@ const sectionsOf = (world: ContextWorld): Array<Section> => {
       more: `tide_memory_list { scope: "account", kind: "brief"${accountArgument} }`
     },
     {
+      name: "facts",
+      heading: `About ${handle}`,
+      units: world.facts.toSorted(byCreation).map((entry) => `- ${entry.text}`),
+      more: `tide_memory_list { scope: "account", kind: "fact"${accountArgument} }`
+    },
+    {
       name: "rules",
       heading: "What works and what to avoid",
       units: ruleUnits(world),
@@ -279,7 +289,8 @@ const write = (heading: string, units: ReadonlyArray<string>) => `## ${heading}\
 
 /**
  * Writes the context: a title and the day, then each section that has something to say, in a fixed order. A section
- * over its budget drops whole lines from its end, then says how many and how to read them (`tide_memory_list`).
+ * over its budget drops whole lines from its end, then says how many and how to read them (`tide_memory_list`). A
+ * document that `fits` refuses gives every section a smaller budget until it accepts.
  *
  * **Example** (A world with nothing in it)
  *
@@ -288,7 +299,7 @@ const write = (heading: string, units: ReadonlyArray<string>) => `## ${heading}\
  * import { contextOf } from "@envoyos/tide-domain/memory/Context"
  *
  * const empty = {
- *   day: "2026-12-11", account: null, you: [], brief: [], goal: null, cadence: null, rules: [], proposed: [],
+ *   day: "2026-12-11", account: null, you: [], brief: [], facts: [], goal: null, cadence: null, rules: [], proposed: [],
  *   examples: { rewrites: [], posts: [] }, feedback: null, people: [], ideas: [], lastCycle: null
  * }
  * assert.strictEqual(contextOf(empty).text, "# Context\n\nToday is 2026-12-11.")
@@ -298,14 +309,25 @@ const write = (heading: string, units: ReadonlyArray<string>) => `## ${heading}\
  * @category rendering
  * @since 0.0.1
  */
-export const contextOf = (world: ContextWorld): ContextDocument => {
+export const contextOf = (world: ContextWorld, fits: (text: string) => boolean = () => true): ContextDocument => {
+  let share = 1
+  let document = documentOf(world, share)
+  while (!fits(document.text) && share > 0.01) {
+    share *= 0.8
+    document = documentOf(world, share)
+  }
+
+  return document
+}
+
+const documentOf = (world: ContextWorld, share: number): ContextDocument => {
   const title = world.account === null ? "# Context" : `# Context for @${world.account.handle}`
   const parts = [`${title}\n\nToday is ${world.day}.`]
   const sections: Array<ContextDocument["sections"][number]> = []
 
   for (const section of sectionsOf(world)) {
     if (section.units.length === 0) continue
-    const budget = SECTION_BUDGETS[section.name]
+    const budget = SECTION_BUDGETS[section.name] * share
 
     let kept = section.units.length
     let text = write(section.heading, section.units)

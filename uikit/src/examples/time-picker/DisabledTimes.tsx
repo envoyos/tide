@@ -1,8 +1,8 @@
 import { useCallback, useState } from "react"
 
 import { useFormat } from "@envoyos/tide-ui/format-provider"
+import { ClockIcon } from "@envoyos/tide-ui/icons"
 import { TimePicker } from "@envoyos/tide-ui/time-picker"
-import { ClockIcon } from "lucide-react"
 
 // Office hours, as an example of times that can't be chosen: before 09:00 and from 18:00.
 const outsideHours = (minutes: number) => minutes < 9 * 60 || minutes >= 18 * 60

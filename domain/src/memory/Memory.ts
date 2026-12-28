@@ -10,6 +10,15 @@ import { Cadence as CadenceSchema } from "../cadence/Cadence.ts"
 import { AccountId, MemoryId, XPostId, XUserId } from "../Ids.ts"
 import { Origin } from "../Origin.ts"
 
+/**
+ * The most characters an entry's text holds.
+ *
+ * @stability unstable
+ * @category constants
+ * @since 0.1.0
+ */
+export const MEMORY_TEXT_LIMIT = 5_000
+
 const Text = (max: number) => Schema.String.check(Schema.isTrimmed(), Schema.isMinLength(1), Schema.isMaxLength(max))
 
 /**
@@ -137,10 +146,10 @@ export type MemoryField = typeof MemoryField.Type
  */
 export const MemoryData = Schema.Union([
   Schema.TaggedStruct("pillars", {
-    values: Schema.Array(Text(60)).check(Schema.isMaxLength(8), Schema.isUnique())
+    values: Schema.Array(Text(600)).check(Schema.isMaxLength(80), Schema.isUnique())
   }),
   Schema.TaggedStruct("avoid", {
-    values: Schema.Array(Text(120)).check(Schema.isMaxLength(20), Schema.isUnique())
+    values: Schema.Array(Text(1_200)).check(Schema.isMaxLength(200), Schema.isUnique())
   }),
   Schema.TaggedStruct("goal", { followers: Schema.Int.check(Schema.isGreaterThan(0)), by: Schema.DateTimeUtc }),
   Schema.TaggedStruct("cadence", CadenceSchema.fields),
@@ -235,7 +244,7 @@ const MemoryInputFields = Schema.Struct({
   account: Schema.optionalKey(AccountId),
   person: Schema.optionalKey(XUserId),
   post: Schema.optionalKey(XPostId),
-  text: Text(500),
+  text: Text(MEMORY_TEXT_LIMIT),
   data: Schema.optionalKey(MemoryData),
   source: MemorySource,
   evidence: Schema.optionalKey(Schema.Array(Evidence).check(Schema.isMaxLength(20))),
@@ -344,7 +353,7 @@ export type MemoryInput = typeof MemoryInput.Type
  * @since 0.0.1
  */
 export const MemoryChanges = Schema.Struct({
-  text: Schema.optionalKey(Text(500)),
+  text: Schema.optionalKey(Text(MEMORY_TEXT_LIMIT)),
   data: Schema.optionalKey(MemoryData),
   expiresAt: Schema.optionalKey(Schema.NullOr(Schema.DateTimeUtc))
 })

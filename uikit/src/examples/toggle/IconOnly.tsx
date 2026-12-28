@@ -1,5 +1,5 @@
+import { StarIcon } from "@envoyos/tide-ui/icons"
 import { Toggle, ToggleIcon } from "@envoyos/tide-ui/toggle"
-import { StarIcon } from "lucide-react"
 
 const SIZES = ["sm", "md", "lg"] as const
 

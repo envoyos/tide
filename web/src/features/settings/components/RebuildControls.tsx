@@ -9,13 +9,13 @@ import type { Device } from "@envoyos/tide-domain/devices/Device"
 import { Conflict } from "@envoyos/tide-domain/Errors"
 import type { RebuildId } from "@envoyos/tide-domain/Ids"
 import { Button } from "@envoyos/tide-ui/button"
+import { ArchiveRestoreIcon, RefreshCwIcon } from "@envoyos/tide-ui/icons"
 import { SettingsRow } from "@envoyos/tide-ui/tide/settings/settings-section"
 import { toast } from "@envoyos/tide-ui/toast"
 import * as Cause from "effect/Cause"
 import * as DateTime from "effect/DateTime"
 import * as Exit from "effect/Exit"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
-import { ArchiveRestoreIcon, RefreshCwIcon } from "lucide-react"
 import { useCallback, useEffect, useMemo, useState } from "react"
 
 import { appName } from "../../../lib/session/identity.ts"
@@ -122,25 +122,24 @@ export function RebuildControls({ rebuilds }: { readonly rebuilds: ReadonlyArray
 
   return (
     <div id={REBUILD_ANCHOR} className="scroll-mt-6">
-      <div className="not-last:shadow-[inset_0_-1px_0_var(--color-hairline)]">
+      <div>
         <SettingsRow
           icon={REBUILD}
-          title="Rebuild from captures"
-          description={`Read every kept capture again with ${appName}'s current parser. A dry run on a sample shows what would change first.`}
-          className="shadow-none!"
+          title="Rebuild history"
+          description="Reads kept captures again. Try it on a few first."
         >
-          <Button variant="outline" size="sm" onClick={tryDryRun} disabled={running}>Try a dry run</Button>
+          <Button variant="outline" size="sm" onClick={tryDryRun} disabled={running}>Try it</Button>
         </SettingsRow>
         {dryRun === undefined || dryRun.status === "running" ?
           null :
           (
-            <div className="mb-3.5 ms-12 grid gap-2.5 rounded-[10px] bg-bg-2 px-3 py-2.5 text-[13px] leading-[18px] text-fg-muted dark:bg-bg-3">
+            <div className="mb-3 ms-9 grid gap-2.5 rounded-[10px] bg-bg-2 px-3 py-2.5 text-[13px] leading-[18px] text-fg-muted dark:bg-bg-3">
               <p role="status">
-                {dryRun.report === null ? dryRun.error ?? "The dry run stopped." : reportWords(dryRun.report)}
+                {dryRun.report === null ? dryRun.error ?? "It stopped before it finished." : reportWords(dryRun.report)}
               </p>
               {dryRun.report === null ? null : (
                 <div>
-                  <Button size="sm" onClick={askRebuild} disabled={running}>Rebuild all captures</Button>
+                  <Button size="sm" onClick={askRebuild} disabled={running}>Rebuild all</Button>
                 </div>
               )}
             </div>
@@ -148,8 +147,8 @@ export function RebuildControls({ rebuilds }: { readonly rebuilds: ReadonlyArray
       </div>
       <SettingsRow
         icon={RESTORE}
-        title="Restore after reset"
-        description={`Bring back the captures kept in storage after ${appName}'s database was reset, then read them again. Captures already here stay as they are.`}
+        title="Restore captures"
+        description="Brings back stored captures the database lost."
       >
         <Button variant="outline" size="sm" onClick={askRestore} disabled={running}>Restore</Button>
       </SettingsRow>
@@ -157,8 +156,8 @@ export function RebuildControls({ rebuilds }: { readonly rebuilds: ReadonlyArray
         open={asked === "rebuild"}
         onOpenChange={closeDialog}
         icon={REBUILD}
-        title="Rebuild from every kept capture?"
-        description={`${appName} reads each kept capture again and updates what it read from it. It runs in the background and can take a while.`}
+        title="Rebuild your history?"
+        description={`${appName} reads every kept capture again in the background. It can take a while.`}
         action="Rebuild"
         onConfirm={rebuild}
       />
@@ -166,12 +165,8 @@ export function RebuildControls({ rebuilds }: { readonly rebuilds: ReadonlyArray
         open={asked === "restore"}
         onOpenChange={closeDialog}
         icon={RESTORE}
-        title="Restore captures from storage?"
-        description={`${appName} makes the captures that are missing here again from storage and reads them. ${
-          extension === undefined ?
-            "Batches from before 11 December don't name their device, so pair the extension first if you have any." :
-            `Batches from before 11 December that don't name their device are marked as from ${extension.name}.`
-        }`}
+        title="Restore stored captures?"
+        description={`${appName} brings back what is missing here and reads it. Nothing already here changes.`}
         action="Restore"
         onConfirm={restore}
       />

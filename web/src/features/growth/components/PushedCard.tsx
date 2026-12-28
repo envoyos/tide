@@ -5,12 +5,12 @@
  */
 import type { FeedMix } from "@envoyos/tide-domain/feeds/Feeds"
 import { Avatar } from "@envoyos/tide-ui/avatar"
+import { MegaphoneIcon } from "@envoyos/tide-ui/icons"
 import { Skeleton } from "@envoyos/tide-ui/skeleton"
 import { RankedBars, type RankedRow } from "@envoyos/tide-ui/tide/charts/ranked-bars"
 import { LoadProblem } from "@envoyos/tide-ui/tide/load-problem"
 import { PersonAvatar } from "@envoyos/tide-ui/tide/results/person-row"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
-import { MegaphoneIcon } from "lucide-react"
 import { useCallback, useMemo } from "react"
 
 import { CardEmpty } from "./CardEmpty.tsx"

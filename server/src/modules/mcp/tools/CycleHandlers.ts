@@ -3,7 +3,7 @@ import { ContextGet, CycleFinish, CycleStart } from "@envoyos/tide-domain/tools/
 import * as Toolkit from "effect/ai/Toolkit"
 import * as Effect from "effect/Effect"
 import { Cycles } from "../../cycles/Cycles.ts"
-import { MemoryContext } from "../../memory/MemoryContext.ts"
+import { ASK_CONTEXT_BYTES, MemoryContext } from "../../memory/MemoryContext.ts"
 import { McpCaller } from "../McpCaller.ts"
 import { References } from "../References.ts"
 
@@ -47,13 +47,14 @@ export const CycleHandlers = CycleTools.toLayer(Effect.gen(function*() {
       return yield* cycles.finish(caller.userId, caller.deviceId, id, summary)
     }),
     tide_context_get: Effect.fnUntraced(function*({ account, people, posts }) {
-      const { userId } = yield* ToolCaller
+      const { userId, origin } = yield* ToolCaller
       const found = yield* references.account(userId, account)
       const persons = yield* Effect.forEach(people ?? [], (person) => references.person(userId, person))
       const document = yield* context.context(userId, {
         account: found.id,
         people: persons.map((person) => person.id),
-        posts
+        posts,
+        maxBytes: origin.kind === "ask" ? ASK_CONTEXT_BYTES : undefined
       })
       return document.text
     })

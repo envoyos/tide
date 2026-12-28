@@ -17,7 +17,7 @@ import { serverOrigin, type Settings, SettingsStore } from "../platform/Settings
 import type { StorageError } from "../platform/StorageError.ts"
 import type { Identity, PairOutcome, UploadStatus } from "../protocol/Status.ts"
 import { BATCH_LIMITS, QUEUE_LIMIT_BYTES, retryDelay } from "./Batches.ts"
-import { deviceToken } from "./DeviceToken.ts"
+import { deviceToken, REFUSED } from "./DeviceToken.ts"
 import { type PendingBatch, Queue } from "./Queue.ts"
 import { type Connection, Tide } from "./Tide.ts"
 import { type UploaderState, uploaderState } from "./UploaderState.ts"
@@ -31,10 +31,17 @@ const BATCHES_PER_SYNC = 20
 /** A batch tide fails on this many times in a row is set aside, so the batches after it can go. */
 const SET_ASIDE_AFTER = 5
 
-// Tide, or the proxy in front of it, is down: not a failure of this batch, which waits as for no network.
-const isUnreachable = (error: HttpClientError.HttpClientError) =>
-  error.reason._tag === "TransportError" ||
-  (error.reason._tag === "StatusCodeError" && [502, 503, 504].includes(error.reason.response.status))
+// The status of an answer without Tide's words in it: whatever stands in front of Tide sent it.
+const statusOf = ({ reason }: HttpClientError.HttpClientError) =>
+  reason._tag === "StatusCodeError" ? reason.response.status : undefined
+
+// Tide is down, or what stands in front of it is or wants a sign-in (520 to 530 are Cloudflare's): not a failure of
+// this batch, which waits as for no network.
+const isUnreachable = (error: HttpClientError.HttpClientError) => {
+  const status = statusOf(error)
+  return error.reason._tag === "TransportError" ||
+    (status !== undefined && ([401, 403, 407, 429, 502, 503, 504].includes(status) || (status >= 520 && status <= 530)))
+}
 
 // Compressing text held in memory has no failure of its own to report.
 const gzip = (text: string) =>
@@ -80,6 +87,7 @@ export class Uploader extends Context.Service<Uploader, {
 
         const check = Effect.fn("Uploader.check")(function*(id: string, connection: Connection) {
           const outcome = yield* test(connection)
+          const now = yield* Clock.currentTimeMillis
           yield* update((state) =>
             state.current !== id ? state : {
               ...state,
@@ -90,6 +98,7 @@ export class Uploader extends Context.Service<Uploader, {
                 : outcome.connection === "rejected"
                 ? null
                 : state.identity,
+              lastError: outcome.connection === "rejected" ? { at: now, message: outcome.message } : state.lastError,
               rejected: outcome.connection === "rejected"
                 ? [...new Set([...state.rejected, id])]
                 : state.rejected.filter((rejected) => rejected !== id)
@@ -136,7 +145,7 @@ export class Uploader extends Context.Service<Uploader, {
           // The records are kept by now: a failure from here on is the upload's, and the next alarm tries again.
           yield* queue.totals.pipe(
             Effect.flatMap(({ bytes }) => bytes >= UPLOAD_EARLY_BYTES ? sync(false) : Effect.void),
-            Effect.catch((error) => Effect.logWarning("An early upload failed", error))
+            Effect.catch((error) => Effect.logDebug("An early upload failed", error))
           )
         })
 
@@ -177,15 +186,12 @@ export class Uploader extends Context.Service<Uploader, {
               })
             ),
             Effect.catchTags({
-              ClientOutdated: () =>
-                refuse(batch.connection, "Update the extension and pair again with a code from Tide."),
-              Unauthenticated: () =>
-                refuse(batch.connection, "tide refused this device. Pair it again with a new code."),
-              Forbidden: () =>
-                refuse(batch.connection, "This device can't upload captures. Pair it again with a new code."),
+              ClientOutdated: () => refuse(batch.connection, REFUSED.outdated),
+              Unauthenticated: () => refuse(batch.connection, REFUSED.unknown),
+              Forbidden: () => refuse(batch.connection, REFUSED.scopes),
               Conflict: () =>
                 Effect.as(
-                  fail("Free space in Tide and try uploading again.", "storageFull"),
+                  fail("tide is out of space. Free some, then upload again.", "storageFull"),
                   false
                 ),
               InvalidRequest: (error) =>
@@ -200,7 +206,7 @@ export class Uploader extends Context.Service<Uploader, {
                         ...state,
                         failures: 0,
                         retryAt: null,
-                        lastError: { at: now, message: "tide couldn't read a batch, so it was dropped." }
+                        lastError: { at: now, message: "tide couldn't read a few captures, so they were dropped." }
                       }))
                     ),
                     true
@@ -227,14 +233,16 @@ export class Uploader extends Context.Service<Uploader, {
                     connection: batch.connection === state.current ? "connected" : state.connection,
                     lastError: {
                       at: now,
-                      message: "Tide took an upload but answered in a newer way. Update the extension."
+                      message: "tide took an upload but answered in a newer way. Update the extension."
                     }
                   }))
                   return true
                 }),
               Unavailable: () => Effect.as(fail("Can't reach tide."), false),
               HttpClientError: (error) =>
-                isUnreachable(error)
+                statusOf(error) === 413 && batch.records.length > 1
+                  ? Effect.as(halve(batch), true)
+                  : isUnreachable(error)
                   ? Effect.as(fail("Can't reach tide."), false)
                   : Effect.as(failOn(batch), false),
               Internal: () => Effect.as(failOn(batch), false),
@@ -251,10 +259,10 @@ export class Uploader extends Context.Service<Uploader, {
           if (setAside) yield* queue.setAside(batch.batchId)
           yield* fail(
             setAside
-              ? `Tide failed on ${
+              ? `tide failed on ${
                 numbers.number(batch.records.length)
               } captures ${times} times, so they were set aside. Upload now to send them again.`
-              : "Tide couldn't take an upload.",
+              : "tide couldn't take an upload.",
             "failing"
           )
           yield* update((state) => ({ ...state, failing: setAside ? null : { batchId: batch.batchId, times } }))

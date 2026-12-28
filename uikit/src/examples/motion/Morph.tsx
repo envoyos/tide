@@ -1,8 +1,16 @@
 import { useCallback, useState } from "react"
 
 import { Button } from "@envoyos/tide-ui/button"
+import {
+  BotIcon,
+  CheckIcon,
+  ChevronLeftIcon,
+  EyeIcon,
+  type LucideIcon,
+  PencilIcon,
+  PuzzleIcon
+} from "@envoyos/tide-ui/icons"
 import { MorphHeight, MorphSwap } from "@envoyos/tide-ui/morph"
-import { BotIcon, CheckIcon, ChevronLeftIcon, EyeIcon, type LucideIcon, PencilIcon, PuzzleIcon } from "lucide-react"
 import { AnimatePresence, motion } from "motion/react"
 
 interface Choice {
@@ -79,7 +87,7 @@ function ChoiceRow({ choice, selected, onSelect }: {
             selected ? "bg-accent-solid text-white" : "shadow-[inset_0_0_0_1.5px_var(--color-border-strong)]"
           }`}
         >
-          {selected ? <CheckIcon className="size-3" strokeWidth={3} aria-hidden="true" /> : null}
+          {selected ? <CheckIcon className="size-3.5" aria-hidden="true" /> : null}
         </span>
       </button>
     </li>

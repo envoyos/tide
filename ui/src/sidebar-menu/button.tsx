@@ -2,7 +2,7 @@ import { type ComponentProps, type MouseEvent, type ReactNode, use, useCallback,
 
 import { CollapsibleTrigger } from "@ui-sdk/react/collapsible"
 import { mergeProps, renderElement, type RenderProp } from "@ui-sdk/react/primitive"
-import { ChevronRightIcon } from "lucide-react"
+import { ChevronRightIcon } from "../icons.tsx"
 
 import { cn } from "../lib/cn.ts"
 import { useSidebar } from "../lib/sidebar-state.ts"
@@ -82,7 +82,6 @@ export function SidebarMenuButton({
           (
             <ChevronRightIcon
               aria-hidden="true"
-              strokeWidth={2.25}
               className="ms-auto size-3.5! text-icon transition-[rotate,opacity] duration-300 ease-snappy group-data-open/menu-item:rotate-90 group-data-[collapsible=icon]/sidebar:opacity-0"
             />
           ) :

@@ -6,7 +6,7 @@ import {
   InputGroup as InputGroupPrimitive
 } from "@ui-sdk/react/input"
 import { cva, type VariantProps } from "class-variance-authority"
-import { XIcon } from "lucide-react"
+import { XIcon } from "./icons.tsx"
 
 import { cn } from "./lib/cn.ts"
 
@@ -18,7 +18,7 @@ import { cn } from "./lib/cn.ts"
  */
 export const fieldSurface = cva(
   [
-    "w-full min-w-0 bg-field text-fg outline-none",
+    "w-full min-w-0 bg-field text-fg shadow-[inset_0_0_0_1px_var(--color-border)] outline-none",
     "transition-[background-color,box-shadow,opacity] duration-150 ease-out",
     "hover:bg-[color-mix(in_srgb,var(--color-field),var(--color-ink)_3%)]",
     "focus-visible:bg-bg has-[:is(input,textarea):focus-visible]:bg-bg",
@@ -133,7 +133,7 @@ export function InputIcon({
     <span
       aria-hidden="true"
       className={cn(
-        "grid shrink-0 place-items-center ps-1 text-icon transition-colors group-focus-within/input:text-icon-strong [&_svg]:size-[18px]",
+        "grid shrink-0 place-items-center ps-1 text-icon transition-colors group-focus-within/input:text-icon-strong [&_svg]:size-4",
         className
       )}
     >
@@ -159,7 +159,7 @@ export function InputClear({
         className
       )}
     >
-      <XIcon aria-hidden="true" className="size-3.5" strokeWidth={2.5} />
+      <XIcon aria-hidden="true" className="size-3.5" />
     </InputClearPrimitive>
   )
 }

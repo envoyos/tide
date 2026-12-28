@@ -1,7 +1,7 @@
 import { useState } from "react"
 
+import { HeartIcon, StarIcon } from "@envoyos/tide-ui/icons"
 import { Toggle, ToggleIcon } from "@envoyos/tide-ui/toggle"
-import { HeartIcon, StarIcon } from "lucide-react"
 
 import { PROJECTS } from "../../docs/samples/team.ts"
 

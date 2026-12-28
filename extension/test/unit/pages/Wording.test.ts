@@ -33,48 +33,68 @@ describe("stateOf", () => {
 
   it.each(
     [
-      ["connected", live, { tone: "live", label: "Live", detail: null }],
+      ["connected", live, true, "live", "Live", null, null],
       [
         "paused while offline: paused",
         { ...live, paused: true, offline: true },
-        { tone: "paused", label: "Paused", detail: "Nothing is captured while paused." }
+        true,
+        "paused",
+        "Paused",
+        "Nothing is captured while paused.",
+        null
       ],
       [
-        "offline with tide unreachable: offline",
+        "offline by choice with tide unreachable: offline",
         { ...live, offline: true, connection: "unreachable" },
-        { tone: "info", label: "Offline", detail: "Nothing is sent. Captures stay here." }
+        true,
+        "info",
+        "Offline",
+        "Nothing is sent. Captures stay here.",
+        null
       ],
       [
-        "unreachable: when it tries again, as its own sentence",
-        {
-          ...live,
-          connection: "unreachable",
-          lastError: { at: now, message: "Can't reach tide." },
-          retryAt: now + 14 * 60_000
-        },
-        { tone: "paused", label: "Can't reach tide", detail: "Trying again in 14 minutes." }
+        "unreachable: when it tries again, and a button to try now",
+        { ...live, connection: "unreachable", retryAt: now + 14 * 60_000 },
+        true,
+        "paused",
+        "Can't reach tide",
+        "Captures stay here. Trying again in 14 minutes.",
+        "upload"
       ],
       [
-        "device refused: the reason",
+        "unreachable without a network: nothing to do",
+        { ...live, connection: "unreachable" },
+        false,
+        "paused",
+        "No internet",
+        "Captures stay here and upload once you're back online.",
+        null
+      ],
+      [
+        "refused: the reason, and a button to connect",
         {
           ...live,
           connection: "rejected",
-          lastError: { at: now, message: "This device can't upload captures. Pair it again with a new code." }
+          lastError: { at: now, message: "This browser may not upload captures. Connect it again." }
         },
-        {
-          tone: "danger",
-          label: "Pair again",
-          detail: "This device can't upload captures. Pair it again with a new code."
-        }
+        true,
+        "danger",
+        "Connect again",
+        "This browser may not upload captures. Connect it again.",
+        "connect"
       ],
       [
-        "not paired",
+        "not connected: how to connect",
         { ...live, connection: "none" },
-        { tone: "neutral", label: "Not connected", detail: "Pair with a code from tide's Settings, Devices." }
+        true,
+        "neutral",
+        "Not connected",
+        "In tide, open Settings, Extension and press Connect.",
+        "connect"
       ]
     ] as const
-  )("%s", (_name, status, expected) => {
-    assert.deepStrictEqual(stateOf(status, now), expected)
+  )("%s", (_name, status, online, tone, label, detail, next) => {
+    assert.deepStrictEqual(stateOf(status, now, online), { tone, label, detail, next })
   })
 })
 

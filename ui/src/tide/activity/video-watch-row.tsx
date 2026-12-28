@@ -3,7 +3,7 @@ import { useMemo } from "react"
 import type { VideoWatched } from "@envoyos/tide-domain/activity/Activity"
 import type { RenderProp } from "@ui-sdk/react/primitive"
 import * as DateTime from "effect/DateTime"
-import { PlayIcon } from "lucide-react"
+import { PlayIcon } from "../../icons.tsx"
 
 import { unescapeText } from "@envoyos/tide-domain/x/XPost"
 import { Avatar } from "../../avatar.tsx"

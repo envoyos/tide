@@ -10,8 +10,8 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger
 } from "@envoyos/tide-ui/dropdown-menu"
+import { ChevronDownIcon, CombineIcon, GitCommitVerticalIcon, GitMergeIcon } from "@envoyos/tide-ui/icons"
 import { toast } from "@envoyos/tide-ui/toast"
-import { ChevronDownIcon, CombineIcon, GitCommitVerticalIcon, GitMergeIcon } from "lucide-react"
 
 const MERGE_METHODS = {
   merge: {

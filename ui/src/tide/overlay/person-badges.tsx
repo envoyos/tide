@@ -1,5 +1,5 @@
 import type { PersonStanding } from "@envoyos/tide-domain/people/Person"
-import { HourglassIcon } from "lucide-react"
+import { HourglassIcon } from "../../icons.tsx"
 
 import { Badge } from "../../badge.tsx"
 import { waitingWords } from "../../format.ts"

@@ -2,7 +2,7 @@ import type { ReactNode } from "react"
 
 import type { XUser } from "@envoyos/tide-domain/x/XUser"
 import type { RenderProp } from "@ui-sdk/react/primitive"
-import { LockIcon } from "lucide-react"
+import { LockIcon } from "../../icons.tsx"
 
 import { Avatar } from "../../avatar.tsx"
 import { ItemLink } from "../../item.tsx"

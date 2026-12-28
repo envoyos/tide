@@ -5,9 +5,9 @@
  */
 import { useAtomValue } from "@effect/atom-react/Hooks"
 import type { Account } from "@envoyos/tide-domain/accounts/Account"
+import { ChevronDownIcon } from "@envoyos/tide-ui/icons"
 import { AccountAvatar } from "@envoyos/tide-ui/tide/account-avatar"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
-import { ChevronDownIcon } from "lucide-react"
 import { useMemo, useRef, useState } from "react"
 
 import { accountsAtom, accountScopeAtom } from "../../../atoms/accounts.ts"

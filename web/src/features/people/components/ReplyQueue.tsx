@@ -8,19 +8,20 @@ import type { Account } from "@envoyos/tide-domain/accounts/Account"
 import { postUrl } from "@envoyos/tide-domain/notifications/Messages"
 import type { WaitingPerson } from "@envoyos/tide-domain/people/Person"
 import { Button, buttonVariants } from "@envoyos/tide-ui/button"
+import { ChoiceSelect } from "@envoyos/tide-ui/choice-select"
+import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "@envoyos/tide-ui/collapsible"
 import { waitingWords } from "@envoyos/tide-ui/format"
+import { CheckIcon, ExternalLinkIcon, SparklesIcon } from "@envoyos/tide-ui/icons"
 import { Skeleton } from "@envoyos/tide-ui/skeleton"
 import { LoadProblem } from "@envoyos/tide-ui/tide/load-problem"
 import { StandingBadges } from "@envoyos/tide-ui/tide/people/standing-badges"
 import { AnsweredPost } from "@envoyos/tide-ui/tide/replies/reply-row"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
-import { CheckIcon, ExternalLinkIcon, SparklesIcon } from "lucide-react"
 import { useCallback, useMemo, useState } from "react"
 
 import { settingsAtom } from "../../../atoms/settings.ts"
 import { openSuggestionsAtom } from "../../../atoms/suggestions.ts"
 import { waitingAtom } from "../../../atoms/waiting.ts"
-import { ChoiceSelect } from "../../../components/ChoiceSelect.tsx"
 import { DraftReplyDialog } from "../../../components/DraftReplyDialog.tsx"
 import { PersonLink } from "../../../components/RouteLinks.tsx"
 import { SuggestionRowWithMoves } from "../../../components/SuggestionRowWithMoves.tsx"
@@ -83,10 +84,12 @@ function Conversation(
         ? <LoadProblem onRetry={retry}>Couldn’t load the draft.</LoadProblem>
         : null)}
       {suggestion && (
-        <details className="rounded-xl border border-divider bg-bg-2">
-          <summary className="cursor-pointer px-3 py-2 text-sm font-medium">Suggested reply</summary>
-          <SuggestionRowWithMoves suggestion={suggestion} account={account} timeZone={timeZone} density="compact" />
-        </details>
+        <Collapsible className="rounded-xl border border-divider bg-bg-2">
+          <CollapsibleTrigger className="mx-0 justify-between px-3 py-2 text-sm">Suggested reply</CollapsibleTrigger>
+          <CollapsiblePanel>
+            <SuggestionRowWithMoves suggestion={suggestion} account={account} timeZone={timeZone} density="compact" />
+          </CollapsiblePanel>
+        </Collapsible>
       )}
       <div className="flex flex-wrap items-center gap-1">
         {waiting.suggestionId === null && reply !== "never" && (

@@ -38,7 +38,7 @@ const itemsOf = async (status: SuggestionStatus, withdrawn?: { readonly why: str
 describe("RowActions", () => {
   it.each<[string, SuggestionStatus, { readonly why: string } | undefined, ReadonlyArray<string>]>([
     ["a proposed suggestion offers every move", "proposed", undefined, [
-      "Open in X",
+      "Open on X",
       "Schedule…",
       "Keep for later",
       "I posted it",
@@ -49,7 +49,7 @@ describe("RowActions", () => {
       "Skip…"
     ]],
     ["a kept suggestion offers no Keep", "kept", undefined, [
-      "Open in X",
+      "Open on X",
       "Schedule…",
       "I posted it",
       "Edit",
@@ -59,7 +59,7 @@ describe("RowActions", () => {
       "Skip…"
     ]],
     ["a scheduled suggestion offers Unschedule, not Schedule", "scheduled", undefined, [
-      "Open in X",
+      "Open on X",
       "Unschedule",
       "I posted it",
       "Edit",
@@ -70,7 +70,7 @@ describe("RowActions", () => {
     ]],
     ["a withdrawn suggestion shows why and no moves", "withdrawn", { why: "the post was deleted" }, [
       "Withdrawn: the post was deleted",
-      "Open in X",
+      "Open on X",
       "Copy text"
     ]]
   ])("%s", async (_name, status, withdrawn, items) => {

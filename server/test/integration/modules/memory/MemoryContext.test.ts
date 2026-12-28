@@ -42,6 +42,46 @@ Today is 1970-01-01.
         )
       }))
 
+    it.effect("what the owner typed for one account or for every account: all of it", () =>
+      Effect.gen(function*() {
+        const { user } = yield* ownerFixture
+        const account = yield* (yield* Accounts).create(user.id, accountInput("sample123"))
+        const memory = yield* Memory
+        const forAccount = { scope: "account", account: account.id, source: "owner" } as const
+        const forEvery = { scope: "you", source: "owner" } as const
+        yield* memory.write(user.id, OWNER, { ...forAccount, kind: "fact", text: "The course opens in March." })
+        yield* memory.write(user.id, OWNER, { ...forAccount, kind: "preference", text: "No hashtags." })
+        yield* memory.write(user.id, OWNER, { ...forEvery, kind: "example", text: "Shipped it. Now I sleep." })
+        yield* memory.write(user.id, OWNER, { ...forEvery, kind: "idea", text: "A thread on slow builds." })
+
+        const document = yield* (yield* MemoryContext).context(user.id, { account: account.id })
+
+        assert.strictEqual(
+          document.text,
+          `# Context for @sample123
+
+Today is 1970-01-01.
+
+## About @sample123
+
+- The course opens in March.
+
+## What works and what to avoid
+
+- No hashtags. (seen 1, evidence 0)
+
+## Examples
+
+### Best posts
+- "Shipped it. Now I sleep."
+  Why: saved as an example of the voice
+
+## Ideas
+
+- A thread on slow builds.`
+        )
+      }))
+
     it.effect("another user's memory: never in one's own context or list", () =>
       Effect.gen(function*() {
         const memory = yield* Memory

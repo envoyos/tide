@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 
 import { Button } from "@envoyos/tide-ui/button"
+import { UploadIcon, XIcon } from "@envoyos/tide-ui/icons"
 import { Progress } from "@envoyos/tide-ui/progress"
 import { toast } from "@envoyos/tide-ui/toast"
-import { UploadIcon, XIcon } from "lucide-react"
 
 export default function Determinate() {
   const [value, setValue] = useState(0)

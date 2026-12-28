@@ -6,7 +6,7 @@
 import { usePreference } from "@envoyos/react/Preferences"
 import type { Settings } from "@envoyos/tide-domain/settings/Settings"
 import { type Clock, DEFAULT_CLOCK } from "@envoyos/tide-domain/time/Clock"
-import { Button } from "@envoyos/tide-ui/button"
+import { ChoiceSelect } from "@envoyos/tide-ui/choice-select"
 import {
   Combobox,
   ComboboxContent,
@@ -18,13 +18,12 @@ import {
   ComboboxTrigger
 } from "@envoyos/tide-ui/combobox"
 import { zoneName } from "@envoyos/tide-ui/format"
+import { ClockIcon, GlobeIcon } from "@envoyos/tide-ui/icons"
 import { SettingsRow, SettingsSection } from "@envoyos/tide-ui/tide/settings/settings-section"
 import { toast } from "@envoyos/tide-ui/toast"
-import { ClockIcon, GlobeIcon } from "lucide-react"
 import { useCallback, useMemo } from "react"
 
 import { settingsAtom } from "../../../atoms/settings.ts"
-import { ChoiceSelect } from "../../../components/ChoiceSelect.tsx"
 import { browserZone } from "../../../lib/browserZone.ts"
 import { Appearance } from "../components/Appearance.tsx"
 import { Loaded } from "../components/Loaded.tsx"
@@ -46,7 +45,7 @@ export function GeneralScreen() {
   return (
     <>
       <Appearance />
-      <SettingsSection title="Regional settings">
+      <SettingsSection title="Time">
         <Loaded atom={settingsAtom} sample={SAMPLE_SETTINGS} what="your time zone">{renderZone}</Loaded>
         <ClockRow />
       </SettingsSection>
@@ -63,7 +62,7 @@ function ClockRow() {
   const clock: Clock = stored === "h12" ? "h12" : "h23"
 
   return (
-    <SettingsRow icon={CLOCK} title="Clock" description="Every screen, Ask and Telegram write times this way.">
+    <SettingsRow icon={CLOCK} title="Clock">
       <ChoiceSelect label="Clock" value={clock} choices={CLOCKS} onChange={setClock} />
     </SettingsRow>
   )
@@ -89,17 +88,24 @@ function ZoneRow({ saved }: { readonly saved: Settings }) {
     <SettingsRow
       icon={ZONE}
       title="Time zone"
-      stack
       description={browser === settings.timeZone ?
         undefined :
-        `Browser time zone: ${zoneName(browser)}`}
+        (
+          <>
+            This browser is in {zoneName(browser)}.{" "}
+            <button
+              type="button"
+              className="rounded-sm font-medium text-fg underline underline-offset-2 focus-ring"
+              onClick={useBrowser}
+            >
+              Use it
+            </button>
+          </>
+        )}
     >
-      {browser === settings.timeZone ?
-        null :
-        <Button variant="ghost" size="sm" onClick={useBrowser}>Use browser time zone</Button>}
-      <div className="w-full sm:w-[260px]">
+      <div className="w-44 sm:w-52">
         <Combobox value={settings.timeZone} onValueChange={pick} itemToLabel={labelOf} autoHighlight>
-          <ComboboxField>
+          <ComboboxField size="sm">
             <ComboboxInput aria-label="Time zone" placeholder="Search for a city" />
             <ComboboxTrigger />
           </ComboboxField>

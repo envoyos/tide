@@ -6,10 +6,10 @@
 import type { VideoWatched } from "@envoyos/tide-domain/activity/Activity"
 import type { AccountId } from "@envoyos/tide-domain/Ids"
 import { Empty } from "@envoyos/tide-ui/empty"
+import { CirclePlayIcon } from "@envoyos/tide-ui/icons"
 import { Skeleton } from "@envoyos/tide-ui/skeleton"
 import { VideoWatchRow } from "@envoyos/tide-ui/tide/activity/video-watch-row"
 import { LoadProblem } from "@envoyos/tide-ui/tide/load-problem"
-import { CirclePlayIcon } from "lucide-react"
 
 import { ListFooter } from "../../../components/ListFooter.tsx"
 import { usePostLink } from "../../../components/RouteLinks.tsx"

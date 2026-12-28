@@ -140,7 +140,9 @@ export class Devices extends Context.Service<Devices, {
         yield* audit.record(tx, {
           userId,
           kind: "deviceCreated",
-          summary: `${paired ? "Paired the device" : "Created the device"} ${input.name} (${input.scopes.join(", ")})`,
+          summary: paired
+            ? `Connected ${input.name}`
+            : `Created the device ${input.name} (${input.scopes.join(", ")})`,
           client
         })
         return new NewDevice({ device: toDevice(row!, now), token })

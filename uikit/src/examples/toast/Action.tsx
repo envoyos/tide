@@ -1,8 +1,8 @@
 import { useCallback, useState } from "react"
 
 import { Button } from "@envoyos/tide-ui/button"
+import { ArchiveIcon, CircleDotIcon, RotateCcwIcon } from "@envoyos/tide-ui/icons"
 import { toast } from "@envoyos/tide-ui/toast"
-import { ArchiveIcon, CircleDotIcon, RotateCcwIcon } from "lucide-react"
 
 interface Task {
   readonly id: string

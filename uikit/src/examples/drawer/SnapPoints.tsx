@@ -9,8 +9,8 @@ import {
   DrawerTitle,
   DrawerTrigger
 } from "@envoyos/tide-ui/drawer"
+import { UsersIcon } from "@envoyos/tide-ui/icons"
 import { Item, ItemGroup } from "@envoyos/tide-ui/item"
-import { UsersIcon } from "lucide-react"
 
 import { avatar, TEAM } from "../../docs/samples/team.ts"
 

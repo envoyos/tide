@@ -2,10 +2,10 @@ import { useCallback, useState } from "react"
 
 import { Avatar } from "@envoyos/tide-ui/avatar"
 import { Button } from "@envoyos/tide-ui/button"
+import { SendIcon } from "@envoyos/tide-ui/icons"
 import { Kbd } from "@envoyos/tide-ui/kbd"
 import { Textarea } from "@envoyos/tide-ui/textarea"
 import { formatShortcut } from "@ui-sdk/core/shortcuts"
-import { SendIcon } from "lucide-react"
 
 import { avatar, type Member, teamMember } from "../../docs/samples/team.ts"
 

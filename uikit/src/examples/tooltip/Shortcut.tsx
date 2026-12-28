@@ -1,7 +1,7 @@
 import { buttonVariants } from "@envoyos/tide-ui/button"
+import { SearchIcon } from "@envoyos/tide-ui/icons"
 import { toast } from "@envoyos/tide-ui/toast"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@envoyos/tide-ui/tooltip"
-import { SearchIcon } from "lucide-react"
 
 const search = () => toast("Opened search")
 

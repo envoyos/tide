@@ -11,9 +11,9 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger
 } from "@envoyos/tide-ui/dropdown-menu"
+import { ArchiveIcon, CircleCheckIcon, ClockIcon, CopyIcon, EllipsisIcon, FolderIcon } from "@envoyos/tide-ui/icons"
 import { Progress } from "@envoyos/tide-ui/progress"
 import { toast } from "@envoyos/tide-ui/toast"
-import { ArchiveIcon, CircleCheckIcon, ClockIcon, CopyIcon, EllipsisIcon, FolderIcon } from "lucide-react"
 
 import { avatar, TEAM } from "../../docs/samples/team.ts"
 import { BRAND_COLORS } from "../../docs/samples/workspaces.ts"

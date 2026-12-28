@@ -2,9 +2,9 @@ import { type ComponentType, type ReactNode, useCallback, useMemo, useState } fr
 
 import { Link } from "@tanstack/react-router"
 
+import { CheckIcon, CopyIcon } from "@envoyos/tide-ui/icons"
 import { cn } from "@envoyos/tide-ui/lib/cn"
 import { MorphHeight } from "@envoyos/tide-ui/morph"
-import { CheckIcon, CopyIcon } from "lucide-react"
 import { AnimatePresence, motion, useReducedMotion } from "motion/react"
 import { highlight } from "sugar-high"
 import { TextMorph } from "torph/react"

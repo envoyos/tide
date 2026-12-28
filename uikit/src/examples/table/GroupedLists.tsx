@@ -2,8 +2,8 @@ import { useCallback, useState } from "react"
 
 import { Avatar } from "@envoyos/tide-ui/avatar"
 import { Badge } from "@envoyos/tide-ui/badge"
+import { BellIcon, GlobeIcon, LanguagesIcon, ShieldCheckIcon } from "@envoyos/tide-ui/icons"
 import { GroupedList, GroupedListRow } from "@envoyos/tide-ui/table"
-import { BellIcon, GlobeIcon, LanguagesIcon, ShieldCheckIcon } from "lucide-react"
 
 import { PRESENCE } from "../../docs/samples/status.ts"
 import { avatar, TEAM } from "../../docs/samples/team.ts"

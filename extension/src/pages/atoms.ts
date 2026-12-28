@@ -43,8 +43,17 @@ const showStatus = Effect.fnUntraced(function*(status: Status) {
   yield* Atom.set(latestStatusAtom, AsyncResult.success({ status, now: yield* Clock.currentTimeMillis }))
 })
 
+// Chrome never answers what it gave the last build's background, just as an update takes over. Asking twice is safe.
+const readStatus = ask({ type: "status" }).pipe(
+  Effect.timeoutOrElse({
+    duration: "2 seconds",
+    orElse: () => Effect.fail(new BackgroundError({ reason: "unreachable" }))
+  }),
+  Effect.retry({ times: 1 })
+)
+
 // A failed read says so only before the first status: after it, the last one stays and the next second reads again.
-const refreshStatus = ask({ type: "status" }).pipe(
+const refreshStatus = readStatus.pipe(
   Effect.matchEffect({
     onSuccess: showStatus,
     onFailure: (error) =>

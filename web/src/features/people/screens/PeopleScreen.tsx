@@ -10,6 +10,7 @@ import type { ListedPerson } from "@envoyos/tide-domain/people/Person"
 import type { SmartList } from "@envoyos/tide-domain/people/SmartLists"
 import type { XUser } from "@envoyos/tide-domain/x/XUser"
 import { Empty } from "@envoyos/tide-ui/empty"
+import { ArrowRightIcon, SearchIcon, UsersIcon } from "@envoyos/tide-ui/icons"
 import { InputClear, InputGroup, InputGroupInput, InputIcon } from "@envoyos/tide-ui/input"
 import { cn } from "@envoyos/tide-ui/lib/cn"
 import { Skeleton } from "@envoyos/tide-ui/skeleton"
@@ -17,7 +18,6 @@ import { LoadProblem } from "@envoyos/tide-ui/tide/load-problem"
 import { PersonCard } from "@envoyos/tide-ui/tide/people/person-card"
 import { Link } from "@tanstack/react-router"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
-import { ArrowRightIcon, SearchIcon, UsersIcon } from "lucide-react"
 import { type ChangeEvent, useCallback, useEffect, useMemo, useState } from "react"
 
 import { scopedAccountsAtom } from "../../../atoms/accounts.ts"
@@ -171,7 +171,7 @@ function SearchField({ words, onWords }: { readonly words: string; readonly onWo
         value={draft}
         onChange={type}
         maxLength={100}
-        placeholder="Search names, handles or bios"
+        placeholder="Search people"
         aria-label="Search people"
         enterKeyHint="search"
       />
@@ -205,7 +205,7 @@ function PeopleBody({
   const searching = Boolean(search.q)
 
   return (
-    <div className={cn(PAGE_WIDTH.wide, "grid flex-1 grid-cols-[minmax(0,1fr)] content-start pb-24 md:pb-12")}>
+    <div className={cn(PAGE_WIDTH.full, "grid flex-1 grid-cols-[minmax(0,1fr)] content-start pb-24 md:pb-12")}>
       <header className="flex min-w-0 flex-wrap items-center justify-between gap-3 border-b border-divider px-4 py-3">
         <h1 className="text-xl font-bold tracking-tight">People</h1>
         <AccountPicker

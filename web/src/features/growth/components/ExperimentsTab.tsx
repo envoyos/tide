@@ -17,8 +17,10 @@ import {
   AlertDialogHeader,
   AlertDialogTitle
 } from "@envoyos/tide-ui/alert-dialog"
+import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "@envoyos/tide-ui/collapsible"
 import { numbers } from "@envoyos/tide-ui/format"
 import { useFormat } from "@envoyos/tide-ui/format-provider"
+import { CircleSlashIcon, FlaskConicalIcon } from "@envoyos/tide-ui/icons"
 import { Skeleton } from "@envoyos/tide-ui/skeleton"
 import { type ExperimentArmView, ExperimentCard } from "@envoyos/tide-ui/tide/growth/experiment-card"
 import { LoadProblem } from "@envoyos/tide-ui/tide/load-problem"
@@ -27,8 +29,7 @@ import { Link } from "@tanstack/react-router"
 import * as DateTime from "effect/DateTime"
 import * as Exit from "effect/Exit"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
-import { CircleSlashIcon, FlaskConicalIcon } from "lucide-react"
-import { type SyntheticEvent, useCallback, useMemo, useState } from "react"
+import { useCallback, useMemo, useState } from "react"
 
 import { useNow } from "../../../hooks/useNow.ts"
 import { experimentsReactivityKey } from "../../../lib/api/reactivity.ts"
@@ -141,26 +142,21 @@ function Card({ experiment, now }: { readonly experiment: Experiment; readonly n
   )
 }
 
-// Finished experiments, folded unless nothing runs. A closed `<details>` still mounts its children, so the cards (each
-// reading its experiment's state) render only while it is open.
+// Finished experiments, folded unless nothing runs. The cards, each reading its experiment's state, mount once open.
 function Finished({ experiments, open: initiallyOpen, now }: {
   readonly experiments: ReadonlyArray<Experiment>
   readonly open: boolean
   readonly now: number
 }) {
-  const [open, setOpen] = useState(initiallyOpen)
-  const toggle = useCallback((event: SyntheticEvent<HTMLDetailsElement>) => setOpen(event.currentTarget.open), [])
   return (
-    <details open={open} onToggle={toggle}>
-      <summary className="mb-3 cursor-pointer px-0.5 text-[17px] leading-6 font-semibold tracking-[-0.01em] text-fg">
+    <Collapsible defaultOpen={initiallyOpen}>
+      <CollapsibleTrigger className="self-start text-[17px] leading-6 font-semibold tracking-[-0.01em] text-fg">
         Finished ({experiments.length})
-      </summary>
-      {open && (
-        <div className="grid grid-cols-[minmax(0,1fr)] gap-5 xl:grid-cols-2">
-          {experiments.map((experiment) => <Card key={experiment.id} experiment={experiment} now={now} />)}
-        </div>
-      )}
-    </details>
+      </CollapsibleTrigger>
+      <CollapsiblePanel className="grid grid-cols-[minmax(0,1fr)] gap-5 pt-3 xl:grid-cols-2">
+        {experiments.map((experiment) => <Card key={experiment.id} experiment={experiment} now={now} />)}
+      </CollapsiblePanel>
+    </Collapsible>
   )
 }
 

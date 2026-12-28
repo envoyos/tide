@@ -10,7 +10,7 @@ import {
   AlertDialogTrigger
 } from "@envoyos/tide-ui/alert-dialog"
 import { Button } from "@envoyos/tide-ui/button"
-import { ArrowRightIcon, PlusIcon, SendIcon, Trash2Icon } from "lucide-react"
+import { ArrowRightIcon, PlusIcon, SendIcon, Trash2Icon } from "@envoyos/tide-ui/icons"
 
 const TRASH = <Trash2Icon aria-hidden="true" />
 

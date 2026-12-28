@@ -70,26 +70,41 @@ export const cycleLength = (startedAt: Date, finishedAt: Date | null): string | 
   return minutes < 1 ? "under a minute" : `${minutes} min`
 }
 
+interface Alert {
+  readonly kind: AlertKind
+  readonly label: string
+  readonly detail?: string
+}
+
 /**
  * The alerts Telegram can send, each turned on or off, in the order Settings lists them.
  * @stability unstable
  * @category constants
  * @since 0.0.1
  */
-export const ALERTS: ReadonlyArray<{ readonly kind: AlertKind; readonly label: string; readonly detail?: string }> = [
+export const ALERTS: ReadonlyArray<Alert> = [
   { kind: "reminder", label: "Scheduled post reminders" },
   { kind: "replyWindow", label: "Reply windows", detail: "When someone in your circles posts." },
   { kind: "brief", label: "Morning brief" },
-  { kind: "milestone", label: "Post and follower milestones" },
-  { kind: "captureNudge", label: "Inactive captures" },
   { kind: "agent", label: "Messages from your agent" },
-  { kind: "xChanged", label: "X data interruptions", detail: `When ${appName} loses or regains access to X data.` },
   { kind: "missedCycle", label: "Missed cycles" },
-  { kind: "spend", label: "Daily or monthly budget reached" },
+  { kind: "milestone", label: "Post and follower milestones" }
+]
+
+/**
+ * The rest of the alerts: about tide itself, or ones that come rarely.
+ * @stability unstable
+ * @category constants
+ * @since 0.1.0
+ */
+export const MORE_ALERTS: ReadonlyArray<Alert> = [
+  { kind: "captureNudge", label: "No captures for a while" },
+  { kind: "xChanged", label: "X changed", detail: `When ${appName} loses or regains access to X data.` },
+  { kind: "spend", label: "AI budget reached" },
   { kind: "healthFlag", label: "Account health", detail: "Sudden changes in reach, posting or follows." },
   { kind: "match", label: "Uncertain post matches" },
   { kind: "learned", label: "New memories" },
-  { kind: "proposals", label: "Pending memory proposals", detail: "Weekly, for proposals over three days old." }
+  { kind: "proposals", label: "Memories to review", detail: "Weekly." }
 ]
 
 /**
@@ -103,7 +118,7 @@ export const TELEGRAM_COMMANDS: ReadonlyArray<{ readonly command: string; readon
   { command: "/app tide ask", does: "Starts a new conversation." },
   { command: "/app tide waiting", does: "The people waiting for your reply." },
   { command: "/app tide memory", does: "Proposals to accept or reject." },
-  { command: "/app tide pause 2h", does: "Mutes pings and alerts for two hours. Use /app tide pause off to resume." },
+  { command: "/app tide pause 2h", does: "Mutes alerts for two hours. /app tide pause off resumes." },
   { command: "/app tide spend", does: "What the models spent today and this month." },
   { command: "/app tide help", does: "What the bot does." }
 ]

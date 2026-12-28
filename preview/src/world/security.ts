@@ -59,9 +59,9 @@ export const securityLogOf = (cast: Cast, now: number): ReadonlyArray<AuditEvent
   const entries: ReadonlyArray<readonly [AuditEvent["kind"], string, string, number]> = cast.scenario === "newPerson" ?
     [] :
     [
-      ["deviceCreated", "Added the device Local API client", "Chrome on macOS", 30 * DAY],
+      ["deviceCreated", "Created the device Local API client (read, write)", "Chrome on macOS", 30 * DAY],
       ["accountVerified", `Verified @${cast.accounts[0]?.handle ?? "mayabuilds"}`, "the extension", 60 * DAY],
-      ["deviceCreated", "Paired the device Chrome on macOS (ingest, read, ask)", "Chrome on macOS", 60 * DAY]
+      ["deviceCreated", "Connected Chrome on macOS", "Chrome on macOS", 60 * DAY]
     ]
 
   return entries.map(([kind, summary, from, ago], index) =>

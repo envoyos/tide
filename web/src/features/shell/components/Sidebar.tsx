@@ -3,9 +3,8 @@
  * @stability unstable
  * @since 0.0.1
  */
+import { SearchIcon } from "@envoyos/tide-ui/icons"
 import { cn } from "@envoyos/tide-ui/lib/cn"
-import { Search01Icon } from "@hugeicons/core-free-icons"
-import { HugeiconsIcon } from "@hugeicons/react"
 import { Link, useRouterState } from "@tanstack/react-router"
 
 import { Lockup } from "../../../components/Brand.tsx"
@@ -49,12 +48,13 @@ export function Sidebar({ waitingCount, onSearch, onNavigate }: {
         aria-keyshortcuts="Meta+K Control+K"
         className="flex h-10 shrink-0 items-center gap-3 rounded-full bg-field px-3 text-[14px] text-fg-muted outline-none focus-ring hover:bg-bg-3 md:max-lg:size-11 md:max-lg:justify-center"
       >
-        <HugeiconsIcon icon={Search01Icon} aria-hidden="true" className="size-5" />
+        <SearchIcon aria-hidden="true" className="size-4" />
         <span className="md:max-lg:hidden">Go to</span>
       </button>
       <nav aria-label="Views" className="flex flex-col items-start md:max-lg:items-center">
         {SCREENS.map(({ to, label }) => {
           const active = isAt(path, to)
+          const Icon = SCREEN_ICONS[to]
 
           return (
             <Link
@@ -68,12 +68,7 @@ export function Sidebar({ waitingCount, onSearch, onNavigate }: {
                 active && "font-bold"
               )}
             >
-              <HugeiconsIcon
-                icon={SCREEN_ICONS[to]}
-                aria-hidden="true"
-                className="size-[25px]"
-                strokeWidth={active ? 2.35 : 1.8}
-              />
+              <Icon aria-hidden="true" className="size-5 shrink-0" />
               <span className={cn("md:max-lg:sr-only", to === "/suggestions" && "min-w-28")}>{label}</span>
               {to === "/suggestions" && !!waitingCount &&
                 (

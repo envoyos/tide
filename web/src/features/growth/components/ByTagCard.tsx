@@ -4,12 +4,12 @@
  * @since 0.0.1
  */
 import { ByTag, type TagDimension } from "@envoyos/tide-domain/results/ByTag"
+import { TagsIcon } from "@envoyos/tide-ui/icons"
 import { SegmentedControl, SegmentedControlItem } from "@envoyos/tide-ui/segmented-control"
 import { Skeleton } from "@envoyos/tide-ui/skeleton"
 import { LiftBars } from "@envoyos/tide-ui/tide/charts/lift-bars"
 import { LoadProblem } from "@envoyos/tide-ui/tide/load-problem"
 import * as AsyncResult from "effect/reactivity/AsyncResult"
-import { TagsIcon } from "lucide-react"
 import { useCallback, useId, useMemo, useState } from "react"
 
 import { appName } from "../../../lib/session/identity.ts"

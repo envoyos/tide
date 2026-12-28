@@ -8,8 +8,8 @@ import {
   DialogTitle,
   DialogTrigger
 } from "@envoyos/tide-ui/dialog"
+import { CopyIcon, LinkIcon } from "@envoyos/tide-ui/icons"
 import { toast } from "@envoyos/tide-ui/toast"
-import { CopyIcon, LinkIcon } from "lucide-react"
 
 const LINK = "https://app.example.com/p/website"
 

@@ -9,7 +9,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger
 } from "@envoyos/tide-ui/dropdown-menu"
-import { EllipsisIcon, PencilIcon, Trash2Icon } from "lucide-react"
+import { EllipsisIcon, PencilIcon, Trash2Icon } from "@envoyos/tide-ui/icons"
 
 const PENCIL = <PencilIcon />
 const TRASH = <Trash2Icon />

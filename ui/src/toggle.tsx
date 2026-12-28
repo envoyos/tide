@@ -46,7 +46,7 @@ export const toggleVariants = cva(
       },
       size: {
         sm: "h-8 min-w-8 rounded-[10px] px-2.5 text-sm [&_svg]:size-4",
-        md: "h-10 min-w-10 rounded-md px-3 text-[15px] [&_svg]:size-[18px]",
+        md: "h-10 min-w-10 rounded-md px-3 text-[15px] [&_svg]:size-4",
         lg: "h-12 min-w-12 rounded-lg px-4 text-base [&_svg]:size-5"
       }
     },

@@ -9,7 +9,7 @@ import {
   CarouselPrevious,
   CarouselViewport
 } from "@envoyos/tide-ui/carousel"
-import { QuoteIcon } from "lucide-react"
+import { QuoteIcon } from "@envoyos/tide-ui/icons"
 
 import { avatar } from "../../docs/samples/team.ts"
 

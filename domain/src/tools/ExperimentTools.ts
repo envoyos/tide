@@ -8,6 +8,7 @@ import * as Schema from "effect/Schema"
 import * as Struct from "effect/Struct"
 import { Experiment, ExperimentInput, ExperimentState } from "../experiments/Experiment.ts"
 import { ExperimentId } from "../Ids.ts"
+import { MEMORY_TEXT_LIMIT } from "../memory/Memory.ts"
 import { inline } from "./Parameters.ts"
 import { AccountRef } from "./Shapes.ts"
 import { ToolFailure } from "./ToolFailure.ts"
@@ -39,7 +40,7 @@ export const ExperimentFinish = Tool.make("tide_experiment_finish", {
   parameters: Schema.Struct({
     id: inline(ExperimentId),
     verdict: Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(1000)),
-    lesson: Schema.optionalKey(Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(500)))
+    lesson: Schema.optionalKey(Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(MEMORY_TEXT_LIMIT)))
   }),
   success: Schema.Struct({ experiment: Experiment, state: ExperimentState }),
   failure: ToolFailure

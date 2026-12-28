@@ -1,7 +1,7 @@
 import { type ClipboardEvent, type FormEvent, type KeyboardEvent, useCallback, useId, useState } from "react"
 
 import { MAX_MESSAGE_LENGTH } from "@envoyos/tide-domain/ask/Conversation"
-import { ArrowUpIcon, SquareIcon } from "lucide-react"
+import { ArrowUpIcon, SquareIcon } from "../../icons.tsx"
 
 import { Button } from "../../button.tsx"
 import { numbers } from "../../format.ts"

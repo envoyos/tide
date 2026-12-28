@@ -1,8 +1,8 @@
 import type { ReactNode } from "react"
 
 import { Button } from "@envoyos/tide-ui/button"
+import { CopyIcon, MoreHorizontalIcon, PlusIcon, SettingsIcon } from "@envoyos/tide-ui/icons"
 import { toast } from "@envoyos/tide-ui/toast"
-import { CopyIcon, MoreHorizontalIcon, PlusIcon, SettingsIcon } from "lucide-react"
 
 const ICON_SIZES = ["icon-xs", "icon-sm", "icon", "icon-lg"] as const
 

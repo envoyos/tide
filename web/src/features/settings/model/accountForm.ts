@@ -7,7 +7,12 @@ import { type Account, type AccountChanges, AccountRole } from "@envoyos/tide-do
 import { Cadence, cadenceLine } from "@envoyos/tide-domain/cadence/Cadence"
 import type { AccountId } from "@envoyos/tide-domain/Ids"
 import type { AccountBrief } from "@envoyos/tide-domain/memory/Brief"
-import type { BriefField, MemoryData, MemoryInput } from "@envoyos/tide-domain/memory/Memory"
+import {
+  type BriefField,
+  MEMORY_TEXT_LIMIT,
+  type MemoryData,
+  type MemoryInput
+} from "@envoyos/tide-domain/memory/Memory"
 import { numbers } from "@envoyos/tide-ui/format"
 import * as DateTime from "effect/DateTime"
 import * as Option from "effect/Option"
@@ -192,7 +197,12 @@ export const briefWrites = (
   for (const field of ["pillars", "avoid"] as const) {
     const typed = listOf(values[field])
     if (typed.length > 0 && !sameList(typed, brief[field])) {
-      write(field, `${field === "pillars" ? "Pillars" : "Avoid"}: ${typed.join(", ")}`, { _tag: field, values: typed })
+      const text = `${field === "pillars" ? "Pillars" : "Avoid"}: ${typed.join(", ")}`
+      if (text.length > MEMORY_TEXT_LIMIT) {
+        return { _tag: "Refused", field, problem: "That list is too long. Shorten it." }
+      }
+
+      write(field, text, { _tag: field, values: typed })
     }
   }
 

@@ -6,12 +6,12 @@
 import type { Account } from "@envoyos/tide-domain/accounts/Account"
 import { Badge } from "@envoyos/tide-ui/badge"
 import { Button } from "@envoyos/tide-ui/button"
+import { ArchiveRestoreIcon, ChevronRightIcon } from "@envoyos/tide-ui/icons"
 import { AccountAvatar } from "@envoyos/tide-ui/tide/account-avatar"
 import { SettingsRow } from "@envoyos/tide-ui/tide/settings/settings-section"
 import { toast } from "@envoyos/tide-ui/toast"
 import { Link, useNavigate } from "@tanstack/react-router"
 import * as Exit from "effect/Exit"
-import { ArchiveRestoreIcon, ChevronRightIcon } from "lucide-react"
 import { useCallback, useMemo } from "react"
 
 import { useAccountRef } from "../../../hooks/useAccountRef.ts"
@@ -76,7 +76,6 @@ export function ArchiveRow({ account }: { readonly account: Account }) {
     <SettingsRow
       title="Archive account"
       description="Pauses suggestions and reminders until restored."
-      stack
     >
       <Button variant="outline" size="sm" onClick={archiveNow}>Archive</Button>
     </SettingsRow>

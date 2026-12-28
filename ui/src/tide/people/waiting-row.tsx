@@ -2,7 +2,7 @@ import type { ReactNode } from "react"
 
 import type { PersonStanding } from "@envoyos/tide-domain/people/Person"
 import type { RenderProp } from "@ui-sdk/react/primitive"
-import { CheckIcon, ExternalLinkIcon, SparklesIcon } from "lucide-react"
+import { CheckIcon, ExternalLinkIcon, SparklesIcon } from "../../icons.tsx"
 
 import { Button, buttonVariants } from "../../button.tsx"
 import { cn } from "../../lib/cn.ts"
@@ -37,7 +37,7 @@ export interface WaitingRowProps {
 
 /**
  * Someone waiting for an answer: who they are (with their circle and how long they've waited), what they wrote as one
- * quoted line, the reply already drafted when there is one, then Ask, Open in X and Done. The buttons wrap under the
+ * quoted line, the reply already drafted when there is one, then Ask, Open on X and Done. The buttons wrap under the
  * line on a narrow screen.
  *
  * @since 0.0.1
@@ -97,7 +97,7 @@ export function WaitingRow({
           className={buttonVariants({ variant: "ghost", size: "xs" })}
         >
           <ExternalLinkIcon aria-hidden="true" />
-          Open in X
+          Open on X
         </a>
         <Button variant="secondary" size="xs" onClick={onDone} className="ms-auto">
           <CheckIcon aria-hidden="true" />

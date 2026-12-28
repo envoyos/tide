@@ -13,7 +13,7 @@ import {
   QuoteIcon,
   SquareArrowOutUpRightIcon,
   SquarePenIcon
-} from "lucide-react"
+} from "../../icons.tsx"
 
 import { Button } from "../../button.tsx"
 import { cn } from "../../lib/cn.ts"
@@ -90,7 +90,7 @@ export function AngleCard({
       )}
     >
       <p className="flex min-w-0 items-center gap-2 text-[13px] leading-[18px] font-medium text-fg-muted">
-        <KindIcon aria-hidden="true" className="size-3.5 shrink-0" strokeWidth={2.25} />
+        <KindIcon aria-hidden="true" className="size-3.5 shrink-0" />
         {kind.words}
       </p>
       <DraftPreview kind={angle.kind} account={account} draft={shownDraft(angle)} yourDraft={edited} />

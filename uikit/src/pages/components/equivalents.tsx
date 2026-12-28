@@ -1,7 +1,7 @@
 import { useMemo } from "react"
 
+import { ArrowUpRightIcon } from "@envoyos/tide-ui/icons"
 import { Link } from "@tanstack/react-router"
-import { ArrowUpRightIcon } from "lucide-react"
 
 import { Section } from "../../docs/kit.tsx"
 import { findPage, type PageMeta, PAGES } from "../../registry.ts"

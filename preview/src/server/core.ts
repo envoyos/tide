@@ -20,7 +20,7 @@ import * as Stream from "effect/Stream"
 
 import { Preview } from "./Preview.ts"
 
-const via = { _tag: "Session" as const, fresh: true }
+const via = { _tag: "Session" as const }
 
 /**
  * The middleware the API declares. Outdated in the panel answers every request with `ClientOutdated`, signed out

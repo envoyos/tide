@@ -1,8 +1,8 @@
 import { Sighting } from "@envoyos/tide-domain/library/PostCard"
+import { BookmarkIcon } from "@envoyos/tide-ui/icons"
 import { PostCard } from "@envoyos/tide-ui/tide/post/post-card"
 import { PostSightings } from "@envoyos/tide-ui/tide/post/post-sightings"
 import { PostThread } from "@envoyos/tide-ui/tide/post/post-thread"
-import { BookmarkIcon } from "lucide-react"
 
 import { Preview, Section } from "../../docs/kit.tsx"
 import { PERSONAL_REF, PRODUCT_REF } from "../../docs/samples/accounts.ts"

@@ -1,7 +1,7 @@
 import type { ComponentProps } from "react"
 
 import { useFieldControl } from "@ui-sdk/react/field"
-import { ChevronDownIcon } from "lucide-react"
+import { ChevronDownIcon } from "./icons.tsx"
 
 import { fieldSurface } from "./input.tsx"
 import { cn } from "./lib/cn.ts"
@@ -14,7 +14,7 @@ const PADDING = {
 
 const CHEVRON = {
   sm: "end-3 size-4",
-  md: "end-4 size-[18px]",
+  md: "end-4 size-4",
   lg: "end-[18px] size-5"
 } as const
 
@@ -52,7 +52,6 @@ export function NativeSelect({ size = "md", className, ...props }: NativeSelectP
       />
       <ChevronDownIcon
         aria-hidden="true"
-        strokeWidth={2.25}
         className={cn(
           "pointer-events-none absolute top-1/2 -translate-y-1/2 text-icon transition-colors group-hover/native-select:text-icon-strong group-has-disabled/native-select:opacity-50",
           CHEVRON[size]

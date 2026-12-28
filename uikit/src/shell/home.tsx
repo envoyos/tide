@@ -1,6 +1,6 @@
 import { useEffect } from "react"
 
-import { ArrowRightIcon } from "lucide-react"
+import { ArrowRightIcon } from "@envoyos/tide-ui/icons"
 import { motion } from "motion/react"
 
 import { FADE_UP, staggered } from "../docs/motion.ts"
