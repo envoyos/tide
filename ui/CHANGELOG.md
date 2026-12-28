@@ -1,5 +1,19 @@
 # @envoyos/tide-ui
 
+## 0.1.0-beta.4
+
+### Minor Changes
+
+- 357e01b: A cleaner Tide. Every select, date field and disclosure comes from the UI kit, icons are one set in three sizes, and Settings has one short row per setting. Settings, Agent starts with how to run a cycle, and an empty Suggestions list leads there.
+
+### Patch Changes
+
+- fc700f3: Type preferences, facts, examples and ideas into memory yourself, on an account's page or in Settings, Memory. Agents now read an account's facts and the examples you type, and memory holds about ten times more. Ask tide carries as much of it as its model has room for.
+- 52e5657: Home shows only what needs you: suggestions to review, people waiting for a reply, what goes out next and your followers. Growth, People, Ask tide and Activity use the full width, without side borders.
+- Updated dependencies [357e01b]
+- Updated dependencies [fc700f3]
+  - @envoyos/tide-domain@0.1.0-beta.4
+
 ## 0.1.0-beta.3
 
 ### Minor Changes

@@ -1,5 +1,16 @@
 # @envoyos/tide-uikit
 
+## 0.1.0-beta.4
+
+### Patch Changes
+
+- Updated dependencies [357e01b]
+- Updated dependencies [357e01b]
+- Updated dependencies [fc700f3]
+- Updated dependencies [52e5657]
+  - @envoyos/tide-domain@0.1.0-beta.4
+  - @envoyos/tide-ui@0.1.0-beta.4
+
 ## 0.1.0-beta.3
 
 ### Patch Changes

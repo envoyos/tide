@@ -1,5 +1,24 @@
 # @envoyos/tide-web
 
+## 0.1.0-beta.4
+
+### Minor Changes
+
+- 357e01b: Connect the extension with one press. Settings, Extension finds it in your browser, and the extension asks once before it connects. A code still works for another browser. Connecting and revoking a browser no longer asks you to sign in again. Paused captures, a missing connection or an unreachable server now show in the popup instead of Chrome's error list. The extension asks for the `scripting` permission.
+- 357e01b: A cleaner Tide. Every select, date field and disclosure comes from the UI kit, icons are one set in three sizes, and Settings has one short row per setting. Settings, Agent starts with how to run a cycle, and an empty Suggestions list leads there.
+- fc700f3: Type preferences, facts, examples and ideas into memory yourself, on an account's page or in Settings, Memory. Agents now read an account's facts and the examples you type, and memory holds about ten times more. Ask tide carries as much of it as its model has room for.
+- 52e5657: Home shows only what needs you: suggestions to review, people waiting for a reply, what goes out next and your followers. Growth, People, Ask tide and Activity use the full width, without side borders.
+
+### Patch Changes
+
+- 14d7651: Run on EnvoyOS 0.1.0-beta.5. Install that version or newer before this one.
+- Updated dependencies [357e01b]
+- Updated dependencies [357e01b]
+- Updated dependencies [fc700f3]
+- Updated dependencies [52e5657]
+  - @envoyos/tide-domain@0.1.0-beta.4
+  - @envoyos/tide-ui@0.1.0-beta.4
+
 ## 0.1.0-beta.3
 
 ### Minor Changes

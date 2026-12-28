@@ -1,6 +1,6 @@
 {
   "name": "@envoyos/tide-preview",
-  "version": "0.1.0-beta.3",
+  "version": "0.1.0-beta.4",
   "private": true,
   "description": "Tide's preview: a made-up workspace behind a mock of its API, for development and the web app's tests",
   "license": "Apache-2.0",

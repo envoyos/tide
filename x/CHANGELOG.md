@@ -1,5 +1,13 @@
 # @envoyos/tide-x
 
+## 0.1.0-beta.4
+
+### Patch Changes
+
+- Updated dependencies [357e01b]
+- Updated dependencies [fc700f3]
+  - @envoyos/tide-domain@0.1.0-beta.4
+
 ## 0.1.0-beta.3
 
 ### Patch Changes
