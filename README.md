@@ -41,7 +41,7 @@ Parser 4 can read more of your saved history. Upgrading alone does not reprocess
 
 ## Install a signed release
 
-In EnvoyOS Console, open **Apps** and review the signed Tide release. Use 0.1.0-beta.3 or newer: beta.2 lacks the required database profile. Check the permissions and approve installation. Open Tide from Home, then [connect your browser](extension/README.md#load-and-connect).
+In EnvoyOS Console, open **Apps** and review the signed Tide release. Use EnvoyOS 0.1.0-beta.5 or newer. Check the permissions and approve installation. Open Tide from Home, then [connect your browser](extension/README.md#load-and-connect).
 
 For a manual installation, use the EnvoyOS CLI in your operator directory. Verify the publisher fingerprint through a trusted channel before applying. Use a dedicated HTTPS origin and point its reverse proxy at the proposed loopback port.
 
