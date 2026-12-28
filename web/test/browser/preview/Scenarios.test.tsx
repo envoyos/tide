@@ -185,7 +185,8 @@ describe("preview, connecting the extension", () => {
     const opened = vi.spyOn(window, "open")
     await router.navigate({ to: "/settings/extension" })
 
-    await userEvent.click(page.getByRole("button", { name: "Connect again" }))
+    // The sample's extension runs on macOS, so the button says "Connect again" there and "Connect" elsewhere.
+    await userEvent.click(page.getByRole("button", { name: /^Connect( again)?$/ }))
     await expect.poll(() => opened.mock.calls.length).toBe(1)
     const { hash, protocol, pathname } = new URL(String(opened.mock.calls[0]![0]))
     const invitation = new URLSearchParams(hash.slice(1))
