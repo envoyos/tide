@@ -26,6 +26,18 @@ import { Uploader } from "./Uploader.ts"
 
 const ALARM = "sync"
 
+// Part of every service worker. TypeScript's page types, which the rest of the extension needs, leave it out.
+declare const skipWaiting: () => Promise<void>
+
+// After an update, a message sent as the browser starts wakes the last build's worker, whose file is gone. This one
+// would wait behind it until the next restart, with nothing to answer the popup or X. It takes over at once.
+self.addEventListener("install", () => {
+  // Not on the runtime below, which opens the storage first.
+  Effect.runFork(
+    Effect.catchCause(Effect.tryPromise(() => skipWaiting()), logDefect("The background couldn't take over"))
+  )
+})
+
 const runtime = ManagedRuntime.make(
   Layer.merge(Recorder.layer, Overlay.layer).pipe(
     Layer.provideMerge(Layer.merge(Uploader.layer, Layer.merge(Archive.layer, Tally.layer))),

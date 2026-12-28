@@ -1,14 +1,15 @@
 /**
  * Drives the built extension in Chromium against a made-up X and a made-up Tide, and fails when anything a person can
  * run into in normal use lands in Chrome's list of extension errors or in X's console: Tide down, refusing or
- * answering strangely, X changing its answers, tabs that come and go, and the extension reloaded with X open.
+ * answering strangely, X changing its answers, tabs that come and go, and the extension reloaded with X open
+ * or updated between two starts of the browser.
  *
  * `node scripts/unpacked.ts` after `pnpm build`; pass a folder to drive another unpacked build.
  * @internal
  */
 import { extensionId } from "@envoyos/tide-domain/Contract"
 import { execFileSync } from "node:child_process"
-import { appendFileSync, cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { appendFileSync, cpSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs"
 import type { IncomingMessage, ServerResponse } from "node:http"
 import { createServer } from "node:https"
 import type { AddressInfo } from "node:net"
@@ -347,6 +348,23 @@ try {
     )
     await again.close()
     await quiet(`the ${time} reload with X open`)
+  }
+
+  // Another build in the same folder, found as the browser starts, and asked before Chrome has switched to it.
+  await context.close()
+  const worker = `next-${manifest.background.service_worker}`
+  renameSync(join(dist, manifest.background.service_worker), join(dist, worker))
+  writeFileSync(
+    manifestFile,
+    JSON.stringify({ ...manifest, version: "99.0.0", background: { ...manifest.background, service_worker: worker } })
+  )
+  context = await launch()
+  const early = await context.newPage()
+  await early.goto(`chrome-extension://${extensionId}/popup.html`)
+  for (const time of ["as the browser starts", "again"]) {
+    const shown = await early.waitForSelector("header", { timeout: 8000 }).then(() => true, () => false)
+    expect(`the popup opened ${time} after an update shows`, shown)
+    await early.reload()
   }
 } finally {
   await context?.close()
