@@ -1,5 +1,22 @@
 # @envoyos/tide-extension
 
+## 0.1.0-beta.4
+
+### Minor Changes
+
+- 357e01b: Connect the extension with one press. Settings, Extension finds it in your browser, and the extension asks once before it connects. A code still works for another browser. Connecting and revoking a browser no longer asks you to sign in again. Paused captures, a missing connection or an unreachable server now show in the popup instead of Chrome's error list. The extension asks for the `scripting` permission.
+
+### Patch Changes
+
+- 2ee7eed: The popup no longer stays blank after an update. With X open as the browser started, the last build's background could hold up the new one until the next restart. The new one now takes over at once.
+- Updated dependencies [357e01b]
+- Updated dependencies [357e01b]
+- Updated dependencies [fc700f3]
+- Updated dependencies [52e5657]
+  - @envoyos/tide-domain@0.1.0-beta.4
+  - @envoyos/tide-ui@0.1.0-beta.4
+  - @envoyos/tide-x@0.1.0-beta.4
+
 ## 0.1.0-beta.3
 
 ### Minor Changes

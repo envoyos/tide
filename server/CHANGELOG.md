@@ -1,5 +1,22 @@
 # @envoyos/tide-server
 
+## 0.1.0-beta.4
+
+### Minor Changes
+
+- fc700f3: Type preferences, facts, examples and ideas into memory yourself, on an account's page or in Settings, Memory. Agents now read an account's facts and the examples you type, and memory holds about ten times more. Ask tide carries as much of it as its model has room for.
+
+### Patch Changes
+
+- 5ecc137: Agents hear why a tool refused: a cycle that is still running, a post that already has a suggestion, or input it can't read. Every refusal used to say only "The tool failed."
+- a7c7853: Settings, X accounts lists only archived accounts under Archived. Active accounts showed there too.
+- 357e01b: Connect the extension with one press. Settings, Extension finds it in your browser, and the extension asks once before it connects. A code still works for another browser. Connecting and revoking a browser no longer asks you to sign in again. Paused captures, a missing connection or an unreachable server now show in the popup instead of Chrome's error list. The extension asks for the `scripting` permission.
+- 14d7651: Run on EnvoyOS 0.1.0-beta.5. Install that version or newer before this one.
+- Updated dependencies [357e01b]
+- Updated dependencies [fc700f3]
+  - @envoyos/tide-domain@0.1.0-beta.4
+  - @envoyos/tide-x@0.1.0-beta.4
+
 ## 0.1.0-beta.3
 
 ### Minor Changes
