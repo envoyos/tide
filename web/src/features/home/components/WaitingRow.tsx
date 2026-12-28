@@ -12,7 +12,6 @@ import { useFormat } from "@envoyos/tide-ui/format-provider"
 import { CheckIcon, SparklesIcon } from "@envoyos/tide-ui/icons"
 import { ItemLink, itemVariants } from "@envoyos/tide-ui/item"
 import { avatarSource } from "@envoyos/tide-ui/tide/post/media-sources"
-import { Tooltip, TooltipContent, TooltipTrigger } from "@envoyos/tide-ui/tooltip"
 import { useCallback } from "react"
 
 import { useAskAbout } from "../../../hooks/useAskAbout.ts"
@@ -64,24 +63,19 @@ export function WaitingRow({ entry, to, now }: {
         </p>
       </div>
       <div className="relative z-10 flex shrink-0 self-center">
-        <Tooltip>
-          <TooltipTrigger
-            render={
-              <Button variant="ghost" size="icon-sm" onClick={ask} aria-label={`Ask about @${person.handle}'s post`} />
-            }
-          >
-            <SparklesIcon aria-hidden="true" />
-          </TooltipTrigger>
-          <TooltipContent>Ask {appName}</TooltipContent>
-        </Tooltip>
-        <Tooltip>
-          <TooltipTrigger
-            render={<Button variant="ghost" size="icon-sm" onClick={done} aria-label={`Done with @${person.handle}`} />}
-          >
-            <CheckIcon aria-hidden="true" />
-          </TooltipTrigger>
-          <TooltipContent>Done</TooltipContent>
-        </Tooltip>
+        {/* Titles, because the tooltip component stays out of the startup download. */}
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          onClick={ask}
+          title={`Ask ${appName}`}
+          aria-label={`Ask about @${person.handle}'s post`}
+        >
+          <SparklesIcon aria-hidden="true" />
+        </Button>
+        <Button variant="ghost" size="icon-sm" onClick={done} title="Done" aria-label={`Done with @${person.handle}`}>
+          <CheckIcon aria-hidden="true" />
+        </Button>
       </div>
     </article>
   )
