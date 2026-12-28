@@ -100,7 +100,7 @@ export const SuggestionHandlers = SuggestionTools.toLayer(Effect.gen(function*()
       const page = yield* suggestions.list(userId, { ...query, account: found, cycle })
       if (detail === "full") return page
       const handles = new Map(
-        (yield* accounts.list(userId, { archived: true })).map((each) => [each.id, each.handle])
+        (yield* accounts.list(userId, { archived: "include" })).map((each) => [each.id, each.handle])
       )
       return {
         items: page.items.map((suggestion) => shortSuggestion(suggestion, handles.get(suggestion.accountId) ?? "")),

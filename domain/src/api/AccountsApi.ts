@@ -14,7 +14,7 @@ import { AccountId } from "../Ids.ts"
 /**
  * The X accounts the user manages: read with `read`, changed with `write`, deleted (with everything captured for them)
  * only from a browser. `overview` puts each active account's followers, last capture and analytics side by side;
- * `goal` is how the follower goal in the account's brief is going (`null` without one).
+ * `list` gives the active accounts, or with `archived=true` the archived ones alone; `goal` is how the follower goal in the account's brief is going (`null` without one).
  *
  * @stability unstable
  * @category groups

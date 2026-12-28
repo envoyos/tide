@@ -185,18 +185,22 @@ layer(TestFeatures)("Accounts", (it) => {
   })
 
   describe("archive and restore", () => {
-    it.effect("archived accounts are listed only when asked, and restored", () =>
+    it.effect("archived accounts are listed only when asked, without the active ones, and restored", () =>
       Effect.gen(function*() {
         const accounts = yield* Accounts
         const { user } = yield* ownerFixture
         const account = yield* accounts.create(user.id, accountInput("sample123"))
+        const kept = yield* accounts.create(user.id, accountInput("sample456"))
         yield* accounts.archive(user.id, account.id)
         const active = yield* accounts.list(user.id)
-        const all = yield* accounts.list(user.id, { archived: true })
+        const archived = yield* accounts.list(user.id, { archived: "only" })
 
         const restored = yield* accounts.restore(user.id, account.id)
 
-        assert.deepStrictEqual([active.length, all.length, restored.archivedAt], [0, 1, null])
+        assert.deepStrictEqual(
+          { active: active.map(({ id }) => id), archived: archived.map(({ id }) => id), restored: restored.archivedAt },
+          { active: [kept.id], archived: [account.id], restored: null }
+        )
       }))
 
     it.effect("archiving twice keeps the first time", () =>

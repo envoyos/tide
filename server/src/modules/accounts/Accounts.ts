@@ -46,8 +46,11 @@ const toAccount = (row: typeof accounts.$inferSelect) =>
  * @since 0.0.1
  */
 export class Accounts extends Context.Service<Accounts, {
-  /** The user's accounts, oldest first; archived ones only when asked. */
-  readonly list: (userId: UserId, options?: { readonly archived?: boolean }) => Effect.Effect<ReadonlyArray<Account>>
+  /** The user's active accounts, oldest first; with `archived`, the archived ones as well (`include`) or alone (`only`). */
+  readonly list: (
+    userId: UserId,
+    options?: { readonly archived?: "include" | "only" | undefined }
+  ) => Effect.Effect<ReadonlyArray<Account>>
   readonly get: (userId: UserId, id: AccountId) => Effect.Effect<Account, NotFound>
   /** Adds an account: refused when the user already has it (`accountExists`) or has as many as they may. */
   readonly create: (userId: UserId, input: AccountInput) => Effect.Effect<Account, Conflict>
@@ -121,9 +124,13 @@ export class Accounts extends Context.Service<Accounts, {
         return (live?.n ?? 0) >= limits.accountsPerUser
       })
 
-      const list = Effect.fn("Accounts.list")(function*(userId: UserId, options: { readonly archived?: boolean } = {}) {
+      const list = Effect.fn("Accounts.list")(function*(userId: UserId, options: {
+        readonly archived?: "include" | "only" | undefined
+      } = {}) {
         const rows = yield* db.select().from(accounts).where(
-          options.archived === true ? eq(accounts.userId, userId) : active(userId)
+          options.archived === undefined
+            ? active(userId)
+            : and(eq(accounts.userId, userId), options.archived === "only" ? isNotNull(accounts.archivedAt) : undefined)
         ).orderBy(asc(accounts.id))
         return rows.map(toAccount)
       }, Effect.orDie)
