@@ -1,5 +1,5 @@
 /**
- * The frame and the two widths every screen sits in.
+ * The frame and the widths every screen sits in.
  * @stability unstable
  * @since 0.0.1
  */
@@ -7,16 +7,15 @@ import { cn } from "@envoyos/tide-ui/lib/cn"
 import type { ReactNode } from "react"
 
 /**
- * The two widths a screen takes, centred beside the sidebar between hairlines, so moving from screen to screen keeps
- * the content's edges in one of two places: `column` for one stream, like X's timeline, and `wide` for a screen with an
- * aside or a table.
+ * The widths a screen takes: `full` for all the space beside the sidebar, and `column` for one stream of posts, centred
+ * between hairlines like X's timeline.
  * @stability unstable
  * @category constants
  * @since 0.0.1
  */
 export const PAGE_WIDTH = {
   column: "mx-auto w-full min-w-0 max-w-[720px] border-divider md:border-x",
-  wide: "mx-auto w-full min-w-0 max-w-[1080px] border-divider md:border-x"
+  full: "w-full min-w-0"
 } as const
 
 function PageHeader({ title, sub, actions, className }: {
@@ -39,8 +38,7 @@ function PageHeader({ title, sub, actions, className }: {
 }
 
 /**
- * Frames a screen: its title, the line under it and its action, then the content, at one of the `PAGE_WIDTH`s or
- * filling its parent.
+ * Frames a screen: its title, the line under it and its action, then the content, at one of the `PAGE_WIDTH`s.
  * @stability unstable
  * @category components
  * @since 0.0.1
@@ -49,7 +47,7 @@ export function Page({
   title,
   sub,
   actions,
-  width = "wide",
+  width = "full",
   children
 }: {
   readonly title: string
@@ -57,15 +55,14 @@ export function Page({
   readonly sub?: ReactNode
   /** The screen's own action, at the title's end. */
   readonly actions?: ReactNode
-  /** One of the `PAGE_WIDTH`s, or `fill` for the whole space it is given, without hairlines. */
-  readonly width?: keyof typeof PAGE_WIDTH | "fill"
+  readonly width?: keyof typeof PAGE_WIDTH
   readonly children: ReactNode
 }) {
   return (
     <div
       className={cn(
-        "grid w-full min-w-0 flex-1 grid-cols-[minmax(0,1fr)] content-start gap-5 px-4 pt-4 pb-28 md:pb-12",
-        width === "fill" ? null : PAGE_WIDTH[width],
+        "grid flex-1 grid-cols-[minmax(0,1fr)] content-start gap-5 px-4 pt-4 pb-28 md:pb-12",
+        PAGE_WIDTH[width],
         width === "column" ? "pt-0" : "md:px-6 md:pt-5 xl:px-8"
       )}
     >

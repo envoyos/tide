@@ -79,7 +79,7 @@ function Block({ block, streaming, renderAngle, renderProposal }: {
       return (
         <p
           className={cn(
-            "text-[15px] leading-[22px] whitespace-pre-wrap text-fg text-pretty [overflow-wrap:anywhere]",
+            "max-w-[80ch] text-[15px] leading-[22px] whitespace-pre-wrap text-fg text-pretty [overflow-wrap:anywhere]",
             streaming &&
               "after:ms-0.5 after:inline-block after:h-4 after:w-1.5 after:translate-y-0.5 after:animate-pulse after:rounded-[2px] after:bg-fg-muted after:content-['']"
           )}
@@ -91,8 +91,10 @@ function Block({ block, streaming, renderAngle, renderProposal }: {
       return <Tools rows={block.rows} />
     case "Angles":
       return (
-        <div data-slot="ask-angles" className="flex flex-col gap-3">
-          {block.angles.map((angle) => <div key={angle.id}>{renderAngle(angle)}</div>)}
+        <div data-slot="ask-angles" className="@container">
+          <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-3 @min-[760px]:grid-cols-2">
+            {block.angles.map((angle) => <div key={angle.id} className="min-w-0">{renderAngle(angle)}</div>)}
+          </div>
         </div>
       )
     case "Proposal":
@@ -152,7 +154,7 @@ export function AskThread({ turns, renderAngle, renderProposal, onRetry, classNa
         turn._tag === "You" ?
           (
             <li key={turn.id} data-slot="ask-you" className="flex justify-end">
-              <p className="max-w-[85%] rounded-[18px] rounded-ee-[6px] bg-bg-3 px-3.5 py-2 text-[15px] leading-[22px] whitespace-pre-wrap text-fg [overflow-wrap:anywhere]">
+              <p className="max-w-[min(85%,80ch)] rounded-[18px] rounded-ee-[6px] bg-bg-3 px-3.5 py-2 text-[15px] leading-[22px] whitespace-pre-wrap text-fg [overflow-wrap:anywhere]">
                 <span className="sr-only">You:</span>
                 {turn.text}
               </p>

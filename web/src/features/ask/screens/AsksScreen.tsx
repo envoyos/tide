@@ -198,7 +198,7 @@ export function AsksScreen() {
   }
 
   return (
-    <div className={cn(PAGE_WIDTH.column, "flex flex-1 flex-col gap-5 px-4 pt-5 pb-28 sm:px-8 sm:pt-8")}>
+    <div className={cn(PAGE_WIDTH.full, "flex flex-1 flex-col gap-5 px-4 pt-5 pb-28 sm:px-8 sm:pt-8")}>
       <header className="flex items-center justify-between gap-3">
         <h1 className="flex items-center gap-2 text-[23px] font-bold tracking-tight">
           <AppMark size={28} className="text-accent" />Ask {appName}

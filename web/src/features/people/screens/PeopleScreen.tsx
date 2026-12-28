@@ -205,7 +205,7 @@ function PeopleBody({
   const searching = Boolean(search.q)
 
   return (
-    <div className={cn(PAGE_WIDTH.wide, "grid flex-1 grid-cols-[minmax(0,1fr)] content-start pb-24 md:pb-12")}>
+    <div className={cn(PAGE_WIDTH.full, "grid flex-1 grid-cols-[minmax(0,1fr)] content-start pb-24 md:pb-12")}>
       <header className="flex min-w-0 flex-wrap items-center justify-between gap-3 border-b border-divider px-4 py-3">
         <h1 className="text-xl font-bold tracking-tight">People</h1>
         <AccountPicker
