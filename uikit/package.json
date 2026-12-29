@@ -16,20 +16,20 @@
     "@envoyos/tide-domain": "workspace:*",
     "@envoyos/tide-ui": "workspace:*",
     "@tailwindcss/vite": "catalog:",
-    "@tanstack/react-router": "1.171.0",
-    "@ui-sdk/core": "0.1.0-beta.24",
+    "@tanstack/react-router": "1.172.1",
+    "@ui-sdk/core": "0.1.0-beta.26",
     "effect": "catalog:",
-    "motion": "15.0.1",
+    "motion": "15.0.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "sugar-high": "2.7.0",
+    "sugar-high": "2.9.1",
     "tailwindcss": "catalog:",
     "torph": "0.2.0"
   },
   "devDependencies": {
-    "@types/react": "19.3.3",
+    "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
-    "@vitejs/plugin-react": "6.3.1",
+    "@vitejs/plugin-react": "6.4.0",
     "vite": "catalog:"
   }
 }

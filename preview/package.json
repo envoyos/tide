@@ -19,15 +19,15 @@
     "@date-fns/tz": "1.5.0",
     "@envoyos/tide-domain": "workspace:*",
     "@envoyos/tide-ui": "workspace:*",
-    "@tanstack/react-hotkeys": "0.35.0",
-    "@ui-sdk/core": "0.1.0-beta.24",
+    "@tanstack/react-hotkeys": "1.1.0",
+    "@ui-sdk/core": "0.1.0-beta.26",
     "effect": "catalog:",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
   "devDependencies": {
     "@types/node": "catalog:",
-    "@types/react": "19.3.3",
+    "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0"
   }
 }
