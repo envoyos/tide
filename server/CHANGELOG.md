@@ -1,5 +1,16 @@
 # @envoyos/tide-server
 
+## 0.1.0-beta.5
+
+### Patch Changes
+
+- 2d7b52d: Open Ask tide on a post on X. It always said "tide couldn't complete this", because the server refused the extension the post it asks about.
+- bc3dd69: Run on EnvoyOS 0.1.0-beta.6. Install that version or newer before this one. Browsers keep Tide's icon between visits, so it shows at once on Home.
+- 4f5a22f: Connect the extension from Orion on iPhone. Tide only answered the address Chrome gives the extension, so other browsers said "Can't reach tide". It now answers the extension in any browser, and still no other website. The extension you have keeps working.
+- 598b45e: Tide's icon in EnvoyOS sits on a dark rounded tile, like Console's.
+- @envoyos/tide-domain@0.1.0-beta.5
+  - @envoyos/tide-x@0.1.0-beta.5
+
 ## 0.1.0-beta.4
 
 ### Minor Changes

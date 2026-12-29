@@ -12,7 +12,7 @@ import { ClientOutdated, Internal, NotFound, PayloadTooLarge, RateLimited, Unava
  * @category constants
  * @since 0.0.1
  */
-export const TideRelease = "0.1.0-beta.4"
+export const TideRelease = "0.1.0-beta.5"
 
 /**
  * Chromium derives this ID from the public key in the unpacked extension manifest.

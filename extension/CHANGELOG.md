@@ -1,5 +1,14 @@
 # @envoyos/tide-extension
 
+## 0.1.0-beta.5
+
+### Patch Changes
+
+- 4f5a22f: Connect the extension from Orion on iPhone. Tide only answered the address Chrome gives the extension, so other browsers said "Can't reach tide". It now answers the extension in any browser, and still no other website. The extension you have keeps working.
+- @envoyos/tide-domain@0.1.0-beta.5
+  - @envoyos/tide-ui@0.1.0-beta.5
+  - @envoyos/tide-x@0.1.0-beta.5
+
 ## 0.1.0-beta.4
 
 ### Minor Changes
