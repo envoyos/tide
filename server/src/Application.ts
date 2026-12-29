@@ -24,7 +24,7 @@ export const application = Schema.decodeUnknownSync(Manifest)({
   id: "tide",
   name: "Tide",
   version: TideRelease,
-  icon: "/tide.svg",
+  icon: "/tide-icon.svg",
   description: "Capture posts, plan drafts and review publishing activity.",
   surfaces: ["web", "api", "worker"],
   settings: [

@@ -27,7 +27,6 @@ const makeClient = (serverUrl: string, token: Redacted.Redacted<string> | null) 
     baseUrl: serverUrl,
     transformClient: HttpClient.mapRequest((request) => {
       const versioned = HttpClientRequest.setHeaders(request, {
-        ...(typeof chrome === "undefined" ? {} : { "x-tide-extension": "chrome-extension://" + chrome.runtime.id }),
         [contractVersionHeader]: String(ContractVersion)
       })
       return token === null ? versioned : HttpClientRequest.bearerToken(versioned, token)
