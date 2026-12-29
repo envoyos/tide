@@ -1,5 +1,14 @@
 # @envoyos/tide-web
 
+## 0.1.0-beta.5
+
+### Patch Changes
+
+- bc3dd69: Run on EnvoyOS 0.1.0-beta.6. Install that version or newer before this one. Browsers keep Tide's icon between visits, so it shows at once on Home.
+- 598b45e: Tide's icon in EnvoyOS sits on a dark rounded tile, like Console's.
+- @envoyos/tide-domain@0.1.0-beta.5
+  - @envoyos/tide-ui@0.1.0-beta.5
+
 ## 0.1.0-beta.4
 
 ### Minor Changes

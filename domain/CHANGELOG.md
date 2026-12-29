@@ -1,5 +1,9 @@
 # @envoyos/tide-domain
 
+## 0.1.0-beta.5
+
+No changes in this release.
+
 ## 0.1.0-beta.4
 
 ### Minor Changes
