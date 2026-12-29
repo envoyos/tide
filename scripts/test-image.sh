@@ -65,7 +65,7 @@ const status=JSON.parse(readFileSync("/tmp/envoyos-health"))
 assert.equal(status.database,"ready")
 assert.equal(status.issuer,"unavailable")
 assert.equal(status.max,2)
-for(const [path,status] of Object.entries({"/health/live":204,"/health":503,"/library":200,"/tide.svg":200,"/auth/session":401,"/tide/accounts":401,"/images/media_01jd0w43k7ey5bkc3d4sygx3qx":401})){
+for(const [path,status] of Object.entries({"/health/live":204,"/health":503,"/library":200,"/tide-icon.svg":200,"/auth/session":401,"/tide/accounts":401,"/images/media_01jd0w43k7ey5bkc3d4sygx3qx":401})){
  const result=await new Promise((resolve,reject)=>request(base+path,{headers:{host:"tide.example.test"}},r=>{r.resume();resolve(r.statusCode)}).on("error",reject).end())
  assert.equal(result,status,path)
  console.log(path,result)
