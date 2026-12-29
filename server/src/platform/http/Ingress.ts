@@ -33,6 +33,8 @@ const extensionPaths = new Set([
 
 const allowed = (method: string, path: string) =>
   extensionPaths.has(method + " " + path) ||
+  // Ask on X shows the post it is about.
+  (method === "GET" && /^\/tide\/library\/posts\/\d+$/.test(path)) ||
   (method === "GET" && /^\/tide\/ask\/conversations\/[\w-]+$/.test(path)) ||
   (method === "POST" && /^\/tide\/ask\/conversations\/[\w-]+\/angles\/[\w-]+\/keep$/.test(path))
 

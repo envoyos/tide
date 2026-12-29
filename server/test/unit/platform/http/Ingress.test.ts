@@ -76,6 +76,27 @@ it.effect("lets extensions of any browser in but no website, and checks protocol
     const preflightHeaders = { origin: extension, "access-control-request-method": "POST" }
     assert.strictEqual((yield* request("OPTIONS", pair, preflightHeaders)).status, 204)
     assert.strictEqual((yield* request("OPTIONS", "/tide/me", preflightHeaders)).status, 403)
+    // Every call the extension makes (`client.*` in its background). One missing here fails its feature on every post.
+    for (
+      const call of [
+        "GET /tide/devices/me",
+        "POST /tide/ingest",
+        "GET /tide/overlay",
+        "GET /tide/library/posts/1870000000000000000",
+        "GET /tide/ask/conversations",
+        "POST /tide/ask/conversations",
+        "GET /tide/ask/conversations/conversation_1",
+        "POST /tide/ask/conversations/conversation_1/angles/angle_1/keep",
+        "POST /tide/ask/run",
+        "POST /tide/ask/check"
+      ]
+    ) {
+      const [method, path] = call.split(" ")
+      const asked = { origin: extension, "access-control-request-method": method }
+      assert.strictEqual((yield* request("OPTIONS", path, asked)).status, 204, call)
+    }
+    const search = { origin: extension, "access-control-request-method": "GET" }
+    assert.strictEqual((yield* request("OPTIONS", "/tide/library/posts", search)).status, 403)
     const headers = { origin: extension, [contractVersionHeader]: String(ContractVersion) }
     const site = "https://other.example.org"
     assert.strictEqual((yield* request("POST", pair, { ...headers, origin: site })).status, 403)
