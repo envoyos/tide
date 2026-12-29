@@ -16,14 +16,14 @@ import { BodyLimitMiddleware } from "../../../../src/platform/http/BodyLimit.ts"
 import { LiveCredentials } from "../../../../src/platform/http/Caller.ts"
 import { ingress } from "../../../../src/platform/http/Ingress.ts"
 
-it.effect("checks extension origin, protocol and credentials before dispatching a paired request", () =>
+it.effect("lets extensions of any browser in but no website, and checks protocol and credentials before dispatching a paired request", () =>
   Effect.gen(function*() {
     const origin = "https://tide.example.org"
     const key = manifest({ version: application.version, build: 1, background: "background.js" }).key
     const digest = createHash("sha256").update(Buffer.from(key, "base64")).digest("hex").slice(0, 32)
     const id = digest.replace(/./g, (digit) => String.fromCharCode(97 + parseInt(digit, 16)))
 
-    // The server knows its extension without a setting, so its constant has to follow the manifest's key.
+    // Tide opens the extension's page by its id, so the constant has to follow the manifest's key.
     assert.strictEqual(extensionId, id)
     const extension = "chrome-extension://" + id
     const owner = randomUUID()
@@ -77,9 +77,20 @@ it.effect("checks extension origin, protocol and credentials before dispatching 
     assert.strictEqual((yield* request("OPTIONS", pair, preflightHeaders)).status, 204)
     assert.strictEqual((yield* request("OPTIONS", "/tide/me", preflightHeaders)).status, 403)
     const headers = { origin: extension, [contractVersionHeader]: String(ContractVersion) }
-    assert.strictEqual((yield* request("POST", pair, { ...headers, origin: "https://other.example.org" })).status, 403)
-    const other = { ...headers, origin: "chrome-extension://" + "b".repeat(32) }
-    assert.strictEqual((yield* request("POST", pair, other)).status, 403)
+    const site = "https://other.example.org"
+    assert.strictEqual((yield* request("POST", pair, { ...headers, origin: site })).status, 403)
+    assert.strictEqual((yield* request("OPTIONS", pair, { ...preflightHeaders, origin: site })).status, 403)
+    // WebKit makes up the extension's origin, or sends "null".
+    for (const made of ["webkit-extension://" + randomUUID(), "null"]) {
+      assert.strictEqual((yield* request("OPTIONS", pair, { ...preflightHeaders, origin: made })).status, 204)
+      const paired = yield* request("POST", pair, { ...headers, origin: made })
+      assert.strictEqual(paired.status, 201)
+      assert.strictEqual(paired.headers.get("access-control-allow-origin"), made)
+    }
+    assert.strictEqual(
+      (yield* request("POST", pair, { [contractVersionHeader]: String(ContractVersion) })).status,
+      201
+    )
     assert.strictEqual((yield* request("POST", pair, { origin: extension })).status, 426)
     assert.strictEqual((yield* request("POST", pair, { ...headers, "content-length": "999999" })).status, 413)
     assert.strictEqual((yield* request("POST", pair, headers)).status, 201)
@@ -87,6 +98,7 @@ it.effect("checks extension origin, protocol and credentials before dispatching 
     const path = "/tide/devices/me"
     const device = { ...headers, authorization: "Bearer tide_extension_test" }
     assert.strictEqual((yield* request("GET", path, { ...device, cookie: "__Host-installed=other" })).status, 403)
+    assert.strictEqual((yield* request("GET", path, { ...device, origin: site })).status, 403)
     assert.strictEqual((yield* request("GET", path, {})).status, 401)
     const response = yield* request("GET", path, device)
     assert.strictEqual(response.headers.get("access-control-allow-origin"), extension)

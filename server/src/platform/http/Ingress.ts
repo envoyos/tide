@@ -6,7 +6,6 @@
 import { type installed, InstalledSession } from "@envoyos/runtime/Installed"
 import { PrincipalId } from "@envoyos/sdk/Identifiers"
 import { sessionCookie } from "@envoyos/tide-domain/Auth"
-import { extensionId } from "@envoyos/tide-domain/Contract"
 import { ContractVersion, contractVersionHeader } from "@envoyos/tide-domain/ContractVersion"
 import { Unavailable } from "@envoyos/tide-domain/Errors"
 import { Effect, Redacted, Schema, Stream } from "effect"
@@ -16,8 +15,10 @@ import { fromString, toUUID } from "typeid-js"
 import { Devices } from "../../modules/devices/Devices.ts"
 import { LiveCredentials } from "./Caller.ts"
 
-// Fixed by the key in the extension's manifest, so an installation has nothing to configure.
-const extension = "chrome-extension://" + extensionId
+// Only Chromium gives the extension the fixed origin of its manifest's key. WebKit browsers (Orion on iPhone) make one up,
+// may send "null" or leave it out, so the origin only tells an extension from a website. The pairing code or the device
+// token is what lets a caller in.
+const website = (from: string | undefined) => from !== undefined && /^https?:/i.test(from)
 
 const extensionPaths = new Set([
   "POST /tide/devices/pair",
@@ -44,7 +45,8 @@ const unavailable = HttpServerResponse.jsonUnsafe(
 )
 
 /**
- * Allow only the Tide extension's origin, its declared methods and its current wire protocol.
+ * Allow extensions, never other websites, the declared methods with a pairing code or a device token, in the current
+ * wire protocol.
  * @stability unstable
  * @category layers
  * @since 0.0.1
@@ -53,21 +55,24 @@ export const ingress = (
   origin: string,
   auth: Pick<Effect.Success<ReturnType<typeof installed>>, "owner" | "background">
 ) => {
-  const cors = HttpServerResponse.setHeaders({
-    "access-control-allow-origin": extension,
-    "access-control-allow-methods": "GET, POST",
-    "access-control-allow-headers":
-      "authorization, content-type, idempotency-key, x-contract-version, x-tide-extension",
-    vary: "Origin"
-  })
+  const corsFor = (from: string | undefined) =>
+    HttpServerResponse.setHeaders({
+      ...(from === undefined ? {} : { "access-control-allow-origin": from }),
+      "access-control-allow-methods": "GET, POST",
+      // Extensions up to 0.1.0-beta.4 send `x-tide-extension`.
+      "access-control-allow-headers":
+        "authorization, content-type, idempotency-key, x-contract-version, x-tide-extension",
+      vary: "Origin"
+    })
 
   const preflight = HttpRouter.add("OPTIONS", "/tide/*", (request) => {
     const path = new URL(request.url, origin).pathname
     const method = request.headers["access-control-request-method"] ?? ""
+    const { origin: from } = request.headers
 
     return Effect.succeed(
-      request.headers.origin === extension && allowed(method, path)
-        ? cors(HttpServerResponse.empty({ status: 204 }))
+      from !== undefined && !website(from) && allowed(method, path)
+        ? corsFor(from)(HttpServerResponse.empty({ status: 204 }))
         : deny
     )
   })
@@ -82,16 +87,14 @@ export const ingress = (
       const { authorization, origin: from, host } = request.headers
       const session = request.cookies[sessionCookie.key]
       const pair = path === "/tide/devices/pair"
+      const cors = corsFor(from)
 
       if ("https://" + host !== origin || (session !== undefined && authorization !== undefined)) return deny
 
       const extensionRequest = pair || authorization?.startsWith("Bearer tide_extension_") ||
         (from !== undefined && from !== origin)
       if (extensionRequest) {
-        // Chromium may omit Origin on GET. Such a request still needs its device token.
-        const caller = from ?? (request.method === "GET" ? request.headers["x-tide-extension"] : undefined)
-
-        if (caller !== extension || session !== undefined || !allowed(request.method, path)) return deny
+        if (website(from) || session !== undefined || !allowed(request.method, path)) return deny
         if (pair ? authorization !== undefined : !authorization?.startsWith("Bearer tide_extension_")) return deny
         if (request.headers[contractVersionHeader] !== String(ContractVersion)) {
           return cors(HttpServerResponse.jsonUnsafe(
